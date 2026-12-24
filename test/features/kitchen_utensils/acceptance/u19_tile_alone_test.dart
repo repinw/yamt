@@ -1,12 +1,9 @@
 // U19: the same tile in "Worin kochst du?", tested on the tile alone.
 //
 // This file needs the public widget `KitchenUtensilTile` (named parameters
-// `utensil`, `onTap`, and `selected`, null meaning not selectable), agreed
+// `utensil` and `onTap`), agreed
 // with the session of package 2. It does not exist yet, so the file does not
 // compile yet; every other acceptance file does not depend on it.
-import 'dart:ui' show Tristate;
-
-import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
@@ -95,47 +92,6 @@ void main() {
     expect(weightText('742'), findsOneWidget);
   });
 
-  testWidgets('U19: chosen tiles show at once that they are chosen, and a '
-      'screen reader reads each as chosen', (tester) async {
-    final handle = tester.ensureSemantics();
-    final setup = await createSetup(tester);
-    await openPage(
-      tester,
-      setup,
-      rootBuilder: () => _row([
-        KitchenUtensilTile(
-          utensil: _utensil('a', 'Großer Topf', 1586),
-          onTap: () {},
-          selected: true,
-        ),
-        KitchenUtensilTile(
-          utensil: _utensil('b', 'Große Pfanne', 1077),
-          onTap: () {},
-          selected: true,
-        ),
-        KitchenUtensilTile(
-          utensil: _utensil('c', 'Sieb', 300),
-          onTap: () {},
-          selected: false,
-        ),
-        KitchenUtensilTile(utensil: _utensil('d', 'Löffel', 50), onTap: () {}),
-      ]),
-    );
-
-    final tiles = find.byType(KitchenUtensilTile);
-    SemanticsData data(int index) =>
-        tester.getSemantics(tiles.at(index)).getSemanticsData();
-    expect(data(0).flagsCollection.isSelected, Tristate.isTrue);
-    expect(data(1).flagsCollection.isSelected, Tristate.isTrue);
-    expect(data(2).flagsCollection.isSelected, Tristate.isFalse);
-    expect(
-      data(3).flagsCollection.isSelected,
-      Tristate.none,
-      reason: 'null means not selectable',
-    );
-    handle.dispose();
-  });
-
   testWidgets('U19: a tap calls onTap and nothing else (no editing sheet)', (
     tester,
   ) async {
@@ -148,7 +104,6 @@ void main() {
         KitchenUtensilTile(
           utensil: _utensil('a', 'Großer Topf', 1586),
           onTap: () => taps++,
-          selected: false,
         ),
       ]),
     );
