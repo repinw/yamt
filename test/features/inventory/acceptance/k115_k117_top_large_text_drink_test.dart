@@ -9,6 +9,7 @@ import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
 import 'eat_head_handles.dart';
 import 'k58_k59_support.dart' show useScreen;
+import '../../../helpers/app_font_test_utils.dart';
 
 // Sources: K115, K116 and K117 in lib/features/inventory/CRITERIA.md (#1062).
 // The placement of real photos is "Phone only", so the corner is tested with
@@ -18,6 +19,8 @@ double _screenWidth(WidgetTester tester) =>
     tester.view.physicalSize.width / tester.view.devicePixelRatio;
 
 void main() {
+  setUpAll(loadAppFonts);
+
   group('K115: the top', () {
     testWidgets('K115: close button, the pill "Heute · ...", "Planen" with its '
         'arrow; the picture on the left under the top row; the pill is not at '

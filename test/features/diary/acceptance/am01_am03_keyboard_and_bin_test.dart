@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'am_harness.dart';
 import '../../inventory/acceptance/eat_head_handles.dart';
+import '../../../helpers/app_font_test_utils.dart';
 
 // Sources: AM1 and AM3 in lib/features/diary/CRITERIA.md, section
 // "Essen-Seite aus dem Tagebuch" (#1062): from the diary the keyboard stays
@@ -9,6 +10,8 @@ import '../../inventory/acceptance/eat_head_handles.dart';
 // with the keyboard open.
 
 void main() {
+  setUpAll(loadAppFonts);
+
   testWidgets(
     'AM1: the entry "Haferflocken" 60 g: the number "60" with "Gramm" '
     'in the dock, no keyboard, the number not selected, the main button '

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/provider/app_version_provider.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
@@ -230,6 +231,7 @@ Future<CollectApp> openApfelPage(
     tester,
     args ?? essen,
     moreOverrides: [_memoryOf(memory, before).provide],
+    theme: AppTheme.light(),
     off: await serverWith(eaten: [server], perWord: true),
   );
   tester.testTextInput.register();
@@ -256,6 +258,7 @@ Future<CollectApp> openSearchPage(
     vorrat: vorrat,
     hits: hits,
     moreOverrides: [_memoryOf(memory, before).provide],
+    theme: AppTheme.light(),
   );
   tester.testTextInput.register();
   if (collectingFirst) {

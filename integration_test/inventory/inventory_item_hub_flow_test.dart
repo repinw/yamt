@@ -616,7 +616,7 @@ void main() {
     expect(_rulerValue(tester), 137);
     expect(
       find.descendant(
-        of: find.byKey(ValueKey<String>(_rice.id)),
+        of: find.byKey(ValueKey<String>('eat_ingredient_row_${_rice.id}')),
         matching: find.text('137 g'),
       ),
       findsOneWidget,

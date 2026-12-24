@@ -19,6 +19,8 @@ import 'am_harness.dart';
 CalorieEntry _hafer({bool plan = false}) =>
     (plan ? plannedHaferflocken() : haferflocken()).copyWith(
       per100Carbs: 58.7,
+      // The stored total of 60 g follows the new value (60 x 58,7 / 100).
+      totalCarbs: 35.22,
       imageUrl: 'https://example.invalid/hafer.jpg',
     );
 

@@ -80,7 +80,14 @@ void main() {
       phone(tester);
       await openStockAddPage(tester, speisequark());
       expect(find.text('Speisequark Magerstufe'), findsWidgets);
-      expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(eatHeadTopRowKey),
+          matching: find.byIcon(Icons.close_rounded),
+        ),
+        findsOneWidget,
+        reason: 'the close button of the head (the rows have their own X)',
+      );
       expect(find.byKey(const Key('eat_page_when_button')), findsNothing);
       expect(find.byKey(const Key('eat_page_plan_button')), findsOneWidget);
       expect(find.byKey(const Key('eat_page_plan_days_button')), findsNothing);
@@ -93,7 +100,14 @@ void main() {
         mealFood('brot', 'Brot'),
       ]);
       expect(find.text('Gouda'), findsWidgets);
-      expect(find.byIcon(Icons.close_rounded), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(eatHeadTopRowKey),
+          matching: find.byIcon(Icons.close_rounded),
+        ),
+        findsOneWidget,
+        reason: 'the close button of the head (the rows have their own X)',
+      );
       expect(find.byKey(const Key('eat_page_when_button')), findsOneWidget);
       expect(find.byKey(const Key('eat_page_plan_button')), findsNothing);
     });

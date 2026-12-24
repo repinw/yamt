@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/provider/app_version_provider.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../../product_search_hub/acceptance/generic_scenario.dart'
@@ -12,6 +13,7 @@ import 'acceptance_harness.dart' show pumpVorrat;
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
 import 'eat_head_handles.dart';
+import '../../../helpers/app_font_test_utils.dart';
 
 // Source: K122 in lib/features/inventory/CRITERIA.md (#1062, phone test
 // 2026-12-24, findings 1 and 6): the page shows its start amount from the
@@ -126,6 +128,7 @@ Future<List<_Shown>> _searchFrames(
     tester,
     essen,
     moreOverrides: [memory.provide],
+    theme: AppTheme.light(),
     off: await serverWith(eaten: [server], perWord: true),
   );
   tester.testTextInput.register();
@@ -138,6 +141,8 @@ Future<List<_Shown>> _searchFrames(
 }
 
 void main() {
+  setUpAll(loadAppFonts);
+
   searchTest('K122: search "Banane" (Stück 120 g), eaten 130 g last time: 130, '
       '"Gramm", 103 kcal in every frame; never 1, "Stück (120 g)", 95 kcal', (
     tester,

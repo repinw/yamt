@@ -360,7 +360,10 @@ void expectHead(
 /// The top row reads, from the left, the close button, then the pill, then
 /// "Planen" (K126), as far as the page has them.
 void expectTopRowOrder(WidgetTester tester) {
-  final close = find.byIcon(Icons.close_rounded);
+  final close = find.descendant(
+    of: find.byKey(eatHeadTopRowKey),
+    matching: find.byIcon(Icons.close_rounded),
+  );
   expect(close, findsOneWidget);
   final pill = find.byKey(const Key('eat_page_when_button'));
   final plan = find.byKey(const Key('eat_page_plan_button'));
