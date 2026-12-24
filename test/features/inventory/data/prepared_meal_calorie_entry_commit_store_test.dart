@@ -16,6 +16,7 @@ import 'package:yamt/features/inventory/data/'
     'prepared_meal_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
+import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 
 import '../../../support/prepared_meal_test_data.dart';
 
@@ -455,5 +456,90 @@ void main() {
     expect(savedEntry.exists, isTrue);
     expect((await _decrypted(savedEntry))['user_id'], 'member-1');
     expect(savedMeal['remaining_portions'], 2);
+  });
+
+  // A meal of 6 portions of 587 g: three entries of 876 g, 705 g and 143 g.
+  // Deleting them in the order they were made gives every portion back; the
+  // sum of the returned fractions may miss 6 by a rounding rest, and that is
+  // no reason to keep the entry.
+  group('deleting the entries of a meal of 6 portions of 587 g', () {
+    const grams = [876, 705, 143];
+
+    Future<
+      ({
+        FakeFirebaseFirestore firestore,
+        FirestorePreparedMealCalorieEntryCommitStore store,
+      })
+    >
+    eatenMeal() async {
+      final firestore = FakeFirebaseFirestore();
+      var meal = _meal().copyWith(totalPortions: 6, remainingPortions: 6);
+      for (final eaten in grams) {
+        meal = meal.withPortionsTaken(eaten / 587, _writtenAt);
+      }
+      await _putMeal(firestore, meal.toJson());
+      return (
+        firestore: firestore,
+        store: FirestorePreparedMealCalorieEntryCommitStore(
+          firestore: firestore,
+          diary: _diary(firestore, 'user-1'),
+          householdCipher: _household('household-1'),
+          now: () => _writtenAt,
+        ),
+      );
+    }
+
+    CalorieEntry entryOf(int index) => _entry().copyWith(
+      id: 'entry-$index',
+      bundleConsumedPortions: grams[index] / 587,
+      bundleTotalPortions: 6,
+    );
+
+    test(
+      'the last delete succeeds and the meal holds exactly 6 portions',
+      () async {
+        final (:firestore, :store) = await eatenMeal();
+
+        for (final index in [0, 1, 2]) {
+          final result = await store.deleteEntryAndRestorePreparedMeal(
+            entry: entryOf(index),
+          );
+          await pumpEventQueue();
+
+          expect(
+            result.isSuccess,
+            isTrue,
+            reason: 'the entry of ${grams[index]} g goes',
+          );
+        }
+
+        expect((await _openMeal(firestore))['remaining_portions'], 6);
+      },
+    );
+
+    test('a real return above the total is still refused', () async {
+      final firestore = FakeFirebaseFirestore();
+      await _putMeal(
+        firestore,
+        _meal().copyWith(totalPortions: 6, remainingPortions: 6).toJson(),
+      );
+      final store = FirestorePreparedMealCalorieEntryCommitStore(
+        firestore: firestore,
+        diary: _diary(firestore, 'user-1'),
+        householdCipher: _household('household-1'),
+        now: () => _writtenAt,
+      );
+
+      final result = await store.deleteEntryAndRestorePreparedMeal(
+        entry: _entry().copyWith(
+          bundleConsumedPortions: 1,
+          bundleTotalPortions: 6,
+        ),
+      );
+      await pumpEventQueue();
+
+      expect(result.isSuccess, isFalse);
+      expect((await _openMeal(firestore))['remaining_portions'], 6);
+    });
   });
 }
