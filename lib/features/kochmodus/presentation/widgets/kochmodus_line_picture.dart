@@ -17,7 +17,7 @@ class KochmodusLinePicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RecipeLinePicture(
-    line: line.line.text,
+    line: line.namedText,
     icon: line.icon,
     chosen: line.pictureItem,
     size: size,

@@ -31,6 +31,8 @@ class KochmodusLineView {
     required this.line,
     required this.notWeighed,
     required this.text,
+    required this.namedText,
+    required this.swappedFrom,
     required this.parsed,
     required this.need,
     required this.replaced,
@@ -73,12 +75,20 @@ class KochmodusLineView {
   /// or with the cook's own amount.
   final String text;
 
+  /// The line's text as written, with its swap in place of its food
+  /// (`cookRunLineText`): what its picture and a text without amount show.
+  final String namedText;
+
+  /// The food of the line's own text, which "statt …" names; set for a
+  /// swapped line of a recipe.
+  final String? swappedFrom;
+
   /// What the recipe says for the run's portions, `null` without amount.
   /// "Rezept: …" of the amount sheet shows it.
   final TemplateIngredientRequirement? parsed;
 
   /// What this cooking needs: the cook's own amount, else [parsed], else
-  /// the recipe's rough weight of the line.
+  /// the recipe's rough weight of the line, under the name of its swap.
   final TemplateIngredientRequirement? need;
 
   /// Whether the cook's own amount differs from what the recipe says
@@ -201,6 +211,9 @@ class KochmodusLineView {
   /// left. "Nur N nehmen" and "N kaufen" set the line's own amount to what is
   /// there.
   final int? shortBy;
+
+  /// Whether this cooking takes another food than the line's own.
+  bool get swapped => namedText != line.text;
 
   /// Whether the cook takes less than the recipe says ("Nur 300 ml"): the
   /// line's own amount, for the run's portions, is below the recipe's.

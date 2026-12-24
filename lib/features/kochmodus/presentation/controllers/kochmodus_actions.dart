@@ -27,9 +27,8 @@ typedef KochmodusSaid = ({
   int? askGrams,
 });
 
-/// A line that "Portion" took out (`KochmodusActions.removeFromPortion`), for
-/// `KochmodusActions.undoRemove`: as it was, where, if "zählt nicht mit", and
-/// its swap.
+/// A line "Portion" took out, for `KochmodusActions.undoRemove`: as it was,
+/// where, if "zählt nicht mit", and its swap.
 typedef KochmodusRemoved = ({
   CookRunLine line,
   int index,
@@ -138,9 +137,8 @@ extension KochmodusActions on KochmodusController {
     ),
   );
 
-  /// Sets what the line [lineId] weighed in grams; `null` clears it. An
-  /// assigned line takes again from the same items: what it weighed when
-  /// they are kept in grams or ml (`cookWeighedTake`), else as before.
+  /// Sets the grams the line [lineId] weighed; `null` clears them. Its items
+  /// take again: that weight when kept in g or ml (`cookWeighedTake`).
   Future<bool> weigh(String lineId, int? grams) =>
       change((run) => _refillLine(run.weigh(lineId, grams), lineId));
 
@@ -170,6 +168,7 @@ extension KochmodusActions on KochmodusController {
         weight: weight,
         count: count,
         lines: run.lines,
+        swaps: run.swaps,
         items: items,
         localeCode: localeCode,
         stepLineIds: stepLineIds,

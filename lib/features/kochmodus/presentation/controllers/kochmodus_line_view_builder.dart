@@ -20,6 +20,7 @@ import 'package:yamt/features/recipes/domain/cook_line_measure.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
+import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
 /// [line] of [run] as the page shows it, with the Vorrat [items] by id, why
 /// "In Vorrat" waits ([blocks]), the pot [potId] it goes into, and what the
@@ -43,6 +44,12 @@ KochmodusLineView kochmodusLineView(
   RecipeIngredientAmountConversion? recipeConversion,
 }) {
   final parsed = parseKochmodusLine(parser, run, line);
+  final swap = run.swapOf(line.id);
+  final namedText = cookRunLineText(run, line);
+  // The need under the name of the line's swap, for what the page shows.
+  TemplateIngredientRequirement? asSwapped(
+    TemplateIngredientRequirement? need,
+  ) => need == null || swap == null ? need : cookNeedWithFood(need, swap);
   final lineTakes = switch (line.settlement) {
     LineAssigned(:final takes) => takes,
     _ => const <ItemTake>[],
@@ -107,18 +114,23 @@ KochmodusLineView kochmodusLineView(
     line: line,
     notWeighed: run.isNotWeighed(line.id),
     // A rough weight adds nothing to a text with its own measure.
-    text: cookLineLabel(
+    text: cookRunLineLabel(
+      run,
       line,
       rough && cookTextStartsWithMeasure(line.text) ? null : shown,
     ),
+    namedText: namedText,
+    swappedFrom: swap != null && run.kind == CookRunKind.recipe
+        ? cookLineFoodName(line.text)
+        : null,
     parsed: parsed,
-    need: need,
+    need: asSwapped(need),
     replaced:
         line.amount != null &&
         parsed != null &&
         (need?.amount != parsed.amount || need?.unit != parsed.unit),
     roughNeed: rough,
-    shown: shown,
+    shown: asSwapped(shown),
     amountUnit: need?.unit ?? cookOwnAmountUnit(first),
     takes: takes,
     needFromItem: fromItem,
@@ -190,7 +202,7 @@ KochmodusLineView kochmodusLineView(
       _ => null,
     },
     recipeHasPart: hasPart,
-    icon: recipeIcons[recipeLineIconKey(line.text)],
+    icon: recipeIcons[recipeLineIconKey(namedText)],
   );
 }
 
@@ -202,8 +214,8 @@ bool kochmodusNamesItsFood(KochmodusLineView line) {
   final name = line.pictureItem?.name;
   if (name == null || line.itemCount != 1) return false;
   final plain = _plainName(name);
-  return plain == _plainName(line.need?.name ?? line.line.text) ||
-      plain == _plainName(cookLineFood(line.line.text));
+  return plain == _plainName(line.need?.name ?? line.namedText) ||
+      plain == _plainName(cookLineFood(line.namedText));
 }
 
 /// What a line with a guessed weight (`cookTakeGuessed`: a guessed spoon, or

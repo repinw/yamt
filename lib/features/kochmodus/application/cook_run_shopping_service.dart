@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/provider/item_icons.dart';
+import 'package:yamt/features/inventory/domain/cook_line_food.dart';
 import 'package:yamt/features/inventory/domain/recipe_line_icon.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_parse.dart';
@@ -63,9 +64,11 @@ class CookRunShoppingService {
         line,
         parseKochmodusLine(_parser, run, line),
       );
-      final text = cookLineLabel(line, need);
+      final text = cookRunLineLabel(run, line, need);
       lines.add((text: text, pieces: _pieces(need)));
-      if (_iconOf(run.recipeId, line.text) case final icon?) icons[text] = icon;
+      if (_iconOf(run.recipeId, cookRunLineText(run, line)) case final icon?) {
+        icons[text] = icon;
+      }
     }
     if (lines.isNotEmpty) {
       await _shopping.addMissingLines(

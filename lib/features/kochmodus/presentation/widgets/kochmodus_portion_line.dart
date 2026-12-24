@@ -215,7 +215,7 @@ class KochmodusPortionLine extends StatelessWidget {
     // Zucker" for "etwas Zucker"); next to its own count it stays ("5 Zehen
     // Knoblauch").
     final food = weighed != null || line.roughNeed
-        ? cookTextMeasure(line.line.text)?.food
+        ? cookTextMeasure(line.namedText)?.food
         : null;
     return l10n.cookAmountOf(amount, food ?? need?.name ?? line.text);
   }

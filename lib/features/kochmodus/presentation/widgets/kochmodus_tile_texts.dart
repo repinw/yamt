@@ -47,10 +47,7 @@ String kochmodusWeighQuestion(AppLocalizations l10n, KochmodusLineView line) {
   if (line.entryMissing) {
     return (weight: l10n.kochmodusEntryMissing, state: null);
   }
-  final recipe = line.parsed;
-  final replaced = line.replaced && recipe != null
-      ? l10n.kochmodusTileReplacedState(kochmodusNeedText(l10n, recipe))
-      : null;
+  final replaced = _replacedState(l10n, line);
   final toWeigh = replaced ?? l10n.kochmodusTileWeighState;
   final unit = _weightUnit(line);
   return switch (line.weight) {
@@ -87,6 +84,23 @@ String kochmodusWeighQuestion(AppLocalizations l10n, KochmodusLineView line) {
   };
 }
 
+// "statt …": the food of the line's own text where this cooking takes another
+// one, behind the recipe's amount where the cook set their own, and that amount
+// alone for the line's own food. A swapped line of free cooking says none.
+String? _replacedState(AppLocalizations l10n, KochmodusLineView line) {
+  final recipe = line.replaced ? line.parsed : null;
+  final old = switch ((line.swapped, line.swappedFrom, recipe)) {
+    (false, _, final recipe?) => kochmodusNeedText(l10n, recipe),
+    (false, _, null) || (true, null, _) => null,
+    (true, final food?, null) => food,
+    (true, final food?, final recipe?) => l10n.cookAmountOf(
+      kochmodusNeedParts(l10n, recipe).amount,
+      food,
+    ),
+  };
+  return old == null ? null : l10n.kochmodusTileReplacedState(old);
+}
+
 // The amount of the line in this cooking before its food, or the food alone:
 // without an amount, or where the only one is the recipe's rough weight, which
 // stands below.
@@ -94,7 +108,7 @@ String _title(AppLocalizations l10n, KochmodusLineView line) {
   final (:amount, :name) = kochmodusCardTitle(l10n, line);
   final food = keepNumbersWithUnits(name);
   final roughOnly = line.approxText && _weighed(line) == null;
-  return amount == null || roughOnly ? food : '$amount $food';
+  return amount == null || roughOnly ? food : l10n.cookAmountOf(amount, food);
 }
 
 // What the cook weighed, where the amount is that weight.

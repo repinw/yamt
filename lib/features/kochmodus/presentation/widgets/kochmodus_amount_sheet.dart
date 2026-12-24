@@ -163,7 +163,7 @@ class _KochmodusAmountSheetState extends State<KochmodusAmountSheet> {
                   style: textTheme.labelMedium?.copyWith(color: colors.muted),
                 ),
                 Text(
-                  need?.name ?? widget.line.line.text,
+                  need?.name ?? widget.line.namedText,
                   style: textTheme.titleLarge?.copyWith(color: colors.ink),
                 ),
                 if (parsed != null)
@@ -188,7 +188,7 @@ class _KochmodusAmountSheetState extends State<KochmodusAmountSheet> {
                 ),
                 Expanded(
                   child: Semantics(
-                    label: need?.name ?? widget.line.line.text,
+                    label: need?.name ?? widget.line.namedText,
                     child: TextField(
                       key: KochmodusAmountSheet.fieldKey,
                       controller: _controller,

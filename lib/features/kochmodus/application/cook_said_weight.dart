@@ -77,18 +77,25 @@ bool _namesFood(String name) => cookFoodWords(name).isNotEmpty;
 /// best score wins; on a tie the first line still to weigh, else the first
 /// line. Names match in the language [localeCode]. A typo of the food
 /// ("meis" for "Mais") still finds its line when no line is the food itself.
+/// A line with a swap in [swaps] is that food, and its old one only as
+/// [cookLinesSwappedFrom] says.
 CookRunLine? cookLineForFood(
   String name, {
   required List<CookRunLine> lines,
   required Map<String, InventoryItem> items,
   required String? localeCode,
+  Map<String, String> swaps = const {},
 }) {
+  final old = cookLinesSwappedFrom(name, lines, swaps);
   CookRunLine? best;
   var bestScore = 0;
   var bestToWeigh = false;
   for (final line in lines) {
     if (line.settlement case LineAssigned(:final takes)) {
-      final score = _score(name, line, takes, items, localeCode);
+      final food = old.contains(line.id)
+          ? _lineFood(line)
+          : swaps[line.id] ?? _lineFood(line);
+      final score = _score(name, food, takes, items, localeCode);
       final toWeigh = _toWeigh(line, items);
       if (score > bestScore ||
           (score > 0 && score == bestScore && toWeigh && !bestToWeigh)) {
@@ -111,6 +118,7 @@ CookRunLine? cookLineByFoodStart(
   String name, {
   required Iterable<CookRunLine> lines,
   required String measure,
+  Map<String, String> swaps = const {},
 }) {
   final said = cookFoodWords(name).join(' ');
   if (said.isEmpty) return null;
@@ -118,7 +126,9 @@ CookRunLine? cookLineByFoodStart(
     for (final line in lines)
       if (line.settlement is LineAssigned &&
           cookLineCountsIn(line, measure) &&
-          cookFoodWords(_lineFood(line)).join(' ').startsWith(said))
+          cookFoodWords(swaps[line.id] ?? _lineFood(line))
+              .join(' ')
+              .startsWith(said))
         line,
   ];
   return named.length == 1 ? named.single : null;
@@ -134,12 +144,18 @@ CookRunLine? cookLineForSaidMeasure(
   String measure, {
   required CookRunLine? whole,
   required Iterable<CookRunLine> stepLines,
+  Map<String, String> swaps = const {},
 }) {
   if (whole != null && cookLineCountsIn(whole, measure)) return whole;
   if (whole != null && stepLines.any((line) => line.id == whole.id)) {
     return null;
   }
-  return cookLineByFoodStart(name, lines: stepLines, measure: measure);
+  return cookLineByFoodStart(
+    name,
+    lines: stepLines,
+    measure: measure,
+    swaps: swaps,
+  );
 }
 
 /// The grams of [line] that a said weight adds to: what was weighed, else what
@@ -164,7 +180,8 @@ typedef CookSaidTarget = ({CookRunLine? line, int? askGrams});
 /// first. Else, and for one on the shopping list, the line of its food
 /// ([cookLineForFood]), and for a count the one whose amount it replaces
 /// ([cookLineForSaidMeasure]), [stepLineIds] being the lines of the current
-/// step. No line when none does, so the said text becomes a new one.
+/// step. No line when none does, so the said text becomes a new one. Lines go
+/// by their swaps in [swaps] (`CookRun.swaps`).
 CookSaidTarget cookLineForSaid({
   required ({int grams, String name})? weight,
   required ({int amount, String measure, String name})? count,
@@ -172,9 +189,10 @@ CookSaidTarget cookLineForSaid({
   required Map<String, InventoryItem> items,
   required String localeCode,
   required Set<String> stepLineIds,
+  Map<String, String> swaps = const {},
 }) {
   if (weight != null) {
-    final named = cookLineNamed(weight.name, lines);
+    final named = cookLineNamed(weight.name, lines, swaps: swaps);
     switch (named?.settlement) {
       case LineOpen() || LineAssigned():
         return (line: named, askGrams: null);
@@ -192,6 +210,7 @@ CookSaidTarget cookLineForSaid({
           lines: lines,
           items: items,
           localeCode: localeCode,
+          swaps: swaps,
         );
   return (
     line: count == null
@@ -201,6 +220,7 @@ CookSaidTarget cookLineForSaid({
             count.measure,
             whole: food,
             stepLines: lines.where((line) => stepLineIds.contains(line.id)),
+            swaps: swaps,
           ),
     askGrams: null,
   );
@@ -220,16 +240,15 @@ bool _toWeigh(CookRunLine line, Map<String, InventoryItem> items) =>
       CookWeightNotCounted() => false,
     };
 
-// The better of the scores of the line's food and of the items it takes, of
-// those that really are the food [name].
+// The better of the scores of the line's food [food] and of the items it
+// takes, of those that really are the food [name].
 int _score(
   String name,
-  CookRunLine line,
+  String food,
   List<ItemTake> takes,
   Map<String, InventoryItem> items,
   String? localeCode,
 ) {
-  final food = _lineFood(line);
   var best = cookNameIsFood(food, name)
       ? max(
           1,
@@ -239,7 +258,7 @@ int _score(
             localeCode: localeCode,
           ),
         )
-      : _misspells(name, food)
+      : cookFoodMisspells(name, food)
       ? 1
       : 0;
   // An item that waits with 0 next to a take is not what the line takes from.
@@ -255,30 +274,6 @@ int _score(
     best = max(best, max(1, score));
   }
   return best;
-}
-
-// Whether the last food word of [said] is a typo of a word of [food]: one
-// letter off, added or missing, not the first, in words of four letters or
-// more ("meis" for "Mais", not "Reis" for "Eis").
-bool _misspells(String said, String food) {
-  final head = cookFoodWords(said).lastOrNull;
-  if (head == null || head.length < 4) return false;
-  return cookFoodWords(food).any(
-    (word) =>
-        word.length >= 4 && word[0] == head[0] && _oneEditApart(head, word),
-  );
-}
-
-// Whether [a] and [b] differ by one letter changed, added or removed.
-bool _oneEditApart(String a, String b) {
-  if (a == b || (a.length - b.length).abs() > 1) return false;
-  final (short, long) = a.length <= b.length ? (a, b) : (b, a);
-  var i = 0;
-  while (i < short.length && short[i] == long[i]) {
-    i++;
-  }
-  final rest = short.length == long.length ? i + 1 : i;
-  return short.substring(rest) == long.substring(i + 1);
 }
 
 // [food] up to its first comma, "oder" or "und": what a bundled line names

@@ -21,7 +21,7 @@ typedef KochmodusCardHint = ({String text, bool warn});
   KochmodusLineView line,
 ) {
   final need = line.shown;
-  final text = line.line.text.trim();
+  final text = line.namedText.trim();
   // Where the recipe names no amount, the need carries the whole text.
   final food = line.parsed == null ? cookTextMeasure(text)?.food : null;
   final weighed = line.weighsInstead ? line.line.weighed : null;
