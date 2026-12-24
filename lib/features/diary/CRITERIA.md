@@ -3753,6 +3753,13 @@ Portion" for Milch and the KI estimate, and "Eier" with "Stück" only.)
 | portions of a cooked meal of the Vorrat                            | none   | none                  | none; no keyboard            | proposal |
 | a combined meal or several-food entry                              | none   | none                  | none; its foods show as today | proposal |
 
+Changed 2026-12-24 (user: "zuaten auch aufgeklappt lassen"): on the diary
+entry page and the plan page the foods of a cooked meal's portions or of a
+combined meal stand in an open ingredient list A, without X, without add
+row, amounts not tappable (inventory K134, K135); the list never folds.
+Everything else on both pages stands open too (inventory K132): the table
+and the card "Plan". Retired: "its foods show as today".
+
 The amount shows in the counted portion only when it is a count of it in
 whole tenths; else it shows in "Gramm" (session decision 2026-12-24, user
 may object):
