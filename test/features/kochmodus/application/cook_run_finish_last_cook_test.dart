@@ -11,7 +11,6 @@ import 'package:yamt/features/inventory/application/recipe_last_cook_service.dar
 import 'package:yamt/features/kochmodus/application/cook_run_finish_service.dart';
 import 'package:yamt/features/recipes/data/recipe_last_cook_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
-import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 import 'package:yamt/features/recipes/domain/recipes_exceptions.dart';
@@ -126,8 +125,8 @@ void main() {
       expect(last.meals.single.portions, 4);
     });
 
-    test('LK1: a version records its own last cooking, the original\'s '
-        'stays out', () async {
+    test('LK1: a version records its own last cooking, the '
+        "original's stays out", () async {
       await cook.start(recipeRun(versionId: 'scharf'));
 
       await finish();

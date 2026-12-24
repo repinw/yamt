@@ -212,7 +212,7 @@ void main() {
     }
   });
 
-  for (final scale in <double?>[null, 1.5, 2.0]) {
+  for (final scale in <double?>[null, 1.5, 2]) {
     final label = scale == null ? 'normal' : 'text size $scale';
 
     group('K45 ($label)', () {

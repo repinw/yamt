@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_named.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_parse.dart';
@@ -11,6 +10,7 @@ import 'package:yamt/features/kochmodus/domain/cook_meal_name.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_names_service.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_writer.dart';
@@ -24,7 +24,7 @@ import 'cook_services_harness.dart';
 // K52: a swapped line carries its new name wherever this cooking names the
 // line; the sentence of the recipe stays as it is.
 void main() {
-  final parser = const TemplateIngredientParser();
+  const parser = TemplateIngredientParser();
 
   group('cookLinesSwappedFrom', () {
     final swapped = textLine('a', '800 g Spitzkohl');
@@ -136,7 +136,7 @@ void main() {
       return cookRunLineLabel(run, base, parseKochmodusLine(parser, run, base));
     }
 
-    test('K52: without a swap the label is the recipe\'s', () {
+    test("K52: without a swap the label is the recipe's", () {
       expect(label(line.text), '800 g Spitzkohl');
     });
 
@@ -261,6 +261,7 @@ void main() {
         shopping: ShoppingListNamesService(
           list,
           ShoppingListWriter(list, iconOfItem: (_) => null),
+          now: () => cookRunStart,
         ),
         parser: parser,
         icons: container.read(itemIconsProvider.notifier),
