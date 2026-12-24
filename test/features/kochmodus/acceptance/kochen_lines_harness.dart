@@ -4,6 +4,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
+import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
 import '../../recipes/cook_run_fixtures.dart';
@@ -29,13 +30,19 @@ Future<void> openLines(
   Set<String> notWeighed = const {},
   CookRunStep? at,
   List<CookMealDraft> meals = const [],
+  List<String> steps = const ['Alles zugeben.'],
+  List<StepLines>? stepLines,
+  Map<String, String> swaps = const {},
+  Map<int, CookRunLine Function(CookRunLine)> edits = const {},
 }) async {
   final recipe = assignedRecipe(
     ingredients: lines,
-    steps: const ['Alles zugeben.'],
-    stepLines: [
-      [for (var i = 0; i < lines.length; i++) (i, foods[i])],
-    ],
+    steps: steps,
+    stepLines:
+        stepLines ??
+        [
+          [for (var i = 0; i < lines.length; i++) (i, foods[i])],
+        ],
     lineWeights: const {},
   );
   addRecipe(harness, recipe);
@@ -47,11 +54,16 @@ Future<void> openLines(
     meals: meals,
     lines: [
       for (var i = 0; i < lines.length; i++)
-        textLine('line-$i', lines[i], settlement: settlements[i]),
+        (edits[i] ?? (CookRunLine line) => line)(
+          textLine('line-$i', lines[i], settlement: settlements[i]),
+        ),
     ],
   ).useGuide(on: withGuide).guideTo(0);
   for (final id in notWeighed) {
     run = run.withNotWeighed(id);
+  }
+  for (final MapEntry(:key, :value) in swaps.entries) {
+    run = run.withSwap(key, value);
   }
   await harness.store(tester, run);
   await harness.pumpRun(tester, run.id, locale: const Locale('de'));
