@@ -8,14 +8,15 @@ extension PreparedMealTemplateCopy on PreparedMeal {
       name.trim().isNotEmpty && components.isNotEmpty && totalPortions >= 1;
 
   /// A template with [id] that keeps this meal's ingredients and amounts,
-  /// with every portion left, never eaten, and without the last pot
-  /// weighing.
+  /// with every portion left, never eaten, without the last pot weighing and
+  /// without the mark of the cooking mode.
   PreparedMeal asTemplate({required String id, required DateTime now}) =>
       copyWith(
         id: id,
         name: name.trim(),
         remainingPortions: totalPortions,
         potWeighing: null,
+        fromCookingMode: false,
         lastEatenAt: null,
         createdAt: now,
         updatedAt: now,

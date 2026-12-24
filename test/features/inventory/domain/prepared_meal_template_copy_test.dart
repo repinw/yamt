@@ -32,6 +32,16 @@ void main() {
     expect(template.createdAt, now);
   });
 
+  test('K101: a template of a meal from the cooking mode does not carry '
+      'the mark, so a meal combined from it never reads "Gekocht"', () {
+    final meal = preparedMealTestData().copyWith(fromCookingMode: true);
+    expect(meal.fromCookingMode, isTrue);
+
+    final template = meal.asTemplate(id: 'template-1', now: DateTime(2026, 10));
+
+    expect(template.fromCookingMode, isNot(isTrue));
+  });
+
   group('canBeTemplate', () {
     test('a meal with a name, an ingredient and a portion can', () {
       final meal = preparedMealTestData(name: ' Reispfanne ', totalPortions: 1);
