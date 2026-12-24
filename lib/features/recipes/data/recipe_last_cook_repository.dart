@@ -15,9 +15,7 @@ const _logName = 'RecipeLastCookRepository';
 /// The last cooking repository of the active household.
 @riverpod
 RecipeLastCookRepository recipeLastCookRepository(Ref ref) {
-  return RecipeLastCookRepository(
-    scope: ref.watch(householdDataScopeProvider),
-  );
+  return RecipeLastCookRepository(scope: ref.watch(householdDataScopeProvider));
 }
 
 /// Stores the last cooking of every recipe of a household, one encrypted
@@ -93,20 +91,37 @@ class RecipeLastCookRepository {
     );
   }
 
-  /// Loads the last cooking that made the meal [mealId], from the local cache
-  /// so it works offline; `null` when the cache holds none.
+  /// Loads the last cooking that made the meal [mealId]: from the local cache,
+  /// and from the server when the cache holds none for it, as on a phone that
+  /// has not read it yet. `null` when neither holds one, or when the server
+  /// read fails, as offline.
   Future<RecipeLastCook?> loadOfMeal(String mealId) async {
     final collection = _collection;
     if (collection == null) {
       return null;
     }
-    final lastCooks = await _openAll(
-      collection,
-      await readQueryLocalFirst(collection.reference),
-    );
-    return lastCooks.firstWhereOrNull(
+    Future<RecipeLastCook?> ofMeal(
+      QuerySnapshot<Map<String, dynamic>> snapshot,
+    ) async => (await _openAll(collection, snapshot)).firstWhereOrNull(
       (last) => last.meals.any((meal) => meal.mealId == mealId),
     );
+    final cached = await ofMeal(
+      await readQueryLocalFirst(collection.reference),
+    );
+    if (cached != null) {
+      return cached;
+    }
+    try {
+      return await ofMeal(await collection.reference.get());
+    } on FirebaseException catch (error, stackTrace) {
+      logFailure(
+        'Failed to ask the server for the last cooking of a meal.',
+        _logName,
+        error,
+        stackTrace,
+      );
+      return null;
+    }
   }
 
   /// Writes [last] in place of the one of its recipe and version.
@@ -128,9 +143,7 @@ class RecipeLastCookRepository {
       final batch = collection.reference.firestore.batch();
       for (final last in removed) {
         batch.delete(
-          collection.reference.doc(
-            _documentId(last.recipeId, last.versionId),
-          ),
+          collection.reference.doc(_documentId(last.recipeId, last.versionId)),
         );
       }
       _commit(batch);
