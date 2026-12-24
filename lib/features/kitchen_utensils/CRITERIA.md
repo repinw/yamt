@@ -557,3 +557,29 @@ And: at 2.0 the sheet can still be filled in and saved.
 Must not: at 1.0 with the keyboard open, the square cut at the top or
 stuck to the title (phone test 2026-12-23).
 Phone only: the real keyboard and how the sheet looks at 2.0.
+
+### U27 (Look) – The fields and the empty photo square show a frame
+Source: User 2026-12-24 (phone test, light design), "die felder sind viel zu
+hell auf hell ohne rahmen sieht man sie kaum"; the user's choice of variant 1
+"Gefüllt, leicht gerundet" on the canvas "Eingabefelder in der ganzen App"
+(User 2026-12-23); proposal 2026-12-24, user may object (the cursor, the white
+"Hinzufügen" on the page).
+Given: the sheet "Utensil hinzufügen" or "Utensil bearbeiten", in the light
+and in the dark design.
+Then: "Name" and "Gewicht, leer" are fields filled with the tile colour, with
+a corner radius of 12, 60 high, the label in 12 at the top inside, the value
+in 16 medium, and a frame all around:
+| State   | Frame                             | Label and text below                                                          |
+| ------- | --------------------------------- | ----------------------------------------------------------------------------- |
+| at rest | 1 px in the line colour           | grey label                                                                    |
+| focused | 2 px in the accent's text colour  | label in the same colour                                                      |
+| error   | 2 px in the colour of "fast leer" | label in the same colour; the error text under the field, 12 semi-bold, in it |
+And: the field has the same size in every state.
+And: the cursor of both fields is in the accent's text colour.
+And: the empty photo square has the same 1 px frame, and so has the square
+while it shows the pot for a photo that does not show (U12, U13).
+And: in the light design that frame contrasts with the sheet by at least
+1.5:1.
+And: in the light design each button stands out from what it lies on: "Foto
+machen" and "Galerie" are grey on the sheet, not in the colour of the fields;
+"Hinzufügen" on the page is white, in the tile colour.

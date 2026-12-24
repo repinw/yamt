@@ -29,17 +29,24 @@ class KitchenUtensilFields extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.md,
+      // Two fields and this gap are as high as the photo beside them.
+      spacing: AppSpacing.md + AppSpacing.xxs,
       children: [
         TextFormField(
           controller: nameController,
           textInputAction: TextInputAction.next,
           onChanged: (_) => onNameChanged(),
+          style: _valueStyle(context),
+          // The accent itself hardly shows on a white field.
+          cursorColor: FoodLabelColors.of(context).accentText,
           decoration: _decoration(context, l10n.kitchenUtensilNameLabel),
         ),
         TextFormField(
           controller: weightController,
           keyboardType: TextInputType.number,
+          style: _valueStyle(context),
+          // The accent itself hardly shows on a white field.
+          cursorColor: FoodLabelColors.of(context).accentText,
           decoration: _decoration(
             context,
             l10n.kitchenUtensilWeightLabel,
@@ -55,35 +62,79 @@ class KitchenUtensilFields extends StatelessWidget {
     );
   }
 
-  /// The filled field of the app, with its label inside at the top.
-  InputDecoration _decoration(BuildContext context, String label) {
-    final border = UnderlineInputBorder(
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      borderSide: BorderSide.none,
+  TextStyle? _valueStyle(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    return textTheme.labelMedium?.copyWith(
+      fontSize: AppFontSizes.titleMedium,
+      height: textTheme.bodyLarge?.height,
     );
+  }
+
+  /// The filled field of the app with a frame all around and its label inside
+  /// at the top, 60 high.
+  InputDecoration _decoration(BuildContext context, String label) {
     final theme = Theme.of(context);
+    final colors = FoodLabelColors.of(context);
+    const rest = AppSizes.hairline;
+    const marked = AppSizes.selectedBorder;
+    _FieldFrame frame(Color color, double width) => _FieldFrame(
+      borderSide: BorderSide(color: color, width: width),
+    );
     return InputDecoration(
       labelText: label,
-      // Grey also while focused; the accent is too light to read on white.
-      floatingLabelStyle: theme.textTheme.bodyLarge?.copyWith(
-        color: theme.colorScheme.onSurfaceVariant,
-      ),
+      floatingLabelStyle: WidgetStateTextStyle.resolveWith((states) {
+        final color = states.contains(WidgetState.error)
+            ? colors.low
+            : states.contains(WidgetState.focused)
+            ? colors.accentText
+            : theme.colorScheme.onSurfaceVariant;
+        return theme.textTheme.bodyLarge!.copyWith(color: color);
+      }),
       floatingLabelBehavior: FloatingLabelBehavior.always,
+      errorStyle: theme.textTheme.labelLarge?.copyWith(
+        fontSize: AppFontSizes.bodySmall,
+        color: colors.low,
+      ),
       filled: true,
-      fillColor: FoodLabelColors.of(context).tile,
-      // With this, two fields are as high as the photo beside them.
+      fillColor: colors.tile,
       contentPadding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.md,
         vertical: AppSpacing.xs + AppSpacing.xxs,
       ),
-      border: border,
-      enabledBorder: border,
-      focusedBorder: border.copyWith(
-        borderSide: BorderSide(
-          color: theme.colorScheme.primary,
-          width: AppSizes.selectedBorder,
-        ),
-      ),
+      border: frame(colors.rule, rest),
+      enabledBorder: frame(colors.rule, rest),
+      focusedBorder: frame(colors.accentText, marked),
+      errorBorder: frame(colors.low, marked),
+      focusedErrorBorder: frame(colors.low, marked),
     );
   }
+}
+
+/// A frame all around a field whose label stays inside, where an
+/// [OutlineInputBorder] puts it on the line and leaves a gap for it.
+class _FieldFrame extends OutlineInputBorder {
+  const new({required super.borderSide})
+    : super(
+        borderRadius: const BorderRadius.all(Radius.circular(AppRadius.md)),
+      );
+
+  @override
+  bool get isOutline => false;
+
+  @override
+  void paint(
+    Canvas canvas,
+    Rect rect, {
+    double? gapStart,
+    double gapExtent = 0,
+    double gapPercentage = 0,
+    TextDirection? textDirection,
+  }) => super.paint(canvas, rect, textDirection: textDirection);
+
+  // No blending between two states: it would fall back to the outline border.
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) => null;
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) => null;
 }

@@ -230,7 +230,15 @@ class _Photo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const placeholder = KitchenUtensilPotPlaceholder();
+    // The frame of the fields, so that the white square is seen.
+    final placeholder = DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: FoodLabelColors.of(context).rule),
+      ),
+      child: const KitchenUtensilPotPlaceholder(),
+    );
     final bytes = this.bytes;
     final url = this.url;
     if (bytes != null) {
