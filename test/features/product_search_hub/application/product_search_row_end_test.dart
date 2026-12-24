@@ -293,6 +293,121 @@ void main() {
     });
   });
 
+  group(
+    'K50, K62 (P1, user 2026-12-24): a typed amount, the packs hold less',
+    () {
+      const gram = InventoryAmountUnit.gram;
+      const piece = InventoryAmountUnit.piece;
+
+      ProductSearchRow typedOwn(
+        List<InventoryItem> packs,
+        double typed, {
+        double? take,
+      }) => ProductSearchRow(
+        id: 'typed',
+        foodKey: packs.first.name,
+        source: ProductSearchOwnPackSource(packs),
+        name: packs.first.name,
+        per100Ml: false,
+        nutrition: fullLabel(58),
+        typedTake: CollectedMeasure(take ?? typed, gram),
+        typedView: (forAmount: CollectedMeasure(typed, gram), saysBasis: false),
+      );
+
+      ProductSearchRowEnd? endOf({
+        required ProductSearchRow row,
+        bool isDiary = true,
+        List<InventoryItem> vorrat = const [],
+      }) => productSearchRowEnd(
+        row,
+        isDiary: isDiary,
+        offersPlus: true,
+        vorrat: vorrat,
+      );
+
+      InventoryItem apfel(int left) =>
+          vorratFood('Apfel', left: left, unit: piece, serving: 125);
+
+      test('200 g typed, 1 Stück of 125 g left: "1 Stück"', () {
+        final end = endOf(row: typedOwn([apfel(1)], 200, take: 125));
+
+        expect(_amount(end), (1, piece));
+        expect((end! as ProductSearchAmountEnd).isTyped, isFalse);
+      });
+
+      test('400 g typed, 3 Stück of 125 g left: "3 Stück"', () {
+        expect(_amount(endOf(row: typedOwn([apfel(3)], 400, take: 375))), (
+          3,
+          piece,
+        ));
+      });
+
+      test('200 g typed, 3 Stück of 125 g left (375 g, enough): "200 g"', () {
+        expect(_amount(endOf(row: typedOwn([apfel(3)], 200))), (200, gram));
+      });
+
+      test('200 g typed, an own pack with 100 g left: "100 g"', () {
+        final pack = vorratFood('Skyr', left: 100, initial: 500);
+
+        expect(_amount(endOf(row: typedOwn([pack], 200, take: 100))), (
+          100,
+          gram,
+        ));
+      });
+
+      test('200 g typed, an opened pack with 100 g and a closed one with '
+          '500 g: "200 g"', () {
+        final packs = [
+          vorratFood('Skyr', left: 100, initial: 500, id: 'opened'),
+          vorratFood('Skyr', id: 'closed'),
+        ];
+
+        expect(_amount(endOf(row: typedOwn(packs, 200))), (200, gram));
+      });
+
+      test('200 g typed, a brand hit whose barcode lies in the Vorrat with '
+          '100 g left (S37): "100 g"', () {
+        final stock = vorratFood(
+          'Quark',
+          left: 100,
+          initial: 500,
+          barcode: '4000000000099',
+        );
+        final row = ProductSearchRow(
+          id: 'hit',
+          foodKey: 'skyr',
+          source: ProductSearchHitSource(
+            hit('Skyr', brand: 'Milbona', code: '4000000000099', size: '500 g'),
+          ),
+          name: 'Milbona',
+          per100Ml: false,
+          nutrition: fullLabel(63),
+          typedTake: const CollectedMeasure(100, gram),
+          typedView: (
+            forAmount: const CollectedMeasure(200, gram),
+            saysBasis: false,
+          ),
+        );
+
+        expect(_amount(endOf(row: row, vorrat: [stock])), (100, gram));
+      });
+
+      test('200 g typed, 4 Stück without a piece weight: "200 g"', () {
+        final brot = vorratFood('Brötchen', left: 4, unit: piece);
+
+        expect(_amount(endOf(row: typedOwn([brot], 200))), (200, gram));
+      });
+
+      test('Vorrat, 500 g typed, own Apfel 1 Stück: "500 g", the plus adds '
+          '500 g', () {
+        final end = endOf(row: typedOwn([apfel(1)], 500), isDiary: false);
+
+        expect(_amount(end), (500, gram));
+        expect((end! as ProductSearchAmountEnd).isTyped, isTrue);
+      });
+    },
+  );
+
   group('K24: whole pieces eaten of a pack', () {
     final eggs = vorratFood(
       'Eier',

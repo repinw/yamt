@@ -227,6 +227,12 @@ class ProductSearchRowContent extends StatelessWidget {
           )
       else
         l10n.productSearchNutritionMissing,
+      // The plus takes less than typed, so both amounts are read.
+      if (this.end case ProductSearchAmountEnd(isTyped: false))
+        if (row.typedView?.forAmount case final typed?)
+          l10n.productSearchForAmount(
+            productSearchAmountText(l10n, typed.value, typed.unit),
+          ),
       if (end != null)
         if (this.end case ProductSearchAmountEnd(isTyped: true))
           l10n.productSearchForAmount(end)
