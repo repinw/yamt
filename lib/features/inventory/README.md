@@ -52,7 +52,11 @@ and inventory-backed calorie handoff context.
   400 g Dose Tomaten"; a type number stays: "Weizenmehl Type 405").
   `cookLineFoodPhrase` is the words as they stand, without amount, measure,
   brackets and what follows a comma, and keeps lowercase adjectives ("rote
-  Linsen"). They live beside the matching lexicon they need; `kochmodus` and
+  Linsen"). `cookRunLineName` and `cookRunLineText` give the name and the text
+  of a line in a cooking, with its swap (`CookRun.swaps`) in place of its own
+  food; `cookLineWithFood` puts a food into a text ("800 g Chinakohl" for "800 g
+  Spitzkohl"), or gives the food alone when the text does not hold the name as
+  it stands. They live beside the matching lexicon they need; `kochmodus` and
   `cookbook_new` read them.
 - The match lexicon (`IngredientMatchLexicon`), with its kind words
   (`kindWords`: colours and kinds such as "schwarz", "rot", "grün",
@@ -488,7 +492,12 @@ already documented as a reusable presentation surface.
   `withPortionsSplit`) only while every portion of it is there, it is out of
   the pot, in portions, and has no open row. The food, its nutrients, and its
   weight stay; only the portions change, and a weighing counts its portions
-  anew. Afterwards the eat page's amount is one portion again. The reason is
+  anew. "Every portion is there" (`PreparedMealRules.hasEveryPortion`, also for
+  "editIngredients") holds up to a rounding rest
+  (`preparedMealPortionRest`, 1e-9): eating by grams and giving it back leaves
+  rests such as 5.999999999999999 of 6, and without the tolerance "Anders
+  teilen" and the ingredient edit would stay off after the entry is deleted. A
+  meal with every portion left again drops that rest. Afterwards the eat page's amount is one portion again. The reason is
   the return of a portion: after eating, deleting the diary entry could give
   the right food back only with a new stored field, which older app versions
   would misread, or with a second meal for the rest; and a second meal cannot
