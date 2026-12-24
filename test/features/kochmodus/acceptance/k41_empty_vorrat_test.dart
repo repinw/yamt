@@ -168,7 +168,10 @@ void main() {
     await tapPlace(tester, harness, 'Portionen');
     expect(toStock(), findsOneWidget);
     expect(tester.widget<ButtonStyleButton>(toStock()).onPressed, isNull);
-    expect(find.text('Salz: erst wiegen oder entfernen'), findsOneWidget);
+    expect(
+      find.text('Salz: anderes Lebensmittel wählen oder entfernen'),
+      findsOneWidget,
+    );
   });
 
   for (final way in ['Nicht wiegen', 'Weglassen']) {
@@ -192,7 +195,10 @@ void main() {
 
       expect(toStock(), findsOneWidget);
       expect(tester.widget<ButtonStyleButton>(toStock()).onPressed, isNotNull);
-      expect(find.text('Salz: erst wiegen oder entfernen'), findsNothing);
+      expect(
+        find.text('Salz: anderes Lebensmittel wählen oder entfernen'),
+        findsNothing,
+      );
     });
   }
 }
