@@ -316,7 +316,9 @@ server answers `kartoffel`, `bruehe` and `zwiebel`, the rows show these
 drawings; without an answer they show "K", "G" and "Z". A Vorrat item of
 the same name may give its icon (G1, step 3); that is an icon, never its
 photo, and never a "da". A line with an own assignment whose Vorrat item
-has no photo shows that item's icon (core widgets G15).
+has no photo shows that item's icon, and when the item has no icon either,
+the line's own drawn icon, else the letter (core widgets G15; changed
+2026-12-24, kochmodus K55).
 
 ### R7 – The Rezeptidee window shows no check by name
 Source: user decision 2026-12-04 (Lücke 5: the check in the Rezeptidee
