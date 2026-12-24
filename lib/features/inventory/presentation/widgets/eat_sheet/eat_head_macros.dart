@@ -93,9 +93,14 @@ class EatHeadMacros extends StatelessWidget {
     // Rows stand closer together, so a head at large text stays whole.
     final top = asRows ? AppSpacing.xs : AppFoodLabel.headMacrosTop;
     final gap = asRows ? AppSpacing.xxs : AppSpacing.tight;
+    final energy = _wordStyle(context).copyWith(
+      color: FoodLabelColors.of(context).ink,
+      fontWeight: FontWeight.w700,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // The kcal stand like a macro row: word left, value right.
         if (showsEnergy)
           Padding(
             padding: EdgeInsets.fromLTRB(
@@ -104,14 +109,14 @@ class EatHeadMacros extends StatelessWidget {
               AppSpacing.xxl,
               gap,
             ),
-            child: Text(
-              l10n.eatPageHeadEnergy(
-                eatHeadKcal(l10n, facts) ?? l10n.eatPageAmountUnknown,
-              ),
+            child: KeyedSubtree(
               key: const Key('eat_head_brennwert'),
-              style: _wordStyle(context).copyWith(
-                color: FoodLabelColors.of(context).ink,
-                fontWeight: FontWeight.w700,
+              child: _row(
+                word: Text(l10n.caloriesNutritionTableEnergy, style: energy),
+                value: Text(
+                  eatHeadKcal(l10n, facts) ?? l10n.eatPageAmountUnknown,
+                  style: context.graphitRegularNumberOn(energy),
+                ),
               ),
             ),
           ),
@@ -168,14 +173,7 @@ class EatHeadMacros extends StatelessWidget {
     return KeyedSubtree(
       key: Key('eat_head_macro_$id'),
       child: asRows
-          ? Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              spacing: AppSpacing.xs,
-              children: [
-                Flexible(child: word),
-                number,
-              ],
-            )
+          ? _row(word: word, value: number)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: AppSpacing.xxs,
@@ -183,4 +181,13 @@ class EatHeadMacros extends StatelessWidget {
             ),
     );
   }
+
+  static Widget _row({required Widget word, required Widget value}) => Row(
+    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    spacing: AppSpacing.xs,
+    children: [
+      Flexible(child: word),
+      value,
+    ],
+  );
 }
