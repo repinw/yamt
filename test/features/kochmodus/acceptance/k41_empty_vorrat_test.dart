@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portion_line.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
@@ -33,12 +34,13 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     List<CookMealDraft> meals = const [],
+    String food = 'Salz',
   }) async {
     final recipe = assignedRecipe(
-      ingredients: const ['Salz'],
-      steps: const ['Salz zugeben.'],
-      stepLines: const [
-        [(0, 'Salz')],
+      ingredients: [food],
+      steps: ['$food zugeben.'],
+      stepLines: [
+        [(0, food)],
       ],
       lineWeights: const {},
     );
@@ -49,7 +51,7 @@ void main() {
       pots: CookPotsChosen(pots: const [pan], inCans: false),
       steps: recipe.recipeInstructions,
       meals: meals,
-      lines: [textLine('line-0', 'Salz', settlement: const LineIgnored())],
+      lines: [textLine('line-0', food, settlement: const LineIgnored())],
     ).useGuide(on: true).guideTo(0);
     await harness.store(tester, run);
     await openPage(
@@ -116,11 +118,15 @@ void main() {
 
   // The found food has no size (counted in packs): nobody knows how much of
   // the pack 5 g are, so the line takes nothing and the end waits for it
-  // (`CookLineWithoutTake`).
-  Future<void> foundWithoutSize(WidgetTester tester) async {
-    answer = () => newPackFood(namedStock('salt', 'Salz', 500), amount: 500);
+  // (`CookLineWithoutTake`). Whatever the line is called.
+  Future<void> foundWithoutSize(
+    WidgetTester tester, {
+    required String food,
+  }) async {
+    answer = () => newPackFood(namedStock('pack', food, 500), amount: 500);
     await open(
       tester,
+      food: food,
       meals: const [
         CookMealDraft(
           potId: 'pan',
@@ -160,45 +166,61 @@ void main() {
     matching: find.bySubtype<ButtonStyleButton>(),
   );
 
-  testWidgets('K41: a found food without a size: the line weighs 5 g, the '
-      'end waits and the page names this line', (tester) async {
-    await foundWithoutSize(tester);
+  String waits(String food) =>
+      '$food: anderes Lebensmittel wählen oder entfernen';
 
-    expect((await stored(tester, harness)).lineOf('line-0')!.weighed, 5);
-    await tapPlace(tester, harness, 'Portionen');
+  void expectFinishes(WidgetTester tester, String food) {
     expect(toStock(), findsOneWidget);
-    expect(tester.widget<ButtonStyleButton>(toStock()).onPressed, isNull);
-    expect(
-      find.text('Salz: anderes Lebensmittel wählen oder entfernen'),
-      findsOneWidget,
-    );
-  });
+    expect(tester.widget<ButtonStyleButton>(toStock()).onPressed, isNotNull);
+    expect(find.text(waits(food)), findsNothing);
+  }
 
-  for (final way in ['Nicht wiegen', 'Weglassen']) {
-    testWidgets('K41: "$way" on that line lets the cooking finish', (
+  for (final food in ['Salz', 'Petersilie']) {
+    testWidgets('K41: a found food without a size: the line "$food" weighs '
+        '5 g, the end waits and the page names this line', (tester) async {
+      await foundWithoutSize(tester, food: food);
+
+      expect((await stored(tester, harness)).lineOf('line-0')!.weighed, 5);
+      await tapPlace(tester, harness, 'Portionen');
+      expect(toStock(), findsOneWidget);
+      expect(tester.widget<ButtonStyleButton>(toStock()).onPressed, isNull);
+      expect(find.text(waits(food)), findsOneWidget);
+    });
+
+    for (final way in ['Nicht wiegen', 'Weglassen']) {
+      testWidgets('K41: "$way" on the line "$food" lets the cooking '
+          'finish', (tester) async {
+        await foundWithoutSize(tester, food: food);
+        await tapPlace(tester, harness, '1');
+        await tester.tap(find.byKey(tileKey('line-0')));
+        await harness.idle(tester);
+        final sheet = find.byType(BottomSheet);
+        expect(
+          find.descendant(of: sheet, matching: find.text(way)),
+          findsOneWidget,
+          reason: 'a way out: "$way"',
+        );
+        await tester.tap(find.descendant(of: sheet, matching: find.text(way)));
+        await harness.idle(tester);
+
+        await tapPlace(tester, harness, 'Portionen');
+
+        expectFinishes(tester, food);
+      });
+    }
+
+    testWidgets('K41: removing the line "$food" lets the cooking finish', (
       tester,
     ) async {
-      await foundWithoutSize(tester);
-      await tapPlace(tester, harness, '1');
-      await tester.tap(find.byKey(tileKey('line-0')));
-      await harness.idle(tester);
-      final sheet = find.byType(BottomSheet);
-      expect(
-        find.descendant(of: sheet, matching: find.text(way)),
-        findsOneWidget,
-        reason: 'a way out: "$way"',
-      );
-      await tester.tap(find.descendant(of: sheet, matching: find.text(way)));
-      await harness.idle(tester);
-
+      await foundWithoutSize(tester, food: food);
       await tapPlace(tester, harness, 'Portionen');
+      final remove = find.byKey(KochmodusPortionLine.removeKey('line-0'));
+      await tester.ensureVisible(remove);
+      await harness.idle(tester);
+      await tester.tap(remove);
+      await harness.idle(tester);
 
-      expect(toStock(), findsOneWidget);
-      expect(tester.widget<ButtonStyleButton>(toStock()).onPressed, isNotNull);
-      expect(
-        find.text('Salz: anderes Lebensmittel wählen oder entfernen'),
-        findsNothing,
-      );
+      expectFinishes(tester, food);
     });
   }
 }
