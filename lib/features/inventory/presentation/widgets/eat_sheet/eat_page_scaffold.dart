@@ -192,7 +192,7 @@ class EatPageScaffold extends StatelessWidget {
     );
     const scrollKey = Key('eat_page_scroll_part');
 
-    return Scaffold(
+    final page = Scaffold(
       backgroundColor: colors.paper,
       body: switch (head) {
         // The picture reaches the top edge, so the head pads the status bar
@@ -265,6 +265,15 @@ class EatPageScaffold extends StatelessWidget {
                 ),
               ),
             ),
+    );
+    if (!isDocked) return page;
+    // A tap beside the fields, buttons and rows, which take their own taps,
+    // closes the keyboard; what was typed stays (K124).
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      excludeFromSemantics: true,
+      onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+      child: page,
     );
   }
 }
