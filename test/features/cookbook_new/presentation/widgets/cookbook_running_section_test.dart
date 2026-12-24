@@ -88,7 +88,7 @@ void main() {
       ],
     );
 
-    expect(find.text('Choose pots'), findsOneWidget);
+    expect(find.text('Choose utensils'), findsOneWidget);
     // Both lines of the fixture are still open.
     expect(find.text('2 still open'), findsOneWidget);
     expect(find.text('Paused until shopped'), findsOneWidget);
