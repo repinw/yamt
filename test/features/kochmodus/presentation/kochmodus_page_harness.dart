@@ -19,6 +19,7 @@ import 'package:yamt/features/inventory/data/prepared_meal_template_repository.d
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_repository.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
+import 'package:yamt/features/kochmodus/presentation/controllers/cook_timer_alarm_controller.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -65,7 +66,9 @@ void addRecipe(KochmodusCookingHarness harness, PreparedMeal recipe) {
 /// [overrides] come last, and [routes] are what the page may push. The app
 /// speaks [locale]. When [overrides] bring their own Vorrat repository,
 /// [ownVorrat] leaves out the harness's; without [retries] a failed load
-/// stays failed instead of being tried again.
+/// stays failed instead of being tried again. [alarmsListened] keeps the
+/// controller of the timer alarms alive, as `CookTimerAlarmListener` of the
+/// app does.
 Future<void> openPage(
   WidgetTester tester,
   KochmodusCookingHarness harness,
@@ -76,6 +79,7 @@ Future<void> openPage(
   Locale locale = const Locale('en'),
   bool ownVorrat = false,
   bool retries = true,
+  bool alarmsListened = false,
 }) async {
   // A tall screen, so every row of a long step is built.
   tester.view
@@ -132,6 +136,9 @@ Future<void> openPage(
   );
   addTearDown(container.dispose);
   harness.container = container;
+  if (alarmsListened) {
+    container.listen(cookTimerAlarmControllerProvider, (_, _) {});
+  }
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,

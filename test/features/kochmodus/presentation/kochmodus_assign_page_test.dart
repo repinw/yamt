@@ -47,6 +47,7 @@ void main() {
     harness,
     KochmodusAssignPage(recipeId: recipeId, portions: portions, line: line),
     routes: [_cookRoute],
+    alarmsListened: true,
   );
 
   Future<CookRun?> stored(WidgetTester tester) =>
