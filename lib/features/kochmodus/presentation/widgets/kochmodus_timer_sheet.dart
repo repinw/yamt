@@ -6,6 +6,7 @@ import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/cook_timer_alarm_controller.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_weigh_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// What "Timer" on the cooking list offers.
@@ -15,11 +16,17 @@ const kochmodusTimerChoices = [
   Duration(minutes: 15),
 ];
 
-/// "Timer": one big button per duration; a tap starts the timer [name].
-/// Says when the timer may not ring as it should ([KochmodusTimerHint]).
+/// "Timer": one big button per duration; a tap starts the timer [name]. With
+/// [otherTime], "Andere Zeit" takes any number of minutes. Says when the timer
+/// may not ring as it should ([KochmodusTimerHint]).
 class KochmodusTimerSheet extends StatelessWidget {
   /// Creates the sheet.
-  const new({required this.name, required this.choices, super.key});
+  const new({
+    required this.name,
+    required this.choices,
+    required this.otherTime,
+    super.key,
+  });
 
   /// Key of the button of the choice at [index].
   static ValueKey<String> choiceKey(int index) =>
@@ -41,18 +48,31 @@ class KochmodusTimerSheet extends StatelessWidget {
   /// The durations offered, in their order.
   final List<Duration> choices;
 
+  /// Whether "Andere Zeit" is offered, as for a free timer.
+  final bool otherTime;
+
   /// Shows the sheet and returns the chosen duration, or `null` when it is
   /// closed.
   static Future<Duration?> show(
     BuildContext context, {
     required String name,
     required List<Duration> choices,
+    required bool otherTime,
   }) => showModalBottomSheet<Duration>(
     context: context,
+    isScrollControlled: true,
     useRootNavigator: true,
     showDragHandle: true,
-    builder: (_) => KochmodusTimerSheet(name: name, choices: choices),
+    builder: (_) =>
+        KochmodusTimerSheet(name: name, choices: choices, otherTime: otherTime),
   );
+
+  // The keypad lies over the sheet; closing it comes back here.
+  Future<void> _pickOtherTime(BuildContext context) async {
+    final minutes = await KochmodusWeighSheet.showMinutes(context, title: name);
+    if (minutes == null || !context.mounted) return;
+    Navigator.of(context).pop(Duration(minutes: minutes));
+  }
 
   /// [duration] as a button names it: "5 Min", "30 Sek" below a minute,
   /// or "1 Min 30 Sek".
@@ -84,7 +104,8 @@ class KochmodusTimerSheet extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final muted = textTheme.bodySmall?.copyWith(color: colors.muted);
     return SafeArea(
-      child: Padding(
+      // Scrolls where large text makes the sheet higher than the screen.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.xl,
           0,
@@ -123,6 +144,14 @@ class KochmodusTimerSheet extends StatelessWidget {
               ],
             ),
             Text(l10n.kochmodusTimerSheetHint, style: muted),
+            if (otherTime)
+              OutlinedButton(
+                onPressed: () => unawaited(_pickOtherTime(context)),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(AppGraphit.toolButton),
+                ),
+                child: Text(l10n.kochmodusTimerOtherTime),
+              ),
             const KochmodusTimerHint(),
           ],
         ),

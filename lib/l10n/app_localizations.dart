@@ -14203,6 +14203,12 @@ abstract class AppLocalizations {
   /// **'One tap starts it.'**
   String get kochmodusTimerSheetHint;
 
+  /// Button in the timer sheet that opens the number pad to type a duration in minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Other time'**
+  String get kochmodusTimerOtherTime;
+
   /// Title of the Vorrat picker of one ingredient; the ingredient stands above it.
   ///
   /// In en, this message translates to:

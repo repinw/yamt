@@ -1778,16 +1778,18 @@ and feature description docs. This is product-facing; architecture rules stay in
   reads like the other small text, not as a warning. A step has no "Noch zu
   wiegen". Above the buttons, "Danach: …" says what comes next: the next
   step, after the last one "Essen wiegen und in Portionen teilen" ("In
-  Portionen teilen" with "Ohne Topf"). A swipe left or right changes the step: the step follows the finger, and
+  Portionen teilen" with "Ohne Topf"). A swipe left or right changes the step: the step follows the finger, the bar marks the new step as soon as the finger is up, and
   "Nächster Schritt" and "Zurück" slide to the neighbour. A left-out ingredient
   is struck through on its tile.
   "Zurück" on the first step goes to "Utensilien". Next to "Schritt N von M" the
   switch "Schritt | Zutaten" shows every ingredient of the cooking with its
   state and the steps that use it, with "Wiegen" or "Doch dazugeben" where that
   helps, and a "Timer" under the last one. Besides the buttons for the times of a step, "Timer" starts a free timer on
-  every step. A running timer is a card with the rest time large, its name
-  under it, "+1 Min" and "Stopp"; a timer that rang turns the card to the
-  accent colour with "Zeit ist um" and "Fertig". A tap on a single time in a step starts the timer at
+  every step. It is named after the step ("Schritt 1", a second one "Schritt 1
+  · 2"; on a step with its own time the free timer is "Schritt 4 · 2") and offers "5 Min", "10 Min", "15 Min" and "Andere Zeit" for any number
+  of minutes on a number pad. All running timers share one flat card with one
+  row each: the rest time, the name, "+1 Min" and "Stopp"; a timer that rang
+  turns its row to the accent colour with "Zeit ist um" and "Fertig". A tap on a single time in a step starts the timer at
   once, none while a timer of that name still counts; a span of two times asks which end. When notifications are off
   or Android may let the timer ring late, a hint with "Erlauben" stands under
   the times. Lines added while cooking sit under "Gerade dazu".

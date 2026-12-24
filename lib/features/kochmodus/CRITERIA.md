@@ -1125,8 +1125,8 @@ the timer row of K43 as a timer started there does, and counts down from
 5:00.
 And: the free timer starts beside a running timer of the step as the
 button under "Zutaten" does today (proposal 2026-12-24, user may object).
-Where the free timer sits and how the timer row looks are not fixed
-here: the user picks them from pictures (caller 2026-12-24).
+Where the free timer sits: K58; how the timers look: K57; its name and
+its sheet: K66.
 And: what this list does not name stays as it is: the timer hint with
 "Erlauben" (W2) and the menu with "Verwerfen" (D1). The line "Gehört: …"
 goes when I go to another place (K56).
@@ -1308,6 +1308,10 @@ Given: at step 4 I tapped "2 Min starten".
 | tap "Fertig"        | the timer row is gone and the alarm stops, as "Stopp" did before   |
 | tap "+1 Min"        | the timer counts one more minute, as today                         |
 And: after "Fertig", "2 Min starten" starts a new timer.
+And: from the moment the row says "Zeit ist um", "+1 Min" looks and works
+as a button that can be tapped; it is never grey or locked for a moment
+(second phone test 2026-12-24: grey for about a second, then it worked;
+proposal 2026-12-24, user may object).
 Must not, on a rung timer: "Stopp"; the word "fertig" beside "Fertig".
 
 ### K44 – Examples show only after a tap on "Sprechen" or "Schreiben"
@@ -1664,7 +1668,39 @@ Source of this section: the phone test of 2026-12-24, the user's answer
 "Ja, so beheben" (2026-12-24) to the proposals made after it, and his
 choice of timer variant "A" from the picture with three variants.
 
-K57 (Look): A timer is a rounded card like the other cards, in the same place at the bottom. On the left the time stands large, under it the name ("Schritt 2"), with no symbol; on the right "+1 Min" and "Stopp" are filled buttons at least 48 high. Once it rang it is the same card in the accent color, with "Zeit ist um" in place of the time, "+1 Min" and "Fertig", "Fertig" dark. At a large text the buttons stay words and move under the time. Each running timer has its own card. The soonest one's card always shows whole with its buttons; the others scroll below it, so the bar stays low and the step above stays usable. Of two timers the second one's time is never cut: at a normal text both cards show whole, at a large text the first card and the second one's time. What the buttons do stays as in K43. Source: user 2026-12-24 ("das sieht hässlich aus die stoppuhr anzeige", then variant "A"); words instead of symbols at a large text, and what shows of several timers: session decision 2026-12-24, user may object.
+### K57 (Look) – All running timers share one flat card
+Source: user 2026-12-24 ("das sieht hässlich aus die stoppuhr anzeige",
+then variant "A"); second phone test 2026-12-24 ("die timer sind etwas
+groß geraten, sie verdecken den bildschirm schon bei 2 offenen", then
+variant "A" of the picture `kochen-fertig-321-timer-flacher.png`, middle
+column "Eine flache Zeile je Timer"). Words instead of symbols at a large
+text, what shows of several timers, the row height and the large-text
+layout: session decision 2026-12-24 and proposal 2026-12-24, user may
+object.
+Replaced 2026-12-24 (second phone test): before, each timer had its own
+card, the time large with the name under it.
+Given: at step 2 a 1-minute timer runs, and a free timer from step 1 runs
+with 5:44 left.
+Then: one rounded card at the bottom, above "Sprechen" and "Schreiben",
+holds both timers, one flat row each, with a thin rule between the rows.
+And: each row shows, on one line from left to right: the time ("0:58"),
+the name beside it ("Schritt 2"), then "+1 Min" and "Stopp".
+And: "+1 Min" and "Stopp" look lower than the old buttons, but each keeps
+a touch area at least 48 high.
+And: the row with the least time left stands first.
+| Timer   | Its row                                                                  |
+| ------- | ------------------------------------------------------------------------ |
+| counting | "0:58", "Schritt 2", "+1 Min", "Stopp", on the card's colour            |
+| rung    | in the accent colour: "Zeit ist um", "Schritt 2", "+1 Min", "Fertig" dark |
+| Text size, timers | What shows                                                                 |
+| ----------------- | -------------------------------------------------------------------------- |
+| 1.0, two          | both rows whole; the card is clearly lower than the two cards of before, each row at most 56 high |
+| 1.0, three        | two rows whole; the third scrolls inside the card, the card does not grow   |
+| 1.5 or 2.0, two   | the first row whole; "+1 Min" and "Stopp" (or "Fertig") may go under its time and name, inside the same row; the second row's time shows whole, the rest scrolls inside the card |
+And: at every size the buttons stay words, no digit of a time is cut, and
+a time never splits; the step above stays usable.
+And: what the buttons do stays as in K43.
+Phone only: that two timers no longer cover the step.
 
 K58 (Look): On a step the free "Timer" is a filled button beside "1 Min starten", as high and as round as it; where there is too little room it goes onto the next line. Source: user 2026-12-24, "Ja, so beheben" (picture of variant "A").
 
@@ -1681,3 +1717,49 @@ K63 (Look): The light part of the switch "Schritt | Zutaten" lies whole inside t
 K64 (Look): At a large text "Topf oder Pfanne hinzufügen" has air above and below its words inside the button. Source: phone test 2026-12-24, user 2026-12-24, "Ja, so beheben".
 
 K65 (Look): On the last page after portioning the carbs are written "Kohlenhydrate" where the three macros fit on one line, else "Kohlenh."; the order and colors fat, carbs, protein stay. Source: phone test 2026-12-24 ("Kohlenh." although there was room), user 2026-12-24, "Ja, so beheben".
+
+### K66 – A free timer is named after its step and takes any time
+Source: second phone test 2026-12-24 (a free timer started on step 1 read
+"Timer 1"; the sheet had only 5, 10 and 15 minutes), told to the user, no
+objection; the number keys of "Wiegen" (K41). Names in the table, limits
+and the button text: proposal 2026-12-24, user may object.
+Name of a free timer: the names of a step's own times stay free for its
+own time buttons. A step with one time keeps "Schritt 4" for it, a step
+with two times "Schritt 4 · 1" and "Schritt 4 · 2", as today. A free or spoken timer
+there takes the next free name, whether the own timer runs or not
+(session decision 2026-12-24, user may object). The example's step 1 and
+step 2 have no time; step 4 has one ("2 Minuten").
+| Started                                                   | Name                       |
+| --------------------------------------------------------- | -------------------------- |
+| free on step 1, view "Schritt"                             | "Schritt 1"                |
+| free on step 1, a second one while the first runs          | "Schritt 1 · 2"            |
+| free on step 4, "2 Min starten" not running                | "Schritt 4 · 2"            |
+| free on step 4, while "2 Min starten" runs                 | "Schritt 4 · 2"            |
+| free on step 4, view "Zutaten"                             | "Schritt 4 · 2" (the step the bar marks) |
+| said "Timer 5 Minuten" on step 4                           | "Schritt 4 · 2"            |
+| then "2 Min starten" tapped on step 4                      | starts as "Schritt 4" beside it; both count |
+| free on a step with two times                              | "Schritt 4 · 3"            |
+| on the cooking list, without the guide (K37)               | "Timer 1", then "Timer 2", as today |
+| said "Timer 5 Minuten" on step 2, guide on                 | "Schritt 2"                |
+| said "Timer 5 Minuten" again on step 2, the first runs     | "Schritt 2 · 2"            |
+| said "Timer 5 Minuten" on the cooking list, without the guide | no timer starts; it shows only as heard, as today |
+And: a spoken timer follows the same rule as a free one, so one card never
+shows two kinds of names (session decision 2026-12-24, user may object).
+And: a double tap on the same own time button ("2 Min starten") still
+starts only one timer, as today.
+And: the phone notification carries the same name: "Schritt 1 läuft",
+"Schritt 1 ist abgelaufen".
+The sheet of the free timer:
+| I do                                   | Afterwards                                         |
+| -------------------------------------- | -------------------------------------------------- |
+| tap "5 Min", "10 Min" or "15 Min"      | the timer starts at once, one tap, as today        |
+| tap "Andere Zeit"                      | the number in minutes and the keys 0 to 9 and ⌫ of "Wiegen" show, with the main button |
+| type 3                                 | the main button reads "3 Min starten"; a tap starts 3:00 |
+| type 20                                | "20 Min starten"; a tap starts 20:00               |
+| type nothing, or 0                     | the main button is off                             |
+| type 999                               | "999 Min starten"                                  |
+| try a fourth digit                     | nothing changes; at most 999 minutes               |
+Must not: a new kind of time input (a wheel, a clock face).
+
+### K67 (Look) – Two-line main buttons keep a margin
+K67 (Look): At text size 1.5 and 2.0, when a main button at the bottom of the cooking page wraps to two lines ("Fertig · Portionieren", "In den Vorrat legen"), its words keep a visible margin above and below inside the button and never touch its edge. Source: second phone test 2026-12-24 (both buttons touched the top and bottom edge at 1.5); proposal 2026-12-24, user may object.

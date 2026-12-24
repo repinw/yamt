@@ -274,7 +274,8 @@ void main() {
         tester,
         'recipe-t1',
       )).timers.single;
-      expect(timer.label, l10n.kochmodusTimerName(1));
+      // K66: with the guide a spoken timer is named after the step.
+      expect(timer.label, l10n.kochmodusGuideTimerLabel(2));
       expect(
         timer.endsAt,
         atMoment(kochmodusTestStart.add(const Duration(minutes: 5))),
@@ -307,7 +308,8 @@ void main() {
       final timers = (await harness.storedRun(tester, 'recipe-t1')).timers;
       expect(timers.map((t) => t.label), [
         l10n.kochmodusGuideTimerLabel(2),
-        l10n.kochmodusTimerName(1),
+        // K66: a second timer of the step is "Schritt 2 · 2".
+        l10n.kochmodusGuideTimerLabelNumbered(2, 2),
       ]);
       expect(
         timers.last.endsAt,
@@ -316,8 +318,10 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('a second spoken timer is "Timer 2", and the Timer button '
-        'goes on with the same numbering', (tester) async {
+    testWidgets('a second spoken timer is "Schritt 2 · 2", and the Timer '
+        'button under "Zutaten" goes on with the numbering (K66)', (
+      tester,
+    ) async {
       await open(tester, _run(steps: steps, guide: true).guideTo(1));
       final l10n = harness.l10n(tester);
 
@@ -330,8 +334,8 @@ void main() {
 
       var timers = (await harness.storedRun(tester, 'recipe-t1')).timers;
       expect(timers.map((t) => t.label), [
-        l10n.kochmodusTimerName(1),
-        l10n.kochmodusTimerName(2),
+        l10n.kochmodusGuideTimerLabel(2),
+        l10n.kochmodusGuideTimerLabelNumbered(2, 2),
       ]);
 
       await tester.tap(find.byKey(KochmodusViewSwitch.ingredientsKey));
@@ -343,9 +347,9 @@ void main() {
 
       timers = (await harness.storedRun(tester, 'recipe-t1')).timers;
       expect(timers.map((t) => t.label), [
-        l10n.kochmodusTimerName(1),
-        l10n.kochmodusTimerName(2),
-        l10n.kochmodusTimerName(3),
+        l10n.kochmodusGuideTimerLabel(2),
+        l10n.kochmodusGuideTimerLabelNumbered(2, 2),
+        l10n.kochmodusGuideTimerLabelNumbered(2, 3),
       ]);
       await close(tester);
     });

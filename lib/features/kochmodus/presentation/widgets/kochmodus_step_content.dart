@@ -7,6 +7,7 @@ import 'package:yamt/features/kochmodus/domain/cook_duration.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
+import 'package:yamt/features/kochmodus/presentation/models/kochmodus_timer_names.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_guide_step.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portions_hint.dart';
@@ -59,10 +60,12 @@ class KochmodusStepContent extends StatelessWidget {
     final portionsHint =
         run.portions != run.basePortions &&
         (step.uses.isNotEmpty || cookHasNumberBesidesDurations(step.text));
-    // A step with several times numbers its timers.
-    String timerName(int at) => step.timerSteps.length > 1
-        ? l10n.kochmodusGuideTimerLabelNumbered(index + 1, at + 1)
-        : l10n.kochmodusGuideTimerLabel(index + 1);
+    String timerName(int at) => kochmodusStepTimerName(
+      l10n,
+      step: index + 1,
+      number: at + 1,
+      times: step.timerSteps.length,
+    );
     // Not lazy slivers: "Danach: …" stands at the bottom of the page, right
     // above the buttons, and after the step when that fills the page.
     return LayoutBuilder(

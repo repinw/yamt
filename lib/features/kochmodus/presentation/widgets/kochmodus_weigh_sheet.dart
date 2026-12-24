@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_keypad.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -16,20 +16,32 @@ typedef KochmodusWeighLine = ({
   String? notWeighed,
 });
 
-/// How the sheet of a line was answered: with the `grams` typed, or with a
-/// button under the main one, then `grams` is `null` and `notWeighed` says
-/// whether it was "Nicht wiegen".
-typedef KochmodusWeighAnswer = ({int? grams, bool notWeighed});
+/// How the sheet was answered: with the number `typed`, or with a button
+/// under the main one, then `typed` is `null` and `notWeighed` says whether
+/// it was "Nicht wiegen".
+typedef KochmodusWeighAnswer = ({int? typed, bool notWeighed});
 
-/// "Wiegen": a keypad for the grams on the scale, for a line or a pot. With
-/// [estimate] it changes an estimate instead ("Schätzung ändern").
+/// What the number typed on [KochmodusWeighSheet] is.
+enum KochmodusPadUse {
+  /// Grams on the scale ("Wiegen").
+  weigh,
+
+  /// Grams of an estimate ("Schätzung ändern").
+  estimate,
+
+  /// Minutes of a free timer ("Andere Zeit").
+  minutes,
+}
+
+/// "Wiegen": a keypad for the grams on the scale, for a line or a pot; [use]
+/// lets it type an estimate or the minutes of a timer instead.
 class KochmodusWeighSheet extends StatefulWidget {
   /// Creates the sheet.
   const new({
     required this.title,
     required this.sub,
     this.line,
-    this.estimate = false,
+    this.use = KochmodusPadUse.weigh,
     super.key,
   });
 
@@ -46,8 +58,9 @@ class KochmodusWeighSheet extends StatefulWidget {
   static ValueKey<String> digitKey(int digit) =>
       ValueKey<String>('kochmodus-weigh-$digit');
 
-  // A scale shows at most 99999 g.
+  // A scale shows at most 99999 g; a timer takes at most 999 minutes.
   static const _maxDigits = 5;
+  static const _maxMinuteDigits = 3;
 
   /// What is weighed, such as "2 Zwiebeln" or the pot's name.
   final String title;
@@ -58,8 +71,8 @@ class KochmodusWeighSheet extends StatefulWidget {
   /// What the sheet of a line adds; `null` for a plain keypad.
   final KochmodusWeighLine? line;
 
-  /// Whether the sheet changes an estimate instead of a weighing.
-  final bool estimate;
+  /// What the typed number is.
+  final KochmodusPadUse use;
 
   /// Shows the plain keypad and returns the grams, or `null` when it is
   /// closed.
@@ -71,9 +84,30 @@ class KochmodusWeighSheet extends StatefulWidget {
   }) async {
     final answer = await _open(
       context,
-      KochmodusWeighSheet(title: title, sub: sub, estimate: estimate),
+      KochmodusWeighSheet(
+        title: title,
+        sub: sub,
+        use: estimate ? KochmodusPadUse.estimate : KochmodusPadUse.weigh,
+      ),
     );
-    return answer?.grams;
+    return answer?.typed;
+  }
+
+  /// Shows the keypad for the minutes of the timer [title] and returns them,
+  /// or `null` when it is closed.
+  static Future<int?> showMinutes(
+    BuildContext context, {
+    required String title,
+  }) async {
+    final answer = await _open(
+      context,
+      KochmodusWeighSheet(
+        title: title,
+        sub: null,
+        use: KochmodusPadUse.minutes,
+      ),
+    );
+    return answer?.typed;
   }
 
   /// Shows "Wiegen" of a line, or `null` when it is closed.
@@ -103,7 +137,10 @@ class _KochmodusWeighSheetState extends State<KochmodusWeighSheet> {
   String _value = '';
 
   void _press(int digit) {
-    if (_value.length >= KochmodusWeighSheet._maxDigits) return;
+    final maxDigits = widget.use == KochmodusPadUse.minutes
+        ? KochmodusWeighSheet._maxMinuteDigits
+        : KochmodusWeighSheet._maxDigits;
+    if (_value.length >= maxDigits) return;
     setState(() => _value = '$_value$digit'.replaceFirst(RegExp('^0+'), ''));
   }
 
@@ -115,17 +152,7 @@ class _KochmodusWeighSheetState extends State<KochmodusWeighSheet> {
     final title = widget.title;
     final sub = widget.sub;
     final line = widget.line;
-    final grams = int.tryParse(_value) ?? 0;
-    Widget row(List<int> digits) => Row(
-      children: [
-        for (final digit in digits)
-          _KeypadKey(
-            key: KochmodusWeighSheet.digitKey(digit),
-            onTap: () => _press(digit),
-            child: Text('$digit', style: textTheme.titleLarge),
-          ),
-      ],
-    );
+    final number = int.tryParse(_value) ?? 0;
     final head = [
       Text(title, style: textTheme.titleLarge?.copyWith(color: colors.ink)),
       if (sub != null)
@@ -145,12 +172,11 @@ class _KochmodusWeighSheetState extends State<KochmodusWeighSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.xs,
           children: [
-            Text(
-              widget.estimate
-                  ? l10n.kochmodusEstimateKicker
-                  : l10n.kochmodusWeigh,
-              style: textTheme.labelMedium?.copyWith(color: colors.muted),
-            ),
+            Text(switch (widget.use) {
+              KochmodusPadUse.weigh => l10n.kochmodusWeigh,
+              KochmodusPadUse.estimate => l10n.kochmodusEstimateKicker,
+              KochmodusPadUse.minutes => l10n.kochmodusTimerAction,
+            }, style: textTheme.labelMedium?.copyWith(color: colors.muted)),
             if (line == null)
               ...head
             else
@@ -169,43 +195,28 @@ class _KochmodusWeighSheetState extends State<KochmodusWeighSheet> {
               ),
             Center(
               child: Text(
-                l10n.cookAmountGrams('$grams'),
+                widget.use == KochmodusPadUse.minutes
+                    ? l10n.kochmodusTimerMinutes(number)
+                    : l10n.cookAmountGrams('$number'),
                 style: context
                     .graphitNumberOn(textTheme.displaySmall)
                     ?.copyWith(color: colors.ink),
               ),
             ),
-            row(const [1, 2, 3]),
-            row(const [4, 5, 6]),
-            row(const [7, 8, 9]),
-            Row(
-              children: [
-                // Keeps "0" in the middle of the keypad.
-                const Spacer(),
-                _KeypadKey(
-                  key: KochmodusWeighSheet.digitKey(0),
-                  onTap: () => _press(0),
-                  child: Text('0', style: textTheme.titleLarge),
-                ),
-                _KeypadKey(
-                  onTap: _value.isEmpty
-                      ? null
-                      : () => setState(
-                          () => _value = _value.substring(0, _value.length - 1),
-                        ),
-                  child: Icon(
-                    Icons.backspace_rounded,
-                    semanticLabel: MaterialLocalizations.of(context)
-                        .deleteButtonTooltip,
-                  ),
-                ),
-              ],
+            KochmodusKeypad(
+              digitKey: KochmodusWeighSheet.digitKey,
+              onDigit: _press,
+              onDelete: _value.isEmpty
+                  ? null
+                  : () => setState(
+                      () => _value = _value.substring(0, _value.length - 1),
+                    ),
             ),
             FilledButton(
               key: KochmodusWeighSheet.confirmKey,
-              onPressed: _value.isEmpty ? null : () => _close(grams),
+              onPressed: _value.isEmpty ? null : () => _close(number),
               style: KochmodusStepFoot.mainButtonStyle(context),
-              child: Text(_confirmLabel(l10n, grams)),
+              child: Text(_confirmLabel(l10n, number)),
             ),
             if (line != null)
               Wrap(
@@ -231,38 +242,21 @@ class _KochmodusWeighSheetState extends State<KochmodusWeighSheet> {
     );
   }
 
-  void _close(int? grams, {bool notWeighed = false}) =>
-      Navigator.of(context).pop((grams: grams, notWeighed: notWeighed));
+  void _close(int? typed, {bool notWeighed = false}) =>
+      Navigator.of(context).pop((typed: typed, notWeighed: notWeighed));
 
-  String _confirmLabel(AppLocalizations l10n, int grams) {
+  String _confirmLabel(AppLocalizations l10n, int number) {
     if (widget.line != null) {
       return _value.isEmpty
           ? l10n.cookPickerApply
-          : l10n.kochmodusWeighTakeAction('$grams');
+          : l10n.kochmodusWeighTakeAction('$number');
     }
-    return widget.estimate
-        ? l10n.kochmodusEstimateConfirm(grams)
-        : l10n.kochmodusWeighConfirm(grams);
-  }
-}
-
-class _KeypadKey extends StatelessWidget {
-  const new({required this.onTap, required this.child, super.key});
-
-  final VoidCallback? onTap;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.xxs),
-      child: FilledButton.tonal(
-        onPressed: onTap,
-        style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(AppGraphit.toolButton),
-        ),
-        child: child,
+    return switch (widget.use) {
+      KochmodusPadUse.weigh => l10n.kochmodusWeighConfirm(number),
+      KochmodusPadUse.estimate => l10n.kochmodusEstimateConfirm(number),
+      KochmodusPadUse.minutes => l10n.kochmodusTimerStart(
+        l10n.kochmodusTimerMinutes(number),
       ),
-    ),
-  );
+    };
+  }
 }
