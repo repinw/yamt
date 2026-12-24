@@ -5,26 +5,18 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/provider/ref_while_alive.dart';
 import 'package:yamt/core/utils/log_failure.dart';
 import 'package:yamt/core/utils/serialized_mutation_queue.dart';
-import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/prepared_meal.dart';
-import 'package:yamt/features/kitchen_utensils/application/kitchen_utensil_list_provider.dart';
-import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
-import 'package:yamt/features/kochmodus/application/cook_recipe_source.dart';
 import 'package:yamt/features/kochmodus/application/cook_refill.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_discard_service.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_finish_service.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_shopping_service.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_start_service.dart';
-import 'package:yamt/features/kochmodus/application/cook_takes.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_page_place.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_run_edits.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_said_controller.dart';
-import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_view_builder.dart';
+import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_sources.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
-import 'package:yamt/features/recipes/application/cook_run_providers.dart';
-import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/recipes_exceptions.dart';
@@ -50,38 +42,23 @@ class KochmodusController extends _$KochmodusController {
   Future<CookFinishSummary?>? _finishing;
   // The place this page shows, of the shared cooking.
   final _place = KochmodusPagePlace();
-  List<CookRun> _runs = const [];
-  List<InventoryItem> _items = const [];
-  List<KitchenUtensil> _utensils = const [];
-  late TemplateIngredientParser _parser;
-  PreparedMeal? _recipe;
+  final _sources = KochmodusSources();
 
   @override
   FutureOr<KochmodusView?> build(KochmodusTarget target) {
-    final runsValue = ref.watch(cookRunsProvider);
-    final itemsValue = ref.watch(inventoryItemsProvider);
-    final utensilsValue = ref.watch(kitchenUtensilListProvider);
-    _parser = ref.watch(templateIngredientParserProvider);
     final runRepository = ref.watch(cookRunRepositoryProvider);
     ref.onDispose(runRepository.rejected.listen(_onRejected).cancel);
     final start = ref.watch(cookRunStartServiceProvider);
     // What was said for "nein" lasts as long as this page's controller.
     ref.listen(kochmodusSaidControllerProvider(target), (_, _) {});
-    // requireValue waits for every source, so a write never shows loading.
-    final runs = runsValue.requireValue;
-    _items = itemsValue.requireValue;
-    _utensils = utensilsValue.requireValue;
-    final recipeId = target.recipeIdIn(runs);
-    _recipe = recipeId == null
-        ? null
-        : ref.watch(cookRecipeTemplateProvider(recipeId)).requireValue;
     // Gone while the stream lacks a run it had; a new run may come later.
-    final wasThere = _runs.any((run) => run.id == target.cookRunId);
-    _runs = runs;
+    final wasThere = _sources.runs.any((run) => run.id == target.cookRunId);
+    _sources.watch(ref, target);
+    final runs = _sources.runs;
     final stored = runs.firstWhereOrNull((run) => run.id == target.cookRunId);
     // The first build binds the page: to the stored run, else a draft.
     if (!state.hasValue && stored == null && _draft == null) {
-      _draft = kochmodusDraft(target, _recipe, start);
+      _draft = kochmodusDraft(target, _sources.recipe, start);
     }
     if (stored != null) {
       _stored = stored;
@@ -144,15 +121,7 @@ class KochmodusController extends _$KochmodusController {
     String lineId,
     List<String> itemIds, {
     InventoryItem? found,
-  }) => refillKochmodusTakes(
-    run,
-    lineId,
-    itemIds,
-    items: _items,
-    otherReservations: cookOtherReservations(_runs, run.id),
-    parser: _parser,
-    found: found,
-  );
+  }) => _sources.refillTakes(run, lineId, itemIds, found: found);
 
   /// Shows the tab [step] and the step [guide] of the guide, `null` for either
   /// to stay, at once, and stores them, after [also] in the same change: also
@@ -277,8 +246,8 @@ class KochmodusController extends _$KochmodusController {
   KochmodusView? _compose() {
     final run = _stored ?? _draft;
     if (run == null) return null;
-    return buildKochmodusView(
-      run: run,
+    return _sources.view(
+      run,
       saved: _stored != null,
       ended: _ended,
       rejected: _rejected,
@@ -287,15 +256,6 @@ class KochmodusController extends _$KochmodusController {
       finished: _finished,
       tab: _place.step,
       guide: _place.guide,
-      items: _items,
-      otherReservations: cookOtherReservations(_runs, run.id),
-      holders: kochmodusItemHolders(_runs, run.id),
-      utensils: _utensils,
-      parser: _parser,
-      assignment: _recipe?.recipeAiAssignment,
-      recipeWeights: _recipe?.recipeLineWeights ?? const {},
-      recipeConversions: _recipe?.recipeIngredientAmountConversions ?? const {},
-      recipeIcons: _recipe?.recipeLineIcons ?? const {},
     );
   }
 }
