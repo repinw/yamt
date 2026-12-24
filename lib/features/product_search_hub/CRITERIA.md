@@ -2007,7 +2007,10 @@ hit took "1 Packung" with the plus and filled the form with "1 Stück").
 A hit whose size from the source says only one piece ("1pcs") and that
 names no weight has no known package size. It is then a product without a
 package size everywhere, exactly as a hit whose source gives no size at all
-("none" in K18):
+("none" in K18). This holds also when the source gives the size as a
+number and a unit apart: the number 1 with the unit "pcs", or the number 1
+without a unit, and no weight (Review 2026-12-24, proposal, user may
+object):
 - the product form: the field "Packungsgröße" is empty, and it counts as
   missing and is named as missing, as for no size at all (K66, K73);
 - the plus in the Vorrat asks "Wie viel …?" (K36, row above);
@@ -2119,6 +2122,10 @@ user may object): "Wie viel Reis, gekocht?", "Wie viel Brot?". For a brand
 hit the question still names the product name, not the brand: the row
 "Aurora" for the product "Weizenmehl" asks "Wie viel Weizenmehl?" (S29).
 In the way in Essen the plus never asks (K23).
+With a typed amount in the food's unit ("mehl 1kg", "skyr 200 g" for an own
+pack without a package size, "olivenöl 500 ml" for a brand hit without a
+size) the plus does not ask: it takes the typed amount (K62, K50; Review
+2026-12-24, proposal, user may object).
 The sheet also asks for a food made only for eating, which has no package
 size (S81, K54): "Wie viel Birne?" for "Zuletzt" "Birne", Babylove.
 Phone only: no.
@@ -2391,7 +2398,8 @@ One rule, read from the top; the first row that fits wins:
 | the food lacks kcal, fat, carbs or protein (K19)             | nothing; but "je 100 ml" or "je 100 g" when its kcal are known and its unit does not fit a line "für …" above it (K19) | the same as Essen                        | its package size when known (P), else nothing |
 | a row whose unit does not fit the typed amount, in a group under a line "für …" (K62); under "je 100 g/ml" this row does not apply | "je 100 ml" or "je 100 g" (P)            | "je 100 ml" or "je 100 g" (P; only in the card under "für …") | – (no typed amount there, K62)              |
 | a typed amount the row is converted for (K62)                | the typed amount, "200 g" (also where the plus takes less, P) | the typed amount, "500 g" (also an own pack whose plus takes a new pack, P) | – |
-| the plus opens a page or asks the amount (K23 S59, K36)      | nothing                                  | nothing                                  | –                                           |
+| a row without a known package size, under "je 100 g/ml", and a typed amount in its unit: the plus takes the typed amount without asking (K62, K36) (Review 2026-12-24, proposal, user may object) | – (covered by the rows above)            | the typed amount, "200 g"; the values stay per 100 | –                                           |
+| the plus opens a page or asks the amount (K23 S59, K36), also a brand hit without a barcode whose plus opens the form in the Vorrat (Review 2026-12-24, proposal, user may object) | nothing                                  | nothing                                  | –                                           |
 | else                                                         | what the plus takes (K23), read as the bar reads it (K24 (D)) | what the plus takes (K33): the package size, or "1 Stück" | its package size when known (K18), else nothing (P) |
 With the check mark (collected) the right end keeps the amount it showed
 before; a change of the amount in the list does not change the row; the
@@ -2412,7 +2420,9 @@ bar and the list show the collected amount (P).
 | Essen  | brand hit "Skyr" whose barcode lies in the Vorrat, 100 g left, serving 150 g (S37) | nothing (P: the brand row has no stock text; it does not stand when the own pack stands, S33) | "100 g" |
 | Essen  | "Zuletzt" "Birne", Babylove, made only for eating, serving 100 g (S81, K54) | nothing  | "100 g"                |
 | Essen  | "Zuletzt" "Milch", Weihenstephan, 231 ml left, no serving         | "231 ml da"           | "100 ml"               |
-| Vorrat | brand hit "Skyr", pack 500 g                                      | nothing               | "500 g"                |
+| Vorrat | brand hit "Skyr", pack 500 g, with a barcode                      | nothing               | "500 g"                |
+| Vorrat | brand hit "Skyr", pack 500 g, without a barcode (the plus opens the form; Review 2026-12-24, proposal, user may object) | nothing | nothing |
+| Beleg, Kombinieren, "Produkt ersetzen" | the same hit without a barcode (no plus) | nothing      | "500 g"                |
 | Vorrat | own pack "Speisequark Magerstufe", pack 500 g, 1,5 kg left        | "1,5 kg da"           | "500 g" (a new full pack, K33) |
 | Vorrat | own pack "Milch", pack 1 l, 231 ml left                           | "231 ml da"           | "1 l"                  |
 | Vorrat | brand hit "Eier", pack of 10 Stück, 9 Stück in the Vorrat as own pack | "9 Stück da"      | "10 Stück"             |
@@ -2447,6 +2457,12 @@ getippt", "für 1 kg", Mehl "3.480 kcal" with "1 kg"):
 | Essen  | "200g milch"   | own pack "Milch", 600 ml da (unit does not fit)           | nothing (K16)         | "je 100 ml" (P)        |
 | Essen  | "apfel 200 ml" | generic "Apfel" in a group with no fitting row ("je 100 g/ml" above) | nothing    | "90 g" (as without a typed amount) |
 | Vorrat | "skyr 200 g"   | brand hit "Skyr", Ehrmann, pack 450 g ("je 100 g/ml" above) | nothing             | "450 g"                |
+| Vorrat | "skyr 200 g"   | own pack "Skyr", no package size, no generic food in the card ("je 100 g/ml" above), values per 100 g | its stock text | "200 g"; the plus takes Skyr, 200 g, without a question (Review 2026-12-24, proposal, user may object) |
+| Vorrat | "olivenöl 500 ml" | brand hit "Olivenöl", per 100 ml, no size ("je 100 g/ml" above) | nothing          | "500 ml"; the plus takes 500 ml (Review 2026-12-24, proposal, user may object) |
+| Vorrat | "olivenöl 500 ml" | brand hit "Olivenöl", per 100 ml, pack 750 ml, beside it    | nothing               | "750 ml"; the plus takes 1 Packung, 750 ml |
+Superseded (Review 2026-12-24): a row without a package size under
+"je 100 g/ml" showing nothing at its right end while its plus takes the
+typed amount (an earlier reading after Fund G7).
 Lines above the groups without a typed amount (user 2026-12-23, Fund F7;
 round 4 A2), unchanged:
 | Group             | Line at its right                     |
@@ -2641,6 +2657,13 @@ and the form end in "Ersetzen", K71).
 Look: on the AI page and on the page after "Selbst eintragen", at text
 size 1.0 on phones 360 and 384 dp wide, "Noch etwas" and the main button
 stand on one line and neither is cut; at text size 2.0 nothing overflows.
+With three buttons at the bottom (the icon button for the Vorrat or the
+diary, "Noch etwas", the main button) the main button has no kcal tag, as the
+kcal stand in the table of the page, and at text size 1.0 on 360 and 384 dp
+"Ins Tagebuch" and "In Vorrat" stand in full size, as large as "Noch etwas";
+with one or two buttons the tag stays (proposal 2026-12-24, user may object).
+A main button without a kcal tag shows its label in the middle, with any
+number of buttons (proposal 2026-12-24, user may object).
 
 "Neu analysieren" moves into the content (proposal of the session
 2026-12-24, user may object; reason: the second button place at the bottom
@@ -2655,6 +2678,10 @@ edge of the page, and I scroll to it (proposal 2026-12-24, user may
 object). It does the same as before: it goes back to the AI input
 with its photos and text. At the bottom stand at most "Noch etwas" and the
 main button, and "Noch etwas" only where the rows above say so.
+It looks like the link "+ diese Menge als Portion merken", with a tap target
+at least 48 dp high, and wrapped to a line of its own it starts at the left
+edge of the chip "mager", as the other links of the page do (proposal
+2026-12-24, user may object).
 | Way in, AI page with an estimate | Bottom of the page                     | "Neu analysieren"                          |
 | -------------------------------- | -------------------------------------- | ------------------------------------------ |
 | Essen, nothing collected         | "Noch etwas", "Ins Tagebuch" ("Planen" as today) | behind "mager", "normal", "reichhaltig" |
@@ -3153,7 +3180,7 @@ or l for a food per 100 ml.
 | Essen  | either            | no row of the group fits                          | "je 100 g/ml"             | –                                             | per 100; the second line ends with what the plus takes, as K50 without a typed amount ("90 g") |
 | Vorrat | card on top       | a generic food of the card fits (its plus takes the typed amount) | "für 500 g" | all fitting rows of the card for 500 g, own packs too; second line ends with "500 g"; the stock text in the first line (K50) | as in Essen |
 | Vorrat | card on top       | no generic food of the card fits                  | "je 100 g/ml"             | per 100; the second line ends with what the plus takes (K50) | the same |
-| Vorrat | "Bestimmte Marke" | always (the plus takes the whole pack, U6)        | "je 100 g/ml"             | per 100; the second line ends with the package size (K50) | the same |
+| Vorrat | "Bestimmte Marke" | always (the plus takes the whole pack, U6)        | "je 100 g/ml"             | per 100; the second line ends with the package size, or, for a row without a known size, with the typed amount its plus takes (K50; Review 2026-12-24, proposal, user may object) | the same |
 Changed 2026-12-24 (Zeile K2; user 2026-12-24, "nehmen k2", picture right
 column: "für 1 kg" above Mehl "3.480 kcal" ... "1 kg"): a row converted for
 the typed amount ends its second line with that amount, as the values are
@@ -3215,7 +3242,7 @@ weight; generic "Milch, 3,5 % Fett" 62 kcal, F 3,5, KH 4,8, E 3,3 per
 | ------ | ----- | ------------------------- | ------------------- | ----------------------------- | ------------------------------------- |
 | Essen  | "200g apfel" | card: generic Apfel; brands: Vergro, Trimm, Gala Bio Demeter | "für 200 g" | "für 200 g" | Apfel "116 kcal", F 1, KH 23,4, E 0,8, "200 g"; Vergro "104 kcal", F 1, KH 22,4, E 1, "200 g"; Trimm "86 kcal", F 0,2, KH 20,4, E 0,2, "200 g"; Gala Bio Demeter "108 kcal", F 0,4, KH 25, E 0,6, "200 g" (the values from the picture, column A) |
 | Essen  | "200g apfel" | card: own pack "Apfel" (the generic Apfel in the Vorrat, 3 Stück da at 125 g); brands: Vergro | "für 200 g" | "für 200 g" | Apfel "116 kcal", F 1, KH 23,4, E 0,8, "200 g", "3 Stück da" in line 1; Vergro as above. The plus on Apfel takes 200 g (at most what is left, S19) |
-| Essen  | "200 g brötchen" | card: own pack "Brötchen", 4 Stück da, no piece weight | "für 200 g" | – (no brand) | Brötchen "540 kcal", F 4, KH 104, E 18, "200 g", "4 Stück da" in line 1. The plus opens its page, which starts with 200 g (S59, K23) |
+| Essen  | "200 g brötchen" | card: own pack "Brötchen", 4 Stück da, no piece weight | "für 200 g" | – (no brand) | Brötchen "540 kcal", F 4, KH 104, E 18, "200 g", "4 Stück da" in line 1. The plus opens its page, which starts as without a typed amount: it counts pieces, and without a piece weight 200 g cannot be turned into pieces (S59, K23; Review 2026-12-24, proposal, user may object) |
 | Essen  | "skyr 200 g" | card: own pack "Skyr", Milbona, 100 g da | "für 200 g" | as the brands found | Skyr "126 kcal", F 0,4, KH 8, E 22, "200 g", "100 g da" in line 1. The plus takes 100 g; the row stays at 200 g (K50, P) |
 | Essen  | "200g apfel" | card: generic Apfel; brands: Vergro, "Apfelsaft" Edeka (per 100 ml) | "für 200 g" | "für 200 g" | Apfel and Vergro as above; Edeka "39 kcal", F 0,1, KH 9, E 0,1, "je 100 ml". The plus on Edeka takes its usual amount (K23) |
 | Essen  | "milch 400ml" | card: generic "Milch, 3,5 % Fett"; own pack "Milch", Weihenstephan, 231 ml da; brands: "Milchbrötchen" | "für 400 ml" | "je 100 g/ml" (no brand row fits) | own pack Milch "256 kcal", F 14, KH 19,2, E 13,6, "400 ml", "231 ml da" in line 1, its plus takes 231 ml; Milch, 3,5 % Fett "248 kcal", F 14, KH 19,2, E 13,2, "400 ml"; Milchbrötchen "330 kcal", F 9, KH 52, E 9, "100 g" (what its plus takes) |
