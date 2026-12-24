@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/config/off_product_search_config.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
+import 'package:yamt/features/inventory/data/off_product_search_uris.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
 
 part 'generic_food_repository.g.dart';
@@ -36,16 +37,6 @@ GenericFoodRepository genericFoodRepository(Ref ref) {
 // The server takes no longer name.
 const _longestName = 100;
 
-/// The address of the plain-food lookup beside the search endpoint
-/// [searchUri] (#967).
-Uri _genericFoodsUri(Uri searchUri) {
-  final pathSegments = searchUri.pathSegments.toList(growable: true);
-  if (pathSegments.isNotEmpty && pathSegments.last == 'search') {
-    pathSegments.removeLast();
-  }
-  return searchUri.replace(pathSegments: pathSegments..add('generic-foods'));
-}
-
 /// Asks the search server for a plain food.
 class HttpGenericFoodRepository implements GenericFoodRepository {
   /// Creates the repository of the search server at [_searchUri].
@@ -71,7 +62,7 @@ class HttpGenericFoodRepository implements GenericFoodRepository {
     if (asked.isEmpty) return null;
     final response = await _client
         .post(
-          _genericFoodsUri(_searchUri),
+          buildOffGenericFoodsUri(_searchUri),
           headers: const {'content-type': 'application/json; charset=utf-8'},
           body: jsonEncode({
             'names': asked,

@@ -1,9 +1,13 @@
 import 'dart:convert';
+import 'dart:ui' show Locale;
 
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
 
-/// The plain foods of the search server as it sends them (#967). Values and
-/// portions are the real ones of
+/// The plain foods of the search server as it sends them in the field
+/// `generic_foods` (#967). Values and portions are the real ones of
 /// `generic_foods.json`; the names of the portions are the German labels.
 /// "Counted" marks follow the new rule of the server: whole pieces only.
 const serverApfel = <String, Object?>{
@@ -377,9 +381,43 @@ const serverLinsen = <String, Object?>{
   ],
 };
 
-/// The plain food that the server entry [json] gives.
-Future<GenericFood> genericFoodFromServer(Map<String, Object?> json) async =>
-    GenericFood.fromJson(jsonDecode(jsonEncode(json)) as Map<String, dynamic>);
+/// A brand product as the search answers it.
+const serverVollmilch = <String, Object?>{
+  'code': '4000000000017',
+  'name': 'Vollmilch',
+  'brand': 'Ja!',
+};
+
+/// The body of a search answer with [products] and, when given,
+/// [genericFoods] (any JSON, also a broken one).
+String searchAnswerBody({
+  List<Map<String, Object?>> products = const [],
+  Object? genericFoods,
+}) {
+  return jsonEncode({'results': products, 'generic_foods': ?genericFoods});
+}
+
+/// The plain food that the server entry [json] gives, read by the real
+/// repository from a canned answer.
+Future<GenericFood> genericFoodFromServer(Map<String, Object?> json) async {
+  final repository = HttpOffProductSearchRepository(
+    client: MockClient(
+      (_) async => http.Response(
+        searchAnswerBody(genericFoods: [json]),
+        200,
+        headers: {'content-type': 'application/json; charset=utf-8'},
+      ),
+    ),
+    searchUri: Uri.parse('https://example.com/search'),
+    deviceLocale: () => const Locale('de'),
+  );
+  final answer = await repository.searchWithGenericFoods(
+    query: json['name']! as String,
+    order: GenericFoodOrder.raw,
+    limit: 5,
+  );
+  return answer.genericFoods.single;
+}
 
 /// What a portion holds, comparable.
 List<(String, String, double, bool)> portionSummary(

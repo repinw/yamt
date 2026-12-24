@@ -143,6 +143,7 @@ void main() {
     Future<InventoryItem> plainFood() async => genericFoodResult(
       baseItem: _item(id: 'p', quantity: 1),
       food: await genericFoodFromServer(serverApfel),
+      name: 'Apfel',
       amount: const GenericFoodMeasure(90),
       action: InventoryReceiptManualProductAction.addToInventory,
     ).item;

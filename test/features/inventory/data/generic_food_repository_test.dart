@@ -34,10 +34,9 @@ http.Response _ok(Object body) => http.Response(
 HttpGenericFoodRepository _repository(
   http.Client client, {
   Locale locale = const Locale('de'),
-  String searchUrl = 'https://example.com/search',
 }) => HttpGenericFoodRepository(
   client: client,
-  searchUri: Uri.parse(searchUrl),
+  searchUri: Uri.parse('https://example.com/search'),
   deviceLocale: () => locale,
 );
 
@@ -56,7 +55,6 @@ void main() {
     expect(server.requests, hasLength(1));
     final request = server.requests.single;
     expect(request.method, 'POST');
-    expect(request.url.host, 'example.com');
     expect(request.url.path, '/generic-foods');
     expect(request.url.query, isEmpty);
     expect(request.url.toString(), isNot(contains('Reis')));
@@ -64,27 +62,6 @@ void main() {
       'names': ['Reis'],
       'lang': 'de',
     });
-  });
-
-  test('GF14: the lookup keeps a prefix of the search address, and an '
-      'address without a search path gets the endpoint appended', () async {
-    const paths = {
-      'https://example.com': '/generic-foods',
-      'https://example.com/api': '/api/generic-foods',
-      'https://example.com/api/search': '/api/generic-foods',
-    };
-    for (final MapEntry(key: searchUrl, value: path) in paths.entries) {
-      final server = _Server(
-        (_) => _ok({
-          'ok': true,
-          'foods': {'Reis': null},
-        }),
-      );
-
-      await _repository(server.client, searchUrl: searchUrl).loadFood(['Reis']);
-
-      expect(server.requests.single.url.path, path, reason: searchUrl);
-    }
   });
 
   test('GF14: a name that is no address character is sent whole, in the '
@@ -119,6 +96,7 @@ void main() {
     expect(food, isNotNull);
     expect(food!.id, 'reis_roh');
     expect(food.name, 'Reis');
+    expect(food.note, 'roh');
     expect(food.unit, InventoryAmountUnit.gram);
     expect(food.nutrition.per100Kcal, 351);
     expect(

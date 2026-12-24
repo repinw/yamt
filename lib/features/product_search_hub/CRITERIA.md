@@ -398,10 +398,58 @@ Example foods for the recipe (server data, per 100 g unless noted):
 | Milch, 3,5 % Fett (per 100 ml) | 62 | "1 Glas, klein" 150 ml, "1 Glas" 200 ml |
 
 ### GF12 – Each way in asks for plain foods in the order it needs
-Retired 2026-12-23: moves with the search page to the branch of #940 and comes back there.
+Source: User 2026-12-22 (#967: "Brot" shows a plain bread instead of
+brands); #967 plan, proposal ("Selbst entschieden": in the diary the cooked
+form first, for recipe and Vorrat the raw one; which form is raw comes from
+the server); #940, "Typed search: own packs, then generic foods, then
+brands" (Essen and Kombinieren eaten first, Vorrat and Beleg raw first);
+App plan 2026-12-22, Nachtrag (the search from a receipt sends store, brand
+and weight; one request, not two); Server API; scanner B1 to B3 (the
+automatic search of a receipt line is unchanged); proposal 2026-12-22
+(criteria) for the recipe search, the meal row and "Produkt suchen".
+I type "Reis". The way in asks the search server for plain foods in this
+order ("eaten first" answers Reis, gekocht, then Reis, roh; "raw first" the
+other way round):
+| Way in                                                         | Asks for                      |
+| -------------------------------------------------------------- | ----------------------------- |
+| Essen (the diary search)                                       | eaten first                   |
+| Kombinieren                                                    | eaten first                   |
+| Vorrat, "Lebensmittel hinzufügen"                              | raw first                     |
+| Beleg, "Bon-Zeile suchen" of a Lidl receipt (the search sends store "Lidl", as today) | raw first; plain foods come with the store too |
+| Rezept, the search for a recipe line in the Kochmodus          | raw first                     |
+| the eat page of a meal, filling an open row                    | raw first                     |
+| "Produkt wechseln", then "Produkt suchen oder Barcode scannen" | raw first                     |
+| a scanned or typed barcode                                     | no plain foods; the barcode lookup as today |
+| the automatic suggestions of a receipt line (scanner B1 to B3) | no plain foods; the suggestions as today |
+| the suggestions of "Produkt wechseln" (inventory K15)          | no plain foods; as today      |
+How the plain foods show on the page is #940's (#940, "Typed search: own
+packs, then generic foods, then brands"); for the recipe search, the meal
+row and "Produkt wechseln" this row fixes only the order the app asks for.
+Each typed search is one request to the search server, which answers the
+brands and the plain foods together.
+Which plain foods belong to a word, and which form is raw, come from the
+server; the app has no list of its own.
+Must not: a plain food set on a receipt line by itself (scanner, "the app
+never picks a product for a receipt line by itself"); a second request for
+the plain foods.
 
 ### GF13 – The search server fails: no plain foods and no server brands, the catalog still answers
-Retired 2026-12-23: moves with the search page to the branch of #940 and comes back there.
+Source: Server API (brands and plain foods come in one answer, so they fail
+together); K3, K4; #940, "Without generic foods the page still works";
+proposal 2026-12-22 (criteria).
+| Online | yamt catalog          | Search server            | Page shows                                                         |
+| ------ | --------------------- | ------------------------ | ------------------------------------------------------------------ |
+| yes    | found "Apfel" (a catalog product) | failed       | that catalog product; no plain food; no error (as K4)              |
+| yes    | nothing found         | failed                   | "Produktsuche fehlgeschlagen." with "Erneut versuchen" (as K3)     |
+| yes    | failed                | found Apfel and brands   | Apfel and the brands; no error (as K4)                             |
+| yes    | nothing found         | answered: no plain food, no brand | "Keine passenden Produkte gefunden." (K5)                 |
+| yes    | nothing found         | answered: Apfel, no brand | Apfel; no error                                                   |
+| no     | any                   | any                      | the offline text, as K3; "Zuletzt" still offers plain foods (inventory GF4) |
+"Erneut versuchen" asks the catalog and the search server again; plain foods
+come back with the brands.
+Note: #940, "Without generic foods the page still works" has a row where the
+plain foods fail and the server brands are found; with one answer for both
+that cannot happen.
 
 ### GF14 – "Egal, irgendeins" takes the plain food in its raw form
 Source: User 2026-12-22 (#967: "Egal, irgendeins" takes the plain food, "Ja,
