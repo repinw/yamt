@@ -188,7 +188,10 @@ class FirestorePreparedMealCalorieEntryCommitStore
         );
       }
       final nextRemaining = stored.meal.remainingPortions + portions;
-      if (nextRemaining > stored.meal.totalPortions) {
+      // A rounding rest above the total is the total again
+      // (`withPortionsReturned`).
+      if (nextRemaining - stored.meal.totalPortions >=
+          preparedMealPortionRest) {
         log(
           'Prepared meal $mealId cannot take back $portions portions '
           '(remaining=${stored.meal.remainingPortions}, '
