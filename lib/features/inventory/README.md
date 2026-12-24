@@ -246,7 +246,9 @@ Other features may consume these public Inventory entry points:
   meal (`PreparedMeal.finalNetWeight`).
   `PreparedMealMutationService.splitPreparedMeal` stores "Anders teilen": the
   cooked meal divided into another number of portions
-  (`PreparedMeal.withPortionsSplit`).
+  (`PreparedMeal.withPortionsSplit`). After the save it also updates the
+  portions of the recipe's last cooking (`RecipeLastCookService.changePortions`);
+  the split does not wait for that and does not fail with it.
 - `data/cooked_meal_repository.dart`: `addCookedMeals` ends a cook run in one
   batch: each item's stock once with the event `<cookingId>-<itemId>`, the
   meals under the given ids, the deletion of unused added items, and the
@@ -497,7 +499,9 @@ already documented as a reusable presentation surface.
   (`preparedMealPortionRest`, 1e-9): eating by grams and giving it back leaves
   rests such as 5.999999999999999 of 6, and without the tolerance "Anders
   teilen" and the ingredient edit would stay off after the entry is deleted. A
-  meal with every portion left again drops that rest. Afterwards the eat page's amount is one portion again. The reason is
+  meal with every portion left again drops that rest. The commit store of a
+  diary entry uses the same tolerance, so an entry eaten by grams can always be
+  deleted again. Afterwards the eat page's amount is one portion again. The reason is
   the return of a portion: after eating, deleting the diary entry could give
   the right food back only with a new stored field, which older app versions
   would misread, or with a second meal for the rest; and a second meal cannot

@@ -66,7 +66,9 @@ or a meal without a recipe.
   member stores only forward (a later place), and not at all once the cook moved
   this page by hand; a page opened anew starts at the stored place. A step in
   the bar is read out as "Schritt N".
-- "Utensilien": a utensil the cook adds there is chosen at once; one that is
+- "Utensilien": the utensils stand as `KitchenUtensilTile`s, two in a row,
+  with the chosen ones marked by `selected`; under them stand the button
+  "Topf oder Pfanne hinzufügen" and "Ohne Topf". A utensil the cook adds there is chosen at once; one that is
   gone again after the undo of adding it is not. "Weiter · Kochen" stores the
   pots and goes on to the step the cooking was last at (step 1 the first
   time); it stays off while nothing is chosen. The page never asks for "Danach
@@ -507,6 +509,16 @@ or a meal without a recipe.
   show. The end screen also says "Das Rezept steht jetzt auch im Kochbuch." for
   free cooking saved as a recipe, "Jetzt essen", which opens the Vorrat page of
   the first meal (`AppRoutes.homeInventoryMealPath`), and "Zum Kochbuch".
+- After the meals are stored, `CookRunFinishService` records them as the
+  recipe's last cooking (`RecipeLastCookService.record`, `recipes` holds the
+  document). Nothing waits for it, and a failure of it never fails the finish.
+- `KochmodusSources` (`kochmodus_sources.dart`) holds what the page reads
+  besides its own run: the household's runs, the Vorrat, the utensils and the
+  recipe it cooks.
+- A line the cook weighed that takes nothing from the Vorrat keeps "In den
+  Vorrat legen" waiting, as does a line weighed on an item counted in packs
+  without a size; the reason says "anderes Lebensmittel wählen oder entfernen",
+  not "erst wiegen" (`CookLineWithoutTake.canWeigh`).
 - Finish keeps an added item while any line holds it, also with a take of 0,
   and keeps it when another run takes it or its stock changed; the rest of the
   item stays in the Vorrat. Discard deletes every added item that is unchanged
