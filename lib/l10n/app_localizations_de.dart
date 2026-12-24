@@ -8928,6 +8928,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get kochmodusTimerSheetHint => 'Ein Tipp startet.';
 
   @override
+  String get kochmodusTimerOtherTime => 'Andere Zeit';
+
+  @override
   String get kochmodusPickerTitle => 'Welches nimmst du?';
 
   @override

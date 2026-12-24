@@ -8831,6 +8831,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusTimerSheetHint => 'One tap starts it.';
 
   @override
+  String get kochmodusTimerOtherTime => 'Other time';
+
+  @override
   String get kochmodusPickerTitle => 'Which one do you take?';
 
   @override

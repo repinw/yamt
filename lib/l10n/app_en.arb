@@ -7512,6 +7512,10 @@
   "@kochmodusTimerSheetHint": {
     "description": "Hint under the duration buttons of the timer sheet."
   },
+  "kochmodusTimerOtherTime": "Other time",
+  "@kochmodusTimerOtherTime": {
+    "description": "Button in the timer sheet that opens the number pad to type a duration in minutes."
+  },
   "kochmodusPickerTitle": "Which one do you take?",
   "@kochmodusPickerTitle": {
     "description": "Title of the Vorrat picker of one ingredient; the ingredient stands above it."

@@ -89,7 +89,8 @@ or a meal without a recipe.
   between the steps and only in the view "Schritt"; `KochmodusStepPager` drags
   the step with the finger and slides to the neighbour on "Nächster Schritt" and
   "Zurück" (a jump over steps, or a phone with animations off, changes at
-  once). It shows the
+  once). The bar marks the new step as soon as the finger is up, not once the
+  page rests. It shows the
   instruction as the recipe writes it (`KochmodusStepSentence`): nothing is
   inserted, replaced, scaled, or marked in it. When other portions are cooked
   than the recipe is written for, a hint above the sentence says the amounts in
@@ -133,7 +134,9 @@ or a meal without a recipe.
   "Alles liegt bereit", leads to "Utensilien".
 - The sheet "Wiegen" of a line (`KochmodusWeighSheet.showLine`,
   `KochmodusActionFlow.weigh`) names the estimate in the unit of the tile, or
-  asks what the cook took where there is none. Beside the keypad it offers
+  asks what the cook took where there is none. The keypad (`KochmodusKeypad`,
+  keys 0-9 and the delete key) also takes the minutes of "Andere Zeit" of a free
+  timer (`KochmodusWeighSheet.showMinutes`). Beside the keypad the sheet offers
   "Weglassen" (for a left-out line "Doch dazugeben") and "Nicht wiegen" (not
   where the line "zählt nicht mit" already). Both hold for this cooking only
   and never change the recipe. Grams typed on a left-out line or one that does
@@ -492,12 +495,19 @@ or a meal without a recipe.
   target, `kochmodusTimerControllerProvider`), each as one change of the run
   through `KochmodusController.change`. The edits of a draft wait for the edit
   that stores the run. A spoken "Timer 5 Minuten" and the Timer button name the
-  timer "Timer N" (`KochmodusActionFlow.freeTimerName`), not the step label.
-  Each running timer is a card (`KochmodusTimerCard`): the rest time large with
-  its name under it, "+1 Min" and "Stopp" beside them (under the time at large
-  text). A timer that rang is the same card in the accent colour with "Zeit ist
-  um" and one button "Fertig", which ends it as "Stopp" does for a running one.
-  The soonest card stays in sight; more cards scroll below it. The examples for "Sprechen"
+  free timer after the step the bar marks, with the next number that no timer
+  of that name has: "Schritt 1", then "Schritt 1 · 2". The own times of a step
+  keep their names, so on a step with one time a free timer is "Schritt 4 · 2".
+  On the cooking list without the guide it is "Timer N"
+  (`kochmodusFreeTimerName`, `kochmodusStepTimerName`). The timer sheet of a free timer offers
+  "5 Min", "10 Min", "15 Min" (start at once) and "Andere Zeit" (1 to 999
+  minutes on the keypad, main button "N Min starten").
+  All running timers share one flat card (`KochmodusTimerBar`) with one row each
+  (`KochmodusTimerRow`): the rest time, the name beside it, "+1 Min" and
+  "Stopp"; at large text the buttons go under the time and name. A timer that
+  rang is a row in the accent colour with "Zeit ist um" and one button "Fertig",
+  which ends it as "Stopp" does for a running one; "+1 Min" stays usable. The
+  soonest row stays in sight; more rows scroll inside the card. The examples for "Sprechen"
   and "Schreiben" show only after a tap on the button.
 - The lines said or typed while cooking, for "nein", live in
   `KochmodusSaidController` (held by `KochmodusController`), so "nein" works

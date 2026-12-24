@@ -21,6 +21,11 @@ class KochmodusStepFoot extends StatelessWidget {
       backgroundColor: colors.accent,
       foregroundColor: colors.onAccent,
       minimumSize: const Size.fromHeight(AppGraphit.buttonHeight),
+      // Words on two or three lines keep off the edges.
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.xxl,
+        vertical: AppSpacing.xs,
+      ),
     );
   }
 

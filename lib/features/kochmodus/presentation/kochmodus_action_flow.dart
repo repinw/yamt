@@ -10,6 +10,7 @@ import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_timer
 import 'package:yamt/features/kochmodus/presentation/kochmodus_line_assign_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
+import 'package:yamt/features/kochmodus/presentation/models/kochmodus_timer_names.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_change_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_line_picture.dart';
@@ -73,19 +74,8 @@ abstract final class KochmodusActionFlow {
     return null;
   }
 
-  /// The first "Timer N" that none of [view]'s running timers is called, so
-  /// a new timer never shares the name of one that counts.
-  static String freeTimerName(AppLocalizations l10n, KochmodusView view) {
-    final names = {for (final timer in view.timers) timer.label};
-    var number = 1;
-    while (names.contains(l10n.kochmodusTimerName(number))) {
-      number++;
-    }
-    return l10n.kochmodusTimerName(number);
-  }
-
-  /// "Timer" of the cooking list and of "Zutaten": asks how long, then starts
-  /// the next free "Timer N".
+  /// "Timer" of a step, of the cooking list and of "Zutaten": asks how long,
+  /// then starts a free timer ([kochmodusFreeTimerName]).
   static Future<void> startFreeTimer(
     BuildContext context,
     KochmodusTarget target,
@@ -93,21 +83,29 @@ abstract final class KochmodusActionFlow {
   ) => startTimer(
     context,
     target,
-    name: freeTimerName(AppLocalizations.of(context)!, view),
+    name: kochmodusFreeTimerName(AppLocalizations.of(context)!, view),
     choices: kochmodusTimerChoices,
+    otherTime: true,
   );
 
   /// Starts the timer [name]: at once with the only one of [choices], else
-  /// with the one the cook picks in the sheet.
+  /// with the one the cook picks in the sheet, which with [otherTime] takes
+  /// any time.
   static Future<void> startTimer(
     BuildContext context,
     KochmodusTarget target, {
     required String name,
     required List<Duration> choices,
+    bool otherTime = false,
   }) async {
     final duration = choices.length == 1
         ? choices.single
-        : await KochmodusTimerSheet.show(context, name: name, choices: choices);
+        : await KochmodusTimerSheet.show(
+            context,
+            name: name,
+            choices: choices,
+            otherTime: otherTime,
+          );
     if (duration == null || !context.mounted) return;
     final container = ProviderScope.containerOf(context, listen: false);
     await run(
@@ -143,7 +141,7 @@ abstract final class KochmodusActionFlow {
       ),
     );
     if (answer == null || !context.mounted) return;
-    final grams = answer.grams;
+    final grams = answer.typed;
     if (answer.notWeighed || (grams == null && !leftOut)) {
       final said = _said(context, target);
       await run(

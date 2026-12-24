@@ -17,6 +17,7 @@ import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart'
 import 'package:yamt/features/kochmodus/presentation/kochmodus_said_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_guide_index.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
+import 'package:yamt/features/kochmodus/presentation/models/kochmodus_timer_names.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_type_sheet.dart';
@@ -166,8 +167,8 @@ class _KochmodusVoiceBarState extends ConsumerState<KochmodusVoiceBar>
       case CookVoiceBack() when guide && index > 0:
         await _run((controller) => controller.guideTo(index - 1));
       case CookVoiceTimer(:final duration) when guide:
-        // Its own name: the step's timer may count already.
-        final label = KochmodusActionFlow.freeTimerName(
+        // Its own name, beside those of the step's time buttons.
+        final label = kochmodusFreeTimerName(
           AppLocalizations.of(context)!,
           view,
         );
