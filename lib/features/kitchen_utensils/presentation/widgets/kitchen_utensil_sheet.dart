@@ -143,7 +143,7 @@ class _KitchenUtensilSheetState extends ConsumerState<KitchenUtensilSheet> {
               // stands as clear of the grey buttons as they of the photo.
               const SizedBox(height: AppSpacing.tight),
               FilledButton(
-                onPressed: _submit,
+                onPressed: _isPickingImage ? null : _submit,
                 child: Text(
                   utensil == null
                       ? l10n.kitchenUtensilAddShort
@@ -182,6 +182,7 @@ class _KitchenUtensilSheetState extends ConsumerState<KitchenUtensilSheet> {
 
   /// Whether the sheet holds input that differs from what it opened with: a
   /// new utensil from an empty form, an edit from the utensil's own values.
+  /// A photo that is still on its way counts as input.
   bool get _isDirty {
     final utensil = widget.initialUtensil;
     // A photo added and removed again leaves the image as it was.
@@ -189,6 +190,7 @@ class _KitchenUtensilSheetState extends ConsumerState<KitchenUtensilSheet> {
         _imageBytes != null ||
         (_imageChanged && utensil?.imageStoragePath != null);
     return imageDiffers ||
+        _isPickingImage ||
         _nameController.text.trim() != (utensil?.name ?? '') ||
         _weightController.text.trim() !=
             (utensil?.weightGrams.toString() ?? '');

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -67,6 +68,10 @@ class ScriptedImagePicker implements PreparedMealImagePicker {
   /// When set, a pick throws it, like a picker that fails.
   Exception? error;
 
+  /// When set, a pick waits until it completes, like a photo that is still
+  /// being prepared.
+  Completer<void>? hold;
+
   /// How often the camera was opened.
   int cameraCalls = 0;
 
@@ -82,6 +87,7 @@ class ScriptedImagePicker implements PreparedMealImagePicker {
   @override
   Future<Uint8List?> pickFromCamera() async {
     cameraCalls++;
+    await hold?.future;
     if (error case final error?) throw error;
     final bytes = next;
     return bytes == null ? null : Uint8List.fromList(bytes);
@@ -90,6 +96,7 @@ class ScriptedImagePicker implements PreparedMealImagePicker {
   @override
   Future<Uint8List?> pickFromFile() async {
     galleryCalls++;
+    await hold?.future;
     if (error case final error?) throw error;
     final bytes = next;
     return bytes == null ? null : Uint8List.fromList(bytes);

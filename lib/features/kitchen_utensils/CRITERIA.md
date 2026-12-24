@@ -446,8 +446,8 @@ Phone only: the sheet in light.
 
 ### U19 – The same tile in "Worin kochst du?"
 Source: User 2026-12-23 (6) ("gilt auch für „Worin kochst du?“"); issue
-#1043 point 5; agreement with Paket 2, 2026-12-23 (the tile can show that it
-is chosen, several at once; the step itself is Paket 2's). Changed against
+#1043 point 5; agreement with Paket 2, 2026-12-23 (the step itself is
+Paket 2's). Changed against
 issue #1043 point 5, which proposed name and weight above a photo that fills
 the tile: the user's later decision (6) puts them under the photo.
 Testable on the tile alone; the step that shows it comes with Paket 2.
@@ -460,13 +460,11 @@ Changed 2026-12-23 (U16, mock 10): the tile lost its card frame, and its
 photo is now a square with round corners. The tile still fits whatever width
 the step gives it: the column count of "Worin kochst du?" is the step's
 (Paket 2) and does not change here; the column rule of U20 holds only on
-the page "Utensilien". With the frame gone, Paket 2's step shows the chosen
-state on the tile without one.
-When: Paket 2's step marks "Großer Topf" and "Große Pfanne" as chosen.
-Then: both tiles show at once that they are chosen; a screen reader reads
-each as chosen.
+the page "Utensilien".
+Changed 2026-12-24: the chosen state of the tile (several at once, read by a
+screen reader) moved to the pull request of Paket 2's step "Worin kochst
+du?", because an option without a user may not ship.
 And: a tap on a tile there does what Paket 2's step says, not U17.
-Phone only: that the chosen state is easy to see on a photo, light and dark.
 
 ### U20 – Three columns; two when a word would not fit whole
 Source: User 2026-12-23 (8) (three columns; at very large text two, so
@@ -583,3 +581,20 @@ And: in the light design that frame contrasts with the sheet by at least
 And: in the light design each button stands out from what it lies on: "Foto
 machen" and "Galerie" are grey on the sheet, not in the colour of the fields;
 "Hinzufügen" on the page is white, in the tile colour.
+
+### U28 – While a new photo is being prepared, the sheet cannot be saved
+Source: review of pull request 1117, 2026-12-24; D2 (the questions).
+Given: the sheet "Utensil hinzufügen" or "Utensil bearbeiten".
+When: I took a photo with "Foto machen" or chose one in "Galerie", and it is
+still being prepared, so the square does not show it yet.
+Then: "Hinzufügen" (or "Speichern") cannot be tapped.
+And: every way out of the sheet (D2) asks as for other input: "Utensil
+verwerfen?" in "Utensil hinzufügen", "Änderungen verwerfen?" in "Utensil
+bearbeiten", also when nothing else was changed.
+When: the photo shows in the square.
+Then: "Hinzufügen" (or "Speichern") and leaving are as usual (U18, D2).
+When: I open the camera or the gallery and cancel without a photo.
+Then: everything stays as before: the square shows what it showed, the
+button can be tapped as before, and leaving asks only when it asked before.
+Must not: a save while the photo is being prepared, or the sheet closing
+without the question then.
