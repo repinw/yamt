@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
@@ -10,6 +12,7 @@ import 'package:yamt/features/inventory/application/prepared_meal_open_rows.dart
 import 'package:yamt/features/inventory/application/prepared_meal_pending_item_fill.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_weighing.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_writer.dart';
+import 'package:yamt/features/inventory/application/recipe_last_cook_service.dart';
 import 'package:yamt/features/inventory/data/inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
@@ -40,6 +43,7 @@ PreparedMealMutationService preparedMealMutationService(Ref ref) {
     actor: ref.watch(inventoryActivityActorProvider),
     ingredientParser: ref.watch(templateIngredientParserProvider),
     clock: ref.watch(clockProvider),
+    lastCook: ref.watch(recipeLastCookServiceProvider),
   );
 }
 
@@ -60,6 +64,7 @@ class PreparedMealMutationService {
     required this._actor,
     required this._ingredientParser,
     required DateTime Function() clock,
+    required this._lastCook,
     String Function()? newId,
   }) : _writer = PreparedMealWriter(
          meals: meals,
@@ -79,6 +84,7 @@ class PreparedMealMutationService {
   final InventoryActivityEventRepository _activity;
   final InventoryActivityActor? _actor;
   final TemplateIngredientParser _ingredientParser;
+  final RecipeLastCookService _lastCook;
   final PreparedMealWriter _writer;
   late final _weighing = PreparedMealWeighing(writer: _writer);
 
@@ -265,6 +271,7 @@ class PreparedMealMutationService {
     if (!saved) {
       throw StateError('Meal $mealId could not be saved.');
     }
+    unawaited(_lastCook.changePortions(mealId: mealId, portions: portions));
   });
 
   Future<PreparedMealCreationResult> _create(

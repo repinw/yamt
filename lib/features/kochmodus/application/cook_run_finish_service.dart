@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_from_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_mutation_models.dart';
+import 'package:yamt/features/inventory/application/recipe_last_cook_service.dart';
 import 'package:yamt/features/inventory/application/template_ingredient_unit_mapper.dart';
 import 'package:yamt/features/inventory/data/cooked_meal_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -41,6 +44,7 @@ CookRunFinishService cookRunFinishService(Ref ref) => CookRunFinishService(
   meals: ref.watch(cookedMealRepositoryProvider),
   templates: ref.watch(preparedMealTemplateRepositoryProvider),
   clock: ref.watch(clockProvider),
+  lastCook: ref.watch(recipeLastCookServiceProvider),
 );
 
 /// Ends a cook run with "In Vorrat": one meal per pot, the stock its lines
@@ -53,6 +57,7 @@ class CookRunFinishService {
     required this._meals,
     required this._templates,
     required this._clock,
+    required this._lastCook,
   });
 
   final CookRunRepository _runs;
@@ -60,6 +65,7 @@ class CookRunFinishService {
   final CookedMealRepository _meals;
   final PreparedMealTemplateRepository _templates;
   final DateTime Function() _clock;
+  final RecipeLastCookService _lastCook;
 
   /// Puts the meals of the run [runId] into the Vorrat as the run and the
   /// Vorrat are now, after every change written so far.
@@ -72,7 +78,9 @@ class CookRunFinishService {
   /// 0, and its rest stays in the Vorrat; one that no line and no other run
   /// holds any more is deleted again. Free cooking with "Ins
   /// Kochbuch" first saves the recipe `cookbook-<cookingId>` and deletes it
-  /// again when the meals do not go in and the run is still there.
+  /// again when the meals do not go in and the run is still there. Once the
+  /// meals are in, they are the recipe's last cooking
+  /// ([RecipeLastCookService.record]), which nothing waits for.
   ///
   /// Throws a [CookRunGoneException] when the run is gone, a [StateError]
   /// when the run has no pots chosen, "In Vorrat" has to wait
@@ -138,6 +146,13 @@ class CookRunFinishService {
       }
       rethrow;
     }
+    unawaited(
+      _lastCook.record(
+        recipeId: run.recipeId ?? _recipeId(run),
+        run: run,
+        meals: meals,
+      ),
+    );
     return (meals: meals, inCookbook: inCookbook);
   }
 

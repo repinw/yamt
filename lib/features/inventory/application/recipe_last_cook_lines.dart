@@ -79,6 +79,8 @@ RecipeLastCookLine _keptLine(
       LineIgnored() => RecipeLastCookLineState.omitted,
       LineOpen() || LineShopping() => null,
     },
+    original: run.originalOf(line.id),
+    swappedTo: run.swapOf(line.id),
   );
 }
 

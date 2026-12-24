@@ -59,4 +59,4 @@ final class CookRunFinishServiceProvider
 }
 
 String _$cookRunFinishServiceHash() =>
-    r'b9e6d256c40fc0cb0e2eaebc755de065287a4572';
+    r'3a52be583a27c1185e820c30822cc6f3b7153dca';

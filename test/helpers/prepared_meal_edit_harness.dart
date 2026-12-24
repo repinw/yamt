@@ -12,6 +12,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
 import 'fake_prepared_meal_repository.dart';
+import 'no_last_cook.dart';
 import 'prepared_meal_service_fakes.dart';
 
 final editedAt = DateTime.utc(2026, 10, 10, 19);
@@ -98,5 +99,6 @@ class EditWorld {
     actor: null,
     ingredientParser: const TemplateIngredientParser(),
     clock: () => editedAt,
+    lastCook: noLastCook(),
   );
 }

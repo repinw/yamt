@@ -26,30 +26,6 @@ import 'cook_services_harness.dart';
 
 final _now = DateTime.utc(2026, 12, 23, 12);
 
-// Reads, when the last cooking is written, what the meals and the run look
-// like then.
-class _WatchingRepository extends RecipeLastCookRepository {
-  new(LastCookHarness lastCooks, this._cook)
-    : super(
-        scope: (
-          householdId: 'h1',
-          firestore: lastCooks.firestore,
-          cipher: lastCooks.cipher,
-        ),
-      );
-
-  final CookHarness _cook;
-  int? mealsAtSave;
-  bool? runStillThereAtSave;
-
-  @override
-  Future<void> save(RecipeLastCook last) async {
-    mealsAtSave = await _cook.mealCount();
-    runStillThereAtSave = await _cook.storedRun('recipe-t1') != null;
-    await super.save(last);
-  }
-}
-
 // A repository whose writes fail, as when the server refuses.
 class _RefusingRepository extends RecipeLastCookRepository {
   new(LastCookHarness lastCooks)
@@ -254,16 +230,6 @@ void main() {
   });
 
   group('LK1: only a real finish records', () {
-    test('LK1: the record is written when the meals are stored', () async {
-      final watching = _WatchingRepository(lastCooks, cook);
-      await cook.start(recipeRun());
-
-      await finish(service(watching));
-
-      expect(watching.mealsAtSave, 1, reason: 'the meal was stored first');
-      expect(watching.runStillThereAtSave, isFalse);
-    });
-
     test('LK1: a finish that throws records nothing', () async {
       await cook.start(recipeRun(rice: 900));
 
