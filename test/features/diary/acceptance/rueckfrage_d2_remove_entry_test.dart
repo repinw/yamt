@@ -1,10 +1,14 @@
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_entry_delete_dialogs.dart';
+import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 
+import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
+import '../../inventory/acceptance/eat_dock_harness.dart' show chili;
 import 'rueckfrage_harness_a.dart';
 
 // Source: D2 and RA1-RA3 in lib/features/diary/CRITERIA.md (Rückfrage vor
@@ -155,5 +159,146 @@ void main() {
         expect(find.text('Eintrag entfernt'), findsNothing);
       });
     }
+  });
+
+  group('D2 (2026-12-24): the stock question has an X and no "Abbrechen"', () {
+    const title = 'Eintrag entfernen';
+    const foodSentence =
+        'Möchtest du das Nahrungsmittel wieder in den Vorrat zurücklegen?';
+    const mealSentence =
+        'Möchtest du die Mahlzeit wieder in den Vorrat zurücklegen?';
+
+    /// How each kind of entry reaches the stock question: its entry, what
+    /// stands under it, and the sentence it asks.
+    final kinds =
+        <(String, CalorieEntry Function(), List<Override> Function(), String)>[
+          (
+            'a food eaten from the Vorrat',
+            milkFromVorrat,
+            () => vorratOverrides(const VorratWithMilk(['vorrat-1'])),
+            foodSentence,
+          ),
+          (
+            'portions of a prepared meal',
+            () => chiliPortions().copyWith(bundleSourcePreparedMealId: 'chili'),
+            () => [
+              preparedMealRepositoryProvider.overrideWithValue(
+                FakePreparedMealRepository(meals: [chili()]),
+              ),
+            ],
+            mealSentence,
+          ),
+          (
+            'a combined entry that took from the Vorrat',
+            () => riceBowl(fromVorrat: true),
+            () => vorratOverrides(const VorratWithMilk(['vorrat-1'])),
+            foodSentence,
+          ),
+        ];
+
+    Finder dialog() => find.widgetWithText(AlertDialog, title);
+
+    for (final (label, entry, overrides, sentence) in kinds) {
+      testWidgets('D2: $label: title, sentence, X at the top right, the two '
+          'buttons, no "Abbrechen"', (tester) async {
+        await openEntryDetails(tester, [entry()], overrides: overrides());
+        await tapRemoveEntry(tester);
+
+        expect(dialog(), findsOneWidget, reason: 'the stock question');
+        expect(
+          find.descendant(of: dialog(), matching: find.text(sentence)),
+          findsOneWidget,
+        );
+        for (final button in [
+          'Nur aus Tagebuch löschen',
+          'In den Vorrat zurücklegen',
+        ]) {
+          expect(
+            find.descendant(of: dialog(), matching: find.text(button)),
+            findsOneWidget,
+            reason: button,
+          );
+        }
+        expect(
+          find.descendant(of: dialog(), matching: find.text('Abbrechen')),
+          findsNothing,
+          reason: 'no "Abbrechen" on the stock question',
+        );
+        final close = find.descendant(
+          of: dialog(),
+          matching: find.byKey(stockQuestionCloseKey),
+        );
+        expect(close, findsOneWidget, reason: 'an X inside the dialog');
+        final box = tester.getRect(dialog());
+        final x = tester.getCenter(close);
+        expect(x.dx, greaterThan(box.center.dx), reason: 'at the right');
+        expect(x.dy, lessThan(box.top + box.height / 3), reason: 'at the top');
+      });
+
+      testWidgets('D2: $label: the X leaves the entry and its page as they '
+          'were', (tester) async {
+        final log = await openEntryDetails(tester, [
+          entry(),
+        ], overrides: overrides());
+        await tapRemoveEntry(tester);
+        expect(dialog(), findsOneWidget);
+
+        await tester.tap(find.byKey(stockQuestionCloseKey));
+        await tester.pumpAndSettle();
+
+        expect(dialog(), findsNothing);
+        expect(log.entries, hasLength(1));
+        expect(detailsPageIsOpen(), isTrue);
+        expect(find.text('Eintrag entfernt'), findsNothing);
+      });
+
+      for (final way in [QuestionWayOut.scrim, QuestionWayOut.back]) {
+        testWidgets('D2: $label: ${way.name} leaves the entry and its page '
+            'as they were', (tester) async {
+          final log = await openEntryDetails(tester, [
+            entry(),
+          ], overrides: overrides());
+          await tapRemoveEntry(tester);
+          expect(dialog(), findsOneWidget);
+
+          if (way == QuestionWayOut.scrim) {
+            await tester.tapAt(const Offset(5, 5));
+          } else {
+            await tester.binding.handlePopRoute();
+          }
+          await tester.pumpAndSettle();
+
+          expect(dialog(), findsNothing);
+          expect(log.entries, hasLength(1));
+          expect(detailsPageIsOpen(), isTrue);
+          expect(find.text('Eintrag entfernt'), findsNothing);
+        });
+      }
+    }
+
+    testWidgets('D2: the question "Nahrungsmittel nicht mehr im Vorrat" is '
+        'unchanged: it keeps its "Abbrechen"', (tester) async {
+      await openEntryDetails(tester, [
+        milkFromVorrat(),
+      ], overrides: vorratOverrides(const VorratWithMilk([])));
+      await tapRemoveEntry(tester);
+
+      final missing = find.widgetWithText(
+        AlertDialog,
+        'Nahrungsmittel nicht mehr im Vorrat',
+      );
+      expect(missing, findsOneWidget);
+      expect(
+        find.descendant(of: missing, matching: find.text('Abbrechen')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: missing,
+          matching: find.byKey(stockQuestionCloseKey),
+        ),
+        findsNothing,
+      );
+    });
   });
 }

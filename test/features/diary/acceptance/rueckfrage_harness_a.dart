@@ -64,6 +64,10 @@ class VorratWithMilk with InventoryItemWholeListWrites {
   Future<bool> appendAll(List<InventoryItem> items) async => true;
 }
 
+/// The X at the top right of the stock question of a diary entry (D2, since
+/// 2026-12-24): a button with this key inside the dialog "Eintrag entfernen".
+const stockQuestionCloseKey = Key('diary_entry_stock_question_close');
+
 /// The wall clock of the details tests: 2026-02-26, 9:30.
 final detailsNow = DateTime(2026, 2, 26, 9, 30);
 

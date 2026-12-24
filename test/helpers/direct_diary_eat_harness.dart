@@ -193,6 +193,11 @@ Future<DirectDiaryEatApp> pumpDirectDiaryEat(
   WidgetTester tester, {
   List<InventoryItem> items = const [],
   List<Override> extraOverrides = const [],
+  InventoryCalorieEntryCommitStore Function(
+    FakeInventoryItemRepository vorrat,
+    FakeCalorieLogRepository diary,
+  )?
+  commitStore,
 }) async {
   final vorrat = FakeInventoryItemRepository(items);
   final shopping = FakeShoppingListRepository();
@@ -209,7 +214,7 @@ Future<DirectDiaryEatApp> pumpDirectDiaryEat(
       firebaseAuthProvider.overrideWithValue(auth),
       inventoryItemRepositoryProvider.overrideWithValue(vorrat),
       inventoryCalorieEntryCommitStoreProvider.overrideWithValue(
-        _FakeCommitStore(vorrat, diary),
+        commitStore?.call(vorrat, diary) ?? _FakeCommitStore(vorrat, diary),
       ),
       calorieLogRepositoryProvider.overrideWithValue(diary),
       plannedEntryRepositoryProvider.overrideWithValue(
