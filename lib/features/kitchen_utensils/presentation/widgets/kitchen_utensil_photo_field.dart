@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/constants/app_utensil_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
@@ -71,7 +72,7 @@ class KitchenUtensilPhotoField extends StatelessWidget {
 
     final sideBySide =
         MediaQuery.textScalerOf(context).scale(1) <=
-        AppSizes.utensilSheetSideBySideMaxTextScale;
+        AppUtensil.sheetSideBySideMaxTextScale;
     final square = _Square(
       hasPhoto: hasPhoto,
       imageBytes: imageBytes,
@@ -161,7 +162,7 @@ class _Square extends StatelessWidget {
 
     return SizedBox.square(
       key: KitchenUtensilPhotoField.squareKey,
-      dimension: AppSizes.utensilPhotoSquare,
+      dimension: AppUtensil.photoSquare,
       child: Stack(
         fit: StackFit.expand,
         children: [
