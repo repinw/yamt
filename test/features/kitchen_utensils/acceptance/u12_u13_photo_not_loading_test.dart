@@ -89,7 +89,7 @@ void main() {
       expect(find.text('T'), findsNothing, reason: 'no first letter');
 
       photoGate!.complete();
-      await settle(tester);
+      await photosShown(tester, 1);
       expect(coverUrls(tester), hasLength(1), reason: 'then the photo');
     }
   });
@@ -115,7 +115,7 @@ void main() {
     );
 
     photoGate!.complete();
-    await settle(tester);
+    await photosShown(tester, 2);
     expect(shownPhoto(), findsOneWidget, reason: 'then the photo');
   });
 }

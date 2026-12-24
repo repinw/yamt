@@ -17,6 +17,7 @@ void main() {
 
     await addUtensil(tester, setup, photo: redJpeg());
 
+    await photosShown(tester, 1);
     final url = singleUrl(tester, 'the tile shows no photo');
     expect(setup.fake.files, contains(_pathOf(url)));
     expect(potIcons(), findsNothing, reason: 'the pot icon of no photo');
@@ -61,6 +62,7 @@ void main() {
 
     await openPage(tester, setup);
 
+    await photosShown(tester, 1);
     final url = singleUrl(tester, 'the tile shows no photo');
     expect(setup.fake.files, contains(_pathOf(url)));
   });
