@@ -61,6 +61,31 @@ CollectedAmount? genericReplacementAmount(
   };
 }
 
+/// What "Produkt ersetzen" takes of the plain [food] without asking: what one
+/// pack of the [replaced] food holds, else its smallest portion where there is
+/// no stock to keep. Null when the cook says it, as the amount becomes the
+/// stock: never a portion or a piece (S58, K73). A receipt line takes no
+/// amount. [vorrat] is null while its foods are not read, [hasVorratError] says
+/// that reading them failed.
+CollectedAmount? productSearchReplacementAmount({
+  required InventoryItem? replaced,
+  required GenericFood food,
+  required List<InventoryItem>? vorrat,
+  required bool hasVorratError,
+  required bool replacesProduct,
+  required bool isReceiptLine,
+}) {
+  if (replaced == null) return collectedGenericPortion(food);
+  // "Produkt ersetzen" takes no amount while the Vorrat cannot be read (S58).
+  if (hasVorratError && vorrat == null && replacesProduct) return null;
+  final amount = genericReplacementAmount(replaced, food);
+  if (amount != null) return amount;
+  // A Vorrat that cannot be read may hold it.
+  final isStocked =
+      vorrat?.any((item) => item.id == replaced.id) ?? !isReceiptLine;
+  return isStocked ? null : collectedGenericPortion(food);
+}
+
 /// The product of [amount], in pieces or g or ml, of the plain [food] under
 /// [name], the name its row showed.
 InventoryReceiptManualProductResult collectedGenericResult({

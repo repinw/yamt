@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
-import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/product_search_hub/application/'
@@ -125,13 +124,17 @@ Future<CollectedAmount?> _replacementAmount(
   ProductSearchRow row,
 ) async {
   // Read once, so the sentence of the question and the result agree.
+  final vorrat = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).read(inventoryItemsProvider);
   final known = productSearchReplacementAmount(
-    args: args,
+    replaced: args.item,
     food: food,
-    vorrat: ProviderScope.containerOf(
-      context,
-      listen: false,
-    ).read(inventoryItemsProvider),
+    vorrat: vorrat.value,
+    hasVorratError: vorrat.hasError,
+    replacesProduct: args.replacesProduct,
+    isReceiptLine: args.isReceiptLine,
   );
   // In the sheet only "Ersetzen" of the question replaces (K72).
   if (args.item case final replaced? when args.opensAsSheet) {
@@ -150,27 +153,4 @@ Future<CollectedAmount?> _replacementAmount(
         food: row.name!,
         unit: food.unit,
       );
-}
-
-/// What "Produkt ersetzen" takes of the plain [food] without asking, with the
-/// foods of the [vorrat]: what one pack of the replaced food holds, else its
-/// smallest portion where there is no stock to keep. Null when the cook says
-/// it, as the amount becomes the stock: never a portion or a piece (S58, K73).
-/// A receipt line takes no amount.
-CollectedAmount? productSearchReplacementAmount({
-  required ProductSearchHubRouteArgs args,
-  required GenericFood food,
-  required AsyncValue<List<InventoryItem>> vorrat,
-}) {
-  final replaced = args.item;
-  if (replaced == null) return collectedGenericPortion(food);
-  // "Produkt ersetzen" takes no amount while the Vorrat cannot be read (S58).
-  if (vorrat.hasError && !vorrat.hasValue && args.replacesProduct) return null;
-  final amount = genericReplacementAmount(replaced, food);
-  if (amount != null) return amount;
-  // A Vorrat that cannot be read may hold it.
-  final isStocked =
-      vorrat.value?.any((item) => item.id == replaced.id) ??
-      !args.isReceiptLine;
-  return isStocked ? null : collectedGenericPortion(food);
 }

@@ -196,6 +196,108 @@ void main() {
     });
   });
 
+  group('productSearchReplacementAmount (S58, K73)', () {
+    InventoryItem noAmount() => InventoryItem.create(
+      id: 'x',
+      name: 'Etwas',
+      entryDate: DateTime.utc(2026, 12, 20),
+      storeName: 'Aldi',
+      quantity: 1,
+    );
+
+    CollectedAmount? amount(
+      GenericFood food, {
+      InventoryItem? replaced,
+      List<InventoryItem>? vorrat = const [],
+      bool hasVorratError = false,
+      bool replacesProduct = true,
+      bool isReceiptLine = false,
+    }) => productSearchReplacementAmount(
+      replaced: replaced,
+      food: food,
+      vorrat: vorrat,
+      hasVorratError: hasVorratError,
+      replacesProduct: replacesProduct,
+      isReceiptLine: isReceiptLine,
+    );
+
+    test('nothing replaced: the smallest portion', () async {
+      expect(
+        amount(await _food(serverApfel)),
+        _measure(90, InventoryAmountUnit.gram),
+      );
+    });
+
+    test('the replaced item names 1000 g: 1000 g of the new food', () async {
+      final reis = vorratFood('Reis', left: 1000);
+      expect(
+        amount(await _food(serverApfel), replaced: reis, vorrat: [reis]),
+        _measure(1000, InventoryAmountUnit.gram),
+      );
+    });
+
+    test('"Produkt ersetzen", the Vorrat cannot be read, the item names no '
+        'amount: no amount, the cook is asked', () async {
+      expect(
+        amount(
+          await _food(serverApfel),
+          replaced: noAmount(),
+          vorrat: null,
+          hasVorratError: true,
+        ),
+        isNull,
+      );
+    });
+
+    test(
+      'in the Vorrat without an amount: no amount, never a portion',
+      () async {
+        final item = noAmount();
+        expect(
+          amount(await _food(serverApfel), replaced: item, vorrat: [item]),
+          isNull,
+        );
+      },
+    );
+
+    test('not in the Vorrat and no amount: the smallest portion', () async {
+      expect(
+        amount(await _food(serverApfel), replaced: noAmount()),
+        _measure(90, InventoryAmountUnit.gram),
+      );
+    });
+
+    test('a receipt line, the Vorrat cannot be read: the smallest portion, '
+        'as the line is no stock', () async {
+      expect(
+        amount(
+          await _food(serverApfel),
+          replaced: noAmount(),
+          vorrat: null,
+          hasVorratError: true,
+          replacesProduct: false,
+          isReceiptLine: true,
+        ),
+        _measure(90, InventoryAmountUnit.gram),
+      );
+    });
+
+    test('a replaced item that is not a receipt line, the Vorrat cannot be '
+        'read and it is not "Produkt ersetzen": it may be stock, so no '
+        'amount', () async {
+      expect(
+        amount(
+          await _food(serverApfel),
+          replaced: noAmount(),
+          vorrat: null,
+          hasVorratError: true,
+          replacesProduct: false,
+        ),
+        isNull,
+      );
+    });
+  });
+
   group('collectedGenericResult', () {
     test('pieces become pieces of the food in the Vorrat', () async {
       final result = collectedGenericResult(
