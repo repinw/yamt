@@ -195,7 +195,59 @@
   },
   "productSearchReplaceAction": "Replace",
   "@productSearchReplaceAction": {
-    "description": "Button that finishes replacing a product: in the search form, on the AI page and on the values page."
+    "description": "Button that finishes replacing a product: in the search form, on the AI page, and in the short question that asks before a generic food replaces an item (productSearchReplaceQuestion). Its other button is productSearchReplaceCancel."
+  },
+  "productSearchReplaceCancel": "Cancel",
+  "@productSearchReplaceCancel": {
+    "description": "Quiet button beside productSearchReplaceAction in the short question that asks before a generic food replaces an item; it closes the question and leaves the search as it was."
+  },
+  "productSearchReplaceQuestion": "Replace {oldName} with {newName}?",
+  "@productSearchReplaceQuestion": {
+    "description": "Question in the short dialog before a generic food replaces an item. {oldName} is the item's name, {newName} the generic food's name, both as their rows name them; the names may contain commas, so they are not quoted.",
+    "placeholders": {
+      "oldName": {
+        "type": "String"
+      },
+      "newName": {
+        "type": "String"
+      }
+    }
+  },
+  "productSearchReplaceAfterAmount": "Afterwards {amount} of {food} {amountIsOne, select, one{is} other{are}} in stock, {kcal}\u00a0kcal per 100\u00a0{unit}.",
+  "@productSearchReplaceAfterAmount": {
+    "description": "One sentence in the short dialog before a generic food replaces an item whose amount is known. {amount} is the ready-formatted amount with its unit or piece word, e.g. 1 piece, 1.5 kg, 500 g; {food} is the generic food's name; amountIsOne is one when the number shown is exactly 1 (1 piece, 1 kg, 1 l), otherwise other; {kcal} is the whole kcal of the generic food; {unit} is g or ml, the basis of the kcal.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "food": {
+        "type": "String"
+      },
+      "amountIsOne": {
+        "type": "String"
+      },
+      "kcal": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "productSearchReplaceKcalOnly": "{food} has {kcal}\u00a0kcal per 100\u00a0{unit}.",
+  "@productSearchReplaceKcalOnly": {
+    "description": "One sentence in the short dialog before a generic food replaces an item whose amount cannot be known yet. {food} is the generic food's name; {kcal} is its whole kcal; {unit} is g or ml, the basis of the kcal.",
+    "placeholders": {
+      "food": {
+        "type": "String"
+      },
+      "kcal": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
   },
   "productSearchHintMore": "Anything else?",
   "@productSearchHintMore": {

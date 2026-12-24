@@ -17,6 +17,7 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/provider/network_connectivity.dart';
 import 'package:yamt/core/router/app_route_definitions.dart';
 import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
@@ -46,6 +47,7 @@ import '../../scanner/fakes/fake_user_changes_auth.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 import '../support/fake_product_search_sources.dart';
 import '../support/fake_search_vorrat.dart';
+import 'a2_support.dart' show plainSpaces;
 import 'collect_scenario.dart' show settle;
 import 'generic_scenario.dart';
 import 'search_hub_harness.dart';
@@ -68,15 +70,6 @@ final Finder replaceSheetBackButton = find.descendant(
 
 /// The drag handle at the top of the sheet.
 const replaceSheetHandleKey = Key('replace_sheet_handle');
-
-/// LEGACY (the replace bar is gone, K72 changed 2026-12-24, "ich nehme c"):
-/// only `test/core/router/k84_open_search_report_test.dart` still uses it,
-/// with [pickGeneric] and [tapReplaceBar]. Delete them with that test's move
-/// to the short question. New tests use [replaceQuestion].
-const replaceBarKey = Key('product_search_replace_bar');
-
-/// LEGACY, see [replaceBarKey].
-const replaceActionKey = Key('product_search_replace_action');
 
 /// The item's page (the Vorrat page the sheet stands over).
 const _openKey = Key('replace_host_open_item');
@@ -374,7 +367,8 @@ Future<void> tapRowName(WidgetTester tester, String name) async {
 }
 
 /// The row whose title holds [part]: rows read "Skyr Milprima" (K15, K17)
-/// and "Name · 500 g" (K50), so a name is found as a part of the title.
+/// (K50: the size no longer stands behind the name), so a name is found as a
+/// part of the title.
 Finder rowHas(String part) => find.ancestor(
   of: find.descendant(of: searchRows, matching: find.textContaining(part)),
   matching: searchRows,
@@ -387,22 +381,6 @@ Finder get sheetBelow => find.byKey(replaceSheetKey, skipOffstage: false);
 List<String> vorratNames(ReplaceApp app) => [
   for (final item in app.vorrat.items) item.name,
 ];
-
-// LEGACY: the replace bar (K72 before 2026-12-24), kept for k84 only.
-
-/// The replace bar.
-Finder get replaceBar => find.byKey(replaceBarKey);
-
-/// The button "Ersetzen" of the replace bar.
-Finder get replaceAction => find.byKey(replaceActionKey);
-
-/// LEGACY (k84 only): taps the button "Ersetzen" of the replace bar.
-Future<void> tapReplaceBar(WidgetTester tester) async {
-  expect(replaceBar, findsOneWidget, reason: 'the replace bar stands there');
-  expect(replaceAction, findsOneWidget);
-  await tester.tap(replaceAction);
-  await settle(tester);
-}
 
 /// Whether the keyboard focus sits in the search field.
 bool fieldFocused(WidgetTester tester) => tester
@@ -480,22 +458,6 @@ bool rowReadAsSelected(WidgetTester tester, String name) {
       Tristate.isTrue;
 }
 
-/// LEGACY (k84 only): types the search and taps the generic row [name]; the
-/// replace bar shows. New tests use [tapGenericRow].
-Future<void> pickGeneric(
-  WidgetTester tester,
-  String name, {
-  String? search,
-}) async {
-  await typeSearch(tester, search ?? name.split(',').first);
-  await tapRowName(tester, name);
-  expect(
-    replaceBar,
-    findsOneWidget,
-    reason: 'the tap on a generic food picks it and the replace bar shows',
-  );
-}
-
 /// The routes pushed so far (a page that opened shows up here).
 int pushedCount(ReplaceApp app) => app.routes.pushed.length;
 
@@ -549,7 +511,7 @@ Future<void> tapQuestionAbbrechen(WidgetTester tester) async {
 }
 
 /// The texts of the question without its buttons, top to bottom: the
-/// question, then the sentence.
+/// question, then the sentence; no-break spaces read as plain spaces.
 List<String> questionTexts(WidgetTester tester) {
   expect(replaceQuestion, findsOneWidget, reason: 'the question stands there');
   final inButtons = find
@@ -575,10 +537,19 @@ List<String> questionTexts(WidgetTester tester) {
           .evaluate()) {
     final text = element.widget as Text;
     if (inButtons.contains(text)) continue;
+    if (find
+        .ancestor(
+          of: find.byWidget(text),
+          matching: find.byType(AppItemPicture),
+        )
+        .evaluate()
+        .isNotEmpty) {
+      continue; // the letter of a food without an icon (G15)
+    }
     final box = element.renderObject! as RenderBox;
     parts.add((
       box.localToGlobal(Offset.zero).dy,
-      text.data ?? text.textSpan?.toPlainText() ?? '',
+      plainSpaces(text.data ?? text.textSpan?.toPlainText() ?? ''),
     ));
   }
   parts.sort((a, b) => a.$1.compareTo(b.$1));

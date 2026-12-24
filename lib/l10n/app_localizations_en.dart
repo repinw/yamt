@@ -351,6 +351,34 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productSearchReplaceAction => 'Replace';
 
   @override
+  String get productSearchReplaceCancel => 'Cancel';
+
+  @override
+  String productSearchReplaceQuestion(String oldName, String newName) {
+    return 'Replace $oldName with $newName?';
+  }
+
+  @override
+  String productSearchReplaceAfterAmount(
+    String amount,
+    String food,
+    String amountIsOne,
+    String kcal,
+    String unit,
+  ) {
+    String _temp0 = intl.Intl.selectLogic(amountIsOne, {
+      'one': 'is',
+      'other': 'are',
+    });
+    return 'Afterwards $amount of $food $_temp0 in stock, $kcal kcal per 100 $unit.';
+  }
+
+  @override
+  String productSearchReplaceKcalOnly(String food, String kcal, String unit) {
+    return '$food has $kcal kcal per 100 $unit.';
+  }
+
+  @override
   String get productSearchHintMore => 'Anything else?';
 
   @override

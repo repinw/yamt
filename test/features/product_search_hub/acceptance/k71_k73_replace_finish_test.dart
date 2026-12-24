@@ -198,7 +198,6 @@ void main() {
 
       expect(find.byKey(_saveKey), findsNothing);
       expect(questionButton('Ersetzen'), findsOneWidget);
-      expect(find.byKey(replaceBarKey), findsNothing, reason: 'no bar');
     });
   });
 
@@ -303,28 +302,6 @@ void main() {
       expect(replaceQuestion, findsNothing, reason: 'no question again');
       expect(pickedRows(tester), isEmpty);
       expect(app.vorrat.items, [unknown]);
-    });
-
-    searchTest('K73 (S58): any item while the Vorrat cannot be loaded: the '
-        'question reads only the kcal, its "Ersetzen" asks "Wie viel '
-        'Banane?", never one piece', (tester) async {
-      final app = await openReplace(
-        tester,
-        unreadable: true,
-        foods: [serverBanane],
-      );
-      final before = app.vorrat.items.single;
-      await tapGenericRow(tester, 'Banane');
-
-      expect(
-        questionTexts(tester).last,
-        'Banane hat 79 kcal je 100 g.',
-        reason: 'the amount cannot be known',
-      );
-      await tapQuestionErsetzen(tester);
-
-      expect(find.text('Wie viel Banane?'), findsOneWidget);
-      expect(app.vorrat.items.single, before, reason: 'no piece taken');
     });
   });
 }

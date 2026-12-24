@@ -23,7 +23,6 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/product_se
 import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_hub_search_page_content/product_search_hub_search_page_content.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_hub_search_view/product_search_hub_search_keyboard.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_hub_search_view/product_search_hub_search_setup.dart';
-import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_hub_search_view/product_search_replace_pick.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Search screen of the product search hub.
@@ -102,7 +101,6 @@ class _ProductSearchHubSearchViewState
   late final TextEditingController _searchController;
   late final VoiceSearchService _voiceSearchService;
   late final ProductSearchHubSearchCoordinator _searchCoordinator;
-  late final ProductSearchReplacePick _replacePick;
   final _voiceSearchController = TextVoiceSearchController();
   final _keyboard = ProductSearchHubSearchKeyboard();
   var _isOpeningEntry = false;
@@ -112,8 +110,6 @@ class _ProductSearchHubSearchViewState
     super.initState();
     final initialQuery = productSearchHubInitialSearchQuery(widget.args) ?? '';
     _searchController = TextEditingController(text: initialQuery);
-    _replacePick = ProductSearchReplacePick(_searchController)
-      ..addListener(() => setState(() {}));
     _voiceSearchService = ref.read(voiceSearchServiceProvider);
 
     _searchCoordinator = productSearchHubSearchCoordinator(
@@ -136,7 +132,6 @@ class _ProductSearchHubSearchViewState
     _searchCoordinator.dispose();
     _voiceSearchController.dispose();
     _keyboard.dispose();
-    _replacePick.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -226,7 +221,6 @@ class _ProductSearchHubSearchViewState
       onRowPlus: widget.onRowPlus,
       onOpenList: widget.onOpenList,
       onSaveCollection: widget.onSaveCollection,
-      replacePick: _replacePick,
     );
   }
 

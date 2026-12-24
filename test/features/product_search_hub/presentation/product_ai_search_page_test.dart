@@ -600,6 +600,7 @@ void main() {
     );
     await _analyze(tester);
 
+    await tester.ensureVisible(find.text('Analyze again'));
     await tester.tap(find.text('Analyze again'));
     await tester.pumpAndSettle();
 

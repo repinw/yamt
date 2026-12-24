@@ -10,7 +10,9 @@ import 'package:yamt/core/utils/text_measure.dart';
 /// Returns true when the deed button was tapped, and false on every other way
 /// out: the safe button, the scrim and system back. Nothing happens then, so
 /// the caller only runs its deed on true. With [destructive] the deed label
-/// shows in the error colour, otherwise in the text colour.
+/// shows in the error colour, otherwise in the text colour. A [header] stands
+/// above the question. With [isDeedMain] the two buttons swap their look and
+/// their side, see [AppConfirmDialog].
 Future<bool> showAppConfirmDialog(
   BuildContext context, {
   required String title,
@@ -18,6 +20,8 @@ Future<bool> showAppConfirmDialog(
   required String consequence,
   required String safe,
   bool destructive = true,
+  Widget? header,
+  bool isDeedMain = false,
 }) async {
   final confirmed = await showDialog<bool>(
     context: context,
@@ -27,6 +31,8 @@ Future<bool> showAppConfirmDialog(
       consequence: consequence,
       safe: safe,
       destructive: destructive,
+      header: header,
+      isDeedMain: isDeedMain,
     ),
   );
   return confirmed ?? false;
@@ -34,10 +40,12 @@ Future<bool> showAppConfirmDialog(
 
 /// The dialog of [showAppConfirmDialog]: the question, one sentence, and two
 /// buttons of equal width, the deed on the left and the safe choice on the
-/// right. With enlarged text the deed stands above it where a word would not
-/// fit half the width. It has no X and no handle. The question and the
-/// sentence scroll when they do not fit, for example at a large text scale;
-/// the buttons stay visible.
+/// right. The safe choice is filled, the deed grey. With [isDeedMain] the deed
+/// is filled and stands on the right, only for the question of "Produkt
+/// ersetzen" (C10, its exception). With enlarged text the deed stands above
+/// the other button where a word would not fit half the width. It has no X and
+/// no handle. The header, the question and the sentence scroll when they do not
+/// fit, for example at a large text scale; the buttons stay visible.
 class AppConfirmDialog extends StatelessWidget {
   /// Creates the dialog; it pops true for the deed and false for the safe
   /// choice.
@@ -47,6 +55,8 @@ class AppConfirmDialog extends StatelessWidget {
     required this.consequence,
     required this.safe,
     this.destructive = true,
+    this.header,
+    this.isDeedMain = false,
     super.key,
   });
 
@@ -70,6 +80,13 @@ class AppConfirmDialog extends StatelessWidget {
 
   /// Whether the deed label shows in the error colour.
   final bool destructive;
+
+  /// What stands above the question, if anything.
+  final Widget? header;
+
+  /// Whether the deed is the main button: filled, without the error colour,
+  /// and on the right.
+  final bool isDeedMain;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +116,10 @@ class AppConfirmDialog extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      if (header case final header?) ...[
+                        header,
+                        const SizedBox(height: AppSpacing.md),
+                      ],
                       Text(title, style: theme.textTheme.titleLarge),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
@@ -112,7 +133,12 @@ class AppConfirmDialog extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.xxxl),
-              _Buttons(deed: deed, safe: safe, destructive: destructive),
+              _Buttons(
+                deed: deed,
+                safe: safe,
+                destructive: destructive,
+                isDeedMain: isDeedMain,
+              ),
             ],
           ),
         ),
@@ -129,28 +155,36 @@ class _Buttons extends StatelessWidget {
     required this.deed,
     required this.safe,
     required this.destructive,
+    required this.isDeedMain,
   });
 
   final String deed;
   final String safe;
   final bool destructive;
+  final bool isDeedMain;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     const padding = EdgeInsets.symmetric(horizontal: AppSpacing.md);
-    final deedButton = FilledButton.tonal(
+    final greyText = destructive && !isDeedMain
+        ? colors.error
+        : colors.onSurface;
+    final deedButton = (isDeedMain ? FilledButton.new : FilledButton.tonal)(
       key: AppConfirmDialog.deedKey,
       style: FilledButton.styleFrom(
         padding: padding,
-        foregroundColor: destructive ? colors.error : colors.onSurface,
+        foregroundColor: isDeedMain ? null : greyText,
       ),
       onPressed: () => Navigator.of(context).pop(true),
       child: Text(deed, textAlign: TextAlign.center),
     );
-    final safeButton = FilledButton(
+    final safeButton = (isDeedMain ? FilledButton.tonal : FilledButton.new)(
       key: AppConfirmDialog.safeKey,
-      style: FilledButton.styleFrom(padding: padding),
+      style: FilledButton.styleFrom(
+        padding: padding,
+        foregroundColor: isDeedMain ? greyText : null,
+      ),
       onPressed: () => Navigator.of(context).pop(false),
       child: Text(safe, textAlign: TextAlign.center),
     );
@@ -177,13 +211,16 @@ class _Buttons extends StatelessWidget {
             children: [deedButton, safeButton],
           );
         }
+        // The main button is the right one.
+        final sideBySide = isDeedMain
+            ? [safeButton, deedButton]
+            : [deedButton, safeButton];
         return IntrinsicHeight(
           child: Row(
             spacing: AppSpacing.xs,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: deedButton),
-              Expanded(child: safeButton),
+              for (final button in sideBySide) Expanded(child: button),
             ],
           ),
         );

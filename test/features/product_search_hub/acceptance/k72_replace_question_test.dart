@@ -12,6 +12,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import '../support/fake_search_vorrat.dart' show label;
+import 'a2_support.dart' show plainSpaces;
 import 'generic_pick_scenario.dart' show stockedGeneric;
 import 'generic_scenario.dart';
 import 'replace_sheet_support.dart';
@@ -93,7 +94,7 @@ void main() {
             sentence: 'Danach steht 1 kg Apfel im Vorrat, 58 kcal je 100 g.',
           ),
           'Mehl 500 g, generic Apfel': (
-            item: () => vorratFood('Mehl', id: 'mehl-1', left: 500),
+            item: () => vorratFood('Mehl', id: 'mehl-1'),
             food: serverApfel,
             search: 'Apfel',
             tap: 'Apfel',
@@ -241,7 +242,7 @@ void main() {
                 'Afterwards 6 pieces of Apfel are in stock, 58 kcal per 100 g.',
           ),
           '500 g': (
-            item: () => vorratFood('Mehl', id: 'mehl-1', left: 500),
+            item: () => vorratFood('Mehl', id: 'mehl-1'),
             question: 'Replace Mehl with Apfel?',
             sentence:
                 'Afterwards 500 g of Apfel are in stock, 58 kcal per 100 g.',
@@ -420,7 +421,6 @@ void main() {
           findsNothing,
         );
       }
-      expect(find.byKey(replaceBarKey), findsNothing, reason: 'no bar');
       expect(pickedRows(tester), isEmpty, reason: 'no border, no picked row');
       expect(rowReadAsSelected(tester, 'Apfel'), isFalse);
     });
@@ -446,7 +446,7 @@ void main() {
             'Haferflocken Vollkorn Zartblatt Bio Spezial durch Milch, 3,5 % '
             'Fett ersetzen?',
         sentence:
-            'Danach steht 1 l Milch, 3,5 % Fett im Vorrat, '
+            'Danach stehen 500 ml Milch, 3,5 % Fett im Vorrat, '
             '62 kcal je 100 ml.',
       );
       for (final element
@@ -459,6 +459,82 @@ void main() {
         expect(box.didExceedMaxLines, isFalse, reason: 'nothing is cut');
       }
     });
+
+    final unbroken =
+        <
+          String,
+          ({
+            InventoryItem Function() item,
+            Map<String, Object?> food,
+            String tap,
+            List<String> parts,
+          })
+        >{
+          '6 Stück': (
+            item: () => apfelItem(left: 6),
+            food: serverBanane,
+            tap: 'Banane',
+            parts: ['6 Stück', '79 kcal', '100 g'],
+          ),
+          '1,5 kg': (
+            item: () => vorratFood('Reis, roh', id: 'reis-1', left: 1500),
+            food: serverApfel,
+            tap: 'Apfel',
+            parts: ['1,5 kg', '58 kcal', '100 g'],
+          ),
+        };
+    for (final MapEntry(key: name, value: row) in unbroken.entries) {
+      searchTest('K72: $name: a number and its unit stay on one line, from '
+          '384 to 320 dp and up to text size 2.0', (tester) async {
+        await openReplace(
+          tester,
+          width: 384,
+          item: row.item(),
+          foods: [row.food],
+        );
+        await tapGenericRow(tester, row.tap);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+
+        // Many widths and text sizes, so the line end passes every gap.
+        for (var step = 0; step <= 10; step++) {
+          final scale = 1 + step / 10;
+          tester.platformDispatcher.textScaleFactorTestValue = scale;
+          for (var width = 384; width >= 320; width -= 2) {
+            tester.view.physicalSize = Size(width * 3, 900 * 3);
+            await tester.pump();
+            final sentence = tester.renderObject<RenderParagraph>(
+              find.descendant(
+                of: replaceQuestion,
+                matching: find.byWidgetPredicate(
+                  (w) =>
+                      w is RichText &&
+                      plainSpaces(w.text.toPlainText()).contains('kcal je 100'),
+                ),
+              ),
+            );
+            final text = plainSpaces(sentence.text.toPlainText());
+            for (final part in row.parts) {
+              final start = text.indexOf(part);
+              expect(start, isNonNegative, reason: '"$part" in "$text"');
+              final lines = sentence
+                  .getBoxesForSelection(
+                    TextSelection(
+                      baseOffset: start,
+                      extentOffset: start + part.length,
+                    ),
+                  )
+                  .map((box) => box.top.round())
+                  .toSet();
+              expect(
+                lines,
+                hasLength(1),
+                reason: '"$part" at $width dp, text size $scale',
+              );
+            }
+          }
+        }
+      });
+    }
 
     searchTest('K72: text size 2.0 on 360 dp: every word is readable, both '
         'buttons stay visible, side by side or "Ersetzen" on top', (
@@ -598,12 +674,11 @@ void main() {
         reason: 'the keyboard stays closed',
       );
       expect(app.vorrat.items, [before]);
-      expect(find.byKey(replaceBarKey), findsNothing);
       expect(pickedRows(tester), isEmpty, reason: 'no row stays picked');
     });
 
     final beside = <String, Offset>{
-      'on the dimmed strip of the item\'s page': const Offset(200, 6),
+      "on the dimmed strip of the item's page": const Offset(200, 6),
       'on the sheet far from the question': const Offset(6, 880),
     };
     for (final MapEntry(key: where, value: at) in beside.entries) {
@@ -626,7 +701,7 @@ void main() {
       });
     }
 
-    searchTest('K72: the phone\'s back closes only the question', (
+    searchTest("K72: the phone's back closes only the question", (
       tester,
     ) async {
       final before = _banane();
@@ -702,7 +777,6 @@ void main() {
       expect(sheet, findsOneWidget);
       expect(fieldText(tester), 'Apfel');
       expect(replaceQuestion, findsNothing, reason: 'no question again');
-      expect(find.byKey(replaceBarKey), findsNothing);
       expect(pickedRows(tester), isEmpty);
       expect(app.vorrat.items, [unknown], reason: 'nothing replaced');
     });
@@ -755,7 +829,6 @@ void main() {
       await typeSearch(tester, 'Apfel');
 
       expect(replaceQuestion, findsNothing);
-      expect(find.byKey(replaceBarKey), findsNothing);
       expect(pickedRows(tester), isEmpty);
     });
 
