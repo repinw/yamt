@@ -144,12 +144,12 @@ void main() {
     // Planned in the pot, cooked into 4 portions since.
     expect(
       diaryPlanPortionText(l10n, plan(0.5, 1), meal(total: 4)),
-      '2/4 Portionen',
+      '2 von 4 Portionen',
     );
     // A cooked meal of one portion stays in portions.
     expect(
       diaryPlanPortionText(l10n, plan(1, 1), meal(total: 1)),
-      '1/1 Portionen',
+      '1 von 1 Portionen',
     );
     // Without the meal the row keeps the stored amount.
     expect(diaryPlanPortionText(l10n, plan(0.5, 1), null), isNull);

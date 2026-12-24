@@ -709,7 +709,7 @@ void main() {
 
     expect(find.text('Chili'), findsOneWidget);
     expect(find.text('Mahlzeiten'), findsOneWidget);
-    expect(paragraphOf('0,5/4 Portionen'), findsOneWidget);
+    expect(paragraphOf('0,5 von 4 Portionen'), findsOneWidget);
     expect(find.textContaining('Je 100'), findsNothing);
     expect(find.byKey(eatDockNumberKey), findsNothing);
     expect(find.text('Beans'), findsOneWidget);
@@ -787,7 +787,7 @@ void main() {
         overrides: [ownPortions().provide],
       );
       await openPortionList(tester);
-      await pickPortion(tester, 'Schüssel 100 g');
+      await pickPortion(tester, 'Schüssel (100 g)');
       await dockEnterNumber(tester, '2');
       expect(mainText(tester), contains('Speichern'));
       await tester.tap(mainButton);
@@ -854,7 +854,7 @@ void main() {
         overrides: stockWith(ownPortions(), restored, takenBack),
       );
       await openPortionList(tester);
-      await pickPortion(tester, 'Schüssel 100 g');
+      await pickPortion(tester, 'Schüssel (100 g)');
       await dockEnterNumber(tester, '2');
       await tester.tap(mainButton);
       await tester.pumpAndSettle();

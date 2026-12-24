@@ -32,11 +32,11 @@ void main() {
       magerquark(),
       [
         'Gramm',
-        '¼ Packung 125 g',
-        'Portion 150 g',
-        '½ Packung 250 g',
-        'Zuletzt 250 g',
-        'Alles 320 g',
+        '¼ Packung (125 g)',
+        'Portion (150 g)',
+        '½ Packung (250 g)',
+        'Zuletzt (250 g)',
+        'Alles (320 g)',
         _new,
       ],
       before: [ateBefore('Bio Magerquark Natur', amount: 250)],
@@ -50,9 +50,9 @@ void main() {
     expectDock(tester);
     expect(await listOf(tester), [
       'Gramm',
-      'Klein 90 g',
-      'Mittel 125 g',
-      'Groß 165 g',
+      'Klein (90 g)',
+      'Mittel (125 g)',
+      'Groß (165 g)',
       _new,
     ]);
   });
@@ -62,7 +62,7 @@ void main() {
     await vorratList(
       tester,
       skyr(),
-      ['Gramm', 'Zuletzt 50 g', 'Alles 97 g', _new],
+      ['Gramm', 'Zuletzt (50 g)', 'Alles (97 g)', _new],
       before: [ateBefore('Skyr Natur', amount: 50)],
     );
   });
@@ -73,10 +73,10 @@ void main() {
       milch(),
       [
         'Milliliter',
-        '¼ Packung 250 ml',
-        '½ Packung 500 ml',
-        'Zuletzt 200 ml',
-        'Alles 600 ml',
+        '¼ Packung (250 ml)',
+        '½ Packung (500 ml)',
+        'Zuletzt (200 ml)',
+        'Alles (600 ml)',
         _new,
       ],
       before: [ateBefore('Milch', amount: 200, unit: ConsumedUnit.milliliters)],
@@ -88,15 +88,15 @@ void main() {
   ) async {
     await vorratList(tester, eier(pieceWeight: 60), [
       'Gramm',
-      'Stück 60 g',
-      'Alles 10 Stück',
+      'Stück (60 g)',
+      'Alles (10 Stück)',
       _new,
     ]);
   });
 
   testWidgets('K105: Eier, 10 Stück, no weight: no "Gramm", the main button '
       'shows no kcal', (tester) async {
-    await vorratList(tester, eier(), ['Stück', 'Alles 10 Stück', _new]);
+    await vorratList(tester, eier(), ['Stück', 'Alles (10 Stück)', _new]);
     expect(mainText(tester), isNot(contains('kcal')));
   });
 
@@ -104,11 +104,11 @@ void main() {
       'eaten: package rows among the portions', (tester) async {
     await vorratList(tester, skyr(left: 1000, initial: 1000, quantity: 2), [
       'Gramm',
-      '¼ Packung 125 g',
-      'Portion 150 g',
-      '½ Packung 250 g',
-      'Packung 500 g',
-      'Alles 1000 g',
+      '¼ Packung (125 g)',
+      'Portion (150 g)',
+      '½ Packung (250 g)',
+      'Packung (500 g)',
+      'Alles (1000 g)',
       _new,
     ]);
   });
@@ -117,9 +117,9 @@ void main() {
       '(same as "Alles")', (tester) async {
     await vorratList(tester, skyr(left: 500, serving: null), [
       'Gramm',
-      '¼ Packung 125 g',
-      '½ Packung 250 g',
-      'Alles 500 g',
+      '¼ Packung (125 g)',
+      '½ Packung (250 g)',
+      'Alles (500 g)',
       _new,
     ]);
   });
@@ -128,8 +128,8 @@ void main() {
       '"Packung"', (tester) async {
     await vorratList(tester, skyr(left: 200, serving: null), [
       'Gramm',
-      '¼ Packung 125 g',
-      'Alles 200 g',
+      '¼ Packung (125 g)',
+      'Alles (200 g)',
       _new,
     ]);
   });
@@ -151,8 +151,8 @@ void main() {
     );
     expectDock(tester);
     final rows = await listOf(tester);
-    expect(rows, contains('Zuletzt 180 g'));
-    await pickPortion(tester, 'Zuletzt 180 g');
+    expect(rows, contains('Zuletzt (180 g)'));
+    await pickPortion(tester, 'Zuletzt (180 g)');
     expect(numberText(tester), '180');
     expect(portionFieldText(tester), 'Gramm');
   });

@@ -58,7 +58,7 @@ void main() {
   ) async {
     await openMealPage(tester, _linsensuppe(portions: 2.5));
     final rows = await listOf(tester);
-    expect(rows, contains('Alles 2,5 Portionen'), reason: rows.join(' | '));
+    expect(rows, contains('Alles (2,5 Portionen)'), reason: rows.join(' | '));
     await pickPortion(tester, 'Portion');
     await typeNumber(tester, '3');
     expect(_line('Nur noch 2,5 Portionen da'), findsOneWidget);

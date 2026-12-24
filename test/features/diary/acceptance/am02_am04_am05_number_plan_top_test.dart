@@ -146,7 +146,7 @@ void main() {
       expect(portionFieldText(tester), 'Gramm');
       expect(await listOf(tester), [
         'Gramm',
-        'Portion 150 g',
+        'Portion (150 g)',
         '+ Neue Portion',
       ]);
     });
@@ -164,7 +164,7 @@ void main() {
       expectDock(tester);
       expect(await listOf(tester), [
         'Gramm',
-        'Schüssel 40 g',
+        'Schüssel (40 g)',
         '+ Neue Portion',
       ]);
     });
