@@ -325,6 +325,30 @@
       }
     }
   },
+  "inventoryRowMealCooked": "Cooked · {left} of {total} portions",
+  "@inventoryRowMealCooked": {
+    "description": "Row in the Vorrat for a meal cooked in the Kochmodus: how many of its portions are still there.",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "inventoryRowMealCookedPieces": "Cooked · {left} of {total} pieces",
+  "@inventoryRowMealCookedPieces": {
+    "description": "Row in the Vorrat for a meal cooked in the Kochmodus and served in pieces: how many pieces are still there.",
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "inventoryRowMealCombined": "Combined · {left} of {total} portions",
   "@inventoryRowMealCombined": {
     "placeholders": {
@@ -6988,6 +7012,10 @@
   "kochmodusPotsNextCook": "Next · Cook",
   "@kochmodusPotsNextCook": {
     "description": "Main button on Töpfe for free cooking; opens Kochen."
+  },
+  "kochmodusPotsShowAll": "Show all",
+  "@kochmodusPotsShowAll": {
+    "description": "Button under the pot tiles on the page What are you cooking in? that shows all pots."
   },
   "kochmodusPotsChooseHint": "Pick a pot or “No pot”",
   "@kochmodusPotsChooseHint": {

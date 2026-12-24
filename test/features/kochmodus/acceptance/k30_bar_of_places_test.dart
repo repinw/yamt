@@ -25,13 +25,13 @@ void main() {
   );
 
   group('K30: one bar of places replaces the tabs', () {
-    testWidgets('K30: the example has Utensilien, Bereitlegen, 1 to 7, '
+    testWidgets('K30: the example has Bereitlegen, Utensilien, 1 to 7, '
         'Portionen, in this order', (tester) async {
       await openExample(tester, harness, at: 3, width: 1600);
 
       expect(barPlaces(tester), [
-        'Utensilien',
         'Bereitlegen',
+        'Utensilien',
         ...numbered(7),
         'Portionen',
       ]);
@@ -43,20 +43,20 @@ void main() {
       await openRecipe(tester, lasagneRecipe());
 
       expect(barPlaces(tester), [
-        'Utensilien',
         'Bereitlegen',
+        'Utensilien',
         ...numbered(14),
         'Portionen',
       ]);
     });
 
-    testWidgets('K30: a recipe with 1 step has Utensilien, Bereitlegen, 1, '
+    testWidgets('K30: a recipe with 1 step has Bereitlegen, Utensilien, 1, '
         'Portionen', (tester) async {
       await openRecipe(tester, oneStepRecipe());
 
       expect(barPlaces(tester), [
-        'Utensilien',
         'Bereitlegen',
+        'Utensilien',
         '1',
         'Portionen',
       ]);
@@ -72,20 +72,20 @@ void main() {
       }
     });
 
-    testWidgets('K30: the bar scrolls sideways as one, Utensilien scrolls '
+    testWidgets('K30: the bar scrolls sideways as one, Bereitlegen scrolls '
         'away with the rest', (tester) async {
       await openRecipe(tester, lasagneRecipe(), width: 360);
-      expect(barPlaces(tester).first, 'Utensilien');
+      expect(barPlaces(tester).first, 'Bereitlegen');
       final viewport = tester.getRect(barScroller.first);
 
       await tester.drag(barScroller.first, const Offset(-3000, 0));
       await harness.idle(tester);
 
-      final utensils = place('Utensilien');
+      final first = place('Bereitlegen');
       final stillVisible =
-          utensils.evaluate().isNotEmpty &&
-          tester.getRect(utensils).right > viewport.left;
-      expect(stillVisible, isFalse, reason: 'Utensilien is not fixed');
+          first.evaluate().isNotEmpty &&
+          tester.getRect(first).right > viewport.left;
+      expect(stillVisible, isFalse, reason: 'Bereitlegen is not fixed');
       expect(place('Portionen'), findsOneWidget);
       expect(
         tester.getRect(place('Portionen')).right,

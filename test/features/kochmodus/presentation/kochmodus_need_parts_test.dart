@@ -34,10 +34,10 @@ void main() {
   final l10n = AppLocalizationsDe();
 
   test('a weight splits into the amount and the food', () {
-    expect(
-      _parts(l10n, _need(500, TemplateIngredientUnit.gram, 'Hack')),
-      (amount: '500 g', name: 'Hack'),
-    );
+    expect(_parts(l10n, _need(500, TemplateIngredientUnit.gram, 'Hack')), (
+      amount: '500 g',
+      name: 'Hack',
+    ));
   });
 
   test('a spoon splits into the amount with its measure and the food', () {
@@ -51,42 +51,30 @@ void main() {
   });
 
   test('plain pieces are the amount without a measure', () {
-    expect(
-      _parts(
-        l10n,
-        _need(3, TemplateIngredientUnit.piece, 'Zwiebeln'),
-      ),
-      (amount: '3', name: 'Zwiebeln'),
-    );
+    expect(_parts(l10n, _need(3, TemplateIngredientUnit.piece, 'Zwiebeln')), (
+      amount: '3',
+      name: 'Zwiebeln',
+    ));
   });
 
   test('a measure word the parser left in the name goes to the amount', () {
-    expect(
-      _parts(
-        l10n,
-        _need(1, TemplateIngredientUnit.piece, 'Dose Mais'),
-      ),
-      (amount: '1 Dose', name: 'Mais'),
-    );
+    expect(_parts(l10n, _need(1, TemplateIngredientUnit.piece, 'Dose Mais')), (
+      amount: '1 Dose',
+      name: 'Mais',
+    ));
   });
 
   test('a name that starts with no measure word stays whole', () {
     expect(
-      _parts(
-        l10n,
-        _need(1, TemplateIngredientUnit.piece, 'Zwiebel rot'),
-      ),
+      _parts(l10n, _need(1, TemplateIngredientUnit.piece, 'Zwiebel rot')),
       (amount: '1', name: 'Zwiebel rot'),
     );
   });
 
   test('a measure word on a weight stays in the name', () {
-    expect(
-      _parts(
-        l10n,
-        _need(200, TemplateIngredientUnit.gram, 'Dose Mais'),
-      ),
-      (amount: '200 g', name: 'Dose Mais'),
-    );
+    expect(_parts(l10n, _need(200, TemplateIngredientUnit.gram, 'Dose Mais')), (
+      amount: '200 g',
+      name: 'Dose Mais',
+    ));
   });
 }

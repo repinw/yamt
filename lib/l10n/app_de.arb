@@ -240,6 +240,28 @@
       }
     }
   },
+  "inventoryRowMealCooked": "Gekocht · {left} von {total} Portionen",
+  "@inventoryRowMealCooked": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "inventoryRowMealCookedPieces": "Gekocht · {left} von {total} Stück",
+  "@inventoryRowMealCookedPieces": {
+    "placeholders": {
+      "left": {
+        "type": "String"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "inventoryRowMealCombined": "Kombiniert · {left} von {total} Portionen",
   "@inventoryRowMealCombined": {
     "placeholders": {
@@ -4155,6 +4177,7 @@
     }
   },
   "kochmodusPotsNextCook": "Weiter · Kochen",
+  "kochmodusPotsShowAll": "Alle zeigen",
   "kochmodusPotsChooseHint": "Wähl einen Topf oder „Ohne Topf“",
   "kochmodusAssignTitle": "Was hast du da?",
   "kochmodusAssignProgress": "{settled} von {total} geklärt",

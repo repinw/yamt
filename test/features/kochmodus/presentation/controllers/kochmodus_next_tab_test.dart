@@ -73,7 +73,6 @@ void main() {
       final done = controller.toPortion();
       await harness.settle();
       // The cook looks back at Töpfe while the write is still on its way.
-      // K38: looking back is stored too, so it waits for the write before.
       final back = controller.goTo(KochmodusStep.pots);
       gate.complete();
       expect(await done, isTrue);
@@ -81,9 +80,11 @@ void main() {
       await harness.settle();
 
       expect(harness.view(_recipe)!.step, KochmodusStep.pots);
+      // K38: a look at Utensilien from "Portionen" is not stored; the write
+      // of the next tab stays, and the goTo was not lost on the page.
       expect(
         (await harness.cook.storedRun('recipe-t1'))!.step,
-        CookRunStep.pots,
+        CookRunStep.portion,
       );
     });
   });

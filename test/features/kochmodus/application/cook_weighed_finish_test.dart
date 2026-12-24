@@ -9,6 +9,7 @@ import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
+import '../../../helpers/fake_kitchen_utensil_repository.dart';
 import '../../../helpers/no_last_cook.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
@@ -113,6 +114,7 @@ void main() {
       templates: harness.templates,
       clock: () => DateTime.utc(2026, 11, 8, 12),
       lastCook: noLastCook(),
+      utensils: FakeKitchenUtensilRepository(),
     );
     items = [
       stockItem('carrot', 1000),

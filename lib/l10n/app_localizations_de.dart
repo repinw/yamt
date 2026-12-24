@@ -455,6 +455,16 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String inventoryRowMealCooked(String left, int total) {
+    return 'Gekocht · $left von $total Portionen';
+  }
+
+  @override
+  String inventoryRowMealCookedPieces(String left, int total) {
+    return 'Gekocht · $left von $total Stück';
+  }
+
+  @override
   String inventoryRowMealCombined(String left, int total) {
     return 'Kombiniert · $left von $total Portionen';
   }
@@ -8537,6 +8547,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get kochmodusPotsNextCook => 'Weiter · Kochen';
+
+  @override
+  String get kochmodusPotsShowAll => 'Alle zeigen';
 
   @override
   String get kochmodusPotsChooseHint => 'Wähl einen Topf oder „Ohne Topf“';

@@ -153,6 +153,13 @@ InventoryEntryTexts _meal(PreparedMeal meal, AppLocalizations l10n) {
       ? l10n.inventoryMealInPot
       : isMissingShown
       ? l10n.inventoryRowMealMissing(missing)
+      : meal.fromCookingMode ?? false
+      ? meal.isServedInPieces
+            ? l10n.inventoryRowMealCookedPieces(
+                portionsLeft,
+                meal.totalPortions,
+              )
+            : l10n.inventoryRowMealCooked(portionsLeft, meal.totalPortions)
       : meal.isServedInPieces
       ? l10n.inventoryRowMealFromRecipePieces(portionsLeft, meal.totalPortions)
       : meal.recipeIngredients.isNotEmpty

@@ -41,7 +41,19 @@ void main() {
       'shows', (tester) async {
     await openExample(tester, harness, at: 3);
 
+    await tester.dragUntilVisible(
+      place('Portionen'),
+      barScroller,
+      const Offset(-100, 0),
+    );
     await tester.tap(place('Portionen'));
+    // "Bereitlegen" is the first place and out of view at this width: the
+    // cook scrolls the bar to it, as a person would.
+    await tester.dragUntilVisible(
+      place('Bereitlegen'),
+      barScroller,
+      const Offset(100, 0),
+    );
     await tester.tap(place('Bereitlegen'));
     await harness.idle(tester);
 

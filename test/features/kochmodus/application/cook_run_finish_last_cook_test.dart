@@ -15,6 +15,7 @@ import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 import 'package:yamt/features/recipes/domain/recipes_exceptions.dart';
 
+import '../../../helpers/fake_kitchen_utensil_repository.dart';
 import '../../../helpers/fake_prepared_meal_template_repository.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../../recipes/cook_run_version_fixtures.dart' show cookRunWith;
@@ -69,6 +70,7 @@ void main() {
           repository: repository ?? lastCooks.repository,
           clock: () => _now,
         ),
+        utensils: FakeKitchenUtensilRepository(),
       );
 
   Future<void> finish([CookRunFinishService? by]) async {

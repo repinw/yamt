@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,6 +39,9 @@ class _KochmodusCookingBodyState extends State<KochmodusCookingBody> {
   bool _atUtensils = false;
   // What was chosen on "Utensilien" and is not stored yet.
   KochmodusPotPick? _pick;
+  // The furthest place reached while the page is open, by
+  // `kochmodusPlaceOrder`; a page opened again starts where the run is.
+  int _reached = 0;
 
   @override
   void didUpdateWidget(KochmodusCookingBody oldWidget) {
@@ -92,6 +96,7 @@ class _KochmodusCookingBodyState extends State<KochmodusCookingBody> {
     final view = widget.view;
     final here = kochmodusPlaceOf(view, atUtensils: _atUtensils);
     final shown = kochmodusShownPick(view, _pick);
+    _reached = math.max(_reached, kochmodusPlaceOrder(here));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -105,6 +110,7 @@ class _KochmodusCookingBodyState extends State<KochmodusCookingBody> {
         KochmodusPlaceBar(
           places: kochmodusPlaces(view),
           here: here,
+          reached: _reached,
           locked:
               view.step == KochmodusStep.pots &&
               view.locked.isNotEmpty &&

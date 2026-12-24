@@ -2,11 +2,11 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart'
 
 /// The kinds of places of the bar of the cooking page, in the bar's order.
 enum KochmodusSpot {
-  /// "Utensilien": "Worin kochst du?".
-  utensils,
-
   /// "Bereitlegen": "Mise en place".
   ready,
+
+  /// "Utensilien": "Worin kochst du?".
+  utensils,
 
   /// A numbered step, or "Kochen" without numbered steps.
   cooking,
@@ -51,8 +51,8 @@ KochmodusStep kochmodusStepAt(KochmodusSpot spot) => switch (spot) {
 /// The places of the bar of [view], in its order. Free cooking has no
 /// "Bereitlegen".
 List<KochmodusPlace> kochmodusPlaces(KochmodusView view) => [
-  kochmodusUtensilsPlace,
   if (!view.isFree) kochmodusReadyPlace,
+  kochmodusUtensilsPlace,
   if (view.showGuide)
     for (var i = 0; i < view.guide.length; i++) kochmodusCookingPlace(i)
   else

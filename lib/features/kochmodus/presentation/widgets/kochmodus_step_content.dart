@@ -101,41 +101,48 @@ class KochmodusStepContent extends StatelessWidget {
                             ?.copyWith(color: colors.muted),
                       ),
                     ],
-                    if (step.timerSteps.isNotEmpty) ...[
-                      const SizedBox(height: AppSpacing.xl),
-                      Wrap(
-                        spacing: AppSpacing.xs,
-                        runSpacing: AppSpacing.xs,
-                        children: [
-                          for (final (at, choices) in step.timerSteps.indexed)
-                            FilledButton.icon(
-                              key: KochmodusGuideStep.timerKey(at),
-                              onPressed: () => unawaited(
-                                KochmodusActionFlow.startTimer(
-                                  context,
-                                  target,
-                                  name: timerName(at),
-                                  choices: choices,
-                                ),
-                              ),
-                              style: FilledButton.styleFrom(
-                                backgroundColor: colors.ink,
-                                foregroundColor: colors.paper,
-                              ),
-                              icon: const Icon(Icons.timer_rounded),
-                              label: Text(
-                                l10n.kochmodusTimerStart(
-                                  KochmodusTimerSheet.choicesText(
-                                    l10n,
-                                    choices,
-                                  ),
-                                ),
+                    const SizedBox(height: AppSpacing.xl),
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        for (final (at, choices) in step.timerSteps.indexed)
+                          FilledButton.icon(
+                            key: KochmodusGuideStep.timerKey(at),
+                            onPressed: () => unawaited(
+                              KochmodusActionFlow.startTimer(
+                                context,
+                                target,
+                                name: timerName(at),
+                                choices: choices,
                               ),
                             ),
-                        ],
-                      ),
-                      const KochmodusTimerHint(),
-                    ],
+                            style: FilledButton.styleFrom(
+                              backgroundColor: colors.ink,
+                              foregroundColor: colors.paper,
+                            ),
+                            icon: const Icon(Icons.timer_rounded),
+                            label: Text(
+                              l10n.kochmodusTimerStart(
+                                KochmodusTimerSheet.choicesText(l10n, choices),
+                              ),
+                            ),
+                          ),
+                        OutlinedButton.icon(
+                          key: KochmodusGuideStep.freeTimerKey,
+                          onPressed: () => unawaited(
+                            KochmodusActionFlow.startFreeTimer(
+                              context,
+                              target,
+                              view,
+                            ),
+                          ),
+                          icon: const Icon(Icons.timer_rounded),
+                          label: Text(l10n.kochmodusTimerAction),
+                        ),
+                      ],
+                    ),
+                    if (step.timerSteps.isNotEmpty) const KochmodusTimerHint(),
                     if (view.newLines.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.xxl),
                       // Portion clears up only the lines that are still open.

@@ -99,6 +99,7 @@ class PreparedMeal {
     this.potTareWeight,
     this.servedInPieces,
     this.potWeighing,
+    this.fromCookingMode,
     this.lastEatenAt,
   });
 
@@ -212,6 +213,11 @@ class PreparedMeal {
   @JsonKey(includeIfNull: false)
   final PreparedMealPotWeighing? potWeighing;
 
+  /// `true` on a meal that the cooking mode put into the Vorrat, so it reads
+  /// "Gekocht" there; absent on every other meal.
+  @JsonKey(includeIfNull: false)
+  final bool? fromCookingMode;
+
   /// Whether the meal is still cooking.
   bool get isInPot => inPot ?? false;
 
@@ -300,6 +306,7 @@ class PreparedMeal {
     Object? potTareWeight = _keepValue,
     Object? servedInPieces = _keepValue,
     Object? potWeighing = _keepValue,
+    bool? fromCookingMode,
     int? totalPortions,
     num? remainingPortions,
     double? totalKcal,
@@ -356,6 +363,7 @@ class PreparedMeal {
       potWeighing: potWeighing == _keepValue
           ? this.potWeighing
           : potWeighing as PreparedMealPotWeighing?,
+      fromCookingMode: fromCookingMode ?? this.fromCookingMode,
       totalPortions: totalPortions ?? this.totalPortions,
       remainingPortions: remainingPortions ?? this.remainingPortions,
       totalKcal: totalKcal ?? this.totalKcal,
@@ -457,6 +465,7 @@ class PreparedMeal {
     potTareWeight,
     servedInPieces,
     potWeighing,
+    fromCookingMode,
     remainingNetWeight,
     totalPortions,
     remainingPortions,

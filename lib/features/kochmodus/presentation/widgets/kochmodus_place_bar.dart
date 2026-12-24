@@ -6,15 +6,17 @@ import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_place.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The bar of places of the cooking: "Utensilien", "Bereitlegen", the steps
+/// The bar of places of the cooking: "Bereitlegen", "Utensilien", the steps
 /// (or "Kochen") and "Portionen". It scrolls sideways as one and brings the
-/// place the cook is on to its middle. The places before it in the order of the
-/// cooking are filled, those after it only outlined.
+/// place the cook is on to its middle. The places visited, those up to the
+/// furthest one reached in the order of the cooking, are filled, those after
+/// it only outlined.
 class KochmodusPlaceBar extends StatelessWidget {
   /// Creates the bar of [places] with the cook on [here].
   const new({
     required this.places,
     required this.here,
+    required this.reached,
     required this.locked,
     required this.onSelect,
     super.key,
@@ -25,6 +27,9 @@ class KochmodusPlaceBar extends StatelessWidget {
 
   /// The place the cook is on.
   final KochmodusPlace here;
+
+  /// How far the cook got ([kochmodusPlaceOrder]), at least as far as [here].
+  final int reached;
 
   /// Whether the steps and "Portionen" cannot open yet; they show faded and
   /// do nothing.
@@ -70,7 +75,7 @@ class KochmodusPlaceBar extends StatelessWidget {
                 null => null,
               },
               current: place == here,
-              passed: kochmodusPlaceOrder(place) < kochmodusPlaceOrder(here),
+              visited: kochmodusPlaceOrder(place) <= reached,
               onTap: _isLocked(place) ? null : () => onSelect(place),
             ),
         ],
@@ -85,7 +90,7 @@ class _Place extends StatefulWidget {
     required this.label,
     required this.spoken,
     required this.current,
-    required this.passed,
+    required this.visited,
     required this.onTap,
     super.key,
   });
@@ -95,7 +100,7 @@ class _Place extends StatefulWidget {
   // What is read out instead of [label], `null` for [label] itself.
   final String? spoken;
   final bool current;
-  final bool passed;
+  final bool visited;
 
   // `null` while the place is locked.
   final VoidCallback? onTap;
@@ -131,7 +136,7 @@ class _PlaceState extends State<_Place> {
     final colors = FoodLabelColors.of(context);
     final (fill, ink, edge) = widget.current
         ? (colors.accent, colors.onAccent, colors.accent)
-        : widget.passed
+        : widget.visited
         ? (colors.card, colors.ink, colors.card)
         : (colors.paper, colors.muted, colors.rule);
     final faded = widget.onTap == null;

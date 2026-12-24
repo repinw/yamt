@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
@@ -11,18 +10,20 @@ import 'package:yamt/features/kitchen_utensils/presentation/widgets/kitchen_uten
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_place.dart';
+import 'package:yamt/features/kochmodus/presentation/models/kochmodus_pot_order.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_pot_pick.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_counted_row.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pot_result.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// "Utensilien": "Worin kochst du?" with its reason, the household's utensils
-/// as tiles with their empty weight ([KitchenUtensilTile]), two in a row,
-/// under them the button that adds one, "Ohne Topf", "Zurück" to
-/// "Bereitlegen" and "Weiter · Kochen", which says what is missing while
-/// nothing is chosen.
+/// as tiles with their empty weight ([KitchenUtensilTile]), two in a row and
+/// at first four of them, under them the button that adds one, "Ohne Topf",
+/// "Zurück" to "Bereitlegen" and "Weiter · Kochen", which says what is missing
+/// while nothing is chosen.
 ///
 /// What is chosen comes in as [pick] and is kept by the page until it is
 /// stored. A utensil the cook adds here is chosen at once, like a tap on its
@@ -37,6 +38,9 @@ class KochmodusPotsStep extends ConsumerWidget {
     required this.onGo,
     super.key,
   });
+
+  /// Key of "Alle zeigen".
+  static const showAllKey = ValueKey<String>('kochmodus-pots-show-all');
 
   /// Key of the button that adds a utensil.
   static const addKey = ValueKey<String>('kochmodus-pots-add');
@@ -139,10 +143,7 @@ class KochmodusPotsStep extends ConsumerWidget {
               ),
               if (ready) ...[
                 const SizedBox(height: AppSpacing.xs),
-                _ResultLine(
-                  label: l10n.kochmodusPotsResultLabel,
-                  result: _result(l10n, chosen),
-                ),
+                KochmodusPotResult(counted: pick.counted, chosen: chosen),
               ],
             ],
           ),
@@ -170,19 +171,13 @@ class KochmodusPotsStep extends ConsumerWidget {
       ],
     );
   }
-
-  String _result(AppLocalizations l10n, List<KitchenUtensil> chosen) {
-    if (pick.counted) return l10n.kochmodusPotsResultCounted;
-    return switch (chosen) {
-      [final pot] => l10n.kochmodusPotsResultTogether(_utensilName(l10n, pot)),
-      _ => l10n.kochmodusPotsResultSeparate(chosen.length),
-    };
-  }
 }
 
 /// The tiles of [utensils], two in a row at every text size, their names all
-/// in one size.
-class _Pots extends StatelessWidget {
+/// in one size. With more than four only the short view shows
+/// ([kochmodusShortPots]), then "Alle zeigen"; a page opened again starts
+/// short.
+class _Pots extends StatefulWidget {
   const new({
     required this.utensils,
     required this.chosenIds,
@@ -194,73 +189,71 @@ class _Pots extends StatelessWidget {
   final ValueChanged<KitchenUtensil> onTap;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final nameScaler = KitchenUtensilTile.nameScalerFor(
-        context,
-        utensils,
-        (constraints.maxWidth - AppSpacing.md) / 2,
-      );
-      return Column(
-        children: [
-          for (var i = 0; i < utensils.length; i += 2)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xl),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: AppSpacing.md,
-                children: [
-                  for (final utensil in utensils.skip(i).take(2))
-                    Expanded(
-                      child: KitchenUtensilTile(
-                        key: KochmodusPotsStep.potKey(utensil.id),
-                        utensil: utensil,
-                        nameScaler: nameScaler,
-                        selected: chosenIds.contains(utensil.id),
-                        onTap: () => onTap(utensil),
-                      ),
-                    ),
-                  if (i + 1 == utensils.length) const Spacer(),
-                ],
-              ),
-            ),
-        ],
-      );
-    },
-  );
+  State<_Pots> createState() => _PotsState();
 }
 
-String _utensilName(AppLocalizations l10n, KitchenUtensil utensil) =>
-    switch (utensil.name?.trim()) {
-      final name? when name.isNotEmpty => name,
-      _ => l10n.kitchenUtensilUnnamedLabel,
-    };
+class _PotsState extends State<_Pots> {
+  bool _all = false;
+  // The tiles of the short view: a chosen one joins them, none leaves, so no
+  // tile goes away under the finger.
+  late Set<String> _short = _startShort();
 
-/// "Ergibt:" and what comes out of the choice, in bold.
-class _ResultLine extends StatelessWidget {
-  const new({required this.label, required this.result});
+  Set<String> _startShort() =>
+      kochmodusShortPots(kochmodusPotOrder(widget.utensils), widget.chosenIds);
 
-  final String label;
-  final String result;
+  @override
+  void didUpdateWidget(_Pots oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _short = _short.isEmpty ? _startShort() : {..._short, ...widget.chosenIds};
+  }
 
   @override
   Widget build(BuildContext context) {
-    final colors = FoodLabelColors.of(context);
-    final style = Theme.of(context).textTheme.bodySmall;
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.xs,
-      children: [
-        Icon(
-          Icons.info_outline_rounded,
-          size: AppGraphit.chipIcon,
-          color: colors.muted,
-        ),
-        Text(label, style: style?.copyWith(color: colors.muted)),
-        Expanded(
-          child: Text(result, style: style?.copyWith(color: colors.ink)),
-        ),
-      ],
+    final l10n = AppLocalizations.of(context)!;
+    final ordered = kochmodusPotOrder(widget.utensils);
+    final shown = [
+      for (final utensil in ordered)
+        if (_all || _short.contains(utensil.id)) utensil,
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final nameScaler = KitchenUtensilTile.nameScalerFor(
+          context,
+          widget.utensils,
+          (constraints.maxWidth - AppSpacing.md) / 2,
+        );
+        return Column(
+          children: [
+            for (var i = 0; i < shown.length; i += 2)
+              Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpacing.md,
+                  children: [
+                    for (final utensil in shown.skip(i).take(2))
+                      Expanded(
+                        child: KitchenUtensilTile(
+                          key: KochmodusPotsStep.potKey(utensil.id),
+                          utensil: utensil,
+                          nameScaler: nameScaler,
+                          selected: widget.chosenIds.contains(utensil.id),
+                          onTap: () => widget.onTap(utensil),
+                        ),
+                      ),
+                    if (i + 1 == shown.length) const Spacer(),
+                  ],
+                ),
+              ),
+            if (shown.length < ordered.length)
+              TextButton(
+                key: KochmodusPotsStep.showAllKey,
+                onPressed: () => setState(() => _all = true),
+                child: Text(l10n.kochmodusPotsShowAll),
+              ),
+          ],
+        );
+      },
     );
   }
 }

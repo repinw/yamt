@@ -210,6 +210,21 @@ Future<void> openKochen(
   );
 }
 
+/// Opens the example cooking again as it is stored, as "Weiter" in the
+/// Kochbuch does: a new page, on a copy of the stored cooking, in a new
+/// household. Returns the harness of the new page.
+Future<KochmodusCookingHarness> reopenExample(
+  WidgetTester tester,
+  KochmodusCookingHarness harness, {
+  double width = 800,
+}) async {
+  final run = await stored(tester, harness);
+  await tester.pumpWidget(const SizedBox.shrink());
+  final again = await KochmodusCookingHarness.open();
+  await openKochen(tester, again, kochenRecipe(), run, width: width);
+  return again;
+}
+
 /// Opens the example recipe at [step] / [at] with the other options of
 /// [kochenRun].
 Future<void> openExample(

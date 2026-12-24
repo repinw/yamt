@@ -87,14 +87,26 @@ void main() {
       expect(edit, isNull);
     });
 
-    test('stores the tab, also going back (K38)', () {
+    test('a look at Utensilien or Bereitlegen from a step stores no step '
+        'back (K38, 2026-12-24)', () {
       final edit = KochmodusPagePlace().move(
         KochmodusStep.pots,
         stored(CookRunStep.cook, guide: 3),
       );
 
-      expect(edit, isNotNull);
-      expect(edit!(stored(CookRunStep.cook, guide: 3)).step, CookRunStep.pots);
+      final run = stored(CookRunStep.cook, guide: 3);
+      expect((edit?.call(run) ?? run).step, CookRunStep.cook);
+      expect((edit?.call(run) ?? run).guideStep, 3);
+    });
+
+    test('a cooking stored at the pots stays there (K38)', () {
+      final edit = KochmodusPagePlace().move(
+        KochmodusStep.pots,
+        stored(CookRunStep.pots),
+      );
+
+      final run = stored(CookRunStep.pots);
+      expect((edit?.call(run) ?? run).step, CookRunStep.pots);
     });
 
     test('stores the step of the guide', () {

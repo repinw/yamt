@@ -14,7 +14,7 @@ void main() {
     harness = await KochmodusCookingHarness.open();
   });
 
-  const withList = ['Utensilien', 'Bereitlegen', 'Kochen', 'Portionen'];
+  const withList = ['Bereitlegen', 'Utensilien', 'Kochen', 'Portionen'];
 
   group('K37: without numbered steps the bar shows one place "Kochen"', () {
     testWidgets('K37: the example with "Mit Anleitung" off has Kochen in the '
@@ -55,8 +55,8 @@ void main() {
 
       expect(onStep(1), findsOneWidget);
       expect(barPlaces(tester), [
-        'Utensilien',
         'Bereitlegen',
+        'Utensilien',
         ...numbered(7),
         'Portionen',
       ]);
