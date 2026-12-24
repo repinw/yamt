@@ -263,7 +263,18 @@ Future<void> changeAmountTo(
   final main = find.byKey(eatDockMainButtonKey);
   await tester.ensureVisible(main);
   await tester.tap(main);
-  await settleDirectEat(tester);
+  await settleBriefly(tester);
+}
+
+/// Lets the fakes answer and the page settle, but stays well inside the 4 s
+/// of a snack bar, so that a message and its "Rückgängig" are still there.
+Future<void> settleBriefly(WidgetTester tester) async {
+  for (var i = 0; i < 8; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump(const Duration(milliseconds: 150));
+  }
 }
 
 /// Taps the bin of the open details page.
