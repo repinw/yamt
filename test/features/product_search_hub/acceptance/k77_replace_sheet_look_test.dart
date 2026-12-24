@@ -95,7 +95,14 @@ void main() {
     await _openValues(tester);
 
     _expectTapArea(tester, find.bySemanticsLabel('Zurück zur Suche'), 'back');
-    _expectTapArea(tester, find.text('Ersetzen'), '"Ersetzen"');
+    _expectTapArea(
+      tester,
+      find.ancestor(
+        of: find.text('Ersetzen'),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      ),
+      '"Ersetzen"',
+    );
     await tester.tap(find.bySemanticsLabel('Zurück zur Suche').first);
     await settle(tester);
     _expectTapArea(tester, find.byKey(replaceSheetCloseKey), 'X of the sheet');

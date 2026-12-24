@@ -2,11 +2,15 @@
 // above the sheet and "Ersetzen" closes everything; an item that is partly
 // used up cannot be replaced; errors show where I can see them.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/product_search_hub/presentation/models/'
+    'product_search_hub_route_args.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/product_search_hub/data/'
     'food_estimate_repository.dart';
 
 import '../support/fake_product_search_sources.dart';
+import 'collect_scenario.dart';
 import 'acceptance_harness.dart' show FixedEstimates, askTheAi;
 import 'generic_scenario.dart';
 import 'replace_sheet_support.dart';
@@ -16,10 +20,35 @@ const _editorClose = Key('receipt_review_manual_close_button');
 const _editorKcal = Key('receipt_review_manual_kcal_field');
 const _estimates = FixedEstimates('Nudeln mit Pesto');
 
+/// A Vorrat that cannot be read, like a Firestore that is not reachable.
+class _UnreadableVorrat extends FlakyVorrat {
+  new() : super(const <InventoryItem>[]);
+
+  @override
+  Future<List<InventoryItem>> readAll() async {
+    await Future<void>.delayed(Duration.zero);
+    throw StateError('vorrat read failed');
+  }
+
+  @override
+  Future<List<InventoryItem>> readRecentManualItems({
+    required int limit,
+  }) async {
+    await Future<void>.delayed(Duration.zero);
+    throw StateError('vorrat read failed');
+  }
+
+  @override
+  Stream<List<InventoryItem>> watchAll() async* {
+    await Future<void>.delayed(Duration.zero);
+    throw StateError('vorrat watch failed');
+  }
+}
+
 void _expectBackInTheSheet(WidgetTester tester) {
   expect(sheet, findsOneWidget, reason: 'the sheet shows again');
   expect(fieldText(tester), 'Apfel', reason: 'with the text as I left it');
-  expect(rowOf('Milprima'), findsOneWidget, reason: 'and its hits');
+  expect(rowHas('Milprima'), findsOneWidget, reason: 'and its hits');
 }
 
 void main() {
@@ -145,17 +174,27 @@ void main() {
       expect(find.byType(SnackBar), findsNothing);
     });
 
-    searchTest('K76: the Vorrat cannot be loaded: the quiet line in the '
-        'sheet', (tester) async {
-      await openReplace(tester, unreadable: true, foods: [serverApfel]);
-
-      expect(
-        find.descendant(
-          of: sheet,
-          matching: find.text('Den Vorrat konnten wir nicht laden.'),
+    searchTest('K76: the Vorrat cannot be loaded: the quiet line stands above '
+        'the hits of the replace search (K14, S58)', (tester) async {
+      // The sheet is this page with the args of "Produkt ersetzen"; the
+      // Vorrat is broken from the start, as S58 holds for every way in.
+      await openCollecting(
+        tester,
+        ProductSearchHubRouteArgs.selection(
+          item: apfelItem(),
+          replacesProduct: true,
         ),
-        findsOneWidget,
+        vorratOverride: _UnreadableVorrat(),
+        off: await serverWith(
+          eaten: [serverApfel],
+          raw: [serverApfel],
+          perWord: true,
+        ),
       );
+      await typeSearch(tester, 'Apfel');
+
+      expect(find.text('Den Vorrat konnten wir nicht laden.'), findsOneWidget);
+      expect(rowOf('Apfel'), findsOneWidget, reason: 'the hits still show');
     });
 
     for (final way in ['the values page', 'the AI page']) {

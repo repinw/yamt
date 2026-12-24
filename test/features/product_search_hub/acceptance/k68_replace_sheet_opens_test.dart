@@ -50,7 +50,19 @@ void main() {
     expect(find.byKey(replaceSheetCloseKey), findsOneWidget);
     expect(fieldText(tester), 'Apfel');
     expect(rowOf('Apfel'), findsOneWidget, reason: 'the hits are there');
-    expect(tester.testTextInput.isVisible, isFalse, reason: 'S32');
+    expect(
+      tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(searchFieldKey),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .focusNode
+          .hasFocus,
+      isFalse,
+      reason: 'S32: the keyboard is closed',
+    );
     expect(find.text('Mit KI schätzen'), findsOneWidget);
     expect(find.text('Selbst eintragen'), findsOneWidget);
   });
@@ -88,7 +100,7 @@ void main() {
     expect(find.text('Womit ersetzen?'), findsOneWidget);
     expect(find.text('Zuletzt'), findsOneWidget);
     await typeSearch(tester, 'skyr');
-    expect(rowOf('Milprima'), findsOneWidget);
+    expect(rowHas('Milprima'), findsOneWidget);
   });
 
   for (final width in [360.0, 384.0]) {
@@ -163,7 +175,7 @@ void main() {
         hits: [_skyrMilbonaHit()],
       );
 
-      expect(rowOf('Milbona'), findsOneWidget, reason: 'the brand hit, once');
+      expect(rowHas('Milbona'), findsOneWidget, reason: 'the brand hit, once');
       expect(find.textContaining(' da'), findsNothing);
     });
 
@@ -178,7 +190,7 @@ void main() {
       );
       await typeSearch(tester, _barcodeB);
 
-      expect(rowOf('Milbona'), findsOneWidget);
+      expect(rowHas('Milbona'), findsOneWidget);
       expect(find.textContaining(' da'), findsNothing);
     });
 

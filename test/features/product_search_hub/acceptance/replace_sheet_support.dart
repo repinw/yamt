@@ -8,12 +8,12 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/provider/network_connectivity.dart';
+import 'package:yamt/core/router/app_route_definitions.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
@@ -27,12 +27,6 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_flow.dart';
-import 'package:yamt/features/product_search_hub/presentation/models/'
-    'product_search_hub_route_extra.dart';
-import 'package:yamt/features/product_search_hub/presentation/'
-    'product_search_hub_page.dart';
-import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'manual_product_search_page_route.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/data/'
     'shopping_shelf_choice_repository.dart';
@@ -140,6 +134,24 @@ class ReplaceVorrat extends FakeSearchVorrat {
   }
 
   @override
+  Future<List<InventoryItem>> readAll() async {
+    if (unreadable) {
+      await Future<void>.delayed(Duration.zero);
+      throw StateError('vorrat read failed');
+    }
+    return await super.readAll();
+  }
+
+  @override
+  Stream<List<InventoryItem>> watchAll() async* {
+    if (unreadable) {
+      await Future<void>.delayed(Duration.zero);
+      throw StateError('vorrat watch failed');
+    }
+    yield* super.watchAll();
+  }
+
+  @override
   Future<List<InventoryItem>> readRecentManualItems({
     required int limit,
   }) async {
@@ -191,7 +203,7 @@ Future<ReplaceApp> openReplace(
   List<Override> moreOverrides = const [],
 }) async {
   final opened = item ?? apfelItem();
-  final vorrat = ReplaceVorrat([opened, ...others])..unreadable = unreadable;
+  final vorrat = ReplaceVorrat([opened, ...others]);
   final server =
       off ??
       await serverWith(eaten: foods, raw: foods, hits: hits, perWord: true);
@@ -238,38 +250,37 @@ Future<ReplaceApp> openReplace(
     ],
   );
   addTearDown(container.dispose);
-  container.listen(inventoryItemsControllerProvider, (_, _) {});
-  final router = GoRouter(
-    observers: [routes],
-    routes: [
-      GoRoute(
-        path: '/',
-        builder: (context, _) => Consumer(
-          builder: (context, ref, _) => Scaffold(
-            body: FilledButton(
-              key: _openKey,
-              onPressed: () => InventoryItemHubFlow.open(
-                context: context,
-                ref: ref,
-                item: opened,
+  container.listen(
+    inventoryItemsControllerProvider,
+    (_, _) {},
+    onError: (_, _) {},
+  );
+  final router = container.read(
+    Provider<GoRouter>(
+      (ref) => GoRouter(
+        observers: [routes],
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, _) => Consumer(
+              builder: (context, ref, _) => Scaffold(
+                body: FilledButton(
+                  key: _openKey,
+                  onPressed: () => InventoryItemHubFlow.open(
+                    context: context,
+                    ref: ref,
+                    item: opened,
+                  ),
+                  child: const Text('open'),
+                ),
               ),
-              child: const Text('open'),
             ),
           ),
-        ),
+          // The real routes of the app, without its start route.
+          ...buildAppRoutes(ref).skip(1),
+        ],
       ),
-      GoRoute(
-        path: AppRoutes.homeProductSearchHub,
-        builder: (context, state) => ProductSearchHubPage(
-          args: resolveProductSearchHubRouteArgs(state.extra),
-        ),
-      ),
-      GoRoute(
-        path: AppRoutes.productSearchChildFlow,
-        redirect: redirectInvalidManualProductSearchRoute,
-        pageBuilder: buildManualProductSearchRoutePage,
-      ),
-    ],
+    ),
   );
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
       .setMockMethodCallHandler(SystemChannels.textInput, (_) async => null);
@@ -288,6 +299,8 @@ Future<ReplaceApp> openReplace(
   await settle(tester);
   await tester.tap(find.byKey(_openKey));
   await settle(tester);
+  // The Vorrat breaks only for the search: the item's page already holds it.
+  vorrat.unreadable = unreadable;
   if (tapReplace) {
     final replace = find.byKey(const Key('eat_item_action_replace'));
     expect(replace, findsOneWidget, reason: 'the item page offers the swap');
@@ -337,12 +350,23 @@ Future<void> tapErsetzen(WidgetTester tester) async {
 
 /// The row of [name] in the sheet, tapped outside its plus.
 Future<void> tapRowName(WidgetTester tester, String name) async {
-  expect(rowOf(name), findsOneWidget, reason: 'the row $name stands there');
+  final row = rowHas(name);
+  expect(row, findsOneWidget, reason: 'the row $name stands there');
   await tester.tap(
-    find.descendant(of: rowOf(name), matching: find.text(name)).first,
+    find.descendant(of: row, matching: find.textContaining(name)).first,
   );
   await settle(tester);
 }
+
+/// The row whose title holds [part]: rows read "Skyr Milprima" (K15, K17)
+/// and "Name · 500 g" (K50), so a name is found as a part of the title.
+Finder rowHas(String part) => find.ancestor(
+  of: find.descendant(of: searchRows, matching: find.textContaining(part)),
+  matching: searchRows,
+);
+
+/// The sheet, also while a page above it hides it.
+Finder get sheetBelow => find.byKey(replaceSheetKey, skipOffstage: false);
 
 /// The Vorrat as the test sees it: names of all items.
 List<String> vorratNames(ReplaceApp app) => [

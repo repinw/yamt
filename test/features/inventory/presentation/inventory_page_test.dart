@@ -1005,61 +1005,6 @@ void main() {
     expect(_stockLabel('500 g'), findsOneWidget);
   });
 
-  testWidgets('swap candidate opens picker and persists the selected item', (
-    tester,
-  ) async {
-    final repository = _FakeFridgeItemRepository(
-      onReadAll: () async => <InventoryItem>[
-        _item('a', name: 'Milk', ocrName: 'MILCH 3,5%'),
-      ],
-    );
-    final globalRepository = _RecordingGlobalFoodItemRepository();
-    final offRepository = _RecordingOffProductSearchRepository(
-      <OffProductSearchResult>[
-        const OffProductSearchResult(
-          code: '4061458029995',
-          name: 'Oat Drink',
-          brand: 'Oatly',
-          packageWeight: '1000 ml',
-          score: 34,
-        ),
-      ],
-    );
-    final matcher = GlobalFoodItemMatcher(
-      offProductSearchRepository: offRepository,
-    );
-    addTearDown(repository.dispose);
-
-    await _pumpTestApp(
-      tester,
-      repository,
-      overrides: <Override>[
-        globalFoodItemRepositoryProvider.overrideWithValue(globalRepository),
-        globalFoodItemMatcherProvider.overrideWithValue(matcher),
-      ],
-    );
-    await tester.pumpAndSettle();
-    await _tapVisible(tester, find.text('Milk'));
-
-    await _tapInventoryRowAction(tester, 'Swap candidate');
-
-    expect(find.text('Select product'), findsOneWidget);
-    expect(find.text('Oat Drink'), findsAtLeastNWidgets(1));
-
-    await tester.tap(find.text('Oat Drink').last);
-    await tester.pumpAndSettle();
-
-    final savedItems = await repository.readAll();
-    expect(savedItems.single.name, 'Oat Drink');
-    expect(savedItems.single.brand, 'Oatly');
-    expect(savedItems.single.globalFoodItemId, 'off-4061458029995');
-    expect(savedItems.single.weight, '1000 ml');
-    expect(savedItems.single.initialAmount, 2000);
-    expect(savedItems.single.currentAmount, 2000);
-    expect(globalRepository.appendedItems, hasLength(1));
-    expect(offRepository.lastQuery, 'MILCH 3,5%');
-  });
-
   testWidgets(
     'swap candidate shows feedback when the item is no longer complete',
     (tester) async {
