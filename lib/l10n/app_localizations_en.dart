@@ -345,7 +345,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productSearchHintRecipe => 'Search foods';
 
   @override
-  String get productSearchHintReplace => 'Which product is it?';
+  String get productSearchHintReplace => 'Replace with what?';
+
+  @override
+  String get productSearchReplaceAction => 'Replace';
 
   @override
   String get productSearchHintMore => 'Anything else?';
@@ -392,6 +395,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String productSearchKcal(String kcal) {
     return '$kcal kcal';
+  }
+
+  @override
+  String productSearchForAmount(String amount) {
+    return 'for $amount';
   }
 
   @override
@@ -627,6 +635,21 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productSearchLabelBack => 'Back';
+
+  @override
+  String productSearchLabelKcalFor(String kcal, String amount) {
+    return '$kcal kcal for $amount';
+  }
+
+  @override
+  String productSearchLabelKcalPer100g(String kcal) {
+    return '$kcal kcal per 100 g';
+  }
+
+  @override
+  String productSearchLabelKcalPer100ml(String kcal) {
+    return '$kcal kcal per 100 ml';
+  }
 
   @override
   String get inventoryPageTitle => 'Inventory';

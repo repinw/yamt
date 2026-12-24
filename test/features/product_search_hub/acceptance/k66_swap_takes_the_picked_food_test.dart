@@ -209,7 +209,7 @@ void main() {
 
     expect(_values(tester), {
       'kcal': '63',
-      'fat': '0.2',
+      'fat': '0,2',
       'carbs': '4',
       'protein': '11',
       'barcode': _codeB,
@@ -316,7 +316,7 @@ void main() {
 
     expect(_values(tester), {
       'kcal': '63',
-      'fat': '0.2',
+      'fat': '0,2',
       'carbs': '4',
       'protein': '11',
       'barcode': _codeB,

@@ -350,7 +350,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get productSearchHintRecipe => 'Lebensmittel suchen';
 
   @override
-  String get productSearchHintReplace => 'Welches Produkt ist es?';
+  String get productSearchHintReplace => 'Womit ersetzen?';
+
+  @override
+  String get productSearchReplaceAction => 'Ersetzen';
 
   @override
   String get productSearchHintMore => 'Noch etwas?';
@@ -397,6 +400,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String productSearchKcal(String kcal) {
     return '$kcal kcal';
+  }
+
+  @override
+  String productSearchForAmount(String amount) {
+    return 'für $amount';
   }
 
   @override
@@ -633,6 +641,21 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get productSearchLabelBack => 'Zurück';
+
+  @override
+  String productSearchLabelKcalFor(String kcal, String amount) {
+    return '$kcal kcal für $amount';
+  }
+
+  @override
+  String productSearchLabelKcalPer100g(String kcal) {
+    return '$kcal kcal je 100 g';
+  }
+
+  @override
+  String productSearchLabelKcalPer100ml(String kcal) {
+    return '$kcal kcal je 100 ml';
+  }
 
   @override
   String get inventoryPageTitle => 'Vorrat';

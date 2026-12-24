@@ -182,6 +182,7 @@ Future<CollectApp> openCollecting(
   bool offline = false,
   FakeOffProductSearchRepository? off,
   List<Override> moreOverrides = const <Override>[],
+  Locale locale = const Locale('de'),
 }) async {
   final diary = diaryOverride ?? FlakyDiary(failAtEntry: failDiaryAt);
   final stock = vorratOverride ?? FlakyVorrat(vorrat, failAtFood: failVorratAt);
@@ -205,6 +206,7 @@ Future<CollectApp> openCollecting(
     signedOut: false,
     routes: routes,
     scanBarcode: scanBarcode,
+    locale: locale,
     extraOverrides: <Override>[
       ...moreOverrides,
       ...householdMembersOverrides(memberCount: 1),

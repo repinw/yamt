@@ -9,6 +9,7 @@ import '../support/fake_search_vorrat.dart';
 import 'collect_scenario.dart';
 import 'generic_scenario.dart';
 import 'k51_code_support.dart';
+import 'k62_a1_support.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
@@ -86,7 +87,8 @@ void main() {
         contains(word),
       );
       await collect(tester, 'Bio');
-      expect(find.textContaining(bar), findsWidgets, reason: 'the bar');
+      expect(inBar(bar), findsOneWidget, reason: 'the bar, not the line');
+      expect(find.text('für $bar'), findsOneWidget, reason: 'the line');
     });
   }
 

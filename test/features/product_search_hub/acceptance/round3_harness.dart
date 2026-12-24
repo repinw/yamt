@@ -223,6 +223,7 @@ Future<Round3App> openRound3(
   FakeGlobalFoodItemRepository? catalog,
   bool offline = false,
   List<Override> moreOverrides = const <Override>[],
+  Locale locale = const Locale('de'),
 }) async {
   final diaryRepo = diary ?? FlakyDiary();
   final stock = vorratRepo ?? FlakyVorrat(vorrat);
@@ -246,6 +247,7 @@ Future<Round3App> openRound3(
     offline: offline,
     router: true,
     signedOut: false,
+    locale: locale,
     extraOverrides: <Override>[
       ...householdMembersOverrides(memberCount: 1),
       firebaseAuthProvider.overrideWithValue(FakeUserChangesAuth('user-1')),
