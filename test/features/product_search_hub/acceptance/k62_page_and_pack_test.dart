@@ -1,8 +1,10 @@
 // K62 (S92) with K54, K33: the page of a food starts with the typed amount and
 // saves it; a food without a package takes the typed amount as what is
 // added, but never as a package size.
-import 'package:flutter/widgets.dart' show EditableText, Key;
+import 'package:flutter/widgets.dart' show EditableText, Key, Text;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_collection_bar.dart';
 
 import '../support/fake_product_search_sources.dart';
 import 'a2_support.dart';
@@ -25,6 +27,19 @@ String _amount(WidgetTester tester) => tester
     )
     .controller
     .text;
+
+/// The text in the collection bar that names exactly [amount] ("200 g" or
+/// "Skyr, 200 g"); after the plus the search is empty, so only the bar says it.
+Finder _inBarExactly(String amount) => find.descendant(
+  of: find.byType(ProductSearchCollectionBar),
+  matching: find.byWidgetPredicate(
+    (widget) =>
+        widget is Text &&
+        ((widget.data ?? '') == amount ||
+            (widget.data ?? '').endsWith(', $amount')),
+    description: 'a bar text that names exactly $amount',
+  ),
+);
 
 FakeOffProductSearchRepository _skyr({String? size = '500 g'}) =>
     FakeOffProductSearchRepository(
@@ -136,7 +151,7 @@ void main() {
   });
 
   group('Vorrat: a brand hit without a package size', () {
-    searchTest('K62: the row says no amount (the line says "je 100 g/ml") '
+    searchTest('K62: the row says 200 g (the line says "je 100 g/ml") '
         'and the plus takes 200 g', (tester) async {
       await openCollecting(tester, ways['Vorrat']!, off: _skyr(size: null));
       await typeSearch(tester, 'skyr 200 g');
@@ -145,12 +160,14 @@ void main() {
       expect(kcalOf(tester, rowWith('Milbona')), '63 kcal');
       expect(
         endOf(tester, rowWith('Milbona'), ['Skyr', 'Milbona']),
-        '',
-        reason: 'per 100 g values beside 200 g would be misread (G7)',
+        '200 g',
+        reason:
+            'the right end says what the plus takes (K50, Review '
+            '2026-12-24); the values stay per 100',
       );
       await collect(tester, 'Milbona');
       expect(
-        find.text('200 g'),
+        _inBarExactly('200 g'),
         findsOneWidget,
         reason: 'the bar: the amount below the name (K24)',
       );
