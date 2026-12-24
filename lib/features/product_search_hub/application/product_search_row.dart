@@ -4,6 +4,8 @@ import 'package:yamt/features/inventory/data/off_product_search_repository.dart'
 import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_row_end.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_rules.dart';
@@ -72,48 +74,6 @@ final class ProductSearchRecentSource extends ProductSearchRowSource {
   final List<InventoryItem> packs;
 }
 
-/// What the plus takes of the amount typed with a food (K62). `isWhole` when
-/// that is all of the typed amount, which the row then shows.
-typedef ProductSearchTypedTake = ({CollectedMeasure amount, bool isWhole});
-
-/// What stands at the right end of a row's second line (K50).
-sealed class ProductSearchRowEnd {
-  const new();
-}
-
-/// The typed amount, which the plus takes (K62).
-final class ProductSearchTypedEnd extends ProductSearchRowEnd {
-  /// Creates the end for [amount].
-  const new(this.amount);
-
-  /// The typed amount.
-  final CollectedMeasure amount;
-}
-
-/// What the Vorrat holds of the food.
-final class ProductSearchStockEnd extends ProductSearchRowEnd {
-  /// Creates the end for [stock].
-  const new(this.stock);
-
-  /// The stock.
-  final ProductSearchStock stock;
-}
-
-/// The package size.
-final class ProductSearchSizeEnd extends ProductSearchRowEnd {
-  /// Creates the end for [size].
-  const new(this.size);
-
-  /// The size of one package.
-  final ProductSearchPackageSize size;
-}
-
-/// "ml": the food counts per 100 ml.
-final class ProductSearchMilliliterEnd extends ProductSearchRowEnd {
-  /// Creates the end.
-  const new();
-}
-
 /// One food row of the search: an own pack, a brand hit, or a recent food.
 @immutable
 class ProductSearchRow {
@@ -129,6 +89,7 @@ class ProductSearchRow {
     this.size,
     this.stock,
     this.typedTake,
+    this.typedView,
   });
 
   /// Tells this row apart from every other row on the page.
@@ -160,10 +121,26 @@ class ProductSearchRow {
 
   /// What the plus takes of the typed amount (K62); null when it takes its
   /// usual amount.
-  final ProductSearchTypedTake? typedTake;
+  final CollectedMeasure? typedTake;
 
-  /// The kcal per 100 g or ml.
-  double? get kcal => nutrition?.per100Kcal;
+  /// How the row shows while an amount is typed (K62); null without one.
+  final ProductSearchTypedView? typedView;
+
+  /// The kcal the row shows: per 100 g or ml, or for the typed amount.
+  double? get shownKcal => _shown(nutrition?.per100Kcal);
+
+  /// The F, KH and E the row shows, as [shownKcal].
+  ({double? fat, double? carbs, double? protein}) get shownMacros => (
+    fat: _shown(nutrition?.per100Fat),
+    carbs: _shown(nutrition?.per100Carbs),
+    protein: _shown(nutrition?.per100Protein),
+  );
+
+  // Computed from the exact values per 100; the widgets round once.
+  double? _shown(double? per100) => switch (typedView?.forAmount) {
+    final amount? when per100 != null => per100 * amount.value / 100,
+    _ => per100,
+  };
 
   /// Whether kcal, fat, carbs and protein are all known, which the plus needs
   /// (K19, K28).
@@ -180,16 +157,23 @@ class ProductSearchRow {
 
   /// The one rule for the right end of the second line (K50), the first case
   /// that fits; in the diary ([isDiary]) no package size shows. Null for
-  /// nothing. The plain foods on top say their basis instead (K17), unless the
-  /// plus takes the typed amount (K62).
+  /// nothing. The plain foods on top say their basis instead (K17). While an
+  /// amount is typed, only the rows per 100 below "für …" say one (K62).
   ProductSearchRowEnd? end({required bool isDiary}) {
+    final view = typedView;
+    // Also a row that lacks a value: its kcal stay per 100 (K19).
+    if (view != null && view.saysBasis) {
+      return ProductSearchBasisEnd(per100Ml: per100Ml);
+    }
     if (!hasPlusValues) return null;
-    if (typedTake case (:final amount, isWhole: true)) {
-      return ProductSearchTypedEnd(amount);
+    if (source case ProductSearchGenericSource(:final namesBasis)
+        when view == null) {
+      return namesBasis ? ProductSearchBasisEnd(per100Ml: per100Ml) : null;
     }
     if (stock case final stock?) return ProductSearchStockEnd(stock);
+    if (view?.forAmount != null) return null;
     if (size case final size? when !isDiary) return ProductSearchSizeEnd(size);
-    return per100Ml ? const ProductSearchMilliliterEnd() : null;
+    return per100Ml && view == null ? const ProductSearchMilliliterEnd() : null;
   }
 
   /// The barcode by which the row also stands for a pack of the Vorrat (S37):
@@ -239,20 +223,24 @@ class ProductSearchRow {
     );
   }
 
-  /// This row with what the plus takes of the typed amount (K62).
-  ProductSearchRow withTypedTake(ProductSearchTypedTake? take) =>
-      ProductSearchRow(
-        id: id,
-        foodKey: foodKey,
-        source: source,
-        name: name,
-        nutrition: nutrition,
-        imageUrl: imageUrl,
-        size: size,
-        stock: stock,
-        per100Ml: per100Ml,
-        typedTake: take,
-      );
+  /// This row with what the plus [take]s of the typed amount, and how it
+  /// shows for it (K62).
+  ProductSearchRow withTyped(
+    CollectedMeasure? take,
+    ProductSearchTypedView view,
+  ) => ProductSearchRow(
+    id: id,
+    foodKey: foodKey,
+    source: source,
+    name: name,
+    nutrition: nutrition,
+    imageUrl: imageUrl,
+    size: size,
+    stock: stock,
+    per100Ml: per100Ml,
+    typedTake: take,
+    typedView: view,
+  );
 
   /// The packs of the food in the Vorrat, the one to eat from first.
   List<InventoryItem> get packs => switch (source) {

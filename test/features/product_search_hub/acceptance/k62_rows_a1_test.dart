@@ -792,7 +792,7 @@ void main() {
   group('K40: how the screen reader reads a converted row', () {
     for (final (title, id, label) in [
       ('K62-1', 'Apfel', '116 kcal für 200 g'),
-      ('K62-5', 'Edeka', '39 kcal je 100 ml'),
+      ('K62-5', 'Apfelsaft Edeka', '39 kcal je 100 ml'),
       ('K62-12', 'Apfel', '1.160 kcal für 2 kg'),
     ]) {
       searchTest('K40: the kcal of "$id" are read "$label"', (tester) async {

@@ -148,7 +148,11 @@ void main() {
         reason: 'the typed amount is not at the right end',
       );
       await collect(tester, 'Milbona');
-      expect(inBar('200 g'), findsOneWidget, reason: 'the bar');
+      expect(
+        find.text('200 g'),
+        findsOneWidget,
+        reason: 'the bar: the amount below the name (K24)',
+      );
     });
 
     searchTest('K62: a tap on the row shows 200 g and saves 200 g', (

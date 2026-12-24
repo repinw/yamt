@@ -10,6 +10,8 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_row_picture.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_row_values.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_value_text.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The one row of a food in the search: own pack, brand hit, or "Zuletzt".
@@ -21,6 +23,7 @@ class ProductSearchRowTile extends StatelessWidget {
     required this.onTap,
     this.onPlus,
     this.isCollected = false,
+    this.listed = const [],
   }) : super(key: ValueKey<String>('search_row_${row.id}'));
 
   /// Key of the plus of the row [rowId].
@@ -44,6 +47,9 @@ class ProductSearchRowTile extends StatelessWidget {
 
   /// Whether the food is collected, so the plus shows a check mark.
   final bool isCollected;
+
+  /// The values of all rows on the page, which widen the columns (K57).
+  final List<ProductSearchMacroGrams> listed;
 
   @override
   Widget build(BuildContext context) {
@@ -89,6 +95,7 @@ class ProductSearchRowTile extends StatelessWidget {
                         child: ProductSearchRowValues(
                           row: row,
                           isDiary: isDiary,
+                          listed: listed,
                         ),
                       ),
                     ],

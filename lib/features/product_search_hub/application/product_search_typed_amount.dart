@@ -9,6 +9,8 @@ import 'package:yamt/features/inventory/domain/inventory_plan_pack.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/application/'
+    'product_search_row_end.dart';
+import 'package:yamt/features/product_search_hub/application/'
     'typed_food_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_stock.dart';
@@ -32,22 +34,44 @@ ProductSearchTypedQuery productSearchTypedQuery(
   );
 }
 
-/// [rows] with what the plus takes of the [typed] amount from each food. This
-/// one rule serves the plus, the start of the food's page, and the right end
-/// of the row. The diary ([isDiary]) eats from the [vorrat].
-List<ProductSearchRow> productSearchTypedRows(
+/// The rows of one group for the [typed] amount and the line above them (K62):
+/// what the plus takes from each food, and what each row shows. The diary
+/// ([isDiary]) eats from the [vorrat].
+({List<ProductSearchRow> rows, ProductSearchGroupLine line})
+productSearchTypedGroup(
   List<ProductSearchRow> rows,
   CollectedMeasure typed, {
   required bool isDiary,
   required List<InventoryItem> vorrat,
-}) => [
-  for (final row in rows)
-    row.withTypedTake(_typedTake(row, typed, isDiary: isDiary, vorrat: vorrat)),
-];
+}) {
+  // "für …" needs a row that fits: any one in the diary, in the Vorrat a plain
+  // food, whose plus takes the amount. A brand's plus takes a pack there.
+  final converts = rows.any(
+    (row) => _fits(row, typed) && (isDiary || row.genericFood != null),
+  );
+  return (
+    rows: [
+      for (final row in rows)
+        row.withTyped(
+          _typedTake(row, typed, isDiary: isDiary, vorrat: vorrat),
+          (
+            forAmount: converts && _fits(row, typed) ? typed : null,
+            saysBasis: converts && !_fits(row, typed),
+          ),
+        ),
+    ],
+    line: (forAmount: converts ? typed : null),
+  );
+}
+
+// Whether the typed unit is the basis of the food of [row] (K12).
+bool _fits(ProductSearchRow row, CollectedMeasure typed) =>
+    typed.unit ==
+    (row.per100Ml ? InventoryAmountUnit.milliliter : InventoryAmountUnit.gram);
 
 // Null when the plus takes its usual amount: the unit does not fit the food,
 // or the Vorrat takes a whole pack.
-ProductSearchTypedTake? _typedTake(
+CollectedMeasure? _typedTake(
   ProductSearchRow row,
   CollectedMeasure typed, {
   required bool isDiary,
@@ -63,16 +87,10 @@ ProductSearchTypedTake? _typedTake(
       for (final pack in packs)
         if (collectedStockUnit(pack) == typed.unit) pack,
     ])!;
-    return (
-      amount: CollectedMeasure(min(typed.value, left), typed.unit),
-      isWhole: typed.value <= left,
-    );
+    return CollectedMeasure(min(typed.value, left), typed.unit);
   }
-  final unit = row.per100Ml
-      ? InventoryAmountUnit.milliliter
-      : InventoryAmountUnit.gram;
-  if (unit != typed.unit || (!isDiary && _isVorratPack(row))) return null;
-  return (amount: typed, isWhole: true);
+  if (!_fits(row, typed) || (!isDiary && _isVorratPack(row))) return null;
+  return typed;
 }
 
 // The packs the diary takes the food of [row] from: those of the row, or for

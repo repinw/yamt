@@ -70,7 +70,7 @@ Future<void> _collectProductSearchRow({
       : const <InventoryItem>[];
   if (!context.mounted) return;
   // What the plus takes of an amount typed with the food (K62).
-  final typed = row.typedTake?.amount;
+  final typed = row.typedTake;
   if (packs.isNotEmpty) {
     final amount = typed ?? collectedStockPlus(packs);
     if (amount == null) {

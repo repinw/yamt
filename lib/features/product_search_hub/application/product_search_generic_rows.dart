@@ -6,6 +6,8 @@ import 'package:yamt/features/product_search_hub/application/'
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/application/'
+    'product_search_row_end.dart';
+import 'package:yamt/features/product_search_hub/application/'
     'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_typed_amount.dart';
@@ -57,17 +59,21 @@ ProductSearchGenericFood? productSearchOrderFood(List<GenericFood> foods) {
   return (kcal: kcal, per100Ml: first.unit == InventoryAmountUnit.milliliter);
 }
 
-/// The rows of one search: `cards` on top, the `brands` below them (K14).
+/// The rows of one search: `cards` on top, the `brands` below them (K14),
+/// each with its line. Without a `cardLine` none stands above the cards;
+/// without a `brandLine` the heading says "je 100 g/ml".
 typedef ProductSearchShownRows = ({
   List<ProductSearchRow> cards,
   List<ProductSearchRow> brands,
+  ProductSearchGroupLine? cardLine,
+  ProductSearchGroupLine? brandLine,
 });
 
 /// What a search for [query] shows: on top the own packs of [vorrat] and
 /// below them the plain [genericFoods], then the [brandRows]. What stands on
-/// top already does not come again (K17, S54). Each row knows what the plus
-/// takes of the [typed] amount (K62); the diary ([isDiary]) eats from
-/// [vorrat].
+/// top already does not come again (K17, S54). With a [typed] amount each
+/// group knows what it shows of it and what the plus takes (K62); the diary
+/// ([isDiary]) eats from [vorrat].
 ProductSearchShownRows productSearchShownRows({
   required List<InventoryItem> vorrat,
   required String query,
@@ -78,20 +84,35 @@ ProductSearchShownRows productSearchShownRows({
 }) {
   final ownRows = productSearchOwnRows(vorrat, query, brandRows: brandRows);
   final stockedFoods = {for (final row in ownRows) ?row.genericFood?.id};
-  List<ProductSearchRow> withTyped(List<ProductSearchRow> rows) => typed == null
-      ? rows
-      : productSearchTypedRows(rows, typed, isDiary: isDiary, vorrat: vorrat);
+  final cards = [
+    ...ownRows,
+    ...productSearchGenericRows(genericFoods, without: stockedFoods),
+  ];
+  final brands = productSearchWithoutOwnPacks(
+    brandRows,
+    ownRows,
+    isBarcode: productSearchBarcode(query) != null,
+  );
+  if (typed == null) {
+    return (cards: cards, brands: brands, cardLine: null, brandLine: null);
+  }
+  final top = productSearchTypedGroup(
+    cards,
+    typed,
+    isDiary: isDiary,
+    vorrat: vorrat,
+  );
+  final below = productSearchTypedGroup(
+    brands,
+    typed,
+    isDiary: isDiary,
+    vorrat: vorrat,
+  );
   return (
-    cards: withTyped([
-      ...ownRows,
-      ...productSearchGenericRows(genericFoods, without: stockedFoods),
-    ]),
-    brands: withTyped(
-      productSearchWithoutOwnPacks(
-        brandRows,
-        ownRows,
-        isBarcode: productSearchBarcode(query) != null,
-      ),
-    ),
+    cards: top.rows,
+    brands: below.rows,
+    // No card, no line above it.
+    cardLine: cards.isEmpty ? null : top.line,
+    brandLine: below.line,
   );
 }

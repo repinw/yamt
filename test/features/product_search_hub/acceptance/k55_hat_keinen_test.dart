@@ -18,6 +18,7 @@ import 'search_hub_scenario.dart';
 
 const _eatPageKey = Key('eat_page_amount_field');
 const _code = '4012345678901';
+const _stockConfirmKey = Key('inventory_stock_add_confirm');
 
 /// Whether "Hat keinen" is chosen: the barcode field is switched off then.
 bool _hatKeinenChosen(WidgetTester tester) {
@@ -131,7 +132,8 @@ void main() {
     await tester.tap(find.byKey(formSaveKey));
     await settle(tester);
     expect(find.byType(AlertDialog), findsNothing, reason: 'no question');
-    await confirmMainButton(tester);
+    await tester.tap(find.byKey(_stockConfirmKey));
+    await settle(tester);
     expect(app.vorrat.items.map((item) => item.name), contains('Testbrot'));
   });
 

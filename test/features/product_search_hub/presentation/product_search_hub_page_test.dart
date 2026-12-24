@@ -352,7 +352,7 @@ void main() {
       ),
     );
 
-    expect(find.text('Which product is it?'), findsOneWidget);
+    expect(find.text('Replace with what?'), findsOneWidget);
     expect(find.text('What is MILK 1L?'), findsNothing);
   });
 

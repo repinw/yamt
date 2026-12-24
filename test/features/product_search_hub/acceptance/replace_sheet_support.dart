@@ -73,9 +73,6 @@ const replaceSheetHandleKey = Key('replace_sheet_handle');
 /// The page with the values of a generic food (K72).
 const genericValuesPageKey = Key('generic_values_page');
 
-/// The button "Ersetzen" on the values page.
-const genericValuesReplaceKey = Key('generic_values_replace_button');
-
 /// The item's page (the Vorrat page the sheet stands over).
 const _openKey = Key('replace_host_open_item');
 
