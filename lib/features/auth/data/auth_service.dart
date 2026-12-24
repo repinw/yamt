@@ -3,6 +3,7 @@ import 'dart:developer' show log;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:riverpod/riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/features/auth/data/user_profile_dto.dart';
@@ -24,19 +25,57 @@ Stream<User?> authStateChanges(Ref ref) {
   return ref.watch(firebaseAuthProvider).userChanges();
 }
 
+/// The fields of a [User] that the profile holds.
+typedef _Account = ({
+  String uid,
+  String? email,
+  String? displayName,
+  bool isAnonymous,
+});
+
 /// User profile.
 @Riverpod(keepAlive: true)
 Stream<UserProfile?> userProfile(Ref ref) {
-  final user = ref.watch(authStateChangesProvider).asData?.value;
+  // Firebase sends a new `User` with every new sign-in token. Only a change of
+  // the account loads the profile again: while it loads, no household is known
+  // and every list reads empty.
+  final user = ref.watch(
+    authStateChangesProvider.select((auth) {
+      final current = auth.asData?.value;
+      return current == null
+          ? null
+          : (
+              uid: current.uid,
+              email: current.email,
+              displayName: current.displayName,
+              isAnonymous: current.isAnonymous,
+            );
+    }),
+  );
   final firestore = ref.watch(firebaseFirestoreProvider);
   if (user == null || firestore == null) {
     return Stream<UserProfile?>.value(null);
   }
 
+  // A failed load (permission denied right after sign-in) would stay for good:
+  // the next `User` loads again, while a loaded profile stays.
+  var failed = false;
+  ref.listen(authStateChangesProvider, (_, _) {
+    if (failed) ref.invalidateSelf();
+  });
+
   final document = firestore.collection(_usersCollection).doc(user.uid);
-  return document.snapshots().asyncMap(
-    (snapshot) => _syncUserProfile(document, snapshot, user),
-  );
+  return document
+      .snapshots()
+      .asyncMap((snapshot) async {
+        final profile = await _syncUserProfile(document, snapshot, user);
+        failed = false;
+        return profile;
+      })
+      .handleError((Object error, StackTrace stackTrace) {
+        failed = true;
+        Error.throwWithStackTrace(error, stackTrace);
+      });
 }
 
 /// Keeps the account fields of the profile in line with [user].
@@ -46,7 +85,7 @@ Stream<UserProfile?> userProfile(Ref ref) {
 Future<UserProfile> _syncUserProfile(
   DocumentReference<Map<String, dynamic>> document,
   DocumentSnapshot<Map<String, dynamic>> snapshot,
-  User user,
+  _Account user,
 ) async {
   final storedProfile = decodeUserProfileDocument(
     snapshot.data() ?? const <String, dynamic>{},
