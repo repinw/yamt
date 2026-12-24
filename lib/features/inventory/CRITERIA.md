@@ -2178,9 +2178,12 @@ in; this section changes neither:
 And: the nutrition table and the card "Artikel" (or "Zutaten" and
 "Mahlzeit" for a meal) stand in the part above the dock, which scrolls; they
 may lie behind the keyboard.
-When: I close the keyboard (its done key, or system back).
+When: I close the keyboard (its done key, system back, or a tap on the page
+outside the fields, K124).
 Then: the page stays open; the dock moves to the bottom of the page; the
 part above shows the table and the cards.
+(Changed 2026-12-24: the tap outside the fields is new, user 2026-12-24,
+see K124.)
 When: I tap the main button while the keyboard is open.
 Then: one tap saves and the page closes, as the main button does today;
 there is no first tap that only closes the keyboard (proposal 2026-12-23,
@@ -2305,7 +2308,19 @@ the focus with the keyboard for letters.
 | "Schüssel" | 250   | can be tapped    |
 
 When: I tap "Menge".
-Then: the keyboard for numbers serves it.
+Then: the keyboard for numbers serves it, and the whole number in "Menge"
+is selected, as the main number is (K103); typing replaces it.
+(Changed 2026-12-24: phone test #1062 2026-12-24, finding 34, the new
+number landed in the middle of the old one; the selection follows K103,
+proposal 2026-12-24, user may object.)
+
+| "Menge" before I tap it | Keys I press | "Menge" after |
+| ----------------------- | ------------ | ------------- |
+| "250"                   | 3, 0, 0      | 300           |
+| "250"                   | delete       | empty         |
+| empty                   | 1, 5         | 15            |
+
+Must not: "250300" or "300250" after typing into a tapped "Menge".
 When: I type "Schüssel" and tap "Speichern".
 Then: the dock shows the number and the portion list again; the field reads
 "Schüssel (250 g)", the number "1" is selected, and the list holds
@@ -2367,6 +2382,7 @@ Then: the line is gone and the main button can be tapped.
 | Vorrat "Milch", 600 ml left                                    | 800 ml             | "Nur noch 600 ml da"      | cannot be tapped | proposal |
 | Vorrat "Eier", 3 Stück left                                    | 4                  | "Nur noch 3 Stück da"     | cannot be tapped | proposal |
 | diary entry "Skyr Natur" 50 g with Vorrat-Abzug, 47 g still in the Vorrat | 200 g   | "Nur noch 97 g da" (what the entry holds plus what is left) | cannot be tapped | proposal |
+| diary entry "Banane" 130 g, eaten straight from the search, never in the Vorrat | 500 g | none: such food is never limited | can be tapped | diary AM6 (2026-12-24) |
 
 The row with "Portion" differs from board H2, which names grams also while
 "Portion" is picked: the line names the unit of the field (proposal).
@@ -2419,6 +2435,9 @@ The same "last time" fills "Zuletzt" in the list (K105).
 
 And: a start capped to what is left shows no "Nur noch …" line (K109),
 because it is not more than is left.
+And (2026-12-24): the page shows this start amount from its first frame
+and does not change it by itself (K122); without a connection it starts the
+same way (K123).
 
 ### K111 – A cooked meal: number and portion list
 Source: User 2026-12-23 ("ja genauso": portion, and grams when weighed);
@@ -2644,3 +2663,89 @@ Source: the orchestrator's finding in the re-test of the search, 2026-12-24
 Applies to: the field of "Nicht essbaren Anteil abziehen" (K118), at text
 size 1.0 and 2.0.
 Its label, the number and the unit stand on the same baseline.
+
+### K122 – The page shows its start amount at once and does not jump
+Source: phone test #1062 2026-12-24, findings 1 and 6 ("Apfel" opened with
+"1 Mittel (125 g)" and jumped to "125 Gramm"; "Banane" slid in with "1
+Stück (120 g)", 95 kcal, and jumped to "130 Gramm", 103 kcal); orchestrator
+2026-12-24 (no visible change of number, portion or kcal after the page is
+shown, without a tap; no visible wait, never on the network); K110 for which
+amount it is.
+Rule: from the first frame the page shows, also while it slides in, the
+number, the closed portion field and the kcal on the main button are the
+start of K110. Without a tap of mine none of them changes afterwards.
+
+| Page                                                                         | From the first frame on   | Must never show, not even for a moment |
+| ---------------------------------------------------------------------------- | ------------------------- | -------------------------------------- |
+| search: "Banane", "Stück" 120 g, eaten 130 g last time                       | 130, "Gramm", 103 kcal    | 1, "Stück (120 g)", 95 kcal            |
+| search: "Apfel", Mittel 125 g, eaten 125 g in grams last time                | 125, "Gramm"              | 1, "Mittel (125 g)"                    |
+| Vorrat: "Bio Magerquark Natur", "Portion" 150 g, eaten 250 g last time       | 250, "Gramm"              | 1, "Portion (150 g)"                   |
+| search: "Apfel", never eaten                                                 | 1, "Klein (90 g)"         | any other number or field              |
+| a page opened without a connection; the connection comes back while it is open | the start of K123, unchanged when the connection returns | a new number, field or kcal when the connection returns |
+
+And: the page opens without a wait I notice; it never waits for the server
+(K123).
+Must not: a placeholder amount that the remembered one replaces; a second
+selection of the number after a jump.
+Phone only: that the page feels at once on a real phone (no time limit in
+milliseconds is fixed here).
+
+### K123 – Without a connection the page starts as with one
+Source: phone test #1062 2026-12-24, finding 33 (without a connection the
+own portion "Löffel 1/2" was missing and the page started with all that was
+left, 160 g, instead of the last amount; with a connection both were there);
+orchestrator 2026-12-24 (start with the last amount and list the own
+portions this phone has loaded once; a portion saved offline is in the list
+at once); K105, K108, K110. The two rows marked "proposal": proposal
+2026-12-24, user may object.
+Given: "Skyr Natur" in the Vorrat, 300 g left, no pack size known; my own
+portions "Löffel 15 g" and "Schüssel 250 g"; eaten 50 g last time; this
+phone has opened the page of "Skyr Natur" once with a connection.
+
+| Situation                                                            | Opens with  | List from the top                                                              |
+| -------------------------------------------------------------------- | ----------- | ------------------------------------------------------------------------------ |
+| with a connection                                                    | 50, "Gramm" | Gramm · Löffel 15 g · Schüssel 250 g · Zuletzt 50 g · Alles 300 g · + Neue Portion |
+| no connection (WLAN and mobile data off), app closed and opened again | 50, "Gramm" | the same list                                                                  |
+| no connection; I ate 80 g offline, then open the page again offline  | 80, "Gramm" | Gramm · Löffel 15 g · Zuletzt 80 g · Alles 220 g · + Neue Portion; "Schüssel 250 g" is left out, it is more than is left (K105) (proposal) |
+| no connection; this phone never loaded this food's portions or last amount | as a food never eaten (K110) | Gramm · Alles 300 g · + Neue Portion; no error line, no waiting (proposal) |
+
+When: without a connection I save the new portion "Becher" with 150 g (K108).
+Then: at once the field reads "Becher (150 g)", the number "1" is selected,
+and "Becher 150 g" stands in the list, as with a connection.
+And: when I open the page again, still without a connection, "Becher 150 g"
+is in the list.
+Must not: the page waits for the server before it shows; "Alles" as the
+start because the last amount was not loaded; an own portion that this
+phone had loaded is missing.
+Phone only: the real phone with WLAN and mobile data off.
+
+### K124 – A tap on the page outside the fields closes the keyboard
+Source: User 2026-12-24 ("wenn man item öffnet soll man mit reinklicken auf
+die seite die tatstaur schließen können"); orchestrator 2026-12-24 (the
+pages below; a tap on a button or row does its own thing); K104, K118; the
+lines marked "proposal": proposal 2026-12-24, user may object.
+Pages: the eat page of a food (Vorrat, search, KI estimate), of a cooked
+meal from the Vorrat, the diary entry page and the plan page (diary AM7).
+Given: the page of "Bio Magerquark Natur" from the Vorrat, opened ready; I
+typed 180; the keyboard is open.
+
+| Where I tap                                                  | What happens                                                                 |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| the nutrition table                                          | the keyboard closes; the dock moves to the bottom (K104); the number stays 180, the kcal stay |
+| the name at the top                                          | the same                                                                     |
+| free space of the page between the cards, or of the dock beside the number | the same                                                       |
+| the portion field                                            | the list opens, as K105 says                                                 |
+| the main button                                              | it saves, as K104 says                                                       |
+| the bin, "Planen", or a row of the card "Artikel" or "Mahlzeit" | it does what it does today (K113, K118)                                   |
+| the field of "Nicht essbaren Anteil abziehen" or of the pot weight | that field gets the keyboard (K118, K111)                              |
+
+And: nothing is saved and the page stays open after a tap that only closes
+the keyboard.
+When: "Neue Portion" is open with the name "Schüssel" and "Menge" 250, and
+I tap the page outside its fields.
+Then: the keyboard closes; the dock stays on "Neue Portion" with "Schüssel"
+and 250 (proposal).
+Must not: the tap that closes the keyboard also changes the number, saves,
+or closes the page.
+Not covered: whether scrolling the page closes the keyboard.
+Phone only: how it feels to tap the page away.

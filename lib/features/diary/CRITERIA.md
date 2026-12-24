@@ -2459,6 +2459,11 @@ diary entry that took stock (its stock question, D2 in the next section);
 leaving the recipe editors (new and guided) with changes.
 Must not: one of them shows the confirm dialog in addition to its
 question, or loses its question.
+Changed 2026-12-24 (user 2026-12-24, „diese anzeige soll einen x bekommen
+und abbrechen soll raus“): the stock question of a diary entry stays on
+this list and keeps its own dialog, but gets an X at the top right and loses
+"Abbrechen" (D2 in the next section). It does not move to the confirm
+dialog.
 Changed 2026-12-21 (#1041; user 2026-12-21, „menge weiter wählen, ohne
 grund. optional ganz“): "Aussortieren" on a Vorrat item and "Wegwerfen" on
 a prepared meal in the Vorrat (card "Mahlzeit" of its page) leave this
@@ -2495,7 +2500,9 @@ inventory K76.
   "Wegwerfen" no longer keep their question; see RA6 and inventory
   K70–K80. Changed 2026-12-22 (session decision, review of #1041): "cooked
   meal discard" means "Mahlzeit verwerfen?" on the Kochbuch "Gekocht"
-  step; it keeps its question as today.
+  step; it keeps its question as today. Changed 2026-12-24 (user): the
+  diary entry's stock question gets an X and loses "Abbrechen"; it stays
+  its own dialog (RA6, D2).
 - E22 (RA5) Small draft-only removals inside an open editor (chip X, a row
   of a draft, a photo of a draft, favourite toggle, Kochmodus in-run line
   or chip remove) do not ask: session 2026-12-17.
@@ -2583,37 +2590,68 @@ button "OK", "Ja" or "Abbrechen".
 Source: Decision A; session 2026-12-17 (E21: the stock question stays as
 it is); proposal 2026-12-17 for title and sentence (E30), and for the page
 below (E25). Changed 2026-12-19: Decision Dialog (confirm dialog, safe
-button "Behalten"; the stock question stays as it is, RA6).
+button "Behalten"; the stock question stays as it is, RA6). Changed
+2026-12-24: food made only to be eaten took nothing from the Vorrat
+(section "Essen-Seite aus dem Tagebuch", AM6; bug of the phone test #1062
+2026-12-24); the stock question gets an X and loses "Abbrechen" (user
+2026-12-24, „diese anzeige soll einen x bekommen und abbrechen soll raus“).
 Rule: tapping the trash "Eintrag entfernen" on an entry's details page
 first shows a question. An entry that took stock from the Vorrat shows
-today's stock question (whether the stock goes back into the Vorrat, or,
-when its Vorrat item is gone, whether to remove it without it), as today;
+the stock question (whether the stock goes back into the Vorrat, or,
+when its Vorrat item is gone, whether to remove it without it);
 every other entry shows the confirm dialog "<name> entfernen?" with the
 sentence "Wir löschen den Eintrag aus dem Tagebuch.", the deed button
 "Eintrag entfernen" and the safe button "Behalten".
+Food made only to be eaten (it went into the Vorrat only to be eaten up in
+the same step, without a rest kept; inventory search K54, shoppinglist K77)
+took nothing from the Vorrat: its entry shows the confirm dialog, also when
+the entry was saved before 2026-12-24 (AM6).
 One row per way an entry comes into the diary:
 | How the entry came into the diary                                                         | Tapping "Eintrag entfernen" shows                                       |
 | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
 | Schnelleintrag "Kuchen", 300 kcal                                                         | the confirm dialog "Kuchen entfernen?"                                  |
-| a product from the search, eaten straight into the diary                                  | the confirm dialog, with its name                                       |
-| a KI estimate, eaten straight into the diary                                              | the confirm dialog, with its name                                       |
-| a KI scan that goes into the Vorrat and is eaten up in the same step                      | the stock question when it shows one today, else the confirm dialog     |
+| a product from the search ("Banane"), eaten straight into the diary, no rest kept         | the confirm dialog, with its name; never the stock question             |
+| a product from the search, collected with the plus and saved with "Ins Tagebuch"          | the confirm dialog, with its name                                       |
+| a product after a barcode scan, not in the Vorrat, eaten straight into the diary, no rest kept | the confirm dialog, with its name                                  |
+| a KI estimate (by text or photo), eaten straight into the diary, no rest kept             | the confirm dialog, with its name                                       |
+| a KI scan that goes into the Vorrat and is eaten up in the same step                      | the confirm dialog, with its name (changed 2026-12-24: it is made only to be eaten) |
+| a product from the search eaten with the rest question answered "Ja" (the rest lies in the Vorrat) | the stock question                                             |
 | eaten from the Vorrat ("Milch", 200 ml)                                                   | today's stock question, no confirm dialog                               |
 | eaten from the Vorrat, and the Vorrat item is gone since                                  | today's question about removing it without its Vorrat item, no confirm dialog |
 | portions of a prepared meal of the Vorrat, also one cooked in the Kochmodus               | today's stock question, no confirm dialog                               |
 | a combined meal or several-food entry that took from the Vorrat                           | today's stock question, no confirm dialog                               |
+| a combined meal of "Skyr Natur" from the Vorrat and "Banane" from the search, eaten at once | the stock question; "In den Vorrat zurücklegen" gives back only the Skyr (AM6) |
+| a combined meal of foods all from the search, eaten at once                              | the confirm dialog, with its name                                       |
 | a several-food entry that took nothing from the Vorrat                                    | the confirm dialog, with its name                                       |
 | a plan eaten as planned that took stock from the Vorrat                                   | today's stock question, no confirm dialog                               |
 | a plan eaten as planned that took nothing from the Vorrat                                 | the confirm dialog, with its name                                       |
-| made with "Nochmal" on another entry's details page                                       | the stock question when it took stock from the Vorrat, else the confirm dialog |
+| made with "Nochmal", a Vorrat pack picked for it                                          | the stock question                                                      |
+| made with "Nochmal", eaten without stock                                                  | the confirm dialog, with its name                                       |
+The stock question (changed 2026-12-24, user „diese anzeige soll einen x
+bekommen und abbrechen soll raus“): title "Eintrag entfernen", the sentence
+"Möchtest du das Nahrungsmittel wieder in den Vorrat zurücklegen?" (for
+portions of a prepared meal: "Möchtest du die Mahlzeit wieder in den Vorrat
+zurücklegen?"), an X at the top right, and the two buttons "Nur aus
+Tagebuch löschen" and "In den Vorrat zurücklegen". It is the same for a
+food, for portions of a prepared meal and for a combined entry.
+| What I do on the stock question     | Expected                                                              |
+| ----------------------------------- | --------------------------------------------------------------------- |
+| tap "In den Vorrat zurücklegen"     | the entry is gone, the stock is back in the Vorrat, as today          |
+| tap "Nur aus Tagebuch löschen"      | the entry is gone, the Vorrat stays as it is, as today                |
+| tap the X, the scrim, or back       | nothing happens; the entry and its details page stay as they were     |
+The question about removing an entry without its Vorrat item ("Nahrungsmittel
+nicht mehr im Vorrat") stays as it is, with its "Abbrechen"; the user's
+sentence names only the stock question.
 Then, on the confirm dialog:
 | What I do on the confirm dialog    | Expected                                                                       |
 | ---------------------------------- | ------------------------------------------------------------------------------ |
 | tap "Eintrag entfernen"            | the entry is gone, the page closes; "Eintrag entfernt" with "Rückgängig", as today |
 | tap "Behalten", the scrim, or back | the entry stays; its details page stays open as it was                         |
 Must not: an entry is deleted without any question; the stock question and
-the confirm dialog both show for one tap; an X; a button "OK", "Ja" or
-"Abbrechen".
+the confirm dialog both show for one tap; an X on the confirm dialog; a
+button "OK", "Ja" or "Abbrechen" on the confirm dialog; a button
+"Abbrechen" on the stock question; the stock question for food made only to
+be eaten.
 And: when the Vorrat item vanishes while the stock question runs, the
 follow-up question of today stays as it is.
 
@@ -3730,6 +3768,8 @@ Then: the entry and its stock change together, as for every Eintrag mit
 Vorrat-Abzug.
 And: typing more than the entry and the Vorrat hold together shows the line
 of inventory K109 and locks the main button.
+And (2026-12-24): an entry of food made only to be eaten is never limited
+this way: "Banane" 130 g from the search takes 500 g without a line (AM6).
 
 #### AM3 – The bin of a diary entry stands left of the main button, also with the keyboard open
 Source: User 2026-12-23 ("mülleimer auch mit tastatur"); board G3; D2.
@@ -3738,7 +3778,8 @@ open.
 Then: the bin "Eintrag entfernen" stands left of the main button in the
 dock.
 When: I tap it.
-Then: the keyboard closes and the question of D2 shows, as today.
+Then: the keyboard closes and the question of D2 shows (the stock question
+with its X since 2026-12-24, D2).
 And: the same holds with the keyboard closed.
 
 #### AM4 – The plan page: number and portion list, no bin
@@ -3770,3 +3811,78 @@ Frühstück", and on the right "Planen" where the entry has it today
 the top right corner; the name stands large on the left with every word
 (inventory K58).
 Phone only: the placement with real product photos, as inventory K115.
+
+#### AM6 – Food that never lay in the Vorrat gives nothing to the Vorrat and takes nothing from it
+Source: bug of the phone test #1062 2026-12-24 ("Banane" 130 g eaten from
+the search, changed to 100 g in the diary; then "Banane, 30 g, fast leer"
+lay in the Vorrat, though there never was one); orchestrator 2026-12-24 (a
+smaller amount puts nothing into the Vorrat; "Eintrag entfernen" offers no
+putting back; food that really came from the Vorrat behaves as before,
+stored entries included); D2 (such an entry shows the confirm dialog);
+shoppinglist K77 (user 2026-12-02: only what was really put into the Vorrat
+counts; what is eaten straight into the diary without keeping a rest never
+does); search K54 ("made only to be eaten"). The rows marked "proposal":
+proposal 2026-12-24, user may object.
+Words: food **made only to be eaten** went into the Vorrat only to be eaten
+up in the same step, without a rest kept (search K54); it never lay in the
+Vorrat.
+Given: the entry has 130 g; the Vorrat holds no "Banane" before.
+
+| How the food came into the diary                                                   | I change it to 100 g                      | I change it to 200 g                                       | "Eintrag entfernen" |
+| ---------------------------------------------------------------------------------- | ----------------------------------------- | ---------------------------------------------------------- | ------------------- |
+| brand "Banane" from the search, row tap, no rest kept                              | saved; nothing goes into the Vorrat       | saved; nothing taken, no "Nur noch … da" (inventory K109)  | the confirm dialog (D2) |
+| generic food "Apfel" from the search, no rest kept                                 | the same                                  | the same                                                   | the same |
+| a product after a barcode scan, not in the Vorrat, no rest kept                    | the same                                  | the same                                                   | the same |
+| a KI estimate by text or photo, or "Selbst eintragen" in the search, no rest kept  | the same                                  | the same                                                   | the same |
+| collected with the plus and saved with "Ins Tagebuch"                              | the same                                  | the same                                                   | the same |
+| a KI scan that goes into the Vorrat and is eaten up in the same step               | the same                                  | the same                                                   | the same |
+| from the search with the rest question answered "Ja"; 200 g rest in the Vorrat     | 30 g go back to that rest, as today       | 70 g are taken from that rest, as today                    | the stock question (D2) |
+| eaten from a Vorrat pack (Vorrat page, own pack in the search, a pack picked for "Nochmal" or for a found food) | the difference goes back, as today | taken as far as the pack reaches, as today | the stock question |
+| "Nochmal" eaten without stock; a plan eaten as planned that took nothing           | saved; the Vorrat does not change, as today | saved; the Vorrat does not change, as today              | the confirm dialog |
+
+A combined meal eaten at once shows no number (AM2); only its removal
+counts: "Skyr Natur" from the Vorrat with "Banane" from the search shows the
+stock question, and "In den Vorrat zurücklegen" gives back only the Skyr;
+nothing of "Banane" lands in the Vorrat. A combined meal of foods all from
+the search shows the confirm dialog (D2).
+After a change to an entry of food made only to be eaten the message reads
+"Eintrag aktualisiert", as for an entry without stock (proposal).
+
+| After this, I tap "Rückgängig"         | Entry       | Vorrat           |
+| -------------------------------------- | ----------- | ---------------- |
+| "Banane" 130 g changed to 100 g        | 130 g again | no "Banane"      |
+| "Banane" 130 g changed to 200 g        | 130 g again | no "Banane"      |
+| "Banane" removed with the confirm dialog | back, 130 g | no "Banane"    |
+
+The rule goes by the food's Vorrat item, so entries saved before
+2026-12-24 follow it too; old items got their mark from the migration of
+shoppinglist K77.
+When the item of such food is gone from the Vorrat since, the app cannot
+tell it apart: removing and changing behave as D2 says for an entry whose
+Vorrat item is gone (orchestrator 2026-12-24).
+Must not: a Vorrat row of a food made only to be eaten after making its
+entry smaller; "Menge geändert. Dein Vorrat hat nicht gereicht und ist
+jetzt leer." after making it larger; "In den Vorrat zurücklegen" for it.
+Known limits (not rules):
+- A row that this bug already put into the Vorrat (e.g. "Banane, 30 g")
+  stays there as it is. Such a row keeps its mark; as long as nothing better
+  tells them apart, a marked row gives nothing back, whatever stock it
+  shows: food eaten from it follows the rows above for food made only to be
+  eaten (session proposal 2026-12-24, orchestrator or user may object).
+- Rows from before the mark were marked by the rule of shoppinglist K77
+  (added by hand, no receipt, nothing left, eaten up within one minute of
+  adding). Food really put into the Vorrat by hand and eaten up in that
+  minute is marked too; its entry now gives nothing back either (known and
+  accepted there).
+
+#### AM7 – A tap on the diary pages outside the fields closes the keyboard
+Source: User 2026-12-24 („wenn man item öffnet soll man mit reinklicken auf
+die seite die tatstaur schließen können“); orchestrator 2026-12-24 (also
+the diary entry and the plan page); inventory K124.
+Given: the entry "Haferflocken", 60 g; I tapped the number and typed 80; the
+keyboard is open.
+When: I tap the nutrition table.
+Then: the keyboard closes; the number stays 80; the main button still reads
+"Speichern"; nothing is saved and the page stays open.
+And: the plan page does the same. The rest of inventory K124 (buttons, rows
+and other fields do their own thing) holds on both pages.
