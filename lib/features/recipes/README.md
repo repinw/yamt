@@ -53,6 +53,8 @@ Other features may consume these public Recipes entry points:
   or a read shows the run: a read of no document before that builds a write on
   the run it created. Only after that does no document mean the run is gone
   (`CookRunGoneException`). A change that changes nothing writes nothing.
+- A run can hold swaps of a line for another food (`CookRun.withSwap`); nothing
+  in the app sets one until #1028 brings "Austauschen".
 - A run has one id per recipe, so every create stores a random plaintext
   `generation` and every change keeps the one it read; the rules refuse an
   update with another one, so a change of an ended cooking never lands on the
