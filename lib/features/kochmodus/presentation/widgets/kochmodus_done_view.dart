@@ -172,7 +172,7 @@ class _DoneMeal extends StatelessWidget {
     NumberFormat number,
     ({int grams, bool estimated}) weight,
   ) {
-    final text = '${number.format(weight.grams)} ${l10n.caloriesUnitGram}';
+    final text = l10n.cookAmountGrams(number.format(weight.grams));
     return weight.estimated ? l10n.kochmodusTileEstimate(text) : text;
   }
 }
@@ -194,8 +194,7 @@ class _Macros extends StatelessWidget {
       color: FoodLabelColors.of(context).muted,
     );
     final amountStyle = context.graphitNumberOn(textTheme.titleMedium);
-    String amount(int grams) =>
-        '${number.format(grams)} ${l10n.caloriesUnitGram}';
+    String amount(int grams) => l10n.cookAmountGrams(number.format(grams));
     List<({String text, String amount, Color color})> macros(
       String Function(String) carbs,
     ) => [
