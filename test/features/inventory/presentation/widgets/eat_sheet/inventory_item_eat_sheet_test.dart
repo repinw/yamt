@@ -355,7 +355,7 @@ void main() {
     );
 
     await _enterAmount(tester, '120');
-    expect(textOf(tester, eatHeadKcalKey), '77 kcal');
+    expect(stripText(tester, eatHeadStrip), '77 kcal');
     expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
     await _openWhenMenu(tester);
     await tester.tap(

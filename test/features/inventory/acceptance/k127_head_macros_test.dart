@@ -63,10 +63,10 @@ void main() {
     await openItemPage(tester, speisequark());
     await dockEnterAmount(tester, '250');
     expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
-    expect(textOf(tester, eatHeadKcalKey), '170 kcal');
+    expect(stripText(tester, eatHeadStrip), '170 kcal');
     expectKcalFollowTable(tester);
     await dockEnterAmount(tester, '180');
-    expect(textOf(tester, eatHeadKcalKey), '122 kcal');
+    expect(stripText(tester, eatHeadStrip), '122 kcal');
   });
 
   for (final packages in [1, 2]) {
@@ -78,7 +78,7 @@ void main() {
       expect(tableRows(tester)['Fett']?.eaten, '1 g');
       expect(_macros(tester), ['1 g', '20,5 g', '60 g']);
       expectMacrosFollowTable(tester);
-      expect(textOf(tester, eatHeadKcalKey), '340 kcal');
+      expect(stripText(tester, eatHeadStrip), '340 kcal');
     });
   }
 
@@ -102,7 +102,7 @@ void main() {
     expect(_macros(tester), ['–', '–', '–']);
     expectMacrosFollowTable(tester);
     expect(find.byKey(eatHeadMacroWordKey('fat')), findsOneWidget);
-    expect(find.byKey(eatHeadKcalKey), findsNothing, reason: 'no strip');
+    expect(eatHeadStrip, findsNothing, reason: 'no strip');
     expect(find.textContaining('– kcal'), findsNothing);
   });
 
@@ -135,7 +135,7 @@ void main() {
     expect(find.text('Speisequark Magerstufe'), findsWidgets);
     expect(tableRows(tester), isEmpty);
     expect(_macros(tester), ['–', '–', '–']);
-    expect(find.byKey(eatHeadKcalKey), findsNothing);
+    expect(eatHeadStrip, findsNothing);
   });
 
   testWidgets('K127: diary Schnelleintrag "Kuchen", 300 kcal, no macros '
@@ -145,7 +145,7 @@ void main() {
     expect(find.text('Kuchen'), findsWidgets);
     expect(_macros(tester), ['0 g', '0 g', '0 g']);
     expectMacrosFollowTable(tester);
-    expect(textOf(tester, eatHeadKcalKey), '300 kcal');
+    expect(stripText(tester, eatHeadStrip), '300 kcal');
   });
 
   testWidgets('K127: Kombinieren: a food without a protein value in the '
@@ -177,7 +177,7 @@ void main() {
     await setRowAmount(tester, 'mais', '140');
     await setRowAmount(tester, 'tomaten', '400');
     await setRowAmount(tester, 'zwiebel', '90');
-    expect(textOf(tester, eatHeadKcalKey), '470 kcal');
+    expect(stripText(tester, eatHeadStrip), '470 kcal');
     expectKcalFollowTable(tester);
   });
 
@@ -187,7 +187,7 @@ void main() {
   ) async {
     phone(tester);
     await openItemPage(tester, speisequark().copyWith(nutrition: null));
-    expect(find.byKey(eatHeadKcalKey), findsNothing);
+    expect(eatHeadStrip, findsNothing);
     final image = tester.getRect(find.byKey(eatHeadImageKey));
     expect(image.width, closeTo(112, 1));
     expect(image.height, closeTo(116, 1));

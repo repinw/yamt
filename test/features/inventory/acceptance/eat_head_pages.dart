@@ -10,6 +10,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/provider/app_version_provider.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
@@ -183,6 +184,7 @@ Future<void> openKombinieren(
   final container = ProviderContainer(
     overrides: [
       clockProvider.overrideWithValue(() => DateTime(2026, 12, 12, 12)),
+      appVersionProvider.overrideWithValue(const AsyncData('1.0.0+1')),
       userProfileProvider.overrideWith((ref) => Stream.value(null)),
       authStateChangesProvider.overrideWith((ref) => Stream.value(null)),
       userDataKeySessionProvider.overrideWith(AuthUserDataKeySession.new),
@@ -322,7 +324,10 @@ Future<void> openMealOnlyToEat(WidgetTester tester, PreparedMeal meal) async {
     openItemId: 'none',
     preparedMeals: [meal],
     openMealId: meal.id,
-    extraOverrides: [EatMemory().provide],
+    extraOverrides: [
+      EatMemory().provide,
+      appVersionProvider.overrideWithValue(const AsyncData('1.0.0+1')),
+    ],
   );
   unawaited(
     PreparedMealEatFlow.eat(

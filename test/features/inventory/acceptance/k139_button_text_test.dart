@@ -68,7 +68,7 @@ void main() {
     await pickPortion(tester, 'Gramm');
     await dockEnterAmount(tester, '250');
     expect(mainText(tester), 'Ins Tagebuch');
-    expect(textOf(tester, eatHeadKcalKey), '170 kcal');
+    expect(stripText(tester, eatHeadStrip), '170 kcal');
   });
 
   testWidgets('K139: "Speisequark", 1000 typed over the 500 g in the '

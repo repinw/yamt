@@ -46,17 +46,21 @@ void _expectRow(
   expect(image.width, closeTo(piece.width, 1), reason: 'fills the width');
   expect(textOf(tester, eatIngredientNameKey(id)), name);
   if (kcal == null) {
-    expect(find.byKey(eatIngredientKcalKey(id)), findsNothing);
+    expect(eatIngredientStrip(id), findsNothing);
     expect(image.height, closeTo(piece.height, 1), reason: 'fills the piece');
   } else {
-    expect(textOf(tester, eatIngredientKcalKey(id)), kcal);
-    final strip = tester.getRect(find.byKey(eatIngredientKcalKey(id)));
+    expect(stripText(tester, eatIngredientStrip(id)), kcal);
+    final strip = tester.getRect(eatIngredientStrip(id));
     expect(image.height, closeTo(36, 1), reason: 'the picture is 36 high');
     expect(strip.height, closeTo(18, 1), reason: 'the strip is 18 high');
     expect(strip.top, closeTo(image.bottom, 1), reason: 'right below');
     expect(strip.width, closeTo(piece.width, 1));
     expect(
-      textAt(tester, eatIngredientKcalKey(id)).style?.fontWeight?.value ?? 400,
+      stripTextWidget(
+            tester,
+            eatIngredientStrip(id),
+          ).style?.fontWeight?.value ??
+          400,
       greaterThanOrEqualTo(FontWeight.w600.value),
       reason: 'dark bold type',
     );
@@ -124,8 +128,8 @@ void _expectRow(
 void _expectListAligned(WidgetTester tester, List<String> ids) {
   final widths = {
     for (final id in ids)
-      if (find.byKey(eatIngredientKcalKey(id)).evaluate().isNotEmpty)
-        tester.getRect(find.byKey(eatIngredientKcalKey(id))).width.round(),
+      if (eatIngredientStrip(id).evaluate().isNotEmpty)
+        tester.getRect(eatIngredientStrip(id)).width.round(),
   };
   expect(widths, hasLength(1), reason: 'strips of one list: one width');
   for (final macro in macroWords.keys) {
@@ -285,17 +289,16 @@ void main() {
       ]);
       await setRowAmount(tester, 'big', '1000');
       await setRowAmount(tester, 'small', '100');
-      expect(textOf(tester, eatIngredientKcalKey('big')), '3.480 kcal');
-      expect(textOf(tester, eatIngredientKcalKey('small')), '12 kcal');
+      expect(stripText(tester, eatIngredientStrip('big')), '3.480 kcal');
+      expect(stripText(tester, eatIngredientStrip('small')), '12 kcal');
       final widths = [
-        tester.getRect(find.byKey(eatIngredientKcalKey('big'))).width,
-        tester.getRect(find.byKey(eatIngredientKcalKey('small'))).width,
+        tester.getRect(eatIngredientStrip('big')).width,
+        tester.getRect(eatIngredientStrip('small')).width,
       ];
       expect(widths[0], closeTo(widths[1], 1), reason: 'equally wide');
-      final text = tester.renderObject<RenderParagraph>(
-        find.byKey(eatIngredientKcalKey('big')),
-      );
-      expect(text.size.height, lessThan(30), reason: 'one line, whole text');
+      final text = stripLines(tester, eatIngredientStrip('big'));
+      expect(text.lines, 1, reason: 'one line, whole text');
+      expect(text.overflows, isFalse);
     });
 
     testWidgets('K134: a long name wraps between words and shows every '
@@ -317,10 +320,9 @@ void main() {
         find.byKey(eatIngredientAmountKey('bohnen')),
       );
       expect(amount.size.height, lessThan(amount.text.style!.fontSize! * 2.2));
-      final strip = tester.renderObject<RenderParagraph>(
-        find.byKey(eatIngredientKcalKey('bohnen')),
-      );
-      expect(strip.size.height, lessThan(strip.text.style!.fontSize! * 2.2));
+      final strip = stripLines(tester, eatIngredientStrip('bohnen'));
+      expect(strip.lines, 1, reason: 'the strip text on one line');
+      expect(strip.overflows, isFalse);
       final carbs = tester.renderObject<RenderParagraph>(
         find.byKey(eatIngredientMacroKey('bohnen', 'carbs')),
       );
@@ -434,7 +436,12 @@ void main() {
       await openMealOnlyToEat(tester, chiliOf());
       expectDock(tester);
       expectOpenList(tester, ids);
-      expect(textOf(tester, eatIngredientAmountKey('bohnen')), '240 g');
+      // The page lists what is eaten: 1 of 3 portions, and it follows the
+      // typed number (session decision 2026-12-24).
+      expect(textOf(tester, eatIngredientAmountKey('bohnen')), '80 g');
+      expect(stripText(tester, eatIngredientStrip('bohnen')), '84 kcal');
+      await dockEnterNumber(tester, '2');
+      expect(textOf(tester, eatIngredientAmountKey('bohnen')), '160 g');
       await expectAmountDoesNothing(tester, 'bohnen');
     });
 
@@ -475,7 +482,9 @@ void main() {
       await openEstimateOnVorratPage(tester);
       expect(find.text('Rice bowl'), findsWidgets);
       expectOpenList(tester, ['Rice', 'Oil']);
-      expect(textOf(tester, eatIngredientKcalKey('Rice')), '120 kcal');
+      // The lines follow the eaten amount: the whole portion of 200 g.
+      await dockEnterAmount(tester, '200');
+      expect(stripText(tester, eatIngredientStrip('Rice')), '120 kcal');
       for (final macro in macroWords.keys) {
         final text = plainOf(
           textAt(tester, eatIngredientMacroKey('Rice', macro)),
@@ -498,7 +507,7 @@ void main() {
       await openEstimateSearchPage(tester);
       expect(find.text('Linsensuppe'), findsWidgets);
       expectOpenList(tester, ['Linsen']);
-      expect(textOf(tester, eatIngredientKcalKey('Linsen')), '100 kcal');
+      expect(stripText(tester, eatIngredientStrip('Linsen')), '100 kcal');
       await expectAmountDoesNothing(tester, 'Linsen');
     });
   });

@@ -39,11 +39,8 @@ String _numberNow(WidgetTester tester) {
 }
 
 _Shown _read(WidgetTester tester) {
-  String under(Key key) {
-    final texts = find.descendant(
-      of: find.byKey(key),
-      matching: find.byType(Text),
-    );
+  String underFinder(Finder at) {
+    final texts = find.descendant(of: at, matching: find.byType(Text));
     return norm(
       [
         for (var i = 0; i < texts.evaluate().length; i++)
@@ -52,11 +49,13 @@ _Shown _read(WidgetTester tester) {
     );
   }
 
+  String under(Key key) => underFinder(find.byKey(key));
+
   return (
     number: _numberNow(tester),
     field: under(eatDockPortionFieldKey),
     main: under(eatDockMainButtonKey),
-    head: under(eatHeadKcalKey),
+    head: underFinder(eatHeadStrip),
   );
 }
 

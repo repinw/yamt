@@ -12,7 +12,7 @@ final EatenBefore _last = ateBefore('Bio Magerquark Natur', amount: 250);
 
 /// The kcal the head shows, e.g. "121 kcal" (K127, K139: not on the button).
 bool _showsKcal(WidgetTester tester, String kcal) =>
-    RegExp('(^|\\s)$kcal kcal').hasMatch(textOf(tester, eatHeadKcalKey));
+    RegExp('(^|\\s)$kcal kcal').hasMatch(stripText(tester, eatHeadStrip));
 
 void main() {
   testWidgets('K103: "250" selected, I press 1, 8, 0: the number is 180, not '

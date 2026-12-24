@@ -37,7 +37,7 @@ void main() {
     await openItemPage(tester, _broetchen());
     await dockEnterNumber(tester, '1,5');
     expect(
-      textOf(tester, eatHeadKcalKey),
+      stripText(tester, eatHeadStrip),
       endsWith('kcal'),
       reason: 'the head has its kcal strip',
     );
@@ -51,7 +51,7 @@ void main() {
     await openItemPage(tester, _broetchen());
     await dockEnterAmount(tester, '100', unit: 'Gramm');
     expect(
-      textOf(tester, eatHeadKcalKey),
+      stripText(tester, eatHeadStrip),
       endsWith('kcal'),
       reason: 'the head has its kcal strip',
     );

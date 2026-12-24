@@ -12,7 +12,7 @@ import 'eat_head_handles.dart';
 // per 100 g.
 
 bool _kcal(WidgetTester tester, String kcal) =>
-    RegExp('(^|\\s)$kcal kcal').hasMatch(textOf(tester, eatHeadKcalKey));
+    RegExp('(^|\\s)$kcal kcal').hasMatch(stripText(tester, eatHeadStrip));
 
 void main() {
   final rows = <(String, List<String>, String, double, double?)>[
@@ -33,7 +33,7 @@ void main() {
       expect(
         _kcal(tester, kcal),
         isTrue,
-        reason: textOf(tester, eatHeadKcalKey),
+        reason: stripText(tester, eatHeadStrip),
       );
       expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
       await tapMain(tester);
@@ -56,7 +56,7 @@ void main() {
     expect(
       _kcal(tester, '145'),
       isTrue,
-      reason: textOf(tester, eatHeadKcalKey),
+      reason: stripText(tester, eatHeadStrip),
     );
     await tapMain(tester);
 

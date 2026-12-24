@@ -6,8 +6,10 @@
 // The builder puts exactly these keys into the app. Where a key holds a
 // `Text` the test reads it; where it holds a box the test reads the first
 // `Text` inside it.
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
 import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_label_table.dart';
@@ -32,10 +34,43 @@ const eatHeadPictureKey = Key('eat_head_picture');
 /// (a square) where there is no strip (K125).
 const eatHeadImageKey = Key('eat_head_image');
 
-/// The `Text` of the kcal strip under the head picture, for example
-/// "170 kcal" (K127). Large text has no strip; the kcal then stand in the
+/// The kcal strip under the head picture, for example "170 kcal" (K127): the
+/// shared bar [AppKcalPicture.barKey] inside the head piece. It finds nothing
+/// when the kcal are unknown or at large text; the kcal then stand in the
 /// first macro row, [eatHeadBrennwertKey].
-const eatHeadKcalKey = Key('eat_head_kcal');
+Finder get eatHeadStrip => find.descendant(
+  of: find.byKey(eatHeadPictureKey),
+  matching: find.byKey(AppKcalPicture.barKey),
+);
+
+/// The text in a strip [finder], spaces normalised.
+String stripText(WidgetTester tester, Finder finder) =>
+    plainOf(stripTextWidget(tester, finder));
+
+/// How many lines the text in a strip [finder] has, and whether it overflows:
+/// it is read from the paragraph of the `Text` below the bar, not the bar.
+({int lines, bool overflows}) stripLines(WidgetTester tester, Finder finder) {
+  final text = find.descendant(of: finder, matching: find.byType(Text)).first;
+  final paragraph = tester.renderObject<RenderParagraph>(
+    find.descendant(of: text, matching: find.byType(RichText)).first,
+  );
+  final length = paragraph.text.toPlainText().length;
+  final boxes = paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: 0, extentOffset: length),
+  );
+  return (
+    lines: {for (final box in boxes) box.top.round()}.length,
+    overflows: paragraph.didExceedMaxLines,
+  );
+}
+
+/// The `Text` in a strip [finder].
+Text stripTextWidget(WidgetTester tester, Finder finder) {
+  expect(finder, findsOneWidget, reason: 'the kcal strip');
+  final inner = find.descendant(of: finder, matching: find.byType(Text));
+  expect(inner, findsWidgets, reason: 'the strip holds a text');
+  return tester.widget<Text>(inner.first);
+}
 
 /// The first row of the macros in rows (text size 1.6 and more): the `Text`
 /// "Brennwert 170 kcal" above "Fett" (K127, K131).
@@ -95,9 +130,12 @@ Key eatIngredientImageKey(String id) => Key('eat_ingredient_image_$id');
 Key eatIngredientMacroKey(String id, String macro) =>
     Key('eat_ingredient_macro_${macro}_$id');
 
-/// The `Text` of the kcal strip of the row ("252 kcal"), 18 dp high; absent
-/// when the kcal are unknown.
-Key eatIngredientKcalKey(String id) => Key('eat_ingredient_kcal_$id');
+/// The kcal strip of the row ("252 kcal"), 18 dp high: the shared bar inside
+/// the row's piece. It finds nothing when the kcal are unknown.
+Finder eatIngredientStrip(String id) => find.descendant(
+  of: find.byKey(eatIngredientPictureKey(id)),
+  matching: find.byKey(AppKcalPicture.barKey),
+);
 
 /// The `Text` with the amount ("240 g") of the row; tappable on Kombinieren.
 Key eatIngredientAmountKey(String id) => Key('eat_ingredient_amount_$id');
@@ -198,10 +236,10 @@ String? tableKcal(WidgetTester tester) {
 void expectKcalFollowTable(WidgetTester tester) {
   final kcal = tableKcal(tester);
   if (kcal == null) {
-    expect(find.byKey(eatHeadKcalKey), findsNothing, reason: 'no strip');
+    expect(eatHeadStrip, findsNothing, reason: 'no strip');
     return;
   }
-  final strip = find.byKey(eatHeadKcalKey);
+  final strip = eatHeadStrip;
   if (kcal.isEmpty) {
     // Unknown kcal: no strip and no "– kcal"; at large text the row says "–".
     expect(strip, findsNothing, reason: 'unknown kcal: no strip');
@@ -210,7 +248,7 @@ void expectKcalFollowTable(WidgetTester tester) {
       expect(textOf(tester, eatHeadBrennwertKey), 'Brennwert –');
     }
   } else if (strip.evaluate().isNotEmpty) {
-    expect(textOf(tester, eatHeadKcalKey), kcal);
+    expect(stripText(tester, eatHeadStrip), kcal);
   } else {
     expect(textOf(tester, eatHeadBrennwertKey), 'Brennwert $kcal');
   }
@@ -251,7 +289,7 @@ void expectHead(
       tester.view.physicalSize.width / tester.view.devicePixelRatio;
   final textScale = tester.platformDispatcher.textScaleFactor;
 
-  final hasStrip = find.byKey(eatHeadKcalKey).evaluate().isNotEmpty;
+  final hasStrip = eatHeadStrip.evaluate().isNotEmpty;
   final headImage = tester.getRect(find.byKey(eatHeadImageKey));
   if (!hasStrip) {
     // No strip (unknown kcal, large text): the picture takes the strip's room.
@@ -262,7 +300,7 @@ void expectHead(
     final image = headImage;
     expect(image.width, closeTo(112, 1));
     if (hasStrip) {
-      final strip = tester.getRect(find.byKey(eatHeadKcalKey));
+      final strip = tester.getRect(eatHeadStrip);
       expect(image.height, closeTo(88, 1), reason: 'the picture is 88 high');
       expect(strip.height, closeTo(28, 1), reason: 'the strip is 28 high');
       expect(strip.width, closeTo(112, 1));

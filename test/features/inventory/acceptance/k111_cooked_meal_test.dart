@@ -33,7 +33,7 @@ void main() {
     expect(portionFieldText(tester), 'Portion (380 g)');
     expect(mainText(tester), contains('Ins Tagebuch'));
     expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
-    expect(textOf(tester, eatHeadKcalKey), '460 kcal');
+    expect(stripText(tester, eatHeadStrip), '460 kcal');
     expect(_withoutSplit(await listOf(tester)), [
       'Gramm',
       'Portion 380 g',
@@ -173,9 +173,9 @@ void main() {
       await pickPortion(tester, pick);
       await pressKeys(tester, ['delete', ...keys]);
       expect(
-        RegExp('(^|\\s)$kcal kcal').hasMatch(textOf(tester, eatHeadKcalKey)),
+        RegExp('(^|\\s)$kcal kcal').hasMatch(stripText(tester, eatHeadStrip)),
         isTrue,
-        reason: textOf(tester, eatHeadKcalKey),
+        reason: stripText(tester, eatHeadStrip),
       );
       await tapMain(tester);
 

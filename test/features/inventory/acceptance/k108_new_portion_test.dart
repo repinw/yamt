@@ -223,7 +223,7 @@ void main() {
     expect(numberText(tester), '1');
     expect(numberSelected(tester), isTrue);
     expect(
-      textOf(tester, eatHeadKcalKey),
+      stripText(tester, eatHeadStrip),
       '84 kcal',
       reason: '60 g at 140 kcal',
     );

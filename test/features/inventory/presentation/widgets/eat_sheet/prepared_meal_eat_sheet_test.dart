@@ -210,10 +210,10 @@ void main() {
         .substring(0, 10);
     await _openEat(tester, _meal());
 
-    expect(textOf(tester, eatHeadKcalKey), '133 kcal');
+    expect(stripText(tester, eatHeadStrip), '133 kcal');
     expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
     await dockEnterNumber(tester, '0.5');
-    expect(textOf(tester, eatHeadKcalKey), '67 kcal');
+    expect(stripText(tester, eatHeadStrip), '67 kcal');
     await _tap(tester, find.byKey(_confirmKey));
 
     expect(find.textContaining('eat:0.5:'), findsOneWidget);
