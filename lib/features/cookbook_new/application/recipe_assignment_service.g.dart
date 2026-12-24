@@ -61,22 +61,20 @@ final class RecipeAssignmentServiceProvider
 String _$recipeAssignmentServiceHash() =>
     r'80e6ee47d8ebe2c038a3f1aeff6f92442c08a6a6';
 
-/// Recipe assignment runs.
+/// The recipe assignment runs of this app run, by version, recipe,
+/// ingredient lines, and steps; a changed line or step is a new key.
 
 @ProviderFor(recipeAssignmentRuns)
 final recipeAssignmentRunsProvider = RecipeAssignmentRunsProvider._();
 
-/// Recipe assignment runs.
+/// The recipe assignment runs of this app run, by version, recipe,
+/// ingredient lines, and steps; a changed line or step is a new key.
 
 final class RecipeAssignmentRunsProvider
-    extends
-        $FunctionalProvider<
-          RecipeAssignmentRuns,
-          RecipeAssignmentRuns,
-          RecipeAssignmentRuns
-        >
-    with $Provider<RecipeAssignmentRuns> {
-  /// Recipe assignment runs.
+    extends $FunctionalProvider<RecipeAiRuns, RecipeAiRuns, RecipeAiRuns>
+    with $Provider<RecipeAiRuns> {
+  /// The recipe assignment runs of this app run, by version, recipe,
+  /// ingredient lines, and steps; a changed line or step is a new key.
   RecipeAssignmentRunsProvider._()
     : super(
         from: null,
@@ -93,23 +91,22 @@ final class RecipeAssignmentRunsProvider
 
   @$internal
   @override
-  $ProviderElement<RecipeAssignmentRuns> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
+  $ProviderElement<RecipeAiRuns> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
 
   @override
-  RecipeAssignmentRuns create(Ref ref) {
+  RecipeAiRuns create(Ref ref) {
     return recipeAssignmentRuns(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(RecipeAssignmentRuns value) {
+  Override overrideWithValue(RecipeAiRuns value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<RecipeAssignmentRuns>(value),
+      providerOverride: $SyncValueProvider<RecipeAiRuns>(value),
     );
   }
 }
 
 String _$recipeAssignmentRunsHash() =>
-    r'32afe866fe2d3b0b2af7cccfefeee9c3000f3298';
+    r'f3e7d52e3e9206c74546538789712bc2132ead9c';

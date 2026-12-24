@@ -61,22 +61,20 @@ final class RecipeEstimateServiceProvider
 String _$recipeEstimateServiceHash() =>
     r'af2f326f4f9796acff8f1a24d8fdaed99991095d';
 
-/// Recipe estimate runs.
+/// The recipe estimate runs of this app run, by version, recipe, portions,
+/// and lines; a changed line or portion count is a new key.
 
 @ProviderFor(recipeEstimateRuns)
 final recipeEstimateRunsProvider = RecipeEstimateRunsProvider._();
 
-/// Recipe estimate runs.
+/// The recipe estimate runs of this app run, by version, recipe, portions,
+/// and lines; a changed line or portion count is a new key.
 
 final class RecipeEstimateRunsProvider
-    extends
-        $FunctionalProvider<
-          RecipeEstimateRuns,
-          RecipeEstimateRuns,
-          RecipeEstimateRuns
-        >
-    with $Provider<RecipeEstimateRuns> {
-  /// Recipe estimate runs.
+    extends $FunctionalProvider<RecipeAiRuns, RecipeAiRuns, RecipeAiRuns>
+    with $Provider<RecipeAiRuns> {
+  /// The recipe estimate runs of this app run, by version, recipe, portions,
+  /// and lines; a changed line or portion count is a new key.
   RecipeEstimateRunsProvider._()
     : super(
         from: null,
@@ -93,23 +91,22 @@ final class RecipeEstimateRunsProvider
 
   @$internal
   @override
-  $ProviderElement<RecipeEstimateRuns> $createElement(
-    $ProviderPointer pointer,
-  ) => $ProviderElement(pointer);
+  $ProviderElement<RecipeAiRuns> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
 
   @override
-  RecipeEstimateRuns create(Ref ref) {
+  RecipeAiRuns create(Ref ref) {
     return recipeEstimateRuns(ref);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(RecipeEstimateRuns value) {
+  Override overrideWithValue(RecipeAiRuns value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<RecipeEstimateRuns>(value),
+      providerOverride: $SyncValueProvider<RecipeAiRuns>(value),
     );
   }
 }
 
 String _$recipeEstimateRunsHash() =>
-    r'69a30a8ebc9ba26f94e95987323a8dd8ef60cf7a';
+    r'02b47e8b769f86c2f2c939060d789667191e21f1';
