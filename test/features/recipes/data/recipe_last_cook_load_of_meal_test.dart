@@ -1,10 +1,11 @@
-// The last cooking of a meal is found also when this phone's cache does not
-// hold it yet: "Anders teilen" on a second phone must change the portions of
-// the record, not leave the old ones in it.
+// The last cooking of a meal is read from the server first, and from the cache
+// only when that read fails. A cached record can be out of date: Ben's cache
+// holds meal-1 of a recipe, Anna cooked it again, and the server now holds
+// meal-2. "Anders teilen" on meal-1 must not change Anna's cooking.
 //
-// fake_cloud_firestore has one store for the cache and the server, so the test
-// lets the record reach the household while the cache read is opened: the
-// first read sees what the cache holds, and only a later read sees the record.
+// fake_cloud_firestore cannot tell a cache read from a server read, so the
+// order shows in the number of reads: a cipher counts the documents that open.
+// The server's answer is final, so a miss costs one read, not two.
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
@@ -14,29 +15,20 @@ import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 
 import '../../../helpers/failing_firestore.dart';
 
-/// Opens like the household's cipher and tells what happens while documents
-/// open, so a test can act between the cache read and a later read.
-class _ObservingCipher extends PayloadCipher {
+/// Opens like the household's cipher and counts the documents that open.
+class _CountingCipher extends PayloadCipher {
   new(List<int> keyBytes) : super(SecretKeyData(keyBytes));
 
   /// How many documents opened.
   int opens = 0;
-
-  /// Runs once, when the first document has opened.
-  Future<void> Function()? afterFirstOpen;
 
   @override
   Future<Map<String, dynamic>> decryptJson(
     String payload, {
     required String aad,
   }) async {
-    final json = await super.decryptJson(payload, aad: aad);
     opens++;
-    if (afterFirstOpen case final run?) {
-      afterFirstOpen = null;
-      await run();
-    }
-    return json;
+    return await super.decryptJson(payload, aad: aad);
   }
 }
 
@@ -57,7 +49,7 @@ class _Phone {
   static Future<_Phone> open() async {
     final key = await PayloadCipher.newDataKey();
     final firestore = FailingFirestore();
-    final cipher = _ObservingCipher(await key.extractBytes());
+    final cipher = _CountingCipher(await key.extractBytes());
     RecipeLastCookRepository repository(PayloadCipher cipher) =>
         RecipeLastCookRepository(
           scope: (householdId: 'h1', firestore: firestore, cipher: cipher),
@@ -71,7 +63,7 @@ class _Phone {
   }
 
   final FailingFirestore firestore;
-  final _ObservingCipher cipher;
+  final _CountingCipher cipher;
 
   /// Another phone of the household, with the same data.
   final RecipeLastCookRepository writer;
@@ -86,36 +78,48 @@ class _Phone {
 }
 
 void main() {
-  test('the cache holds other records but not the one of the meal: it asks '
-      'the server and finds it', () async {
+  test(
+    'the server holds the record of another cooking of the recipe: the '
+    'meal is not found, and the cache is not read after the answer',
+    () async {
+      final phone = await _Phone.open();
+      // Ben's cache may hold meal-1; the server holds Anna's meal-2.
+      await phone.land(_last('linsen', 'meal-2'));
+      phone.cipher.opens = 0;
+
+      final found = await phone.reader.loadOfMeal('meal-1');
+
+      expect(found, isNull);
+      expect(phone.cipher.opens, 1, reason: 'one read, the server answered');
+    },
+  );
+
+  test('a record that only the server holds is found', () async {
     final phone = await _Phone.open();
     await phone.land(_last('linsen', 'meal-linsen'));
-    phone.cipher.afterFirstOpen = () => phone.land(_last('koshari', 'meal-k'));
+    await phone.land(_last('koshari', 'meal-k'));
 
     final found = await phone.reader.loadOfMeal('meal-k');
 
     expect(found?.recipeId, 'koshari');
   });
 
-  test('offline, the server read fails: no throw, the record is not found '
-      'then', () async {
+  test('offline, the server read fails: the cached match is found', () async {
     final phone = await _Phone.open();
-    await phone.land(_last('linsen', 'meal-linsen'));
-    phone.cipher.afterFirstOpen = () async =>
-        phone.firestore.failure = unavailable();
+    await phone.land(_last('linsen', 'meal-1'));
+    phone.firestore.failNext = unavailable();
 
-    expect(await phone.reader.loadOfMeal('meal-k'), isNull);
-  });
-
-  test('a cached match is answered from the cache: the server is not asked '
-      'again', () async {
-    final phone = await _Phone.open();
-    await phone.land(_last('linsen', 'meal-linsen'));
-    phone.cipher.opens = 0;
-
-    final found = await phone.reader.loadOfMeal('meal-linsen');
+    final found = await phone.reader.loadOfMeal('meal-1');
 
     expect(found?.recipeId, 'linsen');
-    expect(phone.cipher.opens, 1, reason: 'one read, one document opened');
+  });
+
+  test('offline, the server read fails and the cache has no match: no throw, '
+      'nothing found', () async {
+    final phone = await _Phone.open();
+    await phone.land(_last('linsen', 'meal-linsen'));
+    phone.firestore.failNext = unavailable();
+
+    expect(await phone.reader.loadOfMeal('meal-k'), isNull);
   });
 }

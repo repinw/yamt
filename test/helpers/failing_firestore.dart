@@ -9,8 +9,15 @@ class FailingFirestore extends FakeFirebaseFirestore {
   /// What every access of a document throws, until it is `null` again.
   FirebaseException? failure;
 
+  /// Makes only the next access of a document throw it.
+  FirebaseException? failNext;
+
   @override
   Future<void> maybeThrowSecurityException(String path, Object? method) async {
+    if (failNext case final once?) {
+      failNext = null;
+      throw once;
+    }
     if (failure case final failure?) throw failure;
   }
 }
