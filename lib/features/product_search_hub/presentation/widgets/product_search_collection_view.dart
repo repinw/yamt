@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
@@ -149,6 +151,8 @@ class ProductSearchCollectionView extends ConsumerWidget {
       for (final food in foods)
         (fat: food.fat, carbs: food.carbs, protein: food.protein),
     ];
+    final largestKcal = [for (final food in foods) food.kcal].nonNulls
+        .fold<double>(0, math.max);
     return ListView(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       children: [
@@ -159,6 +163,7 @@ class ProductSearchCollectionView extends ConsumerWidget {
             onAmountPressed: () => onAmountPressed?.call(food),
             onRemove: () => onRemove?.call(food),
             listed: listed,
+            largestKcal: largestKcal,
           ),
           Divider(height: 1, color: colors.rule),
         ],

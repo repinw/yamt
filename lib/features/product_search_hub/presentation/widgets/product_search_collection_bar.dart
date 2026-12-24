@@ -155,15 +155,16 @@ class ProductSearchCollectionBar extends StatelessWidget {
       _ => productSearchBarAmountText(l10n, latest.amount),
     };
     if (!isDiary) return (latest.name, '', amount);
-    final kcal = collectedSum(foods, (food) => food.kcal)?.round();
+    final sum = collectedSum(foods, (food) => food.kcal);
+    final kcal = sum == null ? null : productSearchKcalNumber(l10n, sum);
     return (
       latest.barName,
       amount,
       kcal == null
           ? ''
           : foods.length == 1
-          ? l10n.productSearchKcal('$kcal')
-          : l10n.productSearchBarTotal('$kcal'),
+          ? l10n.productSearchKcal(kcal)
+          : l10n.productSearchBarTotal(kcal),
     );
   }
 

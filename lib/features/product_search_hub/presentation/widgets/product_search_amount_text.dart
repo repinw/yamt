@@ -9,6 +9,11 @@ import 'package:yamt/l10n/app_localizations.dart';
 String productSearchNumber(AppLocalizations l10n, double value) =>
     NumberFormat('0.###', l10n.localeName).format(value);
 
+/// The number of a kcal value with the thousands dot, as elsewhere in the
+/// app: "1.250".
+String productSearchKcalNumber(AppLocalizations l10n, double kcal) =>
+    NumberFormat('#,##0', l10n.localeName).format(kcal.round());
+
 /// The word of [unit]: "g", "ml", or "Stück". A food the Vorrat counts
 /// without a unit counts in pieces, as on the Vorrat page.
 String productSearchUnitText(

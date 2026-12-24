@@ -1564,6 +1564,9 @@ its row ("Reis, gekocht, 160 g"). Line 2 stays as it was ("84 kcal",
 "zusammen 178 kcal").
 In the Vorrat the bar stays as it was: the product name (S29), below it the
 amount ("1 Stück, 125 g").
+The kcal in line 2 read with the thousands dot, as the table "Nährwerte" and
+the hit rows do: "1.250 kcal", "zusammen 1.345 kcal"; in English "1,345"
+(phone test 2026-12-24, finding P3).
 | Way in | Collected                              | Count | Line 1                 | Line 2              | Button          |
 | ------ | -------------------------------------- | ----- | ---------------------- | ------------------- | --------------- |
 | Essen  | Apfel 90 g (row "Apfel")               | 1     | "Apfel, 90 g"          | "52 kcal"           | "Ins Tagebuch"  |
@@ -1693,6 +1696,18 @@ There is no row "Zusammen" with F, KH, E any more (S71; superseded: the
 "Zusammen" row of mock M6).
 | Collected                            | I change            | Table "Nährwerte"                       |
 | ------------------------------------ | ------------------- | --------------------------------------- |
+The lines of a row (phone test 2026-12-24, finding P2: with "1 Stück, 125 g"
+the macros broke, E on a line of its own; user: "alle E sollen untereinander
+stehen"): the first line has the name at the left and the amount at the right,
+a brand stays below the name. The last line of the row has "F", "KH", "E" at
+the left, in their columns, and the kcal at the right, below the amount. So the
+amount takes no room from the macros: at text size 1.0 on 360 and 384 dp they
+stand on one line, also beside "10 Stück, 1250 g" and "1.250 kcal" with
+"F 7,5 KH 240 E 45". Totals too wide for that wrap as K64 says. A row without
+a brand is no higher than one with a brand. "Nur noch … da" stands below the
+kcal line. At large text the amount stays below the row, as before (K38).
+The kcal of a row and of the button read with the thousands dot, "1.250 kcal"
+and "Ins Tagebuch 1.345 kcal" (phone test 2026-12-24, finding P3).
 | Apfel 100 g, Reis, gekocht 150 g     | nothing             | "gesamt 250 g", values of both together |
 | Apfel 100 g, Reis, gekocht 150 g     | Apfel to 200 g      | "gesamt 350 g", values change with it   |
 | I change                     | Row shows             | The button                |

@@ -2,6 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_amount_text.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_save_button.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -35,14 +37,16 @@ class ProductSearchCollectionFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final kcal = collectedSum(foods, (food) => food.kcal)?.round();
+    final kcal = collectedSum(foods, (food) => food.kcal);
     final label = !isDiary
         ? l10n.productSearchSaveStock
         : plans
         ? l10n.eatPagePlanAction
         : kcal == null
         ? l10n.productSearchSaveDiary
-        : l10n.productSearchListSaveDiaryKcal('$kcal');
+        : l10n.productSearchListSaveDiaryKcal(
+            productSearchKcalNumber(l10n, kcal),
+          );
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
