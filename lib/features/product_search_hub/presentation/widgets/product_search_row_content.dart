@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_product_search_constants.dart';
@@ -200,11 +199,8 @@ class ProductSearchRowContent extends StatelessWidget {
     );
   }
 
-  // With the thousands dot, as elsewhere in the app.
   String _kcalText(AppLocalizations l10n, double kcal) =>
-      l10n.productSearchKcal(
-        NumberFormat('#,##0', l10n.localeName).format(kcal.round()),
-      );
+      l10n.productSearchKcal(productSearchKcalNumber(l10n, kcal));
 
   // In the order of the pack (K40). The line above the group is not part of
   // the row, so a typed amount is read as "für 200 g".
