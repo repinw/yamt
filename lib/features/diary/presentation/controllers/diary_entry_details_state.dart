@@ -8,6 +8,7 @@ import 'package:yamt/features/inventory/domain/eat_portion.dart';
 import 'package:yamt/features/inventory/domain/eat_portions.dart';
 import 'package:yamt/features/inventory/domain/global_food_serving_suggestion.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_policy.dart';
 import 'package:yamt/features/inventory/domain/unweighed_piece_entry.dart';
@@ -120,10 +121,17 @@ class DiaryEntryDetailsState {
   bool get isChanged =>
       changedAmount != null || isPortionChanged || hasAmountError;
 
+  /// The item of the entry's food when it lies in the Vorrat. Food made only
+  /// to be eaten never did: it limits nothing and offers no portion.
+  InventoryItem? get _vorratItem {
+    final item = food?.item;
+    return item == null || item.neverStocked ? null : item;
+  }
+
   /// The most the amount can be: what the entry holds plus what its Vorrat
   /// item has left. Null when no stock follows the amount, as on a plan.
   double? get maxAmount {
-    final item = food?.item;
+    final item = _vorratItem;
     final reserved = entry.sourceInventoryAmountToRestore;
     if (isPlan ||
         item == null ||
@@ -192,7 +200,7 @@ class DiaryEntryDetailsState {
   }
 
   List<EatPortion> _itemPortions(EatPortionNames names) {
-    final item = food?.item;
+    final item = _vorratItem;
     if (item == null) {
       return const [];
     }

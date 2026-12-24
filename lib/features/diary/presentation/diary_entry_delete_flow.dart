@@ -23,9 +23,13 @@ abstract final class DiaryEntryDeleteFlow {
     BuildContext context, {
     required CalorieEntry entry,
   }) async {
-    if (!entry.canRestoreToInventory &&
-        !entry.canReturnPreparedMealToInventory &&
-        !entry.canReturnCombinedToInventory) {
+    final tookStock = await _controller(
+      ProviderScope.containerOf(context, listen: false),
+    ).tookStock(entry);
+    if (!context.mounted) {
+      return;
+    }
+    if (!tookStock) {
       final l10n = AppLocalizations.of(context)!;
       final confirmed = await askConfirmation(
         context,
