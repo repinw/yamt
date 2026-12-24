@@ -8,13 +8,14 @@ part of 'product_search_hub_rows.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The rows of "Zuletzt", with what the Vorrat holds of each.
+/// The rows of "Zuletzt", with what the Vorrat holds of each. The food
+/// [withoutItemId] is neither one of them nor part of their stock (K70).
 
 @ProviderFor(productSearchHubRecentRows)
-final productSearchHubRecentRowsProvider =
-    ProductSearchHubRecentRowsProvider._();
+final productSearchHubRecentRowsProvider = ProductSearchHubRecentRowsFamily._();
 
-/// The rows of "Zuletzt", with what the Vorrat holds of each.
+/// The rows of "Zuletzt", with what the Vorrat holds of each. The food
+/// [withoutItemId] is neither one of them nor part of their stock (K70).
 
 final class ProductSearchHubRecentRowsProvider
     extends
@@ -24,20 +25,28 @@ final class ProductSearchHubRecentRowsProvider
           AsyncValue<List<ProductSearchRow>>
         >
     with $Provider<AsyncValue<List<ProductSearchRow>>> {
-  /// The rows of "Zuletzt", with what the Vorrat holds of each.
-  ProductSearchHubRecentRowsProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'productSearchHubRecentRowsProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
+  /// The rows of "Zuletzt", with what the Vorrat holds of each. The food
+  /// [withoutItemId] is neither one of them nor part of their stock (K70).
+  ProductSearchHubRecentRowsProvider._({
+    required ProductSearchHubRecentRowsFamily super.from,
+    required String? super.argument,
+  }) : super(
+         retry: null,
+         name: r'productSearchHubRecentRowsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
 
   @override
   String debugGetCreateSourceHash() => _$productSearchHubRecentRowsHash();
+
+  @override
+  String toString() {
+    return r'productSearchHubRecentRowsProvider'
+        ''
+        '($argument)';
+  }
 
   @$internal
   @override
@@ -47,7 +56,8 @@ final class ProductSearchHubRecentRowsProvider
 
   @override
   AsyncValue<List<ProductSearchRow>> create(Ref ref) {
-    return productSearchHubRecentRows(ref);
+    final argument = this.argument as String?;
+    return productSearchHubRecentRows(ref, withoutItemId: argument);
   }
 
   /// {@macro riverpod.override_with_value}
@@ -59,7 +69,43 @@ final class ProductSearchHubRecentRowsProvider
       ),
     );
   }
+
+  @override
+  bool operator ==(Object other) {
+    return other is ProductSearchHubRecentRowsProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
 }
 
 String _$productSearchHubRecentRowsHash() =>
-    r'949a584339bbd11d4f172fe36a1d997ecfe963f0';
+    r'a6310078dd2a590936ca411b492facf7bfd1c6cc';
+
+/// The rows of "Zuletzt", with what the Vorrat holds of each. The food
+/// [withoutItemId] is neither one of them nor part of their stock (K70).
+
+final class ProductSearchHubRecentRowsFamily extends $Family
+    with
+        $FunctionalFamilyOverride<AsyncValue<List<ProductSearchRow>>, String?> {
+  ProductSearchHubRecentRowsFamily._()
+    : super(
+        retry: null,
+        name: r'productSearchHubRecentRowsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The rows of "Zuletzt", with what the Vorrat holds of each. The food
+  /// [withoutItemId] is neither one of them nor part of their stock (K70).
+
+  ProductSearchHubRecentRowsProvider call({String? withoutItemId}) =>
+      ProductSearchHubRecentRowsProvider._(argument: withoutItemId, from: this);
+
+  @override
+  String toString() => r'productSearchHubRecentRowsProvider';
+}

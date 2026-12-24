@@ -133,7 +133,7 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
       // Listened to for the whole visit, so "Zuletzt" stands there at once
       // when the field is emptied.
       ..listen(
-        productSearchHubRecentItemsProvider,
+        productSearchHubRecentItemsProvider(withoutItemId: args.replacedItemId),
         (_, next) => logFailure('Failed to load the recent foods.', next),
       );
     // Only the diary and the Vorrat collect (K28).
@@ -145,7 +145,8 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     );
     // "Zuletzt" says itself that it could not be loaded.
     final recentFailed = ref.watch(
-      productSearchHubRecentRowsProvider.select((rows) => rows.hasError),
+      productSearchHubRecentRowsProvider(withoutItemId: args.replacedItemId)
+          .select((rows) => rows.hasError),
     );
     // The scaffold takes the keyboard's inset away from its body.
     final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
@@ -189,12 +190,13 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
         child: Column(
           children: [
             Padding(
-              padding: EdgeInsets.fromLTRB(
+              // Nothing below, so the line above the card has room and no
+              // row moves while the cook types (K58).
+              padding: const EdgeInsets.fromLTRB(
                 AppSpacing.xl,
                 AppSpacing.xs,
                 AppSpacing.xl,
-                // A line above the card takes this room (K58).
-                search.cardLine == null ? AppSpacing.xs : 0,
+                0,
               ),
               child: ProductSearchHubTopBar(
                 hint: collection.isEmpty
@@ -209,6 +211,7 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                 onClear: onClear,
                 onBackPressed: onBackPressed,
                 onScanPressed: onScanPressed,
+                closes: args.opensAsSheet,
               ),
             ),
             // On the empty start one message is enough (S68).
@@ -239,6 +242,7 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                           rowBuilder: (row) => _row(row, collection),
                         )
                       : ProductSearchHubRecentlySelectedTab(
+                          withoutItemId: args.replacedItemId,
                           isCollecting: !collection.isEmpty,
                           footer: listEnd,
                           rowBuilder: (row) => _row(row, collection),

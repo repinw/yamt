@@ -172,7 +172,9 @@ class _InventoryReceiptManualProductEditorPageState
         onActionChanged: (action) => setState(() => _selectedAction = action),
         onSave: isDone ? _closePage : _onSave,
         confirmLabel: !widget.isEdit
-            ? null
+            ? (widget.quickEatConfig.replaces
+                  ? l10n.productSearchReplaceAction
+                  : null)
             : isDone
             ? l10n.productEditorDoneAction
             : l10n.productEditorSaveChangesAction,

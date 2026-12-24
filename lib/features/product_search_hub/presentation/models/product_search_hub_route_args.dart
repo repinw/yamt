@@ -206,6 +206,14 @@ class ProductSearchHubRouteArgs {
   bool get isRecipe =>
       mode == ProductSearchHubMode.mealFood && ingredient != null;
 
+  /// Whether the search opens as a sheet over the page of the food it replaces
+  /// (K68). "Neu schätzen" replaces too, but stays a full page.
+  bool get opensAsSheet => replacesProduct && !reestimates;
+
+  /// The id of the food that the sheet replaces, which the search does not
+  /// offer as a food to pick (K70).
+  String? get replacedItemId => opensAsSheet ? item?.id : null;
+
   /// Whether the pick is for a receipt line, which has its text; "Produkt
   /// wechseln" takes the place of a food of the Vorrat instead (S57).
   bool get isReceiptLine =>

@@ -3,7 +3,7 @@ import 'package:yamt/features/inventory/presentation/models/'
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 
-/// Builds product-search child quick-eat config for the hub mode. [collects]
+/// Builds product-search child quick-eat config for the way in. [collects]
 /// says that the food joins the collection (K52).
 InventoryManualAddQuickEatConfig productSearchHubQuickEatConfig(
   ProductSearchHubRouteArgs args, {
@@ -14,5 +14,6 @@ InventoryManualAddQuickEatConfig productSearchHubQuickEatConfig(
     preselectedMealType: args.preselectedMealType,
     preselectedLoggedAt: args.preselectedLoggedAt,
     collects: collects,
+    replaces: args.opensAsSheet,
   );
 }

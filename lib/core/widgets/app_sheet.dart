@@ -112,7 +112,7 @@ class AppSheet extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const _Handle(),
+              const AppSheetHandle(),
               if (leading != null) const SizedBox(height: AppSpacing.md),
               _Header(
                 title: title,
@@ -172,8 +172,10 @@ class AppSheet extends StatelessWidget {
 
 const _contentPadding = EdgeInsets.symmetric(horizontal: AppSpacing.xl);
 
-class _Handle extends StatelessWidget {
-  const new();
+/// The drag handle at the top of a sheet.
+class AppSheetHandle extends StatelessWidget {
+  /// Creates the handle.
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

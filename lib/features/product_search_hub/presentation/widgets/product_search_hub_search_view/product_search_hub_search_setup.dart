@@ -68,12 +68,16 @@ ProductSearchHubSearchCoordinator productSearchHubSearchCoordinator({
       final (words: query, :amount) = typed(text);
       return productSearchShownRows(
         // The recipe view draws the Vorrat's foods itself. A code finds own
-        // packs only where the foods are picked to eat or to buy (K51).
+        // packs only where the foods are picked to eat or to buy (K51). The
+        // food being replaced is no food to pick (K70).
         vorrat:
             args().isRecipe ||
                 (!args().offersPlus && productSearchBarcode(query) != null)
             ? const []
-            : vorrat(),
+            : [
+                for (final item in vorrat())
+                  if (item.id != args().replacedItemId) item,
+              ],
         query: query,
         brandRows: brandRows,
         genericFoods: genericFoods,

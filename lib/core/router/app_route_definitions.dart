@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/router/hero_sheet_page.dart';
@@ -95,9 +96,22 @@ List<RouteBase> buildAppRoutes(Ref ref) {
     ),
     GoRoute(
       path: AppRoutes.homeProductSearchHub,
-      builder: (context, state) => ProductSearchHubPage(
-        args: resolveProductSearchHubRouteArgs(state.extra),
-      ),
+      pageBuilder: (context, state) {
+        final args = resolveProductSearchHubRouteArgs(state.extra);
+        final page = ProductSearchHubPage(args: args);
+        if (!args.opensAsSheet) {
+          return MaterialPage<void>(key: state.pageKey, child: page);
+        }
+        // The page draws itself as a sheet over the page below, which this
+        // route lets show through (#940).
+        return CustomTransitionPage<void>(
+          key: state.pageKey,
+          opaque: false,
+          fullscreenDialog: true,
+          transitionsBuilder: (_, _, _, child) => child,
+          child: page,
+        );
+      },
     ),
     GoRoute(
       path: AppRoutes.homeFoodPick,
