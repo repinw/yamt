@@ -28,7 +28,9 @@ and inventory-backed calorie handoff context.
   food of a recipe line; the names go only in the body and are never logged.
   `cookLineFoodReadings` gives the names to ask for.
 - Household inventory activity events and timeline UI for shared stock changes.
-- Prepared meal domain models and mutation workflows.
+- Prepared meal domain models and mutation workflows. A meal that the
+  cooking mode put into the Vorrat has `PreparedMeal.fromCookingMode` (absent
+  on every other meal), so its row reads "Gekocht · 3 von 4 Portionen" (or Stück).
 - The choice to ask "<rest> <food> übrig – in den Vorrat?" after eating less than a
   package. It belongs to the account, not to the device or the household:
   `data/rest_to_stock_question_repository.dart` keeps it encrypted in
