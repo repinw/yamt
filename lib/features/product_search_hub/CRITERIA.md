@@ -1743,6 +1743,11 @@ reads as K60 says.
 There is no "Planen" at the bottom; the button "Ins Tagebuch" stays fixed
 there (S80; Fund F16: the eat page mock puts "Planen" at the top, so no
 second button at the bottom).
+A food in pieces without a known weight, e.g. "Eier", shows in the list as
+"2 Stück" without kcal and stays out of the total. Typing more than the
+stock holds shows "Nur noch 10 Stück da" above the number. Changing the
+count takes exactly that many pieces from the stock (session decision
+2026-12-24, user may object).
 Phone only: no.
 
 ### K27 – Removing in the list
