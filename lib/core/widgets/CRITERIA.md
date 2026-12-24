@@ -574,7 +574,7 @@ end; upper and lower case count, as built today.
 | printed "Rispentomaten", saved as a catalog product "Rispentomaten" with a product picture | nothing; it shows the picture |
 | an item the AI estimated, called like its printed line, also with a barcode               | nothing, as before (question Q1) |
 | printed "HAEHN.BRUST 400G", saved as "Hähnchenbrust", known or my own                     | "Hähnchenbrust", never "HAEHN.BRUST 400G" |
-| an item from a receipt line, then "Produkt wechseln" to a product named like that line    | the rows above, for the new product |
+| an item from a receipt line, then "Produkt ersetzen" (the search sheet, product_search_hub K68) to a product named like that line | the rows above, for the new product |
 And: only the name goes out, as in every row of this criterion.
 And for the food of a Vorlage (review 2026-12-23, session decision, user
 may object; E70): the rule of the table holds there too. A Vorlage food
@@ -944,7 +944,7 @@ and then the name is not asked (E63).
 | Vorrat: a cooked meal, a Vorlage, a meal estimated by the AI                              | does not ask (G3, question Q1); shows a same-named icon or the letter |
 | Vorrat: a rest put back after eating (rest question)                                      | takes along from the item it came from (P)           |
 | Vorrat: a deleted item restored, or an undo                                              | keeps its icon (P)                                   |
-| Vorrat: "Produkt wechseln" to another product                                            | the new product's picture; without one it asks (P)   |
+| Vorrat: "Produkt ersetzen" to another product (the search sheet, product_search_hub K68; was "Produkt wechseln" through the old sheet "Produkt auswählen", changed 2026-12-24) | the new product's picture; without one it asks (P); a plain food: the row of plain foods above |
 | recipe: a line from any way a recipe comes to exist or is edited                         | asks with the line's food                            |
 | recipe: a line with a Vorrat item chosen for it                                          | shows that item's picture, else that item's icon, else the line's own icon, else the letter (changed 2026-12-24: before, the letter came right after the item's icon; user 2026-12-24 "Ja, so beheben", kochmodus K55) |
 | diary: eating from a Vorrat item, also in a combined meal                                | takes along from the Vorrat item                     |
@@ -1082,7 +1082,8 @@ object to each.
   same rule and never asked.
 - E52 (G15) Favorites, restored items, recipe lines put on the list,
   "Kaufen" in the cooking mode, plans and copied diary entries take their
-  icon along; "Produkt wechseln" takes the new product's: they are the same
+  icon along; "Produkt ersetzen" on a Vorrat item (called "Produkt
+  wechseln" here before 2026-12-24) takes the new product's: they are the same
   food, so asking again would only cost. A rest put back takes the icon of
   its item; a product eaten straight into the diary is asked like any
   Vorrat item, because it is one (shopping K77).

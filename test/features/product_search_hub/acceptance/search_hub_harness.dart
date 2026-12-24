@@ -86,6 +86,7 @@ Future<void> openSearchHub(
   bool router = false,
   bool signedOut = true,
   ProductSearchHubBarcodeScan? scanBarcode,
+  Locale locale = const Locale('de'),
 }) async {
   final realSources = catalog != null || off != null;
   final page = ProductSearchHubPage(
@@ -128,7 +129,7 @@ Future<void> openSearchHub(
       child: router
           ? MaterialApp.router(
               theme: theme,
-              locale: const Locale('de'),
+              locale: locale,
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               routerConfig: GoRouter(
@@ -157,7 +158,7 @@ Future<void> openSearchHub(
           : MaterialApp(
               theme: theme,
               navigatorObservers: [?routes],
-              locale: const Locale('de'),
+              locale: locale,
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
               home: pushed

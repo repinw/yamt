@@ -677,8 +677,14 @@ abstract class AppLocalizations {
   /// Hint in the empty search field when a wrong product of a Vorrat item is replaced by another product.
   ///
   /// In en, this message translates to:
-  /// **'Which product is it?'**
+  /// **'Replace with what?'**
   String get productSearchHintReplace;
+
+  /// Button that finishes replacing a product: in the search form, on the AI page and on the values page.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace'**
+  String get productSearchReplaceAction;
 
   /// Hint in the empty search field after at least one food was collected, so the cook adds more.
   ///
@@ -757,6 +763,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{kcal} kcal'**
   String productSearchKcal(String kcal);
+
+  /// Line above a group of search rows whose values are for a typed amount, e.g. "for 200 g"; {amount} is already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'for {amount}'**
+  String productSearchForAmount(String amount);
 
   /// Stock text of a food that lies in the Vorrat with something left, in the accent colour; {amount} is the amount left, e.g. 500 g or 6 Stück.
   ///
@@ -1015,6 +1027,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get productSearchLabelBack;
+
+  /// Screen reader label of the kcal of a row converted for a typed amount, e.g. "116 kcal for 200 g".
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal for {amount}'**
+  String productSearchLabelKcalFor(String kcal, String amount);
+
+  /// Screen reader label of the kcal of a row whose values are per 100 g.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal per 100 g'**
+  String productSearchLabelKcalPer100g(String kcal);
+
+  /// Screen reader label of the kcal of a row whose values are per 100 ml.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal per 100 ml'**
+  String productSearchLabelKcalPer100ml(String kcal);
 
   /// No description provided for @inventoryPageTitle.
   ///

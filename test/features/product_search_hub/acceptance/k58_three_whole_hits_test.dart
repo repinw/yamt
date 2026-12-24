@@ -18,69 +18,77 @@ const _visibleDownTo = 473.0;
 void main() {
   setUpAll(loadAppFonts);
 
-  for (final dark in [false, true]) {
-    searchTest('K58: keyboard open, something collected, "Birne": three '
-        'whole hit rows between the field and the buttons '
-        '(${dark ? 'dark' : 'light'})', (tester) async {
-      await openRound3(
-        tester,
-        essenSnack,
-        theme: dark ? AppTheme.dark() : AppTheme.light(),
-        vorrat: [vorratFood('Birne', brand: 'Hofgut', left: 300, serving: 150)],
-        off: await serverWith(
-          eaten: [serverBirne],
-          raw: [serverBirne],
-          perWord: true,
-          hits: [
-            for (var i = 0; i < 5; i++)
-              hit(
-                // A real product name: it wraps to two lines on 384 dp.
-                'Birne Williams Christ halbe Früchte in Fruchtsaft',
-                brand: 'Marke $i',
-                size: '190 g',
-                nutrition: fullLabel(50.0 + i),
-              ),
+  // "200g birne": the line "für 200 g" above the card (K62, A1) takes room
+  // too. The row "birne" with its line "je 100 g/ml" is A2's.
+  for (final (typed, line) in [('Birne', null), ('200g birne', 'für 200 g')])
+    for (final dark in [false, true]) {
+      searchTest('K58: keyboard open, something collected, "$typed": three '
+          'whole hit rows between the field and the buttons '
+          '(${dark ? 'dark' : 'light'})', (tester) async {
+        await openRound3(
+          tester,
+          essenSnack,
+          theme: dark ? AppTheme.dark() : AppTheme.light(),
+          vorrat: [
+            vorratFood('Birne', brand: 'Hofgut', left: 300, serving: 150),
           ],
-        ),
-      );
-      await typeSearch(tester, 'Birne');
-      await tester.tap(plusLike('Marke 0').first);
-      await settle(tester);
-      // The phone has a status bar of its own above the page.
-      tester.view.padding = const FakeViewPadding(top: 32 * 3);
-      tester.view.viewPadding = const FakeViewPadding(top: 32 * 3);
-      addTearDown(tester.view.resetPadding);
-      addTearDown(tester.view.resetViewPadding);
-      tester.view.viewInsets = const FakeViewPadding(
-        bottom: (_screen - _visibleDownTo) * 3,
-      );
-      addTearDown(tester.view.resetViewInsets);
-      await tester.pump(const Duration(milliseconds: 300));
-      await typeSearch(tester, 'Birne');
+          off: await serverWith(
+            eaten: [serverBirne],
+            raw: [serverBirne],
+            perWord: true,
+            hits: [
+              for (var i = 0; i < 5; i++)
+                hit(
+                  // A real product name: it wraps to two lines on 384 dp.
+                  'Birne Williams Christ halbe Früchte in Fruchtsaft',
+                  brand: 'Marke $i',
+                  size: '190 g',
+                  nutrition: fullLabel(50.0 + i),
+                ),
+            ],
+          ),
+        );
+        await typeSearch(tester, 'Birne');
+        await tester.tap(plusLike('Marke 0').first);
+        await settle(tester);
+        // The phone has a status bar of its own above the page.
+        tester.view.padding = const FakeViewPadding(top: 32 * 3);
+        tester.view.viewPadding = const FakeViewPadding(top: 32 * 3);
+        addTearDown(tester.view.resetPadding);
+        addTearDown(tester.view.resetViewPadding);
+        tester.view.viewInsets = const FakeViewPadding(
+          bottom: (_screen - _visibleDownTo) * 3,
+        );
+        addTearDown(tester.view.resetViewInsets);
+        await tester.pump(const Duration(milliseconds: 300));
+        await typeSearch(tester, typed);
+        if (line != null) {
+          expect(find.text(line), findsWidgets, reason: 'the line above');
+        }
 
-      final field = tester.getRect(find.byKey(searchFieldKey));
-      final actions = tester.getRect(find.byKey(aiActionKey));
-      expect(
-        actions.bottom,
-        lessThan(_visibleDownTo),
-        reason: 'the buttons stand above the keyboard',
-      );
-      final whole =
-          [
-            for (var i = 0; i < searchRows.evaluate().length; i++)
-              tester.getRect(searchRows.at(i)),
-          ].where(
-            (rect) =>
-                rect.top >= field.bottom - 0.5 &&
-                rect.bottom <= actions.top + 0.5,
-          );
-      expect(
-        whole.length,
-        greaterThanOrEqualTo(3),
-        reason:
-            'whole hit rows between the field (bottom ${field.bottom}) '
-            'and the buttons (top ${actions.top})',
-      );
-    });
-  }
+        final field = tester.getRect(find.byKey(searchFieldKey));
+        final actions = tester.getRect(find.byKey(aiActionKey));
+        expect(
+          actions.bottom,
+          lessThan(_visibleDownTo),
+          reason: 'the buttons stand above the keyboard',
+        );
+        final whole =
+            [
+              for (var i = 0; i < searchRows.evaluate().length; i++)
+                tester.getRect(searchRows.at(i)),
+            ].where(
+              (rect) =>
+                  rect.top >= field.bottom - 0.5 &&
+                  rect.bottom <= actions.top + 0.5,
+            );
+        expect(
+          whole.length,
+          greaterThanOrEqualTo(3),
+          reason:
+              'whole hit rows between the field (bottom ${field.bottom}) '
+              'and the buttons (top ${actions.top})',
+        );
+      });
+    }
 }

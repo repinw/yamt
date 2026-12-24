@@ -189,9 +189,13 @@
   "@productSearchHintRecipe": {
     "description": "Hint in the empty search field for a recipe line; the line already names the food it needs, so the hint only asks to search."
   },
-  "productSearchHintReplace": "Which product is it?",
+  "productSearchHintReplace": "Replace with what?",
   "@productSearchHintReplace": {
     "description": "Hint in the empty search field when a wrong product of a Vorrat item is replaced by another product."
+  },
+  "productSearchReplaceAction": "Replace",
+  "@productSearchReplaceAction": {
+    "description": "Button that finishes replacing a product: in the search form, on the AI page and on the values page."
   },
   "productSearchHintMore": "Anything else?",
   "@productSearchHintMore": {
@@ -261,6 +265,15 @@
     "description": "Kcal value of a food on its row, in the bar or in the list; {kcal} is the rounded number.",
     "placeholders": {
       "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "productSearchForAmount": "for {amount}",
+  "@productSearchForAmount": {
+    "description": "Line above a group of search rows whose values are for a typed amount, e.g. \"for 200 g\"; {amount} is already formatted.",
+    "placeholders": {
+      "amount": {
         "type": "String"
       }
     }
@@ -596,6 +609,36 @@
   "productSearchLabelBack": "Back",
   "@productSearchLabelBack": {
     "description": "Screen reader label of the back arrow of the product search."
+  },
+  "productSearchLabelKcalFor": "{kcal} kcal for {amount}",
+  "@productSearchLabelKcalFor": {
+    "description": "Screen reader label of the kcal of a row converted for a typed amount, e.g. \"116 kcal for 200 g\".",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "productSearchLabelKcalPer100g": "{kcal} kcal per 100 g",
+  "@productSearchLabelKcalPer100g": {
+    "description": "Screen reader label of the kcal of a row whose values are per 100 g.",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "productSearchLabelKcalPer100ml": "{kcal} kcal per 100 ml",
+  "@productSearchLabelKcalPer100ml": {
+    "description": "Screen reader label of the kcal of a row whose values are per 100 ml.",
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
   },
   "inventoryPageTitle": "Inventory",
   "inventorySortAction": "Sort",

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/fake_product_search_sources.dart';
 import 'collect_scenario.dart';
 import 'generic_scenario.dart';
+import 'k62_a1_support.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
@@ -134,18 +135,20 @@ void main() {
   });
 
   group('Vorrat: a brand hit without a package size', () {
-    searchTest('K62: the row says "200 g" and the plus takes 200 g', (
-      tester,
-    ) async {
+    searchTest('K62: the row says no amount (the line says "je 100 g/ml") '
+        'and the plus takes 200 g', (tester) async {
       await openCollecting(tester, ways['Vorrat']!, off: _skyr(size: null));
       await typeSearch(tester, 'skyr 200 g');
 
+      expectLines(tester, card: null, brand: 'je 100 g/ml');
+      expect(rowText(tester, rowWith('Milbona')), contains('63 kcal'));
       expect(
         rightEnd(tester, rowWith('Milbona'), ['Skyr', 'Milbona']),
-        '200 g',
+        '',
+        reason: 'the typed amount is not at the right end',
       );
       await collect(tester, 'Milbona');
-      expect(find.textContaining('200 g'), findsWidgets, reason: 'the bar');
+      expect(inBar('200 g'), findsOneWidget, reason: 'the bar');
     });
 
     searchTest('K62: a tap on the row shows 200 g and saves 200 g', (

@@ -251,6 +251,12 @@ an app bug.
 ## "Produkt wechseln": failed suggestion sources (PR #1059)
 
 ### K15 – "Produkt wechseln" says so when the suggestions could not be loaded
+Retired 2026-12-24: "Produkt ersetzen" on a Vorrat item no longer opens the
+picker with suggestions; it opens the product search as a sheet (user
+2026-12-24, "aber ersetzen ist dann die suche ohne mehrfachauswahl und als
+sheet"; product_search_hub K68). A failed search there shows as
+product_search_hub K3 to K5 and K76 say. The text below is kept for the
+record.
 Source: CI review of PR #1059 + architecture/errors.md (a failure must not
 look like "nothing found"); sibling rules product_search_hub K3 and scanner
 B10 on this branch; session proposal 2026-12-11, user may object.
@@ -1042,7 +1048,7 @@ step (save, eat, plan, fill, cook).
 | the eat page of a meal, filling an open row                                 | same as above                                                         | private                                         |
 | the Kochmodus, a recipe line through the product search                     | same as above                                                         | private                                         |
 | the Vorrat selection, adding a food through the search, the meal eaten at once (the food goes into the Vorrat and is used up in the same step) | same as above                    | private                                         |
-| "Produkt wechseln" on a Vorrat item (rules 5–7 of 2026-11-02)               | same as above                                                         | private                                         |
+| "Produkt ersetzen" on a Vorrat item, "Selbst eintragen" in the search sheet, "Ersetzen" (rules 5–7 of 2026-11-02; way changed 2026-12-24, product_search_hub K71) | same as above            | private                                         |
 | "Beleg prüfen", a receipt line                                              | see scanner B11–B14                                                   | see scanner B11                                 |
 Then, for every row with barcode: a later barcode scan of 4260123456789 in
 the product search finds "Booster Mate-Mango" with my values, also when my
@@ -1598,7 +1604,7 @@ Given: the fake server answers `joghurt` for "Joghurt 3,5 %" and
 | a receipt line "HAEHN.BRUST 400G" saved as the product "Hähnchenbrust"             | "H", then `haehnchen`                        | "Hähnchenbrust", never "HAEHN.BRUST 400G" |
 | a second "Hähnchenbrust" while the first one shows `haehnchen`                     | `haehnchen` at once                          | nothing                   |
 | a deleted "Joghurt 3,5 %" with `joghurt` brought back by "Rückgängig" (P)          | `joghurt`                                    | nothing                   |
-| "Produkt wechseln" from "Joghurt 3,5 %" to a product "Hähnchenbrust" without picture (P) | "H", then `haehnchen`                  | "Hähnchenbrust"           |
+| "Produkt ersetzen" from "Joghurt 3,5 %" to a product "Hähnchenbrust" without picture (P) | "H", then `haehnchen`                  | "Hähnchenbrust"           |
 | a cooked meal "Lasagne", a Vorlage, or a meal estimated by the AI                  | a same-named item's icon, else "L"           | nothing (question Q1 of #967) |
 | the rest of "Joghurt 3,5 %" with `joghurt` put back after eating (rest question) (P) | `joghurt`                                  | nothing                   |
 
@@ -1717,7 +1723,7 @@ And: a shopping list entry made from the Vorrat item "Apfel" shows `apfel`
 at once (G15), unless the household has an own choice for the name, core
 widgets G12, which shows first (user decision 2026-12-22, G12).
 And: when another product replaces it (GF9), the item gets that product's
-picture or icon as G15 says for "Produkt wechseln".
+picture or icon as G15 says for "Produkt ersetzen".
 Must not: a product photo in place of the icon; "Apfel" sent to the server.
 Phone only: how the drawn icon looks.
 
@@ -1786,9 +1792,9 @@ comes.
 | the eat page of a meal, filling an open row                                                 |
 | the Kochmodus, a recipe line, picked in the search                                          |
 | the Kochmodus, a recipe line, "Egal, irgendeins" (into the Vorrat and used up by the cooking) |
-| "Produkt wechseln" on a Vorrat item, then "Produkt suchen oder Barcode scannen", the plain food picked |
+| "Produkt ersetzen" on a Vorrat item, the plain food tapped in the search sheet, "Ersetzen" on its values (product_search_hub K68, K72) |
 | "Beleg prüfen", "Bon-Zeile suchen" for a line, the receipt saved                            |
-| picked again from "Zuletzt", in every place that offers it, also "Bon-Zeile suchen" and "Produkt wechseln", where the product editor opens first |
+| picked again from "Zuletzt", in every place that offers it, also "Bon-Zeile suchen", where the product editor opens first, and "Produkt ersetzen", where its values show first (product_search_hub K72) |
 | eaten later from the Vorrat                                                                 |
 A member of my household sees the item in our Vorrat as "Apfel" with its
 drawn icon and portions; nobody outside the household gets anything.
@@ -1845,16 +1851,22 @@ Not covered: a barcode I add later by editing (as in K52).
 ### GF9 – Another product replaces a plain food in the Vorrat
 Source: K15 and rules 6/7 of 2026-11-02 ("Produkt wechseln"); proposal
 2026-12-22 (criteria).
+Changed 2026-12-24 (product_search_hub K68 to K74): the way is now
+"Produkt ersetzen", the search sheet, and "Ersetzen"; the old sheet and its
+entry "Produkt suchen oder Barcode scannen" are gone. What the item becomes
+is unchanged.
 Given: the plain food "Reis, roh", 1000 g, lies in my Vorrat.
-When: I tap "Produkt wechseln" and pick the product "Langkornreis", brand
-"Ja!", 349 kcal per 100 g.
+When: I tap "Produkt ersetzen", tap the brand hit "Langkornreis", brand
+"Ja!", 349 kcal per 100 g, in the search sheet, and "Ersetzen" in the form.
 Then: the item is that product, with its name, brand, values and photo, and
 it is shared as any product picked there is; it is no longer a plain food
 and no longer shows the drawn icon of Reis. The amount stays 1000 g, as for
-any swap today.
-And: swapping it back to a plain food ("Produkt suchen oder Barcode
-scannen", GF6) makes it the
-plain food again, private.
+any swap today. (Changed 2026-12-24, product_search_hub K73: this holds for
+a product without a package size of its own; a product with one brings its
+size, K66.)
+And: swapping it back to a plain food ("Produkt ersetzen", the plain food
+tapped in the sheet, "Ersetzen" on its values; product_search_hub K72, GF6)
+makes it the plain food again, private.
 And (proposal 2026-12-22, coordinator, user may object; as an AI estimate
 behaves today): the same holds when I pick another product for it in
 "Bearbeiten", for example by scanning a barcode in the editor. The item is
@@ -1862,12 +1874,14 @@ then that product, without the portions, the icon and the privacy of the
 plain food, like any product; its icon follows core widgets G15. Only a
 changed name or changed values keep it a plain food (GF8).
 
-"Produkt wechseln" on an AI estimate stays as on master. Source: rule 1
-of 2026-11-02 (an AI estimate shares nothing); review 2026-12-23.
+"Produkt ersetzen" on an AI estimate stays as on master. Source: rule 1
+of 2026-11-02 (an AI estimate shares nothing); review 2026-12-23; the way
+changed 2026-12-24 (product_search_hub K68, K71).
 Given: the AI estimate "Teller Nudeln", 160 kcal per 100 g, lies in my
 Vorrat.
-When: I tap "Produkt wechseln", then "Produkt suchen oder Barcode scannen",
-type the barcode 4000000000031, keep the AI's values and save.
+When: I tap "Produkt ersetzen", then "Selbst eintragen" in the search
+sheet; the form holds the AI's values (product_search_hub K71); I type the
+barcode 4000000000031 there, keep the values and tap "Ersetzen".
 Then: the item stays an AI estimate and private: no catalog product and no
 barcode record come to exist, so the AI's 160 kcal reach nobody else.
 And: when I pick a real product there instead, the estimate ends and the
@@ -1881,8 +1895,9 @@ barcode, user may object; review 2026-12-23, coordinator, user may object,
 for the picked rows.
 Given: the plain food "Apfel" lies in my Vorrat as 6 Stück of 125 g
 ("1 Stück, mittel", GF5).
-When: I tap "Produkt wechseln", and on the search page I type in a product
-myself and save it, or I pick a product, for example from "Zuletzt".
+When: I tap "Produkt ersetzen", and in the search sheet I type in a product
+myself ("Selbst eintragen") or pick a product, for example from "Zuletzt",
+and tap "Ersetzen" in the form (product_search_hub K71).
 | The product I type or pick                                                      | Then                                                               |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | "Apfelmus", 710 g, barcode 4000000000031                                        | no piece of 125 g shows anywhere on the item (no "1 Stück" portion, no "Gramm pro Stück"); the product is shared under 4000000000031 without a piece weight of 125 g |
