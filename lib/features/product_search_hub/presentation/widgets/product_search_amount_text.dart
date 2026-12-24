@@ -64,16 +64,43 @@ String? _wholeKiloText(AppLocalizations l10n, double value, String? symbol) {
   };
 }
 
-/// A package size: "500 g", "1 kg", "0,2 l", "6 × 1,5 l".
+/// What the Vorrat holds, as before "da" (K16): as [productSearchAmountText],
+/// and from 1000 g or ml on in kg or l where two decimals say it exactly
+/// (K60).
+String productSearchStockAmountText(
+  AppLocalizations l10n,
+  double value,
+  InventoryAmountUnit? unit,
+) {
+  final hundredths = value / 10;
+  if (value >= 1000 && (hundredths - hundredths.round()).abs() < 1e-6) {
+    final number = productSearchNumber(l10n, value / 1000);
+    if (unit == InventoryAmountUnit.gram) {
+      return l10n.stockAmountKilograms(number);
+    }
+    if (unit == InventoryAmountUnit.milliliter) {
+      return l10n.stockAmountLiters(number);
+    }
+  }
+  return productSearchAmountText(l10n, value, unit);
+}
+
+/// A package size: "500 g", "1 kg", "200 ml", "6 × 1,5 l". Under a litre or
+/// a kilo it reads in ml or g (K18).
 String productSearchSizeText(
   AppLocalizations l10n,
   ProductSearchPackageSize size,
 ) {
+  final (value, symbol) = switch (size.symbol) {
+    'l' when size.value < 1 => (size.value * 1000, 'ml'),
+    'kg' when size.value < 1 => (size.value * 1000, 'g'),
+    _ => (size.value, size.symbol),
+  };
   final one =
-      _wholeKiloText(l10n, size.value, size.symbol) ??
+      _wholeKiloText(l10n, value, symbol) ??
       l10n.inventoryEatSheetAmountWithUnit(
-        productSearchNumber(l10n, size.value),
-        size.symbol,
+        productSearchNumber(l10n, value),
+        symbol,
       );
   final count = size.count;
   return count == null ? one : l10n.productSearchPackageCount(count, one);

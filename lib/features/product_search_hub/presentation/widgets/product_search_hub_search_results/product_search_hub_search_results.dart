@@ -6,6 +6,8 @@ import 'package:yamt/features/product_search_hub/application/'
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_row_end.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_list_top_fade.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_section_heading.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -81,39 +83,43 @@ class ProductSearchHubSearchResults extends StatelessWidget {
   Widget build(BuildContext context) {
     return Stack(
       children: [
-        CustomScrollView(
-          key: const Key('product_search_hub_search_result_list'),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          physics: const ClampingScrollPhysics(),
-          slivers: [
-            if (cardLine case final line?)
-              SliverToBoxAdapter(
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: ProductSearchGroupLineText(line: line),
+        ProductSearchListTopFade(
+          list: CustomScrollView(
+            key: const Key('product_search_hub_search_result_list'),
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            physics: const ClampingScrollPhysics(),
+            slivers: [
+              // The room below the search field (K83).
+              const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xs)),
+              if (cardLine case final line?)
+                SliverToBoxAdapter(
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: ProductSearchGroupLineText(line: line),
+                  ),
                 ),
-              ),
-            if (cardRows.isNotEmpty)
-              SliverToBoxAdapter(
-                child: _TopCard(rows: cardRows, rowBuilder: rowBuilder),
-              ),
-            if (brandRows.isNotEmpty) ...[
-              SliverToBoxAdapter(
-                child: ProductSearchSectionHeading(
-                  title: AppLocalizations.of(context)!
-                      .productSearchBrandHeading,
-                  line: brandLine,
+              if (cardRows.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: _TopCard(rows: cardRows, rowBuilder: rowBuilder),
                 ),
-              ),
-              SliverList.separated(
-                itemCount: brandRows.length,
-                separatorBuilder: (_, _) => const _RowRule(),
-                itemBuilder: (_, index) => rowBuilder(brandRows[index]),
-              ),
+              if (brandRows.isNotEmpty) ...[
+                SliverToBoxAdapter(
+                  child: ProductSearchSectionHeading(
+                    title: AppLocalizations.of(context)!
+                        .productSearchBrandHeading,
+                    line: brandLine,
+                  ),
+                ),
+                SliverList.separated(
+                  itemCount: brandRows.length,
+                  separatorBuilder: (_, _) => const _RowRule(),
+                  itemBuilder: (_, index) => rowBuilder(brandRows[index]),
+                ),
+              ],
+              SliverToBoxAdapter(child: _state(context)),
+              if (footer case final footer?) SliverToBoxAdapter(child: footer),
             ],
-            SliverToBoxAdapter(child: _state(context)),
-            if (footer case final footer?) SliverToBoxAdapter(child: footer),
-          ],
+          ),
         ),
         if (isSearching && brandRows.isNotEmpty)
           const LinearProgressIndicator(),

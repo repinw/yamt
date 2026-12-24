@@ -1866,7 +1866,8 @@ user may object: a product with its own package size brings that size
 (K66); for a product without one, the form asks for the size before it can
 be finished, and the item takes the size I enter, here 1000 g.)
 And: swapping it back to a plain food ("Produkt ersetzen", the plain food
-tapped in the sheet, "Ersetzen" on its values; product_search_hub K72, GF6)
+tapped in the sheet, "Ersetzen" in the replace bar below; product_search_hub
+K72, round 5 A1 of 2026-12-24, was: "Ersetzen" on its values page; GF6)
 makes it the plain food again, private.
 And (proposal 2026-12-22, coordinator, user may object; as an AI estimate
 behaves today): the same holds when I pick another product for it in
