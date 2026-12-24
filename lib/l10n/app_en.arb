@@ -6947,16 +6947,6 @@
   "@kochmodusPotsAdd": {
     "description": "Tile on the pots step that adds a kitchen utensil."
   },
-  "kochmodusPotEmptyWeight": "empty {grams} g",
-  "@kochmodusPotEmptyWeight": {
-    "description": "Line under a utensil tile on Töpfe: the utensil's empty weight.",
-    "placeholders": {
-      "grams": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "kochmodusPotsOr": "or",
   "@kochmodusPotsOr": {
     "description": "Word between two rules, between the pot tiles and the 'No pot' row on Töpfe."

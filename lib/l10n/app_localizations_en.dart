@@ -8412,15 +8412,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusPotsAdd => 'Add a pot or pan';
 
   @override
-  String kochmodusPotEmptyWeight(int grams) {
-    final intl.NumberFormat gramsNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String gramsString = gramsNumberFormat.format(grams);
-
-    return 'empty $gramsString g';
-  }
-
-  @override
   String get kochmodusPotsOr => 'or';
 
   @override

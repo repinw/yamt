@@ -7,6 +7,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/kitchen_utensil_edit_flow.dart';
+import 'package:yamt/features/kitchen_utensils/presentation/widgets/kitchen_utensil_tile.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_place.dart';
@@ -14,13 +15,14 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_pot_pick.d
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_counted_row.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pot_tile.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// "Utensilien": "Worin kochst du?" with its reason, the household's utensils
-/// as tiles with their empty weight, "Ohne Topf", "Zurück" to "Bereitlegen"
-/// and "Weiter · Kochen", which says what is missing while nothing is chosen.
+/// as tiles with their empty weight ([KitchenUtensilTile]), two in a row,
+/// under them the button that adds one, "Ohne Topf", "Zurück" to
+/// "Bereitlegen" and "Weiter · Kochen", which says what is missing while
+/// nothing is chosen.
 ///
 /// What is chosen comes in as [pick] and is kept by the page until it is
 /// stored. A utensil the cook adds here is chosen at once, like a tap on its
@@ -36,7 +38,7 @@ class KochmodusPotsStep extends ConsumerWidget {
     super.key,
   });
 
-  /// Key of the tile that adds a utensil.
+  /// Key of the button that adds a utensil.
   static const addKey = ValueKey<String>('kochmodus-pots-add');
 
   /// Key of "Weiter".
@@ -102,24 +104,6 @@ class KochmodusPotsStep extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final chosen = kochmodusPickedUtensils(view, pick);
     final ready = kochmodusPickReady(view, pick);
-    final tiles = [
-      for (final utensil in view.utensils)
-        KochmodusPotTile(
-          key: KochmodusPotsStep.potKey(utensil.id),
-          name: _utensilName(l10n, utensil),
-          sub: l10n.kochmodusPotEmptyWeight(utensil.weightGrams),
-          imagePath: utensil.imageStoragePath,
-          selected: pick.utensilIds.contains(utensil.id),
-          onTap: () => _toggle(utensil),
-        ),
-      KochmodusPotTile(
-        key: KochmodusPotsStep.addKey,
-        name: l10n.kochmodusPotsAdd,
-        selected: false,
-        isAdd: true,
-        onTap: () => unawaited(_add(context, ref)),
-      ),
-    ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -137,24 +121,17 @@ class KochmodusPotsStep extends ConsumerWidget {
                 style: textTheme.bodyMedium?.copyWith(color: colors.muted),
               ),
               const SizedBox(height: AppSpacing.md),
-              for (var i = 0; i < tiles.length; i += 2)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                  child: IntrinsicHeight(
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: AppSpacing.xs,
-                      children: [
-                        Expanded(child: tiles[i]),
-                        Expanded(
-                          child: i + 1 < tiles.length
-                              ? tiles[i + 1]
-                              : const SizedBox.shrink(),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              _Pots(
+                utensils: view.utensils,
+                chosenIds: pick.utensilIds,
+                onTap: _toggle,
+              ),
+              OutlinedButton.icon(
+                key: KochmodusPotsStep.addKey,
+                onPressed: () => unawaited(_add(context, ref)),
+                icon: const Icon(Icons.add_rounded),
+                label: Text(l10n.kochmodusPotsAdd),
+              ),
               KochmodusCountedRow(
                 selected: pick.counted,
                 onTap: () =>
@@ -201,6 +178,56 @@ class KochmodusPotsStep extends ConsumerWidget {
       _ => l10n.kochmodusPotsResultSeparate(chosen.length),
     };
   }
+}
+
+/// The tiles of [utensils], two in a row at every text size, their names all
+/// in one size.
+class _Pots extends StatelessWidget {
+  const new({
+    required this.utensils,
+    required this.chosenIds,
+    required this.onTap,
+  });
+
+  final List<KitchenUtensil> utensils;
+  final List<String> chosenIds;
+  final ValueChanged<KitchenUtensil> onTap;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final nameScaler = KitchenUtensilTile.nameScalerFor(
+        context,
+        utensils,
+        (constraints.maxWidth - AppSpacing.md) / 2,
+      );
+      return Column(
+        children: [
+          for (var i = 0; i < utensils.length; i += 2)
+            Padding(
+              padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: AppSpacing.md,
+                children: [
+                  for (final utensil in utensils.skip(i).take(2))
+                    Expanded(
+                      child: KitchenUtensilTile(
+                        key: KochmodusPotsStep.potKey(utensil.id),
+                        utensil: utensil,
+                        nameScaler: nameScaler,
+                        selected: chosenIds.contains(utensil.id),
+                        onTap: () => onTap(utensil),
+                      ),
+                    ),
+                  if (i + 1 == utensils.length) const Spacer(),
+                ],
+              ),
+            ),
+        ],
+      );
+    },
+  );
 }
 
 String _utensilName(AppLocalizations l10n, KitchenUtensil utensil) =>

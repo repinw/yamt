@@ -92,7 +92,6 @@ const lookBaseline = <String, Map<String, int>>{
         1,
     'lib/features/kochmodus/presentation/widgets/kochmodus_portion_line.dart':
         1,
-    'lib/features/kochmodus/presentation/widgets/kochmodus_pot_tile.dart': 1,
     'lib/features/kochmodus/presentation/widgets/kochmodus_to_weigh.dart': 1,
     'lib/features/meal_templates/presentation/widgets/meal_template_recipe_template_sheet/meal_template_clipboard_paste_card.dart':
         1,

@@ -4133,15 +4133,6 @@
   },
   "kochmodusPotsTitle": "Worin kochst du?",
   "kochmodusPotsAdd": "Topf oder Pfanne hinzufügen",
-  "kochmodusPotEmptyWeight": "leer {grams} g",
-  "@kochmodusPotEmptyWeight": {
-    "placeholders": {
-      "grams": {
-        "type": "int",
-        "format": "decimalPattern"
-      }
-    }
-  },
   "kochmodusPotsOr": "oder",
   "kochmodusPotsCountedTitle": "Ohne Topf",
   "kochmodusPotsCountedHint": "Wir zählen fertige Stücke, z. B. Pfannkuchen oder Frikadellen",
