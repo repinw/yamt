@@ -12,8 +12,8 @@ const _clearButton = Key('product_search_hub_search_clear_button');
 
 void main() {
   final hints = <String, (ProductSearchHubRouteArgs, String)>{
-    'Essen': (ways['Essen']!, 'Was hast du gegessen?'),
-    'Vorrat': (ways['Vorrat']!, 'Was kommt in den Vorrat?'),
+    'Essen': (ways['Essen']!, 'Essen suchen'),
+    'Vorrat': (ways['Vorrat']!, 'Vorrat auffüllen'),
     'Kombinieren': (ways['Kombinieren']!, 'Was kommt dazu?'),
     'Beleg': (beleg('HAFERFL ZART'), 'Was ist HAFERFL ZART?'),
     'Rezept': (rezept('250 g Haferflocken'), 'Lebensmittel suchen'),
@@ -39,7 +39,7 @@ void main() {
     final field = tester.getRect(find.byKey(searchFieldKey));
     expect(tester.getCenter(back).dx, lessThan(field.left + 8));
     expect(tester.getCenter(scan).dx, greaterThan(field.center.dx));
-    expect(find.text('Was hast du gegessen?'), findsOneWidget);
+    expect(find.text('Essen suchen'), findsOneWidget);
   });
 
   searchTest('K9: an empty field shows a microphone, typing shows an x that '
@@ -47,13 +47,13 @@ void main() {
     await openSearch(tester, ways['Essen']!);
     expect(find.byKey(_voiceButton), findsOneWidget);
     expect(find.byKey(_clearButton), findsNothing);
-    expect(find.text('Was hast du gegessen?'), findsOneWidget);
+    expect(find.text('Essen suchen'), findsOneWidget);
 
     await typeSearch(tester, 'Apfel');
     expect(find.byKey(_voiceButton), findsNothing);
     await tester.tap(find.byKey(_clearButton));
     await tester.pump();
-    expect(find.text('Was hast du gegessen?'), findsOneWidget);
+    expect(find.text('Essen suchen'), findsOneWidget);
     expect(find.byKey(_voiceButton), findsOneWidget);
   });
 

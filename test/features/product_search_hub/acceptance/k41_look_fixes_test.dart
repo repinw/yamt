@@ -94,7 +94,7 @@ void main() {
       textScale: 2,
     );
     final field = find.byKey(searchFieldKey);
-    final hint = find.text('Was hast du gegessen?');
+    final hint = find.text('Essen suchen');
     expectTextWhole(tester, hint);
     final hintHeight = tester.getSize(hint).height;
 

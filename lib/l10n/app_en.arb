@@ -164,11 +164,11 @@
   "productSearchHubRecentlySelectedLoadFailed": "Could not load recent products.",
   "productSearchHubRecentlySelectedRetryAction": "Retry",
   "productSearchHubRecentlySelectedEmptyState": "Your latest foods will show up here.",
-  "productSearchHintEat": "What did you eat?",
+  "productSearchHintEat": "Search foods",
   "@productSearchHintEat": {
     "description": "Hint in the empty search field when the cook searches in the diary (Essen)."
   },
-  "productSearchHintInventory": "What goes into stock?",
+  "productSearchHintInventory": "Fill up your stock",
   "@productSearchHintInventory": {
     "description": "Hint in the empty search field when the cook adds foods to the Vorrat."
   },

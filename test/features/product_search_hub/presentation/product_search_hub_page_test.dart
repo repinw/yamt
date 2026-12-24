@@ -303,7 +303,7 @@ void main() {
   ) async {
     await _pumpHarness(tester);
 
-    expect(find.text('What goes into stock?'), findsOneWidget);
+    expect(find.text('Fill up your stock'), findsOneWidget);
     expect(find.byKey(_searchFieldKey), findsOneWidget);
     expect(
       find.byKey(const Key('product_search_hub_search_barcode_action')),
@@ -327,7 +327,7 @@ void main() {
   testWidgets('the diary field asks what was eaten', (tester) async {
     await _pumpHarness(tester, args: const ProductSearchHubRouteArgs.diary());
 
-    expect(find.text('What did you eat?'), findsOneWidget);
+    expect(find.text('Search foods'), findsOneWidget);
   });
 
   testWidgets('the field of a receipt line asks what it is', (tester) async {

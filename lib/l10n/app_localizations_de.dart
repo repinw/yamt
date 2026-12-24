@@ -333,10 +333,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Hier erscheinen später deine letzten Lebensmittel.';
 
   @override
-  String get productSearchHintEat => 'Was hast du gegessen?';
+  String get productSearchHintEat => 'Essen suchen';
 
   @override
-  String get productSearchHintInventory => 'Was kommt in den Vorrat?';
+  String get productSearchHintInventory => 'Vorrat auffüllen';
 
   @override
   String get productSearchHintCombine => 'Was kommt dazu?';

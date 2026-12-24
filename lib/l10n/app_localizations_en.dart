@@ -328,10 +328,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your latest foods will show up here.';
 
   @override
-  String get productSearchHintEat => 'What did you eat?';
+  String get productSearchHintEat => 'Search foods';
 
   @override
-  String get productSearchHintInventory => 'What goes into stock?';
+  String get productSearchHintInventory => 'Fill up your stock';
 
   @override
   String get productSearchHintCombine => 'What goes with it?';

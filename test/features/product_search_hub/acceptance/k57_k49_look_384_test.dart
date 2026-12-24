@@ -107,8 +107,8 @@ void main() {
   });
 
   for (final entry in {
-    'Essen': 'Was hast du gegessen?',
-    'Vorrat': 'Was kommt in den Vorrat?',
+    'Essen': 'Essen suchen',
+    'Vorrat': 'Vorrat auffüllen',
   }.entries) {
     searchTest('K49: ${entry.key}, the hint "${entry.value}" stands on one '
         'line on 384 dp at text size 1.0, in the font size of 411 dp', (

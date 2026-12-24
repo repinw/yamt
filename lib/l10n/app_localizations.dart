@@ -647,13 +647,13 @@ abstract class AppLocalizations {
   /// Hint in the empty search field when the cook searches in the diary (Essen).
   ///
   /// In en, this message translates to:
-  /// **'What did you eat?'**
+  /// **'Search foods'**
   String get productSearchHintEat;
 
   /// Hint in the empty search field when the cook adds foods to the Vorrat.
   ///
   /// In en, this message translates to:
-  /// **'What goes into stock?'**
+  /// **'Fill up your stock'**
   String get productSearchHintInventory;
 
   /// Hint in the empty search field when the cook searches to combine a food into a meal (Kombinieren).

@@ -24,7 +24,7 @@ void main() {
       find.widgetWithIcon(IconButton, Icons.arrow_back_rounded),
     );
     expect(
-      tester.getTopLeft(find.text('Was hast du gegessen?')).dx,
+      tester.getTopLeft(find.text('Essen suchen')).dx,
       closeTo(back.right, 0.5),
       reason: 'the hint starts where it started',
     );

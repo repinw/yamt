@@ -154,7 +154,7 @@ void main() {
   searchTest('K49: at text size 1.0 on 411 dp the hint stands on one line, '
       'beside "Scannen" and the microphone', (tester) async {
     await openSearch(tester, ways['Essen']!, theme: AppTheme.light());
-    const text = 'Was hast du gegessen?';
+    const text = 'Essen suchen';
     final hint = find.text(text);
     expectTextWhole(tester, hint);
     final lineTops = tester
