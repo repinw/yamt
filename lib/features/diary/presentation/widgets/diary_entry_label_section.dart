@@ -40,7 +40,10 @@ EatHead diaryEntryHead({
     imageUrl: entry.imageUrl,
     imageBytes: imageBytes,
     icon: icons.shownIcon(entry.name, entry.icon),
-    foods: [for (final food in diaryBundleIngredients(icons, entry)) food.food],
+    foods: [
+      for (final food in diaryBundleIngredients(icons, entry, l10n.localeName))
+        food.food,
+    ],
     heroTag: HeroTags.loggedEntryImage(entry.id),
   );
 }

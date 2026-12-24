@@ -50,5 +50,6 @@ InputDecoration eatDockFieldDecoration(
     enabledBorder: line(colors.rule),
     focusedBorder: line(focus, AppFoodLabel.outline),
     errorBorder: line(error),
+    focusedErrorBorder: line(error, AppFoodLabel.outline),
   );
 }

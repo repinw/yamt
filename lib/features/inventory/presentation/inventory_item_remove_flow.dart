@@ -87,6 +87,8 @@ abstract final class InventoryItemRemoveFlow {
     InventoryItem item,
     ScaffoldMessengerState messenger,
   ) async {
+    // The question gave the number its keyboard back; a deed closes it.
+    FocusScope.of(context).focusedChild?.unfocus();
     final l10n = AppLocalizations.of(context)!;
     final hubMessenger = ScaffoldMessenger.of(context);
     final controller = ref.read(inventoryItemsControllerProvider.notifier);
@@ -109,6 +111,7 @@ abstract final class InventoryItemRemoveFlow {
     int amount,
     ScaffoldMessengerState messenger,
   ) async {
+    FocusScope.of(context).focusedChild?.unfocus();
     final l10n = AppLocalizations.of(context)!;
     final hubMessenger = ScaffoldMessenger.of(context);
     final controller = ref.read(inventoryItemsControllerProvider.notifier);

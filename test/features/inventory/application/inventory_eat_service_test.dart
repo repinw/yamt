@@ -139,6 +139,12 @@ class _RecordingServings implements GlobalFoodServingSuggestionRepository {
     required DateTime savedAt,
     String? globalFoodItemId,
   }) async {}
+
+  @override
+  Future<void> deleteOwnPortion({
+    required String foodFingerprint,
+    required String label,
+  }) async {}
 }
 
 final DateTime _now = DateTime.parse('2026-10-05T12:00:00Z');

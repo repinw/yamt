@@ -8,6 +8,7 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/application/diary_entry_food_service.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_own_portions.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_state.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_food_loading.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_details_state.dart';
@@ -153,6 +154,28 @@ class DiaryPlanDetailsController extends _$DiaryPlanDetailsController {
       );
     }
     return saved;
+  }
+
+  /// Deletes the portion [label] the user named. Returns false when deleting
+  /// failed.
+  Future<bool> deletePortion(String label) async {
+    final before = state;
+    if (before == null) {
+      return false;
+    }
+    final deleted = await deleteDiaryEntryPortion(
+      ref.read(diaryEntryFoodServiceProvider),
+      entry: before.plan,
+      item: before.amount.food?.item,
+      label: label,
+    );
+    if (deleted && ref.mounted) {
+      _update(
+        (current) =>
+            current.copyWith(amount: current.amount.withoutOwnPortion(label)),
+      );
+    }
+    return deleted;
   }
 
   /// Takes a picked day; the plan keeps its time of day.

@@ -105,11 +105,9 @@ class EatPageButtons extends StatelessWidget {
                 IconButton.filledTonal(
                   key: isDocked ? const Key('eat_dock_bin') : deleteKey,
                   tooltip: deleteTooltip ?? l10n.caloriesRemoveEntryAction,
-                  // What the bin opens comes without this keyboard.
-                  onPressed: () {
-                    FocusManager.instance.primaryFocus?.unfocus();
-                    delete();
-                  },
+                  // The question takes the keyboard while it is open and
+                  // gives it back when cancelled (K144).
+                  onPressed: delete,
                   icon: const Icon(Icons.delete_outline_rounded),
                 ),
               if (onDiary case final diary?)

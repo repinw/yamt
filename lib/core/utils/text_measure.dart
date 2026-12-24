@@ -89,6 +89,29 @@ double measureTextHeight(
   }
 }
 
+/// Height of [text] in [style] as `Text(text, style: style)` sets it over as
+/// many lines as [maxWidth] needs.
+double measureWrappedTextHeight(
+  BuildContext context,
+  String text,
+  TextStyle? style, {
+  required double maxWidth,
+}) {
+  final painter = TextPainter(
+    text: TextSpan(
+      style: rootTextStyle(context),
+      children: [_plainSpan(context, text, style)],
+    ),
+    textDirection: Directionality.of(context),
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout(maxWidth: maxWidth);
+  try {
+    return painter.height;
+  } finally {
+    painter.dispose();
+  }
+}
+
 /// Width of the longest word of [text] in [style], as `Text` sets it.
 double measureWidestWord(BuildContext context, String text, TextStyle? style) =>
     text

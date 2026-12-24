@@ -71,4 +71,12 @@ class _UnavailableGlobalFoodServingSuggestionRepository
   }) async {
     throw StateError('Firestore is unavailable.');
   }
+
+  @override
+  Future<void> deleteOwnPortion({
+    required String foodFingerprint,
+    required String label,
+  }) async {
+    throw StateError('Firestore is unavailable.');
+  }
 }

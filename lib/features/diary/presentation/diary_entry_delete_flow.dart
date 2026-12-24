@@ -76,6 +76,8 @@ abstract final class DiaryEntryDeleteFlow {
     required CalorieEntry entry,
     required bool restoreToInventory,
   }) async {
+    // The question gave the number its keyboard back; a deed closes it.
+    FocusScope.of(context).focusedChild?.unfocus();
     final container = ProviderScope.containerOf(context, listen: false);
     final messenger = ScaffoldMessenger.of(context);
     final l10n = AppLocalizations.of(context)!;

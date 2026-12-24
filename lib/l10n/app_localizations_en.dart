@@ -1151,6 +1151,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eatDockSaveFailed => 'We couldn\'t save the portion.';
 
   @override
+  String get eatDockDeleteFailed => 'Couldn\'t delete the portion';
+
+  @override
+  String eatDockDeletePortionQuestion(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get eatDockDeletePortionAction => 'Delete';
+
+  @override
   String eatDockOnlyLeft(String amount) {
     return 'Only $amount left';
   }
@@ -1158,11 +1169,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String eatPageHeadLine(String brand, String details) {
     return '$brand · $details';
-  }
-
-  @override
-  String eatPageHeadEnergy(String value) {
-    return 'Energy $value';
   }
 
   @override
@@ -1179,7 +1185,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eatPotTakeOutHint =>
-      'Then tare the scale and enter the grams you took.';
+      'Then set the scale to 0 and enter the grams you took.';
+
+  @override
+  String get eatPotTooLight => 'Not heavier than the empty pot';
 
   @override
   String get eatPageRest => 'Rest';
@@ -1359,7 +1368,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String eatPageMark(String label, String amount) {
-    return '$label $amount';
+    return '$label ($amount)';
   }
 
   @override
@@ -1763,7 +1772,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String preparedMealPortionsRemaining(String remaining, int total) {
-    return '$remaining/$total portions';
+    return '$remaining of $total portions';
   }
 
   @override
@@ -4108,7 +4117,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String caloriesBundlePortions(String consumed, int total) {
-    return '$consumed/$total portions';
+    return '$consumed of $total portions';
   }
 
   @override

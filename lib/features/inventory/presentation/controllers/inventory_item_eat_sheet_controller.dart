@@ -161,6 +161,42 @@ class InventoryItemEatSheetController
     return true;
   }
 
+  /// Deletes the user's own portion [name]. When the number counted it, the
+  /// amount stays and counts the unit. Returns false when deleting failed.
+  Future<bool> deletePortion(String name) async {
+    final service = ref.read(inventoryServingSuggestionServiceProvider);
+    try {
+      await service.deleteOwnPortion(
+        foodFingerprint: state.calculator.item.resolvedFoodFingerprint,
+        label: name,
+      );
+    } on Object catch (error, stackTrace) {
+      developer.log(
+        'Failed to delete a portion.',
+        name: 'InventoryItemEatSheetController',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return false;
+    }
+    if (!ref.mounted) return true;
+    final kept = state.portion?.name == name ? withUnit(state) : state;
+    final learned = kept.learned;
+    state = withLearned(
+      kept.copyWith(didEditAmount: true),
+      GlobalFoodServingSuggestionSet(
+        personalSuggestion: learned.personalSuggestion,
+        globalSuggestions: learned.globalSuggestions,
+        ownPortions: [
+          for (final portion in learned.ownPortions)
+            if (portion.label?.trim().toLowerCase() != name.toLowerCase())
+              portion,
+        ],
+      ),
+    );
+    return true;
+  }
+
   /// Sets the inedible amount field text.
   void setInedibleAmountText(String text) {
     state = state.copyWith(

@@ -244,29 +244,6 @@ class DiaryEntryDetailsState {
     );
   }
 
-  /// The portion [label] of [amount] among the user's own, in place of one of
-  /// that name, counted once.
-  DiaryEntryDetailsState withOwnPortion(String label, double amount) {
-    final current = food;
-    final own = ServingSizeSuggestion(
-      amount: amount,
-      unit: entry.consumedUnit,
-      label: label,
-    );
-    return copyWith(
-      food: (
-        item: current?.item,
-        ownPortions: [
-          for (final other
-              in current?.ownPortions ?? const <ServingSizeSuggestion>[])
-            if (other.label?.trim().toLowerCase() != label.trim().toLowerCase())
-              other,
-          own,
-        ],
-      ),
-    ).pick(EatPortion(name: label, amount: amount));
-  }
-
   static EatPortion? _storedPortion(CalorieEntry entry) {
     final name = entry.portionLabel?.trim() ?? '';
     final amount = entry.portionAmount;

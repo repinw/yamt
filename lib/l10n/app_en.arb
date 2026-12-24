@@ -1141,6 +1141,23 @@
   "@eatDockSaveFailed": {
     "description": "Error shown when a remembered portion could not be saved."
   },
+  "eatDockDeleteFailed": "Couldn't delete the portion",
+  "@eatDockDeleteFailed": {
+    "description": "Error shown when a remembered portion could not be deleted from the eat dock."
+  },
+  "eatDockDeletePortionQuestion": "Delete “{name}”?",
+  "@eatDockDeletePortionQuestion": {
+    "description": "Title of the question before a remembered portion is deleted from the eat dock; {name} is the portion name.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eatDockDeletePortionAction": "Delete",
+  "@eatDockDeletePortionAction": {
+    "description": "Confirm button that deletes a remembered portion from the eat dock."
+  },
   "eatDockOnlyLeft": "Only {amount} left",
   "@eatDockOnlyLeft": {
     "description": "Hint on the eat dock that the stock holds only this amount; no full stop on purpose.",
@@ -1162,15 +1179,6 @@
       }
     }
   },
-  "eatPageHeadEnergy": "Energy {value}",
-  "@eatPageHeadEnergy": {
-    "description": "First line of the macros at the top of an eat page at large text: the energy of the entered amount; {value} is already formatted, for example '170 kcal' or '–'.",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "eatPotWeighTitle": "Pot on the scale",
   "eatPotWeighReminder": "Water may have evaporated since the last weighing. Weigh the pot again so it is right for everyone.",
   "eatPotNetWeight": "− empty pot {tare} g = {net} g in the pot",
@@ -1184,7 +1192,11 @@
       }
     }
   },
-  "eatPotTakeOutHint": "Then tare the scale and enter the grams you took.",
+  "eatPotTakeOutHint": "Then set the scale to 0 and enter the grams you took.",
+  "eatPotTooLight": "Not heavier than the empty pot",
+  "@eatPotTooLight": {
+    "description": "Hint when the weighed pot is not heavier than the empty pot, so no food is in it."
+  },
   "eatPageRest": "Rest",
   "eatPageRestHint": "Rest takes everything in the pot, so the sum is right without a scale.",
   "eatPagePlanReminderHint": "A plan counts only once every row is filled. Until then it is a reminder without kcal.",
@@ -1315,7 +1327,7 @@
   "@eatPageRecentMark": {
     "description": "Ruler chip name for the amount eaten last time, e.g. Last 80 g."
   },
-  "eatPageMark": "{label} {amount}",
+  "eatPageMark": "{label} ({amount})",
   "@eatPageMark": {
     "placeholders": {
       "label": {
@@ -1563,7 +1575,7 @@
   "preparedMealUnassignAction": "Remove assignment",
   "preparedMealUnassignFailed": "Assignment could not be removed.",
   "preparedMealEditDeleteRowAction": "Delete row",
-  "preparedMealPortionsRemaining": "{remaining}/{total} portions",
+  "preparedMealPortionsRemaining": "{remaining} of {total} portions",
   "@preparedMealPortionsRemaining": {
     "placeholders": {
       "remaining": {
@@ -3381,7 +3393,7 @@
       }
     }
   },
-  "caloriesBundlePortions": "{consumed}/{total} portions",
+  "caloriesBundlePortions": "{consumed} of {total} portions",
   "@caloriesBundlePortions": {
     "placeholders": {
       "consumed": {

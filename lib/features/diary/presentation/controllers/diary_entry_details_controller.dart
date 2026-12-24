@@ -7,6 +7,7 @@ import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/application/diary_entry_food_service.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_own_portions.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_state.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_food_loading.dart';
 import 'package:yamt/features/inventory/domain/eat_portion.dart';
@@ -66,6 +67,25 @@ class DiaryEntryDetailsController extends _$DiaryEntryDetailsController {
       _update((current) => current.withOwnPortion(label, amount));
     }
     return saved;
+  }
+
+  /// Deletes the portion [label] the user named. Returns false when deleting
+  /// failed.
+  Future<bool> deletePortion(String label) async {
+    final before = state.value;
+    if (before == null) {
+      return false;
+    }
+    final deleted = await deleteDiaryEntryPortion(
+      ref.read(diaryEntryFoodServiceProvider),
+      entry: before.entry,
+      item: before.food?.item,
+      label: label,
+    );
+    if (deleted && ref.mounted) {
+      _update((current) => current.withoutOwnPortion(label));
+    }
+    return deleted;
   }
 
   /// Shows the entry in [mealType] while the move saves. Returns the move to

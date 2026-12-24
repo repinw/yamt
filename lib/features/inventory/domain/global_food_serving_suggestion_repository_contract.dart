@@ -10,8 +10,9 @@ abstract interface class GlobalFoodServingSuggestionRepository {
     int limit = 5,
   });
 
-  /// The portions the user named for the food, smallest first. Throws when
-  /// the read fails.
+  /// The portions the user named for the food, smallest first. Without a
+  /// connection these are the ones the phone holds, maybe none. Throws when
+  /// the read fails otherwise.
   Future<List<ServingSizeSuggestion>> readOwnPortions({
     required String foodFingerprint,
   });
@@ -40,5 +41,13 @@ abstract interface class GlobalFoodServingSuggestionRepository {
     required String label,
     required DateTime savedAt,
     String? globalFoodItemId,
+  });
+
+  /// Deletes the portion that this user named [label] for the food, in any
+  /// case of its letters. Throws when nothing can be deleted. Offline the
+  /// portion goes from the phone at once and from the server later.
+  Future<void> deleteOwnPortion({
+    required String foodFingerprint,
+    required String label,
   });
 }

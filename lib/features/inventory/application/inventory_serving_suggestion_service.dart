@@ -95,6 +95,18 @@ class InventoryServingSuggestionService {
       savedAt: savedAt,
     );
   }
+
+  /// Deletes the portion the user named [label]. A failure reaches the
+  /// caller, so that the page can tell the user.
+  Future<void> deleteOwnPortion({
+    required String foodFingerprint,
+    required String label,
+  }) {
+    return _repository.deleteOwnPortion(
+      foodFingerprint: foodFingerprint,
+      label: label,
+    );
+  }
 }
 
 /// The inventory serving suggestion service provider.

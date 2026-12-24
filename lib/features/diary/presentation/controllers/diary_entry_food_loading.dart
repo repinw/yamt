@@ -65,3 +65,25 @@ Future<bool> saveDiaryEntryPortion(
     return false;
   }
 }
+
+/// Deletes the portion [label] of the food of [entry]. Returns false when
+/// deleting failed.
+Future<bool> deleteDiaryEntryPortion(
+  DiaryEntryFoodService service, {
+  required CalorieEntry entry,
+  required InventoryItem? item,
+  required String label,
+}) async {
+  try {
+    await service.deletePortion(entry: entry, item: item, label: label);
+    return true;
+  } on Object catch (error, stackTrace) {
+    developer.log(
+      'Failed to delete a portion.',
+      name: _logName,
+      error: error,
+      stackTrace: stackTrace,
+    );
+    return false;
+  }
+}

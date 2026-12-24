@@ -81,7 +81,7 @@ final class DiaryEntryDetailsControllerProvider
 }
 
 String _$diaryEntryDetailsControllerHash() =>
-    r'fe78b9f836f841745a2de4537b98f6e177846ca7';
+    r'f47aa3b4a501ce23efadf8d62fa0b49bba9ac1e1';
 
 /// Controller of the details page of one logged diary entry.
 ///

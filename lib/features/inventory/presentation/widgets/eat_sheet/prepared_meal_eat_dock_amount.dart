@@ -54,10 +54,16 @@ EatDockAmount preparedMealEatDockAmount({
         ? portionName
         : l10n.eatDockPickedPortion(portionName, weight),
     rows: isInPot
-        ? [(label: l10n.eatPagePotUnit, isSelected: true, onPick: () {})]
+        ? [
+            EatDockRow(
+              label: l10n.eatPagePotUnit,
+              isSelected: true,
+              onPick: () {},
+            ),
+          ]
         : [
             if (calculator.canUseGrams)
-              (
+              EatDockRow(
                 label: l10n.eatDockGrams,
                 isSelected: inGrams,
                 // Grams keep the amount.
@@ -65,14 +71,14 @@ EatDockAmount preparedMealEatDockAmount({
                   if (!inGrams) controller.switchMode();
                 },
               ),
-            (
+            EatDockRow(
               label: weight == null
                   ? portionName
                   : l10n.eatPageMark(portionName, weight),
               isSelected: !inGrams,
               onPick: controller.pickPortions,
             ),
-            (
+            EatDockRow(
               // A meal weighed in its pot is emptied with "Rest".
               label: l10n.eatPageMark(
                 state.offersRest ? l10n.eatPageRest : l10n.eatPageAll,

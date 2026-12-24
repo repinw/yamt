@@ -164,6 +164,7 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
             onChanged: controller.setAmountText,
             onPickPortion: controller.pickPortion,
             onSavePortion: controller.addPortion,
+            onDeletePortion: controller.deletePortion,
           )
         : null;
   }
