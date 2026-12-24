@@ -1165,10 +1165,21 @@ the start), "Welches nimmst du?" asks right after the weight is taken
 over (proposal 2026-12-23, user may object):
 | Line                                         | I take over 5 g, then             | Afterwards                                                        |
 | -------------------------------------------- | --------------------------------- | ----------------------------------------------------------------- |
-| "Salz", "zählt nicht mit" from the start     | pick "Meersalz"                   | the line counts with 5 g of "Meersalz"                            |
+| "Salz", "zählt nicht mit" from the start     | pick "Meersalz", an item kept in g or with a pack size | the line counts with 5 g of "Meersalz"                |
+| "Salz", "zählt nicht mit" from the start     | pick "Meersalz", an item counted in packs with no pack size | the tile shows "5 g"; "In den Vorrat legen" waits, and the page says "Salz: anderes Lebensmittel wählen oder entfernen" |
 | "Salz", "zählt nicht mit" from the start     | close the question without a pick | nothing changes: "zählt nicht mit"; "In den Vorrat legen" never waits for it |
 | "2 TL Paprikapulver", "Nicht wiegen" on my own pick, the cooking page open ever since | (no question) | the line counts with 5 g of my own pick from before |
 | the same, but the cooking page was closed and opened again since "Nicht wiegen" | the question asks; pick "Paprika edelsüß" | the line counts with 5 g of "Paprika edelsüß"; closing it changes nothing |
+And: in the row with the pack item and no pack size, nobody knows how much
+of a pack 5 g are, so the 5 g are not left out without a word (before, they
+were missing silently). Each of these lets me finish: another food for the
+line ("Welches nimmst du?", an item kept in g or with a pack size), "Nicht
+wiegen", "Weglassen", or removing the line; then "In den Vorrat legen" no
+longer waits for it and the text is gone (proposal 2026-12-24, user may
+object).
+And: a line that nobody weighed ("Salz", "etwas Öl", "zählt nicht mit")
+never makes "In den Vorrat legen" wait, whatever its item is counted in
+(proposal 2026-12-24, user may object).
 And: the app picks no item itself.
 And: "Weglassen" and "Nicht wiegen" hold for this cooking only: after "In
 den Vorrat legen" the recipe still has "1 Zwiebel" as before.
@@ -1402,7 +1413,7 @@ or l:
 - The recipe does not change.
 | Lines of this cooking                              | I say or type        | Afterwards                                                                 |
 | -------------------------------------------------- | -------------------- | -------------------------------------------------------------------------- |
-| "1 Prise Salz", "zählt nicht mit", no item         | say "5 g Salz"       | "Welches nimmst du?" asks; pick "Meersalz": the line counts with 5 g of it; no new line |
+| "1 Prise Salz", "zählt nicht mit", no item         | say "5 g Salz"       | "Welches nimmst du?" asks; pick "Meersalz" (kept in g or with a pack size): the line counts with 5 g of it; no new line; a pack item with no size waits as in K41 |
 | the same                                           | type "5 g Salz"      | the same as said                                                           |
 | the same                                           | say "5 g Salz", close the question without a pick | nothing changes: "zählt nicht mit"; no new line; "In den Vorrat legen" does not wait for it |
 | "1 Prise Salz", "Nicht wiegen" on my own pick, the cooking page open ever since | say "5 g Salz" | no question; the line counts with 5 g of my pick from before (K41) |
