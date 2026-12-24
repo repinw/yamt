@@ -647,6 +647,8 @@ Phone only: the exact orange tone.
 #### R7 – Entries keep their macros and amount
 Source: issue #1002; user decision 2026-11-19.
 Given: an entry with protein, carbs and fat and an amount, e.g. "400 g" or "1/3 Portionen".
+(Changed 2026-12-24, inventory K146, session proposal, user may object: the
+portion amount now reads "1 von 3 Portionen".)
 When: it stands under its meal.
 Then: it still shows its macro line and the amount on the right, as today.
 

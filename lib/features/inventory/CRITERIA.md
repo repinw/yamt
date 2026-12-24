@@ -2228,6 +2228,9 @@ The list opens upwards from the field and lists, from the top: "Gramm",
 the portions from the smallest to the largest as "<Name> <Menge>", then
 "Zuletzt <Menge>", then "Alles <Menge>", then "+ Neue Portion". The closed
 field reads "Gramm" or "<Name> (<Menge>)", e.g. "Klein (90 g)".
+(Changed 2026-12-24, K140, session proposal, user may object: the rows read
+"<Name> (<Menge>)", "Zuletzt (<Menge>)", "Alles (<Menge>)"; the tables here
+and in K106, K107, K111 keep the old text, read them with brackets.)
 Package rows ("¼ Packung", "½ Packung", "Packung") stand among the portions,
 sorted by their amount like every portion (proposal). A portion or package
 row that is more than is left is left out, as on board G4 (proposal). A
@@ -3384,3 +3387,178 @@ Must not: kcal, a kcal tag or a kcal pill on or beside the main button of a
 head page.
 Not changed: pages without the head of K125 (for example the quick entry)
 keep their button as today.
+
+## Small findings of the phone test #1062 (2026-12-24)
+
+Source for this section: the phone test of #1062 on 2026-12-24
+(`essen-seite-mocks/handytest-1062-funde.md`, findings named by number);
+the orchestrator's brief of 2026-12-24. Everything not marked as a user
+word is a session proposal of 2026-12-24; the user may object. Finding 7 is
+already K138 and gets no criterion here.
+
+### K140 – A portion row shows its amount in brackets
+Source: finding 14 ("Löffel 1/2 15 g" reads like "1/2 15"; with brackets,
+as in the closed field, it reads better); K105 (the closed field
+"<Name> (<Menge>)"); proposal for every other row.
+Rule: in every portion list of a head page (food, cooked meal, diary entry,
+plan page), a row with an amount reads "<Name> (<Menge>)", the same text as
+the closed field after picking it. "Zuletzt" and "Alles" follow it. Rows
+without an amount stay as they are.
+
+| Row today          | Row now               |
+| ------------------ | --------------------- |
+| Löffel 1/2 15 g    | Löffel 1/2 (15 g)     |
+| Portion 150 g      | Portion (150 g)       |
+| ¼ Packung 125 g    | ¼ Packung (125 g)     |
+| Zuletzt 120 g      | Zuletzt (120 g)       |
+| Alles 320 g        | Alles (320 g)         |
+| Alles 10 Stück     | Alles (10 Stück)      |
+| Alles 4 Portionen  | Alles (4 Portionen)   |
+| Portion 380 g (cooked meal) | Portion (380 g) |
+| Gramm, Milliliter, Stück (no weight), Topf, Anders teilen, + Neue Portion | unchanged, no brackets |
+
+And: the lists of K105, K106, K107, K111, K112 and diary AM write the rows
+the old way; their order, which rows stand and what a pick does stay; only
+the text of the row changes as here.
+Must not: a name and its amount with only a space between them.
+
+### K141 – A long portion list shows that it goes on
+Source: finding 13 (seven rows: "Schüssel" cut at the edge, only a thin
+strip of it showed; that the list scrolls was hard to see); proposal.
+Given: a food with more portion rows than fit into the open list above the
+dock.
+Then: the last visible row is cut through about its middle, so half of its
+text shows, or it fades out, and the list scrolls to the rest.
+Must not: a last row of which only a strip of a few dp shows; a list that
+ends exactly at a row edge while more rows follow.
+And: a list that fits shows all rows whole, without fade.
+Phone only: whether one sees at once that the list goes on.
+
+### K142 – The pot weight is checked when I am done typing
+Source: finding 26 (with the first digit at once red "Nicht schwerer als
+der leere Behälter", while still typing; "Planen" vanished and came back;
+the dock grew twice and almost covered the table); proposal.
+Given: "Chili sin Carne", weighed in its pot, empty pot 646 g (K111); the
+field "Topf auf der Waage" is open.
+
+| I do                                         | Error line | Main button and "Planen" |
+| -------------------------------------------- | ---------- | ------------------------ |
+| type 7                                       | none       | both stay where they are, locked |
+| type 7, 9 (79)                               | none       | stay, locked             |
+| type 7, 9, 1 (791)                           | none       | stay, can be tapped      |
+| type 5, 0, 0 and press the keyboard's done key | "Nicht schwerer als der leere Topf" (K143) | stay, locked |
+| type 5, 0, 0 and leave the field (tap the number) | the same | the same               |
+| type 5, 0, 0 and wait one second             | the same   | the same                 |
+| after the error, delete the digits and type 8, 0, 0 | stays until the weight is heavier than 646 g; at 800 it is gone | locked until then; at 800 both can be tapped |
+
+Rule: while I type, no error line shows; it shows only after the done key,
+after leaving the field, or after one second without a key. A weight not
+heavier than the empty pot can never be saved: the main button and the
+arrow of "Planen" are locked meanwhile, as in K109, also before the error
+shows.
+And: "Planen" never vanishes while I type; it stays in its place, locked
+or not.
+And: the dock keeps its height while I type; it may change only when the
+error line comes or goes, not with each key.
+
+### K143 (Look): "Topf auf der Waage" is a filled field with "g"
+Source: finding 27 (empty, the field was only a line without "g" and did
+not look like a field; at the top "Topf", in the red line "Behälter");
+orchestrator 2026-12-24; Input fields 2026-12-23 (user "1, gefüllt", as
+K119); the word: proposal ("Topf" stands in 23 German texts of the app,
+"Behälter" in 4, all of them in the cookbook).
+Then: the field of "Topf auf der Waage", on the eat page of a cooked meal
+and in "Gewicht ändern", looks as K119 says (filled, corners 12, the line
+per state), and shows "g" after the number, also when empty.
+And: the page uses one word for the pot: the error line reads "Nicht
+schwerer als der leere Topf" (English: "Not heavier than the empty pot").
+The cookbook keeps "Behälter" where it says it today.
+Must not: a field drawn only as a line; "g" only after the first digit;
+"Topf" and "Behälter" on the same page.
+
+### K144 – A cancelled dialog leaves the keyboard as it was
+Source: finding 24 (after "Abbrechen" in "Gewicht ändern" the keyboard
+opened again, though it was closed before); proposal for the other dialogs.
+Rule: a dialog or sheet opened from a head page ("Gewicht ändern", the bin's
+question K113, the X question D6, the delete question of K147) that I close
+with "Abbrechen", system back or a tap beside it leaves the keyboard as it
+was before it opened.
+
+| Before the dialog                    | After "Abbrechen"                          |
+| ------------------------------------ | ------------------------------------------ |
+| keyboard closed, number at rest (K138) | keyboard closed, number at rest          |
+| keyboard open for the number         | keyboard open for the number, its text as before |
+
+Must not: the keyboard opening by itself after a dialog closed.
+
+### K145 – No inedible share for food measured in ml
+Source: finding 36 ("Nicht essbaren Anteil abziehen" also showed for milk,
+which makes no sense); user rule 2026-12 (no word lists in matchers);
+proposal.
+Rule: "Nicht essbaren Anteil abziehen" (K118) shows only for food measured
+in grams. Which food has a peel is not guessed from its name.
+
+| Food                                       | "Nicht essbaren Anteil abziehen" |
+| ------------------------------------------ | -------------------------------- |
+| Vorrat "Milch", 1000 ml                    | not shown                        |
+| search "Orangensaft", measured in ml       | not shown                        |
+| Vorrat "Banane", in grams                  | shown, as today                  |
+| Vorrat "Speisequark", in grams             | shown, as today (no guess by name) |
+| an entry that already has an inedible share | shown with its value, as today  |
+
+### K146 – Numbers follow the language; portions read "x von y"
+Source: orchestrator 2026-12-24 (on a diary entry of a meal "133.3 g" with
+a point; "1/3 Portionen"); diary K60 ("x von y Portionen"); the Vorrat rows
+("1 von 3 Portionen"); proposal.
+Rule: every number with decimals on a head page uses the decimal mark of the
+app's language, also in the ingredient list, the line under the name and
+the table header. Thousands marks stay as each criterion gives them (kcal
+"3.480 kcal", K127; grams as today). A count of portions reads "<x> von <y>
+Portionen" (English "<x> of <y> portions"), never with a slash.
+
+| Where                                        | German             | English           |
+| -------------------------------------------- | ------------------ | ----------------- |
+| ingredient row of a meal entry, 133,3 g      | "133,3 g"          | "133.3 g"         |
+| a meal entry eaten as one of three portions  | "1 von 3 Portionen" | "1 of 3 portions" |
+| two of four portions                         | "2 von 4 Portionen" | "2 of 4 portions" |
+| one and a half of four portions              | "1,5 von 4 Portionen" | "1.5 of 4 portions" |
+
+And: the diary list shows the same "x von y Portionen" for such an entry
+(diary R7 gives "1/3 Portionen" as an example; it now reads "1 von 3
+Portionen").
+Must not: "133.3 g" in German; "1/3 Portionen".
+
+### K147 – An own portion can be deleted from the list
+Source: finding 10; user 2026-12-24 ("ja, löschbar", to the question
+whether own portions can be deleted in the list, with a question before
+it); the how: proposal.
+Given: "Haferflocken" with my own portion "Schüssel" of 250 g (K108) and the
+product's portion "Portion" of 40 g.
+Then: in the open portion list the row "Schüssel (250 g)" has a small X at
+its right end; "Portion (40 g)" has none.
+When: I tap the X.
+Then: the app's usual question asks "„Schüssel (250 g)“ löschen?" with
+"Abbrechen" and "Löschen" (English: "Delete “Schüssel (250 g)”?", "Cancel",
+"Delete").
+When: I tap "Löschen".
+Then: the row is gone, the list stays open, and "Schüssel" no longer shows
+for this food on any page.
+When: I tap "Abbrechen" instead.
+Then: nothing changes; the list stays open (K144).
+
+| Case                                                   | What happens                                               |
+| ------------------------------------------------------ | ---------------------------------------------------------- |
+| the field reads "Schüssel (250 g)", 2                  | the field becomes "Gramm" with 500, so the amount stays (ml for a drink) |
+| "Zuletzt" was 1 "Schüssel" (250 g)                     | "Zuletzt (250 g)" stays; it is an amount, not the portion  |
+| diary entries counted as 2× "Schüssel"                 | unchanged: they keep their text and their grams            |
+| plans with "Schüssel"                                  | unchanged, as diary entries                                |
+| no connection                                          | the row goes at once; the delete reaches the server later, as the saving of a portion does |
+| my other phone                                         | the portion is gone there too, after it syncs             |
+| another member of the household                        | nothing changes: own portions belong to me alone, they never saw it |
+| I make "Schüssel" again with "+ Neue Portion", 300 g   | a new "Schüssel (300 g)"; the old 250 g does not come back |
+
+Rows without an X: "Gramm", "Milliliter", "Stück" and package rows,
+"Zuletzt", "Alles", "+ Neue Portion", the product's or the shared portions
+of a food, and the rows of a cooked meal ("Portion", "Topf", "Anders
+teilen").
+Must not: a delete without the question; an X on a portion I did not make.
