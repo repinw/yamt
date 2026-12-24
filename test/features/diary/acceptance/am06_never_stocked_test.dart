@@ -111,8 +111,8 @@ void main() {
         expect(find.text('In den Vorrat zurücklegen'), findsNothing);
         expect(app.diary.entries, hasLength(1), reason: 'nothing deleted yet');
 
-        await tapDeed(tester);
-        await settleDirectEat(tester);
+        await tapDeed(tester, settle: false);
+        await settleBriefly(tester);
 
         expect(app.diary.entries, isEmpty);
         expect(await vorratRows(app), after, reason: 'the Vorrat is unchanged');
@@ -162,8 +162,8 @@ void main() {
       final (app, after) = await _eatAndOpen(tester, banane());
       await tapBin(tester);
       expect(questionIsOpen(), isTrue, reason: 'the confirm dialog');
-      await tapDeed(tester);
-      await settleDirectEat(tester);
+      await tapDeed(tester, settle: false);
+      await settleBriefly(tester);
       expect(app.diary.entries, isEmpty);
 
       await tester.tap(find.text('Rückgängig').last);

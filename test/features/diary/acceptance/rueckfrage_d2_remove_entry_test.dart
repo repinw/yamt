@@ -229,7 +229,9 @@ void main() {
           matching: find.byKey(stockQuestionCloseKey),
         );
         expect(close, findsOneWidget, reason: 'an X inside the dialog');
-        final box = tester.getRect(dialog());
+        final box = tester.getRect(
+          find.descendant(of: dialog(), matching: find.byType(Material)).first,
+        );
         final x = tester.getCenter(close);
         expect(x.dx, greaterThan(box.center.dx), reason: 'at the right');
         expect(x.dy, lessThan(box.top + box.height / 3), reason: 'at the top');
