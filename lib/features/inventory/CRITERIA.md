@@ -2854,10 +2854,15 @@ the row stays where it is today.
 Source: User 2026-12-24 ("wir nehmen kopf 1."; finding 20); boards P1-foto,
 P1-icon, P1-lang, S-zu, S-gericht, S-vorrat, S-tagebuch, Z1; sizes:
 `gen3.py`.
-Then: every head page shows, from the top: the top row (K126); the picture
-on the left, 112 dp square, corners rounded 16, 20 dp from the left edge;
-right of it, 14 dp away, the name, and under the name one small grey line
-(K130); under picture and name the three macros (K127).
+Then: every head page shows, from the top: the top row (K126); on the left,
+20 dp from the edge, one piece 112 dp wide with corners rounded 16: the
+picture, 88 high, and right below it the kcal strip, 28 high (K127); right
+of the piece, 14 dp away, the name, and under the name one small grey line
+(K130); under piece and name the three macros (K127).
+Changed 2026-12-24 (user, "auch oben, da fehlt kcal"; picture
+`kopf-mit-kcal.png`, boards P1-foto, P1-icon, P1-lang, S-gericht): the
+picture was a 112 square; now it is 112 × 88 over the kcal strip. Without a
+strip (K127, K131) the picture fills the whole 112 square.
 The name is large: 26 at text size 1.0 (boards P1-foto, P1-icon); a long
 name may be a little smaller, not below 22 at text size 1.0 (board P1-lang);
 it shows every word (K58, K129), and a word too long for its line makes it
@@ -2950,9 +2955,33 @@ A value shows with at most one decimal and a whole value stays whole, as
 the table does (K97). A missing value shows "–" with its word under it; the
 word never goes away (proposal: the three places stay fixed, as the table
 marks an unknown value with "–").
-Must not: kcal in the head (the boards show kcal only on the main button
-and in the table); a macro in another order; a value that differs from the
-table.
+Must not: a macro in another order; a value that differs from the table.
+Retired 2026-12-24: "Must not: kcal in the head" (user, "auch oben, da fehlt
+kcal").
+
+The kcal in the head (changed 2026-12-24; user "auch oben, da fehlt kcal";
+picture `kopf-mit-kcal.png`): under the picture stands the kcal strip, light,
+with the kcal in dark bold type, e.g. "170 kcal". Its kcal are always the
+kcal of the table's Brennwert row (its right column) and of the main
+button, and follow every key and pick with them, for the same amount as the
+macros (table above).
+
+| Page and amount                                         | Strip                     |
+| ------------------------------------------------------- | ------------------------- |
+| Speisequark (68 kcal per 100 g), "Gramm", 250           | "170 kcal"                |
+| the same, I type 1, 8, 0                                | "122 kcal"                |
+| cooked meal "Chili sin Carne", "Portion (290 g)", 1     | "157 kcal" (board S-gericht) |
+| Kombinieren, the four foods of board Z1                 | "470 kcal", as its table  |
+| "In den Vorrat", pack 500 g, "Packungen" 2              | "340 kcal", one pack, as the table |
+| "Eier", 2 "Stück", no weight (the table shows "–")      | "– kcal" (proposal)       |
+| a food without any values (no table), or the table has no Brennwert row | no strip; the picture fills the 112 square (proposal, as the search shows a picture without kcal strip) |
+
+The strip uses whole kcal with a dot for thousands, "3.480 kcal", as the
+table; the text stays whole on one line (proposal).
+Light mode: the strip stays light with dark type and must stand out clearly
+from the page behind it, as the fill of K119 does (proposal).
+Large text (macros in rows, K131): no strip; the kcal stand as the first
+row "Brennwert 170 kcal" above "Fett" (proposal).
 
 ### K128 – The head stays; the rest scrolls below it
 Source: User 2026-12-24 (finding 11: "einen header … der immer zu sehen
@@ -2962,7 +2991,8 @@ height rule: proposal.
 Given: the eat page of "Speisequark Magerstufe", opened ready, the keyboard
 open.
 When: I scroll the part between the head and the dock up and down.
-Then: the head (top row, picture, name, line, macros) does not move; the
+Then: the head (top row, picture with its kcal strip, name, line, macros)
+does not move; the
 table and the cards move under its lower edge and are not seen above it.
 And: nothing of the page scrolls into the status bar; clock and status icons
 stay on the page colour, readable.
@@ -2988,17 +3018,20 @@ without keyboard), only the top row and the three macros stay in place; the
 macros stand right under the top row, and picture, name and line become the
 first part of what scrolls, above the table. The name still shows every word
 (K58). Otherwise the whole head stays (K128).
+Changed 2026-12-24 (kcal in the head, K127): when the picture scrolls away,
+its kcal strip goes with it, and the kcal stay in place as the first row
+"Brennwert 170 kcal" above the macros, as at large text (K131) (proposal).
 
 | Phone, text size | Name                                                              | Head                                   |
 | ---------------- | ----------------------------------------------------------------- | -------------------------------------- |
 | 360 × 800, 1.0   | "Speisequark Magerstufe"                                          | stays whole                            |
 | 360 × 800, 1.0   | "Bio Haferdrink ungesüßt mit Calcium"                             | stays whole                            |
-| 360 × 800, 2.0   | "Test Eiweissbrot Proteinkorn mit Leinsamen und Sonnenblumenkernen" | top row and macros stay; picture and name scroll |
+| 360 × 800, 2.0   | "Test Eiweissbrot Proteinkorn mit Leinsamen und Sonnenblumenkernen" | top row, "Brennwert" and macros stay; picture and name scroll |
 | 411 × 891, 1.6   | "Speisequark Magerstufe" (board P1-gross)                         | stays whole                            |
 | 360 × 800, 1.0   | Kombinieren of five foods, name "Gouda + Brot + Butter + Tomate + Gurke" | stays whole; every word of the name shows |
 
 Must not: "…" in the name; a word of the name broken inside (K116); the
-macros scrolling away.
+macros or the kcal scrolling away.
 Phone only: at text size 2.0 with a long name and the keyboard open, how
 much of the table is left to see.
 
@@ -3052,8 +3085,13 @@ Rows: "Fett", "Kohlenhydrate", "Eiweiß" one under the other, each in its
 colour, the word on the left, the value on the right; the three switch
 together. The arrangement depends on text size and phone width only, never
 on the value shown, so typing never switches it (K128) (proposal).
+Changed 2026-12-24 (kcal in the head, K127; proposal): in rows the picture
+has no kcal strip and fills its 112 square; the first row is "Brennwert" with
+the kcal, e.g. "Brennwert 170 kcal", in the table's ink colour, then "Fett",
+"Kohlenhydrate", "Eiweiß". Side by side, the kcal stand in the strip under
+the picture.
 Must not: "Kohlenhydrat/e" or any word broken inside; a value split from its
-"g"; "…"; overflow.
+"g" or "kcal"; "…"; overflow; kcal both in a strip and in a row.
 
 ### K132 – The nutrition table is always open
 Source: User 2026-12-24 ("lass die nährwerttabelle aufgeklappt").
@@ -3128,42 +3166,64 @@ Where the foods come from (one row per way they come to exist):
 | diary entry or plan page     | a food of the entry saved before drawn icons existed                    | its photo, else its first letter     |
 | KI estimate page, diary entry of a KI estimate | an estimate with ingredient lines                     | one picture, the estimate's own; its lines are no foods of their own (proposal) |
 
+Changed 2026-12-24 (kcal strip, K125, K127): the tiles fill the picture,
+112 wide and 88 high, above the kcal strip; without a strip (K127, K131)
+they fill the whole 112 square. Board S-gericht and `kopf-mit-kcal.png`
+show four tiles over "157 kcal".
 Must not: a food without a photo left out of the square; the tilted,
-overlapping pictures on Kombinieren.
+overlapping pictures on Kombinieren; a tile under the kcal strip.
 Not covered: the Vorrat list and the diary list (#989) keep their pictures
 as today.
-Phone only: whether four tiles read at 112 dp.
+Phone only: whether four tiles read at 112 × 88 dp.
 
 ### K134 – Ingredient list A: one row
-Source: User 2026-12-24 ("ganz klar A. ich liebe es!"); board Z1 and
-S-gericht; the lines marked "proposal": proposal.
+Source: User 2026-12-24 ("ganz klar A. ich liebe es!"); User 2026-12-24 ("Ja,
+mit Leiste": the kcal strip under the picture, as in the search); board Z3
+(`project/Z3.dc.html`, picture `zutaten-a-und-a2.png`, right side); the
+search row "K2" (`suche-940/zeile-k2.md`, user 2026-12-24 "nehmen k2"); the
+lines marked "proposal": proposal.
+Changed 2026-12-24: the second line "252 kcal  F 1,2  KH 36  E 19" of board
+Z1 and the 40 dp picture are retired; the row now has the kcal strip.
 Given: "Chili sin Carne" with Kidneybohnen 240 g (252 kcal, 1,2 g Fett, 36 g
 Kohlenhydrate, 19 g Eiweiß), Mais 140 g, Tomaten, gehackt 400 g, Zwiebel
 90 g.
-Then: each ingredient is one row: its picture 40 dp (corners 10), its photo,
-else its drawn icon, else its first letter (K133); right of it the name and
-under the name "252 kcal  F 1,2  KH 36  E 19": kcal in grey, "F …" in the fat
-colour, "KH …" in the carbs colour, "E …" in the protein colour, without
-"g"; on the right the amount, "240 g", bold; then the X where the page has
-one (K135). Thin lines between the rows, in the frame "Zutaten".
-The values are those of the amount the row shows (board S-gericht: 252 kcal
-for 240 g). kcal whole; F, KH, E with at most one decimal, a whole value
-whole (K97).
+Then: each ingredient is one row.
+- Left one piece with corners 10: on top its picture, 36 high, filling the
+  piece's width (its photo, else its drawn icon, else its first letter,
+  K133); right below it a light strip, 18 high, with "252 kcal" in dark bold
+  type. All strips of one list are equally wide, as wide as the longest kcal
+  text of the list needs, at least 60 dp.
+- Right of it, line 1: the name. Line 2, at the height of the strip: "F 1,2",
+  "KH 36", "E 19" in fixed columns, one under the other from row to row; the
+  letter grey, the number in the fat, carbs or protein colour, without "g".
+- At the right end the amount, "240 g", bold; then the X where the page has
+  one (K135). Thin lines between the rows, in the frame "Zutaten".
+The piece and the F, KH, E columns look the same as in the row of the
+search (K2), so both read the same.
+The values are those of the amount the row shows (252 kcal for 240 g). kcal
+whole with a dot for thousands ("3.480 kcal"); F, KH, E with at most one
+decimal, a whole value whole (K97).
 
-| Ingredient                                  | Second line                         |
-| ------------------------------------------- | ----------------------------------- |
-| Kidneybohnen 240 g                          | "252 kcal  F 1,2  KH 36  E 19"      |
-| Zwiebel 90 g                                | "25 kcal  F 0,2  KH 4,4  E 1"       |
-| a food without a fat value                  | "84 kcal  F –  KH 14  E 5" (proposal) |
-| a food without kcal                         | "– kcal  F 0,8  KH 14  E 5" (proposal) |
+| Ingredient                 | Strip         | Line 2                      |
+| -------------------------- | ------------- | --------------------------- |
+| Kidneybohnen 240 g         | "252 kcal"    | F 1,2 · KH 36 · E 19        |
+| Zwiebel 90 g               | "25 kcal"     | F 0,2 · KH 4,4 · E 1        |
+| a food without a fat value | "84 kcal"     | F – · KH 14 · E 5 (proposal) |
+| a food without kcal        | none: the picture fills the whole piece, the piece keeps the list's width (proposal, as the search: "Bild ohne kcal-Leiste") | F 0,8 · KH 14 · E 5 |
+| a food with "3.480 kcal" in the list | "3.480 kcal", whole; every strip of the list gets that width | as its values |
 
 And: a long name wraps between words and shows every word, no "…" (as K53,
 K58; proposal: today Kombinieren cuts it after two lines).
-And: at large text the second line wraps between its parts; "KH 36" or
-"252 kcal" never splits; the amount stays on one line; nothing overflows
-(proposal).
-Must not: kcal right of the amount (today on Kombinieren); a row without a
-picture; the macros in another order.
+And at large text (proposal): the strip keeps its text whole on one line
+and grows wider with it; the F, KH, E columns may wrap under the name, each
+part ("KH 36") whole; the amount stays on one line; nothing overflows. How
+the search arranges its row at large text is open there; whichever it
+decides, both rows follow the same rule.
+And in light mode (proposal): the strip stays light with dark type and
+stands out clearly from the light card, as the fill of K119.
+Must not: kcal right of the amount (today on Kombinieren); kcal in line 2;
+a row without a picture; the macros in another order; strips of different
+widths in one list.
 
 ### K135 – What the rows of list A do, per page
 Source: User 2026-12-24 (list A for both pages); what a tap does stays as

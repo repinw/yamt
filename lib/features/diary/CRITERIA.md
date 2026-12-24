@@ -3814,19 +3814,25 @@ of a planned meal.
 Source: User 2026-12-23 ("Heute - snack wandert nach oben links neben x");
 User 2026-12-24 ("wir nehmen kopf 1.", replaces "Foto 1, Ecke"; "lass die
 nährwerttabelle aufgeklappt"); boards S-tagebuch, P1-*; inventory K115,
-K125–K133, K58, K59.
+K125–K133, K58, K59; User 2026-12-24 ("auch oben, da fehlt kcal"; picture
+`kopf-mit-kcal.png`).
 Changed 2026-12-24: the photo no longer sits in the top right corner.
 Retired line: "the photo sits flush in the top right corner".
 Given: the entry "Haferflocken" by "Kölln", 60 g, with a product photo;
-per 100 g 7 g Fett, 58,7 g Kohlenhydrate, 13,5 g Eiweiß.
+per 100 g 372 kcal, 7 g Fett, 58,7 g Kohlenhydrate, 13,5 g Eiweiß.
 Then: the top row reads, from the left: the close button, the pill "Heute ·
 Frühstück", and on the right "Planen" where the entry has it today
-(inventory K38: the single plan button, no arrow); below it the photo on the
-left, 112 dp, and right of it the name with every word (inventory K58) and
-the small line "Kölln" (inventory K130: as today, no stock).
+(inventory K38: the single plan button, no arrow); below it on the left the
+photo, 112 wide and 88 high, with the kcal strip "223 kcal" under it
+(inventory K125, K127), and right of it the name with every word (inventory
+K58) and the small line "Kölln" (inventory K130: as today, no stock).
 And: under them "Fett 4,2 g", "Kohlenhydrate 35,2 g", "Eiweiß 8,1 g"
-(inventory K127); after I tap the number and type 80 they read 5,6 g, 47 g
-and 10,8 g.
+(inventory K127); after I tap the number and type 80 the strip reads
+"298 kcal" and the macros 5,6 g, 47 g and 10,8 g, together with the table
+and the main button.
+(Changed 2026-12-24, user "auch oben, da fehlt kcal": the kcal strip under
+the photo is new; at large text it is the row "Brennwert … kcal" above
+"Fett", inventory K131.)
 And: the head stays in place while the table scrolls below it, and the table
 is always open (inventory K128, K132).
 
@@ -3834,7 +3840,7 @@ is always open (inventory K128, K132).
 | -------------------------------------------------- | --------------------------------------- | ------------------------- |
 | "Haferflocken" with a photo                        | the photo                               | of the number             |
 | "Banane" from the search, no photo                 | the drawn banana on a tile              | of the number             |
-| Schnelleintrag "Kuchen", 300 kcal, no macros typed | "K" on a tile                           | "0 g" three times, as its table shows today |
+| Schnelleintrag "Kuchen", 300 kcal, no macros typed | "K" on a tile, strip "300 kcal"         | "0 g" three times, as its table shows today |
 | portions of a cooked meal of four foods, no photo of its own | the four foods, 2 × 2         | the entry's total         |
 | a combined meal of "Skyr Natur" and "Banane"       | the two foods side by side              | the entry's total         |
 | a plan of a recipe from the cookbook, no foods     | the plan's photo, icon or letter        | as its table              |
