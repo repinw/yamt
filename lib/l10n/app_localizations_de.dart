@@ -8504,15 +8504,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get kochmodusPotsAdd => 'Topf oder Pfanne hinzufügen';
 
   @override
-  String kochmodusPotEmptyWeight(int grams) {
-    final intl.NumberFormat gramsNumberFormat =
-        intl.NumberFormat.decimalPattern(localeName);
-    final String gramsString = gramsNumberFormat.format(grams);
-
-    return 'leer $gramsString g';
-  }
-
-  @override
   String get kochmodusPotsOr => 'oder';
 
   @override

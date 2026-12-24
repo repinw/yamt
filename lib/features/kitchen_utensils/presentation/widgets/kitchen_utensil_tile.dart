@@ -3,6 +3,9 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/constants/app_utensil_constants.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
@@ -15,12 +18,14 @@ import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// A utensil as a tile without a frame: its photo as a square across the
-/// tile, under it its whole name and its empty weight.
+/// tile, under it its whole name and its empty weight. A chosen tile has a
+/// ring around the square and a check mark at its top right.
 class KitchenUtensilTile extends ConsumerWidget {
   /// Creates the tile of [utensil].
   const new({
     required this.utensil,
     required this.onTap,
+    this.selected,
     this.nameScaler,
     super.key,
   });
@@ -33,6 +38,9 @@ class KitchenUtensilTile extends ConsumerWidget {
 
   /// Called on tap.
   final VoidCallback onTap;
+
+  /// Whether the utensil is chosen, or null on a tile that cannot be chosen.
+  final bool? selected;
 
   /// The scale of the name from [nameScalerFor]; null keeps the phone's.
   final TextScaler? nameScaler;
@@ -120,6 +128,7 @@ class KitchenUtensilTile extends ConsumerWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
+        selected: selected,
         child: Material(
           type: MaterialType.transparency,
           child: AppInkWell(
@@ -132,7 +141,11 @@ class KitchenUtensilTile extends ConsumerWidget {
                 AspectRatio(
                   key: squareKey,
                   aspectRatio: 1,
-                  child: _Square(imageUrl: imageUrl, radius: radius),
+                  child: _Square(
+                    imageUrl: imageUrl,
+                    chosen: selected ?? false,
+                    radius: radius,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.tight),
                 // Names break only between words.
@@ -164,28 +177,64 @@ class KitchenUtensilTile extends ConsumerWidget {
   }
 }
 
-/// The photo of a tile, or the pot.
+/// The photo of a tile, or the pot, with the ring and the check mark of a
+/// chosen one on it, which move and resize nothing.
 class _Square extends StatelessWidget {
-  const new({required this.imageUrl, required this.radius});
+  const new({
+    required this.imageUrl,
+    required this.chosen,
+    required this.radius,
+  });
 
   final String? imageUrl;
+  final bool chosen;
   final BorderRadius radius;
 
   @override
   Widget build(BuildContext context) {
     final imageUrl = this.imageUrl;
+    final accent = FoodLabelColors.of(context).accent;
     const placeholder = KitchenUtensilPotPlaceholder();
 
-    return ClipRRect(
-      borderRadius: radius,
-      child: imageUrl == null
-          ? placeholder
-          : AppCachedNetworkImage(
-              imageUrl: imageUrl,
-              fit: BoxFit.cover,
-              placeholderBuilder: (_) => placeholder,
-              errorBuilder: (_, _, _) => placeholder,
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ClipRRect(
+          borderRadius: radius,
+          child: imageUrl == null
+              ? placeholder
+              : AppCachedNetworkImage(
+                  imageUrl: imageUrl,
+                  fit: BoxFit.cover,
+                  placeholderBuilder: (_) => placeholder,
+                  errorBuilder: (_, _, _) => placeholder,
+                ),
+        ),
+        if (chosen) ...[
+          DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(color: accent, width: AppSizes.selectedBorder),
             ),
+          ),
+          Positioned(
+            top: AppSpacing.xs,
+            right: AppSpacing.xs,
+            // The disc shows through the check, so it reads on any photo.
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surface,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.check_circle_rounded,
+                size: AppUtensil.choiceMark,
+                color: accent,
+              ),
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

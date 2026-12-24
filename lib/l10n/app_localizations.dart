@@ -13597,12 +13597,6 @@ abstract class AppLocalizations {
   /// **'Add a pot or pan'**
   String get kochmodusPotsAdd;
 
-  /// Line under a utensil tile on Töpfe: the utensil's empty weight.
-  ///
-  /// In en, this message translates to:
-  /// **'empty {grams} g'**
-  String kochmodusPotEmptyWeight(int grams);
-
   /// Word between two rules, between the pot tiles and the 'No pot' row on Töpfe.
   ///
   /// In en, this message translates to:

@@ -1,8 +1,12 @@
 // U19: the same tile in "Worin kochst du?", tested on the tile alone.
 //
-// The tile takes `utensil` and `onTap`; what a tap does is up to the caller.
+// The tile takes `utensil`, `onTap` and `selected`; what a tap does is up to
+// the caller.
+import 'dart:ui' show Tristate;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
     'kitchen_utensil_tile.dart';
@@ -111,5 +115,124 @@ void main() {
 
     expect(taps, 1);
     expect(find.text('Utensil bearbeiten'), findsNothing);
+  });
+
+  // The chosen state (K45 of Kochmodus): ring and check mark in the accent
+  // colour, read by a screen reader.
+  Finder ring(WidgetTester tester, Finder tile) => find.descendant(
+    of: tile,
+    matching: find.byWidgetPredicate((widget) {
+      if (widget is! DecoratedBox) return false;
+      final decoration = widget.decoration;
+      return decoration is BoxDecoration &&
+          decoration.border?.top.color ==
+              FoodLabelColors.of(tester.element(tile)).accent;
+    }),
+  );
+
+  Finder check(Finder tile) => find.descendant(
+    of: tile,
+    matching: find.byWidgetPredicate(
+      (widget) =>
+          widget is Icon &&
+          [
+            Icons.check_circle_rounded,
+            Icons.check_circle,
+            Icons.check_rounded,
+            Icons.check,
+          ].contains(widget.icon),
+    ),
+  );
+
+  Tristate read(WidgetTester tester, Finder tile) =>
+      tester.getSemantics(tile).getSemanticsData().flagsCollection.isSelected;
+
+  testWidgets('U19: two chosen tiles show ring and check mark at once and '
+      'read as chosen', (tester) async {
+    final handle = tester.ensureSemantics();
+    try {
+      final setup = await createSetup(tester);
+      await openPage(
+        tester,
+        setup,
+        rootBuilder: () => _row([
+          KitchenUtensilTile(
+            utensil: _utensil('a', 'Großer Topf', 1586),
+            onTap: () {},
+            selected: true,
+          ),
+          KitchenUtensilTile(
+            utensil: _utensil('b', 'Große Pfanne', 1077),
+            onTap: () {},
+            selected: true,
+          ),
+        ]),
+      );
+
+      for (final name in ['Großer Topf', 'Große Pfanne']) {
+        final tile = tileOf(name);
+        expect(ring(tester, tile), findsOneWidget, reason: '$name: a ring');
+        expect(check(tile), findsOneWidget, reason: '$name: a check mark');
+        expect(
+          tester.widget<Icon>(check(tile)).color,
+          FoodLabelColors.of(tester.element(tile)).accent,
+          reason: '$name: the check mark in the accent colour',
+        );
+        expect(read(tester, tile), Tristate.isTrue, reason: name);
+      }
+    } finally {
+      handle.dispose();
+    }
+  });
+
+  testWidgets('U19: selected false shows neither ring nor check mark and '
+      'reads as not chosen', (tester) async {
+    final handle = tester.ensureSemantics();
+    try {
+      final setup = await createSetup(tester);
+      await openPage(
+        tester,
+        setup,
+        rootBuilder: () => _row([
+          KitchenUtensilTile(
+            utensil: _utensil('a', 'Sieb', 300),
+            onTap: () {},
+            selected: false,
+          ),
+        ]),
+      );
+
+      final tile = tileOf('Sieb');
+      expect(ring(tester, tile), findsNothing);
+      expect(check(tile), findsNothing);
+      expect(read(tester, tile), Tristate.isFalse);
+    } finally {
+      handle.dispose();
+    }
+  });
+
+  testWidgets('U19: selected null (as on the page "Utensilien") shows '
+      'neither and reads as neither', (tester) async {
+    final handle = tester.ensureSemantics();
+    try {
+      final setup = await createSetup(tester);
+      await openPage(
+        tester,
+        setup,
+        rootBuilder: () => _row([
+          KitchenUtensilTile(
+            utensil: _utensil('a', 'Löffel', 50),
+            onTap: () {},
+          ),
+        ]),
+      );
+
+      final tile = tileOf('Löffel');
+      expect(ring(tester, tile), findsNothing);
+      expect(check(tile), findsNothing);
+      expect(read(tester, tile), Tristate.none);
+    } finally {
+      handle.dispose();
+    }
   });
 }
