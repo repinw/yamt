@@ -12,7 +12,8 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
 import 'collect_scenario.dart';
 import 'generic_pick_scenario.dart';
 import 'generic_scenario.dart';
-import 'replace_sheet_support.dart' show tapErsetzen;
+import 'replace_sheet_support.dart'
+    show questionTexts, replaceQuestion, tapQuestionErsetzen;
 import 'search_hub_harness.dart';
 import 'search_hub_scenario.dart';
 
@@ -89,39 +90,61 @@ void main() {
     expect(find.text('Vergro, 100 g'), findsOneWidget, reason: 'the bar');
   });
 
-  searchTest('K29 (S58): "Produkt ersetzen" for an item without an amount '
-      'asks "Wie viel Apfel?" and takes no piece as its stock', (tester) async {
-    final replaced = InventoryItem.create(
+  final replacedItems = <String, InventoryItem Function()>{
+    'an item without an amount': () => InventoryItem.create(
       id: 'ohne-menge',
       name: 'Etwas',
       entryDate: DateTime.utc(2026, 12, 20),
       storeName: 'Aldi',
       quantity: 1,
-    );
-    final routes = PushedRoutes();
-    await openCollecting(
-      tester,
-      ProductSearchHubRouteArgs.selection(
-        item: replaced,
-        replacesProduct: true,
-      ),
-      vorratOverride: _UnreadableVorrat(),
-      routes: routes,
-      off: await serverWith(eaten: [serverApfel], raw: [serverApfel]),
-    );
-    final handed = Handed(routes);
-    unawaited(
-      routes.pushed.last.popped.then((value) {
-        handed
-          ..closed = true
-          ..value = value;
-      }),
-    );
-    await typeSearch(tester, 'Apfel');
-    await tapName(tester, 'Apfel');
-    await tapErsetzen(tester);
+    ),
+    'an item with a known amount (6 Stück)': () => vorratFood(
+      'Etwas',
+      id: 'sechs',
+      left: 6,
+      unit: InventoryAmountUnit.piece,
+    ),
+    'an item with a known amount (1000 g)': () =>
+        vorratFood('Etwas', id: 'tausend', left: 1000),
+  };
+  for (final MapEntry(key: name, value: make) in replacedItems.entries) {
+    searchTest('K29, K73 (S58): "Produkt ersetzen" for $name while the Vorrat '
+        'cannot be loaded: the question reads only the kcal, "Ersetzen" asks '
+        '"Wie viel Apfel?", nothing is handed back', (tester) async {
+      final replaced = make();
+      final routes = PushedRoutes();
+      await openCollecting(
+        tester,
+        ProductSearchHubRouteArgs.selection(
+          item: replaced,
+          replacesProduct: true,
+        ),
+        vorratOverride: _UnreadableVorrat(),
+        routes: routes,
+        off: await serverWith(eaten: [serverApfel], raw: [serverApfel]),
+      );
+      final handed = Handed(routes);
+      unawaited(
+        routes.pushed.last.popped.then((value) {
+          handed
+            ..closed = true
+            ..value = value;
+        }),
+      );
+      await typeSearch(tester, 'Apfel');
+      await tapName(tester, 'Apfel');
 
-    expect(find.text('Wie viel Apfel?'), findsOneWidget);
-    expect(handed.closed, isFalse, reason: 'it waits for the answer');
-  });
+      expect(replaceQuestion, findsOneWidget);
+      expect(
+        questionTexts(tester).last,
+        'Apfel hat 58 kcal je 100 g.',
+        reason: 'the amount cannot be known',
+      );
+      await tapQuestionErsetzen(tester);
+
+      expect(find.text('Wie viel Apfel?'), findsOneWidget);
+      expect(handed.closed, isFalse, reason: 'it waits for the answer');
+      expect(handed.food, isNull, reason: 'nothing is handed back');
+    });
+  }
 }

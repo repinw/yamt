@@ -680,11 +680,41 @@ abstract class AppLocalizations {
   /// **'Replace with what?'**
   String get productSearchHintReplace;
 
-  /// Button that finishes replacing a product: in the search form, on the AI page and on the values page.
+  /// Button that finishes replacing a product: in the search form, on the AI page, and in the short question that asks before a generic food replaces an item (productSearchReplaceQuestion). Its other button is productSearchReplaceCancel.
   ///
   /// In en, this message translates to:
   /// **'Replace'**
   String get productSearchReplaceAction;
+
+  /// Quiet button beside productSearchReplaceAction in the short question that asks before a generic food replaces an item; it closes the question and leaves the search as it was.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get productSearchReplaceCancel;
+
+  /// Question in the short dialog before a generic food replaces an item. {oldName} is the item's name, {newName} the generic food's name, both as their rows name them; the names may contain commas, so they are not quoted.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {oldName} with {newName}?'**
+  String productSearchReplaceQuestion(String oldName, String newName);
+
+  /// One sentence in the short dialog before a generic food replaces an item whose amount is known. {amount} is the ready-formatted amount with its unit or piece word, e.g. 1 piece, 1.5 kg, 500 g; {food} is the generic food's name; amountIsOne is one when the number shown is exactly 1 (1 piece, 1 kg, 1 l), otherwise other; {kcal} is the whole kcal of the generic food; {unit} is g or ml, the basis of the kcal.
+  ///
+  /// In en, this message translates to:
+  /// **'Afterwards {amount} of {food} {amountIsOne, select, one{is} other{are}} in stock, {kcal} kcal per 100 {unit}.'**
+  String productSearchReplaceAfterAmount(
+    String amount,
+    String food,
+    String amountIsOne,
+    String kcal,
+    String unit,
+  );
+
+  /// One sentence in the short dialog before a generic food replaces an item whose amount cannot be known yet. {food} is the generic food's name; {kcal} is its whole kcal; {unit} is g or ml, the basis of the kcal.
+  ///
+  /// In en, this message translates to:
+  /// **'{food} has {kcal} kcal per 100 {unit}.'**
+  String productSearchReplaceKcalOnly(String food, String kcal, String unit);
 
   /// Hint in the empty search field after at least one food was collected, so the cook adds more.
   ///

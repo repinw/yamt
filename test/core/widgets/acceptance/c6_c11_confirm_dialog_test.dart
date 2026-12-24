@@ -8,6 +8,7 @@ import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_leave_guard.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
 
+import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance_harness.dart';
 
@@ -43,6 +44,9 @@ Rect _surface(WidgetTester tester) => tester.getRect(
 );
 
 void main() {
+  // Real glyph widths: the placeholder font is as wide as it is high.
+  setUpAll(loadAppFonts);
+
   group('C6: a dialog in the middle', () {
     testWidgets('C6: title, one sentence below, over a dim scrim', (
       tester,
@@ -335,6 +339,72 @@ void main() {
       final right = tester.getRect(buttons.last);
       expect(left.width, closeTo(right.width, 1), reason: 'half the width');
       expect(left.height, closeTo(right.height, 1), reason: 'same height');
+    });
+  });
+
+  group('C7, C11: a word that does not fit stacks the buttons', () {
+    // Changed 2026-12-24 (product_search_hub K31, round 5 B5).
+    testWidgets('C7: text size 2.0, "Verwerfen" does not fit into half the '
+        'width: the deed on top, each button the full width, 48 high, no '
+        'word broken', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await _ask(
+        tester,
+        title: 'Verwerfen?',
+        deed: 'Verwerfen',
+        sentence: 'Wir speichern den Eintrag nicht.',
+        size: const Size(360, 800),
+      );
+
+      expect(safeLabel, findsOneWidget, reason: 'a confirm dialog is open');
+      final buttons = questionButtons();
+      expect(buttons, hasLength(2));
+      final deed = tester.getRect(buttons.first);
+      final safe = tester.getRect(buttons.last);
+      expect(deed.bottom, lessThanOrEqualTo(safe.top), reason: 'deed on top');
+      final content = _surface(tester).width - 48;
+      expect(deed.width, closeTo(content, 1), reason: 'the full width');
+      expect(safe.width, closeTo(content, 1), reason: 'the full width');
+      expect(deed.height, greaterThanOrEqualTo(48));
+      expect(safe.height, greaterThanOrEqualTo(48));
+      final word = find.descendant(
+        of: buttons.first,
+        matching: find.text('Verwerfen'),
+      );
+      expect(word, findsOneWidget, reason: 'the whole word');
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: word, matching: find.byType(RichText)).first,
+      );
+      final tops = {
+        for (final box in paragraph.getBoxesForSelection(
+          TextSelection(
+            baseOffset: 0,
+            extentOffset: paragraph.text.toPlainText().length,
+          ),
+        ))
+          box.top.round(),
+      };
+      expect(tops, hasLength(1), reason: 'the word is not broken inside');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('C7: text size 1.0: the same words stay in one row', (
+      tester,
+    ) async {
+      await _ask(
+        tester,
+        title: 'Verwerfen?',
+        deed: 'Verwerfen',
+        sentence: 'Wir speichern den Eintrag nicht.',
+        size: const Size(360, 800),
+      );
+
+      final buttons = questionButtons();
+      final deed = tester.getRect(buttons.first);
+      final safe = tester.getRect(buttons.last);
+      expect(safe.top, closeTo(deed.top, 1), reason: 'one row');
+      expect(safe.left, greaterThan(deed.right - 1));
     });
   });
 

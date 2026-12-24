@@ -18,6 +18,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/product_search_hub/data/food_estimate_repository.dart';
+import 'package:yamt/features/product_search_hub/data/product_photo_repository.dart';
 import 'package:yamt/features/product_search_hub/domain/food_estimate.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_ai_search_page.dart';
 
@@ -26,6 +27,7 @@ import 'collect_scenario.dart';
 import 'k55_support.dart';
 import 'r3_rows_helpers.dart';
 import 'replace_sheet_support.dart' show openReplace;
+import 'rueckfrage_harness_editor.dart' show FakePhotos;
 import 'search_hub_scenario.dart';
 
 /// An AI that estimates "Gemischter Salat", 250 g, 170 kcal (68 per 100 g).
@@ -70,6 +72,9 @@ Future<CollectApp> _openEssen(WidgetTester tester) => openCollecting(
   hits: appleAndRice(),
   moreOverrides: [
     foodEstimateRepositoryProvider.overrideWithValue(const _SaladEstimates()),
+    // Without it the real repository runs and a snackbar "not saved" covers
+    // the plus of the next row.
+    productPhotoRepositoryProvider.overrideWithValue(FakePhotos()),
   ],
 );
 
@@ -79,6 +84,7 @@ Future<CollectApp> _openVorrat(WidgetTester tester) => openCollecting(
   hits: appleAndRice(),
   moreOverrides: [
     foodEstimateRepositoryProvider.overrideWithValue(const _SaladEstimates()),
+    productPhotoRepositoryProvider.overrideWithValue(FakePhotos()),
   ],
 );
 
@@ -119,8 +125,14 @@ final Finder _reanalyze = find.text('Neu analysieren');
 /// Expects "Neu analysieren" in the content, behind the choice "mager",
 /// "normal", "reichhaltig" (on its line, or wrapped right below it), and not
 /// among the buttons at the bottom, whose main button is [mainButton].
-void _expectReanalyzeInContent(WidgetTester tester, Finder mainButton) {
+Future<void> _expectReanalyzeInContent(
+  WidgetTester tester,
+  Finder mainButton,
+) async {
   expect(_reanalyze, findsOneWidget, reason: 'one "Neu analysieren"');
+  // It stands in the content, which may reach below the edge.
+  await tester.ensureVisible(_reanalyze);
+  await tester.pump();
   final neu = tester.getRect(_reanalyze);
   final choice = tester.getRect(find.text('reichhaltig'));
   final main = tester.getRect(mainButton.first);
@@ -187,7 +199,8 @@ void main() {
 
     _expectBackAtTheSearch();
     expect(barOf(1), findsWidgets, reason: 'the bar holds one food');
-    expect(find.text('Gemischter Salat, 250 g'), findsOneWidget);
+    // S89: the bar cuts a long name with "…", the amount stays.
+    expect(find.textContaining('250 g'), findsOneWidget);
     expect(find.text('170 kcal'), findsOneWidget);
     expect(find.text('Ins Tagebuch'), findsOneWidget, reason: 'in the bar');
     expect(app.diary.entries, isEmpty, reason: 'nothing saved by itself');
@@ -288,11 +301,12 @@ void main() {
 
     _expectBackAtTheSearch();
     expect(barOf(1), findsWidgets, reason: 'count 1');
-    expect(find.textContaining('Energydrink'), findsWidgets);
     expect(
-      find.text('Energydrink, $amount ml'),
+      find.textContaining('Bullo, $amount'),
       findsOneWidget,
-      reason: 'the bar names the food with the amount of the page',
+      reason:
+          'S89: the bar names the row (the brand) with the page amount; '
+          'the unit of the page is the first one the form offers',
     );
     expect(app.diary.entries, isEmpty);
   });
@@ -339,7 +353,7 @@ void main() {
     final app = await _openVorrat(tester);
     await enterOwnFood(tester, 'Testbrot');
     expect(_more, findsOneWidget);
-    await tester.tap(find.byKey(const Key('eat_page_package_increase')));
+    await tester.tap(find.byKey(const Key('inventory_stock_add_increase')));
     await tester.pump(const Duration(milliseconds: 200));
     expect(find.textContaining('In Vorrat (2 Packungen)'), findsOneWidget);
     await _tapMore(tester);
@@ -460,7 +474,7 @@ void main() {
     await _openEssen(tester);
     await askTheAi(tester);
 
-    _expectReanalyzeInContent(tester, find.text('Ins Tagebuch'));
+    await _expectReanalyzeInContent(tester, find.text('Ins Tagebuch'));
     await _expectReanalyzeOpensTheInput(tester);
   });
 
@@ -471,7 +485,7 @@ void main() {
     await collect(tester, 'Vergro');
     await askTheAi(tester);
 
-    _expectReanalyzeInContent(tester, find.text('Hinzufügen'));
+    await _expectReanalyzeInContent(tester, find.text('Hinzufügen'));
     await _expectReanalyzeOpensTheInput(tester);
   });
 
@@ -479,7 +493,7 @@ void main() {
     await _openVorrat(tester);
     await askTheAi(tester);
 
-    _expectReanalyzeInContent(tester, find.textContaining('In Vorrat'));
+    await _expectReanalyzeInContent(tester, find.textContaining('In Vorrat'));
     await _expectReanalyzeOpensTheInput(tester);
   });
 
@@ -495,7 +509,7 @@ void main() {
     );
     await askTheAi(tester);
 
-    _expectReanalyzeInContent(tester, find.text('Ersetzen'));
+    await _expectReanalyzeInContent(tester, find.text('Ersetzen'));
     await _expectReanalyzeOpensTheInput(tester);
   });
 
@@ -515,7 +529,7 @@ void main() {
 
     expect(_reanalyze, findsOneWidget);
     expect(find.text('Noch etwas'), findsNothing, reason: 'none in Beleg');
-    _expectReanalyzeInContent(tester, find.text('Übernehmen'));
+    await _expectReanalyzeInContent(tester, find.textContaining('In Vorrat'));
   });
 
   for (final width in [360.0, 384.0]) {

@@ -988,6 +988,143 @@ and diary entries.
 | I change the amount of a diary entry while its icon is stored (E69)                         | my amount stays everywhere, also when I open the entry right after       |
 Phone only: two phones of one household at the same moment.
 
+## Bild mit kcal-Leiste (#940, #1062)
+
+One shared piece: a food's picture with a bar of its kcal directly below
+it. Numbered **L1 ff.**, because S, C, I, P, H, U, B, E, G, O and V are
+taken here. The search row (`lib/features/product_search_hub/CRITERIA.md`
+K85) and the eat page (#1062) only say where they use it and with which
+measures; this section says how it looks and acts.
+
+Sources and their short names:
+
+- **K2** = the user's choice for the search row, 2026-12-24, "nehmen k2"
+  (picture `side-session-notes/local_1944b9ec-9af2-4ff2-83a8-86f1f94a1ba3/suche-940/bilder/Kcal-am-Bild.png`,
+  middle and right column; note `suche-940/zeile-k2.md`; the user's words:
+  "kcal neben fett, kh und eiweiß?", "b2 aber mit kcal statt packung").
+  Measures from the picture: picture 36 dp high, bar 18 dp, corners 10 dp,
+  width after the longest kcal text (about 54 dp, about 64 dp with
+  "3.480 kcal").
+- **Essen-Seite** = the user's answers to the #1062 session, reported by
+  that session (the eat page, #1062) to the search session (#940) on
+  2026-12-24: "Ja, mit Leiste" (the list of ingredients,
+  picture `essen-seite-mocks/zutaten-a-und-a2.png`, right half) and "auch
+  oben, da fehlt kcal" (the large picture in the head, picture
+  `essen-seite-mocks/kopf-mit-kcal.png`). Measures of the head from the
+  #1062 session: 112 dp wide, picture 88 dp, bar 28 dp, corners 16 dp.
+- **Proposal 2026-12-24** = what neither the user nor the pictures fix,
+  settled by the search session or this criteria run: user may object.
+
+Words used below: the **piece** is picture and bar together; the
+**caller** is the screen that shows it (the search row, the list of
+ingredients, the head of the eat page).
+
+### L1 – Picture on top, the kcal bar directly below, one shape
+Source: K2; Essen-Seite (both pictures); proposal 2026-12-24 for "the
+caller gives the picture".
+The caller gives the picture: a product photo, a drawn icon, the letter
+(G1, G2), or the tile of four for a meal (`essen-seite-mocks`, "Chili sin
+Carne"). The picture fills the whole picture area (a photo is cut to fill
+it, never stretched or shown small with a border), and the bar never
+covers any of it. Directly below the picture, without a gap, stands the bar
+with the kcal text. Picture and bar are one shape: the outer corners are
+round (top corners at the picture, bottom corners at the bar), and the
+line between picture and bar is straight.
+| Caller gives                         | Piece shows                                              |
+| ------------------------------------ | -------------------------------------------------------- |
+| photo of "Speisequark", "68 kcal"    | the photo over the full width, below it the bar "68 kcal" |
+| the drawn icon of "Apfel", "58 kcal" | the icon on its calm surface, below it the bar "58 kcal"  |
+| the letter "B", "154 kcal"           | the letter on its calm surface (theme B5), below it "154 kcal" |
+| the tile of four, "157 kcal"         | the four tiles, below them "157 kcal"                     |
+Must not: the bar laid over the picture (as K1 of the picture, not chosen);
+a gap between picture and bar; a picture cut short by the bar.
+Phone only: how a photo looks when cut to fill.
+
+### L2 – Without a kcal text there is no bar
+Source: K2 note ("Lebensmittel ohne Nährwerte: Bild ohne kcal-Leiste");
+proposal 2026-12-24 for the height. The note means a food whose kcal are
+unknown: a caller gives a kcal text whenever the kcal are known, also when
+another value is missing (search K19, orchestrator 2026-12-24).
+When the caller gives no kcal text, the piece shows only the picture, with
+round corners all around. It keeps the width and the whole height of the
+piece with a bar (picture height plus bar height), so it lines up with
+the pieces with a bar beside it and a row or list does not move or jump
+(proposal 2026-12-24, user may object).
+| Measures given                 | kcal text  | Piece                                                     |
+| ------------------------------ | ---------- | --------------------------------------------------------- |
+| 54 wide, 36 + 18, corners 10   | "58 kcal"  | picture 54 × 36, bar 54 × 18, corners 10 outside          |
+| 54 wide, 36 + 18, corners 10   | none       | picture 54 × 54, corners 10 all around, no bar            |
+| 112 wide, 88 + 28, corners 16  | none       | picture 112 × 116, corners 16 all around, no bar          |
+Must not: an empty bar, "– kcal" or "0 kcal" in place of a missing value.
+
+### L3 – The caller sets the measures
+Source: K2 (list); Essen-Seite (head, measures from the #1062 session); the
+text sizes are proposal 2026-12-24, user may object.
+The caller gives the width, the picture height, the bar height and the
+corner radius. The kcal text is bold, in a size that fits the bar height.
+| Use                                    | Width                                  | Picture | Bar  | Corners | kcal text           |
+| -------------------------------------- | -------------------------------------- | ------- | ---- | ------- | ------------------- |
+| search row, list of ingredients        | after the longest kcal text (L6), about 54 | 36   | 18   | 10      | bold, about 11 sp   |
+| head of the eat page                   | 112                                    | 88      | 28   | 16      | bold, about 17 sp   |
+The kcal text stands in the middle of the bar, on one line.
+Phone only: whether the sizes read well.
+
+### L4 – The bar's colours come from the theme
+Source: K2 and Essen-Seite (dark pictures: light bar, dark text); proposal
+2026-12-24, user may object, for the light theme and the rule.
+The bar has the theme's text colour, the kcal text the theme's page
+background colour. So in the dark theme the bar is light with dark text, in
+the light theme dark with light text. The text on the bar has a contrast of
+at least 4.5 : 1, in both themes and in the user's own colours (own
+design). No fixed colour is used.
+| Theme                       | Bar                    | kcal text               |
+| --------------------------- | ---------------------- | ----------------------- |
+| dark (app default)          | light (text colour)    | dark (background colour) |
+| light                       | dark (text colour)     | light (background colour) |
+| the user's own colours      | its text colour        | its background colour, at least 4.5 : 1 |
+Phone only: how the bar looks over a photo in both themes.
+
+### L5 – At large text the bar grows and the text stays whole
+Source: Look rules (`architecture/widgets-and-ui.md`, large text); proposal
+2026-12-24, user may object.
+The bar grows in height with the text size; the kcal text stays on one
+line, and is never cut and never shortened with "…". Where the given width
+is too small for the text at that size, the piece grows wider so the text
+fits. The picture keeps its height.
+| Text size | Measures given          | kcal text    | Expected                                        |
+| --------- | ----------------------- | ------------ | ----------------------------------------------- |
+| 1.0       | 54 wide, 36 + 18        | "154 kcal"   | one line, whole, bar 18 high                    |
+| 2.0       | 54 wide, 36 + 18        | "154 kcal"   | one line, whole; bar higher than 18; piece wider where needed |
+| 2.0       | 112 wide, 88 + 28       | "3.480 kcal" | one line, whole                                 |
+Must not: "3.4…", "kc…", a kcal text on two lines, an overflow.
+
+### L6 – One width for all pieces of a list
+Source: K2 ("alle Leisten der Seite gleich breit, nach dem längsten
+kcal-Wert"); proposal 2026-12-24, user may object, for the room and for the
+use of a single piece.
+A caller can ask for one width for a list from all kcal texts of that list:
+the longest text fits with some room on both sides, and every piece of the
+list has that width, also one without a bar (L2). A single piece (the head)
+takes the width it is given.
+| kcal texts of the list                   | Width of every piece                        |
+| ---------------------------------------- | ------------------------------------------- |
+| "58 kcal", "154 kcal", "900 kcal"        | the width for "900 kcal" with room (about 54) |
+| "58 kcal", "3.480 kcal"                  | the width for "3.480 kcal" with room (about 64) |
+| "58 kcal" and a food without kcal        | the width for "58 kcal"; the one without a bar as wide |
+Must not: pieces of one list in different widths.
+
+### L7 – The screen reader reads the kcal, not the picture
+Source: Look rules (labels); proposal 2026-12-24, user may object.
+The picture is not read. The kcal text is read ("58 kcal"), except when
+the caller reads it itself as part of its row; then the piece reads
+nothing, so nothing is read twice.
+| Caller                                         | Read from the piece |
+| ---------------------------------------------- | ------------------- |
+| head of the eat page, "170 kcal"               | "170 kcal"          |
+| search row that reads its whole row (K40)      | nothing             |
+| a piece without a kcal text                    | nothing             |
+Phone only: no.
+
 ## Von der Session entschieden
 
 Small gaps settled while writing (2026-12-10). The user may object to each.

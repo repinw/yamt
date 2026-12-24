@@ -22,6 +22,8 @@ import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_editor_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_amount_sheet.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_replace_question.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Collects the plain [food] of [row] with what the plus takes of it: the
@@ -67,8 +69,8 @@ Future<void> collectProductSearchGenericRow({
 /// amount is where the page of the way in starts: the [typed] amount (K62),
 /// else the smallest portion for the diary and a meal and what the plus takes
 /// for the Vorrat. A receipt line ignores the amount. "Produkt ersetzen" takes
-/// what one pack of the replaced food holds. Null when the cook closes the
-/// question for the amount.
+/// what one pack of the replaced food holds, and its sheet asks first (K72).
+/// Null when the cook closes that question or the one for the amount.
 Future<InventoryReceiptManualProductResult?> productSearchGenericPick({
   required BuildContext context,
   required ProductSearchHubRouteArgs args,
@@ -81,7 +83,7 @@ Future<InventoryReceiptManualProductResult?> productSearchGenericPick({
     l10n: AppLocalizations.of(context)!,
     sourceItem: args.item,
   );
-  final amount = typed ?? await _startAmount(context, args, food, name);
+  final amount = typed ?? await _startAmount(context, args, food, row);
   if (amount == null) return null;
   return collectedGenericResult(
     baseItem: baseItem,
@@ -96,15 +98,15 @@ Future<CollectedAmount?> _startAmount(
   BuildContext context,
   ProductSearchHubRouteArgs args,
   GenericFood food,
-  String name,
+  ProductSearchRow row,
 ) async {
   switch (args.mode) {
     case ProductSearchHubMode.diary || ProductSearchHubMode.mealFood:
       return collectedGenericPortion(food);
     case ProductSearchHubMode.inventory:
-      return await _vorratAmount(context, food, name);
+      return await _vorratAmount(context, food, row.name!);
     case ProductSearchHubMode.selection:
-      return await _replacementAmount(context, args, food, name);
+      return await _replacementAmount(context, args, food, row);
   }
 }
 
@@ -120,22 +122,41 @@ Future<CollectedAmount?> _replacementAmount(
   BuildContext context,
   ProductSearchHubRouteArgs args,
   GenericFood food,
-  String name,
-) async =>
-    productSearchReplacementAmount(
-      args: args,
+  ProductSearchRow row,
+) async {
+  // Read once, so the sentence of the question and the result agree.
+  final known = productSearchReplacementAmount(
+    args: args,
+    food: food,
+    vorrat: ProviderScope.containerOf(
+      context,
+      listen: false,
+    ).read(inventoryItemsProvider),
+  );
+  // In the sheet only "Ersetzen" of the question replaces (K72).
+  if (args.item case final replaced? when args.opensAsSheet) {
+    final confirmed = await showProductSearchReplaceQuestion(
+      context,
+      replaced: replaced,
+      row: row,
       food: food,
-      vorrat: ProviderScope.containerOf(
+      amount: known,
+    );
+    if (!confirmed || !context.mounted) return null;
+  }
+  return known ??
+      await showProductSearchAskSheet(
         context,
-        listen: false,
-      ).read(inventoryItemsProvider),
-    ) ??
-    await showProductSearchAskSheet(context, food: name, unit: food.unit);
+        food: row.name!,
+        unit: food.unit,
+      );
+}
 
 /// What "Produkt ersetzen" takes of the plain [food] without asking, with the
-/// foods of the [vorrat]: what one pack of the replaced food holds, else its smallest portion where there is no stock to
-/// keep. Null when the cook says it, as the amount becomes the stock: never a
-/// portion or a piece (S58, K73). A receipt line takes no amount.
+/// foods of the [vorrat]: what one pack of the replaced food holds, else its
+/// smallest portion where there is no stock to keep. Null when the cook says
+/// it, as the amount becomes the stock: never a portion or a piece (S58, K73).
+/// A receipt line takes no amount.
 CollectedAmount? productSearchReplacementAmount({
   required ProductSearchHubRouteArgs args,
   required GenericFood food,

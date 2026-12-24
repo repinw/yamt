@@ -1,10 +1,15 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_product_search_constants.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_amount_text.dart';
-import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_bar_frame.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_collection_summary.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -57,6 +62,10 @@ class ProductSearchCollectionBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final colors = FoodLabelColors.of(context);
+    final isLargeText =
+        MediaQuery.textScalerOf(context).scale(1) >
+        AppProductSearch.largeTextScale;
     final (name, amount, below) = _lines(l10n);
     final summary = ProductSearchCollectionSummary(
       key: openListKey,
@@ -77,19 +86,59 @@ class ProductSearchCollectionBar extends StatelessWidget {
       label: label,
       onPressed: onSave,
     );
-    return ProductSearchBarFrame(
-      summary: summary,
-      button: save,
-      buttonLabel: label,
-      // The least the lines can say: a name cut to its first letter, and the
-      // whole amount.
-      summaryWidth: ProductSearchCollectionSummary.widthOf(
-        context,
-        name: '${name.characters.take(1)}…',
-        amount: amount,
-        wholeBelow: isDiary ? '' : below,
+    return Material(
+      color: colors.tile,
+      borderRadius: BorderRadius.circular(AppRadius.lg),
+      child: Padding(
+        // Low, so hits keep room above the keyboard (K58).
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs,
+          vertical: AppSpacing.tight,
+        ),
+        child: isCompact
+            ? Row(
+                spacing: AppSpacing.xs,
+                children: [
+                  summary,
+                  Expanded(child: save),
+                ],
+              )
+            : LayoutBuilder(
+                builder: (context, constraints) {
+                  // The amount stays whole: large text, or no room for it
+                  // beside the button, puts the button below.
+                  final isStacked =
+                      isLargeText ||
+                      !_fitsBeside(
+                        context,
+                        width: constraints.maxWidth,
+                        label: label,
+                        // The least the lines can say: a name cut to its
+                        // first letter, and the whole amount.
+                        summaryWidth: ProductSearchCollectionSummary.widthOf(
+                          context,
+                          name: '${name.characters.take(1)}…',
+                          amount: amount,
+                          wholeBelow: isDiary ? '' : below,
+                        ),
+                      );
+                  return isStacked
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          spacing: AppSpacing.xs,
+                          children: [summary, save],
+                        )
+                      : Row(
+                          spacing: AppSpacing.xs,
+                          children: [
+                            Expanded(child: summary),
+                            save,
+                          ],
+                        );
+                },
+              ),
       ),
-      isCompact: isCompact,
     );
   }
 
@@ -116,5 +165,21 @@ class ProductSearchCollectionBar extends StatelessWidget {
           ? l10n.productSearchKcal('$kcal')
           : l10n.productSearchBarTotal('$kcal'),
     );
+  }
+
+  /// Whether a summary of [summaryWidth] fits beside the button [label] in
+  /// [width].
+  bool _fitsBeside(
+    BuildContext context, {
+    required double width,
+    required String label,
+    required double summaryWidth,
+  }) {
+    final button = math.max(
+      AppSizes.minTapTarget,
+      measureTextWidth(context, label, Theme.of(context).textTheme.labelLarge) +
+          AppSpacing.md * 2,
+    );
+    return summaryWidth <= width - button - AppSpacing.xs;
   }
 }

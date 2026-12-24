@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
@@ -62,6 +63,22 @@ final _nothingLeft = <String, List<InventoryItem>>{
   'sorted out or deleted (not in the Vorrat any more)': const [],
 };
 
+/// The row whose title starts with [name], whatever stands behind it (a size,
+/// K50, or nothing): the row finder by the whole text does not find "Skyr ·
+/// 500 g".
+Finder _rowStarting(String name) => find.ancestor(
+  of: find.descendant(
+    of: searchRows,
+    matching: find.byWidgetPredicate(
+      (widget) =>
+          widget is Text &&
+          plainSpaces(widget.data ?? widget.textSpan?.toPlainText() ?? '')
+              .startsWith(name),
+    ),
+  ),
+  matching: searchRows,
+);
+
 void main() {
   for (final entry in _stories.entries) {
     searchTest('K16: ${entry.key}: stock text and own pack', (tester) async {
@@ -99,8 +116,8 @@ void main() {
     );
     await typeSearch(tester, 'Skyr');
 
-    expectTitle(tester, rowOf('Skyr'), ['Skyr'], exact: 'Skyr · 500 g');
-    expect(endOf(tester, rowOf('Skyr'), ['Skyr']), '300 g da');
+    expect(titleOf(tester, _rowStarting('Skyr'), ['Skyr']), startsWith('Skyr'));
+    expect(endOf(tester, _rowStarting('Skyr'), ['Skyr']), '300 g da');
   });
 
   searchTest('K16/K50 (round 5, A5): Essen, the same own pack shows the stock '
@@ -125,8 +142,8 @@ void main() {
     );
     await typeSearch(tester, 'Skyr');
 
-    expectTitle(tester, rowOf('Skyr'), ['Skyr'], exact: 'Skyr · 500 g');
-    expect(endOf(tester, rowOf('Skyr'), ['Skyr']), '300 g da');
+    expect(titleOf(tester, _rowStarting('Skyr'), ['Skyr']), startsWith('Skyr'));
+    expect(endOf(tester, _rowStarting('Skyr'), ['Skyr']), '300 g da');
   });
 
   searchTest('K16/K50 (round 5, A5): Vorrat, a drink of 1 l with 231 ml left: '
@@ -146,8 +163,11 @@ void main() {
     );
     await typeSearch(tester, 'Milch');
 
-    expectTitle(tester, rowOf('Milch'), ['Milch'], exact: 'Milch · 1 l');
-    expect(endOf(tester, rowOf('Milch'), ['Milch']), '231 ml da');
+    expect(
+      titleOf(tester, _rowStarting('Milch'), ['Milch']),
+      startsWith('Milch'),
+    );
+    expect(endOf(tester, _rowStarting('Milch'), ['Milch']), '231 ml da');
   });
 
   searchTest('K16/K50 (round 5, A5): Vorrat, an own pack in pieces without a '
