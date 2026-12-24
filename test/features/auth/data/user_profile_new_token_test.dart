@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,42 +9,9 @@ import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/household/application/household_scope_provider.dart';
 
+import '../../../helpers/failing_firestore.dart';
+
 class _MockUser extends Mock implements User;
-
-/// Denies the first read of the profile, as the rules can right after sign-in.
-class _DeniedOnceFirestore extends Fake implements FirebaseFirestore {
-  new(this.real);
-
-  final FirebaseFirestore real;
-  bool _denied = false;
-
-  @override
-  CollectionReference<Map<String, dynamic>> collection(String path) {
-    if (_denied) return real.collection(path);
-    _denied = true;
-    return _DeniedCollection();
-  }
-}
-
-// ignore: subtype_of_sealed_class, a fake that only fails the read.
-class _DeniedCollection extends Fake
-    implements CollectionReference<Map<String, dynamic>> {
-  @override
-  DocumentReference<Map<String, dynamic>> doc([String? path]) =>
-      _DeniedDocument();
-}
-
-// ignore: subtype_of_sealed_class, a fake that only fails the read.
-class _DeniedDocument extends Fake
-    implements DocumentReference<Map<String, dynamic>> {
-  @override
-  Stream<DocumentSnapshot<Map<String, dynamic>>> snapshots({
-    bool includeMetadataChanges = false,
-    ListenSource source = ListenSource.defaultSource,
-  }) => Stream.error(
-    FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
-  );
-}
 
 // Firebase sends a new `User` object with every new sign-in token. The
 // household must not blink away for that (K53: lists read empty, the cooking
@@ -61,7 +27,7 @@ void main() {
   }
 
   late StreamController<User?> events;
-  late FakeFirebaseFirestore firestore;
+  late FailingFirestore firestore;
   late ProviderContainer container;
   late List<String?> seen;
 
@@ -98,7 +64,7 @@ void main() {
   setUp(() async {
     events = StreamController<User?>.broadcast();
     addTearDown(events.close);
-    firestore = FakeFirebaseFirestore();
+    firestore = FailingFirestore();
     await account('u1', 'h1');
     await account('u2', 'h2');
     open(firestore);
@@ -112,11 +78,12 @@ void main() {
     expect(seen, ['h1']);
   });
 
-  test('a new User loads the profile again after a failed read', () async {
-    container.dispose();
-    open(_DeniedOnceFirestore(firestore));
+  test('a new User loads the profile again after a failed load', () async {
+    // The rules deny the profile right after sign-in.
+    firestore.failure = permissionDenied();
     await send(user());
     expect(container.read(userProfileProvider).hasError, isTrue);
+    firestore.failure = null;
 
     await send(user());
 
