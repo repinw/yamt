@@ -29,7 +29,7 @@ const _runId = 'recipe-t1';
 /// The household's cooking list, with one list that lacks the cooking right
 /// after the cooking appears, held until [release].
 class _FlickeringRuns extends SlowCookRuns {
-  _FlickeringRuns(super.inner);
+  new(super.inner);
 
   /// Whether the next list that holds a cooking is followed by an empty one.
   bool armed = false;
@@ -111,7 +111,6 @@ void main() {
     await harness.store(
       tester,
       buildCookRun(
-        step: CookRunStep.assign,
         pots: CookPotsChosen(pots: const [cookPotA], inCans: false),
         lines: [
           textLine('line-0', '500 g Hackfleisch'),

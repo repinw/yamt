@@ -3,8 +3,8 @@
 // icon, else the letter. Phone test: "1 TL Curry" showed a spice jar while
 // left out, and a grey "T" once "Test Curry" was chosen.
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show BottomSheet;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show BottomSheet;
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/core/widgets/app_image_placeholder.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';

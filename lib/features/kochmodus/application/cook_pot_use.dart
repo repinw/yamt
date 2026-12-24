@@ -8,8 +8,10 @@ const _logName = 'rememberCookedPots';
 
 /// Stores on each utensil of [utensils] that [run] cooked in that it was used
 /// for cooking at [now] (`KitchenUtensil.lastCookedAt`). "Zuletzt geändert"
-/// and so the order of "Utensilien" stay. A failure is logged, never thrown:
-/// the cooking is in the Vorrat already.
+/// and so the order of "Utensilien" stay. Each utensil is changed in its own
+/// transaction on what the server holds, so another member's change stays and
+/// a deleted utensil does not come back. A failure, offline too, is logged,
+/// never thrown, and nothing is queued: the cooking is in the Vorrat already.
 Future<void> rememberCookedPots(
   KitchenUtensilRepository utensils,
   CookRun run,
@@ -19,25 +21,16 @@ Future<void> rememberCookedPots(
     CookPotsChosen(:final pots) => {for (final pot in pots) pot.id},
     _ => const <String>{},
   };
-  if (ids.isEmpty) return;
-  try {
-    for (final utensil in await utensils.readAll()) {
-      if (!ids.contains(utensil.id)) continue;
-      if (!await utensils.save(utensil.copyWith(lastCookedAt: now))) {
-        logFailure(
-          'Utensil ${utensil.id} was not marked as cooked in.',
-          _logName,
-          StateError('not saved'),
-          StackTrace.current,
-        );
-      }
+  for (final id in ids) {
+    try {
+      await utensils.update(id, (stored) => stored.copyWith(lastCookedAt: now));
+    } on Object catch (error, stackTrace) {
+      logFailure(
+        'Utensil $id was not marked as cooked in.',
+        _logName,
+        error,
+        stackTrace,
+      );
     }
-  } on Object catch (error, stackTrace) {
-    logFailure(
-      'The pots of ${run.id} were not marked as cooked in.',
-      _logName,
-      error,
-      stackTrace,
-    );
   }
 }

@@ -50,6 +50,13 @@ class _FakeKitchenUtensilStore implements KitchenUtensilStore {
   }
 
   @override
+  Future<bool> update({
+    required String householdId,
+    required String utensilId,
+    required Map<String, dynamic> Function(Map<String, dynamic> current) change,
+  }) => throw UnimplementedError();
+
+  @override
   Future<bool> delete({
     required String householdId,
     required String utensilId,

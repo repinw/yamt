@@ -34,6 +34,12 @@ class _FakeKitchenUtensilRepository implements KitchenUtensilRepository {
   }
 
   @override
+  Future<bool> update(
+    String utensilId,
+    KitchenUtensil Function(KitchenUtensil current) change,
+  ) => throw UnimplementedError();
+
+  @override
   Future<bool> delete(String utensilId) async {
     deletedUtensilIds.add(utensilId);
     return deleteSucceeds;

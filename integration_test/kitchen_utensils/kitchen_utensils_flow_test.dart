@@ -51,6 +51,15 @@ class _MemoryRepository implements KitchenUtensilRepository {
   }
 
   @override
+  Future<bool> update(
+    String utensilId,
+    KitchenUtensil Function(KitchenUtensil current) change,
+  ) async {
+    final current = _utensils.where((u) => u.id == utensilId).firstOrNull;
+    return current != null && await save(change(current));
+  }
+
+  @override
   Future<bool> delete(String utensilId) async {
     await Future<void>.delayed(const Duration(milliseconds: 10));
     _utensils = [

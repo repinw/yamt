@@ -6,7 +6,7 @@ import '../../../support/prepared_meal_test_data.dart';
 
 void main() {
   group('KitchenUtensil.lastCookedAt', () {
-    final made = DateTime.utc(2026, 1, 1);
+    final made = DateTime.utc(2026);
     KitchenUtensil utensil({DateTime? cookedAt}) => KitchenUtensil(
       id: 'pot',
       name: 'Topf',

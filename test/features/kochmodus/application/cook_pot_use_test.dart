@@ -8,7 +8,7 @@ import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 import '../../../helpers/fake_kitchen_utensil_repository.dart';
 import '../../recipes/cook_run_fixtures.dart';
 
-final _made = DateTime.utc(2026, 1, 1);
+final _made = DateTime.utc(2026);
 final _now = DateTime.utc(2026, 12, 24, 18);
 
 KitchenUtensil _utensil(String id) => KitchenUtensil(
@@ -23,19 +23,20 @@ CookRun _run(List<CookPot> pots) =>
     buildCookRun(pots: CookPotsChosen(pots: pots, inCans: false));
 
 class _FailingRepository extends FakeKitchenUtensilRepository {
-  _FailingRepository({this.readFails = false, this.saveFails = false})
+  new({this.readFails = false, this.saveFails = false})
     : super([_utensil('pot-a')]);
 
   final bool readFails;
   final bool saveFails;
 
   @override
-  Future<List<KitchenUtensil>> readAll() async =>
-      readFails ? throw StateError('offline') : super.readAll();
-
-  @override
-  Future<bool> save(KitchenUtensil utensil) async =>
-      saveFails ? false : super.save(utensil);
+  Future<bool> update(
+    String utensilId,
+    KitchenUtensil Function(KitchenUtensil current) change,
+  ) {
+    if (readFails) throw StateError('offline');
+    return saveFails ? Future.value(false) : super.update(utensilId, change);
+  }
 }
 
 void main() {
