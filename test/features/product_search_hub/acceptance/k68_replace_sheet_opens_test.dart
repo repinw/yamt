@@ -2,8 +2,8 @@
 // a sheet, filled in with the item's name; the item replaced never stands in
 // it as a food to pick.
 import 'package:flutter/rendering.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -22,7 +22,6 @@ InventoryItem _skyrMilbona() => vorratFood(
   'Skyr',
   brand: 'Milbona',
   barcode: _barcodeB,
-  left: 500,
   weight: '500 g',
   id: 'skyr-1',
 );
@@ -47,7 +46,13 @@ void main() {
 
     expect(sheet, findsOneWidget);
     expect(find.byKey(replaceSheetHandleKey), findsOneWidget);
-    expect(find.byKey(replaceSheetCloseKey), findsOneWidget);
+    expect(replaceSheetBackButton, findsOneWidget);
+    expect(find.bySemanticsLabel('Zurück'), findsOneWidget);
+    // The dimmed strip is named "Schließen" too, so only the sheet counts.
+    expect(
+      find.descendant(of: sheet, matching: find.bySemanticsLabel('Schließen')),
+      findsNothing,
+    );
     expect(fieldText(tester), 'Apfel');
     expect(rowOf('Apfel'), findsOneWidget, reason: 'the hits are there');
     expect(
@@ -79,11 +84,6 @@ void main() {
       find.descendant(of: sheet, matching: find.text('Produkt ersetzen')),
       findsNothing,
       reason: 'no second title above the field',
-    );
-    expect(
-      find.descendant(of: sheet, matching: find.byIcon(Icons.arrow_back)),
-      findsNothing,
-      reason: 'no back arrow of the full search page',
     );
   });
 

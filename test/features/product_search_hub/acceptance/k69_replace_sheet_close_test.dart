@@ -1,8 +1,8 @@
 // K69 (#940, round 4, part B): the sheet "Produkt ersetzen": its height, the
 // keyboard, and the ways to close it, none of which changes the item.
 
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import 'generic_scenario.dart';
@@ -53,7 +53,7 @@ void main() {
     final top = sheetBox(tester).top;
     expect(tester.getRect(find.byKey(searchFieldKey)).top, greaterThan(top));
     expect(tester.getRect(find.byKey(searchFieldKey)).bottom, lessThan(600));
-    final keyboardTop = 900.0 - 300;
+    const keyboardTop = 900.0 - 300;
     for (final action in ['Mit KI schätzen', 'Selbst eintragen']) {
       final bottom = tester.getRect(find.text(action)).bottom;
       expect(bottom, lessThanOrEqualTo(keyboardTop), reason: action);
@@ -63,8 +63,8 @@ void main() {
 
   group('K69 every way to close it leaves "Apfel" unchanged', () {
     final ways = <String, Future<void> Function(WidgetTester)>{
-      'the X at the left of the field': (tester) async {
-        await tester.tap(find.byKey(replaceSheetCloseKey));
+      'the back arrow at the left of the field': (tester) async {
+        await tester.tap(replaceSheetBackButton);
       },
       'dragging the handle down': (tester) async {
         await tester.drag(

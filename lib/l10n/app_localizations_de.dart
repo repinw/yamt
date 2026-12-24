@@ -362,6 +362,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get productSearchHintListening => 'Wir hören zu …';
 
   @override
+  String productSearchTitleSize(String size) {
+    return '· $size';
+  }
+
+  @override
   String get productSearchScanAction => 'Scannen';
 
   @override

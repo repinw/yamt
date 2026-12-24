@@ -3,7 +3,6 @@
 // a comma, English with a point; a whole number without decimals; exactly as
 // the hit has them), an unchanged form closes without a question and saves
 // the values exactly, and K7 keeps asking after a change that is not undone.
-import 'package:flutter/widgets.dart' show Key, Locale;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';

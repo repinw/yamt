@@ -8,8 +8,6 @@ import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_page_confirm_button.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
@@ -150,11 +148,10 @@ class ProductSearchGenericValuesPage extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.all(AppSpacing.xl),
-              child: EatPageConfirmButton(
-                buttonKey: replaceKey,
-                label: l10n.productSearchReplaceAction,
-                trailing: null,
+              child: FilledButton(
+                key: replaceKey,
                 onPressed: () => unawaited(_replace(context)),
+                child: Text(l10n.productSearchReplaceAction),
               ),
             ),
           ],

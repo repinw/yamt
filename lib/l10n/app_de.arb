@@ -103,6 +103,7 @@
   "productSearchReplaceAction": "Ersetzen",
   "productSearchHintMore": "Noch etwas?",
   "productSearchHintListening": "Wir hören zu …",
+  "productSearchTitleSize": "· {size}",
   "productSearchScanAction": "Scannen",
   "productSearchRecent": "Zuletzt",
   "productSearchPer100g": "je 100 g",

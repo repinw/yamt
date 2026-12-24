@@ -4,7 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
-import '../support/fake_search_vorrat.dart';
 import 'search_hub_scenario.dart';
 
 void main() {
@@ -55,7 +54,7 @@ void main() {
                 ),
               )
               .map((t) => t.data ?? '')
-              .where((t) => titles.contains(t))
+              .where(titles.contains)
               .toList(),
       ];
       expect(

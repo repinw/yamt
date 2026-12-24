@@ -4,6 +4,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_product_search_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/application/'
@@ -95,7 +96,7 @@ class ProductSearchRowValues extends StatelessWidget {
 }
 
 /// The name, and behind it small and grey the package size (K50). One text,
-/// so both wrap together (K41).
+/// so both wrap together (K41), and the size takes the last word along (K82).
 class _Title extends StatelessWidget {
   const new({required this.row, required this.isDiary});
 
@@ -111,23 +112,33 @@ class _Title extends StatelessWidget {
     final style = textTheme.titleSmall?.copyWith(color: colors.ink);
     final size = row.titleSize(isDiary: isDiary);
     if (size == null) return Text(name, style: style);
-    final line = l10n.inventoryRowInfo(name, productSearchSizeText(l10n, size));
     // No-break spaces keep the dot and the size on one line.
-    final behind = line
-        .substring(name.length)
-        .trimLeft()
+    final behind = l10n
+        .productSearchTitleSize(productSearchSizeText(l10n, size))
         .replaceAll(' ', '\u00A0');
-    return Text.rich(
-      TextSpan(
-        text: name,
-        children: [
+    final sizeStyle = textTheme.bodySmall?.copyWith(color: colors.muted);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // A last word that cannot share a line with the size would break
+        // inside; then the size wraps without it (K41).
+        final lastWord = name.substring(name.lastIndexOf(' ') + 1);
+        final shared =
+            measureTextWidth(context, '$lastWord\u00A0', style) +
+                measureTextWidth(context, behind, sizeStyle) <=
+            constraints.maxWidth;
+        return Text.rich(
           TextSpan(
-            text: ' $behind',
-            style: textTheme.bodySmall?.copyWith(color: colors.muted),
+            text: name,
+            children: [
+              TextSpan(
+                text: '${shared ? '\u00A0' : ' '}$behind',
+                style: sizeStyle,
+              ),
+            ],
           ),
-        ],
-      ),
-      style: style,
+          style: style,
+        );
+      },
     );
   }
 }

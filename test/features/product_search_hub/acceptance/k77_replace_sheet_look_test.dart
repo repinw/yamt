@@ -105,7 +105,7 @@ void main() {
     );
     await tester.tap(find.bySemanticsLabel('Zurück zur Suche').first);
     await settle(tester);
-    _expectTapArea(tester, find.byKey(replaceSheetCloseKey), 'X of the sheet');
+    _expectTapArea(tester, replaceSheetBackButton, 'arrow of the sheet');
   });
 
   searchTest('K77: screen reader labels', (tester) async {
@@ -115,10 +115,7 @@ void main() {
     expect(find.bySemanticsLabel('Ersetzen'), findsWidgets);
     await tester.tap(find.bySemanticsLabel('Zurück zur Suche').first);
     await settle(tester);
-    expect(
-      tester.getSemantics(find.byKey(replaceSheetCloseKey)).label,
-      'Schließen',
-    );
+    expect(tester.getSemantics(replaceSheetBackButton).label, 'Zurück');
     expect(
       find
           .descendant(

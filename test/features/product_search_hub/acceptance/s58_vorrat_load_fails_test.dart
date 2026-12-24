@@ -12,8 +12,8 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
 import 'collect_scenario.dart';
 import 'generic_pick_scenario.dart';
 import 'generic_scenario.dart';
-import 'search_hub_harness.dart';
 import 'replace_sheet_support.dart' show tapErsetzen;
+import 'search_hub_harness.dart';
 import 'search_hub_scenario.dart';
 
 const _line = 'Den Vorrat konnten wir nicht laden.';

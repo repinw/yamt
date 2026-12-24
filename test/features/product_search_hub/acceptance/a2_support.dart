@@ -78,7 +78,7 @@ String endOf(WidgetTester tester, Finder row, List<String> names) {
   return text.replaceAll(RegExp(r'\s+'), ' ').trim();
 }
 
-/// Expects the title of [row]: with a [size] it ends with " · <size>", and
+/// Expects the title of [row]: with a [size] it ends with `" · <size>"`, and
 /// the part before it is not empty; without one no " · " stands in it. With
 /// [exact] the whole title is that text.
 void expectTitle(

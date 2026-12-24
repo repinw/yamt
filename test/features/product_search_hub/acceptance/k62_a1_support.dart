@@ -144,7 +144,7 @@ void expectLines(WidgetTester tester, {String? card, String? brand}) {
 /// What one row has to show.
 class RowShows {
   /// Creates the expectation.
-  const RowShows(
+  const new(
     this.name,
     this.names, {
     required this.kcal,
@@ -165,8 +165,14 @@ class RowShows {
   /// The kcal as the row writes them, "116" or "1.160".
   final String kcal;
 
-  /// F, KH and E as the row writes them; `null` says the row has none.
-  final String? fat, carbs, protein;
+  /// F as the row writes it; `null` says the row has none.
+  final String? fat;
+
+  /// KH as the row writes it; `null` says the row has none.
+  final String? carbs;
+
+  /// E as the row writes it; `null` says the row has none.
+  final String? protein;
 
   /// The right end of the second line; `null` is not checked.
   final String? end;

@@ -186,7 +186,7 @@ void main() {
         tester,
         moreOverrides: [
           foodEstimateRepositoryProvider.overrideWithValue(
-            const FixedEstimates('Nudeln mit Pesto'),
+            const FixedEstimates(),
           ),
         ],
       );

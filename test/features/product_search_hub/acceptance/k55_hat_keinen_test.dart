@@ -3,12 +3,10 @@
 // "Erstellen" can be tapped again at once. Holds for the form of "Selbst
 // eintragen" in Essen and Vorrat, closed by the phone's back or by the X of
 // the page; and for a barcode typed instead.
-import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 
-import '../support/fake_search_vorrat.dart';
 import 'acceptance_harness.dart';
 import 'collect_scenario.dart';
 import 'k55_support.dart';

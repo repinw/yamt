@@ -13,10 +13,10 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
 import '../../../helpers/fake_barcode_sources.dart';
 import '../support/fake_product_search_sources.dart';
 import '../support/fake_search_vorrat.dart';
+import 'a2_support.dart';
 import 'collect_scenario.dart';
 import 'k51_scenario.dart';
 import 'r3_rows_helpers.dart';
-import 'a2_support.dart';
 import 'search_hub_scenario.dart';
 
 const _code = '4012345678901';

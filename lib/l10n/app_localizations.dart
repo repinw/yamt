@@ -698,6 +698,12 @@ abstract class AppLocalizations {
   /// **'We are listening …'**
   String get productSearchHintListening;
 
+  /// The package size behind the name of a food in a search row, with its separating dot.
+  ///
+  /// In en, this message translates to:
+  /// **'· {size}'**
+  String productSearchTitleSize(String size);
+
   /// Button in the product search that opens the barcode scan; shows its text only while the field is empty and nothing is collected.
   ///
   /// In en, this message translates to:

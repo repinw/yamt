@@ -2,23 +2,23 @@
 // above the sheet and "Ersetzen" closes everything; an item that is partly
 // used up cannot be replaced; errors show where I can see them.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/product_search_hub/presentation/models/'
-    'product_search_hub_route_args.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/data/'
     'food_estimate_repository.dart';
+import 'package:yamt/features/product_search_hub/presentation/models/'
+    'product_search_hub_route_args.dart';
 
 import '../support/fake_product_search_sources.dart';
-import 'collect_scenario.dart';
 import 'acceptance_harness.dart' show FixedEstimates, askTheAi;
+import 'collect_scenario.dart';
 import 'generic_scenario.dart';
 import 'replace_sheet_support.dart';
 import 'search_hub_scenario.dart';
 
 const _editorClose = Key('receipt_review_manual_close_button');
 const _editorKcal = Key('receipt_review_manual_kcal_field');
-const _estimates = FixedEstimates('Nudeln mit Pesto');
+const _estimates = FixedEstimates();
 
 /// A Vorrat that cannot be read, like a Firestore that is not reachable.
 class _UnreadableVorrat extends FlakyVorrat {
@@ -199,7 +199,7 @@ void main() {
 
     for (final way in ['the values page', 'the AI page']) {
       searchTest('K76: saving fails after "Ersetzen" on $way: the message '
-          'stands on the item\'s page, nothing stays open, the item is '
+          "stands on the item's page, nothing stays open, the item is "
           'unchanged', (tester) async {
         final app = await openReplace(
           tester,

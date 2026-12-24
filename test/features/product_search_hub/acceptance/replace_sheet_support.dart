@@ -58,8 +58,11 @@ export 'search_hub_harness.dart' show PushedRoutes;
 /// strip).
 const replaceSheetKey = Key('replace_search_sheet');
 
-/// The closing "X" at the left of the field of the sheet.
-const replaceSheetCloseKey = Key('replace_sheet_close');
+/// The back arrow at the left of the field, which closes the sheet.
+final Finder replaceSheetBackButton = find.descendant(
+  of: find.byKey(replaceSheetKey),
+  matching: find.widgetWithIcon(IconButton, Icons.arrow_back_rounded),
+);
 
 /// The drag handle at the top of the sheet.
 const replaceSheetHandleKey = Key('replace_sheet_handle');

@@ -15,16 +15,10 @@ import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/presentation/calorie_entry_editor_page.dart';
-import 'package:yamt/features/inventory/application/'
-    'global_food_item_matcher.dart';
-import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
-import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
-import 'package:yamt/features/inventory/domain/generic_food.dart';
-import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
@@ -117,79 +111,6 @@ class _FakeFridgeItemRepository with InventoryItemWholeListWrites {
       _isInitialized = true;
     }
     return List<InventoryItem>.from(_items);
-  }
-}
-
-class _RecordingGlobalFoodItemRepository implements GlobalFoodItemRepository {
-  final List<GlobalFoodItem> appendedItems = <GlobalFoodItem>[];
-
-  @override
-  Future<bool> appendAll(List<GlobalFoodItem> items) async {
-    appendedItems.addAll(items);
-    return true;
-  }
-
-  @override
-  Future<List<GlobalFoodItem>> searchCandidates({
-    String? normalizedName,
-    String? normalizedStoreName,
-    String? barcode,
-    String? foodFingerprint,
-    List<String> searchTokens = const <String>[],
-    int limit = 20,
-  }) async {
-    return const <GlobalFoodItem>[];
-  }
-}
-
-class _RecordingOffProductSearchRepository
-    implements OffProductSearchRepository {
-  new(this.results);
-
-  final List<OffProductSearchResult> results;
-  String? lastQuery;
-
-  @override
-  Future<List<OffProductSearchResult>> search({
-    required String query,
-    String? store,
-    String? brand,
-    String? weight,
-    int limit = 15,
-    bool isReceiptLine = false,
-    String? readableName,
-  }) async {
-    lastQuery = query;
-    return results.take(limit).toList(growable: false);
-  }
-
-  @override
-  Future<
-    ({List<OffProductSearchResult> products, List<GenericFood> genericFoods})
-  >
-  searchWithGenericFoods({
-    required String query,
-    required GenericFoodOrder order,
-    String? store,
-    String? brand,
-    String? weight,
-    int limit = 15,
-  }) async => (
-    products: await search(
-      query: query,
-      store: store,
-      brand: brand,
-      weight: weight,
-      limit: limit,
-    ),
-    genericFoods: const <GenericFood>[],
-  );
-
-  @override
-  Future<List<OffProductSearchResult>> lookupCandidatesByBarcode({
-    required String barcode,
-  }) async {
-    return results;
   }
 }
 

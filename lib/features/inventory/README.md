@@ -298,9 +298,6 @@ already documented as a reusable presentation surface.
   shows the nutrition label of a Vorrat meal per portion; the item hub and
   the meal editor use it. The product search uses it for the list of the
   collected foods.
-- `presentation/widgets/eat_sheet/eat_page_confirm_button.dart`
-  (`EatPageConfirmButton`) is the confirm button of the eat page; the product
-  search uses it on the page of a plain food.
 - `presentation/widgets/prepared_meals/prepared_meal_pending_fill_sheet.dart`
   (`PreparedMealPendingFillSheet.show`) offers the ways to fill an open row
   and returns a `PreparedMealPendingFillChoice`. The detail page of a meal uses
