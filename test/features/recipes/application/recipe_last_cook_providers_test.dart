@@ -1,12 +1,11 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
 import 'package:yamt/features/recipes/application/recipe_last_cook_providers.dart';
 import 'package:yamt/features/recipes/data/recipe_last_cook_repository.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 
+import '../../../helpers/failing_firestore.dart';
 import '../last_cook/last_cook_harness.dart';
 
 /// Counts how often the household's last cookings are listened to.
@@ -92,11 +91,11 @@ void main() {
   test(
     'a watch that the rules deny gives an empty list and no error',
     () async {
-      final container = _container((
-        householdId: 'h1',
-        firestore: _DeniedFirestore(),
-        cipher: PayloadCipher(await PayloadCipher.newDataKey()),
-      ));
+      final h = await LastCookHarness.open();
+      await h.save(h.model('linsen', cookedAt: DateTime.utc(2026, 12, 20)));
+      // The rules before their deploy: every access of a document fails.
+      h.firestore.failure = permissionDenied();
+      final container = _container(_scope(h));
       final states = <AsyncValue<List<RecipeLastCook>>>[];
       container.listen(
         recipeLastCooksProvider,
@@ -116,35 +115,4 @@ void main() {
       expect(states.where((state) => state.hasError), isEmpty);
     },
   );
-}
-
-/// Denies every read, like the rules before their deploy.
-class _DeniedFirestore extends Fake implements FirebaseFirestore {
-  @override
-  CollectionReference<Map<String, dynamic>> collection(String path) =>
-      _DeniedCollection();
-}
-
-// ignore: subtype_of_sealed_class, a fake that only fails the read.
-class _DeniedCollection extends Fake
-    implements CollectionReference<Map<String, dynamic>> {
-  @override
-  DocumentReference<Map<String, dynamic>> doc([String? path]) =>
-      _DeniedDocument();
-
-  @override
-  Stream<QuerySnapshot<Map<String, dynamic>>> snapshots({
-    bool includeMetadataChanges = false,
-    ListenSource source = ListenSource.defaultSource,
-  }) => Stream.error(
-    FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied'),
-  );
-}
-
-// ignore: subtype_of_sealed_class, a fake that only fails the read.
-class _DeniedDocument extends Fake
-    implements DocumentReference<Map<String, dynamic>> {
-  @override
-  CollectionReference<Map<String, dynamic>> collection(String path) =>
-      _DeniedCollection();
 }

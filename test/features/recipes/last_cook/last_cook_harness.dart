@@ -34,7 +34,6 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/core/data/sealed_collection.dart';
@@ -51,6 +50,7 @@ import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
+import '../../../helpers/failing_firestore.dart';
 import '../cook_run_fixtures.dart';
 
 export '../cook_run_fixtures.dart';
@@ -217,7 +217,7 @@ String mealIdOf(CookRun run, String pot) => '${run.cookingId}-$pot';
 
 /// A Firestore whose batches go to the "server" only when the test lets
 /// them: they can hang (no network) or be refused.
-class ServerFirestore extends FakeFirebaseFirestore {
+class ServerFirestore extends FailingFirestore {
   /// While set, a commit waits for it.
   Completer<void>? gate;
 

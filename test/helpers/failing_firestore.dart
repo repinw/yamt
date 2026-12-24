@@ -1,0 +1,24 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+
+/// A fake Firestore whose reads and writes of documents fail while [failure]
+/// is set: the rules before their deploy (`permission-denied`) or a lost
+/// connection (`unavailable`). A watch or a query of a collection fails too,
+/// when the collection holds a document.
+class FailingFirestore extends FakeFirebaseFirestore {
+  /// What every access of a document throws, until it is `null` again.
+  FirebaseException? failure;
+
+  @override
+  Future<void> maybeThrowSecurityException(String path, Object? method) async {
+    if (failure case final failure?) throw failure;
+  }
+}
+
+/// The error of rules that deny the access.
+FirebaseException permissionDenied() =>
+    FirebaseException(plugin: 'cloud_firestore', code: 'permission-denied');
+
+/// The error of a Firestore that cannot reach the server.
+FirebaseException unavailable() =>
+    FirebaseException(plugin: 'cloud_firestore', code: 'unavailable');
