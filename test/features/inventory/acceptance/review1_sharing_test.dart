@@ -26,7 +26,7 @@ void main() {
     final memory = EatMemory()..seedShared('Eier', amount: 120);
     await openItemPage(tester, eier(pieceWeight: 60), memory: memory);
     expect(numberText(tester), '1');
-    expect(textOf(tester, eatHeadKcalKey), '84 kcal');
+    expect(stripText(tester, eatHeadStrip), '84 kcal');
     expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
   });
 

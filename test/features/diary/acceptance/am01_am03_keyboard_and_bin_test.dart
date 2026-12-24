@@ -52,7 +52,7 @@ void main() {
     expect(numberText(tester), '80');
     expect(mainText(tester), contains('Speichern'));
     expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
-    expect(textOf(tester, eatHeadKcalKey), '298 kcal');
+    expect(stripText(tester, eatHeadStrip), '298 kcal');
     expect(find.text('Planen'), findsNothing);
   });
 

@@ -37,10 +37,10 @@ void main() {
       expect(find.text('Speisequark Magerstufe'), findsWidgets);
       expect(macroArrangement(tester), expected);
       if (expected == 'columns') {
-        expect(find.byKey(eatHeadKcalKey), findsOneWidget, reason: 'strip');
+        expect(eatHeadStrip, findsOneWidget, reason: 'strip');
         expect(find.byKey(eatHeadBrennwertKey), findsNothing);
       } else {
-        expect(find.byKey(eatHeadKcalKey), findsNothing, reason: 'no strip');
+        expect(eatHeadStrip, findsNothing, reason: 'no strip');
         expect(find.byKey(eatHeadBrennwertKey), findsOneWidget);
         final image = tester.getRect(find.byKey(eatHeadImageKey));
         expect(image.width, closeTo(112, 1));
@@ -84,7 +84,7 @@ void main() {
     phone(tester, scale: 1.6);
     await openItemPage(tester, speisequark());
     await dockEnterAmount(tester, '250');
-    expect(find.byKey(eatHeadKcalKey), findsNothing);
+    expect(eatHeadStrip, findsNothing);
     expect(textOf(tester, eatHeadBrennwertKey), 'Brennwert 170 kcal');
     expect(
       tester.getRect(find.byKey(eatHeadBrennwertKey)).bottom,

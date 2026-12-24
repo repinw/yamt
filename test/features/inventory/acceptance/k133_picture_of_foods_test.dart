@@ -37,12 +37,12 @@ void _expectTiles(WidgetTester tester, int count) {
   expect(union.height, closeTo(image.height, 1), reason: 'fill the height');
   expect(image.height, closeTo(88, 1), reason: '88 high above the strip');
   expect(
-    find.byKey(eatHeadKcalKey).evaluate().isNotEmpty,
+    eatHeadStrip.evaluate().isNotEmpty,
     isTrue,
     reason: 'a tile is never under the kcal strip',
   );
   expect(
-    tester.getRect(find.byKey(eatHeadKcalKey)).top,
+    tester.getRect(eatHeadStrip).top,
     greaterThanOrEqualTo(union.bottom - 1),
   );
   const gap = 2.0;

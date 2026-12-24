@@ -140,7 +140,7 @@ void main() {
       await closeKeyboard(tester);
       final picture = headPictureRect(tester);
       expect(find.byKey(eatHeadBrennwertKey), findsNothing);
-      expect(find.byKey(eatHeadKcalKey), findsOneWidget, reason: 'the strip');
+      expect(eatHeadStrip, findsOneWidget, reason: 'the strip');
       await scrollPart(tester, 200);
       expect(headPictureRect(tester), picture);
     });

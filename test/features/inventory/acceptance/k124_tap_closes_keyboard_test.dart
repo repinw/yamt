@@ -42,13 +42,13 @@ Future<void> _expectTapClosesKeyboard(
   Offset Function() point, {
   required String typed,
 }) async {
-  final before = textOf(tester, eatHeadKcalKey);
+  final before = stripText(tester, eatHeadStrip);
   await tester.tapAt(point());
   await dockSettle(tester);
 
   expect(keyboardOpen(tester), isFalse, reason: 'the keyboard is closed');
   expect(numberText(tester), typed, reason: 'the number stays');
-  expect(textOf(tester, eatHeadKcalKey), before, reason: 'the kcal stay');
+  expect(stripText(tester, eatHeadStrip), before, reason: 'the kcal stay');
   expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
   expectDock(tester);
 }

@@ -83,7 +83,7 @@ void main() {
       await openEntry(tester, _hafer());
       expect(find.text('Haferflocken'), findsWidgets);
       expect(_macros(tester), ['4,2 g', '35,2 g', '8,1 g']);
-      expect(textOf(tester, eatHeadKcalKey), '223 kcal');
+      expect(stripText(tester, eatHeadStrip), '223 kcal');
       expect(
         [for (final macro in macroWords.keys) headMacro(tester, macro).word],
         ['Fett', 'Kohlenhydrate', 'Eiweiß'],
@@ -92,7 +92,7 @@ void main() {
       await tapNumber(tester);
       await typeNumber(tester, '80');
       expect(_macros(tester), ['5,6 g', '47 g', '10,8 g']);
-      expect(textOf(tester, eatHeadKcalKey), '298 kcal');
+      expect(stripText(tester, eatHeadStrip), '298 kcal');
       expectMacrosFollowTable(tester);
     });
 
@@ -144,7 +144,7 @@ void main() {
         findsOneWidget,
       );
       expect(_macros(tester), ['0 g', '0 g', '0 g']);
-      expect(textOf(tester, eatHeadKcalKey), '300 kcal');
+      expect(stripText(tester, eatHeadStrip), '300 kcal');
     });
 
     testWidgets('AM5: portions of a cooked meal of four foods, no photo of '
