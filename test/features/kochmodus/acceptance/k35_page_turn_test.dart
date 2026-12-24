@@ -124,6 +124,71 @@ void main() {
       }
     });
 
+    // After the finger is let go, a step slides in; the bar and the line
+    // "Schritt N von M" show the new step from the first frame of that slide,
+    // not when it has come to rest (phone test 2026-12-24).
+    for (final (left, to) in [(true, 5), (false, 3)]) {
+      testWidgets('K35: swipe ${left ? 'left' : 'right'} on step 4 and let '
+          'go: in the middle of the slide the bar and "Schritt $to von 7" '
+          'already show step $to', (tester) async {
+        final handle = tester.ensureSemantics();
+        try {
+          await openExample(tester, harness, at: 3);
+
+          await tester.fling(sentenceOf(4), Offset(left ? -500 : 500, 0), 1500);
+          await tester.pump();
+          await tester.pump(const Duration(milliseconds: 60));
+
+          expect(
+            onScreen(tester, 4),
+            isTrue,
+            reason: 'step 4 is still leaving',
+          );
+          expect(onScreen(tester, to), isTrue, reason: 'step $to comes in');
+          expect(isMarked(tester, '$to'), isTrue, reason: 'the bar, mid-slide');
+          expect(isMarked(tester, '4'), isFalse);
+          expect(onStep(to), findsOneWidget, reason: 'the line, mid-slide');
+          expect(onStep(4), findsNothing);
+          await harness.idle(tester);
+          expect(onStep(to), findsOneWidget);
+          expect(isMarked(tester, '$to'), isTrue);
+          expect((await stored(tester, harness)).guideStep, to - 1);
+        } finally {
+          handle.dispose();
+        }
+      });
+    }
+
+    testWidgets('K35: a short drag that is let go springs back: the bar and '
+        'the line stay on step 4 the whole time', (tester) async {
+      final handle = tester.ensureSemantics();
+      try {
+        await openExample(tester, harness, at: 3);
+
+        final finger = await tester.startGesture(
+          tester.getCenter(sentenceOf(4)),
+        );
+        await finger.moveBy(const Offset(-20, 0));
+        await finger.moveBy(const Offset(-30, 0));
+        await tester.pump();
+        await finger.up();
+        for (var frame = 0; frame < 30; frame++) {
+          await tester.pump(const Duration(milliseconds: 30));
+          expect(isMarked(tester, '4'), isTrue, reason: 'bar, frame $frame');
+          expect(onStep(4), findsOneWidget, reason: 'line, frame $frame');
+          expect(onStep(5), findsNothing, reason: 'line 5, frame $frame');
+        }
+        await harness.idle(tester);
+
+        expect(onScreen(tester, 4), isTrue);
+        expect(onScreen(tester, 5), isFalse);
+        expect(isMarked(tester, '4'), isTrue);
+        expect((await stored(tester, harness)).guideStep, 3);
+      } finally {
+        handle.dispose();
+      }
+    });
+
     testWidgets('K35: animations off, "Nächster Schritt" on step 4: step 5 '
         'at once, without motion', (tester) async {
       animationsOff(tester);
