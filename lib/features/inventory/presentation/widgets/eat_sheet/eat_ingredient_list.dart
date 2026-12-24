@@ -58,7 +58,9 @@ class EatIngredientList extends StatelessWidget {
             children: [
               EatLabelTitle(text: l10n.preparedMealIngredientsTitle),
               for (final (index, row) in rows.indexed)
+                // In front, else the ground of the row covers the line.
                 DecoratedBox(
+                  position: DecorationPosition.foreground,
                   decoration: BoxDecoration(
                     border: Border(
                       bottom: index < rows.length - 1
