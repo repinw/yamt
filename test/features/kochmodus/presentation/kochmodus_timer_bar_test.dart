@@ -1,7 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_cook_list.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
@@ -69,9 +68,8 @@ void main() {
       await harness.idle(tester);
     }
 
-    testWidgets('at double text the actions are icons and nothing overflows', (
-      tester,
-    ) async {
+    testWidgets('K57: at double text the actions stay words and nothing '
+        'overflows', (tester) async {
       await openNarrow(
         tester,
         _run([
@@ -81,22 +79,25 @@ void main() {
       );
       final l10n = harness.l10n(tester);
 
-      for (final key in [
-        KochmodusTimerBar.extendKey('t-1'),
-        KochmodusTimerBar.stopKey('t-1'),
+      for (final (key, label) in [
+        (KochmodusTimerBar.extendKey('t-1'), l10n.kochmodusTimerExtend),
+        (KochmodusTimerBar.stopKey('t-1'), l10n.kochmodusTimerStop),
       ]) {
         expect(
-          find.descendant(
-            of: find.byKey(key),
-            matching: find.byType(IconButton),
-          ),
+          find.descendant(of: find.byKey(key), matching: find.text(label)),
           findsOneWidget,
         );
       }
-      expect(find.text(l10n.kochmodusTimerStop), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(KochmodusTimerBar),
+          matching: find.byType(IconButton),
+        ),
+        findsNothing,
+      );
       // Other parts of the page may overflow; the bar must not.
       tester.takeException();
-      expect(errors.where((e) => e.contains('kochmodus_timer_bar')), isEmpty);
+      expect(errors.where((e) => e.contains('kochmodus_timer_')), isEmpty);
 
       await tester.tap(find.byKey(KochmodusTimerBar.stopKey('t-1')));
       await harness.idle(tester);
@@ -132,7 +133,7 @@ void main() {
       await close(tester);
     });
 
-    testWidgets('four timers stay within the height cap and scroll', (
+    testWidgets('four timers: two cards show, the others scroll', (
       tester,
     ) async {
       await openNarrow(
@@ -144,9 +145,14 @@ void main() {
         scale: 1,
       );
 
+      // Two cards show, the third one is only reached by scrolling.
       expect(
-        tester.getSize(find.byType(KochmodusTimerBar)).height,
-        lessThanOrEqualTo(AppGraphit.buttonHeight * 2.5),
+        tester
+            .getRect(
+              find.byKey(KochmodusTimerBar.stopKey('t-3'), skipOffstage: false),
+            )
+            .bottom,
+        greaterThan(tester.getRect(find.byType(KochmodusTimerBar)).bottom),
       );
       expect(
         find.byKey(KochmodusTimerBar.stopKey('t-4'), skipOffstage: false),

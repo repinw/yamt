@@ -6,6 +6,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/macro_amount_text.dart';
 import 'package:yamt/core/widgets/macro_grams.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
@@ -176,7 +177,8 @@ class _DoneMeal extends StatelessWidget {
   }
 }
 
-// Fat, carbs and protein of one serving, the grams in the macro colors.
+// Fat, carbs and protein of one serving, the grams in the macro colors. The
+// carbs are written out where all three still fit on one line.
 class _Macros extends StatelessWidget {
   const new({required this.serving, required this.number});
 
@@ -191,23 +193,57 @@ class _Macros extends StatelessWidget {
     final muted = textTheme.bodyMedium?.copyWith(
       color: FoodLabelColors.of(context).muted,
     );
-    return Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: AppSpacing.md,
-      children: [
-        for (final (grams, label, color) in [
-          (serving.fat, l10n.macroFatGrams, tones.fat),
-          (serving.carbs, l10n.macroCarbsGrams, tones.carbs),
-          (serving.protein, l10n.macroProteinGrams, tones.protein),
-        ])
-          MacroAmountText(
-            text: label(number.format(grams)),
-            amount: '${number.format(grams)} ${l10n.caloriesUnitGram}',
-            color: color,
-            style: muted,
-          ),
-      ],
+    final amountStyle = context.graphitNumberOn(textTheme.titleMedium);
+    String amount(int grams) =>
+        '${number.format(grams)} ${l10n.caloriesUnitGram}';
+    List<({String text, String amount, Color color})> macros(
+      String Function(String) carbs,
+    ) => [
+      for (final (grams, label, color) in [
+        (serving.fat, l10n.macroFatGrams, tones.fat),
+        (serving.carbs, carbs, tones.carbs),
+        (serving.protein, l10n.macroProteinGrams, tones.protein),
+      ])
+        (
+          text: label(number.format(grams)),
+          amount: amount(grams),
+          color: color,
+        ),
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final long = macros(l10n.macroCarbsGramsLong);
+        var width = AppSpacing.md * (long.length - 1);
+        for (final macro in long) {
+          width += measureLineWidth(
+            context,
+            TextSpan(
+              style: muted,
+              children: [
+                TextSpan(text: macro.amount, style: amountStyle),
+                TextSpan(text: macro.text.substring(macro.amount.length)),
+              ],
+            ),
+          );
+        }
+        return Wrap(
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.md,
+          children: [
+            for (final macro
+                in width <= constraints.maxWidth
+                    ? long
+                    : macros(l10n.macroCarbsGrams))
+              MacroAmountText(
+                text: macro.text,
+                amount: macro.amount,
+                color: macro.color,
+                style: muted,
+              ),
+          ],
+        );
+      },
     );
   }
 }

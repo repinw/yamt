@@ -66,14 +66,18 @@ class _TimerButton extends StatelessWidget {
   final KochmodusView view;
 
   @override
-  Widget build(BuildContext context) => Align(
-    alignment: AlignmentDirectional.centerStart,
-    child: OutlinedButton.icon(
-      key: KochmodusCookList.timerKey,
-      onPressed: () =>
-          unawaited(KochmodusActionFlow.startFreeTimer(context, target, view)),
-      icon: const Icon(Icons.timer_rounded),
-      label: Text(AppLocalizations.of(context)!.kochmodusTimerAction),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: AppSpacing.md),
+    child: Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: OutlinedButton.icon(
+        key: KochmodusCookList.timerKey,
+        onPressed: () => unawaited(
+          KochmodusActionFlow.startFreeTimer(context, target, view),
+        ),
+        icon: const Icon(Icons.timer_rounded),
+        label: Text(AppLocalizations.of(context)!.kochmodusTimerAction),
+      ),
     ),
   );
 }

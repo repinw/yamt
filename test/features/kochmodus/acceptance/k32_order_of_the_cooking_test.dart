@@ -53,7 +53,7 @@ void main() {
       await openFresh(tester);
       await tapText(tester, harness, 'Alles liegt bereit');
 
-      final asking = button('Wähl einen Topf oder „Ohne Topf“');
+      final asking = button('Wähl einen Topf oder „Ohne\u00A0Topf“');
       expect(asking, findsOneWidget);
       expect(tester.widget<ButtonStyleButton>(asking).onPressed, isNull);
       expect(find.text('Weiter · Kochen'), findsNothing);

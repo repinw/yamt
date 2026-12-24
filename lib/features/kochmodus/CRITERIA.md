@@ -354,7 +354,7 @@ Source: review 2026-12-22, session choice, user may object.
 Phone only: how the lines fall on a real phone width.
 
 ### K28 (Look) – The state word on a tile never breaks inside a word
-K28 (Look): On a step's tile, the state of a line never breaks inside a word, at any text size (also 1.3 and 2.0): "weggelassen" stands whole. A state of several words ("zählt nicht mit") may wrap between words. Source: phone test 2026-12-22 #1093 (seen "weggelass / en"), user decision 2026-12-22 ("Alle drei beheben").
+K28 (Look): On a step's tile, the state of a line never breaks inside a word, at any text size (also 1.3 and 2.0): "weggelassen" stands whole. A state of several words ("zählt nicht mit") may wrap between words (on a tile it stays whole since K62, 2026-12-24). Source: phone test 2026-12-22 #1093 (seen "weggelass / en"), user decision 2026-12-22 ("Alle drei beheben").
 | State on the tile | Allowed break                    | Must not                 |
 | ----------------- | -------------------------------- | ------------------------ |
 | weggelassen       | none                             | "weggelass" / "en"       |
@@ -1399,7 +1399,8 @@ the food; the meal is 1892 g with 1952 kcal, 64 g fat, 208 g carbs and
 136 g protein, in 4 portions.
 When: I tap "In den Vorrat legen".
 Then, from top to bottom: "In jede Portion kommen", "473 g" large, "4
-Portionen · je 488 kcal", "16 g Fett", "52 g Kohlenh.", "34 g Eiweiß"
+Portionen · je 488 kcal", "16 g Fett", "52 g Kohlenhydrate" (where
+there is room, else "52 g Kohlenh.", K65), "34 g Eiweiß"
 with the numbers in the fixed macro colours, "Hack-Spitzkohl-Pfanne mit
 Reis liegt jetzt im Vorrat.", at most one card (K48), "Jetzt essen" and
 "Zum Kochbuch".
@@ -1656,3 +1657,27 @@ Given: at step 1 I said "5 g Salz", and "Gehört: 5 g Salz" shows.
 | go back to step 1 afterwards                   | does not come back   |
 And: what I said stays done: the weight of the line does not change when
 the line goes.
+
+## Aussehen nach dem Handytest (#321, Paket 2, 2026-12-24)
+
+Source of this section: the phone test of 2026-12-24, the user's answer
+"Ja, so beheben" (2026-12-24) to the proposals made after it, and his
+choice of timer variant "A" from the picture with three variants.
+
+K57 (Look): A timer is a rounded card like the other cards, in the same place at the bottom. On the left the time stands large, under it the name ("Schritt 2"), with no symbol; on the right "+1 Min" and "Stopp" are filled buttons at least 48 high. Once it rang it is the same card in the accent color, with "Zeit ist um" in place of the time, "+1 Min" and "Fertig", "Fertig" dark. At a large text the buttons stay words and move under the time. Each running timer has its own card. The soonest one's card always shows whole with its buttons; the others scroll below it, so the bar stays low and the step above stays usable. Of two timers the second one's time is never cut: at a normal text both cards show whole, at a large text the first card and the second one's time. What the buttons do stays as in K43. Source: user 2026-12-24 ("das sieht hässlich aus die stoppuhr anzeige", then variant "A"); words instead of symbols at a large text, and what shows of several timers: session decision 2026-12-24, user may object.
+
+K58 (Look): On a step the free "Timer" is a filled button beside "1 Min starten", as high and as round as it; where there is too little room it goes onto the next line. Source: user 2026-12-24, "Ja, so beheben" (picture of variant "A").
+
+K59 (Look): In the view "Zutaten" the button "Timer" stands apart from the last ingredient, not stuck to it. Source: phone test 2026-12-24, user 2026-12-24, "Ja, so beheben".
+
+K60 (Look): On a tile (a step, "Mise en place") an ingredient that is left out ("weggelassen") is struck through, as on "Fertig gekocht". A line that only "zählt nicht mit" is not struck. Source: phone test 2026-12-24, user 2026-12-24, "Ja, so beheben".
+
+K61 (Look): On "Worin kochst du?" the box "Ohne Topf" has the same rounding as the utensil tiles. Source: phone test 2026-12-24, user 2026-12-24, "Ja, so beheben".
+
+K62 (Look): An expression is not broken in the middle: "zählt nicht mit" on a tile, "≈ 160 g" on a tile and on "Wiegen", and "Ohne Topf" on the locked button "Wähl einen Topf oder „Ohne Topf“", which wraps before it and is not cut. Source: phone test 2026-12-24, user 2026-12-24, "Ja, so beheben".
+
+K63 (Look): The light part of the switch "Schritt | Zutaten" lies whole inside the frame of the switch, with its own rounding; nothing of it is cut. Each half stays at least as high as a finger needs. Source: phone test 2026-12-24 ("rechts abgeschnitten"), user 2026-12-24, "Ja, so beheben".
+
+K64 (Look): At a large text "Topf oder Pfanne hinzufügen" has air above and below its words inside the button. Source: phone test 2026-12-24, user 2026-12-24, "Ja, so beheben".
+
+K65 (Look): On the last page after portioning the carbs are written "Kohlenhydrate" where the three macros fit on one line, else "Kohlenh."; the order and colors fat, carbs, protein stay. Source: phone test 2026-12-24 ("Kohlenh." although there was room), user 2026-12-24, "Ja, so beheben".

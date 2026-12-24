@@ -123,8 +123,9 @@ InventoryAmountUnit _weightUnit(KochmodusLineView line) =>
 String _weight(AppLocalizations l10n, int amount, InventoryAmountUnit unit) =>
     keepNumbersWithUnits(stockAmountText(l10n, amount: amount, unit: unit));
 
+// "≈ 160 g" never breaks.
 String _estimate(AppLocalizations l10n, int amount, InventoryAmountUnit unit) =>
-    l10n.kochmodusTileEstimate(_weight(l10n, amount, unit));
+    keepTogether(l10n.kochmodusTileEstimate(_weight(l10n, amount, unit)));
 
 // Whether a weight of [grams] is what the amount of [line] says already: the
 // same number in g or ml, which count 1:1.

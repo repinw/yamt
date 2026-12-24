@@ -133,8 +133,15 @@ class KochmodusPotsStep extends ConsumerWidget {
               OutlinedButton.icon(
                 key: KochmodusPotsStep.addKey,
                 onPressed: () => unawaited(_add(context, ref)),
+                // Air around the words where large text wraps them.
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xxl,
+                    vertical: AppSpacing.md,
+                  ),
+                ),
                 icon: const Icon(Icons.add_rounded),
-                label: Text(l10n.kochmodusPotsAdd),
+                label: Text(l10n.kochmodusPotsAdd, textAlign: TextAlign.center),
               ),
               KochmodusCountedRow(
                 selected: pick.counted,
@@ -157,7 +164,15 @@ class KochmodusPotsStep extends ConsumerWidget {
                 onPressed: ready && !view.busy
                     ? () => unawaited(_next(context, chosen))
                     : null,
-                style: KochmodusStepFoot.mainButtonStyle(context),
+                // Room for the locked words on two lines.
+                style: KochmodusStepFoot.mainButtonStyle(context).copyWith(
+                  padding: const WidgetStatePropertyAll(
+                    EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.xs,
+                    ),
+                  ),
+                ),
                 child: Text(
                   ready
                       ? l10n.kochmodusPotsNextCook

@@ -3900,6 +3900,14 @@
       }
     }
   },
+  "macroCarbsGramsLong": "{grams} g Kohlenhydrate",
+  "@macroCarbsGramsLong": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
   "macroProteinGrams": "{grams} g Eiweiß",
   "@macroProteinGrams": {
     "placeholders": {
@@ -4178,7 +4186,7 @@
   },
   "kochmodusPotsNextCook": "Weiter · Kochen",
   "kochmodusPotsShowAll": "Alle zeigen",
-  "kochmodusPotsChooseHint": "Wähl einen Topf oder „Ohne Topf“",
+  "kochmodusPotsChooseHint": "Wähl einen Topf oder „Ohne\u00a0Topf“",
   "kochmodusAssignTitle": "Was hast du da?",
   "kochmodusAssignProgress": "{settled} von {total} geklärt",
   "@kochmodusAssignProgress": {

@@ -121,7 +121,11 @@ void main() {
         expect(inSheet(textExactly(text)), findsOneWidget);
         expect(inSheet(find.textContaining('Etwa')), findsNothing);
         if (line == 1) {
-          expect(inSheet(find.textContaining('≈ 30 g')), findsNothing);
+          // Any space, the estimate does not break (K62).
+          expect(
+            inSheet(find.textContaining(RegExp(r'≈\s30\sg'))),
+            findsNothing,
+          );
         }
         if (line == 4) {
           expect(inSheet(find.textContaining('≈')), findsNothing);
