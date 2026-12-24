@@ -1032,9 +1032,10 @@ and feature description docs. This is product-facing; architecture rules stay in
   shows it. A number without a unit or a percentage stays in the search
   word. This works in the diary and the Vorrat only.
 - "Erstellen" in the product form writes a product with a barcode to the
-  shared catalog at once, so the next search and scan find it with its
-  values, also before it is entered. Without a barcode it stays private until
-  it is entered.
+  shared catalog at once in the diary and the Vorrat, so the next search and
+  scan find it with its values, also before it is entered. In "Kombinieren"
+  and the recipe line search it is shared when the cook saves the food.
+  Without a barcode it stays private until it is entered.
 - Plain foods come in the order the way in needs: eaten form first for the
   diary and "Kombinieren", raw first for the Vorrat, receipts, and recipe
   lines. The recipe line search shows them below your own Vorrat foods; when

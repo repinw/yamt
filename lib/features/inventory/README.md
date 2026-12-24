@@ -470,7 +470,10 @@ already documented as a reusable presentation surface.
   `EatInlineAmountField`, `EatFramedBox`, `EatLabelTitle`, `EatLabelInputRow`
   (one editable row of a food label), `EatTextLink`, `EatMissingValuesHint`
   with `productMissingValuesText` (the line that names a product's missing
-  values), `consumedUnitSymbol`, `planSavedMessage`, `plansSavedMessage` (the snack bar text after planning:
+  values), `consumedUnitSymbol`, `EatPagePlanButton` (the "Planen" pill with an
+  optional days arrow; `eat_page_plan_button.dart`; `product_search_hub` uses
+  it), `planDayLabel` ("heute", "morgen" or the date; `product_search_hub` uses
+  it), `planSavedMessage`, `plansSavedMessage` (the snack bar text after planning:
   it names the food and the day, or the day count; `product_search_hub` uses
   it) and `formatQuickChipAmount`
   (the amount with a quarter glyph such as "½"; `eat_sheet_l10n.dart`),
