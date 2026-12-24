@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,14 +6,14 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/serialized_mutation_queue.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_mutation_service.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
-import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_entry_row.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_finish_service.dart';
-import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
+import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -46,7 +45,7 @@ CookMealDraft _gross(String pot, String name, int count) => CookMealDraft(
   grossWeight: 1800,
 );
 
-final _rice = [
+final List<CookRunLine> _rice = [
   textLine('line-0', '300 g Reis', settlement: assigned({'rice': 300})),
 ];
 

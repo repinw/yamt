@@ -56,6 +56,24 @@ class FirestoreKitchenUtensilRepository implements KitchenUtensilRepository {
     });
   }
 
+  // Not behind the write barrier: the transaction waits for the server, which
+  // a local save must not do.
+  @override
+  Future<bool> update(
+    String utensilId,
+    KitchenUtensil Function(KitchenUtensil current) change,
+  ) {
+    final householdId = _currentHouseholdId();
+    if (householdId == null) {
+      return Future<bool>.value(false);
+    }
+    return _store.update(
+      householdId: householdId,
+      utensilId: utensilId,
+      change: (data) => change(_decode(utensilId, data)).toJson(),
+    );
+  }
+
   @override
   Future<bool> delete(String utensilId) {
     final householdId = _currentHouseholdId();
@@ -143,12 +161,7 @@ class FirestoreKitchenUtensilRepository implements KitchenUtensilRepository {
     final utensils = <KitchenUtensil>[];
     for (var index = 0; index < documents.length; index += 1) {
       try {
-        final json = Map<String, dynamic>.from(documents[index].data);
-        final rawId = json['id'];
-        if (rawId == null || (rawId is String && rawId.trim().isEmpty)) {
-          json['id'] = documents[index].id;
-        }
-        utensils.add(KitchenUtensil.fromJson(json));
+        utensils.add(_decode(documents[index].id, documents[index].data));
       } on Object catch (error, stackTrace) {
         log(
           'Skipping corrupted kitchen utensil at index $index.',
@@ -159,6 +172,16 @@ class FirestoreKitchenUtensilRepository implements KitchenUtensilRepository {
       }
     }
     return utensils;
+  }
+
+  // The utensil of the document [id]; without an id of its own it takes that.
+  KitchenUtensil _decode(String id, Map<String, dynamic> data) {
+    final json = Map<String, dynamic>.from(data);
+    final rawId = json['id'];
+    if (rawId == null || (rawId is String && rawId.trim().isEmpty)) {
+      json['id'] = id;
+    }
+    return KitchenUtensil.fromJson(json);
   }
 
   Future<T> _runExclusiveWrite<T>(Future<T> Function() operation) {

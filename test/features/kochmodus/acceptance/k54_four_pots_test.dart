@@ -7,7 +7,6 @@ import 'package:yamt/features/kochmodus/application/cook_run_discard_service.dar
 import 'package:yamt/features/kochmodus/application/cook_run_finish_service.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_counted_row.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pots_step.dart';
-import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
@@ -34,7 +33,7 @@ const _names = [
 const _showAll = 'Alle zeigen';
 
 List<KitchenUtensil> _utensils(int count) => [
-  for (final (id, name) in _names.take(count)) utensil(id, name, weight: 900),
+  for (final (id, name) in _names.take(count)) utensil(id, name),
 ];
 
 CookPot _pot(String id) => CookPot(
@@ -234,7 +233,6 @@ void main() {
       cooked.now = when;
       await cooked.stock(tester, [stockItem('rice', 9000)]);
       final run = buildCookRun(
-        id: 'recipe-t1',
         step: CookRunStep.portion,
         startedAt: when,
         pots: CookPotsChosen(
@@ -301,7 +299,7 @@ void main() {
       'Weiße Schüssel',
     ];
 
-    testWidgets('K54: nothing cooked before: today\'s order', (tester) async {
+    testWidgets("K54: nothing cooked before: today's order", (tester) async {
       await openUtensils(tester, harness);
 
       expect(tiles(tester), firstFour);
@@ -360,7 +358,7 @@ void main() {
     });
 
     testWidgets('K54: under "Alle zeigen" the last used stand first, then '
-        'the never used in today\'s order', (tester) async {
+        "the never used in today's order", (tester) async {
       harness.utensils.utensils = _utensils(6);
       await cookIn(tester, harness, ['wok'], monday);
       await cookIn(tester, harness, ['small'], tuesday);

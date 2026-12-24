@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
@@ -55,12 +53,10 @@ class _KochmodusStepPagerState extends State<KochmodusStepPager> {
       return;
     }
     // Started while building, so the slide counts from this frame on.
-    unawaited(
-      _pages.animateToPage(
-        widget.index,
-        duration: AppDurations.cookStepSlide,
-        curve: Curves.easeInOut,
-      ),
+    _pages.animateToPage(
+      widget.index,
+      duration: AppDurations.cookStepSlide,
+      curve: Curves.easeInOut,
     );
   }
 

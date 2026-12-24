@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_pot_order.dart';
 
-final _made = DateTime.utc(2026, 1, 1);
+final _made = DateTime.utc(2026);
 
 KitchenUtensil _pot(String id, {DateTime? cookedAt}) => KitchenUtensil(
   id: id,

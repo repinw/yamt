@@ -35,6 +35,14 @@ abstract interface class KitchenUtensilStore {
     required Map<String, dynamic> data,
   });
 
+  /// Changes one in a transaction; one that is gone stays gone. Returns
+  /// whether it was written.
+  Future<bool> update({
+    required String householdId,
+    required String utensilId,
+    required Map<String, dynamic> Function(Map<String, dynamic> current) change,
+  });
+
   /// Deletes one.
   Future<bool> delete({required String householdId, required String utensilId});
 }
@@ -87,6 +95,17 @@ class FirestoreKitchenUtensilStore implements KitchenUtensilStore {
       );
       return false;
     }
+  }
+
+  @override
+  Future<bool> update({
+    required String householdId,
+    required String utensilId,
+    required Map<String, dynamic> Function(Map<String, dynamic> current) change,
+  }) async {
+    final written = await _collection(householdId)
+        .updateEach([utensilId], (_, current) => change(current));
+    return written.isNotEmpty;
   }
 
   @override

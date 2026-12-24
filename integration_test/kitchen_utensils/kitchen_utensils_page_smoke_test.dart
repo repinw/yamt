@@ -38,6 +38,12 @@ class _FakeRepository implements KitchenUtensilRepository {
   Future<bool> save(KitchenUtensil utensil) async => true;
 
   @override
+  Future<bool> update(
+    String utensilId,
+    KitchenUtensil Function(KitchenUtensil current) change,
+  ) async => _utensils.any((utensil) => utensil.id == utensilId);
+
+  @override
   Future<bool> delete(String utensilId) async => true;
 }
 

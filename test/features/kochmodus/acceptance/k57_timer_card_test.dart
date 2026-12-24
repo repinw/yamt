@@ -10,7 +10,6 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
-import '../kochmodus_fixtures.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'after_phone_test_harness.dart';
 

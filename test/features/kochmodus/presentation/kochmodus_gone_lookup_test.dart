@@ -6,7 +6,6 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_async_vie
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 
-import '../kochmodus_fixtures.dart';
 import 'controllers/slow_cook_runs.dart';
 import 'kochmodus_cooking_harness.dart';
 import 'kochmodus_page_harness.dart';
@@ -14,7 +13,7 @@ import 'kochmodus_page_harness.dart';
 /// The household's cooking list; every list that holds the cooking is followed
 /// by one without it, and the answer of `load` is set by the test.
 class _LookupRuns extends SlowCookRuns {
-  _LookupRuns(super.inner);
+  new(super.inner);
 
   /// Set: `load` throws.
   bool loadFails = false;
@@ -49,7 +48,7 @@ class _LookupRuns extends SlowCookRuns {
     await loadGate?.future;
     if (loadFails) throw StateError('offline');
     if (loadSaysGone) return null;
-    return super.load(id);
+    return await super.load(id);
   }
 }
 
