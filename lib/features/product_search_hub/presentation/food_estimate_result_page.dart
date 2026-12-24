@@ -16,6 +16,8 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_food_estimate_section.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_text_link.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'inventory_item_eat_sheet_body.dart';
 import 'package:yamt/features/product_search_hub/domain/food_estimate_item.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
@@ -157,10 +159,14 @@ class _FoodEstimateResultPageState extends State<FoodEstimateResultPage> {
                   isSelected: level == _level,
                   onPressed: () => _pickLevel(level),
                 ),
-              TextButton(
-                key: _reanalyzeKey,
-                onPressed: () => Navigator.of(context).pop(),
-                child: Text(l10n.foodEstimateReanalyze),
+              // At its own width the link stays on the line of the choice
+              // where it fits.
+              IntrinsicWidth(
+                child: EatTextLink(
+                  buttonKey: _reanalyzeKey,
+                  label: l10n.foodEstimateReanalyze,
+                  onPressed: () => Navigator.of(context).pop(),
+                ),
               ),
             ],
           ),

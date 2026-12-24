@@ -393,7 +393,8 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
-    expect(find.text('1412 kcal'), findsOneWidget);
+    // Three buttons: the calories give their room to the label (K52).
+    expect(find.text('1412 kcal'), findsNothing);
     expect(find.text('Analyze again'), findsOneWidget);
   });
 
