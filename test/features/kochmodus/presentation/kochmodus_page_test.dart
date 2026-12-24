@@ -78,8 +78,8 @@ void main() {
     expect(find.byKey(KochmodusReadyCard.mainKey), findsNothing);
     expect(find.byKey(KochmodusDiscardMenu.menuKey), findsOneWidget);
     expect(barPlaces(tester), [
-      'Utensilien',
       'Bereitlegen',
+      'Utensilien',
       '1',
       '2',
       '3',

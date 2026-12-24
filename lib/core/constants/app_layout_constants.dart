@@ -108,6 +108,9 @@ abstract final class AppDurations {
   /// Slide to the neighbouring diary day after an arrow tap.
   static const Duration diaryDayPageSlide = Duration(milliseconds: 300);
 
+  /// Slide from one step of the cooking guide to the next.
+  static const Duration cookStepSlide = Duration(milliseconds: 300);
+
   /// The shopping list foot growing and shrinking: the tabs, the add line.
   static const Duration shoppingFooter = Duration(milliseconds: 220);
 

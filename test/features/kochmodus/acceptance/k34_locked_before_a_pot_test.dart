@@ -11,6 +11,18 @@ void main() {
   });
 
   group('K34: before a pot is chosen, the steps and Portionen are locked', () {
+    testWidgets('K34: before a pot is chosen, the bar reads Bereitlegen, '
+        'Utensilien, 1 to 7, Portionen', (tester) async {
+      await openFreshCooking(tester, harness);
+
+      expect(barPlaces(tester), [
+        'Bereitlegen',
+        'Utensilien',
+        ...numbered(7),
+        'Portionen',
+      ]);
+    });
+
     testWidgets('K34: on "Mise en place" a tap on "1" does nothing', (
       tester,
     ) async {

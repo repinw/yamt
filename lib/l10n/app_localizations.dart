@@ -836,6 +836,18 @@ abstract class AppLocalizations {
   /// **'From recipe · {left} of {total} portions'**
   String inventoryRowMealFromRecipe(String left, int total);
 
+  /// Row in the Vorrat for a meal cooked in the Kochmodus: how many of its portions are still there.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooked · {left} of {total} portions'**
+  String inventoryRowMealCooked(String left, int total);
+
+  /// Row in the Vorrat for a meal cooked in the Kochmodus and served in pieces: how many pieces are still there.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooked · {left} of {total} pieces'**
+  String inventoryRowMealCookedPieces(String left, int total);
+
   /// No description provided for @inventoryRowMealCombined.
   ///
   /// In en, this message translates to:
@@ -13644,6 +13656,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next · Cook'**
   String get kochmodusPotsNextCook;
+
+  /// Button under the pot tiles on the page What are you cooking in? that shows all pots.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all'**
+  String get kochmodusPotsShowAll;
 
   /// Line above the turned-off Next button while no pot is chosen.
   ///

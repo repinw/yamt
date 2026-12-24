@@ -891,27 +891,31 @@ void main() {
       });
     });
 
-    test('goTo stores moving ahead, and looking back too (K38)', () async {
-      final controller = await harness.openPage(_recipe);
-      await controller.assignItems('line-0', ['i1']);
+    test(
+      'goTo stores moving ahead, and no step back from the cooking (K38)',
+      () async {
+        final controller = await harness.openPage(_recipe);
+        await controller.assignItems('line-0', ['i1']);
 
-      expect(await controller.goTo(KochmodusStep.cook), isTrue);
-      await harness.settle();
-      expect(
-        (await harness.cook.storedRun('recipe-t1'))!.step,
-        CookRunStep.cook,
-      );
-      expect(harness.view(_recipe)!.step, KochmodusStep.cook);
+        expect(await controller.goTo(KochmodusStep.cook), isTrue);
+        await harness.settle();
+        expect(
+          (await harness.cook.storedRun('recipe-t1'))!.step,
+          CookRunStep.cook,
+        );
+        expect(harness.view(_recipe)!.step, KochmodusStep.cook);
 
-      await controller.goTo(KochmodusStep.pots);
-      await harness.settle();
-      // K38: leaving on Bereitlegen or Utensilien is stored at the pots.
-      expect(
-        (await harness.cook.storedRun('recipe-t1'))!.step,
-        CookRunStep.pots,
-      );
-      expect(harness.view(_recipe)!.step, KochmodusStep.pots);
-    });
+        await controller.goTo(KochmodusStep.pots);
+        await harness.settle();
+        // K38 (2026-12-24): a look at Bereitlegen or Utensilien from the
+        // cooking stores no step back.
+        expect(
+          (await harness.cook.storedRun('recipe-t1'))!.step,
+          CookRunStep.cook,
+        );
+        expect(harness.view(_recipe)!.step, KochmodusStep.pots);
+      },
+    );
 
     test('toPots leaves Zuweisen for Töpfe', () async {
       final controller = await harness.openPage(_recipe);

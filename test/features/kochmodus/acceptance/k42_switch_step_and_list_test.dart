@@ -155,8 +155,8 @@ void main() {
       await showList(tester);
 
       expect(barPlaces(tester), [
-        'Utensilien',
         'Bereitlegen',
+        'Utensilien',
         ...numbered(7),
         'Portionen',
       ]);

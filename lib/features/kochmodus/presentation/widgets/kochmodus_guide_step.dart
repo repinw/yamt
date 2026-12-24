@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
@@ -11,6 +10,7 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart'
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_content.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_lines.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_pager.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_view_switch.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_voice_bar.dart';
@@ -48,6 +48,9 @@ class KochmodusGuideStep extends StatefulWidget {
     'kochmodus-guide-portions-hint',
   );
 
+  /// Key of the timer for a time the cook picks, on every step.
+  static const freeTimerKey = ValueKey<String>('kochmodus-free-timer');
+
   /// Key of the timer button of the time at [index] in the instruction.
   static ValueKey<String> timerKey(int index) =>
       ValueKey<String>('kochmodus-guide-timer-$index');
@@ -83,16 +86,6 @@ class _KochmodusGuideStepState extends State<KochmodusGuideStep> {
     }
   }
 
-  // Left to the next step, right to the one before; nothing past the ends.
-  void _swiped(DragEndDetails details, int index) {
-    final velocity = details.primaryVelocity ?? 0;
-    if (velocity.abs() < kMinFlingVelocity) return;
-    final next = velocity < 0 ? index + 1 : index - 1;
-    if (next >= 0 && next < widget.view.guide.length) {
-      widget.onGo(kochmodusCookingPlace(next));
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -114,15 +107,16 @@ class _KochmodusGuideStepState extends State<KochmodusGuideStep> {
         Expanded(
           child: _listOpen
               ? KochmodusStepLines(target: target, view: view)
-              : GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onHorizontalDragEnd: (details) => _swiped(details, index),
-                  child: KochmodusStepContent(
+              : KochmodusStepPager(
+                  index: index,
+                  count: count,
+                  onSwiped: (step) => widget.onGo(kochmodusCookingPlace(step)),
+                  builder: (step) => KochmodusStepContent(
                     // A new step starts at its top.
-                    key: ValueKey<int>(index),
+                    key: ValueKey<int>(step),
                     target: target,
                     view: view,
-                    index: index,
+                    index: step,
                   ),
                 ),
         ),

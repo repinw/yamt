@@ -307,10 +307,7 @@ void main() {
         ))
           (text.data ?? '').replaceAll('\u00a0', ' '),
       ];
-      expect(
-        sheetTexts,
-        contains(l10n.kochmodusWeighEstimateHint('≈ 120 g')),
-      );
+      expect(sheetTexts, contains(l10n.kochmodusWeighEstimateHint('≈ 120 g')));
       expect(sheetTexts, isNot(contains('120 g')));
       // The main button is off until digits are typed.
       expect(

@@ -10,18 +10,20 @@ import 'package:yamt/features/inventory/data/cooked_meal_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_template_copy.dart';
+import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_repository.dart';
+import 'package:yamt/features/kitchen_utensils/data/'
+    'kitchen_utensil_repository_contract.dart';
 import 'package:yamt/features/kochmodus/application/cook_finish_check.dart';
+import 'package:yamt/features/kochmodus/application/cook_finish_meals.dart';
+import 'package:yamt/features/kochmodus/application/cook_pot_use.dart';
 import 'package:yamt/features/kochmodus/application/cook_recipe_line.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_discard_service.dart';
 import 'package:yamt/features/kochmodus/domain/cook_pot_split.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
-import 'package:yamt/features/recipes/domain/cook_run_line.dart';
-import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 import 'package:yamt/features/recipes/domain/recipes_exceptions.dart';
 
 part 'cook_run_finish_service.g.dart';
@@ -45,6 +47,7 @@ CookRunFinishService cookRunFinishService(Ref ref) => CookRunFinishService(
   templates: ref.watch(preparedMealTemplateRepositoryProvider),
   clock: ref.watch(clockProvider),
   lastCook: ref.watch(recipeLastCookServiceProvider),
+  utensils: ref.watch(kitchenUtensilRepositoryProvider),
 );
 
 /// Ends a cook run with "In Vorrat": one meal per pot, the stock its lines
@@ -58,6 +61,7 @@ class CookRunFinishService {
     required this._templates,
     required this._clock,
     required this._lastCook,
+    required this._utensils,
   });
 
   final CookRunRepository _runs;
@@ -66,6 +70,7 @@ class CookRunFinishService {
   final PreparedMealTemplateRepository _templates;
   final DateTime Function() _clock;
   final RecipeLastCookService _lastCook;
+  final KitchenUtensilRepository _utensils;
 
   /// Puts the meals of the run [runId] into the Vorrat as the run and the
   /// Vorrat are now, after every change written so far.
@@ -80,7 +85,8 @@ class CookRunFinishService {
   /// Kochbuch" first saves the recipe `cookbook-<cookingId>` and deletes it
   /// again when the meals do not go in and the run is still there. Once the
   /// meals are in, they are the recipe's last cooking
-  /// ([RecipeLastCookService.record]), which nothing waits for.
+  /// ([RecipeLastCookService.record]) and its pots are the ones used last
+  /// ([rememberCookedPots]); nothing waits for either.
   ///
   /// Throws a [CookRunGoneException] when the run is gone, a [StateError]
   /// when the run has no pots chosen, "In Vorrat" has to wait
@@ -108,15 +114,15 @@ class CookRunFinishService {
     for (final MapEntry(key: potId, value: lines) in cookLinesByPot(
       run,
     ).entries) {
-      final amounts = _amountsOf(lines);
-      meals.add(_meal(run, potId, amounts, items, now));
+      final amounts = cookAmountsOf(lines);
+      meals.add(cookFinishMeal(run, potId, amounts, items, now));
       for (final MapEntry(:key, :value) in amounts.entries) {
         totals[key] = (totals[key] ?? 0) + value;
       }
     }
     final changes = [
       for (final MapEntry(:key, :value) in totals.entries)
-        _stockChange(byId[key], value),
+        cookStockChange(byId[key], value),
     ];
     final inCookbook = run.kind == CookRunKind.free && run.toCookbook;
     if (inCookbook) {
@@ -153,6 +159,7 @@ class CookRunFinishService {
         meals: meals,
       ),
     );
+    unawaited(rememberCookedPots(_utensils, run, now));
     return (meals: meals, inCookbook: inCookbook);
   }
 
@@ -173,7 +180,7 @@ class CookRunFinishService {
       name: meals.first.name,
       imageAssetId: null,
       totalPortions: meals.fold(0, (sum, meal) => sum + meal.totalPortions),
-      inputs: _inputsOf(totals),
+      inputs: cookMealInputsOf(totals),
     ).preparedMeal;
     final byId = {for (final item in items) item.id: item};
     final texts = {
@@ -205,90 +212,3 @@ class CookRunFinishService {
 
 // The Kochbuch recipe that free cooking with "Ins Kochbuch" saves.
 String _recipeId(CookRun run) => 'cookbook-${run.cookingId}';
-
-// What [lines] take from each item; takes of 0 write nothing.
-Map<String, int> _amountsOf(List<CookRunLine> lines) {
-  final amounts = <String, int>{};
-  for (final line in lines) {
-    if (line.settlement case LineAssigned(:final takes)) {
-      for (final take in takes) {
-        if (take.amount > 0) {
-          amounts[take.itemId] = (amounts[take.itemId] ?? 0) + take.amount;
-        }
-      }
-    }
-  }
-  return amounts;
-}
-
-// An added item holds the cook's stock, so discarding the meal gives it back
-// instead of deleting it.
-List<PreparedMealItemInput> _inputsOf(Map<String, int> amounts) => [
-  for (final MapEntry(:key, :value) in amounts.entries)
-    PreparedMealItemInput(itemId: key, usedAmount: value),
-];
-
-// The meal of the pot [potId], built from the items before cooking, so a
-// second pot does not see the first one's takes.
-PreparedMeal _meal(
-  CookRun run,
-  String potId,
-  Map<String, int> amounts,
-  List<InventoryItem> items,
-  DateTime now,
-) {
-  final draft = run.meals.where((meal) => meal.potId == potId).firstOrNull;
-  if (draft == null) {
-    // cookFinishBlocks names it first.
-    throw StateError('Cook run ${run.id} has no meal for pot $potId.');
-  }
-  final typed = draft.name.trim();
-  final name = typed.isEmpty ? run.name.trim() : typed;
-  if (name.isEmpty) {
-    // The page fills in the default name; free cooking has no run name.
-    throw StateError('Cook run ${run.id} has no name for pot $potId.');
-  }
-  final meal = buildPreparedMealCreationResult(
-    currentItems: items,
-    preparedMealId: '${run.cookingId}-$potId',
-    now: now,
-    name: name,
-    imageAssetId: run.imageAssetId,
-    totalPortions: draft.count,
-    inputs: _inputsOf(amounts),
-  ).preparedMeal;
-  final (emptyWeight, inCans) = switch (run.pots) {
-    CookPotsChosen(:final pots, :final inCans) => (
-      pots.where((pot) => pot.id == potId).firstOrNull?.emptyWeight,
-      inCans,
-    ),
-    _ => (null, false),
-  };
-  final gross = draft.grossWeight;
-  final net = emptyWeight == null || gross == null ? null : gross - emptyWeight;
-  // Cans and pieces left the pot, so eating never weighs it again; pieces
-  // have no weight at all (PreparedMealRules).
-  final staysInPot = !inCans && !draft.inPieces;
-  return meal.copyWith(
-    imageUrl: run.imageUrl,
-    potTareWeight: net != null && staysInPot ? emptyWeight : null,
-    finalNetWeight: draft.inPieces ? null : net,
-    servedInPieces: draft.inPieces ? true : null,
-  );
-}
-
-// The item [before] after all pots took [total] from it.
-CookedStockChange _stockChange(InventoryItem? before, int total) {
-  if (before == null) {
-    throw const PreparedMealBuildException(
-      PreparedMealCreationFailureReason.itemUnavailable,
-    );
-  }
-  final after = before.reducedBy(total);
-  if (after == null) {
-    throw const PreparedMealBuildException(
-      PreparedMealCreationFailureReason.insufficientAmount,
-    );
-  }
-  return (before: before, after: after);
-}

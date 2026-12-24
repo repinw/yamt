@@ -113,6 +113,7 @@ PreparedMeal _$PreparedMealFromJson(Map<String, dynamic> json) => PreparedMeal(
       : PreparedMealPotWeighing.fromJson(
           json['pot_weighing'] as Map<String, dynamic>,
         ),
+  fromCookingMode: json['from_cooking_mode'] as bool?,
   lastEatenAt: json['last_eaten_at'] == null
       ? null
       : DateTime.parse(json['last_eaten_at'] as String),
@@ -147,6 +148,7 @@ Map<String, dynamic> _$PreparedMealToJson(PreparedMeal instance) =>
       'pot_tare_weight': ?instance.potTareWeight,
       'served_in_pieces': ?instance.servedInPieces,
       'pot_weighing': ?instance.potWeighing?.toJson(),
+      'from_cooking_mode': ?instance.fromCookingMode,
       'total_portions': instance.totalPortions,
       'remaining_portions': instance.remainingPortions,
       'total_kcal': instance.totalKcal,

@@ -51,7 +51,7 @@ class KochmodusController extends _$KochmodusController {
     final start = ref.watch(cookRunStartServiceProvider);
     // What was said for "nein" lasts as long as this page's controller.
     ref.listen(kochmodusSaidControllerProvider(target), (_, _) {});
-    // Gone while the stream lacks a run it had; a new run may come later.
+    // The stream may lack a run it had: the repository says whether it is gone.
     final wasThere = _sources.runs.any((run) => run.id == target.cookRunId);
     _sources.watch(ref, target);
     final runs = _sources.runs;
@@ -65,10 +65,26 @@ class KochmodusController extends _$KochmodusController {
       _draft = null;
       _ended = false;
       _place.follow(stored);
-    } else if (wasThere && !_leaving && _stored != null) {
-      _ended = true;
+    } else if (_stored case final last? when wasThere && !_leaving) {
+      unawaited(_endIfGone(last.id));
     }
     return _compose();
+  }
+
+  // Ends the page when the run [id], missing in the list, is gone: a new list
+  // can lack a run that exists, one just stored by this page among them. A run
+  // that is back in the list by the answer, or cannot be read, stays.
+  Future<void> _endIfGone(String id) async {
+    try {
+      if (await ref.read(cookRunRepositoryProvider).load(id) != null) return;
+    } on Object catch (error, stackTrace) {
+      logFailure('Failed to look up.', '$runtimeType', error, stackTrace);
+      return;
+    }
+    if (!ref.mounted || _leaving) return;
+    if (_sources.runs.any((run) => run.id == id)) return;
+    _ended = true;
+    _emit();
   }
 
   /// Applies [edit] to the run, then opens the tab after the shown one when

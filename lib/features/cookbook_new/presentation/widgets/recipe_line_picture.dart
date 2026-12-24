@@ -13,10 +13,10 @@ import 'package:yamt/features/inventory/domain/recipe_line_icon.dart';
 
 /// The picture of an ingredient line: that of the Vorrat item the cook chose
 /// for it, its product photo turned slightly or its drawn icon, else the
-/// drawn icon of the line's food, else the letter. The user's own choice for
-/// that name is its drawn icon. A food the cook did not
-/// choose never shows its photo. The recipe page and the Kochmodus show their
-/// lines with it.
+/// drawn icon of the line's food, also for a chosen item without a picture of
+/// its own, else the letter. The user's own choice for that name is its drawn
+/// icon. A food the cook did not choose never shows its photo. The recipe page
+/// and the Kochmodus show their lines with it.
 class RecipeLinePicture extends ConsumerWidget {
   /// Creates the picture of the ingredient [line], for whose food the recipe
   /// stores [icon], and the Vorrat item the cook [chosen] for it.
@@ -46,10 +46,10 @@ class RecipeLinePicture extends ConsumerWidget {
     final food = cookLineShownFood(line);
     final shown = ref.watch(
       itemIconsProvider.select(
-        (known) => item == null
-            ? known.choiceFor(food) ??
-                  shownRecipeLineIcon(line, icon, known)?.name
-            : inventoryItemIcon(item, known),
+        (known) =>
+            (item == null ? null : inventoryItemIcon(item, known)) ??
+            known.choiceFor(food) ??
+            shownRecipeLineIcon(line, icon, known)?.name,
       ),
     );
     final url = normalizeProductImageUrl(item?.imageUrl);

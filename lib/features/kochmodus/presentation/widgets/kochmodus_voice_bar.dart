@@ -26,7 +26,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// listens and with what was
 /// heard ("Gehört: …") or typed ("Geschrieben: …"). What the cook says
 /// becomes new lines, or a weight on the assigned line it names ("30 g Öl"),
-/// shown below what was heard; "nein" takes back what was said last, also
+/// shown below what was heard until the cook goes to another place; "nein"
+/// takes back what was said last, also
 /// after a switch of tab or between guide and list
 /// (`KochmodusSaidController`); in the guide "weiter", "zurück" and
 /// "Timer 5 Minuten" work too.
@@ -72,6 +73,20 @@ class _KochmodusVoiceBarState extends ConsumerState<KochmodusVoiceBar>
   void initState() {
     super.initState();
     _voice = ref.read(voiceSearchServiceProvider);
+  }
+
+  @override
+  void didUpdateWidget(KochmodusVoiceBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // What was heard belongs to the step it was said at. On another place of
+    // the bar this widget is gone with it.
+    if (oldWidget.view.guide.isNotEmpty &&
+        widget.view.guide.isNotEmpty &&
+        kochmodusGuideIndex(oldWidget.view) !=
+            kochmodusGuideIndex(widget.view)) {
+      _heard = null;
+      _weighed = const {};
+    }
   }
 
   @override

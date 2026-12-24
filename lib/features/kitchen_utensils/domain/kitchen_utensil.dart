@@ -15,6 +15,7 @@ class KitchenUtensil {
     required this.updatedAt,
     this.name,
     this.imageStoragePath,
+    this.lastCookedAt,
   });
 
   /// Creates a kitchen utensil from json.
@@ -52,6 +53,11 @@ class KitchenUtensil {
   @JsonKey(fromJson: _readDateTimeOrNow)
   final DateTime updatedAt;
 
+  /// When a cooking in this utensil last landed in the Vorrat; absent until
+  /// one did.
+  @JsonKey(includeIfNull: false)
+  final DateTime? lastCookedAt;
+
   /// Whether utensil has a non-empty name.
   bool get hasName => (name ?? '').trim().isNotEmpty;
 
@@ -72,6 +78,7 @@ class KitchenUtensil {
     int? weightGrams,
     DateTime? createdAt,
     DateTime? updatedAt,
+    DateTime? lastCookedAt,
   }) {
     return KitchenUtensil(
       id: id ?? this.id,
@@ -82,6 +89,7 @@ class KitchenUtensil {
       weightGrams: weightGrams ?? this.weightGrams,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
+      lastCookedAt: lastCookedAt ?? this.lastCookedAt,
     );
   }
 
@@ -94,7 +102,8 @@ class KitchenUtensil {
             other.imageStoragePath == imageStoragePath &&
             other.weightGrams == weightGrams &&
             other.createdAt == createdAt &&
-            other.updatedAt == updatedAt;
+            other.updatedAt == updatedAt &&
+            other.lastCookedAt == lastCookedAt;
   }
 
   @override
@@ -106,6 +115,7 @@ class KitchenUtensil {
       weightGrams,
       createdAt,
       updatedAt,
+      lastCookedAt,
     );
   }
 }

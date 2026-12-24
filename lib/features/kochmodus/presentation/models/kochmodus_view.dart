@@ -278,14 +278,15 @@ KochmodusStep kochmodusStepOf(CookRunStep step) => switch (step) {
 };
 
 /// The step to store when the cook opens the tab [step] of the stored [run],
-/// also going back, so "Läuft" says where the cook is and the cooking opens
-/// there again; `null` to store nothing, while the run is paused or not
-/// stored.
+/// also going back from "Portionen" to "Kochen", so "Läuft" says where the
+/// cook is and the cooking opens there again. `null` to store nothing: while
+/// the run is paused or not stored, and on a look at "Utensilien" or
+/// "Bereitlegen" once it cooks.
 CookRunStep? kochmodusStepToStore(CookRun? run, KochmodusStep step) =>
-    run == null || run.step == CookRunStep.paused
-    ? null
-    : switch (step) {
-        KochmodusStep.pots => CookRunStep.pots,
-        KochmodusStep.cook => CookRunStep.cook,
-        KochmodusStep.portion => CookRunStep.portion,
-      };
+    switch ((run?.step, step)) {
+      (null || CookRunStep.paused, _) => null,
+      (CookRunStep.cook || CookRunStep.portion, KochmodusStep.pots) => null,
+      (_, KochmodusStep.pots) => CookRunStep.pots,
+      (_, KochmodusStep.cook) => CookRunStep.cook,
+      (_, KochmodusStep.portion) => CookRunStep.portion,
+    };
