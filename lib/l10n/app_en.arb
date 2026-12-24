@@ -257,15 +257,6 @@
   "@productSearchHintListening": {
     "description": "Hint in the empty search field while the microphone listens."
   },
-  "productSearchTitleSize": "· {size}",
-  "@productSearchTitleSize": {
-    "description": "The package size behind the name of a food in a search row, with its separating dot.",
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "productSearchScanAction": "Scan",
   "@productSearchScanAction": {
     "description": "Button in the product search that opens the barcode scan; shows its text only while the field is empty and nothing is collected."
@@ -675,32 +666,14 @@
   "@productSearchLabelBack": {
     "description": "Screen reader label of the back arrow of the product search."
   },
-  "productSearchLabelKcalFor": "{kcal} kcal for {amount}",
-  "@productSearchLabelKcalFor": {
-    "description": "Screen reader label of the kcal of a row converted for a typed amount, e.g. \"116 kcal for 200 g\".",
+  "productSearchLabelMacro": "{label} {grams}",
+  "@productSearchLabelMacro": {
+    "description": "One macro of a search row as the screen reader reads it, in the row's order after the kcal: the label (Fett, Kohlenhydrate, Eiweiß) and the grams without a unit, e.g. \"Fett 0,5\" (K40). {label} is the translated label; {grams} is the formatted number.",
     "placeholders": {
-      "kcal": {
+      "label": {
         "type": "String"
       },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "productSearchLabelKcalPer100g": "{kcal} kcal per 100 g",
-  "@productSearchLabelKcalPer100g": {
-    "description": "Screen reader label of the kcal of a row whose values are per 100 g.",
-    "placeholders": {
-      "kcal": {
-        "type": "String"
-      }
-    }
-  },
-  "productSearchLabelKcalPer100ml": "{kcal} kcal per 100 ml",
-  "@productSearchLabelKcalPer100ml": {
-    "description": "Screen reader label of the kcal of a row whose values are per 100 ml.",
-    "placeholders": {
-      "kcal": {
+      "grams": {
         "type": "String"
       }
     }

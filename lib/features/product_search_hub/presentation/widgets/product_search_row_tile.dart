@@ -6,12 +6,10 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_row_end.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_row_picture.dart';
-import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_row_values.dart';
-import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_value_text.dart';
+    'product_search_row_content.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The one row of a food in the search: own pack, brand hit, or "Zuletzt".
@@ -19,11 +17,11 @@ class ProductSearchRowTile extends StatelessWidget {
   /// Creates the row of [row].
   new({
     required this.row,
-    required this.isDiary,
+    required this.end,
+    required this.listed,
     required this.onTap,
     this.onPlus,
     this.isCollected = false,
-    this.listed = const [],
   }) : super(key: ValueKey<String>('search_row_${row.id}'));
 
   /// Key of the plus of the row [rowId].
@@ -35,8 +33,8 @@ class ProductSearchRowTile extends StatelessWidget {
   /// The food.
   final ProductSearchRow row;
 
-  /// Whether the search eats, where no package size shows (K50).
-  final bool isDiary;
+  /// What stands at the right end of the second line (K50).
+  final ProductSearchRowEnd? end;
 
   /// Opens the food; the tap area beside the plus, and the pencil.
   final VoidCallback onTap;
@@ -48,8 +46,9 @@ class ProductSearchRowTile extends StatelessWidget {
   /// Whether the food is collected, so the plus shows a check mark.
   final bool isCollected;
 
-  /// The values of all rows on the page, which widen the columns (K57).
-  final List<ProductSearchMacroGrams> listed;
+  /// The rows of the page, which share one width of the kcal bars (K85) and
+  /// of the columns (K57).
+  final List<ProductSearchRow> listed;
 
   @override
   Widget build(BuildContext context) {
@@ -85,20 +84,18 @@ class ProductSearchRowTile extends StatelessWidget {
                 constraints: const BoxConstraints(
                   minHeight: AppProductSearch.rowMinHeight,
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                  child: Row(
-                    children: [
-                      ProductSearchFoodPicture(row: row),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: ProductSearchRowValues(
-                          row: row,
-                          isDiary: isDiary,
-                          listed: listed,
-                        ),
-                      ),
-                    ],
+                // Centres a row that is lower than that.
+                child: Center(
+                  heightFactor: 1,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.tight,
+                    ),
+                    child: ProductSearchRowContent(
+                      row: row,
+                      end: end,
+                      listed: listed,
+                    ),
                   ),
                 ),
               ),

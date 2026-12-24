@@ -385,11 +385,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productSearchHintListening => 'We are listening …';
 
   @override
-  String productSearchTitleSize(String size) {
-    return '· $size';
-  }
-
-  @override
   String get productSearchScanAction => 'Scan';
 
   @override
@@ -673,18 +668,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productSearchLabelBack => 'Back';
 
   @override
-  String productSearchLabelKcalFor(String kcal, String amount) {
-    return '$kcal kcal for $amount';
-  }
-
-  @override
-  String productSearchLabelKcalPer100g(String kcal) {
-    return '$kcal kcal per 100 g';
-  }
-
-  @override
-  String productSearchLabelKcalPer100ml(String kcal) {
-    return '$kcal kcal per 100 ml';
+  String productSearchLabelMacro(String label, String grams) {
+    return '$label $grams';
   }
 
   @override

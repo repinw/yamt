@@ -21,6 +21,7 @@ class ProductSearchRowPicture extends ConsumerWidget {
     this.item,
     this.icon,
     this.plainIcon,
+    this.fillsFrame = false,
     super.key,
   });
 
@@ -43,6 +44,9 @@ class ProductSearchRowPicture extends ConsumerWidget {
   /// [item]: it shows only where the household knows no icon (K17).
   final ItemIcon? plainIcon;
 
+  /// Passed on to [AppItemPicture.fillsFrame].
+  final bool fillsFrame;
+
   // The box is fixed, so whatever draws the food fills it and never asks for
   // an intrinsic size.
   @override
@@ -58,7 +62,12 @@ class ProductSearchRowPicture extends ConsumerWidget {
     );
     return SizedBox.square(
       dimension: AppProductSearch.pictureSize,
-      child: AppItemPicture(name: name, icon: shown, imageUrl: imageUrl),
+      child: AppItemPicture(
+        name: name,
+        icon: shown,
+        imageUrl: imageUrl,
+        fillsFrame: fillsFrame,
+      ),
     );
   }
 }
@@ -69,10 +78,13 @@ class ProductSearchRowPicture extends ConsumerWidget {
 /// of this name.
 class ProductSearchFoodPicture extends StatelessWidget {
   /// Creates the picture of the food of [row].
-  const new({required this.row, super.key});
+  const new({required this.row, this.fillsFrame = false, super.key});
 
   /// The food.
   final ProductSearchRow row;
+
+  /// Passed on to [AppItemPicture.fillsFrame].
+  final bool fillsFrame;
 
   @override
   Widget build(BuildContext context) => ProductSearchRowPicture(
@@ -84,6 +96,7 @@ class ProductSearchFoodPicture extends StatelessWidget {
       _ => null,
     },
     imageUrl: row.imageUrl,
+    fillsFrame: fillsFrame,
     item: switch (row.source) {
       ProductSearchOwnPackSource(:final packs) => packs.first,
       ProductSearchRecentSource(:final item) => item,

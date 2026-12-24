@@ -36,7 +36,7 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_list_above_controls.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_row_tile.dart';
+    'product_search_page_row.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_stock_note.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -143,10 +143,8 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     final vorratFailed = ref.watch(
       inventoryItemsProvider.select((v) => v.hasError && !v.hasValue),
     );
-    // "Zuletzt" says itself that it could not be loaded.
-    final recentFailed = ref.watch(
-      productSearchHubRecentRowsProvider(withoutItemId: args.replacedItemId)
-          .select((rows) => rows.hasError),
+    final recent = ref.watch(
+      productSearchHubRecentRowsProvider(withoutItemId: args.replacedItemId),
     );
     // The scaffold takes the keyboard's inset away from its body.
     final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
@@ -159,6 +157,17 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     final canSave = plans ? collection.canPlan : collection.canSave;
     final cardRows = search.cardRows;
     final brandRows = search.shownBrandRows;
+    final listed = search.hasSearchQuery
+        ? [...cardRows, ...brandRows]
+        : recent.value ?? const <ProductSearchRow>[];
+    Widget rowOf(ProductSearchRow row) => ProductSearchPageRow(
+      row: row,
+      args: args,
+      listed: listed,
+      collection: collection,
+      onSelected: onRowSelected,
+      onPlus: onRowPlus,
+    );
     final actions = Padding(
       key: const Key('product_search_hub_search_actions_section'),
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
@@ -214,8 +223,9 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
               ),
             ),
             // On the empty start one message is enough (S68).
+            // "Zuletzt" says itself that it could not be loaded.
             if ((vorratFailed || collection.isStockUnread) &&
-                (search.hasSearchQuery || !recentFailed))
+                (search.hasSearchQuery || !recent.hasError))
               const Padding(
                 padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
                 child: ProductSearchStockNote(),
@@ -238,13 +248,13 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                           onRetry: search.retrySearch,
                           nothingFoundActions: actions,
                           footer: listEnd,
-                          rowBuilder: (row) => _row(row, collection),
+                          rowBuilder: rowOf,
                         )
                       : ProductSearchHubRecentlySelectedTab(
                           withoutItemId: args.replacedItemId,
                           isCollecting: !collection.isEmpty,
                           footer: listEnd,
-                          rowBuilder: (row) => _row(row, collection),
+                          rowBuilder: rowOf,
                         ),
                 ),
                 controls: [
@@ -282,15 +292,4 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
       ),
     );
   }
-
-  Widget _row(ProductSearchRow row, ProductSearchCollection collection) =>
-      ProductSearchRowTile(
-        row: row,
-        isDiary: args.isDiary,
-        listed: search.typedMacros,
-        isCollected: collection.keyOf(row) != null,
-        onTap: () => onRowSelected(row),
-        // No plus where the cook looks for one food (K28).
-        onPlus: args.offersPlus ? () => onRowPlus(row) : null,
-      );
 }

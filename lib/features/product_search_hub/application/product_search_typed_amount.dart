@@ -3,9 +3,7 @@ import 'dart:math';
 import 'package:collection/collection.dart';
 import 'package:yamt/features/inventory/application/'
     'template_ingredient_unit_mapper.dart';
-import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/inventory_plan_pack.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/application/'
@@ -14,8 +12,6 @@ import 'package:yamt/features/product_search_hub/application/'
     'typed_food_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_stock.dart';
-import 'package:yamt/features/product_search_hub/domain/'
-    'product_search_rules.dart';
 
 /// The words to search, and the amount typed with them (K62).
 typedef ProductSearchTypedQuery = ({String words, CollectedMeasure? amount});
@@ -77,7 +73,9 @@ CollectedMeasure? _typedTake(
   required bool isDiary,
   required List<InventoryItem> vorrat,
 }) {
-  final packs = isDiary ? _packsToEat(row, vorrat) : const <InventoryItem>[];
+  final packs = isDiary
+      ? productSearchPacksToEat(row, vorrat)
+      : const <InventoryItem>[];
   if (packs.isNotEmpty) {
     if (packs.map(collectedStockUnit).nonNulls.firstOrNull != typed.unit) {
       return null;
@@ -89,41 +87,9 @@ CollectedMeasure? _typedTake(
     ])!;
     return CollectedMeasure(min(typed.value, left), typed.unit);
   }
-  if (!_fits(row, typed) || (!isDiary && _isVorratPack(row))) return null;
+  // In the Vorrat a food with a package takes that, not the amount (U6).
+  if (!_fits(row, typed) || (!isDiary && productSearchPackEnd(row) != null)) {
+    return null;
+  }
   return typed;
 }
-
-// The packs the diary takes the food of [row] from: those of the row, or for
-// a brand hit those with its barcode (S37, S42).
-List<InventoryItem> _packsToEat(
-  ProductSearchRow row,
-  List<InventoryItem> vorrat,
-) => row.stockBarcode == null
-    ? row.packs
-    : [
-        for (final pack in inventoryPacksWithBarcode(row.stockBarcode, vorrat))
-          if (hasProductSearchPlusValues(pack.nutrition)) pack,
-      ];
-
-// Whether the Vorrat takes the food of [row] as a whole pack. A plain food
-// has no packs (K34).
-bool _isVorratPack(ProductSearchRow row) =>
-    row.genericFood == null &&
-    switch (row.source) {
-      ProductSearchHitSource(:final hit) =>
-        row.size != null ||
-            const InventoryAmountParser().tryParse(
-                  rawWeight: hit.packageWeight,
-                  quantity: 1,
-                ) !=
-                null,
-      ProductSearchOwnPackSource(newPack: final pack) ||
-      ProductSearchRecentSource(item: final pack) =>
-        !pack.neverStocked &&
-            collectedVorratPlus(
-                  pack,
-                  parseProductSearchPackageSize(pack.weight),
-                ) !=
-                null,
-      ProductSearchGenericSource() => false,
-    };
