@@ -3,8 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/constants/app_sizes.dart';
-import 'package:yamt/core/constants/app_utensil_constants.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
@@ -22,7 +21,6 @@ class KitchenUtensilTile extends ConsumerWidget {
   const new({
     required this.utensil,
     required this.onTap,
-    this.selected,
     this.nameScaler,
     super.key,
   });
@@ -35,9 +33,6 @@ class KitchenUtensilTile extends ConsumerWidget {
 
   /// Called on tap.
   final VoidCallback onTap;
-
-  /// Whether the utensil is chosen, or null on a tile that cannot be chosen.
-  final bool? selected;
 
   /// The scale of the name from [nameScalerFor]; null keeps the phone's.
   final TextScaler? nameScaler;
@@ -108,8 +103,10 @@ class KitchenUtensilTile extends ConsumerWidget {
       );
 
   static TextStyle _weightStyle(BuildContext context) =>
-      Theme.of(context).textTheme.bodyMedium!
-          .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant);
+      context.graphitRegularNumberOn(
+        Theme.of(context).textTheme.bodyMedium!
+            .copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant),
+      )!;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -123,7 +120,6 @@ class KitchenUtensilTile extends ConsumerWidget {
     return MergeSemantics(
       child: Semantics(
         button: true,
-        selected: selected,
         child: Material(
           type: MaterialType.transparency,
           child: AppInkWell(
@@ -136,11 +132,7 @@ class KitchenUtensilTile extends ConsumerWidget {
                 AspectRatio(
                   key: squareKey,
                   aspectRatio: 1,
-                  child: _Square(
-                    imageUrl: imageUrl,
-                    selected: selected,
-                    radius: radius,
-                  ),
+                  child: _Square(imageUrl: imageUrl, radius: radius),
                 ),
                 const SizedBox(height: AppSpacing.tight),
                 // Names break only between words.
@@ -172,79 +164,28 @@ class KitchenUtensilTile extends ConsumerWidget {
   }
 }
 
-/// The photo of a tile, or the pot, and on it the mark of a choice.
+/// The photo of a tile, or the pot.
 class _Square extends StatelessWidget {
-  const new({
-    required this.imageUrl,
-    required this.selected,
-    required this.radius,
-  });
+  const new({required this.imageUrl, required this.radius});
 
   final String? imageUrl;
-  final bool? selected;
   final BorderRadius radius;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
     final imageUrl = this.imageUrl;
-    final selected = this.selected;
     const placeholder = KitchenUtensilPotPlaceholder();
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        ClipRRect(
-          borderRadius: radius,
-          child: imageUrl == null
-              ? placeholder
-              : AppCachedNetworkImage(
-                  imageUrl: imageUrl,
-                  fit: BoxFit.cover,
-                  placeholderBuilder: (_) => placeholder,
-                  errorBuilder: (_, _, _) => placeholder,
-                ),
-        ),
-        if (selected ?? false)
-          DecoratedBox(
-            decoration: BoxDecoration(
-              borderRadius: radius,
-              border: Border.all(
-                color: colors.onSurface,
-                width: AppSizes.selectedBorder,
-              ),
+    return ClipRRect(
+      borderRadius: radius,
+      child: imageUrl == null
+          ? placeholder
+          : AppCachedNetworkImage(
+              imageUrl: imageUrl,
+              fit: BoxFit.cover,
+              placeholderBuilder: (_) => placeholder,
+              errorBuilder: (_, _, _) => placeholder,
             ),
-          ),
-        if (selected != null)
-          Positioned(
-            top: AppSpacing.xs,
-            right: AppSpacing.xs,
-            child: _ChoiceMark(chosen: selected),
-          ),
-      ],
-    );
-  }
-}
-
-/// The circle on the photo of a tile that can be chosen, on its own disc so
-/// that it shows on any photo.
-class _ChoiceMark extends StatelessWidget {
-  const new({required this.chosen});
-
-  final bool chosen;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(color: colors.surface, shape: BoxShape.circle),
-      child: Icon(
-        chosen
-            ? Icons.check_circle_rounded
-            : Icons.radio_button_unchecked_rounded,
-        size: AppUtensil.choiceMark,
-        color: colors.onSurface,
-      ),
     );
   }
 }

@@ -1,5 +1,4 @@
-// The chosen state of the tile: a ring and a check mark on the photo when
-// chosen; no ring and no check mark when not chosen or not selectable.
+// The tile alone: no ring and no mark on the photo.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,7 +9,7 @@ import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
     'kitchen_utensil_tile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-Future<void> _pump(WidgetTester tester, {bool? selected}) async {
+Future<void> _pump(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       child: MaterialApp(
@@ -29,7 +28,6 @@ Future<void> _pump(WidgetTester tester, {bool? selected}) async {
                 updatedAt: DateTime.utc(2026, 4),
               ),
               onTap: () {},
-              selected: selected,
             ),
           ),
         ),
@@ -50,8 +48,6 @@ Finder _ring() => _inTile(
   }),
 );
 
-Finder _checkMark() => _inTile(find.byIcon(Icons.check_circle_rounded));
-
 Finder _anyMark() => _inTile(
   find.byWidgetPredicate(
     (widget) =>
@@ -62,37 +58,12 @@ Finder _anyMark() => _inTile(
 );
 
 void main() {
-  testWidgets('chosen: a ring and a check mark on the photo square', (
+  testWidgets('a tile that is not selectable shows no ring and no mark', (
     tester,
   ) async {
-    await _pump(tester, selected: true);
-
-    final square = tester.getRect(find.byKey(KitchenUtensilTile.squareKey));
-    expect(_ring(), findsOneWidget);
-    expect(_checkMark(), findsOneWidget);
-    expect(
-      square.contains(tester.getCenter(_checkMark())),
-      isTrue,
-      reason: 'the mark stands on the photo',
-    );
-    expect(
-      tester.getRect(_ring()).size,
-      square.size,
-      reason: 'the ring runs around the photo',
-    );
-  });
-
-  testWidgets('not selectable (null): no ring, no mark', (tester) async {
     await _pump(tester);
 
     expect(_ring(), findsNothing);
     expect(_anyMark(), findsNothing);
-  });
-
-  testWidgets('not chosen (false): no ring and no check mark', (tester) async {
-    await _pump(tester, selected: false);
-
-    expect(_ring(), findsNothing);
-    expect(_checkMark(), findsNothing);
   });
 }
