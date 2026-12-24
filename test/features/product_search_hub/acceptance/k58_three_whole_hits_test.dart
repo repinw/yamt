@@ -23,7 +23,7 @@ void main() {
   for (final (typed, line) in [
     ('Birne', 'je 100 g/ml'),
     ('200g birne', 'für 200 g'),
-  ])
+  ]) {
     for (final dark in [false, true]) {
       searchTest('K58: keyboard open, something collected, "$typed": three '
           'whole hit rows between the field and the buttons '
@@ -65,13 +65,11 @@ void main() {
         addTearDown(tester.view.resetViewInsets);
         await tester.pump(const Duration(milliseconds: 300));
         await typeSearch(tester, typed);
-        if (line != null) {
-          expect(
-            find.text(line),
-            typed == 'Birne' ? findsNWidgets(2) : findsWidgets,
-            reason: 'the line above the card (and one at "Bestimmte Marke")',
-          );
-        }
+        expect(
+          find.text(line),
+          typed == 'Birne' ? findsNWidgets(2) : findsWidgets,
+          reason: 'the line above the card (and one at "Bestimmte Marke")',
+        );
 
         final field = tester.getRect(find.byKey(searchFieldKey));
         final actions = tester.getRect(find.byKey(aiActionKey));
@@ -98,4 +96,5 @@ void main() {
         );
       });
     }
+  }
 }

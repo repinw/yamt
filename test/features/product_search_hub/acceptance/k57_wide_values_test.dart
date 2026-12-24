@@ -3,8 +3,9 @@
 // 234" for "2 kg apfel"). Each column is as wide as its widest value among
 // the rows of its group, so F stands under F, KH under KH and E under E in
 // the card and, separately, in the group below it (the card has its own
-// inset, so the two groups are not compared with each other); the values and the kcal show whole and nothing overflows, on 360
-// and 384 dp at text size 1.0. Measured with the app fonts.
+// inset, so the two groups are not compared with each other); the values and
+// the kcal show whole and nothing overflows, on 360 and 384 dp at text size
+// 1.0. Measured with the app fonts.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';

@@ -163,24 +163,24 @@ void main() {
     for (final way in ['Essen', 'Vorrat']) {
       final expected = way == 'Essen' ? row.essen : row.vorratWay;
       final size = way == 'Vorrat' ? row.vorratSize : null;
-      searchTest(
-        'K50 (A2): $way, ${entry.key}: right end '
-        '${expected.isEmpty ? 'is empty' : '"$expected"'}'
-        '${size == null ? ', no size behind the name' : ', "· $size" behind the name'}',
-        (tester) async {
-          await openSearch(
-            tester,
-            ways[way]!,
-            vorrat: row.vorrat,
-            hits: row.hits,
-          );
-          if (row.typed.isNotEmpty) await typeSearch(tester, row.typed);
-          final found = rowWith(row.names.first);
-          expect(found, findsOneWidget, reason: 'the row stands there');
-          expect(endOf(tester, found, row.names), expected);
-          expectTitle(tester, found, row.names, size: size);
-        },
-      );
+      final sizeNote = size == null
+          ? ', no size behind the name'
+          : ', "· $size" behind the name';
+      searchTest('K50 (A2): $way, ${entry.key}: right end '
+          '${expected.isEmpty ? 'is empty' : '"$expected"'}'
+          '$sizeNote', (tester) async {
+        await openSearch(
+          tester,
+          ways[way]!,
+          vorrat: row.vorrat,
+          hits: row.hits,
+        );
+        if (row.typed.isNotEmpty) await typeSearch(tester, row.typed);
+        final found = rowWith(row.names.first);
+        expect(found, findsOneWidget, reason: 'the row stands there');
+        expect(endOf(tester, found, row.names), expected);
+        expectTitle(tester, found, row.names, size: size);
+      });
     }
   }
 

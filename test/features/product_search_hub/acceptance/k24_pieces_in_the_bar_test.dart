@@ -7,7 +7,6 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/plain_words_layout.dart';
-import '../support/fake_search_vorrat.dart';
 import 'collect_scenario.dart';
 import 'search_hub_scenario.dart';
 

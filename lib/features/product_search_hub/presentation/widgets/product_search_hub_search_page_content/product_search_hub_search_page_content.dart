@@ -211,7 +211,6 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                 onClear: onClear,
                 onBackPressed: onBackPressed,
                 onScanPressed: onScanPressed,
-                closes: args.opensAsSheet,
               ),
             ),
             // On the empty start one message is enough (S68).

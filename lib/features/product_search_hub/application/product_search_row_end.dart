@@ -26,11 +26,11 @@ final class ProductSearchBasisEnd extends ProductSearchRowEnd {
 }
 
 /// The line at the right above a group of rows, true for every row under it
-/// (K62): "für [forAmount]", or "je 100 g/ml" when that is null.
+/// (K62): "für `forAmount`", or "je 100 g/ml" when that is null.
 typedef ProductSearchGroupLine = ({CollectedMeasure? forAmount});
 
-/// How a row shows while an amount is typed (K62): the values for [forAmount],
-/// else per 100. A row per 100 below a "für …" line [saysBasis] itself.
+/// How a row shows while an amount is typed (K62): the values for `forAmount`,
+/// else per 100. A row per 100 below a "für …" line `saysBasis` itself.
 typedef ProductSearchTypedView = ({
   CollectedMeasure? forAmount,
   bool saysBasis,

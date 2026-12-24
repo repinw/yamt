@@ -174,7 +174,7 @@ void main() {
     await typeSearch(tester, 'skyr 200 g');
 
     _expectSearchedFor(off, 'skyr');
-    expectLines(tester, card: null, brand: 'je 100 g/ml');
+    expectLines(tester, brand: 'je 100 g/ml');
     expect(rowText(tester, rowWith('Milbona')), contains('63 kcal'));
     // A2: the pack size stands behind the name, not at the right end.
     expectTitle(tester, rowWith('Milbona'), [

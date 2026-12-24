@@ -140,7 +140,7 @@ void main() {
       await openCollecting(tester, ways['Vorrat']!, off: _skyr(size: null));
       await typeSearch(tester, 'skyr 200 g');
 
-      expectLines(tester, card: null, brand: 'je 100 g/ml');
+      expectLines(tester, brand: 'je 100 g/ml');
       expect(rowText(tester, rowWith('Milbona')), contains('63 kcal'));
       expect(
         rightEnd(tester, rowWith('Milbona'), ['Skyr', 'Milbona']),

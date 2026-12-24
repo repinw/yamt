@@ -205,6 +205,15 @@
   "@productSearchHintListening": {
     "description": "Hint in the empty search field while the microphone listens."
   },
+  "productSearchTitleSize": "· {size}",
+  "@productSearchTitleSize": {
+    "description": "The package size behind the name of a food in a search row, with its separating dot.",
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "productSearchScanAction": "Scan",
   "@productSearchScanAction": {
     "description": "Button in the product search that opens the barcode scan; shows its text only while the field is empty and nothing is collected."

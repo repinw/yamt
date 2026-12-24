@@ -767,8 +767,8 @@ way in:
 | Essen or Vorrat with at least one food collected | "Noch etwas?"                  |
 Changed 2026-12-24 (round 4, Fund G21: the hint wrapped to two lines): the
 row "'Produkt wechseln' … 'Welches Produkt ist es?' (S57)" is superseded by
-"Womit ersetzen?" (K68). In the "Produkt ersetzen" sheet the field has a
-closing "X" at its left instead of the back arrow (K69).
+"Womit ersetzen?" (K68). In the "Produkt ersetzen" sheet the back arrow at
+the left of the field closes the sheet (K69).
 Both hints "Essen suchen" and "Vorrat auffüllen" stand on one line at text
 size 1.0 on 384 dp (K49). In English: "Search foods" and "Fill up your
 stock".
@@ -3006,8 +3006,11 @@ there at once, as for a typed "Apfel" (K14, with K70). The keyboard is
 closed (S32).
 The sheet has, from top to bottom:
 - a drag handle;
-- the search field with a closing "X" at its left (K69) and, while it holds
-  text, the "x" that empties it (K9); beside it the scan button (K11);
+- the search field with the back arrow of the search at its left ("Zurück";
+  it closes the sheet, K69; changed 2026-12-24, (D) proposal, user may
+  object, was: a closing "X", which stood beside the "x" as a second equal
+  one) and, while it holds text, the "x" that empties it (K9); beside it the
+  scan button (K11);
 - the hits (own packs and generic foods in one card, then "Bestimmte
   Marke", K14), or "Zuletzt" while the field is empty (K12);
 - "Mit KI schätzen" and "Selbst eintragen" (K13).
@@ -3023,8 +3026,8 @@ Must not: a plus, a check mark, the bar or the list (K28: no collecting);
 the hint "Noch etwas?"; a second title above the field (no "Produkt
 ersetzen", no "Produkt auswählen", no item name as a subtitle); the old
 sheet "Produkt auswählen" with its guessed candidates and its entry
-"Produkt suchen oder Barcode scannen"; the back arrow of the full search
-page.
+"Produkt suchen oder Barcode scannen"; a closing "X" at the left of the
+field.
 Superseded: the old sheet "Produkt auswählen" as the first step of
 "Produkt ersetzen" (inventory K15 retired), and S57's hint "Welches Produkt
 ist es?" (K9). The old sheet "Produkt auswählen" is deleted: only
@@ -3038,7 +3041,10 @@ Phone only: no.
 Source: user 2026-12-24 ("als sheet"); round 4 part B ("Das Blatt schließt
 mit X, Wisch nach unten, Zurück; der Artikel bleibt dann unverändert");
 K13 and K58 for the actions above the keyboard; proposal 2026-12-24, user
-may object, for the height, the dimmed strip and the rest.
+may object, for the height, the dimmed strip and the rest. Changed
+2026-12-24, (D) proposal, user may object: where round 4 says "mit X", the
+back arrow of the search closes the sheet, because two equal "X" stood in
+one field.
 Height: the sheet reaches from the bottom of the screen up to 90 % of the
 screen height below the status bar, so a strip of the item's page stays
 visible, dimmed, above it. Its top edge stays where it is when the hits
@@ -3048,7 +3054,7 @@ sheet, and "Mit KI schätzen" and "Selbst eintragen" stand directly above
 the keyboard (K13); the hits scroll between them.
 | I do                                                      | Then                                                  |
 | --------------------------------------------------------- | ----------------------------------------------------- |
-| tap the "X" at the left of the field                      | the sheet closes; the item's page shows "Apfel" unchanged |
+| tap the back arrow at the left of the field               | the sheet closes; the item's page shows "Apfel" unchanged |
 | drag the sheet down by its handle or its search row       | the sheet closes; "Apfel" unchanged                   |
 | press the phone's back, keyboard closed                   | the sheet closes; "Apfel" unchanged                   |
 | press the phone's back, keyboard open                     | the keyboard closes; the sheet stays, with its text and hits |
@@ -3160,8 +3166,11 @@ Portion als Bestand genommen"), K66 (the hit's package size), inventory GF9
 user may object, for the rows and for the rule between K66 and GF9.
 Round 4 changes the way to the replace; for the amount it settles only
 what the older criteria left open:
-- a generic food (K72): the item keeps its amount, in the unit it had;
-  a portion of the generic food is never taken as its stock (S58);
+- a generic food (K72): an amount in g or ml keeps its number and takes
+  the unit of the new food (1000 ml replaced by a food counted in g is
+  1000 g); pieces stay pieces of the new food, and become their weight where
+  it counts none; a portion of the generic food is never taken as its stock
+  (S58);
 - a product with its own package size in the form (K71): the item takes
   that size (K66) and keeps its count;
 - a product without a package size: the form asks for the size before it
@@ -3261,11 +3270,11 @@ Only these differ:
   1.0 it stays on one line (K68).
 - Light and dark: the sheet's surface and its dimmed strip follow the
   theme; the macro numbers on the values page keep their fixed colours.
-- Tap areas of at least 48 by 48: the "X" of the sheet, and the back arrow
-  and "Ersetzen" of the values page.
+- Tap areas of at least 48 by 48: the back arrow of the sheet, and the back
+  arrow and "Ersetzen" of the values page.
 | Element                              | Screen reader label   |
 | ------------------------------------ | --------------------- |
-| "X" at the left of the sheet's field | "Schließen"           |
+| back arrow at the left of the field  | "Zurück"              |
 | "x" that empties the field           | as it is today (K9)   |
 | drag handle                          | not read on its own   |
 | back arrow of the values page        | "Zurück zur Suche"    |
@@ -3298,4 +3307,23 @@ proposal 2026-12-24, user may object.
 While the microphone of the search field listens, the empty field shows "Wir
 hören zu …" ("We are listening …") in place of its hint. When listening ends,
 the hint is back.
+Phone only: no.
+
+### K81 (Look) – "Ersetzen" stands in the middle of its button
+Source: picture of the built values page, 2026-12-24 ("Ersetzen" stood at
+the left of the wide button, with nothing at its right); (D) proposal
+2026-12-24, user may object.
+On the values page of a plain food (K72) the word "Ersetzen" stands in the
+middle of its wide button.
+Phone only: no.
+
+### K82 (Look) – The package size stays with the last word of the name
+Source: picture of the built search, 2026-12-24 ("Apfel Gala Bio Milprima" /
+"· 750 g": the size wrapped alone to a line that starts with a dot); (D)
+proposal 2026-12-24, user may object.
+Where a name with its package size behind it (K50) wraps, the dot and the
+size take the last word of the name with them: "Apfel Gala Bio" / "Milprima
+· 750 g". Where that last word and the size do not fit on one line together,
+as with a very long word at large text, the dot and the size wrap without it,
+and the size is still not split (K41).
 Phone only: no.

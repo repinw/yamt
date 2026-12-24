@@ -9,8 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/product_search_hub/presentation/models/'
-    'product_search_hub_route_args.dart';
 
 import '../support/fake_search_vorrat.dart';
 import 'collect_scenario.dart';
@@ -22,7 +20,7 @@ import 'search_hub_scenario.dart';
 
 /// What a case puts into the page.
 class _Setup {
-  const _Setup({
+  const new({
     this.vorrat = const [],
     this.generics = const [],
     this.hits = const [],
@@ -34,14 +32,14 @@ class _Setup {
 }
 
 class _Case {
-  const _Case(
+  const new(
     this.title,
     this.way,
     this.typed,
     this.setup, {
+    required this.rows,
     this.card,
     this.brand,
-    required this.rows,
   });
 
   final String title;
@@ -61,34 +59,34 @@ InventoryItem _ownSkyr({int left = 300, int initial = 500}) => vorratFood(
   nutrition: label(kcal: 63, fat: 0.2, carbs: 4, protein: 11),
 );
 
-final _vergro = foodHit(
+final OffProductSearchResult _vergro = foodHit(
   'Apfel',
   brand: 'Vergro',
   nutrition: label(kcal: 52, fat: 0.5, carbs: 11.2, protein: 0.5),
 );
-final _trimm = foodHit(
+final OffProductSearchResult _trimm = foodHit(
   'Apfel',
   brand: 'Trimm',
   nutrition: label(kcal: 43, fat: 0.1, carbs: 10.2, protein: 0.1),
 );
-final _gala = foodHit(
+final OffProductSearchResult _gala = foodHit(
   'Apfel',
   brand: 'Gala Bio Demeter',
   nutrition: label(kcal: 54, fat: 0.2, carbs: 12.5, protein: 0.3),
 );
-final _edeka = foodHit(
+final OffProductSearchResult _edeka = foodHit(
   'Apfelsaft',
   brand: 'Edeka',
   per100Ml: true,
   nutrition: label(kcal: 39, fat: 0.1, carbs: 9, protein: 0.1),
 );
-final _weihenstephan = foodHit(
+final OffProductSearchResult _weihenstephan = foodHit(
   'Milch',
   brand: 'Weihenstephan',
   per100Ml: true,
   nutrition: label(kcal: 64, fat: 3.5, carbs: 4.8, protein: 3.4),
 );
-final _milchbroetchen = foodHit(
+final OffProductSearchResult _milchbroetchen = foodHit(
   'Milchbrötchen',
   nutrition: label(kcal: 330, fat: 9, carbs: 52, protein: 9),
 );
@@ -740,9 +738,7 @@ Future<void> _open(WidgetTester tester, _Case c) async {
     raw: setup.generics,
     hits: setup.hits,
   );
-  final ProductSearchHubRouteArgs args = c.way == 'Essen'
-      ? essen
-      : ways['Vorrat']!;
+  final args = c.way == 'Essen' ? essen : ways['Vorrat']!;
   await openCollecting(tester, args, off: off, vorrat: setup.vorrat);
   await typeSearch(tester, c.typed);
 }

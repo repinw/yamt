@@ -40,7 +40,7 @@ void main() {
       await typeSearch(tester, 'Apfel');
 
       expect(find.text('Bestimmte Marke'), findsOneWidget);
-      expectLines(tester, card: null, brand: 'je 100 g/ml');
+      expectLines(tester, brand: 'je 100 g/ml');
     });
 
     searchTest('K14: Essen, "Brot" with Bauernbrot in the Vorrat shows '
