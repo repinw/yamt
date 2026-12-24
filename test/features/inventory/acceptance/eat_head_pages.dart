@@ -40,10 +40,11 @@ import '../../../helpers/fake_inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_page.dart';
 import 'package:yamt/features/inventory/presentation/inventory_stock_add_flow.dart';
-import 'package:yamt/features/shoppinglist/application/shopping_list_operations.dart';
+import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/auth_user_data_key_session.dart';
+import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 import '../../diary/acceptance/am_harness.dart'
     show haferflocken, openEntry, openPlan, plainEntry, plannedHaferflocken;
 import '../../product_search_hub/acceptance/generic_scenario.dart'
@@ -148,7 +149,12 @@ Future<void> openStockAddPage(
     ProviderScope(
       overrides: [
         clockProvider.overrideWithValue(() => DateTime(2026, 12, 12, 12)),
-        sourceItemInActiveShoppingListProvider.overrideWith((ref, _) => false),
+        // The real line watches the shopping list controller: fake the
+        // repository below it, not the line itself.
+        shoppingListRepositoryProvider.overrideWithValue(
+          FakeShoppingListRepository(),
+        ),
+        appVersionProvider.overrideWithValue(const AsyncData('1.0.0+1')),
       ],
       child: MaterialApp(
         theme: AppTheme.light(),

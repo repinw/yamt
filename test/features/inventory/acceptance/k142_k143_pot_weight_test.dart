@@ -223,4 +223,37 @@ void main() {
       expect(rect.top, greaterThanOrEqualTo(0));
     }
   });
+
+  testWidgets('K142: after the error I empty the field: the error is gone, '
+      'the page is as before the weighing, the main button and "Planen" can '
+      'be tapped as with an empty field', (tester) async {
+    phone(tester);
+    await openMealPage(tester, _pot());
+    bool planEnabled() =>
+        tester
+            .widget<FilledButton>(find.byKey(EatPagePlanButton.planKey))
+            .onPressed !=
+        null;
+    final mainBefore = mainEnabled(tester);
+    final planBefore = planEnabled();
+    final heightBefore = _dockHeight(tester);
+    await _type(tester, '500');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await dockSettle(tester);
+    expect(find.text(_error), findsOneWidget);
+    expect(mainEnabled(tester), isFalse);
+
+    await _type(tester, '');
+    await dockSettle(tester);
+
+    expect(find.text(_error), findsNothing, reason: 'the error is gone');
+    expect(
+      mainEnabled(tester),
+      mainBefore,
+      reason: 'the main button as with an empty field',
+    );
+    _expectPlan(tester);
+    expect(planEnabled(), planBefore, reason: '"Planen" as before');
+    expect(_dockHeight(tester), heightBefore, reason: 'as before weighing');
+  });
 }
