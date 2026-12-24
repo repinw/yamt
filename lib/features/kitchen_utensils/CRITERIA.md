@@ -446,8 +446,9 @@ Phone only: the sheet in light.
 
 ### U19 – The same tile in "Worin kochst du?"
 Source: User 2026-12-23 (6) ("gilt auch für „Worin kochst du?“"); issue
-#1043 point 5; agreement with Paket 2, 2026-12-23 (the step itself is
-Paket 2's). Changed against
+#1043 point 5; agreement with Paket 2, 2026-12-23 (the tile can show that it
+is chosen, several at once; the step itself is Paket 2's); caller 2026-12-24
+(a tile that is not chosen, and the page "Utensilien"). Changed against
 issue #1043 point 5, which proposed name and weight above a photo that fills
 the tile: the user's later decision (6) puts them under the photo.
 Testable on the tile alone; the step that shows it comes with Paket 2.
@@ -461,10 +462,20 @@ photo is now a square with round corners. The tile still fits whatever width
 the step gives it: the column count of "Worin kochst du?" is the step's
 (Paket 2) and does not change here; the column rule of U20 holds only on
 the page "Utensilien".
-Changed 2026-12-24: the chosen state of the tile (several at once, read by a
-screen reader) moved to the pull request of Paket 2's step "Worin kochst
-du?", because an option without a user may not ship.
+Changed 2026-12-24: the chosen state of the tile ships together with Paket
+2's step "Worin kochst du?", which uses it; the tile has no frame, so the
+step shows the chosen state on the tile without one.
+When: Paket 2's step marks "Großer Topf" and "Große Pfanne" as chosen.
+Then: both tiles show at once that they are chosen, with the look of
+Kochmodus K45 (a ring and a check mark in the accent colour, the check
+mark on the top right corner of the square); a screen reader reads each
+as chosen.
+And: a tile on that step that can be chosen and is not chosen shows no
+ring and no check mark, and a screen reader reads it as not chosen.
+And: a tile on the page "Utensilien", which cannot be chosen, is read
+neither as chosen nor as not chosen.
 And: a tap on a tile there does what Paket 2's step says, not U17.
+Phone only: that the chosen state is easy to see on a photo, light and dark.
 
 ### U20 – Three columns; two when a word would not fit whole
 Source: User 2026-12-23 (8) (three columns; at very large text two, so
