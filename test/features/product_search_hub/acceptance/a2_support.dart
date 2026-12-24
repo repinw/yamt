@@ -1,22 +1,16 @@
-// Support of the acceptance tests of round 4, part A2 (#940, K50, K41, K18,
-// K60): no row says "ml", "je 100 g" or "je 100 ml" without a typed amount,
-// and a known package size stands behind the name in the title of the row,
-// "Vergro · 1 kg", in Vorrat, Beleg, Kombinieren and "Produkt ersetzen".
+// Support of the acceptance tests that read a hit row as the user sees it
+// since Zeile K2 (#940, K85, K50): the kcal in the bar below the picture, the
+// stock text at the right end of the first line, and what the plus takes at
+// the right end of the second line. No size stands behind the name any more.
 //
-// What the builder produces (the contract of these tests): the title of a row
-// is ONE `Text` (or `Text.rich`) whose plain text is "<name> · <size>"; the
-// size part may be a `TextSpan`, so that it wraps with the name
-// (K41). A space inside the size may be a no-break space; the tests read
-// no-break spaces as plain spaces. A row without a size, or in Essen, has the
-// name alone in that `Text`. Nothing of the size stands in another `Text` of
-// the row. The plus, the check mark and the pencil keep naming the row by its
-// name alone ("Vergro dazunehmen", never "Vergro · 1 kg dazunehmen", K40).
-// Round 5, A5: the dot and the size have the same text size, weight and
-// colour as the name (`expectSameLookAsTheName`); they were small and grey
-// before.
+// What the builder produces (the contract of these tests): the bar has the
+// key `AppKcalPicture.barKey` ('app_kcal_picture_bar') and holds the kcal as
+// a `Text`. The second line stands at the height of the bar, the first line
+// above its top edge. A space inside an amount may be a no-break space; the
+// tests read no-break spaces as plain spaces. The plus, the check mark and the
+// pencil keep naming the row by its name alone ("Vergro dazunehmen", K40).
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart'
-    show InlineSpan, RichText, Text, TextSpan, TextStyle;
+import 'package:flutter/widgets.dart' show Key, RichText, Text;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'search_hub_scenario.dart';
@@ -28,23 +22,24 @@ String plainSpaces(String text) =>
 String _plainOf(Text widget) =>
     plainSpaces(widget.data ?? widget.textSpan?.toPlainText() ?? '');
 
-typedef _Part = ({String text, double y, double x});
+typedef _Part = ({String text, Rect rect});
+
+/// The key of the kcal bar below the picture (`AppKcalPicture.barKey`, L1).
+const kcalBarKey = Key('app_kcal_picture_bar');
 
 List<_Part> _partsOf(WidgetTester tester, Finder row) {
   expect(row, findsOneWidget, reason: 'the row exists');
   final texts = find.descendant(of: row, matching: find.byType(Text));
   final parts = <_Part>[];
   for (var i = 0; i < texts.evaluate().length; i++) {
-    final at = tester.getTopLeft(texts.at(i));
     parts.add((
       text: _plainOf(tester.widget<Text>(texts.at(i))),
-      y: (at.dy / 6).roundToDouble(),
-      x: at.dx,
+      rect: tester.getRect(texts.at(i)),
     ));
   }
   parts.sort((a, b) {
-    final line = a.y.compareTo(b.y);
-    return line != 0 ? line : a.x.compareTo(b.x);
+    final line = (a.rect.top / 6).round().compareTo((b.rect.top / 6).round());
+    return line != 0 ? line : a.rect.left.compareTo(b.rect.left);
   });
   return parts;
 }
@@ -58,54 +53,105 @@ _Part _titlePart(WidgetTester tester, Finder row, List<String> names) {
 }
 
 /// The title of [row]: the first `Text` that holds one of [names], read with
-/// plain spaces. With a size it is "Vergro · 1 kg".
+/// plain spaces. Since Zeile K2 it is the name alone (K85).
 String titleOf(WidgetTester tester, Finder row, List<String> names) =>
     _titlePart(tester, row, names).text;
 
-/// What stands in [row] besides its title, the kcal, F, KH and E and the
-/// letter of a picture: the right end of the second line (K50). [names] are
-/// taken away from it too ("Nährwerte fehlen" is passed as a name when the
-/// test means it to be taken away). Empty when nothing stands there.
-String endOf(WidgetTester tester, Finder row, List<String> names) {
-  final title = _titlePart(tester, row, names);
-  var text = [
-    for (final part in _partsOf(tester, row))
-      if (part != title) part.text,
-  ].join(' ');
-  for (final name in names) {
-    text = text.replaceAll(name, '');
-  }
-  text = text
-      .replaceAll(RegExp(r'[\d.,]+ kcal'), '')
-      .replaceAll(RegExp(r'(?<![A-Za-z])(F|KH|E) [\d,]+'), '')
-      .replaceAll(RegExp(r'(?<![\wÄÖÜäöüß])[A-ZÄÖÜ](?![\wÄÖÜäöüß])'), '');
-  return text.replaceAll(RegExp(r'\s+'), ' ').trim();
+/// The kcal text in the bar below the picture of [row], "58 kcal"; empty
+/// when the row has no bar (L2).
+String kcalOf(WidgetTester tester, Finder row) {
+  expect(row, findsOneWidget, reason: 'the row exists');
+  final bar = find.descendant(of: row, matching: find.byKey(kcalBarKey));
+  if (bar.evaluate().isEmpty) return '';
+  final texts = find.descendant(of: bar, matching: find.byType(Text));
+  return [
+    for (var i = 0; i < texts.evaluate().length; i++)
+      _plainOf(tester.widget<Text>(texts.at(i))),
+  ].join(' ').trim();
 }
 
-/// Expects the title of [row]: with a [size] it ends with `" · <size>"`, and
-/// the part before it is not empty; without one no " · " stands in it. With
-/// [exact] the whole title is that text.
+final RegExp _macro = RegExp(r'(?<![A-Za-z])(F|KH|E) [\d,]+');
+
+/// The texts of [row] outside the bar, cleaned from [names], the kcal, F, KH,
+/// E and the letter of a picture, split at the top of the bar (the second
+/// line stands at its height, K85); without a bar at the first F, KH, E or
+/// "Nährwerte fehlen".
+({String stock, String end}) _linesOf(
+  WidgetTester tester,
+  Finder row,
+  List<String> names,
+) {
+  final parts = _partsOf(tester, row);
+  final bar = find.descendant(of: row, matching: find.byKey(kcalBarKey));
+  final barRect = bar.evaluate().isEmpty ? null : tester.getRect(bar.first);
+  bool inBar(_Part p) => barRect != null && barRect.contains(p.rect.center);
+  // The title (the name, in one `Text`) is neither stock text nor amount.
+  _Part? title;
+  for (final part in parts) {
+    if (!part.text.contains('kcal') && names.any(part.text.contains)) {
+      title = part;
+      break;
+    }
+  }
+  final outside = [
+    for (final part in parts)
+      if (!inBar(part) && part != title) part,
+  ];
+  var border = barRect?.top;
+  if (border == null) {
+    for (final part in outside) {
+      if (_macro.hasMatch(part.text) ||
+          part.text.contains('Nährwerte fehlen')) {
+        border = border == null || part.rect.top < border
+            ? part.rect.top
+            : border;
+      }
+    }
+  }
+  String clean(Iterable<_Part> texts) {
+    var text = texts.map((part) => part.text).join(' ');
+    for (final name in names) {
+      text = text.replaceAll(name, '');
+    }
+    text = text
+        .replaceAll(RegExp(r'[\d.,]+ kcal'), '')
+        .replaceAll(_macro, '')
+        .replaceAll(RegExp(r'(?<![\wÄÖÜäöüß])[A-ZÄÖÜ](?![\wÄÖÜäöüß])'), '');
+    return text.replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
+  final cut = border ?? double.infinity;
+  return (
+    stock: clean(outside.where((p) => p.rect.center.dy < cut)),
+    end: clean(outside.where((p) => p.rect.center.dy >= cut)),
+  );
+}
+
+/// The stock text at the right end of the first line of [row], "1,5 kg da"
+/// (K50, K85); empty when nothing stands there.
+String stockOf(WidgetTester tester, Finder row, List<String> names) =>
+    _linesOf(tester, row, names).stock;
+
+/// What stands at the right end of the second line of [row]: what the plus
+/// takes, the typed amount or "je 100 ml" (K50). [names] are taken away from
+/// it ("Nährwerte fehlen" is passed as a name when the test means it to be
+/// taken away). Empty when nothing stands there.
+String endOf(WidgetTester tester, Finder row, List<String> names) =>
+    _linesOf(tester, row, names).end;
+
+/// Expects the title of [row] to be the name alone: no size behind it (K85).
+/// With [exact] the whole title is that text.
 void expectTitle(
   WidgetTester tester,
   Finder row,
   List<String> names, {
-  String? size,
   String? exact,
 }) {
   final title = titleOf(tester, row, names);
   if (exact != null) {
     expect(title, exact, reason: 'the title of the row');
   }
-  if (size != null) {
-    expect(
-      title,
-      endsWith(' · $size'),
-      reason: 'the size stands behind the name, in the title: "$title"',
-    );
-    expect(title.length, greaterThan(' · $size'.length));
-  } else if (exact == null) {
-    expect(title, isNot(contains('·')), reason: 'no size in "$title"');
-  }
+  expect(title, isNot(contains('·')), reason: 'no size behind "$title"');
 }
 
 /// Expects that no row of the page says its basis: no `Text` that reads "ml"
@@ -143,75 +189,4 @@ bool titlePartOnOneLine(
     return {for (final box in boxes) box.top.round()}.length == 1;
   }
   fail('no title paragraph with one of $names');
-}
-
-/// The style of one stretch of the title of a row.
-typedef TitleLook = ({double? size, FontWeight? weight, Color? color});
-
-TitleLook _lookAt(InlineSpan root, int index) {
-  var offset = 0;
-  TitleLook? found;
-  void walk(InlineSpan span, TextStyle? inherited) {
-    if (span is! TextSpan || found != null) return;
-    final style = inherited == null ? span.style : inherited.merge(span.style);
-    final text = span.text;
-    if (text != null) {
-      if (index < offset + text.length) {
-        found = (
-          size: style?.fontSize,
-          weight: style?.fontWeight,
-          color: style?.color,
-        );
-        return;
-      }
-      offset += text.length;
-    }
-    for (final child in span.children ?? const <InlineSpan>[]) {
-      walk(child, style);
-    }
-  }
-
-  walk(root, null);
-  return found ?? (size: null, weight: null, color: null);
-}
-
-/// The look of the first character of the title of [row] (the name) and of
-/// the first character of the last [part] in it (the size, "500 g").
-({TitleLook name, TitleLook size}) titleLooks(
-  WidgetTester tester,
-  Finder row,
-  List<String> names,
-  String part,
-) {
-  final paragraphs = find.descendant(of: row, matching: find.byType(RichText));
-  for (var i = 0; i < paragraphs.evaluate().length; i++) {
-    final paragraph = tester.renderObject<RenderParagraph>(paragraphs.at(i));
-    final plain = plainSpaces(paragraph.text.toPlainText());
-    if (plain.contains('kcal') || !names.any(plain.contains)) continue;
-    final at = plain.lastIndexOf(part);
-    expect(at, greaterThanOrEqualTo(0), reason: '"$part" in the title');
-    return (
-      name: _lookAt(paragraph.text, 0),
-      size: _lookAt(paragraph.text, at),
-    );
-  }
-  fail('no title paragraph with one of $names');
-}
-
-/// Expects that the size [part] and the dot before it look like the name:
-/// the same text size, weight and colour (round 5, A5).
-void expectSameLookAsTheName(
-  WidgetTester tester,
-  Finder row,
-  List<String> names,
-  String part,
-) {
-  final looks = titleLooks(tester, row, names, part);
-  expect(looks.size.size, looks.name.size, reason: 'the text size');
-  expect(looks.size.weight, looks.name.weight, reason: 'the weight');
-  expect(looks.size.color, looks.name.color, reason: 'the colour');
-  final dot = titleLooks(tester, row, names, '·');
-  expect(dot.size.size, looks.name.size, reason: 'the dot: text size');
-  expect(dot.size.weight, looks.name.weight, reason: 'the dot: weight');
-  expect(dot.size.color, looks.name.color, reason: 'the dot: colour');
 }

@@ -1,5 +1,5 @@
-// K18 (D), G15: centilitres read as millilitres, like every other size. (A2)
-// The size stands behind the name, "Vergro · 330 ml".
+// K18 (D), G15: centilitres read as millilitres, like every other size. Since
+// Zeile K2 the size stands at the right end of line 2, "330 ml" (K50).
 import 'package:flutter_test/flutter_test.dart';
 
 import 'a2_support.dart';
@@ -20,7 +20,7 @@ void main() {
   };
   for (final entry in sizes.entries) {
     searchTest('K18 (D): Vorrat, size "${entry.key}" shows "${entry.value}" '
-        'behind the name', (tester) async {
+        'at the right end of line 2', (tester) async {
       await openSearch(
         tester,
         ways['Vorrat']!,
@@ -36,11 +36,8 @@ void main() {
       await typeSearch(tester, 'Saft');
       final row = rowWith('Vergro');
       expect(row, findsOneWidget);
-      expectTitle(tester, row, [
-        'Saft',
-        'Vergro',
-      ], exact: 'Vergro · ${entry.value}');
-      expect(endOf(tester, row, ['Saft', 'Vergro']), '');
+      expectTitle(tester, row, ['Saft', 'Vergro'], exact: 'Vergro');
+      expect(endOf(tester, row, ['Saft', 'Vergro']), entry.value);
       expect(
         plainSpaces(rowText(tester, row)),
         isNot(matches(RegExp(r'.*\d ?[cC][lL].*'))),

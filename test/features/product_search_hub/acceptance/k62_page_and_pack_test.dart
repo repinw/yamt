@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart' show EditableText, Key;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_product_search_sources.dart';
+import 'a2_support.dart';
 import 'collect_scenario.dart';
 import 'generic_scenario.dart';
 import 'k62_a1_support.dart';
@@ -141,11 +142,11 @@ void main() {
       await typeSearch(tester, 'skyr 200 g');
 
       expectLines(tester, brand: 'je 100 g/ml');
-      expect(rowText(tester, rowWith('Milbona')), contains('63 kcal'));
+      expect(kcalOf(tester, rowWith('Milbona')), '63 kcal');
       expect(
-        rightEnd(tester, rowWith('Milbona'), ['Skyr', 'Milbona']),
+        endOf(tester, rowWith('Milbona'), ['Skyr', 'Milbona']),
         '',
-        reason: 'the typed amount is not at the right end',
+        reason: 'per 100 g values beside 200 g would be misread (G7)',
       );
       await collect(tester, 'Milbona');
       expect(

@@ -105,10 +105,9 @@ void main() {
     });
   }
 
-  searchTest('K16/K50 (round 5, A5): Vorrat, an own pack of 500 g with 300 g '
-      'left shows its size behind the name and the stock text at the right', (
-    tester,
-  ) async {
+  searchTest('K16/K50 (Zeile K2): Vorrat, an own pack of 500 g with 300 g '
+      'left shows the stock text at the right end of line 1 and its size at '
+      'the right end of line 2', (tester) async {
     await openSearch(
       tester,
       ways['Vorrat']!,
@@ -116,11 +115,12 @@ void main() {
     );
     await typeSearch(tester, 'Skyr');
 
-    expect(titleOf(tester, _rowStarting('Skyr'), ['Skyr']), startsWith('Skyr'));
-    expect(endOf(tester, _rowStarting('Skyr'), ['Skyr']), '300 g da');
+    expect(titleOf(tester, _rowStarting('Skyr'), ['Skyr']), 'Skyr');
+    expect(stockOf(tester, _rowStarting('Skyr'), ['Skyr']), '300 g da');
+    expect(endOf(tester, _rowStarting('Skyr'), ['Skyr']), '500 g');
   });
 
-  searchTest('K16/K50 (round 5, A5): Essen, the same own pack shows the stock '
+  searchTest('K16/K50 (Zeile K2): Essen, the same own pack shows the stock '
       'text and no size', (tester) async {
     await openSearch(
       tester,
@@ -130,11 +130,16 @@ void main() {
     await typeSearch(tester, 'Skyr');
 
     expectTitle(tester, rowOf('Skyr'), ['Skyr'], exact: 'Skyr');
-    expect(endOf(tester, rowOf('Skyr'), ['Skyr']), '300 g da');
+    expect(stockOf(tester, rowOf('Skyr'), ['Skyr']), '300 g da');
+    expect(
+      endOf(tester, rowOf('Skyr'), ['Skyr']),
+      '100 g',
+      reason: 'what the plus takes, never the pack size 500 g (K50)',
+    );
   });
 
-  searchTest('K16/K50 (round 5, A5): Beleg, the same own pack: "Skyr · 500 g" '
-      'and "300 g da"', (tester) async {
+  searchTest('K16/K50 (Zeile K2): Beleg, the same own pack: "300 g da" '
+      'in line 1 and "500 g" in line 2', (tester) async {
     await openSearch(
       tester,
       beleg('SKYR'),
@@ -142,12 +147,13 @@ void main() {
     );
     await typeSearch(tester, 'Skyr');
 
-    expect(titleOf(tester, _rowStarting('Skyr'), ['Skyr']), startsWith('Skyr'));
-    expect(endOf(tester, _rowStarting('Skyr'), ['Skyr']), '300 g da');
+    expect(titleOf(tester, _rowStarting('Skyr'), ['Skyr']), 'Skyr');
+    expect(stockOf(tester, _rowStarting('Skyr'), ['Skyr']), '300 g da');
+    expect(endOf(tester, _rowStarting('Skyr'), ['Skyr']), '500 g');
   });
 
-  searchTest('K16/K50 (round 5, A5): Vorrat, a drink of 1 l with 231 ml left: '
-      '"Milch · 1 l" and "231 ml da"', (tester) async {
+  searchTest('K16/K50 (Zeile K2): Vorrat, a drink of 1 l with 231 ml left: '
+      '"231 ml da" in line 1 and "1 l" in line 2', (tester) async {
     await openSearch(
       tester,
       ways['Vorrat']!,
@@ -163,11 +169,9 @@ void main() {
     );
     await typeSearch(tester, 'Milch');
 
-    expect(
-      titleOf(tester, _rowStarting('Milch'), ['Milch']),
-      startsWith('Milch'),
-    );
-    expect(endOf(tester, _rowStarting('Milch'), ['Milch']), '231 ml da');
+    expect(titleOf(tester, _rowStarting('Milch'), ['Milch']), 'Milch');
+    expect(stockOf(tester, _rowStarting('Milch'), ['Milch']), '231 ml da');
+    expect(endOf(tester, _rowStarting('Milch'), ['Milch']), '1 l');
   });
 
   searchTest('K16/K50 (round 5, A5): Vorrat, an own pack in pieces without a '
@@ -180,7 +184,7 @@ void main() {
     await typeSearch(tester, 'Apfel');
 
     expectTitle(tester, rowOf('Apfel'), ['Apfel'], exact: 'Apfel');
-    expect(endOf(tester, rowOf('Apfel'), ['Apfel']), '3 Stück da');
+    expect(stockOf(tester, rowOf('Apfel'), ['Apfel']), '3 Stück da');
   });
 
   searchTest('K16: "Zuletzt" shows the stock text of a food in stock only', (

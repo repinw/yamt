@@ -17,7 +17,7 @@ void main() {
       await typeSearch(tester, 'Apfel');
 
       final text = genericRowText(tester, 'Apfel', 'apfel');
-      expect(text, contains('58 kcal'));
+      expect(kcalOf(tester, rowOf('Apfel')), '58 kcal', reason: 'the bar');
       expect(text, isNot(contains('je 100')), reason: 'no basis in a row');
       expectLines(tester, card: 'je 100 g/ml');
       for (final letter in ['F', 'KH', 'E']) {
@@ -27,7 +27,11 @@ void main() {
           reason: 'the row shows "$letter" with its value: $text',
         );
       }
-      expect(sizesIn(text), isEmpty, reason: 'no size or stock text: $text');
+      expect(
+        stockOf(tester, rowOf('Apfel'), ['Apfel']),
+        '',
+        reason: 'a generic food has no stock text: $text',
+      );
       expect(text, isNot(contains('roh')), reason: 'no addition: $text');
     });
 
@@ -49,8 +53,8 @@ void main() {
         expect(firstText, isNot(contains('je 100')));
         expect(secondText, isNot(contains('je 100')));
         expectLines(tester, card: 'je 100 g/ml');
-        expect(sizesIn(firstText), isEmpty);
-        expect(sizesIn(secondText), isEmpty);
+        expect(stockOf(tester, rowOf(first), [first]), '', reason: firstText);
+        expect(stockOf(tester, rowOf(second), [second]), '');
       });
     }
 

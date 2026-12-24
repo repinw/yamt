@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import 'generic_scenario.dart';
+import 'k85_support.dart';
+import 'r3_rows_helpers.dart';
 import 'replace_sheet_support.dart';
 import 'search_hub_scenario.dart';
 
@@ -72,6 +74,27 @@ void main() {
     await tapQuestionErsetzen(tester);
     expect(sheet, findsNothing, reason: '"Ersetzen" was reachable');
   });
+
+  for (final dark in [false, true]) {
+    searchTest('K77: text size 2.0 on 360 dp, ${dark ? 'dark' : 'light'}: a '
+        'hit row of the sheet is the row of K85 to K87, nothing cut', (
+      tester,
+    ) async {
+      await openReplace(
+        tester,
+        width: 360,
+        textScale: 2,
+        dark: dark,
+        hits: [skyrMilprima()],
+      );
+      await typeSearch(tester, 'Skyr');
+
+      final row = rowWith('Milprima');
+      expectBarText(tester, row, '58 kcal');
+      macros(tester, row, ('0,5', '4', '10'));
+      expectRowWhole(tester, row, 360);
+    });
+  }
 
   searchTest('K77: text size 2.0 on 360 dp: the form shows no overflow', (
     tester,

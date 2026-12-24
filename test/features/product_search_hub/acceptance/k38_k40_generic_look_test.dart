@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'collect_scenario.dart';
 import 'generic_scenario.dart';
+import 'k85_support.dart';
 import 'search_hub_scenario.dart';
 
 const _width = 360.0;
@@ -32,6 +33,7 @@ void main() {
       expect(rowOf('Milch, 3,5 % Fett'), findsOneWidget);
       final text = rowText(tester, rowOf('Milch, 3,5 % Fett'));
       expect(text, contains('62 kcal'));
+      expectBarText(tester, rowOf('Milch, 3,5 % Fett'), '62 kcal');
       expect(text, isNot(contains('je 100')), reason: 'no basis (A2, K50)');
       for (final name in ['Milch, 3,5 % Fett', 'Milch, fettarm, 1,5 % Fett']) {
         final plus = plusOf(name);

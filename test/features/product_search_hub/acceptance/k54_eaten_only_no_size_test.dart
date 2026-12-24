@@ -35,7 +35,7 @@ Future<CollectApp> _eatThenOpen(
 void main() {
   for (final way in ['Essen', 'Vorrat']) {
     searchTest('K54: $way, "Birne" by Babylove (pack 190 g on the server), '
-        '100 g eaten: "Zuletzt" shows no size', (tester) async {
+        '100 g eaten: "Zuletzt" shows no pack size', (tester) async {
       await _eatThenOpen(
         tester,
         'Birne',
@@ -51,13 +51,17 @@ void main() {
       final row = rowWith('Babylove', or: 'Birne');
       expect(row, findsOneWidget, reason: '"Zuletzt" holds the food');
       final text = rowText(tester, row);
-      expect(text, isNot(contains('100 g')), reason: 'the eaten amount');
       expect(text, isNot(contains('190 g')), reason: 'the pack');
-      expect(endOf(tester, row, ['Birne', 'Babylove']), '');
+      expect(
+        endOf(tester, row, ['Birne', 'Babylove']),
+        // Essen: what the plus takes; Vorrat: the plus asks, nothing (K50).
+        way == 'Essen' ? '100 g' : '',
+        reason: 'the right end of line 2 (K50, K54)',
+      );
       expectTitle(tester, row, [
         'Birne',
         'Babylove',
-      ]); // no size behind the name either (A2, K54)
+      ]); // no size behind the name either (K54)
       expect(
         titleOf(tester, row, ['Birne', 'Babylove']),
         isNot(anyOf(contains('100 g'), contains('190 g'))),
@@ -90,7 +94,7 @@ void main() {
 
   for (final way in ['Essen', 'Vorrat']) {
     searchTest('K54 (A2): $way, a drink of 330 ml eaten: "Zuletzt" shows no '
-        '"ml" and no size', (tester) async {
+        'single "ml" and no pack size', (tester) async {
       await _eatThenOpen(
         tester,
         'Cola',
@@ -100,7 +104,11 @@ void main() {
       );
       final row = rowWith('Zero', or: 'Cola');
       expect(row, findsOneWidget, reason: '"Zuletzt" holds the drink');
-      expect(endOf(tester, row, ['Cola', 'Zero']), '');
+      expect(
+        endOf(tester, row, ['Cola', 'Zero']),
+        way == 'Essen' ? '100 ml' : '',
+        reason: 'Essen: what the plus takes; Vorrat: the plus asks (K50)',
+      );
       expectTitle(tester, row, ['Cola', 'Zero']);
       expectNoBasisInRows(tester);
     });

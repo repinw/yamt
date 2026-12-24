@@ -3,6 +3,9 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:yamt/core/theme/app_theme.dart';
+
+import '../../../helpers/app_font_test_utils.dart';
 import 'collect_scenario.dart';
 import 'search_hub_scenario.dart';
 
@@ -25,6 +28,8 @@ Future<void> _keyboard(WidgetTester tester, {required double height}) async {
 }
 
 void main() {
+  setUpAll(loadAppFonts);
+
   for (final collected in [false, true]) {
     searchTest('K12 (S74): text 2.0, 360 x 640 dp, '
         '${collected ? 'something' : 'nothing'} collected, many "Zuletzt" '
@@ -42,6 +47,7 @@ void main() {
         ],
         width: 360,
         textScale: 2,
+        theme: AppTheme.light(),
       );
       tester.view.physicalSize = const Size(360 * 3, 640 * 3);
       addTearDown(tester.view.resetViewInsets);

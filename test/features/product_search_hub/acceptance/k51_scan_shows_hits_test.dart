@@ -289,10 +289,10 @@ void main() {
             expect(
               [
                 for (var i = 0; i < 2; i++)
-                  plainSpaces(rowText(tester, searchRows.at(i))),
-              ].where((text) => text.contains(' · $size')),
+                  endOf(tester, searchRows.at(i), ['Kölln', 'Haferflocken']),
+              ].where((end) => end == size),
               hasLength(1),
-              reason: 'the size stands behind the name (A2, K50)',
+              reason: 'the size stands at the right end of line 2 (K50)',
             );
           }
         }
@@ -330,8 +330,14 @@ void main() {
     await _scan(tester);
     expect(searchRows, findsOneWidget, reason: 'the own pack only');
     expect(
-      rightEnd(tester, rowWith('Skyr', or: 'Milbona'), ['Skyr', 'Milbona']),
+      stockOf(tester, rowWith('Skyr', or: 'Milbona'), ['Skyr', 'Milbona']),
       '300 g da',
+      reason: 'the stock text at the right end of line 1 (K50)',
+    );
+    expect(
+      endOf(tester, rowWith('Skyr', or: 'Milbona'), ['Skyr', 'Milbona']),
+      '150 g',
+      reason: 'what the plus takes, its serving (K50)',
     );
     expect(app.diary.entries, isEmpty);
     expect(barOf(1), findsNothing, reason: 'the scan collected nothing');

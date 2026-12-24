@@ -1,32 +1,35 @@
-// K50 (S81, S87, Fund F7, F11): what stands at the right end of a row's
-// second line, one rule for "Zuletzt", the own packs and "Bestimmte Marke".
-// The heading over "Zuletzt" and "Bestimmte Marke" reads "je 100 g/ml"
-// (K12, K14); no row says "je 100 ml" or "· je 100 ml" (K16, K17).
-// A2 (round 4): the right end shows the stock text or nothing; the single
-// "ml" and the package size are gone from it, the size stands behind the name
-// in Vorrat, Beleg, Kombinieren and "Produkt ersetzen", never in Essen.
-// Round 5, A5: the size stands there also beside a stock text ("Skyr · 500 g"
-// and "300 g da"), and it looks like the name (text size, weight, colour).
+// K50 (S81, S87, Fund F7, F11; Zeile K2, 2026-12-24): what stands at the
+// right ends of a row's two lines: the stock text at the end of the first
+// line ("1,5 kg da"), what the plus takes at the end of the second line, in
+// bold ("100 g", "500 g", "1 Stück"). One rule for "Zuletzt", the own packs
+// and "Bestimmte Marke". The kcal stand in the bar below the picture, no
+// size stands behind the name. The heading over "Zuletzt" and "Bestimmte
+// Marke" reads "je 100 g/ml" (K12, K14); no row says "je 100 ml" or
+// "· je 100 ml" without a typed amount (K16, K17).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../support/fake_search_vorrat.dart';
 import 'a2_support.dart';
+import 'collect_scenario.dart';
+import 'generic_scenario.dart';
 import 'k33_server_hit_support.dart';
 import 'k62_a1_support.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
-/// One row of the table of K50.
+/// One row of the table of K50: the stock text (first line, both ways), the
+/// right end of the second line in Essen and in the Vorrat (null: not
+/// asserted, the criteria's table does not say).
 typedef _Case = ({
   List<InventoryItem> vorrat,
   List<OffProductSearchResult> hits,
   String typed,
   List<String> names,
+  String stock,
   String essen,
-  String vorratWay,
-  String? vorratSize,
+  String? vorratWay,
 });
 
 final Map<String, _Case> _table = {
@@ -46,19 +49,18 @@ final Map<String, _Case> _table = {
     hits: const [],
     typed: '',
     names: ['Milch', 'Weihenstephan'],
-    essen: '231 ml da',
-    vorratWay: '231 ml da',
-    // Round 5, A5: the size stands behind the name beside the stock text.
-    vorratSize: '1 l',
+    stock: '231 ml da',
+    essen: '100 ml',
+    vorratWay: '1 l',
   ),
   'own pack "Skyr", pack 500 g, 300 g left': (
     vorrat: [vorratFood('Skyr', left: 300, initial: 500, weight: '500 g')],
     hits: const [],
     typed: 'Skyr',
     names: ['Skyr'],
-    essen: '300 g da',
-    vorratWay: '300 g da',
-    vorratSize: '500 g',
+    stock: '300 g da',
+    essen: '100 g',
+    vorratWay: '500 g',
   ),
   'brand hit "Lasagne Bolognese", Betty Bossi, size "1pcs", no weight': (
     vorrat: const [],
@@ -72,27 +74,27 @@ final Map<String, _Case> _table = {
     ],
     typed: 'Lasagne',
     names: ['Betty Bossi', 'Lasagne'],
-    essen: '',
+    stock: '',
+    essen: '100 g',
     vorratWay: '',
-    vorratSize: null,
   ),
   'own pack "Mehl", 51 g left': (
-    vorrat: [vorratFood('Mehl', left: 51, initial: 1000)],
+    vorrat: [vorratFood('Mehl', left: 51, initial: 1000, weight: '1000 g')],
     hits: const [],
     typed: 'Mehl',
     names: ['Mehl'],
-    essen: '51 g da',
-    vorratWay: '51 g da',
-    vorratSize: null,
+    stock: '51 g da',
+    essen: '51 g',
+    vorratWay: '1 kg',
   ),
   'own pack "Apfel", 3 Stück left': (
     vorrat: [vorratFood('Apfel', left: 3, unit: InventoryAmountUnit.piece)],
     hits: const [],
     typed: 'Apfel',
     names: ['Apfel'],
-    essen: '3 Stück da',
-    vorratWay: '3 Stück da',
-    vorratSize: null,
+    stock: '3 Stück da',
+    essen: '',
+    vorratWay: null,
   ),
   'brand hit "Birne", Dole, pack 460 g': (
     vorrat: const [],
@@ -101,9 +103,9 @@ final Map<String, _Case> _table = {
     ],
     typed: 'Birne',
     names: ['Dole', 'Birne'],
-    essen: '',
-    vorratWay: '',
-    vorratSize: '460 g',
+    stock: '',
+    essen: '100 g',
+    vorratWay: '460 g',
   ),
   'brand hit "Orangensaft", 1 l, values per 100 g': (
     vorrat: const [],
@@ -117,9 +119,9 @@ final Map<String, _Case> _table = {
     ],
     typed: 'Orangensaft',
     names: ['Hohes C', 'Orangensaft'],
-    essen: '',
-    vorratWay: '',
-    vorratSize: '1 l',
+    stock: '',
+    essen: '100 ml',
+    vorratWay: '1 l',
   ),
   'brand hit "Olivenöl", no size, values per 100 ml': (
     vorrat: const [],
@@ -133,9 +135,9 @@ final Map<String, _Case> _table = {
     ],
     typed: 'Olivenöl',
     names: ['Bertolli', 'Olivenöl'],
-    essen: '',
+    stock: '',
+    essen: '100 ml',
     vorratWay: '',
-    vorratSize: null,
   ),
   'brand hit "Olivenöl", no size, values per 100 g': (
     vorrat: const [],
@@ -148,9 +150,9 @@ final Map<String, _Case> _table = {
     ],
     typed: 'Olivenöl',
     names: ['Bertolli', 'Olivenöl'],
-    essen: '',
+    stock: '',
+    essen: '100 g',
     vorratWay: '',
-    vorratSize: null,
   ),
   'own pack "Energydrink", 330 ml left, no fat value': (
     vorrat: [
@@ -164,9 +166,9 @@ final Map<String, _Case> _table = {
     hits: const [],
     typed: 'Energydrink',
     names: ['Energydrink', 'Nährwerte fehlen'],
+    stock: '',
     essen: '',
     vorratWay: '',
-    vorratSize: null,
   ),
   'brand hit "Energydrink", 330 ml, no values at all': (
     vorrat: const [],
@@ -180,9 +182,9 @@ final Map<String, _Case> _table = {
     ],
     typed: 'Energydrink',
     names: ['Bullo', 'Energydrink', 'Nährwerte fehlen'],
+    stock: '',
     essen: '',
     vorratWay: '',
-    vorratSize: '330 ml',
   ),
 };
 
@@ -190,14 +192,15 @@ void main() {
   for (final entry in _table.entries) {
     final row = entry.value;
     for (final way in ['Essen', 'Vorrat']) {
-      final expected = way == 'Essen' ? row.essen : row.vorratWay;
-      final size = way == 'Vorrat' ? row.vorratSize : null;
-      final sizeNote = size == null
-          ? ', no size behind the name'
-          : ', "· $size" behind the name';
-      searchTest('K50 (A2): $way, ${entry.key}: right end '
-          '${expected.isEmpty ? 'is empty' : '"$expected"'}'
-          '$sizeNote', (tester) async {
+      final end = way == 'Essen' ? row.essen : row.vorratWay;
+      searchTest('K50: $way, ${entry.key}: line 1 ends '
+          '${row.stock.isEmpty ? 'with nothing' : '"${row.stock}"'}, line 2 '
+          '${end == null
+              ? 'is not asserted'
+              : end.isEmpty
+              ? 'ends with '
+                    'nothing'
+              : 'ends "$end"'}', (tester) async {
         await openSearch(
           tester,
           ways[way]!,
@@ -207,8 +210,9 @@ void main() {
         if (row.typed.isNotEmpty) await typeSearch(tester, row.typed);
         final found = rowWith(row.names.first);
         expect(found, findsOneWidget, reason: 'the row stands there');
-        expect(endOf(tester, found, row.names), expected);
-        expectTitle(tester, found, row.names, size: size);
+        expect(stockOf(tester, found, row.names), row.stock);
+        if (end != null) expect(endOf(tester, found, row.names), end);
+        expectTitle(tester, found, row.names);
       });
     }
   }
@@ -278,9 +282,9 @@ void main() {
   }
 
   for (final way in ['Vorrat', 'Beleg']) {
-    searchTest('K50 (round 5, A5): $way, own pack "Skyr", 500 g, 300 g left: '
-        '"Skyr · 500 g" at the left, "300 g da" at the right, the size '
-        'looks like the name', (tester) async {
+    searchTest('K50: $way, own pack "Skyr", 500 g, 300 g left: "Skyr" at '
+        'the left of line 1, "300 g da" at its right end, "500 g" at the '
+        'right end of line 2, no size behind the name', (tester) async {
       await openSearch(
         tester,
         way == 'Beleg' ? beleg('SKYR') : ways[way]!,
@@ -289,58 +293,60 @@ void main() {
       await typeSearch(tester, 'Skyr');
       final row = rowWith('Skyr');
 
-      expectTitle(tester, row, ['Skyr'], exact: 'Skyr · 500 g');
-      expect(endOf(tester, row, ['Skyr']), '300 g da');
-      expectSameLookAsTheName(tester, row, ['Skyr'], '500 g');
+      expectTitle(tester, row, ['Skyr'], exact: 'Skyr');
+      expect(stockOf(tester, row, ['Skyr']), '300 g da');
+      expect(endOf(tester, row, ['Skyr']), '500 g');
     });
   }
 
-  searchTest('K50 (round 5, A5): Vorrat, brand hit "Vergro", 1 kg: the size '
-      'and the dot look like the name', (tester) async {
+  for (final way in ['Vorrat', 'Kombinieren']) {
+    searchTest('K50: $way, brand hit "Vergro", 1 kg: "Vergro" alone as the '
+        'title, "1 kg" at the right end of line 2', (tester) async {
+      await openSearch(
+        tester,
+        ways[way]!,
+        hits: [
+          foodHit(
+            'Apfel',
+            brand: 'Vergro',
+            size: '1 kg',
+            nutrition: fullLabel(52),
+          ),
+        ],
+      );
+      await typeSearch(tester, 'Apfel');
+      final row = rowWith('Vergro');
+
+      expectTitle(tester, row, ['Vergro', 'Apfel'], exact: 'Vergro');
+      expect(stockOf(tester, row, ['Vergro', 'Apfel']), '');
+      expect(endOf(tester, row, ['Vergro', 'Apfel']), '1 kg');
+    });
+  }
+
+  searchTest('K50: Beleg, brand hit "Haferflocken", Kölln, 500 g: "500 g" '
+      'at the right end of line 2', (tester) async {
     await openSearch(
       tester,
-      ways['Vorrat']!,
+      beleg('HAFERFL'),
       hits: [
         foodHit(
-          'Apfel',
-          brand: 'Vergro',
-          size: '1 kg',
-          nutrition: fullLabel(52),
+          'Haferflocken',
+          brand: 'Kölln',
+          size: '500 g',
+          nutrition: fullLabel(372),
         ),
       ],
     );
-    await typeSearch(tester, 'Apfel');
-    final row = rowWith('Vergro');
+    await typeSearch(tester, 'Haferflocken');
+    final row = rowWith('Kölln');
 
-    expectTitle(tester, row, ['Vergro', 'Apfel'], exact: 'Vergro · 1 kg');
-    expectSameLookAsTheName(tester, row, ['Vergro', 'Apfel'], '1 kg');
+    expect(stockOf(tester, row, ['Kölln', 'Haferflocken']), '');
+    expect(endOf(tester, row, ['Kölln', 'Haferflocken']), '500 g');
   });
 
-  searchTest('K50 (round 5, A5): Kombinieren, brand hit "Vergro", 1 kg: '
-      '"Vergro · 1 kg", the size looks like the name', (tester) async {
-    await openSearch(
-      tester,
-      ways['Kombinieren']!,
-      hits: [
-        foodHit(
-          'Apfel',
-          brand: 'Vergro',
-          size: '1 kg',
-          nutrition: fullLabel(52),
-        ),
-      ],
-    );
-    await typeSearch(tester, 'Apfel');
-    final row = rowWith('Vergro');
-
-    expectTitle(tester, row, ['Vergro', 'Apfel'], exact: 'Vergro · 1 kg');
-    expectSameLookAsTheName(tester, row, ['Vergro', 'Apfel'], '1 kg');
-  });
-
-  searchTest('K50 (round 5, A5): Vorrat, "Zuletzt" "Skyr", a pack of 500 g '
-      'eaten up: "Skyr · 500 g" and nothing at the right end (K54)', (
-    tester,
-  ) async {
+  searchTest('K50: Vorrat, "Zuletzt" "Skyr", a pack of 500 g eaten up: '
+      '"Skyr" alone, "500 g" at the right end of line 2, no stock text '
+      '(K54)', (tester) async {
     await openSearch(
       tester,
       ways['Vorrat']!,
@@ -357,9 +363,47 @@ void main() {
     );
     final row = rowWith('Skyr');
 
-    expectTitle(tester, row, ['Skyr'], exact: 'Skyr · 500 g');
-    expect(endOf(tester, row, ['Skyr']), '');
+    expectTitle(tester, row, ['Skyr'], exact: 'Skyr');
+    expect(stockOf(tester, row, ['Skyr']), '');
+    expect(endOf(tester, row, ['Skyr']), '500 g');
   });
+
+  // The generic foods of the table: the portion in Essen, "1 Stück" in the
+  // Vorrat, nothing where the plus asks (K36) or in Beleg (no plus).
+  final generics = <String, (String, Map<String, Object?>, String)>{
+    'Essen, generic "Apfel" (portions 90 g, 125 g)': (
+      'Essen',
+      fixtureApfel,
+      '90 g',
+    ),
+    'Vorrat, generic "Apfel" (medium piece 125 g)': (
+      'Vorrat',
+      fixtureApfel,
+      '1 Stück',
+    ),
+    'Vorrat, generic "Mehl" (the plus asks, K36)': ('Vorrat', fixtureMehl, ''),
+    'Beleg, generic "Apfel"': ('Beleg', fixtureApfel, ''),
+  };
+  for (final entry in generics.entries) {
+    final (way, food, end) = entry.value;
+    final name = food['name']! as String;
+    searchTest('K50: ${entry.key}: nothing at the end of line 1, '
+        '${end.isEmpty ? 'nothing' : '"$end"'} at the end of line 2', (
+      tester,
+    ) async {
+      final off = await serverWith(eaten: [food], raw: [food]);
+      await openCollecting(
+        tester,
+        way == 'Beleg' ? beleg('APFEL') : ways[way]!,
+        off: off,
+      );
+      await typeSearch(tester, name);
+      final row = rowOf(name);
+
+      expect(stockOf(tester, row, [name]), '');
+      expect(endOf(tester, row, [name]), end);
+    });
+  }
 
   searchTest('K16/K50: a drink in the Vorrat says "600 ml da" and nothing '
       'after it, in Essen and in the Vorrat', (tester) async {

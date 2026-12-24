@@ -47,12 +47,11 @@ void main() {
       _expectSearchedFor(off, word);
       expect(rowOf('Apfel'), findsOneWidget, reason: 'the row Apfel');
       expectLines(tester, card: line);
-      final text = rowText(tester, rowOf('Apfel'));
-      expect(text, contains('$kcal kcal'));
+      expect(kcalOf(tester, rowOf('Apfel')), '$kcal kcal', reason: 'the bar');
       expect(
-        rightEnd(tester, rowOf('Apfel'), ['Apfel']),
-        '',
-        reason: 'the typed amount is not at the right end: $text',
+        endOf(tester, rowOf('Apfel'), ['Apfel']),
+        bar.split(', ').last,
+        reason: 'the right end of the second line: what the plus takes (K50)',
       );
       await collect(tester, 'Apfel');
       expect(find.text(bar), findsOneWidget, reason: 'the bar');
@@ -67,7 +66,8 @@ void main() {
 
     _expectSearchedFor(off, 'milch');
     expectLines(tester, card: 'für 400 ml');
-    expect(rowText(tester, rowOf('Milch')), contains('248 kcal'));
+    expect(kcalOf(tester, rowOf('Milch')), '248 kcal');
+    expect(endOf(tester, rowOf('Milch'), ['Milch']), '400 ml');
     await collect(tester, 'Milch');
     expect(inBar('400 ml'), findsOneWidget, reason: 'the bar');
   });
@@ -80,7 +80,8 @@ void main() {
 
     _expectSearchedFor(off, 'milch');
     expectLines(tester, card: 'für 1500 ml');
-    expect(rowText(tester, rowOf('Milch')), contains('930 kcal'));
+    expect(kcalOf(tester, rowOf('Milch')), '930 kcal');
+    expect(endOf(tester, rowOf('Milch'), ['Milch']), '1500 ml');
     await collect(tester, 'Milch');
     expect(inBar('1500 ml'), findsOneWidget, reason: 'the bar');
   });
@@ -96,9 +97,8 @@ void main() {
   }
 
   searchTest('K62: Essen, "skyr 200 g" and an own pack Skyr with 100 g left: '
-      'searched "skyr", the plus takes 100 g, the row says "100 g da"', (
-    tester,
-  ) async {
+      'searched "skyr", the plus takes 100 g, the row says "100 g da" in '
+      'line 1 and "200 g" in line 2', (tester) async {
     final off = await serverWith();
     await openCollecting(
       tester,
@@ -109,9 +109,10 @@ void main() {
     await typeSearch(tester, 'skyr 200 g');
 
     _expectSearchedFor(off, 'skyr');
-    expect(rightEnd(tester, rowWith('Skyr'), ['Skyr']), '100 g da');
+    expect(stockOf(tester, rowWith('Skyr'), ['Skyr']), '100 g da');
+    expect(endOf(tester, rowWith('Skyr'), ['Skyr']), '200 g');
     expectLines(tester, card: 'für 200 g');
-    expect(rowText(tester, rowWith('Skyr')), contains('120 kcal'));
+    expect(kcalOf(tester, rowWith('Skyr')), '120 kcal');
     await collect(tester, 'Skyr');
     expect(
       find.text('Skyr, 100 g'),
@@ -129,7 +130,11 @@ void main() {
     _expectSearchedFor(off, 'mehl');
     expectLines(tester, card: 'für 1 kg');
     expect(rowText(tester, rowOf('Mehl')), contains('3.480 kcal'));
-    expect(rowText(tester, rowOf('Mehl')), isNot(contains('1 kg')));
+    expect(
+      endOf(tester, rowOf('Mehl'), ['Mehl']),
+      '1 kg',
+      reason: 'the typed amount at the right end of line 2 (K50)',
+    );
     await tester.tap(plusOf('Mehl'));
     await settle(tester);
     expect(find.text('Wie viel Mehl?'), findsNothing, reason: 'no question');
@@ -147,7 +152,11 @@ void main() {
     _expectSearchedFor(off, 'apfel');
     expectLines(tester, card: 'für 500 g');
     expect(rowText(tester, rowOf('Apfel')), contains('290 kcal'));
-    expect(rowText(tester, rowOf('Apfel')), isNot(contains('500 g')));
+    expect(
+      endOf(tester, rowOf('Apfel'), ['Apfel']),
+      '500 g',
+      reason: 'the typed amount at the right end of line 2 (K50)',
+    );
     await collect(tester, 'Apfel');
     expect(find.text('1 Stück, 125 g'), findsNothing, reason: 'not a piece');
     await tester.tap(find.text('In den Vorrat'));
@@ -176,12 +185,12 @@ void main() {
     _expectSearchedFor(off, 'skyr');
     expectLines(tester, brand: 'je 100 g/ml');
     expect(rowText(tester, rowWith('Milbona')), contains('63 kcal'));
-    // A2: the pack size stands behind the name, not at the right end.
+    // Zeile K2: no size behind the name; the pack size ends line 2 (K50).
     expectTitle(tester, rowWith('Milbona'), [
       'Skyr',
       'Milbona',
-    ], exact: 'Milbona · 500 g');
-    expect(endOf(tester, rowWith('Milbona'), ['Skyr', 'Milbona']), '');
+    ], exact: 'Milbona');
+    expect(endOf(tester, rowWith('Milbona'), ['Skyr', 'Milbona']), '500 g');
     await collect(tester, 'Milbona');
     expect(find.text('1 Packung, 500 g'), findsOneWidget);
   });

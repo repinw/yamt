@@ -373,16 +373,9 @@ void main() {
       find.byKey(const Key('search_row_recent_recent-yogurt')),
       findsOneWidget,
     );
-    // K50: the package size stands behind the name, "Greek yogurt · 500 g".
-    expect(
-      find.byWidgetPredicate((widget) {
-        if (widget is! Text) return false;
-        final plain = (widget.data ?? widget.textSpan?.toPlainText() ?? '')
-            .replaceAll(RegExp('[\u00A0\u202F]'), ' ');
-        return plain.startsWith('Greek yogurt') && plain.endsWith(' · 500 g');
-      }),
-      findsOneWidget,
-    );
+    // Zeile K2: no size stands behind the name any more (K50, K85).
+    expect(find.textContaining('Greek yogurt'), findsOneWidget);
+    expect(find.textContaining('·'), findsNothing);
   });
 
   testWidgets('search intent leaves the keyboard closed', (tester) async {

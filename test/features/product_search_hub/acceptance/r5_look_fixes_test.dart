@@ -14,6 +14,7 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
 
 import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/plain_words_layout.dart';
+import 'a2_support.dart';
 import 'collect_scenario.dart';
 import 'replace_sheet_support.dart';
 import 'round3_harness.dart';
@@ -56,13 +57,14 @@ void _expectRoomAbove(WidgetTester tester) {
   expect(gradient.colors.last.a, 0, reason: 'clear towards the rows');
 }
 
-/// The title of the row whose name holds [name], with plain spaces.
-String _title(WidgetTester tester, String name) {
+/// What stands at the right end of the second line of the row whose name
+/// holds [name] (K50).
+String _end(WidgetTester tester, String name) {
   final row = find.ancestor(
     of: find.descendant(of: searchRows, matching: find.textContaining(name)),
     matching: searchRows,
   );
-  return rowText(tester, row).replaceAll('\u00A0', ' ');
+  return endOf(tester, row, [name]);
 }
 
 Finder _inBar(String text) => find.descendant(
@@ -124,29 +126,31 @@ void main() {
     expect(heading.top - controls, greaterThanOrEqualTo(8));
   });
 
-  searchTest('K18 (B2): a size under a litre or a kilo reads in ml or g', (
-    tester,
-  ) async {
-    const shown = {
-      'Alpha': ('0,33 l', '330 ml'),
-      'Bravo': ('0.5 kg', '500 g'),
-      'Charlie': ('6 x 0,33 l', '6 × 330 ml'),
-      'Delta': ('1,5 l', '1,5 l'),
-    };
-    await openSearch(
-      tester,
-      ways['Vorrat']!,
-      theme: AppTheme.light(),
-      hits: [
-        for (final MapEntry(:key, :value) in shown.entries)
-          hit(key, size: value.$1, nutrition: fullLabel(50)),
-      ],
-    );
-    await typeSearch(tester, 'saft');
-    for (final MapEntry(:key, :value) in shown.entries) {
-      expect(_title(tester, key), contains('· ${value.$2}'), reason: value.$1);
-    }
-  });
+  searchTest(
+    'K18 (B2): a size under a litre or a kilo reads in ml or g, at the '
+    'right end of line 2',
+    (tester) async {
+      const shown = {
+        'Alpha': ('0,33 l', '330 ml'),
+        'Bravo': ('0.5 kg', '500 g'),
+        'Charlie': ('6 x 0,33 l', '6 × 330 ml'),
+        'Delta': ('1,5 l', '1,5 l'),
+      };
+      await openSearch(
+        tester,
+        ways['Vorrat']!,
+        theme: AppTheme.light(),
+        hits: [
+          for (final MapEntry(:key, :value) in shown.entries)
+            hit(key, size: value.$1, nutrition: fullLabel(50)),
+        ],
+      );
+      await typeSearch(tester, 'saft');
+      for (final MapEntry(:key, :value) in shown.entries) {
+        expect(_end(tester, key), value.$2, reason: value.$1);
+      }
+    },
+  );
 
   for (final (left, unit, text) in [
     (1500, InventoryAmountUnit.gram, '1,5 kg da'),
