@@ -120,6 +120,9 @@ class _EatDockState extends State<EatDock> {
                   ),
                   decoration: eatDockFieldDecoration(context),
                   onChanged: amount.onChanged,
+                  // Also a number that has the focus already: typing
+                  // replaces it.
+                  onTap: amount.number.selectAll,
                 ),
               ),
             ),

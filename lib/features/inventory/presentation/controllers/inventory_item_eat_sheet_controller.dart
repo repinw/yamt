@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:developer' as developer;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -40,8 +39,17 @@ class InventoryItemEatSheetController
             item: item,
             maxAmount: consumableInventoryAmount(item) ?? 0,
           );
-    unawaited(Future.microtask(_loadServingSuggestions));
     const nothingLearned = GlobalFoodServingSuggestionSet.empty();
+    // The page's opener has read it, so it is here from the start. A page
+    // built without that takes it when it arrives.
+    final learned = ref
+        .listen(itemServingSuggestionsProvider(item), (_, next) {
+          if (next.value case final learned?) {
+            state = withLearned(state, learned);
+          }
+        })
+        .read()
+        .value;
     return withStartAmount(
       withLearned(
         InventoryItemEatSheetState(
@@ -60,7 +68,7 @@ class InventoryItemEatSheetController
           mealType: initialMealType ?? MealType.defaultForDateTime(loggedAt),
           errors: const {},
         ),
-        nothingLearned,
+        learned ?? nothingLearned,
       ),
       initialInventoryAmount,
     );
@@ -234,18 +242,6 @@ class InventoryItemEatSheetController
         ).copyWith(planDays: planDays),
       ),
     );
-  }
-
-  Future<void> _loadServingSuggestions() async {
-    if (!ref.mounted) {
-      return;
-    }
-    final service = ref.read(inventoryServingSuggestionServiceProvider);
-    final learned = await service.readSuggestions(state.calculator.item);
-    if (!ref.mounted) {
-      return;
-    }
-    state = withLearned(state, learned);
   }
 
   Set<InventoryItemEatSheetError> _without(

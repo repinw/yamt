@@ -19,6 +19,7 @@ import 'package:yamt/features/inventory/presentation/inventory_item_remove_flow.
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_action.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_result.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_meal_food_pick.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/inventory_item_row/inventory_item_candidate_swap_flow.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -43,30 +44,30 @@ abstract final class InventoryItemHubFlow {
     final pageMessenger = ScaffoldMessenger.of(context);
     // An edit, replace, or remove closes the hub without a result too.
     var closedByAction = false;
-    final result = await Navigator.of(context, rootNavigator: true)
-        .push<InventoryItemHubResult>(
-          MaterialPageRoute<InventoryItemHubResult>(
-            fullscreenDialog: true,
-            builder: (_) => InventoryItemHubPage(
-              item: item,
-              initialPicks: initialPicks,
-              initialFoods: initialFoods,
-              onAction: (hubContext, action) async {
-                final changed = await _run(
-                  hubContext,
-                  ref,
-                  _current(ref, item),
-                  action,
-                  pageMessenger,
-                );
-                closedByAction |=
-                    changed &&
-                    action != InventoryItemHubAction.addToShoppingList;
-                return changed;
-              },
-            ),
-          ),
-        );
+    final result = await pushEatPage(
+      context,
+      item,
+      MaterialPageRoute<InventoryItemHubResult>(
+        fullscreenDialog: true,
+        builder: (_) => InventoryItemHubPage(
+          item: item,
+          initialPicks: initialPicks,
+          initialFoods: initialFoods,
+          onAction: (hubContext, action) async {
+            final changed = await _run(
+              hubContext,
+              ref,
+              _current(ref, item),
+              action,
+              pageMessenger,
+            );
+            closedByAction |=
+                changed && action != InventoryItemHubAction.addToShoppingList;
+            return changed;
+          },
+        ),
+      ),
+    );
     if (!context.mounted) {
       return;
     }
