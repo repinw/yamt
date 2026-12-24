@@ -6,6 +6,7 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
+import 'eat_head_handles.dart';
 
 // Source: K111 in lib/features/inventory/CRITERIA.md (#1062): a cooked meal,
 // number and portion list. Not tested: every "Anders teilen" (K82 to K87 come
@@ -31,7 +32,8 @@ void main() {
     expectOpensReady(tester, number: '1');
     expect(portionFieldText(tester), 'Portion (380 g)');
     expect(mainText(tester), contains('Ins Tagebuch'));
-    expect(mainText(tester), contains('460 kcal'));
+    expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
+    expect(textOf(tester, eatHeadKcalKey), '460 kcal');
     expect(_withoutSplit(await listOf(tester)), [
       'Gramm',
       'Portion 380 g',
@@ -171,9 +173,9 @@ void main() {
       await pickPortion(tester, pick);
       await pressKeys(tester, ['delete', ...keys]);
       expect(
-        RegExp('(^|\\s)$kcal kcal').hasMatch(mainText(tester)),
+        RegExp('(^|\\s)$kcal kcal').hasMatch(textOf(tester, eatHeadKcalKey)),
         isTrue,
-        reason: mainText(tester),
+        reason: textOf(tester, eatHeadKcalKey),
       );
       await tapMain(tester);
 

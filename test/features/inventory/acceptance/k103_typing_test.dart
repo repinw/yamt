@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
+import 'eat_head_handles.dart';
 
 // Source: K103 in lib/features/inventory/CRITERIA.md (#1062): typing replaces
 // the selected number. The page of "Bio Magerquark Natur", eaten 250 g last
@@ -9,9 +10,9 @@ import 'eat_dock_harness.dart';
 
 final EatenBefore _last = ateBefore('Bio Magerquark Natur', amount: 250);
 
-/// The kcal the main button shows, e.g. "121 kcal".
+/// The kcal the head shows, e.g. "121 kcal" (K127, K139: not on the button).
 bool _showsKcal(WidgetTester tester, String kcal) =>
-    RegExp('(^|\\s)$kcal kcal').hasMatch(mainText(tester));
+    RegExp('(^|\\s)$kcal kcal').hasMatch(textOf(tester, eatHeadKcalKey));
 
 void main() {
   testWidgets('K103: "250" selected, I press 1, 8, 0: the number is 180, not '
@@ -50,9 +51,7 @@ void main() {
     expect(numberText(tester), '1,5');
   });
 
-  testWidgets('K103: the kcal on the main button follow every key', (
-    tester,
-  ) async {
+  testWidgets('K103: the kcal in the head follow every key', (tester) async {
     await openItemPage(tester, magerquark(), before: [_last]);
     expectOpensReady(tester, number: '250');
     await pressKeys(tester, ['1']);

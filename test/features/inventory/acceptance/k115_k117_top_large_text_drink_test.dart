@@ -7,6 +7,7 @@ import '../../product_search_hub/acceptance/search_hub_scenario.dart'
     show searchTest;
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
+import 'eat_head_handles.dart';
 import 'k58_k59_support.dart' show useScreen;
 
 // Sources: K115, K116 and K117 in lib/features/inventory/CRITERIA.md (#1062).
@@ -18,62 +19,42 @@ double _screenWidth(WidgetTester tester) =>
 
 void main() {
   group('K115: the top', () {
-    testWidgets('K115: close button, the pill "Heute · ...", "Planen"; the '
-        'picture flush in the top right corner; the pill is not at the right '
-        'end', (tester) async {
+    testWidgets('K115: close button, the pill "Heute · ...", "Planen" with its '
+        'arrow; the picture on the left under the top row; the pill is not at '
+        'the right end', (tester) async {
       await openItemPage(tester, magerquark().copyWith(brand: 'Milbona'));
       expectDock(tester);
       final close = find.byIcon(Icons.close_rounded);
       final pill = find.byKey(const Key('eat_page_when_button'));
       final plan = find.text('Planen');
-      final picture = find.byKey(eatPageCornerPictureKey);
       expect(close, findsOneWidget);
       expect(pill, findsOneWidget);
       expect(plan, findsOneWidget);
-      expect(
-        picture,
-        findsOneWidget,
-        reason: 'the picture stands in the corner',
-      );
+      expect(find.byKey(eatHeadPictureKey), findsOneWidget);
 
       expect(norm(textsUnder(tester, pill).join(' ')), startsWith('Heute ·'));
       expect(tester.getCenter(close).dx, lessThan(tester.getCenter(pill).dx));
       expect(tester.getCenter(pill).dx, lessThan(tester.getCenter(plan).dx));
-
-      final rect = tester.getRect(picture);
+      final picture = headPictureRect(tester);
+      expect(picture.right, lessThan(_screenWidth(tester) / 2), reason: 'left');
       expect(
-        rect.right,
-        closeTo(_screenWidth(tester), 1),
-        reason: 'flush right',
+        picture.top,
+        greaterThanOrEqualTo(tester.getRect(pill).bottom - 1),
       );
-      expect(rect.top, closeTo(0, 1), reason: 'flush at the top edge');
-      expect((rect.width - rect.height).abs(), lessThan(1), reason: 'square');
-      expect(
-        rect.bottom,
-        greaterThan(tester.getRect(pill).bottom),
-        reason: 'down past the top row',
-      );
-      expect(
-        tester.getRect(plan).overlaps(rect),
-        isTrue,
-        reason: '"Planen" lies over the picture',
-      );
-      expect(tester.getRect(pill).right, lessThan(rect.left + 1));
+      expect(tester.getRect(plan).overlaps(picture), isFalse);
+      expect(tester.getRect(pill).right, lessThan(_screenWidth(tester) / 2));
     });
 
-    testWidgets('K115: the name stands large left, beside the picture; under '
-        'it one small line "Milbona · 320 g im Vorrat"', (tester) async {
+    testWidgets('K115: the name stands large right of the picture, 14 dp '
+        'away; under it one small line "Milbona · 320 g im Vorrat"', (
+      tester,
+    ) async {
       await openItemPage(tester, magerquark().copyWith(brand: 'Milbona'));
       expectDock(tester);
-      final name = find.text('Bio Magerquark Natur');
-      expect(name, findsOneWidget);
-      final picture = tester.getRect(find.byKey(eatPageCornerPictureKey));
-      expect(tester.getRect(name).right, lessThanOrEqualTo(picture.left + 1));
-      final line = find.text('Milbona · 320 g im Vorrat');
-      expect(line, findsOneWidget);
-      expect(
-        tester.getTopLeft(line).dy,
-        greaterThan(tester.getBottomLeft(name).dy - 1),
+      expectHead(
+        tester,
+        name: 'Bio Magerquark Natur',
+        line: 'Milbona · 320 g im Vorrat',
       );
     });
 
@@ -82,7 +63,7 @@ void main() {
     ) async {
       await openItemPage(tester, magerquark());
       expectDock(tester);
-      final picture = find.byKey(eatPageCornerPictureKey);
+      final picture = find.byKey(eatHeadPictureKey);
       expect(picture, findsOneWidget);
       expect(
         find.descendant(of: picture, matching: find.text('B')),
@@ -90,12 +71,12 @@ void main() {
       );
     });
 
-    testWidgets('K115: a cooked meal has the picture in the corner too', (
+    testWidgets('K115: a cooked meal has the picture next to its name too', (
       tester,
     ) async {
       await openMealPage(tester, chili());
       expectDock(tester);
-      expect(find.byKey(eatPageCornerPictureKey), findsOneWidget);
+      expect(find.byKey(eatHeadPictureKey), findsOneWidget);
     });
   });
 
@@ -115,7 +96,7 @@ void main() {
 
         expect(portionFieldText(tester), 'Portion (150 g)');
         expect(mainText(tester), contains('Ins Tagebuch'));
-        expect(mainText(tester), contains('kcal'));
+        expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
         final dock = tester.getRect(find.byKey(eatDockKey));
         expect(dock.top, greaterThanOrEqualTo(0));
         expect(dock.bottom, lessThanOrEqualTo(800 - 300 + 1));

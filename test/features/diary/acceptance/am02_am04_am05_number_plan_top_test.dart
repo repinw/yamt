@@ -1,17 +1,12 @@
-import 'dart:math' as math;
-
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
-import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_portions_row.dart';
 
-import '../../../helpers/app_font_test_utils.dart';
 import 'am_harness.dart';
 
-// Sources: AM2, AM4 and AM5 in lib/features/diary/CRITERIA.md, section
+// Sources: AM2 and AM4 in lib/features/diary/CRITERIA.md, section
 // "Essen-Seite aus dem Tagebuch" (#1062).
 
 /// What one portion of Chili sin Carne holds, as a diary entry keeps it.
@@ -378,60 +373,5 @@ void main() {
     });
   });
 
-  group('AM5: the top of the diary pages', () {
-    // The test font is wider than the app font; the real one decides what fits.
-    setUpAll(loadAppFonts);
-
-    testWidgets('AM5: close button, the pill "Heute · Frühstück", "Planen"; '
-        'the picture flush in the top right corner; the name large, left', (
-      tester,
-    ) async {
-      await openEntry(tester, haferflocken(), theme: AppTheme.light());
-      expectDock(tester);
-      final pill = whenPill;
-      final plan = find.text('Planen');
-      final picture = find.byKey(eatPageCornerPictureKey);
-      expect(closeButton, findsOneWidget);
-      expect(norm(textsUnder(tester, pill).join(' ')), 'Heute · Frühstück');
-      expect(plan, findsOneWidget);
-      expect(picture, findsOneWidget);
-
-      expect(
-        tester.getCenter(closeButton).dx,
-        lessThan(tester.getCenter(pill).dx),
-      );
-      expect(tester.getCenter(pill).dx, lessThan(tester.getCenter(plan).dx));
-      final rect = tester.getRect(picture);
-      expect(rect.right, closeTo(360, 1), reason: 'flush right');
-      expect(rect.top, closeTo(0, 1), reason: 'flush at the top');
-      expect(tester.getRect(plan).overlaps(rect), isTrue);
-
-      final name = find.text('Haferflocken');
-      expect(name, findsOneWidget);
-      // The last letter of the name, not the box of its line, which may be as
-      // wide as the column.
-      final paragraph = tester.renderObject<RenderParagraph>(name);
-      final boxes = paragraph.getBoxesForSelection(
-        TextSelection(
-          baseOffset: 0,
-          extentOffset: paragraph.text.toPlainText().length,
-        ),
-      );
-      final lastLetter = paragraph
-          .localToGlobal(
-            Offset(boxes.map((box) => box.right).reduce(math.max), 0),
-          )
-          .dx;
-      // The rule: beside the picture, or below its bottom edge.
-      final nameTop = tester.getTopLeft(name).dy;
-      expect(
-        lastLetter <= rect.left + 1 || nameTop >= rect.bottom - 1,
-        isTrue,
-        reason:
-            'name ends at $lastLetter, picture starts at ${rect.left}; '
-            'name top $nameTop, picture bottom ${rect.bottom}; '
-            'font ${paragraph.text.style?.fontFamily}',
-      );
-    });
-  });
+  // AM5 (rewritten 2026-12-24, head 1) moved to am05_head_test.dart.
 }

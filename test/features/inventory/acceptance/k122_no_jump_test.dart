@@ -11,6 +11,7 @@ import '../../product_search_hub/acceptance/search_hub_scenario.dart'
 import 'acceptance_harness.dart' show pumpVorrat;
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
+import 'eat_head_handles.dart';
 
 // Source: K122 in lib/features/inventory/CRITERIA.md (#1062, phone test
 // 2026-12-24, findings 1 and 6): the page shows its start amount from the
@@ -26,7 +27,7 @@ import 'eat_dock_harness.dart';
 const _late = Duration(milliseconds: 120);
 
 /// What the dock shows in one frame.
-typedef _Shown = ({String number, String field, String main});
+typedef _Shown = ({String number, String field, String main, String head});
 
 String _numberNow(WidgetTester tester) {
   final key = find.byKey(eatDockNumberKey);
@@ -55,6 +56,7 @@ _Shown _read(WidgetTester tester) {
     number: _numberNow(tester),
     field: under(eatDockPortionFieldKey),
     main: under(eatDockMainButtonKey),
+    head: under(eatHeadKcalKey),
   );
 }
 
@@ -102,11 +104,11 @@ void _expectOneState(
   );
   if (kcal != null) {
     expect(
-      states.every((s) => s.main.contains(kcal)),
+      states.every((s) => s.head.contains(kcal)),
       isTrue,
       reason:
-          'the main button shows $kcal in every frame, '
-          'seen: ${states.map((s) => s.main).toSet().toList()}',
+          'the head shows $kcal in every frame, '
+          'seen: ${states.map((s) => s.head).toSet().toList()}',
     );
   }
 }
@@ -162,7 +164,7 @@ void main() {
     );
 
     _expectOneState(shown, number: '130', field: 'Gramm', kcal: '103 kcal');
-    expect(shown.any((s) => s.main.contains('95 kcal')), isFalse);
+    expect(shown.any((s) => s.head.contains('95 kcal')), isFalse);
   });
 
   searchTest('K122: search "Apfel" (Mittel 125 g), eaten 125 g in grams last '

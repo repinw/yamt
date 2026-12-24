@@ -47,7 +47,7 @@ void main() {
       reason: 'below',
     );
     expect(mainText(tester), contains('Ins Tagebuch'));
-    expect(mainText(tester), contains('kcal'));
+    expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
     final dock = find.byKey(eatDockKey);
     for (final key in [
       eatDockNumberKey,

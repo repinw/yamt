@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'am_harness.dart';
+import '../../inventory/acceptance/eat_head_handles.dart';
 
 // Sources: AM1 and AM3 in lib/features/diary/CRITERIA.md, section
 // "Essen-Seite aus dem Tagebuch" (#1062): from the diary the keyboard stays
@@ -50,7 +51,8 @@ void main() {
 
     expect(numberText(tester), '80');
     expect(mainText(tester), contains('Speichern'));
-    expect(mainText(tester), contains('298 kcal'));
+    expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
+    expect(textOf(tester, eatHeadKcalKey), '298 kcal');
     expect(find.text('Planen'), findsNothing);
   });
 

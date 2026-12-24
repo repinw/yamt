@@ -5,13 +5,14 @@ import '../../product_search_hub/acceptance/search_hub_scenario.dart'
     show searchTest;
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
+import 'eat_head_handles.dart';
 
 // Source: K107 in lib/features/inventory/CRITERIA.md (#1062): number and
 // portion decide what lands in the diary. "Apfel" from the search, 58 kcal
 // per 100 g.
 
 bool _kcal(WidgetTester tester, String kcal) =>
-    RegExp('(^|\\s)$kcal kcal').hasMatch(mainText(tester));
+    RegExp('(^|\\s)$kcal kcal').hasMatch(textOf(tester, eatHeadKcalKey));
 
 void main() {
   final rows = <(String, List<String>, String, double, double?)>[
@@ -29,7 +30,12 @@ void main() {
       await pressKeys(tester, keys);
 
       expect(mainText(tester), contains('Ins Tagebuch'));
-      expect(_kcal(tester, kcal), isTrue, reason: mainText(tester));
+      expect(
+        _kcal(tester, kcal),
+        isTrue,
+        reason: textOf(tester, eatHeadKcalKey),
+      );
+      expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
       await tapMain(tester);
 
       final entry = app.diary.entries.single;
@@ -47,7 +53,11 @@ void main() {
     await pickPortion(tester, 'Gramm');
     await pressKeys(tester, ['2', '5', '0']);
 
-    expect(_kcal(tester, '145'), isTrue, reason: mainText(tester));
+    expect(
+      _kcal(tester, '145'),
+      isTrue,
+      reason: textOf(tester, eatHeadKcalKey),
+    );
     await tapMain(tester);
 
     final entry = app.diary.entries.single;

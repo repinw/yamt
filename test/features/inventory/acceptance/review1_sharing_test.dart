@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
+import 'eat_head_handles.dart';
 
 // Review 1 of #1062, findings 1 and 2: what the eat page tells other users.
 
@@ -25,11 +26,8 @@ void main() {
     final memory = EatMemory()..seedShared('Eier', amount: 120);
     await openItemPage(tester, eier(pieceWeight: 60), memory: memory);
     expect(numberText(tester), '1');
-    expect(
-      RegExp(r'(^|\s)84 kcal').hasMatch(mainText(tester)),
-      isTrue,
-      reason: mainText(tester),
-    );
+    expect(textOf(tester, eatHeadKcalKey), '84 kcal');
+    expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
   });
 
   testWidgets('2: I eat 180 g of Magerquark as a plain amount: no amount '

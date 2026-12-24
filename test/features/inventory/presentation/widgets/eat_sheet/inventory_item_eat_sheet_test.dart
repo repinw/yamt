@@ -28,6 +28,7 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../acceptance/eat_dock_handles.dart';
+import '../../../acceptance/eat_head_handles.dart';
 
 final _now = DateTime(2026, 5, 13, 12, 30);
 
@@ -354,7 +355,8 @@ void main() {
     );
 
     await _enterAmount(tester, '120');
-    expect(mainText(tester), contains('77 kcal'));
+    expect(textOf(tester, eatHeadKcalKey), '77 kcal');
+    expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
     await _openWhenMenu(tester);
     await tester.tap(
       find.widgetWithText(

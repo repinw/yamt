@@ -133,7 +133,6 @@ void main() {
     await _openHub(tester, repository);
     await dockEnterAmount(tester, '100');
     await tester.pumpAndSettle();
-    await _tapKey(tester, EatComponentsList.toggleKey);
     expect(find.text('60 kcal'), findsOneWidget);
 
     await _tapKey(
@@ -145,7 +144,6 @@ void main() {
     expect(saved.productSnapshot.aiEstimate!.level, FoodEstimateLevel.rich);
     expect(saved.nutrition, _estimate.per100At(FoodEstimateLevel.rich));
     expect(_amount(tester), '100');
-    await _tapKey(tester, EatComponentsList.toggleKey);
     // Rice: 75 g of 150 g at 1.5 times the normal energy.
     expect(find.text('90 kcal'), findsOneWidget);
     expect(find.text('60 kcal'), findsOneWidget);
@@ -190,9 +188,7 @@ void main() {
     final repository = FakeInventoryItemRepository([_bowl])..hold = saving;
     final results = <Object?>[];
     await _openHub(tester, repository, results: results);
-    final confirm = find.byKey(
-      eatDockMainButtonKey,
-    );
+    final confirm = find.byKey(eatDockMainButtonKey);
 
     await _tapKey(
       tester,
