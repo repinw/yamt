@@ -370,7 +370,8 @@ or a meal without a recipe.
   are in the pot (`cookLineTakesNothing`): it is told to pick another food, and
   "Wiegen" still opens on it to take the weight back
   (`KochmodusLineView.needsOtherFood`, `opensWeighSheet`).
-- A swapped line (`CookRun.swaps`, owned by `recipes`) shows its new food
+- A swapped line (`CookRun.swaps`, owned by `recipes`; nothing in the app sets
+  a swap until #1028 brings "Austauschen") shows its new food
   wherever the cooking names the line: tiles, rows, the title of "Wiegen",
   "Portionen", messages and the shopping list (`cookRunLineLabel`,
   `cookRunLineText`, `cookRunLineName` in `inventory`). A tile and a row say

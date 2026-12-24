@@ -1810,10 +1810,6 @@ and feature description docs. This is product-facing; architecture rules stay in
   "Welches nimmst du?" unless the cooking knows the food from before, and closed
   without a pick nothing changes and no new line comes. With no such ingredient,
   or two, the rule below holds.
-- An ingredient the cook swapped for another food ("Chinakohl" for "Spitzkohl")
-  carries the new name everywhere in the cooking, with "statt Spitzkohl" on its
-  tile and row; the step's sentence stays as the recipe wrote it, and the recipe
-  stays as it is. A said weight finds it by either name.
 - A said weight only lands on an ingredient that really is that food: its name
   or its food's name is the said word or ends with it ("Öl" on "Olivenöl"), not
   a word inside another one ("Wein" on "Schweinefilet", "Ei" on "Basmatireis").
