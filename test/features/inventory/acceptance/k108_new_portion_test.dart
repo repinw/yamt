@@ -371,4 +371,108 @@ void main() {
     );
     expect(memory.ownOf('Bio Magerquark Natur'), isEmpty);
   });
+
+  group('K108 (2026-12-24): a tap on "Menge" selects its whole number', () {
+    /// Presses [keys] into the field [key], one by one, as a keyboard does: a
+    /// character replaces the selection, "delete" removes the selection or the
+    /// character before the cursor.
+    Future<void> pressKeysIn(
+      WidgetTester tester,
+      Key key,
+      List<String> keys,
+    ) async {
+      for (final pressed in keys) {
+        final value = tester
+            .widget<EditableText>(_editable(key))
+            .controller
+            .value;
+        final selection = value.selection.isValid
+            ? value.selection
+            : TextSelection.collapsed(offset: value.text.length);
+        final String text;
+        final int offset;
+        if (pressed == 'delete') {
+          if (!selection.isCollapsed) {
+            text =
+                selection.textBefore(value.text) +
+                selection.textAfter(value.text);
+            offset = selection.start;
+          } else if (selection.start > 0) {
+            text =
+                value.text.substring(0, selection.start - 1) +
+                value.text.substring(selection.start);
+            offset = selection.start - 1;
+          } else {
+            text = value.text;
+            offset = 0;
+          }
+        } else {
+          text =
+              selection.textBefore(value.text) +
+              pressed +
+              selection.textAfter(value.text);
+          offset = selection.start + pressed.length;
+        }
+        tester.testTextInput.updateEditingValue(
+          TextEditingValue(
+            text: text,
+            selection: TextSelection.collapsed(offset: offset),
+          ),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await dockSettle(tester);
+    }
+
+    final rows = <(String, String, List<String>, String)>[
+      ('250', '250', ['3', '0', '0'], '300'),
+      ('250', '250', ['delete'], ''),
+      ('empty', '', ['1', '5'], '15'),
+    ];
+    for (final (label, before, keys, after) in rows) {
+      testWidgets('K108: "Menge" $label, I tap it and press '
+          '${keys.join(', ')}: "$after"', (tester) async {
+        if (before.isEmpty) {
+          await openItemPage(tester, magerquark());
+        } else {
+          await openItemPage(tester, magerquark(), before: [_last]);
+        }
+        expectDock(tester);
+        await _openNewPortion(tester);
+        expect(_text(tester, eatDockNewPortionAmountKey), before);
+
+        await tester.tap(find.byKey(eatDockNewPortionAmountKey));
+        await dockSettle(tester);
+        final editable = tester.widget<EditableText>(
+          _editable(eatDockNewPortionAmountKey),
+        );
+        expect(editable.focusNode.hasFocus, isTrue, reason: '"Menge" focused');
+        expect(keyboardOpen(tester), isTrue);
+        if (before.isNotEmpty) {
+          expect(
+            editable.controller.selection,
+            TextSelection(baseOffset: 0, extentOffset: before.length),
+            reason: 'the whole number in "Menge" is selected',
+          );
+        }
+
+        await pressKeysIn(tester, eatDockNewPortionAmountKey, keys);
+
+        expect(_text(tester, eatDockNewPortionAmountKey), after);
+      });
+    }
+
+    testWidgets('K108: typing 3, 0, 0 into a tapped "Menge" 250 never gives '
+        '"250300" or "300250"', (tester) async {
+      await openItemPage(tester, magerquark(), before: [_last]);
+      await _openNewPortion(tester);
+      await tester.tap(find.byKey(eatDockNewPortionAmountKey));
+      await dockSettle(tester);
+      await pressKeysIn(tester, eatDockNewPortionAmountKey, ['3', '0', '0']);
+
+      final text = _text(tester, eatDockNewPortionAmountKey);
+      expect(text, isNot('250300'));
+      expect(text, isNot('300250'));
+    });
+  });
 }

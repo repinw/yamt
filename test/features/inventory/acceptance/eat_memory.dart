@@ -155,7 +155,12 @@ class EatMemory implements GlobalFoodServingSuggestionRepository {
   @override
   Future<List<ServingSizeSuggestion>> readOwnPortions({
     required String foodFingerprint,
-  }) async => _ownSorted(foodFingerprint.trim());
+  }) async {
+    if (readDelay > Duration.zero) {
+      await Future<void>.delayed(readDelay);
+    }
+    return _ownSorted(foodFingerprint.trim());
+  }
 
   @override
   Future<void> recordSelection({
