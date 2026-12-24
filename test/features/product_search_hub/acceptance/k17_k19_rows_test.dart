@@ -97,7 +97,7 @@ void main() {
     final text = rowText(tester, rowWith('Apfelsaft'));
     expectTitle(tester, rowWith('Apfelsaft'), [
       'Apfelsaft',
-    ], exact: 'Apfelsaft Rio · 0,2 l');
+    ], exact: 'Apfelsaft Rio · 200 ml');
     expect(endOf(tester, rowWith('Apfelsaft'), ['Apfelsaft']), '');
     expect(text, isNot(contains('je 100')));
   });

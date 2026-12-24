@@ -63,7 +63,8 @@ pickProductSearchHubMealFood({
 /// replaces the route's preselected day, and [mealType] its meal. With
 /// [plans], the page's button says "Einplanen" and the food is planned for its
 /// day, also for today. With [collects] it says "Hinzufügen" (K52). The page
-/// starts with the [typed] amount (K62).
+/// starts with the [typed] amount (K62). With [offersMore] it has "Noch
+/// etwas", and the result then joins a collection.
 Future<
   ({InventoryReceiptManualProductResult result, bool closed, bool toStock})
 >
@@ -76,6 +77,7 @@ eatProductSearchHubDiaryFood({
   bool canStore = true,
   bool plans = false,
   bool collects = false,
+  bool offersMore = false,
   CollectedMeasure? typed,
 }) async {
   final picked = await _eatWithEdit(
@@ -93,6 +95,7 @@ eatProductSearchHubDiaryFood({
       canStore: canStore,
       plansOnly: plans,
       collects: collects,
+      offersMore: offersMore,
     ),
   );
   final eat = picked.eat;
@@ -155,8 +158,8 @@ Future<_EatWithEditResult> _eatWithEdit({
     isEdit: (step) => step is _EatEdit,
   );
   return switch (shown.step) {
-    _EatSubmitted(:final result) => (
-      result: shown.result,
+    _EatSubmitted(:final result, :final collectsMore) => (
+      result: collectsMore ? shown.result.joiningCollection() : shown.result,
       eat: result,
       toStock: false,
     ),
@@ -170,9 +173,12 @@ sealed class _EatStep {
 }
 
 final class _EatSubmitted extends _EatStep {
-  const new(this.result);
+  const new(this.result, {this.collectsMore = false});
 
   final InventoryItemEatSheetResult result;
+
+  /// Whether "Noch etwas" was tapped.
+  final bool collectsMore;
 }
 
 final class _EatEdit extends _EatStep {
@@ -195,6 +201,7 @@ class _EditableEatPage extends StatelessWidget {
     this.canStore = false,
     this.plansOnly = false,
     this.collects = false,
+    this.offersMore = false,
   });
 
   final InventoryItem item;
@@ -205,6 +212,7 @@ class _EditableEatPage extends StatelessWidget {
   final bool canStore;
   final bool plansOnly;
   final bool collects;
+  final bool offersMore;
 
   @override
   Widget build(BuildContext context) {
@@ -221,6 +229,11 @@ class _EditableEatPage extends StatelessWidget {
       collects: collects,
       offersPlanDays: true,
       onSubmitted: (result) => Navigator.of(context).pop(_EatSubmitted(result)),
+      onCollectMore: offersMore
+          ? (result) =>
+                Navigator.of(context)
+                    .pop(_EatSubmitted(result, collectsMore: true))
+          : null,
       onCompleteValues: () => Navigator.of(context).pop(const _EatEdit()),
       onStore: canStore
           ? () => Navigator.of(context).pop(const _EatStore())

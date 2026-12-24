@@ -1,4 +1,6 @@
-// K81, K82 (pictures of the built screens, 2026-12-24).
+// K82 (picture of the built search, 2026-12-24). K81 ("Ersetzen" in the
+// middle of the values page's button) is retired: the page is gone, "Ersetzen"
+// stands in the short question of K72 (user 2026-12-24, "ich nehme c").
 import 'dart:ui' show BoxHeightStyle;
 
 import 'package:flutter/rendering.dart';
@@ -8,9 +10,7 @@ import 'package:yamt/core/theme/app_theme.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import 'a2_support.dart';
-import 'generic_scenario.dart';
 import 'r3_rows_helpers.dart';
-import 'replace_sheet_support.dart';
 import 'search_hub_scenario.dart';
 
 /// The tops of the lines that [part] of the title of the row of [name] takes.
@@ -56,26 +56,6 @@ Future<void> _openHit(
 
 void main() {
   setUpAll(loadAppFonts);
-
-  searchTest('K81: "Ersetzen" stands in the middle of its wide button', (
-    tester,
-  ) async {
-    await openReplace(tester, foods: [serverBanane]);
-    await typeSearch(tester, 'Banane');
-    await tapRowName(tester, 'Banane');
-
-    final label = find.text('Ersetzen');
-    final button = find.ancestor(
-      of: label,
-      matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
-    );
-    expect(tester.getCenter(label).dx, closeTo(tester.getCenter(button).dx, 1));
-    expect(
-      tester.getSize(button).width,
-      greaterThan(tester.getSize(find.byKey(genericValuesPageKey)).width * 0.8),
-      reason: 'the button stays wide',
-    );
-  });
 
   for (final width in [360.0, 372.0, 384.0, 396.0, 411.0]) {
     searchTest('K82: ${width.round()} dp: the dot and the size stand on the '

@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import 'a2_support.dart';
+import 'k33_server_hit_support.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
@@ -20,7 +21,7 @@ void main() {
     '2000 ml': '2 l',
     '1 kg': '1 kg',
     '1250 g': '1250 g',
-    '0.2 l': '0,2 l',
+    '0.2 l': '200 ml', // round 5, B2: under 1 l it reads in ml
     '1pcs': '',
     '': '',
   };
@@ -59,6 +60,25 @@ void main() {
     }
   }
 
+  searchTest('K18 (A4): Vorrat, "Lasagne Bolognese" with the size "1pcs" from '
+      'the server and no weight shows no size behind the name', (tester) async {
+    await openSearch(
+      tester,
+      ways['Vorrat']!,
+      hits: [
+        serverHit(
+          name: 'Lasagne Bolognese',
+          brand: 'Betty Bossi',
+          weight: '1pcs',
+        ),
+      ],
+    );
+    await typeSearch(tester, 'Lasagne');
+    final row = rowWith('Betty Bossi', or: 'Lasagne');
+    expectTitle(tester, row, ['Betty Bossi', 'Lasagne']);
+    expect(endOf(tester, row, ['Betty Bossi', 'Lasagne']), '');
+  });
+
   for (final size in ['500 g', '1000 g', '1 kg', '0.2 l']) {
     searchTest('K18/K50: Essen, size "$size" does not show in the row', (
       tester,
@@ -92,8 +112,11 @@ void main() {
   final stock = <(int, InventoryAmountUnit, String)>[
     (999, InventoryAmountUnit.gram, '999 g da'),
     (1000, InventoryAmountUnit.gram, '1 kg da'),
-    (1250, InventoryAmountUnit.gram, '1250 g da'),
-    (1500, InventoryAmountUnit.gram, '1500 g da'),
+    // Round 5, B3: from 1000 on in kg or l where two decimals say it exactly.
+    (1250, InventoryAmountUnit.gram, '1,25 kg da'),
+    (1500, InventoryAmountUnit.gram, '1,5 kg da'),
+    (1234, InventoryAmountUnit.gram, '1234 g da'),
+    (1500, InventoryAmountUnit.milliliter, '1,5 l da'),
     (2000, InventoryAmountUnit.gram, '2 kg da'),
     (1000, InventoryAmountUnit.milliliter, '1 l da'),
     (2000, InventoryAmountUnit.milliliter, '2 l da'),

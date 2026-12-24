@@ -24,6 +24,9 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
     'manual_product_ai_search_result.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+// "Neu analysieren" keeps the key it had as the page's second button.
+const _reanalyzeKey = Key('inventory_item_amount_dialog_add_more_button');
+
 /// Shows an AI food estimate on the eat page.
 ///
 /// Pops with the chosen result, or with null to go back to the input and
@@ -42,6 +45,7 @@ class FoodEstimateResultPage extends StatefulWidget {
     this.takesOver = false,
     this.collects = false,
     this.replaces = false,
+    this.offersMore = false,
     super.key,
   });
 
@@ -81,6 +85,9 @@ class FoodEstimateResultPage extends StatefulWidget {
   /// Whether the food replaces the product of a food of the Vorrat, so the
   /// button says "Ersetzen" (#940).
   final bool replaces;
+
+  /// Whether the page offers "Noch etwas", which collects the food (K52).
+  final bool offersMore;
 
   @override
   State<FoodEstimateResultPage> createState() => _FoodEstimateResultPageState();
@@ -128,8 +135,9 @@ class _FoodEstimateResultPageState extends State<FoodEstimateResultPage> {
       headerBrand: l10n.foodEstimateOverline,
       headerCaption: description.isEmpty ? null : description,
       headerImageBytes: widget.imageBytes,
-      addMoreActionText: l10n.foodEstimateReanalyze,
-      onSecondary: () => Navigator.of(context).pop(),
+      onCollectMore: widget.offersMore
+          ? (result) => _submit(result, joinsCollection: true)
+          : null,
       onSelectionChanged: (selection) => setState(() {
         _grams = selection.inventoryAmount;
         _loggedAt = selection.loggedAt;
@@ -141,6 +149,7 @@ class _FoodEstimateResultPageState extends State<FoodEstimateResultPage> {
         children: [
           Wrap(
             spacing: AppSpacing.xs,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               for (final level in FoodEstimateLevel.values)
                 EatChip(
@@ -148,6 +157,11 @@ class _FoodEstimateResultPageState extends State<FoodEstimateResultPage> {
                   isSelected: level == _level,
                   onPressed: () => _pickLevel(level),
                 ),
+              TextButton(
+                key: _reanalyzeKey,
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(l10n.foodEstimateReanalyze),
+              ),
             ],
           ),
           EatComponentsList(
@@ -181,16 +195,21 @@ class _FoodEstimateResultPageState extends State<FoodEstimateResultPage> {
     });
   }
 
-  void _submit(InventoryItemEatSheetResult result) {
+  void _submit(
+    InventoryItemEatSheetResult result, {
+    bool joinsCollection = false,
+  }) {
     final request = result.request;
     // A plan in the Vorrat stores the food and eats it from there on its
-    // day (#946).
+    // day (#946); the Vorrat's collection plans nothing.
+    final plans = request.isPlan && !joinsCollection;
     _pop(
       request.inventoryAmount,
       eats: widget.eatsNow,
       loggedAt: request.loggedAt,
       mealType: request.mealType,
-      eatRequest: widget.eatsNow || request.isPlan ? request : null,
+      eatRequest: widget.eatsNow || plans ? request : null,
+      joinsCollection: joinsCollection,
     );
   }
 
@@ -211,6 +230,7 @@ class _FoodEstimateResultPageState extends State<FoodEstimateResultPage> {
     required DateTime loggedAt,
     required MealType mealType,
     InventoryItemEatRequest? eatRequest,
+    bool joinsCollection = false,
   }) {
     Navigator.of(context).pop(
       ManualProductAiSearchResult(
@@ -227,6 +247,7 @@ class _FoodEstimateResultPageState extends State<FoodEstimateResultPage> {
               )
             : null,
         eatRequest: eatRequest,
+        joinsCollection: joinsCollection,
       ),
     );
   }

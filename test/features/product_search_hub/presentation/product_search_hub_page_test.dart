@@ -374,7 +374,15 @@ void main() {
       findsOneWidget,
     );
     // K50: the package size stands behind the name, "Greek yogurt · 500 g".
-    expect(find.textContaining('Greek yogurt'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate((widget) {
+        if (widget is! Text) return false;
+        final plain = (widget.data ?? widget.textSpan?.toPlainText() ?? '')
+            .replaceAll(RegExp('[\u00A0\u202F]'), ' ');
+        return plain.startsWith('Greek yogurt') && plain.endsWith(' · 500 g');
+      }),
+      findsOneWidget,
+    );
   });
 
   testWidgets('search intent leaves the keyboard closed', (tester) async {

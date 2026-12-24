@@ -1792,9 +1792,9 @@ comes.
 | the eat page of a meal, filling an open row                                                 |
 | the Kochmodus, a recipe line, picked in the search                                          |
 | the Kochmodus, a recipe line, "Egal, irgendeins" (into the Vorrat and used up by the cooking) |
-| "Produkt ersetzen" on a Vorrat item, the plain food tapped in the search sheet, "Ersetzen" on its values (product_search_hub K68, K72) |
+| "Produkt ersetzen" on a Vorrat item, the plain food tapped in the search sheet, "Ersetzen" in the short question (product_search_hub K68, K72) |
 | "Beleg prüfen", "Bon-Zeile suchen" for a line, the receipt saved                            |
-| picked again from "Zuletzt", in every place that offers it, also "Bon-Zeile suchen", where the product editor opens first, and "Produkt ersetzen", where its values show first (product_search_hub K72) |
+| picked again from "Zuletzt", in every place that offers it, also "Bon-Zeile suchen", where the product editor opens first, and "Produkt ersetzen", where a short question asks first (product_search_hub K72) |
 | eaten later from the Vorrat                                                                 |
 A member of my household sees the item in our Vorrat as "Apfel" with its
 drawn icon and portions; nobody outside the household gets anything.
@@ -1866,8 +1866,8 @@ user may object: a product with its own package size brings that size
 (K66); for a product without one, the form asks for the size before it can
 be finished, and the item takes the size I enter, here 1000 g.)
 And: swapping it back to a plain food ("Produkt ersetzen", the plain food
-tapped in the sheet, "Ersetzen" in the replace bar below; product_search_hub
-K72, round 5 A1 of 2026-12-24, was: "Ersetzen" on its values page; GF6)
+tapped in the sheet, "Ersetzen" in the short question; product_search_hub
+K72, user 2026-12-24 "ich nehme c", was: the replace bar; GF6)
 makes it the plain food again, private.
 And (proposal 2026-12-22, coordinator, user may object; as an AI estimate
 behaves today): the same holds when I pick another product for it in

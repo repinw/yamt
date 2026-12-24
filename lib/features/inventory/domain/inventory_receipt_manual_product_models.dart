@@ -41,6 +41,7 @@ class InventoryReceiptManualProductResult {
     this.confirmed = false,
     this.eatSelection,
     this.eatRequest,
+    this.joinsCollection = false,
   });
 
   /// The item.
@@ -75,6 +76,14 @@ class InventoryReceiptManualProductResult {
   /// [eatSelection] and keeps portion details.
   final InventoryItemEatRequest? eatRequest;
 
+  /// Whether "Noch etwas" confirmed the food: it joins the collection of the
+  /// search instead of being saved.
+  final bool joinsCollection;
+
+  /// The same result, confirmed by "Noch etwas".
+  InventoryReceiptManualProductResult joiningCollection() =>
+      _copy(item: item, eatRequest: eatRequest, joins: true);
+
   /// The same result for [item], for example with another stock amount.
   InventoryReceiptManualProductResult withItem(InventoryItem item) {
     return _copy(item: item, eatRequest: eatRequest);
@@ -96,6 +105,7 @@ class InventoryReceiptManualProductResult {
   InventoryReceiptManualProductResult _copy({
     required InventoryItem item,
     required InventoryItemEatRequest? eatRequest,
+    bool joins = false,
   }) {
     return InventoryReceiptManualProductResult(
       item: item,
@@ -105,9 +115,10 @@ class InventoryReceiptManualProductResult {
       requiresGlobalPersistence: requiresGlobalPersistence,
       globalPackageWeight: globalPackageWeight,
       skipMissingBarcodePrompt: skipMissingBarcodePrompt,
-      confirmed: confirmed,
+      confirmed: confirmed || joins,
       eatSelection: eatSelection,
       eatRequest: eatRequest,
+      joinsCollection: joinsCollection || joins,
     );
   }
 }

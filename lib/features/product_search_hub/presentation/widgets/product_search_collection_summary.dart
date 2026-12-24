@@ -7,6 +7,8 @@ import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/text_measure.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_cut_line.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// "[name], [amount]", or the name alone.
@@ -132,30 +134,18 @@ class _FoodLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return LayoutBuilder(
-      builder: (context, constraints) {
-        bool fits(String text) =>
-            measureTextWidth(context, text, style) <= constraints.maxWidth;
-        String cut(int length) => _barLine(
-          l10n,
-          '${name.characters.take(length).toString().trimRight()}…',
-          amount,
-        );
-        var text = _barLine(l10n, name, amount);
-        if (!fits(text)) {
-          // The longest start of the name that fits.
-          var (low, high) = (1, name.characters.length - 1);
-          while (low < high) {
-            final middle = (low + high + 1) ~/ 2;
-            if (fits(cut(middle))) {
-              low = middle;
-            } else {
-              high = middle - 1;
-            }
-          }
-          text = cut(low);
-        }
-        return Text(text, style: style, maxLines: 1, softWrap: false);
-      },
+      builder: (context, constraints) => Text(
+        productSearchCutLine(
+          context,
+          name: name,
+          width: constraints.maxWidth,
+          style: style,
+          line: (name) => _barLine(l10n, name, amount),
+        ),
+        style: style,
+        maxLines: 1,
+        softWrap: false,
+      ),
     );
   }
 }

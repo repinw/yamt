@@ -1,6 +1,6 @@
 // K24 (D), K26 (D), K40 (D), G9: an own pack counted in pieces with a known
-// piece weight reads "<n> Stück, <grams>" when a whole number of pieces is
-// taken, else grams.
+// piece weight reads "<n> Stück, <grams>" in the list when a whole number of
+// pieces is taken, else grams. The bar names the pieces alone (round 5, B4).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -15,20 +15,13 @@ void main() {
 
   // (typed, name, piece weight, left, bar line 1, list row amount)
   final rows = <(String, String, double, int, String, String)>[
-    (
-      'Eier',
-      'Frische Eier',
-      55,
-      3,
-      'Frische Eier, 1 Stück, 55 g',
-      '1 Stück, 55 g',
-    ),
+    ('Eier', 'Frische Eier', 55, 3, 'Frische Eier, 1 Stück', '1 Stück, 55 g'),
     (
       'eier 110 g',
       'Frische Eier',
       55,
       3,
-      'Frische Eier, 2 Stück, 110 g',
+      'Frische Eier, 2 Stück',
       '2 Stück, 110 g',
     ),
     (
@@ -36,7 +29,7 @@ void main() {
       'Frische Eier',
       55,
       3,
-      'Frische Eier, 3 Stück, 165 g',
+      'Frische Eier, 3 Stück',
       '3 Stück, 165 g',
     ),
     ('200g apfel', 'Apfel', 125, 3, 'Apfel, 200 g', '200 g'),
@@ -61,6 +54,10 @@ void main() {
       await collect(tester, r.$2);
       // The name may be cut beside the button (K24 (D)), the amount never.
       final amount = r.$5.substring(r.$2.length + 2);
+      // Grams beside pieces show in the list alone.
+      if (amount.endsWith('Stück')) {
+        expect(find.textContaining('$amount,'), findsNothing);
+      }
       expect(
         find.textContaining(amount),
         findsWidgets,
@@ -79,7 +76,7 @@ void main() {
   }
 
   searchTest('K24 (D): at text size 2.0 on 360 dp the bar keeps '
-      '"1 Stück, 55 g" whole', (tester) async {
+      '"1 Stück" whole', (tester) async {
     await openCollecting(
       tester,
       essen,
@@ -97,7 +94,7 @@ void main() {
     );
     await typeSearch(tester, 'Eier');
     await collect(tester, 'Frische Eier');
-    expectTextWhole(tester, find.textContaining('1 Stück, 55 g'));
+    expectTextWhole(tester, find.textContaining('1 Stück'));
     expect(tester.takeException(), isNull);
   });
 }

@@ -1,6 +1,8 @@
-// K74, K75, K76 (#940, round 4, part B): form, AI page and values page open
-// above the sheet and "Ersetzen" closes everything; an item that is partly
-// used up cannot be replaced; errors show where I can see them.
+// K74, K75, K76 (#940, round 4, part B; round 5, A2; user 2026-12-24, "ich
+// nehme c"): form, scanner and AI page open above the sheet and "Ersetzen"
+// (also the short question's) closes everything, the item's page too; an
+// item that is partly used up
+// cannot be replaced; errors show where I can see them.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -95,8 +97,47 @@ void main() {
       _expectBackInTheSheet(tester);
     });
 
-    searchTest('K74: "Ersetzen" on the AI page closes the page and the sheet '
-        'at once', (tester) async {
+    searchTest(
+      'K74: the question of a generic food, "Abbrechen", then the form '
+      'of Skyr and its "X": the sheet with its hits, no row picked, no '
+      'question',
+      (tester) async {
+        await openReplace(
+          tester,
+          foods: [serverApfel, serverBanane],
+          hits: [skyrMilprima()],
+        );
+        await tapGenericRow(tester, 'Apfel');
+        await tapQuestionAbbrechen(tester);
+        await tapRowName(tester, 'Milprima');
+        await tester.tap(find.byKey(_editorClose));
+        await settle(tester);
+
+        _expectBackInTheSheet(tester);
+        expect(replaceQuestion, findsNothing);
+        expect(pickedRows(tester), isEmpty);
+      },
+    );
+
+    searchTest('K74: the question\'s "Ersetzen" closes the sheet and the '
+        "item's page at once; the Vorrat holds the generic food", (
+      tester,
+    ) async {
+      final app = await openReplace(tester, foods: [serverBanane]);
+      await tapGenericRow(tester, 'Banane');
+      await tapQuestionErsetzen(tester);
+
+      expect(sheet, findsNothing);
+      expect(replaceQuestion, findsNothing);
+      expect(itemPage, findsNothing, reason: "the item's page closed too");
+      expect(app.itemOf('apfel-1').name, 'Banane');
+      expect(app.itemOf('apfel-1').genericFood, isNotNull);
+      expect(find.text('Rückgängig'), findsNothing);
+      expect(find.byType(SnackBar), findsNothing, reason: 'no new message');
+    });
+
+    searchTest('K74: "Ersetzen" on the AI page closes the page, the sheet '
+        "and the item's page at once", (tester) async {
       final app = await openReplace(
         tester,
         moreOverrides: [
@@ -108,6 +149,7 @@ void main() {
 
       expect(sheet, findsNothing);
       expect(find.text('Ersetzen'), findsNothing);
+      expect(itemPage, findsNothing, reason: "the item's page closed too");
       expect(app.itemOf('apfel-1').name, 'Nudeln mit Pesto');
       expect(find.text('Rückgängig'), findsNothing);
     });
@@ -197,7 +239,7 @@ void main() {
       expect(rowOf('Apfel'), findsOneWidget, reason: 'the hits still show');
     });
 
-    for (final way in ['the values page', 'the AI page']) {
+    for (final way in ['the short question', 'the AI page']) {
       searchTest('K76: saving fails after "Ersetzen" on $way: the message '
           "stands on the item's page, nothing stays open, the item is "
           'unchanged', (tester) async {
@@ -210,17 +252,18 @@ void main() {
         );
         final before = app.vorrat.items.single;
         app.vorrat.failWrites = true;
-        if (way == 'the values page') {
-          await typeSearch(tester, 'Banane');
-          await tapRowName(tester, 'Banane');
+        if (way == 'the short question') {
+          await tapGenericRow(tester, 'Banane');
+          await tapQuestionErsetzen(tester);
         } else {
           await askTheAi(tester);
+          await tapErsetzen(tester);
         }
-        await tapErsetzen(tester);
 
         expect(find.text(actionFailedText), findsOneWidget);
         expect(sheet, findsNothing);
-        expect(find.byKey(genericValuesPageKey), findsNothing);
+        expect(replaceQuestion, findsNothing);
+        expect(itemPage, findsOneWidget, reason: "the item's page stays");
         expect(find.text('Ersetzen'), findsNothing);
         expect(app.vorrat.items.single, before);
       });

@@ -5,12 +5,15 @@
 // A2 (round 4): the right end shows the stock text or nothing; the single
 // "ml" and the package size are gone from it, the size stands behind the name
 // in Vorrat, Beleg, Kombinieren and "Produkt ersetzen", never in Essen.
+// Round 5, A5: the size stands there also beside a stock text ("Skyr · 500 g"
+// and "300 g da"), and it looks like the name (text size, weight, colour).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../support/fake_search_vorrat.dart';
 import 'a2_support.dart';
+import 'k33_server_hit_support.dart';
 import 'k62_a1_support.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
@@ -45,6 +48,32 @@ final Map<String, _Case> _table = {
     names: ['Milch', 'Weihenstephan'],
     essen: '231 ml da',
     vorratWay: '231 ml da',
+    // Round 5, A5: the size stands behind the name beside the stock text.
+    vorratSize: '1 l',
+  ),
+  'own pack "Skyr", pack 500 g, 300 g left': (
+    vorrat: [vorratFood('Skyr', left: 300, initial: 500, weight: '500 g')],
+    hits: const [],
+    typed: 'Skyr',
+    names: ['Skyr'],
+    essen: '300 g da',
+    vorratWay: '300 g da',
+    vorratSize: '500 g',
+  ),
+  'brand hit "Lasagne Bolognese", Betty Bossi, size "1pcs", no weight': (
+    vorrat: const [],
+    hits: [
+      // The server's own text, read by the parser (K33, round 5, A4).
+      serverHit(
+        name: 'Lasagne Bolognese',
+        brand: 'Betty Bossi',
+        weight: '1pcs',
+      ),
+    ],
+    typed: 'Lasagne',
+    names: ['Betty Bossi', 'Lasagne'],
+    essen: '',
+    vorratWay: '',
     vorratSize: null,
   ),
   'own pack "Mehl", 51 g left': (
@@ -247,6 +276,90 @@ void main() {
       },
     );
   }
+
+  for (final way in ['Vorrat', 'Beleg']) {
+    searchTest('K50 (round 5, A5): $way, own pack "Skyr", 500 g, 300 g left: '
+        '"Skyr · 500 g" at the left, "300 g da" at the right, the size '
+        'looks like the name', (tester) async {
+      await openSearch(
+        tester,
+        way == 'Beleg' ? beleg('SKYR') : ways[way]!,
+        vorrat: [vorratFood('Skyr', left: 300, initial: 500, weight: '500 g')],
+      );
+      await typeSearch(tester, 'Skyr');
+      final row = rowWith('Skyr');
+
+      expectTitle(tester, row, ['Skyr'], exact: 'Skyr · 500 g');
+      expect(endOf(tester, row, ['Skyr']), '300 g da');
+      expectSameLookAsTheName(tester, row, ['Skyr'], '500 g');
+    });
+  }
+
+  searchTest('K50 (round 5, A5): Vorrat, brand hit "Vergro", 1 kg: the size '
+      'and the dot look like the name', (tester) async {
+    await openSearch(
+      tester,
+      ways['Vorrat']!,
+      hits: [
+        foodHit(
+          'Apfel',
+          brand: 'Vergro',
+          size: '1 kg',
+          nutrition: fullLabel(52),
+        ),
+      ],
+    );
+    await typeSearch(tester, 'Apfel');
+    final row = rowWith('Vergro');
+
+    expectTitle(tester, row, ['Vergro', 'Apfel'], exact: 'Vergro · 1 kg');
+    expectSameLookAsTheName(tester, row, ['Vergro', 'Apfel'], '1 kg');
+  });
+
+  searchTest('K50 (round 5, A5): Kombinieren, brand hit "Vergro", 1 kg: '
+      '"Vergro · 1 kg", the size looks like the name', (tester) async {
+    await openSearch(
+      tester,
+      ways['Kombinieren']!,
+      hits: [
+        foodHit(
+          'Apfel',
+          brand: 'Vergro',
+          size: '1 kg',
+          nutrition: fullLabel(52),
+        ),
+      ],
+    );
+    await typeSearch(tester, 'Apfel');
+    final row = rowWith('Vergro');
+
+    expectTitle(tester, row, ['Vergro', 'Apfel'], exact: 'Vergro · 1 kg');
+    expectSameLookAsTheName(tester, row, ['Vergro', 'Apfel'], '1 kg');
+  });
+
+  searchTest('K50 (round 5, A5): Vorrat, "Zuletzt" "Skyr", a pack of 500 g '
+      'eaten up: "Skyr · 500 g" and nothing at the right end (K54)', (
+    tester,
+  ) async {
+    await openSearch(
+      tester,
+      ways['Vorrat']!,
+      vorrat: [
+        vorratFood(
+          'Skyr',
+          left: 0,
+          initial: 500,
+          manual: true,
+          weight: '500 g',
+          lastConsumedAt: DateTime.utc(2026, 12, 21),
+        ),
+      ],
+    );
+    final row = rowWith('Skyr');
+
+    expectTitle(tester, row, ['Skyr'], exact: 'Skyr · 500 g');
+    expect(endOf(tester, row, ['Skyr']), '');
+  });
 
   searchTest('K16/K50: a drink in the Vorrat says "600 ml da" and nothing '
       'after it, in Essen and in the Vorrat', (tester) async {

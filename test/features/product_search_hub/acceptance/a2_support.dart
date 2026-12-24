@@ -5,14 +5,18 @@
 //
 // What the builder produces (the contract of these tests): the title of a row
 // is ONE `Text` (or `Text.rich`) whose plain text is "<name> · <size>"; the
-// size part may be a small grey `TextSpan`, so that it wraps with the name
+// size part may be a `TextSpan`, so that it wraps with the name
 // (K41). A space inside the size may be a no-break space; the tests read
 // no-break spaces as plain spaces. A row without a size, or in Essen, has the
 // name alone in that `Text`. Nothing of the size stands in another `Text` of
 // the row. The plus, the check mark and the pencil keep naming the row by its
 // name alone ("Vergro dazunehmen", never "Vergro · 1 kg dazunehmen", K40).
+// Round 5, A5: the dot and the size have the same text size, weight and
+// colour as the name (`expectSameLookAsTheName`); they were small and grey
+// before.
 import 'package:flutter/rendering.dart';
-import 'package:flutter/widgets.dart' show RichText, Text;
+import 'package:flutter/widgets.dart'
+    show InlineSpan, RichText, Text, TextSpan, TextStyle;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'search_hub_scenario.dart';
@@ -139,4 +143,75 @@ bool titlePartOnOneLine(
     return {for (final box in boxes) box.top.round()}.length == 1;
   }
   fail('no title paragraph with one of $names');
+}
+
+/// The style of one stretch of the title of a row.
+typedef TitleLook = ({double? size, FontWeight? weight, Color? color});
+
+TitleLook _lookAt(InlineSpan root, int index) {
+  var offset = 0;
+  TitleLook? found;
+  void walk(InlineSpan span, TextStyle? inherited) {
+    if (span is! TextSpan || found != null) return;
+    final style = inherited == null ? span.style : inherited.merge(span.style);
+    final text = span.text;
+    if (text != null) {
+      if (index < offset + text.length) {
+        found = (
+          size: style?.fontSize,
+          weight: style?.fontWeight,
+          color: style?.color,
+        );
+        return;
+      }
+      offset += text.length;
+    }
+    for (final child in span.children ?? const <InlineSpan>[]) {
+      walk(child, style);
+    }
+  }
+
+  walk(root, null);
+  return found ?? (size: null, weight: null, color: null);
+}
+
+/// The look of the first character of the title of [row] (the name) and of
+/// the first character of the last [part] in it (the size, "500 g").
+({TitleLook name, TitleLook size}) titleLooks(
+  WidgetTester tester,
+  Finder row,
+  List<String> names,
+  String part,
+) {
+  final paragraphs = find.descendant(of: row, matching: find.byType(RichText));
+  for (var i = 0; i < paragraphs.evaluate().length; i++) {
+    final paragraph = tester.renderObject<RenderParagraph>(paragraphs.at(i));
+    final plain = plainSpaces(paragraph.text.toPlainText());
+    if (plain.contains('kcal') || !names.any(plain.contains)) continue;
+    final at = plain.lastIndexOf(part);
+    expect(at, greaterThanOrEqualTo(0), reason: '"$part" in the title');
+    return (
+      name: _lookAt(paragraph.text, 0),
+      size: _lookAt(paragraph.text, at),
+    );
+  }
+  fail('no title paragraph with one of $names');
+}
+
+/// Expects that the size [part] and the dot before it look like the name:
+/// the same text size, weight and colour (round 5, A5).
+void expectSameLookAsTheName(
+  WidgetTester tester,
+  Finder row,
+  List<String> names,
+  String part,
+) {
+  final looks = titleLooks(tester, row, names, part);
+  expect(looks.size.size, looks.name.size, reason: 'the text size');
+  expect(looks.size.weight, looks.name.weight, reason: 'the weight');
+  expect(looks.size.color, looks.name.color, reason: 'the colour');
+  final dot = titleLooks(tester, row, names, '·');
+  expect(dot.size.size, looks.name.size, reason: 'the dot: text size');
+  expect(dot.size.weight, looks.name.weight, reason: 'the dot: weight');
+  expect(dot.size.color, looks.name.color, reason: 'the dot: colour');
 }

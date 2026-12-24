@@ -190,7 +190,11 @@ Must not: a sheet from below; a handle.
 Source: decision Dialog; mock "Bestätigen A2"; issue notes for board "Idee
 3" ("Knöpfe heißen wie die Tat").
 Then: below the sentence stand exactly two buttons in one row, each half
-the width of the dialog's content and at least 48 high. The left one is
+the width of the dialog's content and at least 48 high. Above text size
+1.0, when a word of a label does not fit into half the width, the two
+buttons stand one above the other, the deed on top, each the full width
+(changed 2026-12-24: product_search_hub K31 and round 5 B5, "Verwerfe-n"
+at text size 2.0; built so; was: always in one row). The left one is
 the deed, named after the deed ("Entfernen"); the right one is the safe
 choice (C10).
 Must not: a button "OK", "Ja", "Nein" or "Abbrechen"; a third button.
@@ -222,6 +226,16 @@ Note: "Kochen verwerfen?" discards a saved cooking, so it takes "Behalten",
 not "Weiter bearbeiten".
 Exception: "Gesammeltes verwerfen?" in the search takes "Weiter sammeln"
 (product_search_hub K31; proposal 2026-12-23, user may object).
+Exception: "Banane durch Apfel ersetzen?" in the sheet "Produkt ersetzen"
+(product_search_hub K72; user 2026-12-24, "ich nehme c" on
+`bilder/Ersetzen.png`, version C). It differs from C6, C7, C8 and C10 in
+this, and only this: above the title stand the two pictures with an arrow
+between them; the left button is "Abbrechen", quiet (tonal grey, text in the
+normal text colour, not the error colour); the right button is the deed
+"Ersetzen", filled in the accent colour. When stacked (C7, C11), "Ersetzen"
+is on top (proposal 2026-12-24, user may object). Corners, inner padding,
+the scrim, the height of at least 48, the ways out of C9 (they act like
+"Abbrechen") and the wrapping of C11 hold unchanged.
 And: a question that takes nothing away, "Anna zum Admin machen?", has the
 safe button „Nicht jetzt“ (orchestrator decision 2026-12-20, user may
 object; U2).
@@ -230,9 +244,12 @@ object; U2).
 Source: proposal 2026-12-19, user may object (E34).
 Given: a label too long for half the width, e.g. "Von der Liste nehmen"
 beside "Behalten" on a small phone.
-Then: the label wraps to a second line inside its button; both buttons keep
-half the width and the same height.
-Must not: a label is cut with "…".
+Then: the label wraps between its words to a second line inside its
+button; both buttons keep half the width and the same height. When a
+single word does not fit into half the width (above text size 1.0, e.g.
+"Verwerfen" at 2.0), the buttons stand one above the other instead (C7;
+changed 2026-12-24, was: the label always wraps inside half the width).
+Must not: a label is cut with "…"; a word broken inside ("Verwerfe-n").
 
 ## Input sheet
 
