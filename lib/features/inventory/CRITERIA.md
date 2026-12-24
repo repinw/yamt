@@ -922,6 +922,11 @@ Then: "Planen" on the quick entry page has the same round pill shape and the
 same height as the "Planen" part on the eat page (K46). Both keep the
 calendar icon before "Planen", as in the screenshots 03-btn.png and 08s.png
 of the phone test.
+Changed 2026-12-24 (K126; orchestrator 2026-12-24, as the app shows it
+on the phone shots of 2026-12-24 and as boards P1-* draw it): on the eat
+page and every head page "Planen" is the word alone, without the calendar
+icon. Retired for the eat page: "Both keep the calendar icon". The quick
+entry page is not a head page and keeps its "Planen" as it is today.
 
 | Calories field | "Planen" on the quick entry page                          |
 | -------------- | --------------------------------------------------------- |
@@ -2894,9 +2899,9 @@ below it and nothing of the top row lies over them.
 
 And: when "Planen" moves under the pill (K59), the top row grows and the
 picture and the name move down with it.
-Not decided: whether "Planen" shows the calendar icon before its word. K47
-says the eat page keeps it; the boards P1-* draw "Planen" without it
-(question to the user). Until then the tester leaves the icon untested.
+And: "Planen" shows its word alone, without the calendar icon, as the app
+shows it today (phone shots 2026-12-24) and as boards P1-* draw it
+(orchestrator 2026-12-24; K47 changed).
 Must not: "Planen" or the pill over the picture or the name.
 
 ### K127 – The three macros follow the table
@@ -2997,7 +3002,8 @@ much of the table is left to see.
 Source: K58 and K115 (brand and stock in one line); finding 23 ("2 Port. im
 Vorrat" is cut short without need); outside finding ("1 Stk im Vorrat"
 against "1 Stück da" in the search); board Z1 ("4 Zutaten · 870 g"); board
-S-vorrat ("Packung 500 g"); search S51 ("Stück: 125 g"); the
+S-vorrat (brand and pack in the line; its missing colon is no decision,
+orchestrator 2026-12-24); search S51 ("Stück: 125 g"); the
 rows marked "proposal": proposal.
 The line shows what it shows today, with these words:
 
@@ -3013,7 +3019,7 @@ The line shows what it shows today, with these words:
 | cooked meal served in pieces, 8 left                  | "8 Stück im Vorrat"                    |
 | cooked meal in the pot; with open recipe rows         | "Im Topf"; "1 Zeile offen", as today   |
 | food from the search, not in the Vorrat               | the brand, or no line, as today        |
-| "In den Vorrat", pack 500 g                           | "Gutes Land · Packung 500 g" (board S-vorrat) |
+| "In den Vorrat", pack 500 g                           | "Gutes Land · Packung: 500 g", today's words, as "Stück: 125 g" |
 | "In den Vorrat", generic "Apfel" counted in pieces    | "Stück: 125 g" (search S51)            |
 | diary entry page, plan page                           | as today (the brand, or that the values are estimated, or the kind of meal); no stock |
 | Kombinieren, the four foods of board Z1               | "4 Zutaten · 870 g"                    |
