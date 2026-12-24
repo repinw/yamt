@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/constants/app_utensil_constants.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
@@ -241,7 +242,7 @@ class _ChoiceMark extends StatelessWidget {
         chosen
             ? Icons.check_circle_rounded
             : Icons.radio_button_unchecked_rounded,
-        size: AppSizes.utensilChoiceMark,
+        size: AppUtensil.choiceMark,
         color: colors.onSurface,
       ),
     );

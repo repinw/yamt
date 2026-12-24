@@ -1,5 +1,5 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/constants/app_utensil_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
     'kitchen_utensil_pot_icon.dart';
@@ -20,7 +20,7 @@ class KitchenUtensilPotPlaceholder extends StatelessWidget {
       child: Center(
         child: IconTheme.merge(
           data: IconThemeData(
-            size: AppSizes.utensilPotIcon,
+            size: AppUtensil.potIcon,
             color: Theme.of(context).colorScheme.onSurfaceVariant,
           ),
           child: const KitchenUtensilPotIcon(key: iconKey),
