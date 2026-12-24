@@ -70,13 +70,15 @@ Future<PreparedMeal> _stored(WidgetTester tester, G1RealChain chain) async {
 }
 
 void main() {
-  testWidgets('G1: the sign-in is renewed, the Behälter and the weight field '
-      'keep their value and focus', (tester) async {
+  testWidgets('G1: the name changes, so the profile loads again, the '
+      'Behälter and the weight field keep their value and focus', (
+    tester,
+  ) async {
     final chain = await G1RealChain.open(tester);
     await _setUp(tester);
 
     final keyReadsBefore = chain.keyReads;
-    chain.newUserObject();
+    chain.newUserObject(displayName: 'Anna');
     await chain.frames(
       tester,
       50,
@@ -95,7 +97,7 @@ void main() {
     await _setUp(tester);
 
     final keyReadsBefore = chain.keyReads;
-    chain.newUserObject();
+    chain.newUserObject(displayName: 'Anna');
     await chain.frames(tester, 2);
     expect(
       chain.keyReads,
