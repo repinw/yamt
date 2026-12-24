@@ -985,10 +985,13 @@ and feature description docs. This is product-facing; architecture rules stay in
   line). Empty, it lists "Zuletzt" with kcal and macros. Typed, it shows
   your own packs from the Vorrat first, then up to three plain foods
   ("Apfel", "Reis, gekocht"), then brands under "Bestimmte Marke". Brand hits
-  show kcal, fat, carbs, and protein, with fat, carbs, and protein in fixed
-  columns. At the right end of the second line a row shows what the Vorrat
-  holds ("231 ml da"), else in the Vorrat search the package size, else "ml"
-  for a food that counts per 100 ml. A food that lacks a value says
+  show kcal, fat, carbs, and protein: the kcal stand in a bar directly below
+  the picture, fat, carbs, and protein beside it in fixed columns. What the
+  Vorrat holds ("231 ml da", "1 Stück da") stands at the end of the first
+  line, beside the name. The right end of the second line says what the plus
+  takes ("90 g", "1 Stück", "500 g"); a row without a plus shows the package
+  size. With less in the Vorrat than typed it says what is left. The line
+  "je 100 g/ml" above each group says what the values are for. A food that lacks a value says
   "Nährwerte fehlen" and has a pencil instead of the plus; the pencil opens
   its page to fill it in. A food that was made only for eating has no package
   size. Every row
@@ -1006,7 +1009,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   For a loose food without pack or piece, the plus asks "Wie viel …?"; a tap
   on a suggested amount such as "500 g" takes the food at once. A bar above
   the keyboard counts what is collected and names the last food with its
-  amount on one line; a tap opens the list with amounts and macros, where
+  amount (a long name wraps, the amount stays whole); a tap opens the list with amounts and macros, where
   each amount can be changed (the old number is selected, so the first digit
   replaces it) or removed; below it the nutrition table shows the sum of all
   collected foods. Amounts from 1000 g or ml show as "1 kg" or "1 l".
@@ -1028,9 +1031,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   with equal values show once; a product with other values shows as a
   product of its own. A pack in the Vorrat stands on top.
 - An amount typed with the food, such as "200g apfel" or "milch 400ml",
-  searches only the name. The plus and the page take the amount and the row
-  shows it. A number without a unit or a percentage stays in the search
-  word. This works in the diary and the Vorrat only.
+  searches only the name. The plus and the page take the amount and the rows
+  show their values for it ("für 200 g" above the group, else "je 100 g/ml").
+  A number without a unit or a percentage stays in the search word. This works in the diary and the Vorrat only.
 - "Erstellen" in the product form writes a product with a barcode to the
   shared catalog at once in the diary and the Vorrat, so the next search and
   scan find it with its values, also before it is entered. In "Kombinieren"
