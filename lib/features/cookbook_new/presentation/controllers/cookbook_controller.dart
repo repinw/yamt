@@ -5,6 +5,7 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_version_service.dart';
 import 'package:yamt/features/cookbook_new/domain/cookbook_overview.dart';
+import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/inventory/application/ingredient_inventory_matcher.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_template_writer.dart';
@@ -66,50 +67,58 @@ class CookbookController extends _$CookbookController {
 
   /// Removes the saved Vorlage or recipe [template] from the Kochbuch, with
   /// its versions. Its images stay, and meals cooked from it stay in the
-  /// Vorrat. When the versions cannot be read or deleted, only the recipe
-  /// goes. Returns whether it worked.
+  /// Vorrat. The versions are deleted in the background; when they cannot be
+  /// read or deleted, only the recipe goes. Returns whether it worked.
   Future<bool> remove(PreparedMeal template) =>
       _write('remove', (writer) async {
         // Read ahead: the controller may be gone after an await.
         final service = _versionService();
         final removed = ref.read(removedRecipeVersionsProvider).byRecipe;
         await writer.delete(template.id);
-        // What else belongs to a removed recipe goes here too.
-        try {
-          final versions = await service?.deleteOfRecipe(template.id);
-          if (versions != null && versions.isNotEmpty) {
-            removed[template.id] = versions;
-          }
-        } on Object catch (error, stackTrace) {
-          _logVersionsKept(error, stackTrace);
+        // What else belongs to a removed recipe goes here too. Not awaited:
+        // reading the versions asks the server, which may take long.
+        if (service != null) {
+          removed[template.id] = service.deleteOfRecipe(template.id).catchError(
+            (Object error, StackTrace stackTrace) {
+              _logVersionsFailure(error, stackTrace);
+              return const <RecipeVersion>[];
+            },
+          );
         }
       });
 
   /// Saves [template] back as [remove] found it: the same id and content,
-  /// with its image references and its versions. Returns whether it worked.
-  Future<bool> restore(PreparedMeal template) =>
-      _write('restore', (writer) async {
-        final service = _versionService();
-        final removed = ref.read(removedRecipeVersionsProvider).byRecipe;
-        await writer.restore(template);
-        if (removed[template.id] case final versions? when service != null) {
-          await service.restore(versions);
-          removed.remove(template.id);
-        }
-      });
+  /// with its image references and its versions. A failure of the versions is
+  /// only logged. Returns whether it worked.
+  Future<bool> restore(PreparedMeal template) => _write('restore', (
+    writer,
+  ) async {
+    final service = _versionService();
+    final removed = ref.read(removedRecipeVersionsProvider).byRecipe;
+    await writer.restore(template);
+    if (removed.remove(template.id) case final deletion? when service != null) {
+      // After the deletion, which would else take them again.
+      final versions = await deletion;
+      try {
+        await service.restore(versions);
+      } on Object catch (error, stackTrace) {
+        _logVersionsFailure(error, stackTrace);
+      }
+    }
+  });
 
   // `null` when it cannot be made, so the recipe is still removed or restored.
   RecipeVersionService? _versionService() {
     try {
       return ref.read(recipeVersionServiceProvider);
     } on Object catch (error, stackTrace) {
-      _logVersionsKept(error, stackTrace);
+      _logVersionsFailure(error, stackTrace);
       return null;
     }
   }
 
-  void _logVersionsKept(Object error, StackTrace stackTrace) => log(
-    'Failed to reach the versions of the recipe.',
+  void _logVersionsFailure(Object error, StackTrace stackTrace) => log(
+    'Failed to delete or restore the versions of the recipe.',
     name: 'CookbookController',
     error: error,
     stackTrace: stackTrace,

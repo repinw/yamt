@@ -57,7 +57,7 @@ final class CookbookControllerProvider
 }
 
 String _$cookbookControllerHash() =>
-    r'6e975a3af5f99c7033bdc074851ff5aae9a95105';
+    r'53d3781749098eb9da776f8463610a501f030e80';
 
 /// Holds the Kochbuch overview and rebuilds it when cook runs, templates,
 /// meals, or the Vorrat change.

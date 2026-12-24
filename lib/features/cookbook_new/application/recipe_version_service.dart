@@ -27,8 +27,9 @@ RemovedRecipeVersions removedRecipeVersions(Ref ref) => RemovedRecipeVersions();
 /// Keeps the versions of a removed recipe, so the undo can bring them back
 /// also after the page that removed it is gone. Nothing of it is stored.
 class RemovedRecipeVersions {
-  /// The versions by the id of their recipe.
-  final byRecipe = <String, List<RecipeVersion>>{};
+  /// The deletions by the id of their recipe, each with the versions it took;
+  /// one may still run when the undo comes.
+  final byRecipe = <String, Future<List<RecipeVersion>>>{};
 }
 
 /// Saves and deletes the cook's own versions of a recipe. None of it writes
@@ -49,12 +50,15 @@ class RecipeVersionService {
 
   /// The versions of the recipe [recipeId], the oldest first.
   Future<List<RecipeVersion>> ofRecipe(String recipeId) async =>
-      (await _versions.readAll())
-          .where((version) => version.recipeId == recipeId)
-          .sorted((a, b) {
-            final byAge = a.createdAt.compareTo(b.createdAt);
-            return byAge != 0 ? byAge : a.id.compareTo(b.id);
-          });
+      _ofRecipe(await _versions.readAll(), recipeId);
+
+  List<RecipeVersion> _ofRecipe(
+    List<RecipeVersion> versions,
+    String recipeId,
+  ) => versions.where((version) => version.recipeId == recipeId).sorted((a, b) {
+    final byAge = a.createdAt.compareTo(b.createdAt);
+    return byAge != 0 ? byAge : a.id.compareTo(b.id);
+  });
 
   /// Saves [content] as a new version [name] of [recipe] and returns it. The
   /// AI is asked for what [content] needs, without waiting for it.
@@ -109,8 +113,9 @@ class RecipeVersionService {
 
   /// Deletes every version of the recipe [recipeId] and returns them for
   /// [restore]; what else belongs to the versions of a recipe goes here too.
+  /// It asks the server for them, as the local cache may hold only some.
   Future<List<RecipeVersion>> deleteOfRecipe(String recipeId) async {
-    final versions = await ofRecipe(recipeId);
+    final versions = _ofRecipe(await _versions.readAllFromServer(), recipeId);
     if (versions.isNotEmpty) {
       await _versions.delete([for (final version in versions) version.id]);
     }
