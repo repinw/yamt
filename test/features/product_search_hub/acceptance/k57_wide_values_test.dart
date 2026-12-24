@@ -1,8 +1,9 @@
 // K57 (A1, Fund G, round 4 KORREKTUR "Große Zahlen müssen in die Spalten
 // passen"): with a typed amount the values can be wider than "88,8" ("KH
 // 234" for "2 kg apfel"). Each column is as wide as its widest value among
-// the rows, so F stands under F, KH under KH and E under E in the card and
-// below it; the values and the kcal show whole and nothing overflows, on 360
+// the rows of its group, so F stands under F, KH under KH and E under E in
+// the card and, separately, in the group below it (the card has its own
+// inset, so the two groups are not compared with each other); the values and the kcal show whole and nothing overflows, on 360
 // and 384 dp at text size 1.0. Measured with the app fonts.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/theme/app_theme.dart';
@@ -31,6 +32,11 @@ void main() {
             brand: 'Vergro',
             nutrition: label(kcal: 52, fat: 0.5, carbs: 11.2, protein: 0.5),
           ),
+          foodHit(
+            'Apfel',
+            brand: 'Edeka',
+            nutrition: label(kcal: 7, fat: 0.1, carbs: 1.2, protein: 0.1),
+          ),
         ],
       );
       await openCollecting(
@@ -48,11 +54,12 @@ void main() {
       expect(rowText(tester, apfel), contains('KH 234'));
       expect(rowText(tester, vergro), contains('1.040 kcal'));
       expect(rowText(tester, vergro), contains('KH 224'));
+      final edeka = rowWith('Edeka');
       for (final letters in ['F', 'KH', 'E']) {
         expect(
-          columnX(tester, apfel, letters),
-          closeTo(columnX(tester, vergro, letters), 0.5),
-          reason: '"$letters" stands under "$letters"',
+          columnX(tester, vergro, letters),
+          closeTo(columnX(tester, edeka, letters), 0.5),
+          reason: '"$letters" stands under "$letters" in the brand group',
         );
       }
       expect(tester.takeException(), isNull, reason: 'no overflow');
@@ -98,14 +105,6 @@ void main() {
         '3 Stück da',
       ]) {
         expect(text, contains(part), reason: 'whole: $part in "$text"');
-      }
-      final vergro = rowWith('Vergro');
-      for (final letters in ['F', 'KH', 'E']) {
-        expect(
-          columnX(tester, own, letters),
-          closeTo(columnX(tester, vergro, letters), 0.5),
-          reason: '"$letters" stands under "$letters"',
-        );
       }
       expect(tester.takeException(), isNull, reason: 'no overflow');
     });

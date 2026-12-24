@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_product_search_constants.dart';
@@ -5,6 +6,8 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_row_end.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_amount_text.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -19,13 +22,21 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// the kcal stand below it.
 class ProductSearchRowValues extends StatelessWidget {
   /// Creates the values of [row].
-  const new({required this.row, required this.isDiary, super.key});
+  const new({
+    required this.row,
+    required this.isDiary,
+    this.listed = const [],
+    super.key,
+  });
 
   /// The food row.
   final ProductSearchRow row;
 
   /// Whether the search eats, where no package size shows (K50).
   final bool isDiary;
+
+  /// The values of all rows on the page, which widen the columns (K57).
+  final List<ProductSearchMacroGrams> listed;
 
   @override
   Widget build(BuildContext context) {
@@ -39,10 +50,11 @@ class ProductSearchRowValues extends StatelessWidget {
       row.name ?? l10n.productSearchNoBrand,
       style: textTheme.titleSmall?.copyWith(color: colors.ink),
     );
-    final kcal = switch (row.kcal) {
+    final kcal = switch (row.shownKcal) {
       null => null,
-      final kcal => _Kcal(kcal: kcal),
+      final kcal => _Kcal(row: row, kcal: kcal),
     };
+    final macros = row.shownMacros;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -60,33 +72,35 @@ class ProductSearchRowValues extends StatelessWidget {
             ],
           ),
         const SizedBox(height: AppSpacing.tight),
-        if (!row.hasPlusValues)
-          Text(
-            l10n.productSearchNutritionMissing,
-            style: textTheme.bodySmall?.copyWith(color: colors.muted),
-          )
-        else
-          Wrap(
-            alignment: WrapAlignment.spaceBetween,
-            spacing: AppSpacing.tight,
-            runSpacing: AppSpacing.tight,
-            children: [
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: AppSpacing.tight,
+          runSpacing: AppSpacing.tight,
+          children: [
+            if (row.hasPlusValues)
               ProductSearchMacros(
-                fat: row.nutrition?.per100Fat,
-                carbs: row.nutrition?.per100Carbs,
-                protein: row.nutrition?.per100Protein,
+                fat: macros.fat,
+                carbs: macros.carbs,
+                protein: macros.protein,
+                listed: listed,
+              )
+            else
+              Text(
+                l10n.productSearchNutritionMissing,
+                style: textTheme.bodySmall?.copyWith(color: colors.muted),
               ),
-              _RowEnd(row: row, isDiary: isDiary),
-            ],
-          ),
+            _RowEnd(row: row, isDiary: isDiary),
+          ],
+        ),
       ],
     );
   }
 }
 
 class _Kcal extends StatelessWidget {
-  const new({required this.kcal});
+  const new({required this.row, required this.kcal});
 
+  final ProductSearchRow row;
   final double kcal;
 
   @override
@@ -94,7 +108,8 @@ class _Kcal extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final textTheme = Theme.of(context).textTheme;
     final colors = FoodLabelColors.of(context);
-    final value = kcal.round().toString();
+    // With the thousands dot, as elsewhere in the app.
+    final value = NumberFormat('#,##0', l10n.localeName).format(kcal.round());
     return ProductSearchValueText(
       text: l10n.productSearchKcal(value),
       value: value,
@@ -102,12 +117,28 @@ class _Kcal extends StatelessWidget {
       valueStyle: context
           .graphitNumberOn(textTheme.titleSmall)
           ?.copyWith(color: colors.ink),
+      semanticsLabel: _spoken(l10n, value),
     );
+  }
+
+  // The line above the group is not part of the row, so while an amount is
+  // typed the row's kcal are read with what they are for (K40).
+  String? _spoken(AppLocalizations l10n, String value) {
+    final view = row.typedView;
+    if (view == null) return null;
+    if (view.forAmount case final amount?) {
+      return l10n.productSearchLabelKcalFor(
+        value,
+        productSearchAmountText(l10n, amount.value, amount.unit),
+      );
+    }
+    return row.per100Ml
+        ? l10n.productSearchLabelKcalPer100ml(value)
+        : l10n.productSearchLabelKcalPer100g(value);
   }
 }
 
-/// The right end of the second line (K50). A plain food on top says its basis
-/// instead, the first one only (K17), unless it shows the typed amount (K62).
+/// The right end of the second line (K50).
 class _RowEnd extends StatelessWidget {
   const new({required this.row, required this.isDiary});
 
@@ -121,22 +152,8 @@ class _RowEnd extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final muted = textTheme.bodySmall?.copyWith(color: colors.muted);
 
-    final end = row.end(isDiary: isDiary);
-    if (row.source case ProductSearchGenericSource(:final namesBasis)
-        when end is! ProductSearchTypedEnd) {
-      if (!namesBasis) return const SizedBox.shrink();
-      return Text(
-        row.per100Ml ? l10n.productSearchPer100ml : l10n.productSearchPer100g,
-        style: muted,
-      );
-    }
-
-    return switch (end) {
+    return switch (row.end(isDiary: isDiary)) {
       null => const SizedBox.shrink(),
-      ProductSearchTypedEnd(:final amount) => Text(
-        productSearchAmountText(l10n, amount.value, amount.unit),
-        style: muted,
-      ),
       ProductSearchStockEnd(:final stock) => Text(
         l10n.productSearchStock(
           productSearchAmountText(l10n, stock.amount, stock.unit),
@@ -151,6 +168,10 @@ class _RowEnd extends StatelessWidget {
       ),
       ProductSearchMilliliterEnd() => Text(
         l10n.inventoryUnitMilliliter,
+        style: muted,
+      ),
+      ProductSearchBasisEnd(:final per100Ml) => Text(
+        per100Ml ? l10n.productSearchPer100ml : l10n.productSearchPer100g,
         style: muted,
       ),
     };

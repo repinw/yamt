@@ -17,6 +17,7 @@ class ProductSearchValueText extends StatelessWidget {
     required this.value,
     required this.style,
     required this.valueStyle,
+    this.semanticsLabel,
     super.key,
   });
 
@@ -32,9 +33,15 @@ class ProductSearchValueText extends StatelessWidget {
   /// The style of [value].
   final TextStyle? valueStyle;
 
+  /// What the screen reader reads instead of [text].
+  final String? semanticsLabel;
+
   @override
-  Widget build(BuildContext context) =>
-      Text.rich(_span(text, value, valueStyle), style: style);
+  Widget build(BuildContext context) => Text.rich(
+    _span(text, value, valueStyle),
+    style: style,
+    semanticsLabel: semanticsLabel,
+  );
 }
 
 /// [text] with its [value] in [valueStyle].

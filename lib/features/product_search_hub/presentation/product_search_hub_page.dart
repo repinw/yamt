@@ -192,7 +192,7 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
                 sourceKey: sourceKey,
                 result: result,
                 newKey: row.ownProductKey,
-                typed: row.typedTake?.amount,
+                typed: row.typedTake,
               ),
         );
         if (saved && mounted) _closeHub(true);

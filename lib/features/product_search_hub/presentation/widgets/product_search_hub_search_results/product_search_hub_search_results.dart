@@ -3,6 +3,8 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
+import 'package:yamt/features/product_search_hub/application/'
+    'product_search_row_end.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_section_heading.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -21,6 +23,8 @@ class ProductSearchHubSearchResults extends StatelessWidget {
     required this.onRetry,
     required this.nothingFoundActions,
     required this.rowBuilder,
+    this.cardLine,
+    this.brandLine,
     this.footer,
     super.key,
   });
@@ -36,6 +40,12 @@ class ProductSearchHubSearchResults extends StatelessWidget {
 
   /// The brand hits.
   final List<ProductSearchRow> brandRows;
+
+  /// The line above the card (K62), if one stands there.
+  final ProductSearchGroupLine? cardLine;
+
+  /// The line beside the heading of the brand hits; null for the usual.
+  final ProductSearchGroupLine? brandLine;
 
   /// Whether the search request is running.
   final bool isSearching;
@@ -76,6 +86,13 @@ class ProductSearchHubSearchResults extends StatelessWidget {
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
           physics: const ClampingScrollPhysics(),
           slivers: [
+            if (cardLine case final line?)
+              SliverToBoxAdapter(
+                child: Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: ProductSearchGroupLineText(line: line),
+                ),
+              ),
             if (cardRows.isNotEmpty)
               SliverToBoxAdapter(
                 child: _TopCard(rows: cardRows, rowBuilder: rowBuilder),
@@ -85,6 +102,7 @@ class ProductSearchHubSearchResults extends StatelessWidget {
                 child: ProductSearchSectionHeading(
                   title: AppLocalizations.of(context)!
                       .productSearchBrandHeading,
+                  line: brandLine,
                 ),
               ),
               SliverList.separated(

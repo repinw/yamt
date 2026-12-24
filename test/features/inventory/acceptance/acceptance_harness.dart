@@ -305,17 +305,6 @@ Future<void> openMealEatPage(WidgetTester tester) async {
   await settle(tester);
 }
 
-/// Opens the item and taps "Produkt ersetzen" on its eat page.
-Future<void> openReplacePicker(WidgetTester tester) async {
-  await tester.tap(find.byKey(_openKey));
-  await settle(tester);
-  final replace = find.byKey(const Key('eat_item_action_replace'));
-  expect(replace, findsOneWidget, reason: 'the eat page offers the swap');
-  await tester.ensureVisible(replace);
-  await tester.tap(replace);
-  await settle(tester);
-}
-
 /// Opens the item, picks [grams] to eat and taps "Ins Tagebuch".
 Future<void> eatGrams(WidgetTester tester, int grams) async {
   await tester.tap(find.byKey(_openKey));

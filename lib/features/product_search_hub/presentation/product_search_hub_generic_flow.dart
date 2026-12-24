@@ -42,7 +42,7 @@ Future<void> collectProductSearchGenericRow({
     sourceItem: args.item,
   );
   final amount =
-      row.typedTake?.amount ??
+      row.typedTake ??
       (args.isDiary
           ? collectedGenericPortion(food)
           : await _vorratAmount(context, food, row.name!));

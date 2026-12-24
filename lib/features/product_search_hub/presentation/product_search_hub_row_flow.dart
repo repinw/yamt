@@ -57,7 +57,7 @@ Future<bool> openProductSearchRow({
   required ProductSearchHubSourceBlocker isSourceBlocked,
   required ProductSearchHubResultCompleter completeResult,
 }) async {
-  final typed = row.typedTake?.amount;
+  final typed = row.typedTake;
   if (args.isDiary && isCollecting) {
     final packs = await ProviderScope.containerOf(
       context,

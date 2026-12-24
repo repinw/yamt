@@ -189,11 +189,12 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(
+              padding: EdgeInsets.fromLTRB(
                 AppSpacing.xl,
                 AppSpacing.xs,
                 AppSpacing.xl,
-                AppSpacing.xs,
+                // A line above the card takes this room (K58).
+                search.cardLine == null ? AppSpacing.xs : 0,
               ),
               child: ProductSearchHubTopBar(
                 hint: collection.isEmpty
@@ -227,6 +228,8 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                       ? ProductSearchHubSearchResults(
                           cardRows: cardRows,
                           brandRows: brandRows,
+                          cardLine: search.cardLine,
+                          brandLine: search.brandLine,
                           isSearching: search.isSearching,
                           hasFailed: search.hasFailed,
                           isOffline: isOffline,
@@ -281,6 +284,7 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
       ProductSearchRowTile(
         row: row,
         isDiary: args.isDiary,
+        listed: search.typedMacros,
         isCollected: collection.keyOf(row) != null,
         onTap: () => onRowSelected(row),
         // No plus where the cook looks for one food (K28).

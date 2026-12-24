@@ -86,9 +86,9 @@ void main() {
         off.searchedQueries.map((query) => query.toLowerCase().trim()),
         contains(word),
       );
+      expect(find.text('für $bar'), findsOneWidget, reason: 'the line');
       await collect(tester, 'Bio');
       expect(inBar(bar), findsOneWidget, reason: 'the bar, not the line');
-      expect(find.text('für $bar'), findsOneWidget, reason: 'the line');
     });
   }
 
