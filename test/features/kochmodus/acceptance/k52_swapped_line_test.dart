@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_assign_page.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
@@ -261,8 +262,9 @@ void main() {
       await tester.tap(find.byKey(KochmodusPortionLine.removeKey('line-0')));
       await harness.idle(tester);
 
-      expect(find.byType(SnackBar), findsOneWidget);
-      final message = joined(tester, find.byType(SnackBar));
+      final snack = find.byKey(KochmodusActionFlow.lineRemovedKey);
+      expect(snack, findsOneWidget);
+      final message = joined(tester, snack);
       expect(message, contains('Chinakohl'));
       expect(message, isNot(contains('Spitzkohl')));
 
@@ -442,7 +444,7 @@ void main() {
           ),
         ],
         pots: CookPotsChosen(pots: const [pan], inCans: false),
-      ).withSwap('line-0', 'Chinakohl');
+      ).withSwap('line-0', 'Chinakohl').copyWith(step: CookRunStep.cook);
       await harness.store(tester, run);
       await harness.pumpRun(tester, run.id, locale: const Locale('de'));
 
