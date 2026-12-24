@@ -1183,7 +1183,7 @@ void main() {
 
     // The meal shows its rows on the page, with its own link for more.
     expect(find.text('Milk + Oats'), findsOneWidget);
-    expect(find.byKey(EatCombineSection.removeHubItemKey), findsOneWidget);
+    expect(find.byKey(const Key('eat_ingredient_remove_a')), findsOneWidget);
     expect(find.byKey(EatCombineSection.addKey), findsOneWidget);
     expect(find.byKey(EatItemActionsCard.combineKey), findsNothing);
     expect(find.byKey(EatItemActionsCard.inedibleKey), findsNothing);
@@ -1556,11 +1556,11 @@ void main() {
     );
     expect(find.text('Milk + Oats'), findsOneWidget);
 
-    await _tapVisible(tester, find.byKey(EatCombineSection.removeHubItemKey));
+    await _tapVisible(tester, find.byKey(const Key('eat_ingredient_remove_a')));
 
     expect(find.text('Milk + Oats'), findsNothing);
     expect(find.text('total 100\u00A0g'), findsOneWidget);
-    expect(find.byKey(EatCombineSection.removeHubItemKey), findsNothing);
+    expect(find.byKey(const Key('eat_ingredient_remove_a')), findsNothing);
 
     // The selection starts without the hub's item; it can join again.
     await _tapVisible(tester, find.byKey(EatCombineSection.addKey));

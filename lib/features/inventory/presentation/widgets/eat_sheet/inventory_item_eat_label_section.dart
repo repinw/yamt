@@ -10,119 +10,84 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_state.dart';
 import 'package:yamt/features/inventory/presentation/formatters/inventory_nutrition_format.dart';
-import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_head.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The header of the eat page of [item]: its name, brand, stock and picture.
-/// [brand], [caption] and [imageBytes] stand in place of the item's own.
-/// With a [topRow] the picture stands in the corner of the page, and a given
-/// [brand] stays above the name.
-EatPageHeader inventoryItemEatHeader({
-  required AppLocalizations l10n,
+/// The rows of the nutrition table of the amount in [state]; none for a food
+/// without values.
+List<NutritionFactsRow> inventoryItemEatFacts(
+  BuildContext context,
+  InventoryItemEatSheetState state,
+) {
+  final nutrition = state.nutrition;
+  return nutrition == null
+      ? const <NutritionFactsRow>[]
+      : nutritionFactsRows(
+          context,
+          eaten: nutrition.eaten,
+          per100: nutrition.per100,
+          unknownEaten: AppLocalizations.of(context)!.eatPageAmountUnknown,
+        );
+}
+
+/// The head of the eat page of [item]: its name, brand, stock and picture.
+/// [caption] and [imageBytes] stand in place of the item's own, and an
+/// [overline] in place of the brand.
+EatHead inventoryItemEatHead(
+  BuildContext context,
+  WidgetRef ref, {
   required InventoryItemEatSheetState state,
   required InventoryItem item,
-  required String? icon,
-  required String? brand,
+  required String? overline,
   required String? caption,
   required Uint8List? imageBytes,
   required bool canChangeIcon,
-  EatPageTopRow? topRow,
-}) => EatPageHeader(
-  topRow: topRow,
-  overline: topRow == null ? null : brand,
-  canChangeIcon: canChangeIcon,
-  title: item.name,
-  // In the corner layout the given [brand] is the overline instead.
-  brand: brand == null ? item.brand : (topRow == null ? brand : null),
-  caption:
-      caption ??
-      (state.calculator.hasOpenStock
-          ? null
-          : l10n.eatPageInStock(state.stockLabel(l10n))),
-  imageUrl: item.imageUrl,
-  imageBytes: imageBytes,
-  fallbackKey: const Key('inventory_item_eat_sheet_hero_fallback'),
-  heroTag: HeroTags.stockItemImage(item.id),
-  fallbackLetter: inventoryPictureLetter(item.name),
-  icon: icon,
-);
+}) {
+  final l10n = AppLocalizations.of(context)!;
+  return EatHead(
+    name: item.name,
+    facts: inventoryItemEatFacts(context, state),
+    overline: overline,
+    brand: overline == null ? item.brand : null,
+    caption:
+        caption ??
+        (state.calculator.hasOpenStock ? null : state.stockLine(l10n)),
+    imageUrl: item.imageUrl,
+    imageBytes: imageBytes,
+    icon: ref.watch(
+      itemIconsProvider.select((known) => inventoryItemIcon(item, known)),
+    ),
+    heroTag: HeroTags.stockItemImage(item.id),
+    canChangeIcon: canChangeIcon,
+  );
+}
 
-/// Head of the item eat page: the item header and its nutrition label.
-class InventoryItemEatLabelSection extends ConsumerWidget {
-  /// Creates the section for [item] in [state].
-  const new({
-    required this.item,
-    required this.state,
-    this.brand,
-    this.caption,
-    this.imageBytes,
-    this.belowHeader,
-    this.canChangeIcon = false,
-    this.showsHeader = true,
-    super.key,
-  });
-
-  /// Whether the item header stands above the label; off where the page has
-  /// it as its head.
-  final bool showsHeader;
-
-  /// Whether a tap on the picture opens "Icon ändern", as on the Vorrat page.
-  final bool canChangeIcon;
-
-  /// The eaten item.
-  final InventoryItem item;
+/// The nutrition label of the item eat page.
+class InventoryItemEatLabelSection extends StatelessWidget {
+  /// Creates the label of the amount in [state].
+  const new({required this.state, this.above, super.key});
 
   /// The eat page state.
   final InventoryItemEatSheetState state;
 
-  /// Line above the name in place of the item's brand.
-  final String? brand;
-
-  /// Line under the name in place of the stock.
-  final String? caption;
-
-  /// Local image in place of the item's image.
-  final Uint8List? imageBytes;
-
-  /// Content between the header and the nutrition label.
-  final Widget? belowHeader;
+  /// Content above the label, such as the preparation chips of an AI food.
+  final Widget? above;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final nutrition = state.nutrition;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.xxl,
       children: [
-        if (showsHeader)
-          inventoryItemEatHeader(
-            l10n: l10n,
-            state: state,
-            item: item,
-            icon: ref.watch(
-              itemIconsProvider.select(
-                (known) => inventoryItemIcon(item, known),
-              ),
-            ),
-            brand: brand,
-            caption: caption,
-            imageBytes: imageBytes,
-            canChangeIcon: canChangeIcon,
-          ),
-        ?belowHeader,
+        ?above,
         if (nutrition != null)
           EatLabelTable(
             key: const Key('inventory_item_nutrition_table'),
-            rows: nutritionFactsRows(
-              context,
-              eaten: nutrition.eaten,
-              per100: nutrition.per100,
-              unknownEaten: l10n.eatPageAmountUnknown,
-            ),
+            rows: inventoryItemEatFacts(context, state),
             per100Header: l10n.caloriesEntryPer100Label(
               state.nutritionUnit(l10n),
             ),

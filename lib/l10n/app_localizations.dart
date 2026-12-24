@@ -1816,6 +1816,12 @@ abstract class AppLocalizations {
   /// **'{brand} · {details}'**
   String eatPageHeadLine(String brand, String details);
 
+  /// First line of the macros at the top of an eat page at large text: the energy of the entered amount; {value} is already formatted, for example '170 kcal' or '–'.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy {value}'**
+  String eatPageHeadEnergy(String value);
+
   /// No description provided for @eatPotWeighTitle.
   ///
   /// In en, this message translates to:

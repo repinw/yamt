@@ -1161,6 +1161,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String eatPageHeadEnergy(String value) {
+    return 'Energy $value';
+  }
+
+  @override
   String get eatPotWeighTitle => 'Pot on the scale';
 
   @override

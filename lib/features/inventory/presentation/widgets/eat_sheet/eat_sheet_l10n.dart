@@ -3,6 +3,7 @@ import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/domain/eat_portion.dart';
+import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_state.dart';
 import 'package:yamt/features/inventory/presentation/inventory_amount_unit_l10n.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -99,6 +100,20 @@ extension InventoryItemEatSheetTexts on InventoryItemEatSheetState {
     return l10n.inventoryEatSheetAmountWithUnit(
       calculator.formatInventoryAmount(calculator.maxAmount),
       stockUnit(l10n),
+    );
+  }
+
+  /// The stock as the line under the name gives it, such as "3 Stück im
+  /// Vorrat".
+  String stockLine(AppLocalizations l10n) {
+    final amount = calculator.maxAmount;
+    return l10n.eatPageInStock(
+      calculator.inventoryAmountUnit == InventoryAmountUnit.piece
+          ? l10n.inventoryEatSheetPiecesHeader(
+              amount / calculator.inventoryAmountScale,
+              calculator.formatInventoryAmount(amount),
+            )
+          : stockLabel(l10n),
     );
   }
 

@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 
-/// The one lime action of the page: the label, and the calories of the
-/// entered amount in a small tag. Without a tag the label stands in the middle.
+/// The one lime action of the page: the label, centred, or with the calories
+/// of the entered amount in a small tag at its end.
 class EatPageConfirmButton extends StatelessWidget {
   /// Creates the button.
   const new({
@@ -41,6 +41,7 @@ class EatPageConfirmButton extends StatelessWidget {
       ),
       child: LayoutBuilder(
         builder: (context, constraints) => Row(
+          // A label alone stands centred.
           mainAxisAlignment: trailingText == null
               ? MainAxisAlignment.center
               : MainAxisAlignment.spaceBetween,
@@ -51,7 +52,9 @@ class EatPageConfirmButton extends StatelessWidget {
             Flexible(
               child: FittedBox(
                 fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
+                alignment: trailingText == null
+                    ? Alignment.center
+                    : Alignment.centerLeft,
                 child: Text(label, maxLines: 1),
               ),
             ),

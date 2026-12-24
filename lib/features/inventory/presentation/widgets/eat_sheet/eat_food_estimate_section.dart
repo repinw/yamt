@@ -11,6 +11,8 @@ import 'package:yamt/features/inventory/presentation/controllers/inventory_item_
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_chip.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_components_list.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ingredient.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ingredient_list.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_label_section.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -24,35 +26,38 @@ String foodEstimateLevelLabel(AppLocalizations l10n, FoodEstimateLevel level) {
   };
 }
 
-/// Ingredient lines of [grams] of [estimate] prepared at [level].
-List<EatComponentLine> foodEstimateComponents(
+/// The rows of list A for [grams] of [estimate] prepared at [level]; a line
+/// of an estimate lists its kcal alone.
+List<EatIngredient> foodEstimateIngredients(
   AppLocalizations l10n,
   FoodEstimate estimate,
   FoodEstimateLevel level, {
   required num? grams,
 }) {
+  final lines = estimate.ingredientsAt(level, grams: (grams ?? 0).toDouble());
+  final ids = eatRowIds([for (final line in lines) line.name]);
   return [
-    for (final ingredient in estimate.ingredientsAt(
-      level,
-      grams: (grams ?? 0).toDouble(),
-    ))
-      (
-        name: ingredient.name,
+    for (final (index, line) in lines.indexed)
+      EatIngredient(
+        id: ids[index],
+        food: eatFoodPicture(line.name),
         amount: eatComponentAmount(
           l10n,
-          ingredient.grams.roundToDouble(),
+          line.grams.roundToDouble(),
           InventoryAmountUnit.gram,
         ),
-        kcal: ingredient.kcal,
+        kcal: line.kcal,
+        fat: null,
+        carbs: null,
+        protein: null,
       ),
   ];
 }
 
-/// Head of the eat page of an AI food (#763): its header, the preparation
-/// chips and its nutrition label. A chip saves its level on the item and
-/// hands the saved item to [onSaved].
+/// The preparation chips of an AI food (#763) over its nutrition label. A
+/// chip saves its level on the item and hands the saved item to [onSaved].
 class EatFoodEstimateHeader extends ConsumerStatefulWidget {
-  /// Creates the head for [item], which has an AI estimate.
+  /// Creates the chips and label for [item], which has an AI estimate.
   const new({
     required this.item,
     required this.enabled,
@@ -93,16 +98,13 @@ class _EatFoodEstimateHeaderState extends ConsumerState<EatFoodEstimateHeader> {
     final item = widget.item;
     final current = item.productSnapshot.aiEstimate?.level;
     return InventoryItemEatLabelSection(
-      canChangeIcon: true,
-      item: item,
       state: ref.watch(
         inventoryItemEatSheetControllerProvider(
           item: item,
           names: eatPortionNames(l10n),
         ),
       ),
-      brand: l10n.foodEstimateOverline,
-      belowHeader: Wrap(
+      above: Wrap(
         spacing: AppSpacing.xs,
         children: [
           for (final level in FoodEstimateLevel.values)
@@ -166,8 +168,8 @@ class EatFoodEstimateIngredients extends ConsumerWidget {
         names: eatPortionNames(AppLocalizations.of(context)!),
       ).select((state) => state.nutrition?.amount),
     );
-    return EatComponentsList(
-      components: foodEstimateComponents(
+    return EatIngredientList(
+      ingredients: foodEstimateIngredients(
         AppLocalizations.of(context)!,
         saved.estimate,
         saved.level,

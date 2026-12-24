@@ -1,264 +1,149 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/utils/no_break_space.dart';
-import 'package:yamt/core/widgets/app_item_icon_button.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_corner_name_style.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_corner_picture.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_image_tile.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_head.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_head_macros.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_head_title.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_top_row_layout.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The top row of an eat page as [EatPageHeader] places it in the corner
-/// layout: close, the day and meal control, and "Planen".
+/// Key of the part of an eat page that scrolls.
+const eatPageScrollKey = Key('eat_page_scroll_part');
+
+/// The parts of the top row of an eat page: close, the day and meal control,
+/// and "Planen".
 typedef EatPageTopRow = ({Widget close, Widget when, Widget? plan});
 
-/// Head of the eat page: a tilted image tile, the brand, the name and a
-/// short caption.
+/// The head of an eat page above the part that scrolls: the top row, the
+/// picture with the name, and the three macros. The head stays in place;
+/// [child] scrolls below it.
 ///
-/// With a [topRow] it is the whole head of the page instead: the top row,
-/// the picture flush in the top right corner, the large name beside it and
-/// one small line with the brand and the caption under it.
-class EatPageHeader extends StatelessWidget {
-  /// Creates the header.
+/// A head that would take too much of the page keeps only the top row and the
+/// macros; picture and name then scroll with [child].
+class EatPageHeader extends StatefulWidget {
+  /// Creates the head of [head] above [child].
   const new({
-    required this.title,
-    this.brand,
-    this.caption,
-    this.imageUrl,
-    this.imageBytes,
-    this.collageImageUrls = const <String?>[],
-    this.imageKey,
-    this.fallbackKey,
-    this.heroTag,
-    this.fallbackLetter,
-    this.icon,
-    this.canChangeIcon = false,
-    this.topRow,
-    this.overline,
+    required this.head,
+    required this.topRow,
+    required this.child,
     super.key,
   });
 
-  /// Small line above the name in the corner layout that is no brand, such as
-  /// "AI estimate"; it does not join the line under the name.
-  final String? overline;
+  /// What the head shows.
+  final EatHead head;
 
-  /// Whether a tap on a picture without a photo opens "Icon ändern" for
-  /// [title].
-  final bool canChangeIcon;
+  /// The parts of the top row.
+  final EatPageTopRow topRow;
 
-  /// Food name.
-  final String title;
+  /// The part of the page that scrolls.
+  final Widget child;
 
-  /// Brand, shown small above the name.
-  final String? brand;
+  @override
+  State<EatPageHeader> createState() => _EatPageHeaderState();
+}
 
-  /// Line under the name, such as the stock.
-  final String? caption;
-
-  /// Image address.
-  final String? imageUrl;
-
-  /// Local image.
-  final Uint8List? imageBytes;
-
-  /// Product images of several foods, shown without an own image.
-  final List<String?> collageImageUrls;
-
-  /// Key of the image tile.
-  final Key? imageKey;
-
-  /// Key of the placeholder icon shown without an image.
-  final Key? fallbackKey;
-
-  /// Hero tag of the image tile, so an image from the page below flies
-  /// into it. No hero without a tag.
-  final Object? heroTag;
-
-  /// Letter shown without an image instead of the fallback icon; the Vorrat
-  /// rows show the same letter, so a hero flight does not switch it.
-  final String? fallbackLetter;
-
-  /// Name of the drawn icon, shown in place of the letter; the Vorrat rows
-  /// show the same one.
-  final String? icon;
-
-  /// The top row of the page, which the corner layout places.
-  final EatPageTopRow? topRow;
+class _EatPageHeaderState extends State<EatPageHeader> {
+  // Global, so the sizes can be read and the picture keeps its state when it
+  // moves into the scrolling part.
+  final _topRowKey = GlobalKey();
+  final _titleKey = GlobalKey();
+  final _macrosKey = GlobalKey();
+  var _isTooTall = false;
 
   @override
   Widget build(BuildContext context) {
-    final brandText = switch (brand?.trim()) {
-      final text? when text.isNotEmpty => text,
-      _ => null,
-    };
-    return switch (topRow) {
-      final row? => _corner(context, row, brandText),
-      null => _beside(context, brandText),
-    };
-  }
-
-  /// [child] with the hero flight and "Icon ändern".
-  Widget _interactive(Widget child) {
-    var picture = switch (heroTag) {
-      final tag? => Hero(tag: tag, child: child),
-      null => child,
-    };
-    if (canChangeIcon && imageBytes == null) {
-      picture = AppItemIconButton(
-        name: title,
-        icon: icon,
-        imageUrl: imageUrl,
-        child: picture,
-      );
-    }
-    return picture;
-  }
-
-  Widget _name(BuildContext context, TextStyle? style) => Text(
-    keepNumbersWithUnits(title),
-    style: style?.copyWith(color: FoodLabelColors.of(context).ink, height: 1),
-  );
-
-  Widget _small(BuildContext context, String text) => Text(
-    text,
-    style: Theme.of(context).textTheme.bodySmall
-        ?.copyWith(color: FoodLabelColors.of(context).muted),
-  );
-
-  Widget _corner(BuildContext context, EatPageTopRow row, String? brandText) {
     final l10n = AppLocalizations.of(context)!;
-    final inset = MediaQuery.paddingOf(context).top;
-    final line = switch ((brandText, caption)) {
-      (final brand?, final caption?) => l10n.eatPageHeadLine(brand, caption),
-      (final brand, final caption) => brand ?? caption,
-    };
-    final topRow = Padding(
-      // "Planen" stands at the right end, over the picture, and moves under
-      // the pill when both do not fit.
-      padding: const EdgeInsets.only(left: AppSpacing.xs, right: AppSpacing.md),
-      child: EatTopRowLayout(
-        close: row.close,
-        when: row.when,
-        plan: row.plan,
-        whenAtStart: true,
+    final head = widget.head;
+    final asRows = eatHeadUsesRows(context);
+    final showsEnergy = asRows || _isTooTall;
+    final title = KeyedSubtree(
+      key: _titleKey,
+      child: EatHeadTitle(
+        head: head,
+        kcal: showsEnergy ? null : eatHeadKcal(l10n, head.facts),
       ),
     );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final side = math.min(
-          constraints.maxWidth * AppFoodLabel.cornerPictureShare,
-          AppFoodLabel.cornerPicture,
-        );
-        final beside =
-            constraints.maxWidth - AppSpacing.xxl - side - AppSpacing.xs;
-        final (:style, :isBelow) = eatCornerNameStyle(
-          context,
-          keepNumbersWithUnits(title),
-          beside: beside,
-          full: constraints.maxWidth - 2 * AppSpacing.xxl,
-        );
-        final name = Padding(
-          padding: EdgeInsets.only(
-            left: AppSpacing.xxl,
-            right: isBelow ? AppSpacing.xxl : side + AppSpacing.xs,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.xs,
-            children: [
-              if (overline case final text?) _small(context, text),
-              _name(context, style),
-              if (line != null) _small(context, line),
-            ],
-          ),
-        );
-        return Stack(
-          children: [
-            Positioned(
-              top: 0,
-              right: 0,
-              width: side,
-              height: side,
-              child: _interactive(
-                EatCornerPicture(
-                  key: imageKey,
-                  name: fallbackLetter ?? title,
-                  size: side,
-                  // Below the close button, the pill and "Planen".
-                  clearance: inset + AppSpacing.xs + kMinInteractiveDimension,
-                  imageUrl: imageUrl,
-                  imageBytes: imageBytes,
-                  collageImageUrls: collageImageUrls,
-                  fallbackKey: fallbackKey,
-                  icon: icon,
-                ),
-              ),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.md,
-              children: [
-                ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: side),
-                  child: Padding(
-                    padding: EdgeInsets.only(top: inset + AppSpacing.xs),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: AppSpacing.md,
-                      children: [topRow, if (!isBelow) name],
-                    ),
-                  ),
-                ),
-                if (isBelow) name,
-              ],
-            ),
-          ],
-        );
-      },
-    );
-  }
+    final (:close, when: day, :plan) = widget.topRow;
+    _fitAfterFrame(MediaQuery.sizeOf(context).height);
 
-  Widget _beside(BuildContext context, String? brandText) {
-    final colors = FoodLabelColors.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    return Row(
-      spacing: AppSpacing.xl,
+    final fixed = Column(
+      key: const Key('eat_head'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _interactive(
-          EatImageTile(
-            key: imageKey,
-            imageUrl: imageUrl,
-            imageBytes: imageBytes,
-            collageImageUrls: collageImageUrls,
-            fallbackKey: fallbackKey,
-            fallbackLetter: fallbackLetter,
-            icon: icon,
+        KeyedSubtree(
+          key: _topRowKey,
+          child: Padding(
+            key: const Key('eat_head_top_row'),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.xs,
+              AppSpacing.xxs,
+              AppSpacing.xxl,
+              AppSpacing.xxs,
+            ),
+            child: EatTopRowLayout(
+              close: close,
+              when: day,
+              plan: plan,
+              whenAtStart: true,
+            ),
           ),
         ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.xs,
-            children: [
-              if (brandText != null)
-                Text(
-                  brandText,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.labelSmall?.copyWith(color: colors.muted),
-                ),
-              _name(context, textTheme.displaySmall),
-              if (caption case final text?) _small(context, text),
-            ],
+        if (!_isTooTall) title,
+        KeyedSubtree(
+          key: _macrosKey,
+          child: EatHeadMacros(
+            facts: head.facts,
+            asRows: asRows,
+            showsEnergy: showsEnergy,
           ),
         ),
       ],
     );
+    final scrolled = SingleChildScrollView(
+      key: eatPageScrollKey,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [if (_isTooTall) title, widget.child],
+      ),
+    );
+
+    // Where the keyboard leaves less room than the head takes, such as on a
+    // small phone, the head scrolls on its own, so that one line of the page
+    // below stays in reach.
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: math.max(
+                0,
+                constraints.maxHeight - AppSizes.minTapTarget,
+              ),
+            ),
+            child: SingleChildScrollView(child: fixed),
+          ),
+          Expanded(child: scrolled),
+        ],
+      ),
+    );
+  }
+
+  /// Moves picture and name into the scrolling part when the whole head is
+  /// taller than its share of the page [height].
+  void _fitAfterFrame(double height) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final parts = [_topRowKey, _titleKey, _macrosKey];
+      final tall = parts.fold(
+        0.0,
+        (sum, key) => sum + (key.currentContext?.size?.height ?? 0),
+      );
+      final isTooTall = tall > height * AppFoodLabel.headShare;
+      if (isTooTall != _isTooTall) setState(() => _isTooTall = isTooTall);
+    });
   }
 }

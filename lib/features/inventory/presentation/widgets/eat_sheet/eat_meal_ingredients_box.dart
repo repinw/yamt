@@ -1,24 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
-import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/core/provider/item_icons.dart';
-import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
-import 'package:yamt/features/inventory/presentation/models/'
-    'inventory_list_entry.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_components_list.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_framed_box.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_image_tile.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_label_title.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_meal_missing_row.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_components_list.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ingredient.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ingredient_list.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_missing_row.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// "Zutaten" box of a meal's detail page: every ingredient with its picture
@@ -27,7 +16,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// ignore them, then the ignored ones struck through, which can still be
 /// filled or opened again. An ingredient whose label lacks values says so,
 /// since the meal's nutrients leave them out.
-class EatMealIngredientsBox extends StatelessWidget {
+class EatMealIngredientsBox extends ConsumerWidget {
   /// Creates the box for [meal].
   const new({
     required this.meal,
@@ -40,7 +29,7 @@ class EatMealIngredientsBox extends StatelessWidget {
 
   /// Key of the x that takes the food of the Vorrat item [itemId] out.
   static ValueKey<String> unassignKey(String itemId) =>
-      ValueKey<String>('eat_meal_unassign_$itemId');
+      ValueKey<String>('eat_ingredient_remove_$itemId');
 
   /// Key of the open row [row].
   static ValueKey<String> openRowKey(String row) =>
@@ -80,57 +69,43 @@ class EatMealIngredientsBox extends StatelessWidget {
   final ValueChanged<PreparedMealComponent>? onUnassign;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
+    final icons = ref.watch(itemIconsProvider);
     final onUnassign = this.onUnassign;
-    final rows = <Widget>[
-      for (final (index, component) in meal.components.indexed)
-        _IngredientRow(
-          key: ValueKey('eat_meal_ingredient_${component.inventoryItemId}'),
-          name: component.name,
-          amount: eatComponentAmount(
-            l10n,
-            preparedMealComponentDisplayAmount(component),
-            component.usedUnit,
-          ),
-          imageUrl: component.imageUrl,
-          itemId: component.inventoryItemId,
-          isIncomplete: component.hasIncompleteNutrition,
-          tiltLeft: index.isEven,
-          removeKey: unassignKey(component.inventoryItemId),
-          onRemove: onUnassign == null ? null : () => onUnassign(component),
-        ),
-      for (final ingredient in meal.pendingRecipeIngredients)
-        EatMealMissingRow(
-          key: openRowKey(ingredient),
-          name: ingredient,
-          isIgnored: false,
-          fillKey: fillKey(ingredient),
-          toggleKey: ValueKey('eat_meal_ignore_$ingredient'),
-          onFill: _bind(onFill, ingredient),
-          onToggle: _bind(onIgnore, ingredient),
-        ),
-      for (final ingredient in meal.ignoredPendingRecipeIngredients)
-        EatMealMissingRow(
-          key: ignoredRowKey(ingredient),
-          name: ingredient,
-          isIgnored: true,
-          fillKey: fillKey(ingredient),
-          toggleKey: unignoreKey(ingredient),
-          onFill: _bind(onFill, ingredient),
-          onToggle: _bind(onUnignore, ingredient),
-        ),
-    ];
-    return EatFramedBox(
+    return EatIngredientList(
       key: const Key('eat_meal_ingredients_box'),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          EatLabelTitle(text: l10n.preparedMealIngredientsTitle),
-          for (final (index, row) in rows.indexed)
-            _Ruled(showRule: index < rows.length - 1, child: row),
-        ],
-      ),
+      ingredients: [
+        for (final component in meal.components)
+          eatMealIngredient(
+            l10n,
+            icons,
+            component,
+            onRemove: onUnassign == null ? null : () => onUnassign(component),
+          ),
+      ],
+      footer: [
+        for (final ingredient in meal.pendingRecipeIngredients)
+          EatMealMissingRow(
+            key: openRowKey(ingredient),
+            name: ingredient,
+            isIgnored: false,
+            fillKey: fillKey(ingredient),
+            toggleKey: ValueKey('eat_meal_ignore_$ingredient'),
+            onFill: _bind(onFill, ingredient),
+            onToggle: _bind(onIgnore, ingredient),
+          ),
+        for (final ingredient in meal.ignoredPendingRecipeIngredients)
+          EatMealMissingRow(
+            key: ignoredRowKey(ingredient),
+            name: ingredient,
+            isIgnored: true,
+            fillKey: fillKey(ingredient),
+            toggleKey: unignoreKey(ingredient),
+            onFill: _bind(onFill, ingredient),
+            onToggle: _bind(onUnignore, ingredient),
+          ),
+      ],
     );
   }
 
@@ -138,107 +113,44 @@ class EatMealIngredientsBox extends StatelessWidget {
       action == null ? null : () => action(row);
 }
 
-class _Ruled extends StatelessWidget {
-  const new({required this.showRule, required this.child});
-
-  final bool showRule;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = FoodLabelColors.of(context);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: showRule ? BorderSide(color: colors.rule) : BorderSide.none,
-        ),
+/// The row of list A for [component] of a meal, with [amount] of it in place
+/// of its whole amount. An ingredient whose label lacks values says so.
+EatIngredient eatMealIngredient(
+  AppLocalizations l10n,
+  KnownItemIcons icons,
+  PreparedMealComponent component, {
+  double? amount,
+  VoidCallback? onRemove,
+}) {
+  final itemId = component.inventoryItemId;
+  final whole = preparedMealComponentDisplayAmount(component);
+  final share = amount == null || whole <= 0 ? 1.0 : amount / whole;
+  final label = component.sourceItemSnapshot.nutrition;
+  double? value(double total, double? per100) =>
+      switch (eatListedValue(total, per100)) {
+        final total? => total * share,
+        null => null,
+      };
+  return EatIngredient(
+    id: itemId,
+    food: eatFoodPicture(
+      component.name,
+      imageUrl: component.imageUrl,
+      icon: icons.shownIcon(
+        component.name,
+        icons.ofItem(itemId) ?? component.sourceItemSnapshot.icon,
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-        child: child,
-      ),
-    );
-  }
-}
-
-class _IngredientRow extends ConsumerWidget {
-  const new({
-    required this.name,
-    required this.amount,
-    required this.imageUrl,
-    required this.itemId,
-    required this.isIncomplete,
-    required this.tiltLeft,
-    required this.removeKey,
-    required this.onRemove,
-    super.key,
-  });
-
-  final String name;
-  final String amount;
-  final String? imageUrl;
-  final String itemId;
-
-  /// Whether the ingredient's label lacks nutrition values.
-  final bool isIncomplete;
-  final bool tiltLeft;
-  final Key removeKey;
-  final VoidCallback? onRemove;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final colors = FoodLabelColors.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final onRemove = this.onRemove;
-    // The icon of the Vorrat item it comes from, else of a same-named one.
-    final icon = ref.watch(
-      itemIconsProvider.select(
-        (known) => known.shownIcon(name, known.ofItem(itemId)),
-      ),
-    );
-    return Row(
-      spacing: AppSpacing.md,
-      children: [
-        EatImageTile(
-          imageUrl: imageUrl,
-          size: AppGraphit.rowTile,
-          angle: tiltLeft ? -AppGraphit.pictureTilt : AppGraphit.pictureTilt,
-          fallbackLetter: inventoryPictureLetter(name),
-          icon: icon,
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.xxs,
-            children: [
-              Text(
-                name,
-                style: textTheme.titleSmall?.copyWith(color: colors.ink),
-              ),
-              if (isIncomplete)
-                Text(
-                  l10n.eatPageIngredientNutritionIncomplete,
-                  key: EatMealIngredientsBox.incompleteKey(itemId),
-                  style: textTheme.labelSmall?.copyWith(color: colors.muted),
-                ),
-            ],
-          ),
-        ),
-        Text(
-          amount,
-          style: context
-              .graphitRegularNumberOn(textTheme.bodyMedium)
-              ?.copyWith(color: colors.ink),
-        ),
-        if (onRemove != null)
-          IconButton(
-            key: removeKey,
-            tooltip: AppLocalizations.of(context)!.preparedMealUnassignAction,
-            onPressed: onRemove,
-            icon: Icon(Icons.close_rounded, color: colors.muted),
-          ),
-      ],
-    );
-  }
+    ),
+    amount: eatComponentAmount(l10n, amount ?? whole, component.usedUnit),
+    kcal: value(component.totalKcal, label?.per100Kcal),
+    fat: value(component.totalFat, label?.per100Fat),
+    carbs: value(component.totalCarbs, label?.per100Carbs),
+    protein: value(component.totalProtein, label?.per100Protein),
+    note: component.hasIncompleteNutrition
+        ? l10n.eatPageIngredientNutritionIncomplete
+        : null,
+    noteKey: EatMealIngredientsBox.incompleteKey(itemId),
+    onRemove: onRemove,
+    removeTooltip: l10n.preparedMealUnassignAction,
+  );
 }

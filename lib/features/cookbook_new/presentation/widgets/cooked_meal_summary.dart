@@ -72,7 +72,6 @@ class CookedMealSummary extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         if (meal.components.isNotEmpty)
           EatComponentsList(
-            initiallyExpanded: true,
             components: [
               for (final component in meal.components)
                 (

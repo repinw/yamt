@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
-import 'package:yamt/features/calories/domain/combined_calorie_entry.dart';
 import 'package:yamt/features/inventory/application/inventory_combined_eat_service.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
@@ -16,7 +16,7 @@ import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_r
 import 'package:yamt/features/inventory/presentation/models/inventory_meal_food_pick.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_combine_section.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_food_estimate_section.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_header.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_hub_meal_head.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_table.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_sheet_body.dart';
@@ -162,6 +162,7 @@ class _InventoryItemHubPageState extends ConsumerState<InventoryItemHubPage> {
             includesHub: includesHub,
           );
     final hasMealRuler = inventoryItemUsesFixedCalorieUnit(_item);
+    final aiFood = meal == null && _item.productSnapshot.aiEstimate != null;
     return InventoryItemEatSheetBody(
       // A new item starts a new eat page, see [_takeItem].
       key: ValueKey(_item),
@@ -172,28 +173,28 @@ class _InventoryItemHubPageState extends ConsumerState<InventoryItemHubPage> {
           ? InventoryItemEatSheetIntent.logOnly
           : InventoryItemEatSheetIntent.storeAsMeal,
       confirmLabel: picks.isEmpty ? null : l10n.eatPageCombineStore,
-      mealKcal: meal == null ? null : (kcal: meal.total.kcal),
       addMoreActionText: picks.isEmpty ? null : l10n.eatPageCombineConfirm,
-      header: meal != null
-          ? EatMealHeader(
-              title: combinedFoodName([
-                if (includesHub) _item.name,
-                for (final pick in picks) pick.item.name,
-              ]),
+      mealHead: meal == null
+          ? null
+          : eatHubMealHead(
+              context,
+              ref.watch(itemIconsProvider),
+              meal: meal,
               foods: [
                 if (includesHub) _item,
                 for (final pick in picks) pick.item,
               ],
-            )
-          : _item.productSnapshot.aiEstimate == null
-          ? null
-          : EatFoodEstimateHeader(
+            ),
+      headerBrand: aiFood ? l10n.foodEstimateOverline : null,
+      header: aiFood
+          ? EatFoodEstimateHeader(
               item: _item,
               enabled: !_isRunning,
               onSaving: (saving) =>
                   mounted ? setState(() => _isRunning = saving) : null,
               onSaved: _takeItem,
-            ),
+            )
+          : null,
       offersPlanDays: true,
       // In a meal the hub item's row carries its ruler.
       showAmount: meal == null || (includesHub && !hasMealRuler),
@@ -222,8 +223,7 @@ class _InventoryItemHubPageState extends ConsumerState<InventoryItemHubPage> {
             ),
           // Portions are set in the meal's "Gekocht" step.
           if (meal != null) EatMealTable(meal: meal),
-          if (meal == null && _item.productSnapshot.aiEstimate != null)
-            EatFoodEstimateIngredients(item: _item),
+          if (aiFood) EatFoodEstimateIngredients(item: _item),
           actions,
         ],
       ),

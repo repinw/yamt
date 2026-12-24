@@ -11,34 +11,68 @@ abstract final class AppFoodLabel {
   /// tile edge.
   static const double imageFallbackIconShare = 40 / imageTile;
 
-  /// Edge length of one food image in a meal header.
-  static const double mealImageTile = 56;
-
-  /// How far the images of a meal header overlap.
-  static const double mealImageOverlap = 18;
-
-  /// Most images shown in a meal header.
-  static const int mealHeaderImages = 4;
-
-  /// Most lines of the meal name in a meal header.
-  static const int mealTitleLines = 3;
-
-  /// Line height of the meal name in a meal header, as a factor of the
-  /// font size.
-  static const double mealTitleLineHeight = 1.05;
-
   /// Step of the amount ruler of a food in a meal.
   static const double mealRulerStep = 5;
 
-  /// Edge length of the picture in the top right corner of the eat page, as
-  /// a share of the page width.
-  static const double cornerPictureShare = 0.42;
+  /// Width of the picture piece in the head of an eat page.
+  static const double headPicture = 112;
 
-  /// Largest edge length of that picture.
-  static const double cornerPicture = 172;
+  /// Height of that picture above its kcal strip.
+  static const double headPictureHeight = 88;
 
-  /// Opacity of the flat veil over that picture, behind the status bar.
-  static const double cornerScrimAlpha = 0.6;
+  /// Height of the kcal strip under the head picture.
+  static const double headKcalBar = 28;
+
+  /// Gap between the head picture and the name.
+  static const double headGap = 14;
+
+  /// Space between the top row and the head picture.
+  static const double headPictureTop = 6;
+
+  /// Font size of the name in the head.
+  static const double headName = 26;
+
+  /// Font size of a head name that takes more than [headNameLines] lines.
+  static const double headNameLong = 22;
+
+  /// Lines a head name may take in [headName] size.
+  static const int headNameLines = 2;
+
+  /// Line height of the head name, as a factor of the font size.
+  static const double headNameLineHeight = 1.12;
+
+  /// Font size of the small line under the head name and of the macro words.
+  static const double headSmallText = 13;
+
+  /// Line height of the macro values and words in the head.
+  static const double headMacroLineHeight = 1.05;
+
+  /// Space above the macros that stand side by side.
+  static const double headMacrosTop = 14;
+
+  /// Gap between two macros side by side, and between a row's picture piece
+  /// and its name.
+  static const double headMacroGap = 10;
+
+  /// Width of the carbs column beside the other two, which its long word
+  /// needs.
+  static const double headCarbsColumn = 1.25;
+
+  /// Largest share of the page height that the head takes while it stays in
+  /// place as a whole.
+  static const double headShare = 0.45;
+
+  /// Height of the picture in an ingredient row.
+  static const double rowPicture = 36;
+
+  /// Height of the kcal strip under it.
+  static const double rowKcalBar = 18;
+
+  /// Corner radius of the picture piece of an ingredient row.
+  static const double rowPictureRadius = 10;
+
+  /// Line height of the amount in an ingredient row.
+  static const double rowAmountLineHeight = 1.05;
 
   /// Width of the thick outlines.
   static const double outline = 2;

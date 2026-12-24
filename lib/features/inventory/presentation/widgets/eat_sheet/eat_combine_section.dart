@@ -1,6 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
+import 'package:yamt/core/domain/known_item_icons.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/features/inventory/domain/eat_amount_step.dart';
 import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -11,10 +13,9 @@ import 'package:yamt/features/inventory/presentation/controllers/inventory_item_
 import 'package:yamt/features/inventory/presentation/inventory_amount_unit_l10n.dart';
 import 'package:yamt/features/inventory/presentation/inventory_combine_pick_flow.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_result.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_combine_food_row.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_framed_box.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_inline_amount_field.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ruler.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_combine_row.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ingredient.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ingredient_list.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_text_link.dart';
@@ -36,18 +37,15 @@ class EatCombineSection extends ConsumerStatefulWidget {
     super.key,
   });
 
-  /// Key of the hub item's remove button.
-  static const removeHubItemKey = Key('eat_combine_remove_hub_item');
-
   /// Key of the link that adds a food.
-  static const addKey = Key('eat_combine_add');
+  static const addKey = Key('eat_ingredient_add');
 
   /// Key of the tappable amount in the row of the food [itemId].
-  static Key amountKey(String itemId) => Key('eat_combine_amount_$itemId');
+  static Key amountKey(String itemId) => Key('eat_ingredient_amount_$itemId');
 
   /// Key of the amount field in the row of the food [itemId].
   static Key amountFieldKey(String itemId) =>
-      Key('eat_combine_amount_field_$itemId');
+      Key('eat_ingredient_amount_field_$itemId');
 
   /// The hub's item.
   final InventoryItem hubItem;
@@ -104,56 +102,57 @@ class _EatCombineSectionState extends ConsumerState<EatCombineSection> {
       })
       ..listen(_combineProvider, (_, next) => _syncPickAmount(next));
 
-    return EatFramedBox(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (widget.includesHubItem) _hubRow(ref.watch(_hubProvider), l10n),
-          for (final pick in picks) _pickRow(pick, l10n),
-          EatTextLink(
-            buttonKey: EatCombineSection.addKey,
-            label: l10n.eatPageCombineAdd,
-            onPressed: _add,
-          ),
-        ],
-      ),
+    final icons = ref.watch(itemIconsProvider);
+    return EatIngredientList(
+      ingredients: [
+        if (widget.includesHubItem)
+          _hubRow(ref.watch(_hubProvider), icons, l10n),
+        for (final pick in picks) _pickRow(pick, icons, l10n),
+      ],
+      footer: [
+        EatTextLink(
+          buttonKey: EatCombineSection.addKey,
+          label: l10n.eatPageCombineAdd,
+          onPressed: _add,
+        ),
+      ],
     );
   }
 
   /// Row of the hub's item. Its amount is the page's own and is checked
   /// like there: an invalid amount shows its error once the page confirms.
-  EatCombineFoodRow _hubRow(
+  EatIngredient _hubRow(
     InventoryItemEatSheetState hubState,
+    KnownItemIcons icons,
     AppLocalizations l10n,
   ) {
-    final kcal = hubState.nutrition?.eaten.kcal;
+    final eaten = hubState.nutrition?.eaten;
     final hasRuler = inventoryItemUsesFixedCalorieUnit(hubItem);
-    return EatCombineFoodRow(
-      name: hubItem.name,
+    return eatCombineRow(
+      l10n,
+      icons,
+      hubItem,
       amount: hubState.enteredAmountLabel(l10n),
-      kcal: kcal == null ? null : l10n.eatPageKcal(kcal.round()),
+      kcal: eaten?.kcal,
+      fat: eaten?.fat,
+      carbs: eaten?.carbs,
+      protein: eaten?.protein,
       isOpen: _isHubOpen,
-      onTap: () => _toggle(hubItem.id),
-      removeKey: EatCombineSection.removeHubItemKey,
+      onToggle: () => _toggle(hubItem.id),
+      onType: () => _typeAmount(hubItem.id),
       onRemove: widget.onRemoveHubItem,
       // The page's own ruler is hidden in a meal, so its error shows here.
       errorText: hubState.amountError(l10n),
-      amountKey: EatCombineSection.amountKey(hubItem.id),
-      onAmountTap: hasRuler ? () => _typeAmount(hubItem.id) : null,
-      amountField: hasRuler
-          ? _amountField(
-              hubItem.id,
-              hubState.stockUnit(l10n),
-              (text) => ref.read(_hubProvider.notifier).setAmountText(text),
-            )
-          : null,
-      ruler: hasRuler
-          ? EatRuler(
+      editor: hasRuler
+          ? (
+              field: _amount,
+              unitLabel: hubState.stockUnit(l10n),
+              onTyped: (text) =>
+                  ref.read(_hubProvider.notifier).setAmountText(text),
               value: hubState.total ?? 0,
               max: hubState.calculator.rulerMax.toDouble(),
               step: eatAmountStep(hubState.calculator.rulerMax).toDouble(),
-              marks: const <EatRulerMark>[],
-              onChanged: ref.read(_hubProvider.notifier).pickRulerAmount,
+              onDragged: ref.read(_hubProvider.notifier).pickRulerAmount,
             )
           : null,
     );
@@ -161,62 +160,51 @@ class _EatCombineSectionState extends ConsumerState<EatCombineSection> {
 
   /// Row of a picked food. A typed amount the food cannot take shows its
   /// error at once and leaves the amount as it was.
-  EatCombineFoodRow _pickRow(InventoryCombinePick pick, AppLocalizations l10n) {
+  EatIngredient _pickRow(
+    InventoryCombinePick pick,
+    KnownItemIcons icons,
+    AppLocalizations l10n,
+  ) {
     final id = pick.item.id;
     // Only foods counted in grams or milliliters take an amount here.
     final unit = defaultMealFoodAmount(pick.item) == null
         ? null
         : pick.item.amountUnit;
     final isOpen = _openId == id;
-    return EatCombineFoodRow(
-      key: ValueKey<String>(id),
-      name: pick.item.name,
-      amount: pick.component.amountLabel,
-      kcal: l10n.eatPageKcal(pick.component.totalKcal.round()),
+    final label = pick.item.nutrition;
+    final component = pick.component;
+    return eatCombineRow(
+      l10n,
+      icons,
+      pick.item,
+      amount: component.amountLabel,
+      kcal: eatListedValue(component.totalKcal, label?.per100Kcal),
+      fat: eatListedValue(component.totalFat, label?.per100Fat),
+      carbs: eatListedValue(component.totalCarbs, label?.per100Carbs),
+      protein: eatListedValue(component.totalProtein, label?.per100Protein),
       isOpen: isOpen,
-      onTap: () => _toggle(id),
+      onToggle: () => _toggle(id),
+      onType: () => _typeAmount(id),
       onRemove: () => ref.read(_combineProvider.notifier).remove(id),
       errorText: isOpen && _isTypedAmountInvalid
           ? l10n.inventoryReceiptReviewInvalidNumber
           : null,
-      amountKey: EatCombineSection.amountKey(id),
-      onAmountTap: unit == null ? null : () => _typeAmount(id),
-      amountField: unit == null
+      editor: unit == null
           ? null
-          : _amountField(
-              id,
-              unit.localizedName(l10n),
-              (text) => _typePickAmount(id, text),
-            ),
-      ruler: unit == null
-          ? null
-          : EatRuler(
+          : (
+              field: _amount,
+              unitLabel: unit.localizedName(l10n),
+              onTyped: (text) => _typePickAmount(id, text),
               value: pick.request.inventoryAmount.toDouble(),
               max: mealFoodMaxAmount(
                 pick.item,
                 hasOpenStock: pick.searchResult != null,
               ).toDouble(),
               step: AppFoodLabel.mealRulerStep,
-              marks: const <EatRulerMark>[],
-              onChanged: (value) => ref
+              onDragged: (value) => ref
                   .read(_combineProvider.notifier)
                   .setAmount(id, value.round()),
             ),
-    );
-  }
-
-  EatInlineAmountField _amountField(
-    String id,
-    String unitLabel,
-    ValueChanged<String> onChanged,
-  ) {
-    return EatInlineAmountField(
-      fieldKey: EatCombineSection.amountFieldKey(id),
-      label: AppLocalizations.of(context)!.eatPageCombineAmount,
-      unitLabel: unitLabel,
-      controller: _amount.controller,
-      focusNode: _amount.focusNode,
-      onChanged: onChanged,
     );
   }
 

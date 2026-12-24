@@ -5,19 +5,20 @@ import 'package:yamt/core/constants/hero_tags.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/inventory/presentation/controllers/prepared_meal_eat_sheet_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/prepared_meal_eat_sheet_state.dart';
-import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/models/prepared_meal_actions.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_gone_flow.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_components_list.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_head.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ingredient_list.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_detail_sections.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_header.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_ingredients_box.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_plan_days_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_pot_weighing_section.dart';
@@ -128,6 +129,7 @@ class _PreparedMealEatSheetBodyState
             atLeast: nutrition.incomplete,
             unknownEaten: l10n.eatPageMealUnknownValue,
           );
+    final icons = ref.watch(itemIconsProvider);
     final imageRef = maybeLocalImageAssetRef(meal.imageAssetId);
     final imageBytes = imageRef == null
         ? null
@@ -169,22 +171,21 @@ class _PreparedMealEatSheetBodyState
     ];
 
     return EatPageScaffold(
-      head: (topRow) => EatPageHeader(
-        topRow: topRow,
-        title: meal.name,
+      head: EatHead(
+        name: meal.name,
+        facts: facts,
         caption: isInPot
             ? l10n.inventoryMealInPot
             : meal.hasPendingRecipeIngredients
             ? l10n.cookedOpenRows(meal.pendingRecipeIngredients.length)
-            : l10n.eatPageInStock(state.stockLabel(l10n)),
+            : state.stockLine(l10n),
         imageUrl: meal.imageUrl,
         imageBytes: imageBytes,
-        collageImageUrls: [
-          for (final component in meal.components) component.imageUrl,
+        foods: [
+          for (final component in meal.components)
+            eatMealIngredient(l10n, icons, component).food,
         ],
-        imageKey: const Key('prepared_meal_eat_sheet_hero_cover'),
         heroTag: HeroTags.preparedMealImage(meal.id),
-        fallbackLetter: inventoryPictureLetter(meal.name),
       ),
       whenControl: EatWhenMenu(
         loggedAt: state.loggedAt,
@@ -195,10 +196,6 @@ class _PreparedMealEatSheetBodyState
         allowsPlanDays: canPlan,
       ),
       isPlan: state.isPlan,
-      // A reminder of a meal with open rows saves no kcal.
-      kcal: meal.hasPendingRecipeIngredients || state.amount == null
-          ? null
-          : nutrition?.total.kcal,
       confirmButtonKey: const Key('eat_dock_main_button'),
       isDocked: true,
       dockAmount: preparedMealEatDockAmount(
@@ -248,14 +245,10 @@ class _PreparedMealEatSheetBodyState
             onSplit: () => _split(meal),
           )
         else if (state.components.isNotEmpty)
-          EatComponentsList(
-            components: [
+          EatIngredientList(
+            ingredients: [
               for (final (:component, :amount) in state.components)
-                (
-                  name: component.name,
-                  amount: eatComponentAmount(l10n, amount, component.usedUnit),
-                  kcal: null,
-                ),
+                eatMealIngredient(l10n, icons, component, amount: amount),
             ],
           ),
       ],
