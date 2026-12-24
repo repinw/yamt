@@ -224,12 +224,14 @@ List<ProductSearchRow> productSearchRecentRows(
   final stocked = productSearchStockedItems(vorrat)
       .toList()
       .groupListsBy((item) => productSearchFoodKey(item.name, item.brand));
+  final names = recent.groupListsBy((item) => item.name.trim().toLowerCase());
   return [
     for (final item in recent)
       _recentRow(
         item,
         stocked[productSearchFoodKey(item.name, item.brand)] ?? const [],
         milliliterFoods,
+        isNameShared: names[item.name.trim().toLowerCase()]!.length > 1,
       ),
   ];
 }
@@ -237,8 +239,9 @@ List<ProductSearchRow> productSearchRecentRows(
 ProductSearchRow _recentRow(
   InventoryItem item,
   List<InventoryItem> packs,
-  Set<String> milliliterFoods,
-) {
+  Set<String> milliliterFoods, {
+  required bool isNameShared,
+}) {
   final foodKey = productSearchFoodKey(item.name, item.brand);
   final generic = item.genericFood;
   // The weight of a plain food, or of one made only to be eaten, is what was
@@ -257,7 +260,12 @@ ProductSearchRow _recentRow(
       item,
       packs: recipeStockFoods(sameUnit ?? const [], ''),
     ),
-    name: item.name,
+    // A plain food never shows a brand (K17).
+    name: productSearchRecentName(
+      name: item.name,
+      brand: generic == null ? item.brand : null,
+      isShared: isNameShared,
+    ),
     nutrition: item.nutrition,
     imageUrl: item.imageUrl,
     size: size,

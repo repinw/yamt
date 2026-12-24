@@ -46,10 +46,7 @@ class ProductSearchRowValues extends StatelessWidget {
     final isLargeText =
         MediaQuery.textScalerOf(context).scale(1) >
         AppProductSearch.largeTextScale;
-    final name = Text(
-      row.name ?? l10n.productSearchNoBrand,
-      style: textTheme.titleSmall?.copyWith(color: colors.ink),
-    );
+    final name = _Title(row: row, isDiary: isDiary);
     final kcal = switch (row.shownKcal) {
       null => null,
       final kcal => _Kcal(row: row, kcal: kcal),
@@ -89,10 +86,51 @@ class ProductSearchRowValues extends StatelessWidget {
                 l10n.productSearchNutritionMissing,
                 style: textTheme.bodySmall?.copyWith(color: colors.muted),
               ),
-            _RowEnd(row: row, isDiary: isDiary),
+            _RowEnd(row: row),
           ],
         ),
       ],
+    );
+  }
+}
+
+/// The name, and behind it small and grey the package size (K50). One text,
+/// so both wrap together (K41).
+class _Title extends StatelessWidget {
+  const new({required this.row, required this.isDiary});
+
+  final ProductSearchRow row;
+  final bool isDiary;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final textTheme = Theme.of(context).textTheme;
+    final colors = FoodLabelColors.of(context);
+    final name = row.name ?? l10n.productSearchNoBrand;
+    final style = textTheme.titleSmall?.copyWith(color: colors.ink);
+    final size = row.titleSize(isDiary: isDiary);
+    if (size == null) return Text(name, style: style);
+    final line = l10n.inventoryRowInfo(
+      name,
+      productSearchSizeText(l10n, size),
+    );
+    // No-break spaces keep the dot and the size on one line.
+    final behind = line
+        .substring(name.length)
+        .trimLeft()
+        .replaceAll(' ', '\u00A0');
+    return Text.rich(
+      TextSpan(
+        text: name,
+        children: [
+          TextSpan(
+            text: ' $behind',
+            style: textTheme.bodySmall?.copyWith(color: colors.muted),
+          ),
+        ],
+      ),
+      style: style,
     );
   }
 }
@@ -140,19 +178,17 @@ class _Kcal extends StatelessWidget {
 
 /// The right end of the second line (K50).
 class _RowEnd extends StatelessWidget {
-  const new({required this.row, required this.isDiary});
+  const new({required this.row});
 
   final ProductSearchRow row;
-  final bool isDiary;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final textTheme = Theme.of(context).textTheme;
     final colors = FoodLabelColors.of(context);
-    final muted = textTheme.bodySmall?.copyWith(color: colors.muted);
 
-    return switch (row.end(isDiary: isDiary)) {
+    return switch (row.end) {
       null => const SizedBox.shrink(),
       ProductSearchStockEnd(:final stock) => Text(
         l10n.productSearchStock(
@@ -162,17 +198,9 @@ class _RowEnd extends StatelessWidget {
             .graphitRegularNumberOn(textTheme.bodySmall)
             ?.copyWith(color: colors.accentText),
       ),
-      ProductSearchSizeEnd(:final size) => Text(
-        productSearchSizeText(l10n, size),
-        style: muted,
-      ),
-      ProductSearchMilliliterEnd() => Text(
-        l10n.inventoryUnitMilliliter,
-        style: muted,
-      ),
       ProductSearchBasisEnd(:final per100Ml) => Text(
         per100Ml ? l10n.productSearchPer100ml : l10n.productSearchPer100g,
-        style: muted,
+        style: textTheme.bodySmall?.copyWith(color: colors.muted),
       ),
     };
   }

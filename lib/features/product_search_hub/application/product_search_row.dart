@@ -53,13 +53,10 @@ final class ProductSearchHitSource extends ProductSearchRowSource {
 /// A plain food without a brand (#967).
 final class ProductSearchGenericSource extends ProductSearchRowSource {
   /// Creates the source of [food].
-  const new(this.food, {this.namesBasis = false});
+  const new(this.food);
 
   /// The plain food.
   final GenericFood food;
-
-  /// Whether the row says "je 100 g": the first plain food does (K17).
-  final bool namesBasis;
 }
 
 /// A recently picked food ("Zuletzt").
@@ -156,24 +153,31 @@ class ProductSearchRow {
   };
 
   /// The one rule for the right end of the second line (K50), the first case
-  /// that fits; in the diary ([isDiary]) no package size shows. Null for
-  /// nothing. The plain foods on top say their basis instead (K17). While an
-  /// amount is typed, only the rows per 100 below "für …" say one (K62).
-  ProductSearchRowEnd? end({required bool isDiary}) {
-    final view = typedView;
+  /// that fits; null for nothing. While an amount is typed, the rows per 100
+  /// below "für …" say their basis (K62).
+  ProductSearchRowEnd? get end {
     // Also a row that lacks a value: its kcal stay per 100 (K19).
-    if (view != null && view.saysBasis) {
+    if (typedView?.saysBasis ?? false) {
       return ProductSearchBasisEnd(per100Ml: per100Ml);
     }
-    if (!hasPlusValues) return null;
-    if (source case ProductSearchGenericSource(:final namesBasis)
-        when view == null) {
-      return namesBasis ? ProductSearchBasisEnd(per100Ml: per100Ml) : null;
+    final stock = this.stock;
+    return !hasPlusValues || stock == null
+        ? null
+        : ProductSearchStockEnd(stock);
+  }
+
+  /// The package size behind the name (K50). None in the diary ([isDiary]),
+  /// for a plain food (K17), or where the stock text says more.
+  ProductSearchPackageSize? titleSize({required bool isDiary}) {
+    if (isDiary || genericFood != null || (hasPlusValues && stock != null)) {
+      return null;
     }
-    if (stock case final stock?) return ProductSearchStockEnd(stock);
-    if (view?.forAmount != null) return null;
-    if (size case final size? when !isDiary) return ProductSearchSizeEnd(size);
-    return per100Ml && view == null ? const ProductSearchMilliliterEnd() : null;
+    return switch (source) {
+      // A pack that lacks a value shows no stock text, so its size.
+      ProductSearchOwnPackSource(:final newPack) =>
+        parseProductSearchPackageSize(newPack.weight),
+      _ => size,
+    };
   }
 
   /// The barcode by which the row also stands for a pack of the Vorrat (S37):

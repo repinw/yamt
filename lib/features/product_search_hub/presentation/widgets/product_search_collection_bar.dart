@@ -144,7 +144,11 @@ class ProductSearchCollectionBar extends StatelessWidget {
   /// The food collected last and its amount, and below them the kcal of all
   /// in the diary. The Vorrat says the amount below the name instead.
   (String, String, String) _lines(AppLocalizations l10n) {
-    final amount = productSearchBarAmountText(l10n, latest.amount);
+    final amount = productSearchBarAmountText(
+      l10n,
+      latest.amount,
+      pieces: isDiary ? latest.eatenPieces : null,
+    );
     if (!isDiary) return (latest.name, '', amount);
     final kcal = collectedSum(foods, (food) => food.kcal)?.round();
     return (

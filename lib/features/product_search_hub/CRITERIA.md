@@ -875,9 +875,9 @@ as K17 does for generic foods (S23). A row without a brand shows its name
 alone; the brand of the other row already tells them apart. A brand that
 the name already holds, apart from case, is not appended again (S50). A
 generic food never shows a brand (K17). Two rows with the same name and the
-same brand both stay, with the same title; picture and values tell them
-apart; nothing is hidden or merged (cautious reading, see the list of
-"Zuletzt" below).
+same brand: whether "Zuletzt" holds them as one row or two this criterion
+does not change (see the list of "Zuletzt" below); should two stand, both
+keep the same title and nothing is hidden.
 | Rows in "Zuletzt" (name, brand)                     | Rows show                                  |
 | --------------------------------------------------- | ------------------------------------------ |
 | "Birne", Babylove; "Apfel", Vergro                  | "Birne"; "Apfel"                           |
@@ -886,7 +886,6 @@ apart; nothing is hidden or merged (cautious reading, see the list of
 | "Birne", Babylove; "birne", no brand                | "Birne, Babylove"; "birne"                 |
 | "Milch", Weihenstephan; "Gut & Günstig Milch", Gut & Günstig | "Milch"; "Gut & Günstig Milch" (names differ) |
 | "Babylove Birne", Babylove; "Babylove Birne", no brand | "Babylove Birne"; "Babylove Birne" (S50: the brand is in the name) |
-| "Birne", Babylove, twice (two different products)   | "Birne, Babylove"; "Birne, Babylove"       |
 | "Birne", no brand, twice                            | "Birne"; "Birne"                           |
 The plus label, the check mark and the bar name the row as it shows
 ("Birne, Babylove dazunehmen"; bar "Birne, Babylove, 100 g", S89, K24, K40);
@@ -1681,7 +1680,7 @@ generic food. The same holds for that food in "Zuletzt".
 | Way in              | Tap on the own pack row "Apfel" (a generic food in the Vorrat) |
 | ------------------- | -------------------------------------------------------------- |
 | Beleg               | the line gets Apfel as the generic row would give it; no product editor |
-| "Produkt ersetzen"  | Apfel's values show first, as for the generic row, and only "Ersetzen" there replaces (K72; changed 2026-12-24, was: taken at once); no product editor |
+| "Produkt ersetzen"  | Apfel's values show first, as for the generic row, and only "Ersetzen" there replaces (K72; changed 2026-12-24, was: taken at once); no product editor. When the amount cannot be known (the Vorrat cannot be loaded, or the replaced item names no amount), "Ersetzen" asks "Wie viel Apfel?" first and never takes 1 Stück (K73) |
 | Vorrat              | starts with 1 piece (for a food without pieces, such as Mehl: the question for the amount, K36); no product editor |
 | Kombinieren         | Apfel joins as the generic row would give it; no product editor (S53, proposal 2026-12-22, user may object) |
 | Essen               | eaten from the Vorrat, as today                                 |
@@ -2063,6 +2062,10 @@ ergänzen", e.g. "Energydrink ergänzen", user may object).
 In the lists the labels use the product name ("Menge Apfel ändern" and
 "Apfel entfernen" for the row "Vergro"); plus and check mark in the hit row
 stay named by the row ("Vergro dazunehmen", "Vergro ist dabei") (S29).
+(D) A row's title is read as it shows, with its size where K50 puts one
+behind the name ("Vergro · 1 kg"); the labels of plus, check mark and pencil
+keep the name without the size ("Vergro dazunehmen", "Vergro ist dabei",
+"Vergro ergänzen") (proposal 2026-12-24, user may object).
 (D) The screen reader reads an amount as it shows, also "1 Stück, 55 g"
 (K24 (D), G9); the label "Menge Frische Eier ändern" does not change.
 | back arrow of the list            | "Zurück zur Suche"           |
@@ -2255,7 +2258,7 @@ shows (Fund F11). A long name wraps as K41 says.
 | Vorrat | "Zuletzt" "Skyr", a pack of 500 g eaten up (K54)      | "Skyr · 500 g"                   | nothing                      |
 | Vorrat | own pack "Skyr", pack 500 g, 300 g left               | "Skyr" (no size)                 | "300 g da"                   |
 | Vorrat | brand hit "Energydrink", 330 ml, no fat value         | "Energydrink · 330 ml"           | nothing ("Nährwerte fehlen") |
-| Vorrat | "Zuletzt" "Birne", Babylove, made only for eating     | "Babylove" (no size, K54)        | nothing                      |
+| Vorrat | "Zuletzt" "Birne", Babylove, made only for eating     | (D) "Birne" (the name alone, K12 (D); no size, K54; was "Babylove") | nothing |
 | Essen  | brand hit "Apfel", Vergro, pack 1 kg                  | "Vergro"                         | nothing                      |
 | Beleg  | brand hit "Haferflocken", Kölln, 500 g, typed "haferflocken" | "Kölln · 500 g"           | nothing                      |
 Lines above the groups without a typed amount (user 2026-12-23, Fund F7;
@@ -2610,8 +2613,13 @@ untereinander stehen"; the order fat, carbs, protein: user 2026-12-11 in
 #350 and 2026-12-23).
 In "Zuletzt", the card on top, "Bestimmte Marke" and the diary list (K26),
 "F", "KH" and "E" stand in fixed columns, each left-aligned and in this
-order, so in every row F stands under F, KH under KH and E under E. The card
-and the rows below it line up as far as the card's inset allows. In the rows
+order, so within a group F stands under F, KH under KH and E under E.
+(D) The groups are "Zuletzt", the card on top, "Bestimmte Marke" and the
+list. The card on top keeps its inset of 12 dp (as in the picture "A" the
+user chose, 2026-12-24), so its columns and its plus stand further in than
+those of the brand rows below it (Fund G6: stays); the columns line up
+within each group, not across card and brand rows (proposal 2026-12-24,
+user may object). In the rows
 of the search the column width is set by the widest value that can stand
 there ("KH 88,8"); in the list of the collected foods the widest value of
 the list sets it (K64; proposal 2026-12-24, user may object).
@@ -2619,14 +2627,14 @@ With a typed amount (K62, A1) the values are for that amount and can be
 wider than "88,8" ("KH 234" for "2 kg apfel"). Then, as in the list (K64),
 each column is as wide as its widest value among the hit rows on the page,
 never narrower than for "88,8", so F stays under F, KH under KH and E under
-E in the card and below it; a value too wide for one line wraps as at large
+E within each group (D); a value too wide for one line wraps as at large
 text (K38), nothing is cut and nothing overflows. The kcal at the top right
 show in full too ("1.160 kcal", with the thousands dot as elsewhere in the
 app). (Round 4 KORREKTUR: "Große Zahlen müssen in die Spalten passen";
 proposal 2026-12-24, user may object.)
 | Typed        | Rows                                                      | Then                                               |
 | ------------ | --------------------------------------------------------- | -------------------------------------------------- |
-| "2 kg apfel" | Apfel "1.160 kcal", F 10, KH 234, E 8; brand rows below   | all values whole, columns aligned, no overflow at text size 1.0 on 360 and 384 dp |
+| "2 kg apfel" | Apfel "1.160 kcal", F 10, KH 234, E 8; brand rows below   | all values whole, columns aligned within each group (D), no overflow at text size 1.0 on 360 and 384 dp |
 | "2 kg apfel" | an own pack "Apfel", "3 Stück da", the same values         | the values and "3 Stück da" whole; the values may wrap below, never cut |
 | Row          | Values                | Columns                                            |
 | ------------ | --------------------- | -------------------------------------------------- |
@@ -3019,8 +3027,10 @@ sheet "Produkt auswählen" with its guessed candidates and its entry
 page.
 Superseded: the old sheet "Produkt auswählen" as the first step of
 "Produkt ersetzen" (inventory K15 retired), and S57's hint "Welches Produkt
-ist es?" (K9). The receipt keeps its sheet "Produkt auswählen" and its
-button "Produkt wechseln" unchanged. "Neu schätzen" (the same search
+ist es?" (K9). The old sheet "Produkt auswählen" is deleted: only
+"Produkt ersetzen" ever opened it. The receipt is unchanged: its button
+"Produkt wechseln" goes its own way, as before (proposal 2026-12-24, user
+may object). "Neu schätzen" (the same search
 started on the AI page) stays a full page.
 Phone only: no.
 
@@ -3154,14 +3164,23 @@ what the older criteria left open:
   a portion of the generic food is never taken as its stock (S58);
 - a product with its own package size in the form (K71): the item takes
   that size (K66) and keeps its count;
-- a product without a package size: the item keeps its amount (GF9).
+- a product without a package size: the form asks for the size before it
+  can be finished (K66), and the item takes the size I enter there
+  (proposal 2026-12-24, user may object);
+- the amount cannot be known, either because the Vorrat cannot be loaded
+  (S58) or because the Vorrat item names no amount: the question "Wie viel
+  …?" comes after "Ersetzen"; one piece is never taken (proposal
+  2026-12-24, user may object; superseded: a Vorrat item without an amount
+  took "1 Stück, 125 g" of Apfel, a guess about the stock).
 | Item replaced                              | Replaced by (with "Ersetzen")             | Item afterwards                                     |
 | ------------------------------------------ | ----------------------------------------- | --------------------------------------------------- |
 | "Reis, roh", 1000 g                        | generic "Apfel"                           | "Apfel", 1000 g                                     |
 | "Apfel", 6 Stück                           | generic "Banane"                          | "Banane", 6 Stück                                   |
 | "Apfel", 1 Stück                           | brand hit "Skyr", Milprima, size 500 g    | "Skyr", count 1, package size 500 g                 |
-| "Reis, roh", 1000 g                        | brand hit "Langkornreis", Ja!, no size    | "Langkornreis", 1000 g (GF9)                        |
-| an item whose amount cannot be known (S58) | generic "Banane"                          | a tap on "Ersetzen" on the values page first opens the question for the amount there (K36, "Wie viel Banane?"); only after it is answered do the pages and the sheet close and hand the food back (K74); closing that question hands back nothing and shows the values page again |
+| "Reis, roh", 1000 g                        | brand hit "Langkornreis", Ja!, no size; the form asks for the size, I enter 1000 g | "Langkornreis", package size 1000 g (K66) |
+| any item, the Vorrat cannot be loaded (S58) | generic "Banane"                         | as the next row                                     |
+| a Vorrat item that names no amount         | generic "Apfel"                           | a tap on "Ersetzen" asks "Wie viel Apfel?" (K36); never "1 Stück, 125 g" |
+| an item whose amount cannot be known (either case above) | generic "Banane"            | a tap on "Ersetzen" on the values page first opens the question for the amount there (K36, "Wie viel Banane?"); only after it is answered do the pages and the sheet close and hand the food back (K74); closing that question hands back nothing and shows the values page again |
 Must not: a portion of the new food ("1 Stück" of 120 g, 100 g) taken as
 the item's stock (S58).
 Phone only: no.

@@ -1,11 +1,13 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_search_vorrat.dart';
+import 'k62_a1_support.dart';
 import 'search_hub_scenario.dart';
 
 void main() {
-  searchTest('K14: own packs first, then "Bestimmte Marke" with "je 100 g/ml" '
-      'at its right, then the brand hits', (tester) async {
+  searchTest('K14 (A2): own packs first under the line "je 100 g/ml", then '
+      '"Bestimmte Marke" with "je 100 g/ml" at its right, then the brand '
+      'hits', (tester) async {
     await openSearch(
       tester,
       ways['Essen']!,
@@ -35,13 +37,7 @@ void main() {
       lessThan(centerY(tester, rowOf('Dinkelbrot Harry'))),
       reason: 'brand hits keep the order of the search',
     );
-    final per100 = find.text('je 100 g/ml');
-    expect(per100, findsOneWidget);
-    expect(centerY(tester, per100), closeTo(centerY(tester, heading), 2));
-    expect(
-      tester.getCenter(per100).dx,
-      greaterThan(tester.getCenter(heading).dx),
-    );
+    expectLines(tester, card: 'je 100 g/ml', brand: 'je 100 g/ml');
 
     final pack = rowText(tester, rowOf('Bauernbrot'));
     expect(pack, contains('320 g da'));

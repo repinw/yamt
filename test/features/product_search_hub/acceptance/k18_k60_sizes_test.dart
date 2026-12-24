@@ -1,10 +1,12 @@
 // K18, K60 (Fund F22), K50: a package size looks the same everywhere, and
 // whole kilograms and litres read "kg" and "l". A size shows in the rows of
-// Vorrat, Beleg, "Produkt wechseln" and Kombinieren, never in Essen. The
+// Vorrat, Beleg, "Produkt wechseln" and Kombinieren, never in Essen. (A2)
+// It stands behind the name, "Vergro · 1 kg", not at the right end. The
 // stock text follows the same rule.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
+import 'a2_support.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
@@ -25,8 +27,10 @@ void main() {
   for (final entry in sizes.entries) {
     final shown = entry.value;
     for (final way in ['Vorrat', 'Kombinieren']) {
-      searchTest('K18/K60: $way, size "${entry.key}" shows '
-          '${shown.isEmpty ? 'nothing' : '"$shown"'}', (tester) async {
+      searchTest('K18/K60 (A2): $way, size "${entry.key}" shows '
+          '${shown.isEmpty ? 'nothing' : '"· $shown" behind the name'}', (
+        tester,
+      ) async {
         await openSearch(
           tester,
           ways[way]!,
@@ -42,7 +46,15 @@ void main() {
         await typeSearch(tester, 'Apfel');
         final row = rowWith('Vergro');
         expect(row, findsOneWidget);
-        expect(rightEnd(tester, row, ['Apfel', 'Vergro']), shown);
+        expectTitle(tester, row, [
+          'Apfel',
+          'Vergro',
+        ], exact: shown.isEmpty ? 'Vergro' : 'Vergro · $shown');
+        expect(
+          endOf(tester, row, ['Apfel', 'Vergro']),
+          '',
+          reason: 'nothing at the right end (A2, K50)',
+        );
       });
     }
   }

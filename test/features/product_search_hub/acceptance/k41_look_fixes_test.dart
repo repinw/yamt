@@ -5,6 +5,8 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/plain_words_layout.dart';
+import 'a2_support.dart';
+import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
 const _long = 'Zarte Haferflocken Kleinblatt Bio';
@@ -30,6 +32,50 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final width in [360.0, 411.0]) {
+    searchTest('K41 (A2): Vorrat, a long name with its size "· 500 g" wraps '
+        'as one text, the size is not split and the kcal stay at the top '
+        'right, ${width.round()} dp', (tester) async {
+      await openSearch(
+        tester,
+        ways['Vorrat']!,
+        theme: AppTheme.light(),
+        width: width,
+        vorrat: [
+          vorratFood(
+            _long,
+            left: 0,
+            initial: 500,
+            manual: true,
+            weight: '500 g',
+          ),
+          vorratFood('Reis', manual: true),
+        ],
+      );
+      final row = rowWith(_long);
+      expectTitle(tester, row, [_long], exact: '$_long · 500 g');
+      expect(
+        titlePartOnOneLine(tester, row, [_long], '500 g'),
+        isTrue,
+        reason: 'the size "500 g" is not split over two lines',
+      );
+      final kcal = find.descendant(of: row, matching: find.text('60 kcal'));
+      final title = find.descendant(
+        of: row,
+        matching: find.textContaining(_long),
+      );
+      expect(
+        tester.getRect(kcal).top,
+        lessThan(tester.getRect(title.first).top + 4),
+        reason: 'the kcal stand on the first line of the name',
+      );
+      expect(
+        tester.getRect(kcal).right,
+        closeTo(tester.getRect(_textIn('Reis', '60 kcal')).right, 0.5),
+        reason: 'the kcal column does not jump',
+      );
+      expect(tester.takeException(), isNull, reason: 'no overflow');
+    });
+
     searchTest('K41: a long name wraps and its kcal stay at the top right, '
         '${width.round()} dp', (tester) async {
       await openSearch(

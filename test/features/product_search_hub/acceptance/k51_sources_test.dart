@@ -8,6 +8,7 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import '../../../helpers/fake_barcode_sources.dart';
 import '../support/fake_product_search_sources.dart';
 import '../support/fake_search_vorrat.dart';
+import 'a2_support.dart';
 import 'collect_scenario.dart';
 import 'k51_code_support.dart';
 import 'k51_scenario.dart';
@@ -81,10 +82,9 @@ void main() {
     expect(find.text('Keine passenden Produkte gefunden.'), findsNothing);
   });
 
-  searchTest('K51: the catalog (per 100 g) and the search server (per 100 '
-      'ml) know the code with equal values: one row, it counts per 100 ml', (
-    tester,
-  ) async {
+  searchTest('K51 (A2): the catalog (per 100 g) and the search server (per '
+      '100 ml) know the code with equal values: one row, it counts per 100 '
+      'ml (the plus takes 100 ml), the row says no "ml"', (tester) async {
     await openScanning(
       tester,
       ways['Essen']!,
@@ -107,9 +107,20 @@ void main() {
 
     expect(searchRows, findsOneWidget, reason: 'equal values: one row');
     expect(
-      rightEnd(tester, searchRows, ['Cola Zero', 'Coca']),
-      'ml',
-      reason: 'the basis of the search server stays (K50)',
+      endOf(tester, searchRows, ['Cola Zero', 'Coca']),
+      '',
+      reason: 'no "ml" at the right end (A2, K50)',
+    );
+    final plus = find.bySemanticsLabel(RegExp(r'dazunehmen$'));
+    expect(plus, findsOneWidget);
+    await tester.tap(plus);
+    await settle(tester);
+    expect(
+      find.textContaining(', 100 ml'),
+      findsOneWidget,
+      reason:
+          'the basis of the search server stays: the plus takes 100 ml '
+          '(K23)',
     );
   });
 }

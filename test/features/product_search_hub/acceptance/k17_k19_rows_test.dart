@@ -5,6 +5,8 @@ import 'package:yamt/features/inventory/data/off_product_search_repository.dart'
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 
 import '../support/fake_search_vorrat.dart';
+import 'a2_support.dart';
+import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
 void _expectInOrder(String text, List<String> parts) {
@@ -30,15 +32,19 @@ GlobalFoodNutrition get _apple =>
     label(kcal: 52, fat: 0.2, carbs: 11.4, protein: 0.3);
 
 void main() {
-  searchTest('K17: a brand hit shows kcal, F, KH, E in this order and, '
-      'in the Vorrat way, its size', (tester) async {
+  searchTest('K17 (A2): a brand hit shows kcal, F, KH, E in this order and, '
+      'in the Vorrat way, its size behind the name', (tester) async {
     await _search(tester, 'Apfel', [
       hit('Apfel', brand: 'Vergro', size: '1 kg', nutrition: _apple),
     ], way: 'Vorrat');
-    final text = rowText(tester, rowOf('Vergro'));
+    final text = rowText(tester, rowWith('Vergro'));
     expect(text, contains('52 kcal'));
     _expectInOrder(text, ['F 0,2', 'KH 11,4', 'E 0,3']);
-    expect(text, contains('1 kg'));
+    expectTitle(tester, rowWith('Vergro'), [
+      'Vergro',
+      'Apfel',
+    ], exact: 'Vergro · 1 kg');
+    expect(endOf(tester, rowWith('Vergro'), ['Vergro', 'Apfel']), '');
     expect(find.text('Nährwerte verifiziert'), findsNothing);
   });
 
@@ -75,8 +81,8 @@ void main() {
     });
   }
 
-  searchTest('K17/K50: a drink shows "ml" in Essen and its size in the '
-      'Vorrat way, never "je 100 ml" after it', (tester) async {
+  searchTest('K17/K50 (A2): a drink shows no "ml" in Essen and its size '
+      'behind the name in the Vorrat way, never "je 100 ml"', (tester) async {
     final drink = [
       hit(
         'Apfelsaft',
@@ -88,8 +94,11 @@ void main() {
     await _search(tester, 'Saft', drink);
     expect(rowText(tester, rowOf('Apfelsaft Rio')), isNot(contains('je 100')));
     await _search(tester, 'Saft', drink, way: 'Vorrat');
-    final text = rowText(tester, rowOf('Apfelsaft Rio'));
-    expect(text, contains('0,2 l'));
+    final text = rowText(tester, rowWith('Apfelsaft'));
+    expectTitle(tester, rowWith('Apfelsaft'), [
+      'Apfelsaft',
+    ], exact: 'Apfelsaft Rio · 0,2 l');
+    expect(endOf(tester, rowWith('Apfelsaft'), ['Apfelsaft']), '');
     expect(text, isNot(contains('je 100')));
   });
 
@@ -130,7 +139,12 @@ void main() {
           nutrition: nutrition,
         ),
       ], way: way);
-      expect(rowOf('Gut & Günstig'), findsNWidgets(2));
+      expect(rowWith('Gut & Günstig'), findsNWidgets(2));
+      for (final (row, size) in [(0, '500 g'), (1, '380 g')]) {
+        expectTitle(tester, searchRows.at(row), [
+          'Gut & Günstig',
+        ], exact: 'Gut & Günstig · $size');
+      }
     });
   }
 
@@ -151,6 +165,9 @@ void main() {
       ),
     ]);
     expect(rowOf('Gut & Günstig'), findsOneWidget);
+    expectTitle(tester, rowOf('Gut & Günstig'), [
+      'Gut & Günstig',
+    ], exact: 'Gut & Günstig');
   });
 
   searchTest('K17: the same, but one has 229 kcal: two rows', (tester) async {

@@ -1,21 +1,25 @@
-// K17: the row of a generic food, its name, its basis on the first one only,
-// no brand, no size, the drawn icon.
+// K17 (A2): the row of a generic food, its name, no basis (the line "je 100
+// g/ml" stands above the card, K14), no brand, no size, the drawn icon.
 import 'package:flutter_test/flutter_test.dart';
 
 import 'generic_scenario.dart';
+import 'k62_a1_support.dart';
+import 'a2_support.dart';
 import 'search_hub_scenario.dart';
 
 void main() {
   group('K17 the row of a generic food', () {
-    searchTest('K17: Apfel shows kcal, F, KH, E, "je 100 g" and the drawn '
-        'icon, and no brand, size or stock text', (tester) async {
+    searchTest('K17 (A2): Apfel shows kcal, F, KH, E and the drawn icon, '
+        'and no basis, brand, size or stock text; the line above the card '
+        'says "je 100 g/ml"', (tester) async {
       final off = await serverWith(eaten: [serverApfel]);
       await openSearch(tester, ways['Essen']!, off: off);
       await typeSearch(tester, 'Apfel');
 
       final text = genericRowText(tester, 'Apfel', 'apfel');
       expect(text, contains('58 kcal'));
-      expect(text, contains('je 100 g'));
+      expect(text, isNot(contains('je 100')), reason: 'no basis in a row');
+      expectLines(tester, card: 'je 100 g/ml');
       for (final letter in ['F', 'KH', 'E']) {
         expect(
           RegExp('(^| )$letter ').hasMatch(text),
@@ -31,8 +35,8 @@ void main() {
       ('Essen', 'Reis, gekocht', 'Reis, roh'),
       ('Vorrat', 'Reis, roh', 'Reis, gekocht'),
     ]) {
-      searchTest('K17: $way, two foods named Reis show their addition, and '
-          '"je 100 g" stands on the first row only', (tester) async {
+      searchTest('K17 (A2): $way, two foods named Reis show their addition, '
+          'and neither row says "je 100 g"', (tester) async {
         final off = await serverWith(
           eaten: [serverReisGekocht, serverReisRoh],
           raw: [serverReisRoh, serverReisGekocht],
@@ -42,8 +46,9 @@ void main() {
 
         final firstText = genericRowText(tester, first, 'reis');
         final secondText = genericRowText(tester, second, 'reis');
-        expect(firstText, contains('je 100 g'));
-        expect(secondText, isNot(contains('je 100 g')));
+        expect(firstText, isNot(contains('je 100')));
+        expect(secondText, isNot(contains('je 100')));
+        expectLines(tester, card: 'je 100 g/ml');
         expect(sizesIn(firstText), isEmpty);
         expect(sizesIn(secondText), isEmpty);
       });
@@ -60,12 +65,13 @@ void main() {
       expect(brot, isNot(contains('Mischbrot')));
       expect(brot, contains('207 kcal'));
       expect(toast, contains('261 kcal'));
-      expect(brot, contains('je 100 g'));
-      expect(toast, isNot(contains('je 100 g')));
+      expect(brot, isNot(contains('je 100')));
+      expect(toast, isNot(contains('je 100')));
+      expectLines(tester, card: 'je 100 g/ml');
     });
 
-    searchTest('K17: two Milch foods show their addition, the first says '
-        '"je 100 ml" and not "je 100 g"', (tester) async {
+    searchTest('K17 (A2): two Milch foods show their addition, neither says '
+        '"je 100 ml" or "je 100 g"', (tester) async {
       final off = await serverWith(eaten: [serverMilch, serverMilchFettarm]);
       await openSearch(tester, ways['Essen']!, off: off);
       await typeSearch(tester, 'Milch');
@@ -77,10 +83,11 @@ void main() {
         'milch',
       );
       expect(voll, contains('62 kcal'));
-      expect(voll, contains('je 100 ml'));
-      expect(voll, isNot(contains('je 100 g')));
+      expect(voll, isNot(contains('je 100')));
       expect(fettarm, contains('44 kcal'));
       expect(fettarm, isNot(contains('je 100')));
+      expectLines(tester, card: 'je 100 g/ml');
+      expectNoBasisInRows(tester);
     });
   });
 }

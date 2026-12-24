@@ -32,7 +32,7 @@ void main() {
       expect(rowOf('Milch, 3,5 % Fett'), findsOneWidget);
       final text = rowText(tester, rowOf('Milch, 3,5 % Fett'));
       expect(text, contains('62 kcal'));
-      expect(text, contains('je 100 ml'));
+      expect(text, isNot(contains('je 100')), reason: 'no basis (A2, K50)');
       for (final name in ['Milch, 3,5 % Fett', 'Milch, fettarm, 1,5 % Fett']) {
         final plus = plusOf(name);
         expect(plus, findsOneWidget);

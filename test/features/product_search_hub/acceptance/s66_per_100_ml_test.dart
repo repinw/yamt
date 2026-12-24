@@ -9,6 +9,7 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../support/fake_search_vorrat.dart';
+import 'a2_support.dart';
 import 'collect_scenario.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
@@ -33,8 +34,8 @@ OffProductSearchResult _hit(
 );
 
 void main() {
-  searchTest('S66: "Olivenöl", size "1unknown", values per 100 ml, shows '
-      '"ml" at the right end (K50)', (tester) async {
+  searchTest('S66 (A2): "Olivenöl", size "1unknown", values per 100 ml, '
+      'shows no "ml" at the right end (K50)', (tester) async {
     await openSearch(
       tester,
       ways['Essen']!,
@@ -50,13 +51,12 @@ void main() {
     );
     await typeSearch(tester, 'Olivenöl');
     final text = rowText(tester, rowOf('Bertolli'));
-    expect(rightEnd(tester, rowOf('Bertolli'), ['Bertolli']), 'ml');
-    expect(text, isNot(contains('je 100 g')));
+    expect(endOf(tester, rowOf('Bertolli'), ['Bertolli']), '');
+    expect(text, isNot(contains('je 100')));
   });
 
-  searchTest('S66: "Milch" without size, values per 100 ml, shows "ml" (K50)', (
-    tester,
-  ) async {
+  searchTest('S66 (A2): "Milch" without size, values per 100 ml, shows no '
+      '"ml" (K50)', (tester) async {
     await openSearch(
       tester,
       ways['Essen']!,
@@ -71,17 +71,16 @@ void main() {
     );
     await typeSearch(tester, 'Milch');
     final text = rowText(tester, rowOf('Weihenstephan'));
-    expect(rightEnd(tester, rowOf('Weihenstephan'), ['Weihenstephan']), 'ml');
-    expect(text, isNot(contains('je 100 g')));
+    expect(endOf(tester, rowOf('Weihenstephan'), ['Weihenstephan']), '');
+    expect(text, isNot(contains('je 100')));
   });
 
-  searchTest('S66: "Orangensaft", size "1l", server values per 100 g, shows '
-      '"ml" in Essen (K50: no size there, 1 l counts per 100 ml)', (
-    tester,
-  ) async {
-    await openSearch(
+  searchTest('S66 (A2): "Orangensaft", size "1l", server values per 100 g, '
+      'shows no "ml" and no size in Essen; it still counts per 100 ml, so the '
+      'plus takes 100 ml (K50, K23)', (tester) async {
+    await openCollecting(
       tester,
-      ways['Essen']!,
+      essen,
       hits: [
         _hit(
           'Orangensaft',
@@ -93,7 +92,14 @@ void main() {
       ],
     );
     await typeSearch(tester, 'Orangensaft');
-    expect(rightEnd(tester, rowOf('Hohes C'), ['Hohes C']), 'ml');
+    expectTitle(tester, rowOf('Hohes C'), ['Hohes C'], exact: 'Hohes C');
+    expect(endOf(tester, rowOf('Hohes C'), ['Hohes C']), '');
+    await collect(tester, 'Hohes C');
+    expect(
+      find.text('Hohes C, 100 ml'),
+      findsOneWidget,
+      reason: 'it counts per 100 ml, S28',
+    );
   });
 
   searchTest('S66: a hit without size and values per 100 g shows no basis of '
@@ -131,6 +137,11 @@ void main() {
       ],
     );
     await typeSearch(tester, 'Milch');
+    expect(
+      endOf(tester, rowOf('Weihenstephan'), ['Weihenstephan']),
+      '',
+      reason: 'the row shows nothing (A2, K23)',
+    );
     await collect(tester, 'Weihenstephan');
     expect(
       find.text('Weihenstephan, 100 ml'),

@@ -3,6 +3,8 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../support/fake_search_vorrat.dart';
+import 'a2_support.dart';
+import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
 void _expectInOrder(String text, List<String> parts) {
@@ -55,12 +57,15 @@ void main() {
     _expectInOrder(text, ['F 7', 'KH 59', 'E 13,5']);
     expect(text, contains('450 g da'), reason: 'the stock text');
     expect(text, isNot(contains('500 g')), reason: 'stock text beats size');
+    expectTitle(tester, rowOf('Haferflocken'), [
+      'Haferflocken',
+    ], exact: 'Haferflocken');
     expect(plusOf('Haferflocken'), findsOneWidget);
     expect(find.text('Nährwerte verifiziert'), findsNothing);
   });
 
-  searchTest('K12/K50: in Essen a food that is not in stock shows no package '
-      'size, a drink shows "ml" and not "je 100 ml"', (tester) async {
+  searchTest('K12/K50 (A2): in Essen a food that is not in stock shows no '
+      'package size, a drink shows no "ml" and no "je 100 ml"', (tester) async {
     await openSearch(
       tester,
       ways['Essen']!,
@@ -92,7 +97,12 @@ void main() {
     final milch = rowText(tester, rowOf('Milch'));
     expect(milch, isNot(contains('je 100 ml')));
     expect(milch, isNot(contains('1 l')), reason: 'no size in Essen');
-    expect(milch, endsWith(' ml'), reason: 'the basis, just "ml" (K50)');
+    expect(
+      endOf(tester, rowOf('Milch'), ['Milch']),
+      '',
+      reason: 'no "ml" at the right end (A2, K50)',
+    );
+    expectNoBasisInRows(tester);
   });
 
   searchTest('K12/K18/K50: in the Vorrat way "Zuletzt" shows the package '
@@ -110,7 +120,12 @@ void main() {
         ),
       ],
     );
-    expect(rowText(tester, rowOf('Reis')), endsWith(' 400 g'));
+    expectTitle(tester, rowWith('Reis'), ['Reis'], exact: 'Reis · 400 g');
+    expect(
+      endOf(tester, rowWith('Reis'), ['Reis']),
+      '',
+      reason: 'the size is no longer at the right end (A2, K50)',
+    );
   });
 
   searchTest('K18: in the Vorrat way "Zuletzt" shows the package size "500g" '
@@ -122,8 +137,8 @@ void main() {
         vorratFood('Reis', left: 0, initial: 500, manual: true, weight: '500g'),
       ],
     );
-    final text = rowText(tester, rowOf('Reis'));
-    expect(text, contains('500 g'));
+    final text = rowText(tester, rowWith('Reis'));
     expect(text, isNot(contains('500g')));
+    expectTitle(tester, rowWith('Reis'), ['Reis'], exact: 'Reis · 500 g');
   });
 }

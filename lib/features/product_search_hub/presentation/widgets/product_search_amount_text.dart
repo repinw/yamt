@@ -80,11 +80,13 @@ String productSearchSizeText(
 }
 
 /// An amount as the bar says it below a name: "1 Packung, 500 g",
-/// "1 Stück, 125 g", "1 kg".
+/// "1 Stück, 125 g", "1 kg". g or ml that make whole [pieces] name them
+/// first, as the list does too (K24).
 String productSearchBarAmountText(
   AppLocalizations l10n,
-  CollectedAmount amount,
-) => switch (amount) {
+  CollectedAmount amount, {
+  int? pieces,
+}) => switch (amount) {
   CollectedPacks(:final count, :final size?) => l10n.productSearchBarPackage(
     count,
     productSearchSizeText(l10n, size),
@@ -99,6 +101,12 @@ String productSearchBarAmountText(
       count,
       productSearchAmountText(l10n, pieceWeight, unit),
     ),
-  CollectedMeasure(:final value, :final unit) =>
-    amount.isEmpty ? '' : productSearchAmountText(l10n, value, unit),
+  CollectedMeasure() when amount.isEmpty => '',
+  CollectedMeasure(:final value, :final unit) => switch (pieces) {
+    null => productSearchAmountText(l10n, value, unit),
+    final count => l10n.productSearchBarPieces(
+      count,
+      productSearchAmountText(l10n, value, unit),
+    ),
+  },
 };

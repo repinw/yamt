@@ -16,21 +16,6 @@ final class ProductSearchStockEnd extends ProductSearchRowEnd {
   final ProductSearchStock stock;
 }
 
-/// The package size.
-final class ProductSearchSizeEnd extends ProductSearchRowEnd {
-  /// Creates the end for [size].
-  const new(this.size);
-
-  /// The size of one package.
-  final ProductSearchPackageSize size;
-}
-
-/// "ml": the food counts per 100 ml.
-final class ProductSearchMilliliterEnd extends ProductSearchRowEnd {
-  /// Creates the end.
-  const new();
-}
-
 /// "je 100 g" or "je 100 ml": what the values of the row are for.
 final class ProductSearchBasisEnd extends ProductSearchRowEnd {
   /// Creates the end; [per100Ml] says "je 100 ml".
