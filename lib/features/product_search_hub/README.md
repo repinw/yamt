@@ -13,7 +13,7 @@ Einheitliche Produktsuche, Produkteditor, KI-Drafterstellung und Barcode-Assiste
 - Barcode-Kandidaten-Scanner, Kandidaten-Karten und Aktionen für Suchergebnisse. Ein leeres Barcode-Ergebnis heißt nur dann „nicht gefunden“, wenn gelernte Kandidaten und Open Food Facts geantwortet haben; ist eine Quelle nicht erreichbar, meldet der Scanner die fehlende Verbindung (#487).
 - Eine Suche, die nichts findet, während eine Quelle ausfiel, meldet einen Fehler statt „nichts gefunden“ (Kriterien K3–K5). Die zwei Quellen-Abfragen liegen in `application/product_search_sources.dart`.
 - Kind-Routen (`AppRoutes.productSearchChildFlow`) für modale Editor- und KI-Suchen.
-- Produktsuche über OFF, Katalog, gelernte Barcode-Kandidaten und zuletzt gewählte Produkte (`ProductSearchService`).
+- Produktsuche über OFF, Katalog, gelernte Barcode-Kandidaten und zuletzt gewählte Produkte (`ProductSearchService`). Mit `genericFoods` fragt dieselbe Anfrage auch nach Grundlebensmitteln (`ProductSearchHubSearchLookupResult.genericFoods`); bei einem Barcode nie.
 - Abschluss eines gewählten Lebensmittels je Modus (`product_search_hub_completion_flow.dart`): Vorrat speichern, im Tagebuch essen oder planen, über die Abläufe aus `inventory`.
 
 ## Does Not Own

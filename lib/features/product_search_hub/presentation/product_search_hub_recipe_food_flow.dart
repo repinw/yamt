@@ -104,6 +104,7 @@ RecipeFoodPick productSearchHubRecipeGuessPick({
     RecipePlainFoodGuess(:final food, :final amount) => genericFoodResult(
       baseItem: baseItem,
       food: food,
+      name: food.name,
       amount: amount,
       action: args.initialManualProductAction,
     ),

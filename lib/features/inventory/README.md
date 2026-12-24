@@ -18,12 +18,14 @@ and inventory-backed calorie handoff context.
   (`domain/generic_food.dart`, `domain/generic_food_item.dart`: `GenericFood`,
   `SavedGenericFood`, `genericFoodResult`, `genericFoodCountedPiece`,
   `genericFoodReceiptSize`; #967). An item made from one keeps it in the
-  snapshot field `generic_food`. It stays private like an AI estimate (`InventoryItem.staysPrivate`)
+  snapshot field `generic_food`, so `asGenericFood` gives it back without a
+  request. It stays private like an AI estimate (`InventoryItem.staysPrivate`)
   but is not called an estimate: its values come from the list. The recently
   used foods hold one row per id and name. A swap sets it for a plain food and
   drops it for any other product (`SwappedPlainFood`); when an item becomes
   another food, `InventoryItem.asOtherFood` decides what goes (AI estimate,
-  plain food, icon).
+  plain food, icon). The product search
+  repository asks for plain foods with `searchWithGenericFoods`.
   `GenericFoodRepository.loadFood(names)` (`POST /generic-foods`) finds the plain
   food of a recipe line; the names go only in the body and are never logged.
   `cookLineFoodReadings` gives the names to ask for.

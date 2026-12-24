@@ -9,6 +9,7 @@ import 'package:yamt/core/widgets/offline_banner.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_page.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -49,6 +50,28 @@ class _OffRepository implements OffProductSearchRepository {
           ]
         : const <OffProductSearchResult>[];
   }
+
+  @override
+  Future<
+    ({List<OffProductSearchResult> products, List<GenericFood> genericFoods})
+  >
+  searchWithGenericFoods({
+    required String query,
+    required GenericFoodOrder order,
+    String? store,
+    String? brand,
+    String? weight,
+    int limit = 15,
+  }) async => (
+    products: await search(
+      query: query,
+      store: store,
+      brand: brand,
+      weight: weight,
+      limit: limit,
+    ),
+    genericFoods: const <GenericFood>[],
+  );
 
   @override
   Future<List<OffProductSearchResult>> lookupCandidatesByBarcode({

@@ -3,6 +3,7 @@ import 'package:yamt/features/inventory/domain/food_fingerprint.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_product_snapshot.dart';
 import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
 
@@ -32,7 +33,8 @@ final class GenericFoodPieces extends GenericFoodAmount {
   final double pieceWeight;
 }
 
-/// The result for [amount] of the plain [food], kept under its name (#967).
+/// The result for [amount] of the plain [food], kept under [name], the name
+/// its search row showed (#967).
 ///
 /// [baseItem] carries the household and store context of the caller; its
 /// product is replaced as a whole. The food has no brand, barcode or photo,
@@ -40,8 +42,10 @@ final class GenericFoodPieces extends GenericFoodAmount {
 InventoryReceiptManualProductResult genericFoodResult({
   required InventoryItem baseItem,
   required GenericFood food,
+  required String name,
   required GenericFoodAmount amount,
   required InventoryReceiptManualProductAction action,
+  InventoryItemEatRequest? eatRequest,
 }) {
   final stock = switch (amount) {
     GenericFoodMeasure(:final value) => InventoryAmountParseResult(
@@ -66,10 +70,10 @@ InventoryReceiptManualProductResult genericFoodResult({
   final item = baseItem
       .copyWith(
         globalFoodItemId: buildPendingGlobalFoodItemId(
-          computeFoodFingerprint(name: food.name),
+          computeFoodFingerprint(name: name),
         ),
         productSnapshot: InventoryItemProductSnapshot(
-          name: food.name,
+          name: name,
           nutrition: food.nutrition,
           icon: ItemIcon.given(food.icon),
           servingQuantity: pieceWeight,
@@ -92,6 +96,7 @@ InventoryReceiptManualProductResult genericFoodResult({
     action: action,
     requiresGlobalPersistence: false,
     skipMissingBarcodePrompt: true,
+    eatRequest: eatRequest,
   );
 }
 

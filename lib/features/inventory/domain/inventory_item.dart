@@ -248,6 +248,22 @@ class InventoryItem {
   /// (#967).
   SavedGenericFood? get genericFood => productSnapshot.genericFood;
 
+  /// The plain food again, from what the item stores, so it can be taken
+  /// without asking the server; null for every other food.
+  GenericFood? get asGenericFood =>
+      switch ((genericFood, icon?.name, nutrition)) {
+        (final saved?, final iconName?, final values?) => GenericFood(
+          id: saved.id,
+          name: name,
+          note: null,
+          icon: iconName,
+          unit: saved.unit,
+          nutrition: values,
+          portions: saved.portions,
+        ),
+        _ => null,
+      };
+
   /// The entry date.
   final DateTime entryDate;
 
