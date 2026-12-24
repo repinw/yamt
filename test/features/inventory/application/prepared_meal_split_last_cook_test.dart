@@ -135,6 +135,27 @@ void main() {
     expect((await h.own('linsensuppe'))!.meals.single.portions, 4);
   });
 
+  test('LK2: the record of the recipe holds another cooking (meal-2): a '
+      'split of meal-1 writes nothing', () async {
+    final server = ServerFirestore();
+    h = await LastCookHarness.open(firestore: server);
+    // Anna cooked the recipe again; Ben's meal-1 is the older cooking.
+    await h.save(
+      h.model('linsensuppe', cookedAt: cookedAt, portions: 4, cookingId: 'c2'),
+    );
+    final commits = server.commits;
+    final meals = FakePreparedMealRepository(meals: [soup()]);
+
+    await mutations(meals).splitPreparedMeal(mealId: 'c1-m', portions: 5);
+    await h.settle();
+
+    expect(meals.meals.single.totalPortions, 5);
+    final last = (await h.own('linsensuppe'))!;
+    expect(last.meals.single.mealId, 'c2-m');
+    expect(last.meals.single.portions, 4);
+    expect(server.commits, commits, reason: 'nothing written');
+  });
+
   test('LK5: a failing record does not fail the split', () async {
     await cooked();
     final meals = FakePreparedMealRepository(meals: [soup()]);

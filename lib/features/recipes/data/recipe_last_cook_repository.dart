@@ -91,31 +91,38 @@ class RecipeLastCookRepository {
     );
   }
 
-  /// Loads the last cooking that made the meal [mealId]: from the local cache,
-  /// and from the server when the cache holds none for it, as on a phone that
-  /// has not read it yet. `null` when neither holds one, or when the server
-  /// read fails, as offline.
+  /// Loads the last cooking that made the meal [mealId], asking the server
+  /// first: another phone may have cooked since the local cache was filled,
+  /// and a write onto the cached record would undo that. The cache answers
+  /// only when that read fails, so offline an outdated record can still be
+  /// returned. `null` when there is none, or nothing can be read.
   Future<RecipeLastCook?> loadOfMeal(String mealId) async {
     final collection = _collection;
     if (collection == null) {
       return null;
     }
-    Future<RecipeLastCook?> ofMeal(
-      QuerySnapshot<Map<String, dynamic>> snapshot,
-    ) async => (await _openAll(collection, snapshot)).firstWhereOrNull(
-      (last) => last.meals.any((meal) => meal.mealId == mealId),
-    );
-    final cached = await ofMeal(
-      await readQueryLocalFirst(collection.reference),
-    );
-    if (cached != null) {
-      return cached;
-    }
     try {
-      return await ofMeal(await collection.reference.get());
+      QuerySnapshot<Map<String, dynamic>> snapshot;
+      try {
+        snapshot = await collection.reference.get();
+      } on FirebaseException catch (error, stackTrace) {
+        if (error.code == 'permission-denied') rethrow;
+        logFailure(
+          'Failed to read the last cookings from the server.',
+          _logName,
+          error,
+          stackTrace,
+        );
+        snapshot = await collection.reference.get(
+          const GetOptions(source: Source.cache),
+        );
+      }
+      return (await _openAll(collection, snapshot)).firstWhereOrNull(
+        (last) => last.meals.any((meal) => meal.mealId == mealId),
+      );
     } on FirebaseException catch (error, stackTrace) {
       logFailure(
-        'Failed to ask the server for the last cooking of a meal.',
+        'Failed to load the last cooking of a meal.',
         _logName,
         error,
         stackTrace,
