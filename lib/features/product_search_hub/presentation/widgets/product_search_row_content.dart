@@ -15,17 +15,17 @@ import 'package:yamt/features/product_search_hub/application/'
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_amount_text.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_row_name.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_row_picture.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_value_text.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Where a name may break: at a space, or behind a hyphen.
-final _wordBreak = RegExp(' |(?<=-)');
-
 /// What a food row shows (K85): the picture with the kcal in a bar below it,
 /// beside it the name with the stock text, and level with the bar F, KH and E
 /// with [end] behind them. A food that lacks a value says so instead (K19).
+/// At large text the name stands above the picture, over the whole width (K87).
 ///
 /// Everything shows whole: a long name wraps, and where a line has no room for
 /// its right end, that goes below (K86, K87). It is read as one text (K40).
@@ -103,70 +103,97 @@ class ProductSearchRowContent extends StatelessWidget {
           )
         : Text(l10n.productSearchNutritionMissing, style: muted);
 
+    final isLargeText =
+        MediaQuery.textScalerOf(context).scale(1) >
+        AppProductSearch.largeTextScale;
+
     return Semantics(
       label: _spoken(l10n, name: name, kcal: kcal, stock: stock, end: endText),
       excludeSemantics: true,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final width = constraints.maxWidth - barWidth - AppSpacing.md;
+          final valuesWidth = row.hasPlusValues
+              ? ProductSearchMacros.widthOf(
+                  context,
+                  values: macros,
+                  listed: columns,
+                )
+              : measureTextWidth(
+                  context,
+                  l10n.productSearchNutritionMissing,
+                  muted,
+                );
           final endsBelow =
               endText != null &&
-              (row.hasPlusValues
-                          ? ProductSearchMacros.widthOf(
-                              context,
-                              values: macros,
-                              listed: columns,
-                            )
-                          : measureTextWidth(
-                              context,
-                              l10n.productSearchNutritionMissing,
-                              muted,
-                            )) +
+              valuesWidth +
                       AppSpacing.tight +
                       measureTextWidth(context, endText, endStyle) >
                   width;
-          final body = Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              AppKcalPicture(
-                picture: ProductSearchFoodPicture(row: row, fillsFrame: true),
-                kcal: kcal,
-                width: barWidth,
-                pictureHeight: AppProductSearch.kcalPictureHeight,
-                barHeight: AppProductSearch.kcalBarHeight,
-                radius: AppProductSearch.kcalPictureRadius,
-                readsKcal: false,
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _Name(name: name, stock: stock, width: width),
-                    // Level with the kcal bar, whose height it takes.
-                    ConstrainedBox(
-                      constraints: const BoxConstraints(
-                        minHeight: AppProductSearch.kcalBarHeight,
-                      ),
-                      child: Row(
-                        spacing: AppSpacing.tight,
-                        children: [
-                          Expanded(child: values),
-                          if (!endsBelow) ?shownEnd,
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          // Values that wrap at large text stand higher than the picture.
+          final valuesWrap = isLargeText && valuesWidth > width;
+          final nameLine = ProductSearchRowName(
+            name: name,
+            stock: stock,
+            width: isLargeText ? constraints.maxWidth : width,
+            // As high as the picture, so line 2 starts where the bar does.
+            minHeight: isLargeText ? 0 : AppProductSearch.kcalPictureHeight,
           );
-          if (!endsBelow) return body;
           return Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,
-            children: [body, ?shownEnd],
+            children: [
+              if (isLargeText) ...[
+                nameLine,
+                const SizedBox(height: AppSpacing.tight),
+              ],
+              Row(
+                // They start at the top of the picture; one line of values
+                // stays level with the bar.
+                crossAxisAlignment: valuesWrap
+                    ? CrossAxisAlignment.start
+                    : CrossAxisAlignment.end,
+                children: [
+                  AppKcalPicture(
+                    picture: ProductSearchFoodPicture(
+                      row: row,
+                      fillsFrame: true,
+                    ),
+                    kcal: kcal,
+                    width: barWidth,
+                    pictureHeight: AppProductSearch.kcalPictureHeight,
+                    barHeight: AppProductSearch.kcalBarHeight,
+                    radius: AppProductSearch.kcalPictureRadius,
+                    readsKcal: false,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        if (!isLargeText) nameLine,
+                        // Level with the kcal bar, whose height it takes.
+                        ConstrainedBox(
+                          constraints: const BoxConstraints(
+                            minHeight: AppProductSearch.kcalBarHeight,
+                          ),
+                          child: Row(
+                            spacing: AppSpacing.tight,
+                            children: [
+                              Expanded(child: values),
+                              if (!endsBelow) ?shownEnd,
+                            ],
+                          ),
+                        ),
+                        if (valuesWrap) ?shownEnd,
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (!valuesWrap && endsBelow) ?shownEnd,
+            ],
           );
         },
       ),
@@ -211,82 +238,5 @@ class ProductSearchRowContent extends StatelessWidget {
           end,
       ?stock,
     ].reduce(l10n.productSearchBarItem);
-  }
-}
-
-/// Line 1: the name, at its right end the stock text. That goes below the name
-/// where [width] has no room for it beside a whole word.
-class _Name extends StatelessWidget {
-  const new({required this.name, required this.stock, required this.width});
-
-  final String name;
-  final String? stock;
-  final double width;
-
-  @override
-  Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
-    final colors = FoodLabelColors.of(context);
-    final nameStyle = textTheme.titleSmall?.copyWith(color: colors.ink);
-    final stockStyle = context
-        .graphitRegularNumberOn(textTheme.bodySmall)
-        ?.copyWith(color: colors.accentText);
-    final title = Text(name, style: nameStyle);
-    final stock = this.stock;
-    final Widget line;
-    if (stock == null) {
-      line = title;
-    } else {
-      final longestWord = name
-          .split(_wordBreak)
-          .map((word) => measureTextWidth(context, word, nameStyle))
-          .reduce(math.max);
-      final fits =
-          longestWord +
-              AppSpacing.xs +
-              measureTextWidth(context, stock, stockStyle) <=
-          width;
-      final shownStock = Text(stock, style: stockStyle);
-      line = fits
-          ? Row(
-              crossAxisAlignment: CrossAxisAlignment.baseline,
-              textBaseline: TextBaseline.alphabetic,
-              spacing: AppSpacing.xs,
-              children: [
-                Expanded(child: title),
-                shownStock,
-              ],
-            )
-          : Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                title,
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: shownStock,
-                ),
-              ],
-            );
-    }
-    // As high as the picture, so the line below starts where the bar does.
-    return ConstrainedBox(
-      constraints: const BoxConstraints(
-        minHeight: AppProductSearch.kcalPictureHeight,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(
-              top: AppSpacing.tight,
-              bottom: AppSpacing.xxs,
-            ),
-            child: line,
-          ),
-        ],
-      ),
-    );
   }
 }

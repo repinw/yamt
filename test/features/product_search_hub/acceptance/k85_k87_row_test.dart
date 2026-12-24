@@ -1,12 +1,15 @@
 // K85 to K87 (Look, #940, user 2026-12-24, "nehmen k2"): the hit row with the
 // kcal bar below the picture. K85 says how it is built and where each thing
 // stands, K86 how long names and small widths hold, K87 how it holds at large
-// text, and K40 (D) how the screen reader reads it. Measured with the app
+// text (above 1.3 the name stands on top of the picture, proposal 2026-12-24),
+// and K40 (D) how the screen reader reads it. Measured with the app
 // fonts; every expectation is something the user sees: the places of the
 // texts, not how they are built.
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
@@ -668,6 +671,108 @@ void main() {
     }
   });
 
+  group('K87: above text size 1.3 the name stands on top', () {
+    final items = [
+      _quark,
+      vorratFood(
+        'Apfel',
+        manual: true,
+        left: 0,
+        neverStocked: true,
+        nutrition: label(kcal: 58, fat: 0.5, carbs: 11.7, protein: 0.4),
+      ),
+      vorratFood('Brühe', manual: true, nutrition: label()),
+    ];
+
+    searchTest('K87: 360 dp, text size 1.3: the name stays beside the '
+        'picture', (tester) async {
+      final row = await _openRecent(tester, [_quark], width: 360, scale: 1.3);
+      final piece = _pieceRect(tester, row);
+      final name = tester.getRect(
+        find.descendant(of: row, matching: find.text(_quark.name)),
+      );
+
+      expect(name.left, greaterThanOrEqualTo(piece.right + 4));
+      expect(name.top, lessThan(piece.bottom));
+      expectRowWhole(tester, row, 360);
+    });
+
+    for (final scale in [1.4, 2.0]) {
+      searchTest('K87: 360 dp, text size $scale: in every row the name over '
+          'the picture, F, KH, E and the amount beside it', (tester) async {
+        await _openRecent(tester, items, width: 360, scale: scale);
+
+        for (final item in items) {
+          final row = rowWith(item.name);
+          final name = find.descendant(of: row, matching: find.text(item.name));
+          _expectNameOnTop(tester, row, name);
+          expectRowWhole(tester, row, 360);
+        }
+
+        final quark = rowWith(_quark.name);
+        final name = find.descendant(
+          of: quark,
+          matching: find.text(_quark.name),
+        );
+        expect(
+          _linesOfWord(tester, name, 'Speisequark'),
+          1,
+          reason: 'no break inside a word',
+        );
+        final piece = _pieceRect(tester, quark);
+        final nameRect = tester.getRect(name);
+        final stock = tester.getRect(
+          find.descendant(of: quark, matching: find.text('1,5 kg da')),
+        );
+        expect(stock.bottom, lessThanOrEqualTo(piece.top + 0.5));
+        expect(
+          stock.left >= nameRect.right - 0.5 ||
+              stock.top >= nameRect.bottom - 0.5,
+          isTrue,
+          reason: 'the stock text beside the name or below it',
+        );
+        final m = macros(tester, quark, ('0,2', '4,1', '12'));
+        final amount = tokenRect(tester, quark, '500 g');
+        // Values in one line stay level with the kcal bar (K85 point 3).
+        if ((m.f.top - m.e.top).abs() < 1) {
+          expect(
+            m.f.center.dy,
+            closeTo(barRect(tester, quark).center.dy, 3),
+            reason: 'level with the bar',
+          );
+        }
+        for (final rect in [m.f, m.kh, m.e, amount]) {
+          expect(rect.left, greaterThanOrEqualTo(piece.right + 4));
+          expect(rect.top, greaterThanOrEqualTo(piece.top - 1));
+        }
+        expect(
+          stock.right,
+          closeTo(amount.right, 1.5),
+          reason: 'the whole width: up to the right end',
+        );
+      });
+    }
+
+    searchTest('K87: the sheet "Produkt ersetzen" at text size 2.0 builds its '
+        'rows the same way', (tester) async {
+      await openReplace(
+        tester,
+        hits: [skyrMilprima()],
+        width: 360,
+        textScale: 2,
+      );
+      await typeSearch(tester, 'Skyr');
+      final row = rowWith('Milprima');
+
+      _expectNameOnTop(
+        tester,
+        row,
+        find.descendant(of: row, matching: find.textContaining('Milprima')),
+      );
+      expectRowWhole(tester, row, 360);
+    });
+  });
+
   group('K40 (D): the screen reader reads a row once, in order', () {
     searchTest('K40: Vorrat, "Speisequark Magerstufe"', (tester) async {
       await _openRecent(tester, [_quark]);
@@ -721,6 +826,29 @@ void main() {
       });
     }
   });
+}
+
+/// The place of the picture with its kcal bar in [row].
+Rect _pieceRect(WidgetTester tester, Finder row) => tester.getRect(
+  find.descendant(of: row, matching: find.byType(AppKcalPicture)),
+);
+
+/// The text [name] starts at the left edge of the picture and ends above it.
+void _expectNameOnTop(WidgetTester tester, Finder row, Finder name) {
+  final piece = _pieceRect(tester, row);
+  final rect = tester.getRect(name);
+  expect(rect.left, closeTo(piece.left, 0.5), reason: 'the whole width');
+  expect(rect.bottom, lessThanOrEqualTo(piece.top + 0.5), reason: 'above');
+}
+
+/// How many lines [word] takes in the text [finder] finds.
+int _linesOfWord(WidgetTester tester, Finder finder, String word) {
+  final paragraph = tester.renderObject<RenderParagraph>(finder);
+  final start = paragraph.text.toPlainText().indexOf(word);
+  final boxes = paragraph.getBoxesForSelection(
+    TextSelection(baseOffset: start, extentOffset: start + word.length),
+  );
+  return {for (final box in boxes) box.top.round()}.length;
 }
 
 /// The amount of [row] when it stands alone in a line below F, KH and E.

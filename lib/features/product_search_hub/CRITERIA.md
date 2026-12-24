@@ -3779,7 +3779,8 @@ K44):
    kcal bar 18 dp high, one shape with corners of 10 dp; nothing covers the
    picture.
 2. Right of it, line 1: the name (K15, K17, K12 (D)); at the right end of
-   line 1 the stock text in the accent colour ("1,5 kg da", K16, K50).
+   line 1 the stock text in the accent colour ("1,5 kg da", K16, K50). Above
+   text size 1.3 line 1 stands above the piece instead (K87).
 3. Line 2, at the height of the kcal bar: "F", "KH", "E" with their values
    in this order, the letters grey, the numbers in the fixed macro colours,
    in fixed columns (K57); at the right end of line 2, bold, what the plus
@@ -3851,6 +3852,7 @@ A long name wraps to more lines; nothing in the row is cut or shortened with
 Line 2 with F, KH, E and the amount stays at the height of the kcal bar:
 with a name on two lines, the piece moves down with line 2, so the bar and
 line 2 stay level (picture: "Speisequark Magerstufe") (P for the rule).
+Above text size 1.3 K87 says where the piece and line 2 stand.
 At text size 1.0 on phones 360 and 384 dp wide, kcal, F, KH, E and the
 amount at the right end stand in one line, the bar's text whole:
 | Width  | Row                                                                   | Then |
@@ -3870,22 +3872,37 @@ Phone only: whether a two-line row still reads well.
 Source: K38 (text size 2.0, 360 dp, nothing cut); the user's order of
 reading, "nutzer soll sofort mit der verpackung vergleichen können und da
 steht kcal, fett, kh, eiweiß"; proposal 2026-12-24 (Zeile K2), user may object,
-for the rule. Replaces K47 (retired).
-Above text size 1.3 the row keeps its build (K85); the kcal stay in the bar
+for the rule. Replaces K47 (retired). Changed 2026-12-24, proposal
+2026-12-24 (Zeile K2), user may object (was: "Above text size 1.3 the row
+keeps its build (K85)"; at 2.0 on 360 dp the name broke inside a word).
+Above text size 1.3 the name with the stock text stands on top, over the
+whole width of the row left of the plus; below it, after a small gap, the
+piece (picture with kcal bar), and beside the piece F, KH, E and the amount.
+F, KH and E in one line stand level with the kcal bar; an amount that does
+not fit beside them goes below the row, at the right. F, KH and E that wrap
+start at the top of the piece, the amount below them beside the piece.
+Every row of the page is built this way, a short name's too. The stock text
+stands at the right beside the name where it fits, otherwise below it. No
+word of a name that fits into the whole width breaks inside the word. Up to
+text size 1.3 the row is built as K85 says. The kcal stay in the bar
 below the picture, left of F, KH and E. The bar grows with the text, the
 kcal text stays on one line and whole, and the piece grows wider where it
 must (L5); all pieces of the page keep one width (L6). F, KH and E keep
 their order; when they do not fit beside the amount, the amount goes to a
 line of its own below them, at the right; when F, KH, E do not fit on one
-line, they wrap in their order (F before KH before E). The name wraps as
-K86 says. The plus stays beside its row (K38).
+line, they wrap in their order (F before KH before E). The name wraps to
+more lines, nothing is cut (K86). The plus stays beside its row (K38).
 | Text size | Width  | Row                                                  | Then |
 | --------- | ------ | ---------------------------------------------------- | ---- |
 | 1.0       | 384 dp | "Apfel", 58 kcal, "90 g"                              | as K85 |
+| 1.3       | 360 dp | "Speisequark Magerstufe", "1,5 kg da"                 | as K85: the name right of the picture (P) |
+| 1.4, 2.0  | 360 dp | "Speisequark Magerstufe", "1,5 kg da"                 | the name above the picture, "Speisequark" on one line; F, KH, E and "500 g" beside the piece (P) |
+| 1.4, 2.0  | 360 dp | "Apfel" without stock; a food without a kcal value     | built the same way: the name above the picture (P) |
 | 2.0       | 360 dp | "Apfel", 58 kcal, F 0,5, KH 11,7, E 0,4, "90 g"       | "58 kcal" whole in the bar; F, KH, E in order; "90 g" whole, if need be on its own line; no overflow |
 | 2.0       | 360 dp | "Mehl Type 405", "3.480 kcal", "1 kg"                 | "3.480 kcal" whole on one line in a wider bar; every piece of the page as wide |
 | 2.0       | 360 dp | "Energydrink", 42 kcal, no fat value (K19)            | "42 kcal" whole in the bar, "Nährwerte fehlen" whole, the pencil beside it |
 | 2.0       | 360 dp | "Energydrink", no kcal value (K19)                    | the picture without a bar, "Nährwerte fehlen" whole, the pencil beside it |
 Must not: the kcal behind F, KH or E, or below them; any value cut or
-shortened; a value laid over the picture.
+shortened; a value laid over the picture; above text size 1.3 a name beside
+the picture, or a word such as "Speisequark" broken over two lines.
 Phone only: whether a large-text row reads well.
