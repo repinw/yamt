@@ -1,8 +1,13 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/utils/text_measure.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Up to 99999 g, so the weight always parses.
@@ -15,9 +20,10 @@ class EatPotWeighingSection extends StatefulWidget {
   const new({
     required this.tareWeight,
     required this.netWeight,
-    required this.isTooLight,
+    required this.showsError,
     required this.showsReminder,
     required this.onChanged,
+    required this.onTypingEnd,
     required this.autofocus,
     required this.onDone,
     super.key,
@@ -41,8 +47,8 @@ class EatPotWeighingSection extends StatefulWidget {
   /// Grams of food in the pot after the weighing, or null without one.
   final int? netWeight;
 
-  /// Whether the typed weight is not above the empty pot.
-  final bool isTooLight;
+  /// Whether the line that the weight is not above the empty pot shows.
+  final bool showsError;
 
   /// Whether the last weighing is too old to trust.
   final bool showsReminder;
@@ -50,17 +56,34 @@ class EatPotWeighingSection extends StatefulWidget {
   /// Called with the typed weight of the pot on the scale.
   final ValueChanged<String> onChanged;
 
+  /// Called when typing is done: by the keyboard's done key, by leaving the
+  /// field, or after a pause. The weight is judged then, not with each key.
+  final VoidCallback onTypingEnd;
+
   @override
   State<EatPotWeighingSection> createState() => _EatPotWeighingSectionState();
 }
 
 class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
   final _controller = TextEditingController();
+  late final _focus = FocusNode()..addListener(_onFocusChanged);
+  Timer? _pause;
 
   @override
   void dispose() {
+    _pause?.cancel();
+    _focus.dispose();
     _controller.dispose();
     super.dispose();
+  }
+
+  void _onFocusChanged() {
+    if (!_focus.hasFocus) _endTyping();
+  }
+
+  void _endTyping() {
+    _pause?.cancel();
+    widget.onTypingEnd();
   }
 
   @override
@@ -70,6 +93,23 @@ class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
     final textTheme = Theme.of(context).textTheme;
     final muted = textTheme.bodySmall?.copyWith(color: colors.muted);
     final net = widget.netWeight;
+    final decoration = eatDockFieldDecoration(
+      context,
+      unit: l10n.inventoryUnitGram,
+    );
+    final number = textTheme.titleLarge?.copyWith(color: colors.ink);
+    // Wide enough for the longest weight and its "g" at any text size.
+    final fieldWidth = math.max(
+      AppGraphit.numberField,
+      measureTextWidth(context, '0' * _maxWeightDigits, number) +
+          measureTextWidth(
+            context,
+            l10n.inventoryUnitGram,
+            decoration.suffixStyle,
+          ) +
+          decoration.contentPadding!.horizontal +
+          AppSpacing.xs,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -91,21 +131,35 @@ class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
               ),
             ),
             SizedBox(
-              width: AppGraphit.numberField,
+              width: fieldWidth,
               child: TextField(
                 key: EatPotWeighingSection.grossKey,
                 controller: _controller,
+                focusNode: _focus,
                 autofocus: widget.autofocus,
                 keyboardType: TextInputType.number,
                 textInputAction: TextInputAction.next,
-                onEditingComplete: widget.onDone,
+                onEditingComplete: () {
+                  _endTyping();
+                  widget.onDone();
+                },
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(_maxWeightDigits),
                 ],
                 textAlign: TextAlign.center,
-                decoration: InputDecoration(suffixText: l10n.inventoryUnitGram),
-                onChanged: widget.onChanged,
+                style: number,
+                decoration: widget.showsError
+                    ? decoration.copyWith(
+                        enabledBorder: decoration.errorBorder,
+                        focusedBorder: decoration.focusedErrorBorder,
+                      )
+                    : decoration,
+                onChanged: (text) {
+                  widget.onChanged(text);
+                  _pause?.cancel();
+                  _pause = Timer(AppDurations.typingPause, _endTyping);
+                },
               ),
             ),
           ],
@@ -113,9 +167,9 @@ class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
         if (net != null) ...[
           Text(l10n.eatPotNetWeight(widget.tareWeight, net), style: muted),
           Text(l10n.eatPotTakeOutHint, style: muted),
-        ] else if (widget.isTooLight)
+        ] else if (widget.showsError)
           Text(
-            l10n.cookedTooLight,
+            l10n.eatPotTooLight,
             style: textTheme.bodySmall?.copyWith(color: colors.low),
           ),
       ],

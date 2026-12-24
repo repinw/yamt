@@ -100,6 +100,12 @@ class RecordingServings implements GlobalFoodServingSuggestionRepository {
     required DateTime savedAt,
     String? globalFoodItemId,
   }) async {}
+
+  @override
+  Future<void> deleteOwnPortion({
+    required String foodFingerprint,
+    required String label,
+  }) async {}
 }
 
 /// Everything that other users read: the shared catalog, the barcode records

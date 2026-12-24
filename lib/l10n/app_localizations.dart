@@ -1804,6 +1804,24 @@ abstract class AppLocalizations {
   /// **'We couldn\'t save the portion.'**
   String get eatDockSaveFailed;
 
+  /// Error shown when a remembered portion could not be deleted from the eat dock.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t delete the portion'**
+  String get eatDockDeleteFailed;
+
+  /// Title of the question before a remembered portion is deleted from the eat dock; {name} is the portion name.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String eatDockDeletePortionQuestion(String name);
+
+  /// Confirm button that deletes a remembered portion from the eat dock.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get eatDockDeletePortionAction;
+
   /// Hint on the eat dock that the stock holds only this amount; no full stop on purpose.
   ///
   /// In en, this message translates to:
@@ -1815,12 +1833,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{brand} · {details}'**
   String eatPageHeadLine(String brand, String details);
-
-  /// First line of the macros at the top of an eat page at large text: the energy of the entered amount; {value} is already formatted, for example '170 kcal' or '–'.
-  ///
-  /// In en, this message translates to:
-  /// **'Energy {value}'**
-  String eatPageHeadEnergy(String value);
 
   /// No description provided for @eatPotWeighTitle.
   ///
@@ -1843,8 +1855,14 @@ abstract class AppLocalizations {
   /// No description provided for @eatPotTakeOutHint.
   ///
   /// In en, this message translates to:
-  /// **'Then tare the scale and enter the grams you took.'**
+  /// **'Then set the scale to 0 and enter the grams you took.'**
   String get eatPotTakeOutHint;
+
+  /// Hint when the weighed pot is not heavier than the empty pot, so no food is in it.
+  ///
+  /// In en, this message translates to:
+  /// **'Not heavier than the empty pot'**
+  String get eatPotTooLight;
 
   /// No description provided for @eatPageRest.
   ///
@@ -2131,7 +2149,7 @@ abstract class AppLocalizations {
   /// No description provided for @eatPageMark.
   ///
   /// In en, this message translates to:
-  /// **'{label} {amount}'**
+  /// **'{label} ({amount})'**
   String eatPageMark(String label, String amount);
 
   /// No description provided for @eatPageApprox.
@@ -2755,7 +2773,7 @@ abstract class AppLocalizations {
   /// No description provided for @preparedMealPortionsRemaining.
   ///
   /// In en, this message translates to:
-  /// **'{remaining}/{total} portions'**
+  /// **'{remaining} of {total} portions'**
   String preparedMealPortionsRemaining(String remaining, int total);
 
   /// Title of the question before a prepared meal is broken up. name is the meal name.
@@ -6516,7 +6534,7 @@ abstract class AppLocalizations {
   /// No description provided for @caloriesBundlePortions.
   ///
   /// In en, this message translates to:
-  /// **'{consumed}/{total} portions'**
+  /// **'{consumed} of {total} portions'**
   String caloriesBundlePortions(String consumed, int total);
 
   /// No description provided for @settingsProfileGuestSubtitle.

@@ -44,22 +44,28 @@ EatDockAmount inventoryItemEatDockAmount({
             state.amountLabel(l10n, portion.amount),
           ),
     rows: [
-      (
+      EatDockRow(
         label: unitName,
         isSelected: portion == null,
         onPick: controller.pickUnit,
       ),
       for (final offered in state.offeredPortions)
-        (
+        EatDockRow(
           label: l10n.eatPageMark(
             offered.name,
             state.amountLabel(l10n, offered.amount),
           ),
           isSelected: offered == portion,
           onPick: () => controller.pickPortion(offered),
+          delete: state.isOwnPortion(offered)
+              ? (
+                  name: offered.name,
+                  run: () => controller.deletePortion(offered.name),
+                )
+              : null,
         ),
       if (last != null)
-        (
+        EatDockRow(
           label: l10n.eatPageMark(
             l10n.eatPageRecentMark,
             state.amountLabel(l10n, last),
@@ -68,7 +74,7 @@ EatDockAmount inventoryItemEatDockAmount({
           onPick: () => controller.pickAmount(last),
         ),
       if (left != null)
-        (
+        EatDockRow(
           label: l10n.eatPageMark(
             l10n.eatPageAll,
             state.isPieceStock

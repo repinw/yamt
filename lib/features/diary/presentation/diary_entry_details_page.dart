@@ -118,6 +118,7 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
               onPickPortion: (portion) => _controller.pickPortion(portion),
               onSavePortion: (name, amount) =>
                   _controller.addPortion(name, amount),
+              onDeletePortion: (name) => _controller.deletePortion(name),
             )
           : null,
       // The snack bars of the changes use the app's messenger, so they
@@ -143,7 +144,10 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
             ),
       // The icons stay while a change saves; _run ignores a second tap.
       onDelete: () => unawaited(
-        _run(() => DiaryEntryDeleteFlow.remove(context, entry: entry)),
+        _run(
+          () => DiaryEntryDeleteFlow.remove(context, entry: entry),
+          keepsKeyboard: true,
+        ),
       ),
       onPlan: isChanged || !canRepeat
           ? null
@@ -231,13 +235,14 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
       loggedAt: addLocalDays(state.today, 1),
     );
     if (day != null && mounted) {
+      FocusScope.of(context).focusedChild?.unfocus();
       await DiaryEntryDetailsFlow.planAgain(
         context,
         entry: state.entry,
         day: day,
       );
     }
-  });
+  }, keepsKeyboard: true);
 
   /// Reloads the entry after an undo. The undo may run after the page
   /// closed, so it uses the container instead of this state's `ref`.
@@ -248,12 +253,17 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
   }
 
   /// Runs [action] unless another one runs. The page's buttons are muted
-  /// and the page stays open meanwhile.
-  Future<void> _run(Future<void> Function() action) async {
+  /// and the page stays open meanwhile. An [action] that asks first
+  /// [keepsKeyboard]: a cancelled question leaves it as it was, and the deed
+  /// drops it itself.
+  Future<void> _run(
+    Future<void> Function() action, {
+    bool keepsKeyboard = false,
+  }) async {
     if (_isSaving) {
       return;
     }
-    FocusManager.instance.primaryFocus?.unfocus();
+    if (!keepsKeyboard) FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _isSaving = true);
     try {
       await action();

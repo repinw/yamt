@@ -85,6 +85,12 @@ class _FakeSuggestionRepository
     required DateTime savedAt,
     String? globalFoodItemId,
   }) async {}
+
+  @override
+  Future<void> deleteOwnPortion({
+    required String foodFingerprint,
+    required String label,
+  }) async {}
 }
 
 const ({

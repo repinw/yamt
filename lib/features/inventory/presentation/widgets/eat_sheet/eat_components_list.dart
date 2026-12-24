@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/utils/decimal_mark.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/presentation/formatters/inventory_nutrition_format.dart';
@@ -20,7 +21,7 @@ String eatComponentAmount(
   InventoryAmountUnit unit,
 ) {
   return l10n.inventoryEatSheetAmountWithUnit(
-    formatInventoryNutritionValue(amount),
+    localizeDecimalMark(formatInventoryNutritionValue(amount), l10n.localeName),
     unit.localizedName(l10n),
   );
 }

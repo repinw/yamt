@@ -1,8 +1,29 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 
-/// One row of the portion list, such as "Klein 90 g".
-typedef EatDockRow = ({String label, bool isSelected, VoidCallback onPick});
+/// One row of the portion list, such as "Klein (90 g)".
+class EatDockRow {
+  /// Creates a row.
+  const new({
+    required this.label,
+    required this.isSelected,
+    required this.onPick,
+    this.delete,
+  });
+
+  /// Text of the row.
+  final String label;
+
+  /// Whether the number counts this row.
+  final bool isSelected;
+
+  /// Called when the row is tapped.
+  final VoidCallback onPick;
+
+  /// The portion's name and what deletes it, on the rows of the user's own
+  /// portions only. `run` returns false when deleting failed.
+  final ({String name, Future<bool> Function() run})? delete;
+}
 
 /// The amount an eat dock enters: one number, counted in the portion picked
 /// from the list beside it.

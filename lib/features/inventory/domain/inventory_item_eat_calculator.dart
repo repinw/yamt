@@ -43,9 +43,10 @@ class InventoryItemEatCalculator {
   /// Largest value of the amount ruler, in inventory units.
   int get rulerMax => rulerMaxAmount ?? maxAmount;
 
-  /// Whether a non-edible amount can reduce calories for this item.
+  /// Whether a non-edible amount, such as a peel, can reduce calories for
+  /// this item: only a food measured in grams has one.
   bool get supportsInedibleAmountAdjustment {
-    return inventoryItemUsesFixedCalorieUnit(item);
+    return fixedCalorieUnit == ConsumedUnit.grams;
   }
 
   /// Consumed unit for fixed-unit calorie items.

@@ -70,7 +70,7 @@ final class DiaryPlanDetailsControllerProvider
 }
 
 String _$diaryPlanDetailsControllerHash() =>
-    r'1f72717d68908e2fce994819e2e0bd97c797de7b';
+    r'aa25cf3d1282ecdca4beb7d5c84673cb37629b2c';
 
 /// Controller of the details page of the plan [planId] on [planDay]: holds
 /// the day, meal, amount and portions the user enters until they save. Null

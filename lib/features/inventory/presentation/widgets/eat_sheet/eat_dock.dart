@@ -132,13 +132,14 @@ class _EatDockState extends State<EatDock> {
                 label: amount.portionLabel,
                 rows: [
                   for (final row in amount.rows)
-                    (
+                    EatDockRow(
                       label: row.label,
                       isSelected: row.isSelected,
                       onPick: () {
                         row.onPick();
                         _readyNumber();
                       },
+                      delete: row.delete,
                     ),
                 ],
                 onNewPortion: amount.onSavePortion == null

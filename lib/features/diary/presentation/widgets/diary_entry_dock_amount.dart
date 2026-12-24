@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_own_portions.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_state.dart';
 import 'package:yamt/features/inventory/domain/eat_portion.dart';
 import 'package:yamt/features/inventory/domain/eat_portions.dart';
@@ -33,6 +34,7 @@ EatDockAmount diaryEntryDockAmount({
   required ValueChanged<String> onChanged,
   required ValueChanged<EatPortion?> onPickPortion,
   required Future<bool> Function(String name, double amount) onSavePortion,
+  required Future<bool> Function(String name) onDeletePortion,
 }) {
   final portion = state.portion;
   final pieces = state.countsUnweighedPieces ? state.entry.portionLabel : null;
@@ -57,21 +59,27 @@ EatDockAmount diaryEntryDockAmount({
         ? unitName
         : l10n.eatDockPickedPortion(portion.name, amountLabel(portion.amount)),
     rows: pieces != null
-        ? [(label: unitName, isSelected: true, onPick: () {})]
+        ? [EatDockRow(label: unitName, isSelected: true, onPick: () {})]
         : [
-            (
+            EatDockRow(
               label: unitName,
               isSelected: portion == null,
               onPick: () => onPickPortion(null),
             ),
             for (final offered in state.portions(eatPortionNames(l10n)))
-              (
+              EatDockRow(
                 label: l10n.eatPageMark(
                   offered.name,
                   amountLabel(offered.amount),
                 ),
                 isSelected: offered == portion,
                 onPick: () => onPickPortion(offered),
+                delete: state.canDeletePortion(offered)
+                    ? (
+                        name: offered.name,
+                        run: () => onDeletePortion(offered.name),
+                      )
+                    : null,
               ),
           ],
     limitText: max != null && state.isOverStock
@@ -111,7 +119,7 @@ EatDockAmount diaryPlanPortionsDockAmount({
         ? name
         : l10n.eatDockPickedPortion(name, weight),
     rows: [
-      (
+      EatDockRow(
         label: weight == null ? name : l10n.eatPageMark(name, weight),
         isSelected: true,
         onPick: () => onChanged('1'),

@@ -194,6 +194,14 @@ class InventoryItemEatSheetState {
     ];
   }
 
+  /// Whether [offered] is a portion the user named, which they can delete.
+  bool isOwnPortion(EatPortion offered) => learned.ownPortions.any(
+    (own) =>
+        own.unit == unit &&
+        own.amount == offered.amount &&
+        own.label?.trim().toLowerCase() == offered.name.toLowerCase(),
+  );
+
   /// What was eaten last time, in [unit], when it is still left.
   double? get lastAmount {
     final last = learned.personalSuggestion;

@@ -80,6 +80,12 @@ class _FakeGlobalFoodServingSuggestionRepository
     required DateTime savedAt,
     String? globalFoodItemId,
   }) async {}
+
+  @override
+  Future<void> deleteOwnPortion({
+    required String foodFingerprint,
+    required String label,
+  }) async {}
 }
 
 InventoryItem _item() {

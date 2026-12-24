@@ -95,10 +95,15 @@ extension InventoryItemEatSheetTexts on InventoryItemEatSheetState {
     return calculator.inventoryAmountUnit.localizedName(l10n);
   }
 
+  /// The stock number [amount] with the decimal mark of the language.
+  String _stockNumber(int amount) => calculator
+      .formatInventoryAmount(amount)
+      .replaceFirst('.', names.decimalSeparator);
+
   /// Consumable stock with its unit, such as "180 g".
   String stockLabel(AppLocalizations l10n) {
     return l10n.inventoryEatSheetAmountWithUnit(
-      calculator.formatInventoryAmount(calculator.maxAmount),
+      _stockNumber(calculator.maxAmount),
       stockUnit(l10n),
     );
   }
@@ -111,7 +116,7 @@ extension InventoryItemEatSheetTexts on InventoryItemEatSheetState {
       calculator.inventoryAmountUnit == InventoryAmountUnit.piece
           ? l10n.inventoryEatSheetPiecesHeader(
               amount / calculator.inventoryAmountScale,
-              calculator.formatInventoryAmount(amount),
+              _stockNumber(amount),
             )
           : stockLabel(l10n),
     );

@@ -678,6 +678,22 @@
   "@eatDockSaveFailed": {
     "description": "Error shown when a remembered portion could not be saved."
   },
+  "eatDockDeleteFailed": "Portion konnte nicht gelöscht werden",
+  "@eatDockDeleteFailed": {
+    "description": "Error shown when a remembered portion could not be deleted from the eat dock."
+  },
+  "eatDockDeletePortionQuestion": "„{name}“ löschen?",
+  "@eatDockDeletePortionQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "eatDockDeletePortionAction": "Löschen",
+  "@eatDockDeletePortionAction": {
+    "description": "Confirm button that deletes a remembered portion from the eat dock."
+  },
   "eatDockOnlyLeft": "Nur noch {amount} da",
   "@eatDockOnlyLeft": {
     "description": "Hint on the eat dock that the stock holds only this amount; no full stop on purpose.",
@@ -699,19 +715,14 @@
       }
     }
   },
-  "eatPageHeadEnergy": "Brennwert {value}",
-  "@eatPageHeadEnergy": {
-    "description": "First line of the macros at the top of an eat page at large text: the energy of the entered amount; {value} is already formatted, for example '170 kcal' or '–'.",
-    "placeholders": {
-      "value": {
-        "type": "String"
-      }
-    }
-  },
   "eatPotWeighTitle": "Topf auf der Waage",
   "eatPotWeighReminder": "Seit dem letzten Wiegen kann Wasser verdunstet sein. Wieg den Topf nochmal, dann stimmt es für alle.",
   "eatPotNetWeight": "− leerer Topf {tare} g = {net} g im Topf",
-  "eatPotTakeOutHint": "Dann Tara drücken und die genommenen Gramm eintragen.",
+  "eatPotTakeOutHint": "Dann die Waage auf 0 stellen und die genommenen Gramm eintragen.",
+  "eatPotTooLight": "Nicht schwerer als der leere Topf",
+  "@eatPotTooLight": {
+    "description": "Hint when the weighed pot is not heavier than the empty pot, so no food is in it."
+  },
   "eatPageRest": "Rest",
   "eatPageRestHint": "Rest nimmt alles, was im Topf ist. So stimmt die Summe auch ohne Waage.",
   "eatPagePlanReminderHint": "Ein Plan zählt erst, wenn alle Zeilen gefüllt sind. Bis dahin ist er eine Erinnerung ohne kcal.",
@@ -786,7 +797,7 @@
   "@eatPageRecentMark": {
     "description": "Ruler chip name for the amount eaten last time, e.g. Zuletzt 80 g."
   },
-  "eatPageMark": "{label} {amount}",
+  "eatPageMark": "{label} ({amount})",
   "@eatPageMark": {
     "placeholders": {
       "label": {
@@ -1007,7 +1018,7 @@
   "preparedMealUnassignAction": "Zuordnung entfernen",
   "preparedMealUnassignFailed": "Zuordnung konnte nicht entfernt werden.",
   "preparedMealEditDeleteRowAction": "Zeile löschen",
-  "preparedMealPortionsRemaining": "{remaining}/{total} Portionen",
+  "preparedMealPortionsRemaining": "{remaining} von {total} Portionen",
   "@preparedMealPortionsRemaining": {
     "placeholders": {
       "remaining": {
@@ -2331,7 +2342,7 @@
       }
     }
   },
-  "caloriesBundlePortions": "{consumed}/{total} Portionen",
+  "caloriesBundlePortions": "{consumed} von {total} Portionen",
   "@caloriesBundlePortions": {
     "placeholders": {
       "consumed": {

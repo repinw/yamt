@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/core/provider/item_icons.dart';
+import 'package:yamt/core/utils/decimal_mark.dart';
 import 'package:yamt/features/inventory/domain/eat_amount_step.dart';
 import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -177,7 +178,7 @@ class _EatCombineSectionState extends ConsumerState<EatCombineSection> {
       l10n,
       icons,
       pick.item,
-      amount: component.amountLabel,
+      amount: localizeDecimalMark(component.amountLabel, l10n.localeName),
       kcal: eatListedValue(component.totalKcal, label?.per100Kcal),
       fat: eatListedValue(component.totalFat, label?.per100Fat),
       carbs: eatListedValue(component.totalCarbs, label?.per100Carbs),

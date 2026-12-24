@@ -26,8 +26,12 @@ class _EatPageKeyboardState extends State<EatPageKeyboard> {
     super.didChangeDependencies();
     final inset = MediaQuery.viewInsetsOf(context).bottom;
     // The keyboard closed by itself, such as with the Android back key,
-    // which the app does not hear.
-    if (_inset > 0 && inset == 0) widget.number?.unfocus();
+    // which the app does not hear: the field of this page that had it is at
+    // rest, so no dialog brings the keyboard back to it.
+    final scope = FocusScope.of(context, createDependency: false);
+    if (_inset > 0 && inset == 0 && scope.hasFocus) {
+      scope.focusedChild?.unfocus();
+    }
     _inset = inset;
   }
 
@@ -56,9 +60,9 @@ class _EatPageKeyboardState extends State<EatPageKeyboard> {
   }
 
   /// The close button leaves the page at once, also while the number has the
-  /// focus.
+  /// focus. The number keeps it, so a question that keeps the page open
+  /// leaves the keyboard as it was (K144).
   Future<void> _close() async {
-    FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _isClosing = true);
     await WidgetsBinding.instance.endOfFrame;
     if (!mounted) return;

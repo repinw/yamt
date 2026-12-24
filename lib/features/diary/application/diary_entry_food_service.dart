@@ -82,6 +82,19 @@ class DiaryEntryFoodService {
     );
   }
 
+  /// Deletes the portion [label] of the food of [entry], whose Vorrat item
+  /// is [item]. A failure reaches the caller.
+  Future<void> deletePortion({
+    required CalorieEntry entry,
+    required InventoryItem? item,
+    required String label,
+  }) {
+    return _servings.deleteOwnPortion(
+      foodFingerprint: _fingerprint(entry, item),
+      label: label,
+    );
+  }
+
   String _fingerprint(CalorieEntry entry, InventoryItem? item) =>
       item?.resolvedFoodFingerprint ??
       computeFoodFingerprint(name: entry.name, brand: entry.brand);

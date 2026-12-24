@@ -83,6 +83,10 @@ class _PreparedMealEatSheetBodyState
       );
   final _amount = EatSheetTextField();
 
+  /// Whether the pot was judged too light, once its weight was typed. It
+  /// stays until a weight heavier than the empty pot.
+  var _isPotTooLightShown = false;
+
   PreparedMealEatSheetController get _controller =>
       ref.read(_provider.notifier);
 
@@ -100,7 +104,10 @@ class _PreparedMealEatSheetBodyState
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(_provider, (_, next) => _syncText(next));
+    ref.listen(_provider, (_, next) {
+      _syncText(next);
+      if (next.freshPotNetWeight != null) _isPotTooLightShown = false;
+    });
     PreparedMealGoneFlow.closeWhenGone(ref, context, widget.meal.id);
     final l10n = AppLocalizations.of(context)!;
     final state = ref.watch(_provider);
@@ -137,7 +144,8 @@ class _PreparedMealEatSheetBodyState
 
     final isValid =
         state.calculator.validPortions(state.amount, state.mode) != null &&
-        !state.isPotTooLight;
+        !state.isPotTooLight &&
+        !_isPotTooLightShown;
     final muted = Theme.of(context).textTheme.bodySmall
         ?.copyWith(color: FoodLabelColors.of(context).muted);
     final tare = canEat ? meal.potTareWeight : null;
@@ -162,11 +170,12 @@ class _PreparedMealEatSheetBodyState
           key: const ValueKey('pot'),
           tareWeight: tare,
           netWeight: state.freshPotNetWeight,
-          isTooLight: state.isPotTooLight,
+          showsError: _isPotTooLightShown,
           showsReminder: weighsFirst,
           autofocus: weighsFirst,
           onDone: _amount.focusNode.requestFocus,
           onChanged: _controller.setPotGrossText,
+          onTypingEnd: _judgePotWeight,
         ),
     ];
 
@@ -219,12 +228,9 @@ class _PreparedMealEatSheetBodyState
           ? _submit
           : null,
       // On a later day the confirm button plans already.
-      onPlan: canPlan && !state.isPotTooLight && !state.isPlan ? _plan : null,
+      onPlan: canPlan && !state.isPlan ? _plan : null,
       planEnabled: isValid,
       onPlanDays: _planDays,
-      // A pot too light hides Plan; its place stays so the top row keeps its
-      // height.
-      planHidden: canPlan && state.isPotTooLight && !state.isPlan,
       cancelButtonKey: const Key('prepared_meal_eat_cancel_button'),
       children: [
         if (nutrition != null)
@@ -263,6 +269,12 @@ class _PreparedMealEatSheetBodyState
 
   void _syncText(PreparedMealEatSheetState state) {
     _amount.sync(state.amountText);
+  }
+
+  void _judgePotWeight() {
+    if (mounted && ref.read(_provider).isPotTooLight) {
+      setState(() => _isPotTooLightShown = true);
+    }
   }
 
   /// Plans the meal at once for the day at the top. The page closes as it
