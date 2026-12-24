@@ -48,6 +48,7 @@ void main() {
       await openCollecting(
         tester,
         essen,
+        theme: AppTheme.light(),
         vorrat: [
           vorratFood(
             r.$2,
@@ -59,7 +60,15 @@ void main() {
       );
       await typeSearch(tester, r.$1);
       await collect(tester, r.$2);
-      expect(find.text(r.$5), findsOneWidget, reason: 'bar line 1');
+      // The name may be cut beside the button (K24 (D)), the amount never.
+      final amount = r.$5.substring(r.$2.length + 2);
+      expect(
+        find.textContaining(amount),
+        findsWidgets,
+        reason: 'bar line 1 holds "$amount"',
+      );
+      expectTextWhole(tester, find.textContaining(amount).first);
+      expect(tester.takeException(), isNull);
       await openList(tester, 1);
       expect(find.text(r.$6), findsOneWidget, reason: 'list row amount');
       expect(

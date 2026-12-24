@@ -29,6 +29,7 @@ class TextVoiceSearchBar extends StatefulWidget {
     this.onClearPressed,
     this.trailingActions = const <Widget>[],
     this.hintText,
+    this.listeningHintText,
     this.clearTooltip,
     this.prefixIcon,
     this.useCompactSurface = false,
@@ -91,6 +92,9 @@ class TextVoiceSearchBar extends StatefulWidget {
 
   /// Optional hint text shown inside the field instead of a floating label.
   final String? hintText;
+
+  /// Takes the place of [hintText] while the built-in voice search listens.
+  final String? listeningHintText;
 
   /// Optional clear button tooltip.
   final String? clearTooltip;

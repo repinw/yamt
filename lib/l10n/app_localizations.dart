@@ -692,6 +692,12 @@ abstract class AppLocalizations {
   /// **'Anything else?'**
   String get productSearchHintMore;
 
+  /// Hint in the empty search field while the microphone listens.
+  ///
+  /// In en, this message translates to:
+  /// **'We are listening …'**
+  String get productSearchHintListening;
+
   /// Button in the product search that opens the barcode scan; shows its text only while the field is empty and nothing is collected.
   ///
   /// In en, this message translates to:
@@ -1556,41 +1562,17 @@ abstract class AppLocalizations {
   /// **'(The receipt photo would appear here)'**
   String get inventoryReceiptReviewOriginalReceiptUnavailable;
 
-  /// No description provided for @inventoryReceiptReviewReadAsPrefix.
-  ///
-  /// In en, this message translates to:
-  /// **'Read as'**
-  String get inventoryReceiptReviewReadAsPrefix;
-
   /// No description provided for @inventoryReceiptReviewCandidatesAction.
   ///
   /// In en, this message translates to:
   /// **'Candidates'**
   String get inventoryReceiptReviewCandidatesAction;
 
-  /// No description provided for @inventoryReceiptReviewProductSelectionLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Select product'**
-  String get inventoryReceiptReviewProductSelectionLabel;
-
   /// No description provided for @inventoryReceiptReviewRecentProductsTitle.
   ///
   /// In en, this message translates to:
   /// **'Recently added'**
   String get inventoryReceiptReviewRecentProductsTitle;
-
-  /// No description provided for @inventoryReceiptReviewManualDataAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Search product or scan barcode'**
-  String get inventoryReceiptReviewManualDataAction;
-
-  /// No description provided for @inventoryReceiptReviewManualDataHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Search product or scan barcode. Add nutrition later.'**
-  String get inventoryReceiptReviewManualDataHint;
 
   /// No description provided for @inventoryReceiptReviewManualDataSaveAction.
   ///

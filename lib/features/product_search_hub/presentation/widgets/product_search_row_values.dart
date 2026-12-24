@@ -111,10 +111,7 @@ class _Title extends StatelessWidget {
     final style = textTheme.titleSmall?.copyWith(color: colors.ink);
     final size = row.titleSize(isDiary: isDiary);
     if (size == null) return Text(name, style: style);
-    final line = l10n.inventoryRowInfo(
-      name,
-      productSearchSizeText(l10n, size),
-    );
+    final line = l10n.inventoryRowInfo(name, productSearchSizeText(l10n, size));
     // No-break spaces keep the dot and the size on one line.
     final behind = line
         .substring(name.length)

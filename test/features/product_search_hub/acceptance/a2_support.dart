@@ -99,7 +99,7 @@ void expectTitle(
       reason: 'the size stands behind the name, in the title: "$title"',
     );
     expect(title.length, greaterThan(' · $size'.length));
-  } else {
+  } else if (exact == null) {
     expect(title, isNot(contains('·')), reason: 'no size in "$title"');
   }
 }
