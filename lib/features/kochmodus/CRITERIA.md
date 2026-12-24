@@ -60,13 +60,15 @@ decision: amount and name are the strongest text on the tile (K10).
 
 Which lines a step uses and each line's symbol come from the recipe's AI
 assignment (cookbook_new Z1–Z5). The voice feedback line "Gehört: …" stays
-as it is (user decision 2026-11-25) and has no criterion here.
+as it is (user decision 2026-11-25), except that it goes when I go to
+another place (K56, user 2026-12-24).
 Changed 2026-12-22 (#967; correction of the #967 session 2026-12-22: no
 released app reads the AI's symbols): which lines a step uses still comes
 from the AI (cookbook_new Z1–Z4). A line's "symbol" in this file now means
 the drawn icon of its food, else the letter, as on the recipe page
 (cookbook_new I1; core widgets G1); a line with a chosen Vorrat item shows
-that item's photo, else that item's icon (core widgets G15). The general
+that item's photo, else that item's icon, else the line's own drawn icon,
+else the letter (core widgets G15; changed 2026-12-24, K55). The general
 symbol is gone.
 
 ### K10 – A step shows one tile per line it uses
@@ -810,24 +812,43 @@ Spitzkohl 2 and 5, Zwiebel 2 and 4, Möhren 2 and 5, Öl and Hack 3,
 Knoblauch, Paprikapulver and Kümmel 4, Sojasoße 6. "Mit Anleitung" is on.
 
 ### K30 – One bar of places replaces the tabs Töpfe · Kochen · Portion
-Source: user 2026-12-23 (step bar A; "Utensilien" first at the left, not
-fixed); user 2026-12-16 (a step display to jump); mocks `Durchlauf`,
-`W3`, `A-14`.
+Source: user 2026-12-23 (step bar A; not fixed at the left); user
+2026-12-24 after the phone test ("bereitlegen und utensilien villeicht
+tauschen?", then "Ja, so beheben": "Bereitlegen" before "Utensilien", as
+the cooking goes); user 2026-12-16 (a step display to jump); mocks
+`Durchlauf`, `W3`, `A-14`. Which places stay filled: user 2026-12-24
+("Ja, so beheben": a step once visited stays filled); the rule below:
+proposal 2026-12-24, user may object.
+Changed 2026-12-24: the bar began with "Utensilien" ("einfach links am
+anfang", 2026-12-23); the newer wish puts "Bereitlegen" first. And only
+the places before the current one were filled, so a look at "Utensilien"
+from step 3 made 1 to 3 look not visited.
 Given: I cook the example recipe and have chosen a pot.
 When: I am on any place of the cooking page.
 Then: under the top bar stands one bar of places, in this order:
-"Utensilien", "Bereitlegen", "1", "2", "3", "4", "5", "6", "7",
+"Bereitlegen", "Utensilien", "1", "2", "3", "4", "5", "6", "7",
 "Portionen".
 And: there are no tabs "Töpfe", "Kochen" and "Portion" any more.
-And: the bar scrolls sideways as one; "Utensilien" scrolls away with the
+And: the bar scrolls sideways as one; "Bereitlegen" scrolls away with the
 rest and is not fixed at the left.
-And: the place I am on is marked; the places before it in the order of
-K32 look different from the places after it.
+And: the place I am on is marked. A place I have visited in this cooking
+looks filled; a place I have not visited yet looks different.
+"Visited" means: every place in the order of K32 up to the furthest
+place I reached in this cooking; after the cooking is opened again, at
+least every place up to the step it opens on (K38).
+| I have been                                        | I am on      | Filled                              | Not visited yet      |
+| -------------------------------------------------- | ------------ | ----------------------------------- | -------------------- |
+| at Bereitlegen only                                | Bereitlegen  | (none before it)                    | Utensilien, 1 to 7, Portionen |
+| up to step 3                                       | step 3       | Bereitlegen, Utensilien, 1, 2       | 4 to 7, Portionen    |
+| up to step 3, then tapped "Utensilien"             | Utensilien   | Bereitlegen, 1, 2, 3                | 4 to 7, Portionen    |
+| up to step 3, then tapped "Bereitlegen"            | Bereitlegen  | Utensilien, 1, 2, 3                 | 4 to 7, Portionen    |
+| up to step 5, then "Zurück" to step 2              | step 2       | Bereitlegen, Utensilien, 1, 3, 4, 5 | 6, 7, Portionen      |
+| up to step 3, closed, opened again (K38)           | step 3       | Bereitlegen, Utensilien, 1, 2       | 4 to 7, Portionen    |
 | Recipe                              | Places in the bar                           |
 | ----------------------------------- | ------------------------------------------- |
-| the example, 7 steps                | Utensilien, Bereitlegen, 1 to 7, Portionen  |
-| "Lasagne mit zwei Soßen", 14 steps  | Utensilien, Bereitlegen, 1 to 14, Portionen |
-| a recipe with 1 step                | Utensilien, Bereitlegen, 1, Portionen       |
+| the example, 7 steps                | Bereitlegen, Utensilien, 1 to 7, Portionen  |
+| "Lasagne mit zwei Soßen", 14 steps  | Bereitlegen, Utensilien, 1 to 14, Portionen |
+| a recipe with 1 step                | Bereitlegen, Utensilien, 1, Portionen       |
 And: on a step, the line "Schritt 4 von 7" stays above the sentence
 (K39).
 And: a screen reader says "Schritt 4" for the place "4" in the bar, not
@@ -920,8 +941,8 @@ pot nor "Ohne Topf" was ever taken on, by "Weiter · Kochen" or by the
 bar); I am on "Mise en place" or "Worin kochst du?".
 | Place in the bar | Looks  | A tap        |
 | ---------------- | ------ | ------------ |
-| Utensilien       | normal | opens it     |
 | Bereitlegen      | normal | opens it     |
+| Utensilien       | normal | opens it     |
 | 1 to 7           | faded  | does nothing |
 | Portionen        | faded  | does nothing |
 And: as soon as I choose a pot or "Ohne Topf", the steps and Portionen
@@ -949,8 +970,25 @@ And: a swipe on the bar itself only scrolls the bar (proposal
 2026-12-23).
 And: a step reached by a swipe is marked and in view as after a tap
 (K31).
+Turning the page (user 2026-12-24 after the phone test, "vielleicht eine
+umblätteranimation rein?", then "Ja, so beheben"; which changes slide:
+proposal 2026-12-24, user may object):
+Changed 2026-12-24: before, the step changed at once, without motion.
+| I do                                              | Animations on the phone | Afterwards                                                     |
+| ------------------------------------------------- | ----------------------- | -------------------------------------------------------------- |
+| swipe left on step 4, finger still down halfway   | on                      | step 4 has moved with the finger, part of step 5 shows beside it |
+| let go after that swipe                           | on                      | step 5 slides in and stands on its own                          |
+| tap "Nächster Schritt" on step 4                  | on                      | step 4 slides out, step 5 slides in after it                    |
+| tap "Zurück" on step 4                            | on                      | step 4 slides out the other way, step 3 slides in               |
+| tap "Nächster Schritt" on step 4                  | off                     | step 5 at once, without motion                                  |
+| swipe left on step 4                              | off                     | step 5 at once, without motion                                  |
+| scroll a long step up or down                     | on or off               | the step scrolls; it never changes                              |
+| tap "4" in the bar while on step 1                 | on or off               | step 4, as today (no slide over the steps between)              |
+| "Zurück" on step 1, "Fertig · Portionieren" on step 7 | on or off           | Utensilien, Portionen, as today, without the slide              |
+And: "Animations off" means the phone's setting that removes animations.
+And: while a step slides, the bar already marks the new step (K31).
 Phone only: whether the swipe feels right and does not fight with
-scrolling.
+scrolling; whether the slide looks like turning a page.
 
 ### K36 – "Mise en place": all ingredients and all steps on one page
 Source: user 2026-12-23 ("a gefällt mir", board `M-A`); user 2026-12-16
@@ -997,9 +1035,9 @@ its effect); README (today "Mit Anleitung" off shows the cooking list,
 and its button "Mit Anleitung kochen" turns the steps on).
 | Cooking                                             | Places in the bar                          | "Kochen" shows             |
 | --------------------------------------------------- | ------------------------------------------ | -------------------------- |
-| the example, "Mit Anleitung" on                     | Utensilien, Bereitlegen, 1 to 7, Portionen | (no such place)            |
-| the example, "Mit Anleitung" off on "Alles bereit"  | Utensilien, Bereitlegen, Kochen, Portionen | the cooking list, as today |
-| a recipe without instructions                       | Utensilien, Bereitlegen, Kochen, Portionen | the cooking list, as today |
+| the example, "Mit Anleitung" on                     | Bereitlegen, Utensilien, 1 to 7, Portionen | (no such place)            |
+| the example, "Mit Anleitung" off on "Alles bereit"  | Bereitlegen, Utensilien, Kochen, Portionen | the cooking list, as today |
+| a recipe without instructions                       | Bereitlegen, Utensilien, Kochen, Portionen | the cooking list, as today |
 | free cooking                                        | Utensilien, Kochen, Portionen              | the cooking list, as today |
 And: on the cooking list of the second row, the button shows the words
 "Mit Anleitung kochen", not only the book icon (caller 2026-12-23;
@@ -1020,12 +1058,21 @@ knows it; the app never picks one (proposal 2026-12-23, user may object).
 Source: proposal 2026-12-23, user may object ("Mise en place" needs no
 new stored step; a cooking stored at the pots opens there; older app
 versions must still read the cooking).
-| I left the cooking on | Opened again from "Läuft", it opens on |
-| --------------------- | -------------------------------------- |
-| Bereitlegen           | Bereitlegen                            |
-| Utensilien            | Bereitlegen                            |
-| step 4                | step 4, as today                       |
-| Portionen             | Portionen, as today                    |
+Changed 2026-12-24 (phone test 2026-12-24, bug; user 2026-12-24, "Ja, so
+beheben"): a look at "Utensilien" or "Bereitlegen" during the steps
+counted as going back before the steps, so "Weiter" opened "Bereitlegen"
+and the card said "Utensilien wählen" with a pot already chosen.
+| I left the cooking on                          | Opened again with "Weiter" in the Kochbuch, it opens on | The card under "Läuft" says |
+| ---------------------------------------------- | ------------------------------------------------------- | --------------------------- |
+| Bereitlegen, before any step was open          | Bereitlegen                                             | as today                    |
+| Utensilien, before any step was open           | Bereitlegen                                             | "Utensilien wählen"         |
+| step 4                                         | step 4, as today                                        | "Kochen", as today          |
+| step 3, then tapped "Utensilien", left there   | step 3                                                  | "Kochen", not "Utensilien wählen" |
+| step 3, then tapped "Bereitlegen", left there  | step 3                                                  | "Kochen", not "Utensilien wählen" |
+| step 3, on "Utensilien" chose "Großer Topf" too, left there | step 3; the cooking uses both pots (K33)   | "Kochen"                    |
+| Portionen                                      | Portionen, as today                                     | as today                    |
+And: with a timer running, the card says "Kochen · Timer bis …" as today
+in the rows that say "Kochen".
 And: an older app version opens a cooking left on Bereitlegen or
 Utensilien on its tab "Töpfe".
 
@@ -1063,9 +1110,26 @@ sentence as in the recipe (K11).
 And: with other portions than the recipe's, the hint of K29 stands above
 the sentence as before (mock `A-14`).
 And: the screen still stays on while cooking.
+And: every step of the view "Schritt" offers a free timer, also a step
+whose sentence names no time (source: user 2026-12-24 after the phone
+test, "timer vielleicht raus holen, dass man ihn immer starten kann obwohl
+nichts in der anleitung steht", then "Ja, so beheben"):
+| At                        | Free timer | Its own time button |
+| ------------------------- | ---------- | ------------------- |
+| step 2 (no time named)    | yes        | none                |
+| step 4 ("2 Minuten")      | yes        | "2 Min starten"     |
+| step 5 ("10 Minuten")     | yes        | "10 Min starten"    |
+And: the free timer asks for the time with the same input as the button
+"Timer" under "Zutaten" (K42); after I set 5 minutes, the timer runs in
+the timer row of K43 as a timer started there does, and counts down from
+5:00.
+And: the free timer starts beside a running timer of the step as the
+button under "Zutaten" does today (proposal 2026-12-24, user may object).
+Where the free timer sits and how the timer row looks are not fixed
+here: the user picks them from pictures (caller 2026-12-24).
 And: what this list does not name stays as it is: the timer hint with
-"Erlauben" (W2), the line "Gehört: …" after speaking, and the menu with
-"Verwerfen" (D1).
+"Erlauben" (W2) and the menu with "Verwerfen" (D1). The line "Gehört: …"
+goes when I go to another place (K56).
 Must not, on a step: "Noch zu wiegen" with its chips; "Bildschirm bleibt
 an"; the list icon; examples before a tap on "Sprechen" or "Schreiben"
 (K44); "Tipp auf die Zeit startet einen Timer.".
@@ -1224,10 +1288,11 @@ And: the row of a line that says "zählt nicht mit" has no button
 user may object).
 And: under the last ingredient of the list stands the button "Timer". It
 opens the same timer sheet as the button "Timer" on the cooking list, and
-the timer then runs in the timer row of K43. A step itself has only its
-own time buttons ("2 Min starten") (proposal 2026-12-23, user may object:
-without the list icon, this keeps a free timer one tap away while the
-guide is on).
+the timer then runs in the timer row of K43 (proposal 2026-12-23, user may
+object: without the list icon, this keeps a free timer one tap away while
+the guide is on). The view "Schritt" has a free timer too (K39).
+Changed 2026-12-24 (user 2026-12-24, "Ja, so beheben"): before, a step
+itself had only its own time buttons ("2 Min starten").
 Must not: the list icon; the switch at another place than on the step.
 
 ### K43 – A rung timer has one button "Fertig"
@@ -1297,7 +1362,7 @@ and check mark are in the app's accent colour (proposal 2026-12-24, user
 may object).
 And: choosing or un-choosing moves no tile and changes no tile's size.
 And: below stand "Ohne Topf" and "Hinzufügen", then the main button
-(K32).
+(K32). With more than four utensils, K54 shortens the tiles.
 And: "Großer Plastikbehälter" stands whole (package 3's tile).
 And: on the recipe page, the status of a cooking stored at the pots says
 "Utensilien wählen", not "Töpfe wählen" (user 2026-12-23: the area is
@@ -1424,7 +1489,8 @@ or l:
 | "1 Prise Salz", "zählt nicht mit"                  | say "1 TL Salz"      | as today (a measure, not a weight)                                          |
 | no line with "Zimt"                                | say "5 g Zimt"       | as today: a new line "5 g Zimt"                                             |
 | "1 Zwiebel", its item "Zwiebel rot" kept in g, weighed 90 g | say "Zwiebel 20 g" | as today: the weights add up, 110 g                                 |
-And: the line "Gehört: …" stays as today.
+And: the line "Gehört: …" shows as today, and goes when I go to another
+place (K56).
 Must not: a new line for a said weight when exactly one line has that
 name; the app picks an item; the recipe changes.
 
@@ -1474,3 +1540,119 @@ name "Spitzkohl" and shows no "statt" (P11).
 Must not: "Spitzkohl" as the line's name on a tile, a row, a title or a
 message while it is swapped; the step's sentence changed; the recipe
 changed.
+
+## Nach dem Handytest (#321, Paket 2, 2026-12-24)
+
+Source of this section: the phone test of 2026-12-24 and the user's
+answer "Ja, so beheben" (2026-12-24) to the proposals made after it.
+Changes of older criteria: K30 (order of the bar, filled places), K35
+(sliding), K38 (opening again after a look at "Utensilien"), K39 and K42
+(free timer on a step), K51 and the note of "Kochschritt mit Zutaten"
+("Gehört: …"), core widgets G15 and cookbook_new (the picture of a line).
+The "Vorrat" label of a cooked meal is inventory K101.
+
+### K53 – The page never says that a cooking that exists is gone
+Source: phone test 2026-12-24 (bug: after the first "Hab ich" with "Test
+Reis", "Dieses Kochen gibt es nicht mehr." with "Zum Kochbuch" stood for
+about a second, then the page came back); user 2026-12-24, "Ja, so
+beheben".
+Given: a recipe opened in "Vorbereiten" for the first time, so its cooking
+is not stored yet.
+When: I answer the first line ("Hab ich", pick "Reis"), so the cooking is
+stored.
+Then: the page stays on "Vorbereiten" with the line answered; "Dieses
+Kochen gibt es nicht mehr." never shows, not even for a moment.
+| What happened to the cooking                         | "Dieses Kochen gibt es nicht mehr." |
+| ---------------------------------------------------- | ----------------------------------- |
+| stored by the first answer, as above                 | never                               |
+| stored, and the recipe is brand new                  | never                               |
+| a later answer, step change or weight while it runs   | never                               |
+| finished ("In den Vorrat legen") on another phone     | shows, as today                     |
+| discarded ("Verwerfen") on another phone              | shows, as today                     |
+Phone only: the moment right after the first answer on a slow network.
+
+### K54 – "Worin kochst du?" shows four pots, then "Alle zeigen"
+Source: user 2026-12-24 in the phone test ("und wenn es mehr utensilien
+geben sollte dann muss die liste gekürzt werden"), then "Ja, so beheben"
+to four tiles, the last used first, and "Alle zeigen"; that a chosen pot
+always shows: caller 2026-12-24. Which pots count as "last used" and the
+order: session decision 2026-12-24, user may object.
+Given: the Utensilien hold as many utensils as the first column says.
+| Utensils | Chosen in this cooking            | On "Worin kochst du?"                                             |
+| -------- | --------------------------------- | ----------------------------------------------------------------- |
+| 4        | none                              | all 4 tiles, no "Alle zeigen", as today                            |
+| 3        | none                              | all 3 tiles, no "Alle zeigen"                                      |
+| 6        | none                              | 4 tiles, then "Alle zeigen"                                        |
+| 6        | one that is not among the first 4 | 4 tiles, and the chosen one is one of them; then "Alle zeigen"     |
+| 6        | 5 of them (two pots or more, K47) | all 5 chosen tiles, then "Alle zeigen"                             |
+When: I tap "Alle zeigen".
+Then: all six tiles show, and "Alle zeigen" is gone; "Ohne Topf",
+"Hinzufügen" and the main button stand under the last tile.
+And: a chosen pot shows as chosen in both views (K45); un-choosing a pot
+in the long view does not hide its tile (proposal 2026-12-24, user may
+object).
+And: when the first four are not all chosen, a chosen pot that would not
+be among them takes the place of the last unchosen one of the four
+(proposal 2026-12-24, user may object).
+And: when I leave "Worin kochst du?" and come back, it shows the short view
+again (proposal 2026-12-24, user may object).
+And: a pot added with "Hinzufügen" shows among the tiles at once, chosen
+or not as today (proposal 2026-12-24, user may object).
+The order (session decision 2026-12-24, user may object): each utensil
+remembers when it was last used for cooking. That is set when a cooking
+lands in the Vorrat ("In den Vorrat legen"), for every pot of that
+cooking. With more than four utensils, "Worin kochst du?" shows the last
+used first, then the never used ones in today's order; the same order
+holds under "Alle zeigen". With up to four, today's order stays.
+Given: six utensils in today's order "Große Pfanne", "Großer Topf",
+"Großer Plastikbehälter", "Weiße Schüssel", "Kleiner Topf", "Wok".
+| Cooked before                                                        | The four tiles of the short view                                  |
+| -------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| nothing                                                              | "Große Pfanne", "Großer Topf", "Großer Plastikbehälter", "Weiße Schüssel" |
+| on Monday in "Wok", landed in the Vorrat                             | "Wok", "Große Pfanne", "Großer Topf", "Großer Plastikbehälter"    |
+| Monday in "Wok", Tuesday in "Kleiner Topf", both landed              | "Kleiner Topf", "Wok", "Große Pfanne", "Großer Topf"              |
+| Monday in "Wok" and "Weiße Schüssel" (two pots), landed              | "Wok" and "Weiße Schüssel" first, then "Große Pfanne", "Großer Topf" |
+| Monday in "Wok", the cooking discarded ("Verwerfen")                 | as with nothing: "Wok" does not count as used                      |
+| Monday in "Wok", landed; now only four utensils remain, "Wok" among them | all four in today's order, no "Alle zeigen"                    |
+And: under "Alle zeigen", the last used stand first, then the never used
+ones in today's order.
+And: choosing a pot on "Worin kochst du?" without landing the cooking does
+not change the order.
+And: the page "Utensilien" and its order do not change.
+Must not: a chosen pot that does not show.
+
+### K55 – A line whose Vorrat item has no picture shows the line's own picture
+Source: phone test 2026-12-24 (Curry: the drawn spice jar while left out,
+only "T" once "Test Curry" was chosen); user 2026-12-24 ("wieso geht das
+bild von curry weg", then "Ja, so beheben"); core widgets G15 (changed
+2026-12-24).
+Given: the line "1 TL Curry" has its own drawn icon, a spice jar.
+| Vorrat item chosen for the line           | Tile and recipe row show           |
+| ----------------------------------------- | ---------------------------------- |
+| none                                      | the spice jar                      |
+| "Test Curry", with a product photo         | that photo                         |
+| "Test Curry", no photo, with a drawn icon  | the item's icon                    |
+| "Test Curry", no photo and no icon         | the spice jar, not "T"             |
+| the same, and the line has no icon either  | the letter, as today               |
+And: the same holds on every tile of the cooking page (a step, "Mise en
+place"), in the view "Zutaten", and on the recipe page.
+And: leaving the line out or bringing it back does not change which
+picture shows, as long as the item stays the same.
+
+### K56 – "Gehört: …" goes when I go to another place
+Source: phone test 2026-12-24 ("Gehört: 5 g Salz" from step 1 still stood
+at step 2 and after the timer); user 2026-12-24, "Ja, so beheben".
+Changed 2026-12-24: before, the line stayed (user decision 2026-11-25;
+the note of "Kochschritt mit Zutaten").
+Given: at step 1 I said "5 g Salz", and "Gehört: 5 g Salz" shows.
+| I then                                         | "Gehört: 5 g Salz"   |
+| ---------------------------------------------- | -------------------- |
+| stay on step 1                                 | still shows          |
+| tap "Nächster Schritt"                         | gone at step 2       |
+| swipe to step 2                                | gone                 |
+| tap "Utensilien" or "Bereitlegen" in the bar   | gone                 |
+| tap "Zutaten" in the switch, then "Schritt"    | still shows (the same step; proposal 2026-12-24, user may object) |
+| start a timer on step 1                        | still shows (proposal 2026-12-24, user may object) |
+| go back to step 1 afterwards                   | does not come back   |
+And: what I said stays done: the weight of the line does not change when
+the line goes.

@@ -2152,3 +2152,31 @@ the split is refused, with the error in the sheet, and nothing changes,
 as far as this phone already knows of the eating (decision 2026-12-23,
 K82; proposal 2026-12-23, user may object).
 Must not: a message hidden behind the sheet; the meal half changed.
+
+## Gekocht statt Kombiniert (#321, Paket 2, 2026-12-24)
+
+### K101 – A meal from the cooking mode reads "Gekocht"
+Source: phone test 2026-12-24; user 2026-12-24 ("wieso steht da
+kombiniert? das ist doch gekocht", then "Ja, so beheben" to "Gekocht · 3
+von 3 Portionen" for everything from the cooking mode, also pieces).
+The meal remembers that it comes from the cooking mode, also from free
+cooking; meals stored before this change keep "Kombiniert" until they are
+eaten, with no migration (session decision 2026-12-24, user may object).
+Given: meals in the Vorrat, made as the first column says.
+| Meal                                                                 | Its row in the Vorrat              |
+| -------------------------------------------------------------------- | ---------------------------------- |
+| "Hack-Spitzkohl-Pfanne mit Reis", cooked from the recipe in the cooking mode, 3 portions, none eaten | "Gekocht · 3 von 3 Portionen" |
+| the same, one portion eaten                                          | "Gekocht · 2 von 3 Portionen"      |
+| cooked in the cooking mode, "Ohne Topf", 6 pieces                    | "Gekocht · 6 von 6 Stück"          |
+| free cooking in the cooking mode, 2 portions                         | "Gekocht · 2 von 2 Portionen"      |
+| two pots, two meals, 2 portions each                                 | each "Gekocht · 2 von 2 Portionen" |
+| combined from Vorrat items, not in the cooking mode, 2 portions      | "Kombiniert · 2 von 2 Portionen", as today |
+| a meal whose open rows wait or that is still in the pot              | as today ("… fehlt", "Im Topf")     |
+| cooked in the cooking mode and stored before this change, 3 portions | "Kombiniert · 3 von 3 Portionen", as before |
+And: the diary entry of a portion eaten from a meal cooked in the cooking
+mode never says "Kombiniert"; it keeps "Mahlzeiten", as today.
+And: the page of such a meal in the Vorrat never says "Kombiniert".
+And: "Anders teilen" (K82) does not change the word: "Gekocht · 3 von 3
+Portionen" after splitting 4 into 3.
+Must not: "Kombiniert" for a meal from the cooking mode; "Aus Rezept" for
+it.

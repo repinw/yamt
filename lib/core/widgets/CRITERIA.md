@@ -944,7 +944,7 @@ and then the name is not asked (E63).
 | Vorrat: a deleted item restored, or an undo                                              | keeps its icon (P)                                   |
 | Vorrat: "Produkt wechseln" to another product                                            | the new product's picture; without one it asks (P)   |
 | recipe: a line from any way a recipe comes to exist or is edited                         | asks with the line's food                            |
-| recipe: a line with a Vorrat item chosen for it                                          | shows that item's picture, else that item's icon     |
+| recipe: a line with a Vorrat item chosen for it                                          | shows that item's picture, else that item's icon, else the line's own icon, else the letter (changed 2026-12-24: before, the letter came right after the item's icon; user 2026-12-24 "Ja, so beheben", kochmodus K55) |
 | diary: eating from a Vorrat item, also in a combined meal                                | takes along from the Vorrat item                     |
 | diary: a product picked or scanned and eaten straight into the diary (it lies in the Vorrat as used up) | the used-up Vorrat item asks like any Vorrat item; the entry takes its icon (P) |
 | diary: planning, a plan eaten, or copying from another day                               | takes along from what it came from (P)               |
