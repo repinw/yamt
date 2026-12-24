@@ -58,6 +58,10 @@ void main() {
         await typeAmount(tester, '50');
 
         await _leave(tester, how);
+        if (detailsPageIsOpen() && !questionIsOpen()) {
+          // The first back only closes the keyboard (K138); the next leaves.
+          await _leave(tester, how);
+        }
 
         expect(questionIsOpen(), isFalse);
         expect(detailsPageIsOpen(), isFalse);

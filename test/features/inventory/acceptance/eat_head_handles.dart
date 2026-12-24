@@ -171,6 +171,24 @@ Text textAt(WidgetTester tester, Key key) {
 /// The text of [key], spaces normalised.
 String textOf(WidgetTester tester, Key key) => plainOf(textAt(tester, key));
 
+/// What the row "Brennwert" of the head reads: its word and its value are two
+/// texts, the word left, the value right (K131); joined here with a space.
+String brennwertText(WidgetTester tester) {
+  final texts = find.descendant(
+    of: find.byKey(eatHeadBrennwertKey),
+    matching: find.byType(Text),
+  );
+  expect(texts, findsNWidgets(2), reason: 'the word and the value');
+  final parts = [
+    for (final element in texts.evaluate())
+      (
+        left: tester.getTopLeft(find.byWidget(element.widget)).dx,
+        text: plainOf(element.widget as Text),
+      ),
+  ]..sort((a, b) => a.left.compareTo(b.left));
+  return parts.map((part) => part.text).join(' ');
+}
+
 /// The rows of the nutrition table on screen, by label. Empty when the page
 /// has no table.
 Map<String, NutritionFactsRow> tableRows(WidgetTester tester) {
@@ -245,12 +263,12 @@ void expectKcalFollowTable(WidgetTester tester) {
     expect(strip, findsNothing, reason: 'unknown kcal: no strip');
     expect(find.textContaining('– kcal'), findsNothing);
     if (find.byKey(eatHeadBrennwertKey).evaluate().isNotEmpty) {
-      expect(textOf(tester, eatHeadBrennwertKey), 'Brennwert –');
+      expect(brennwertText(tester), 'Brennwert –');
     }
   } else if (strip.evaluate().isNotEmpty) {
     expect(stripText(tester, eatHeadStrip), kcal);
   } else {
-    expect(textOf(tester, eatHeadBrennwertKey), 'Brennwert $kcal');
+    expect(brennwertText(tester), 'Brennwert $kcal');
   }
 }
 

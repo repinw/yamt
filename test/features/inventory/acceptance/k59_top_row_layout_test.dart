@@ -53,7 +53,7 @@ void main() {
     );
   });
 
-  testWidgets('K59: a pot weight too light hides Plan and the content under '
+  testWidgets('K59: a pot weight too light locks Plan (it stays, K142) and the content under '
       'the top row keeps its y position (cooked meal page)', (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
@@ -88,7 +88,15 @@ void main() {
     await tester.enterText(gross, '1000');
     await settle(tester);
 
-    expect(planPart, findsNothing, reason: 'a too light pot hides Plan');
+    // K142: "Planen" never vanishes while I type; it stays, locked.
+    expect(planPart, findsOneWidget, reason: 'Plan stays (K142)');
+    expect(
+      tester
+          .widget<FilledButton>(find.byKey(const Key('eat_page_plan_button')))
+          .onPressed,
+      isNull,
+      reason: 'a too light pot locks Plan',
+    );
     expect(
       tester.getTopLeft(name).dy,
       closeTo(before, 0.5),

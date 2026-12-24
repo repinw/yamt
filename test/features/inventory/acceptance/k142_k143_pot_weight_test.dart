@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_label_table.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_plan_button.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_pot_weighing_section.dart';
@@ -10,6 +12,7 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 import '../../../helpers/app_font_test_utils.dart';
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
+import 'eat_head_handles.dart';
 import 'eat_head_pages.dart' show phone;
 
 // Source: K142 and K143 in lib/features/inventory/CRITERIA.md (#1062,
@@ -21,6 +24,7 @@ import 'eat_head_pages.dart' show phone;
 // its height. The field is a filled field with "g", the word is "Topf".
 
 const _error = 'Nicht schwerer als der leere Topf';
+const _reminder = 'Seit dem letzten Wiegen kann Wasser verdunstet sein.';
 
 PreparedMeal _pot() => chili(portions: 2).copyWith(potTareWeight: 646);
 
@@ -160,5 +164,63 @@ void main() {
       findsOneWidget,
     );
     expect(find.textContaining('Tara'), findsNothing);
+  });
+
+  testWidgets('K142: the error line takes the place of the reminder above '
+      'the field: the reminder goes while the error shows and the dock does '
+      'not grow', (tester) async {
+    phone(tester);
+    await openMealPage(tester, _pot());
+    expect(
+      find.textContaining(_reminder),
+      findsOneWidget,
+      reason: 'the reminder stands above the field first',
+    );
+    final height = _dockHeight(tester);
+    await _type(tester, '500');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await dockSettle(tester);
+    expect(find.text(_error), findsOneWidget);
+    expect(find.textContaining(_reminder), findsNothing, reason: 'replaced');
+    expect(
+      _dockHeight(tester),
+      lessThanOrEqualTo(height),
+      reason: 'the dock does not grow for the error line',
+    );
+  });
+
+  testWidgets('K142: 384 x 832, keyboard open, the error shows: "Fett", '
+      '"Kohlenhydrate" and "Eiweiß" under the numbers stay readable, the '
+      'table does not cover them', (tester) async {
+    phone(tester, width: 384);
+    tester.view.physicalSize = const Size(384, 832);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await openMealPage(tester, _pot());
+    await _type(tester, '500');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await dockSettle(tester);
+    expect(find.text(_error), findsOneWidget);
+    final dock = tester.getRect(find.byKey(eatDockKey));
+    for (final macro in macroWords.keys) {
+      final word = find.byKey(eatHeadMacroWordKey(macro));
+      expect(word, findsOneWidget, reason: macro);
+      final rect = tester.getRect(word);
+      for (final table in find.byType(EatLabelTable).evaluate()) {
+        final tableRect = tester.getRect(find.byWidget(table.widget));
+        expect(
+          rect.overlaps(tableRect),
+          isFalse,
+          reason: 'the table $tableRect does not cover the word of $macro',
+        );
+      }
+      expect(
+        rect.bottom,
+        lessThanOrEqualTo(dock.top + 1),
+        reason: 'the dock does not cover the word of $macro',
+      );
+      expect(rect.top, greaterThanOrEqualTo(0));
+    }
   });
 }

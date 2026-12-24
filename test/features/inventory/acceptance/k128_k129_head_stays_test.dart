@@ -180,7 +180,7 @@ void main() {
       final picture = headPictureRect(tester);
       final brennwert = tester.getRect(find.byKey(eatHeadBrennwertKey));
       expect(
-        textOf(tester, eatHeadBrennwertKey),
+        brennwertText(tester),
         startsWith('Brennwert'),
         reason: 'the kcal stand in the row "Brennwert" above the macros',
       );

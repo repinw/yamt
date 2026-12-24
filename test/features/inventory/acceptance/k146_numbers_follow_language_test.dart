@@ -76,6 +76,15 @@ DiaryMealEntry _listEntry(double eaten, int of) => DiaryMealEntry(
   bundleTotalPortions: of,
 );
 
+/// Texts that read [text] when no-break spaces count as spaces.
+Finder _reading(String text) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Text &&
+      (widget.data ?? widget.textSpan?.toPlainText() ?? '')
+          .replaceAll('\u00a0', ' ')
+          .contains(text),
+);
+
 void main() {
   setUpAll(loadAppFonts);
 
@@ -102,8 +111,9 @@ void main() {
         _entry(eaten: eaten, of: of),
         meals: [chiliOf()],
       );
-      expect(find.textContaining(text), findsWidgets);
-      expect(find.textContaining('/$of Portionen'), findsNothing);
+      // The head keeps a number with its word by no-break spaces.
+      expect(_reading(text), findsWidgets);
+      expect(_reading('/$of Portionen'), findsNothing);
     });
 
     testWidgets('K146 / R7: the diary list shows "$text" for the same '

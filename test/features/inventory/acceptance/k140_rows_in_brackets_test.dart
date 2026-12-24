@@ -87,7 +87,7 @@ void main() {
       'my portion "Schüssel" 100 g reads "Schüssel (100 g)"', (tester) async {
     phone(tester);
     final memory = EatMemory()
-      ..seedOwn('Haferflocken', label: 'Schüssel', weight: 100);
+      ..seedOwn('Haferflocken', brand: 'Kölln', label: 'Schüssel', weight: 100);
     await openEntry(tester, haferflocken(), memory: memory);
     final rows = await listOf(tester);
     expect(rows, contains('Schüssel (100 g)'));

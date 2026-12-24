@@ -2,10 +2,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
+import 'acceptance_harness.dart' show settle;
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
 import 'eat_head_handles.dart';
 import 'eat_head_pages.dart';
+import 'k58_k59_support.dart' show openDetailsPage;
 
 // Source: K131 in lib/features/inventory/CRITERIA.md (#1062): at large text
 // the macros stand in rows. The arrangement depends on text size and width
@@ -85,12 +87,42 @@ void main() {
     await openItemPage(tester, speisequark());
     await dockEnterAmount(tester, '250');
     expect(eatHeadStrip, findsNothing);
-    expect(textOf(tester, eatHeadBrennwertKey), 'Brennwert 170 kcal');
+    expect(brennwertText(tester), 'Brennwert 170 kcal');
     expect(
       tester.getRect(find.byKey(eatHeadBrennwertKey)).bottom,
       lessThanOrEqualTo(
         tester.getRect(find.byKey(eatHeadMacroKey('fat'))).top + 1,
       ),
+    );
+  });
+
+  testWidgets('K131: text size 2.0, 360 wide, diary entry page: typing an '
+      'amount whose values are wider ("7,5 g") breaks no word and keeps the '
+      'head as high as it was', (tester) async {
+    await openDetailsPage(tester, 2);
+    expect(macroArrangement(tester), 'rows');
+    final before = tester.getRect(find.byKey(eatHeadMacrosKey)).height;
+    for (final macro in macroWords.keys) {
+      expect(
+        _oneLine(tester, eatHeadMacroWordKey(macro)),
+        isTrue,
+        reason: macro,
+      );
+    }
+    await dockEnterAmount(tester, '150');
+    await settle(tester);
+    expect(macroArrangement(tester), 'rows');
+    for (final macro in macroWords.keys) {
+      expect(
+        _oneLine(tester, eatHeadMacroWordKey(macro)),
+        isTrue,
+        reason: '$macro stays on one line with the wider value',
+      );
+    }
+    expect(
+      tester.getRect(find.byKey(eatHeadMacrosKey)).height,
+      closeTo(before, 1),
+      reason: 'the head does not grow while I type',
     );
   });
 }

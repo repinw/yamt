@@ -63,6 +63,7 @@ void main() {
     final phone = OfflinePhoneFirestore();
     final mine = _repo(phone, _me);
     await _save(mine, 'Schüssel', 250);
+    await _later(tester); // The save goes on in the background.
     expect(await _names(mine), ['Schüssel 250']);
 
     phone.mode = OfflinePhoneMode.failing;
@@ -107,21 +108,25 @@ void main() {
     final phone = OfflinePhoneFirestore();
     await _save(_repo(phone, _me), 'Schüssel', 250);
     await _save(_repo(phone.server, _other), 'Schüssel', 250);
+    await _later(tester);
 
     await _repo(
       phone,
       _me,
     ).deleteOwnPortion(foodFingerprint: _fingerprint, label: 'Schüssel');
+    await _later(tester); // The delete goes on in the background.
 
     expect(await _names(_repo(phone.server, _me)), isEmpty);
     expect(await _names(_repo(phone.server, _other)), ['Schüssel 250']);
   });
 
   testWidgets('K147: my other phone: the portion is gone there after it '
-      'reads the server', (tester) async {
+      'syncs: the first opening may still show it (cache first), the next '
+      'one does not', (tester) async {
     final server = OfflinePhoneFirestore();
     final first = _repo(server, _me);
     await _save(first, 'Schüssel', 250);
+    await _later(tester);
     final second = OfflinePhoneFirestore(server: server.server);
     expect(await _names(_repo(second, _me)), ['Schüssel 250']);
 
@@ -129,7 +134,12 @@ void main() {
       foodFingerprint: _fingerprint,
       label: 'Schüssel',
     );
+    await _later(tester);
 
+    // Own portions are read from the cache first and refreshed from the
+    // server in the background: this opening may show the portion once more.
+    await _names(_repo(second, _me));
+    await _later(tester);
     expect(await _names(_repo(second, _me)), isEmpty);
   });
 }

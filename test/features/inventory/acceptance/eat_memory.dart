@@ -214,11 +214,16 @@ class EatMemory implements GlobalFoodServingSuggestionRepository {
   /// Every `deleteOwnPortion`: fingerprint and name (K147).
   final List<(String, String)> deletedPortions = [];
 
+  /// Whether a delete fails for another reason than a missing connection
+  /// (K147).
+  bool deleteFails = false;
+
   /// Forgets my portion [label] of the food (K147).
   Future<void> deleteOwnPortion({
     required String foodFingerprint,
     required String label,
   }) async {
+    if (deleteFails) throw StateError('The delete failed.');
     final key = foodFingerprint.trim();
     final name = label.trim();
     _own[key]?.remove(name);

@@ -177,6 +177,15 @@ class _Query extends Fake implements Query<Map<String, dynamic>> {
     }
     final snapshot = await server.get();
     await phone._cacheDocuments(snapshot.docs);
+    // A server answer for a query also tells the cache which documents of the
+    // query are gone (deleted elsewhere), unless this phone still holds
+    // writes the server has not seen.
+    if (phone._pendingWrites.isEmpty) {
+      final onServer = {for (final doc in snapshot.docs) doc.id};
+      for (final doc in (await cache.get()).docs) {
+        if (!onServer.contains(doc.id)) await doc.reference.delete();
+      }
+    }
     return snapshot;
   }
 }

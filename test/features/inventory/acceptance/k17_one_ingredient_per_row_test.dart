@@ -64,8 +64,7 @@ void main() {
     await openMeal(tester);
     await fillOpenRow(tester, '50 g Mehl');
     // Back to the Vorrat, then the meal again.
-    await tester.binding.handlePopRoute();
-    await settle(tester);
+    await backToVorrat(tester);
     await openEditor(tester);
 
     await _expectTwoIngredients(tester);

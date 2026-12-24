@@ -6,6 +6,7 @@ import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
 import 'eat_head_handles.dart';
 import 'eat_head_pages.dart';
+import 'eat_list_fixtures.dart';
 
 // Source: K130 in lib/features/inventory/CRITERIA.md (#1062): the small line
 // under the name, with these words.
@@ -79,6 +80,19 @@ void main() {
     await openEntry(tester, haferflocken());
     expect(find.text('Haferflocken'), findsWidgets);
     expect(textOf(tester, eatHeadLineKey), isNot(contains('im Vorrat')));
+  });
+
+  testWidgets('K130: diary entry of one cooked meal, no brand: the line is '
+      '"Mahlzeit", not "Mahlzeiten"', (tester) async {
+    phone(tester);
+    mockImageCache(tester);
+    await openEntry(
+      tester,
+      chiliEntry(at: DateTime(2026, 12, 12, 12)),
+      meals: [chiliOf()],
+    );
+    expect(find.text('Chili sin Carne'), findsWidgets);
+    expect(textOf(tester, eatHeadLineKey), 'Mahlzeit');
   });
 
   group('Kombinieren: the count of foods and their sum', () {
