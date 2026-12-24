@@ -167,6 +167,132 @@ void main() {
     });
   });
 
+  group('K50 (Review 2026-12-24): a brand hit without a barcode', () {
+    ProductSearchRow noCode() {
+      final row = _hit('500 g');
+      return ProductSearchRow(
+        id: 'no-code',
+        foodKey: 'skyr',
+        source: ProductSearchHitSource(
+          hit('Skyr', brand: 'Milbona', size: '500 g', code: ''),
+        ),
+        name: 'Milbona',
+        per100Ml: false,
+        nutrition: fullLabel(63),
+        size: row.size,
+      );
+    }
+
+    test('Vorrat: the plus opens the form, so nothing stands at the end', () {
+      final end = productSearchRowEnd(
+        noCode(),
+        isDiary: false,
+        offersPlus: true,
+        vorrat: const [],
+      );
+
+      expect(end, isNull);
+    });
+
+    test('with a barcode the Vorrat shows its size', () {
+      final end = productSearchRowEnd(
+        _hit('500 g'),
+        isDiary: false,
+        offersPlus: true,
+        vorrat: const [],
+      );
+
+      expect((end! as ProductSearchSizeEnd).size.value, 500);
+    });
+
+    test('Beleg, Kombinieren, "Produkt ersetzen" have no plus: 500 g', () {
+      final end = productSearchRowEnd(
+        noCode(),
+        isDiary: false,
+        offersPlus: false,
+        vorrat: const [],
+      );
+
+      expect((end! as ProductSearchSizeEnd).size.value, 500);
+    });
+  });
+
+  group('K50, K62 (Review 2026-12-24): a typed amount, no package size', () {
+    // The values stay per 100 under "je 100 g/ml"; the plus takes the typed
+    // amount, and the end says it.
+    const typed = (forAmount: null, saysBasis: false);
+
+    test('an own pack without a size: the typed 200 g', () {
+      final row = ProductSearchRow(
+        id: 'skyr',
+        foodKey: 'skyr',
+        source: ProductSearchOwnPackSource([vorratFood('Skyr')]),
+        name: 'Skyr',
+        per100Ml: false,
+        nutrition: fullLabel(63),
+        typedTake: const CollectedMeasure(200, InventoryAmountUnit.gram),
+        typedView: typed,
+      );
+      final end = productSearchRowEnd(
+        row,
+        isDiary: false,
+        offersPlus: true,
+        vorrat: const [],
+      );
+
+      expect(_amount(end), (200, InventoryAmountUnit.gram));
+    });
+
+    test('a brand hit per 100 ml without a size: the typed 500 ml', () {
+      final row = ProductSearchRow(
+        id: 'oel',
+        foodKey: 'olivenöl',
+        source: ProductSearchHitSource(hit('Olivenöl', brand: 'Bertolli')),
+        name: 'Bertolli',
+        per100Ml: true,
+        nutrition: fullLabel(828),
+        typedTake: const CollectedMeasure(500, InventoryAmountUnit.milliliter),
+        typedView: typed,
+      );
+      final end = productSearchRowEnd(
+        row,
+        isDiary: false,
+        offersPlus: true,
+        vorrat: const [],
+      );
+
+      expect(_amount(end), (500, InventoryAmountUnit.milliliter));
+    });
+
+    test('a brand hit per 100 ml with 750 ml: its size, not the typed 500', () {
+      final result = hit('Olivenöl', brand: 'Filippo', size: '750 ml');
+      final row = ProductSearchRow(
+        id: 'oel750',
+        foodKey: 'olivenöl',
+        source: ProductSearchHitSource(result),
+        name: 'Filippo',
+        per100Ml: true,
+        nutrition: fullLabel(828),
+        size: (
+          count: null,
+          value: 750,
+          symbol: 'ml',
+          unit: InventoryAmountUnit.milliliter,
+        ),
+        typedTake: const CollectedMeasure(500, InventoryAmountUnit.milliliter),
+        typedView: typed,
+      );
+      final end = productSearchRowEnd(
+        row,
+        isDiary: false,
+        offersPlus: true,
+        vorrat: const [],
+      );
+
+      expect((end! as ProductSearchSizeEnd).size.value, 750);
+    });
+  });
+
   group('K24: whole pieces eaten of a pack', () {
     final eggs = vorratFood(
       'Eier',

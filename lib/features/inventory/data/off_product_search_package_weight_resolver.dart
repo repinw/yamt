@@ -60,24 +60,21 @@ class OffProductSearchPackageWeightResolver {
     required double? productQuantity,
     required String? productQuantityUnit,
   }) {
-    // "One piece" alone is no package size, so it counts as no text (K33).
+    // "One piece" alone is no package size, so it counts as none (K33).
     final trivialPiece = RegExp(
       r'^\s*1\s*(?:st(?:k|ück|ueck)?\.?|pcs?|pieces?|portion)?\s*$',
       caseSensitive: false,
     );
-    if (rawWeight != null &&
-        rawWeight.isNotEmpty &&
-        !trivialPiece.hasMatch(rawWeight)) {
-      return rawWeight;
-    }
-
-    if (productQuantity != null && productQuantity > 0) {
-      final unit = productQuantityUnit?.trim();
-      final qtyStr = formatQuantity(productQuantity);
-      if (unit != null && unit.isNotEmpty) {
-        return '$qtyStr $unit';
+    // The number and unit apart read as one text, under the same rule.
+    final fromQuantity = productQuantity != null && productQuantity > 0
+        ? '${formatQuantity(productQuantity)} '
+                  '${productQuantityUnit?.trim() ?? ''}'
+              .trim()
+        : null;
+    for (final size in [rawWeight, fromQuantity]) {
+      if (size != null && size.isNotEmpty && !trivialPiece.hasMatch(size)) {
+        return size;
       }
-      return qtyStr;
     }
 
     // A serving is no package size. Without one the product stays without a

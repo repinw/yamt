@@ -55,8 +55,8 @@ typedef ProductSearchGroupLine = ({CollectedMeasure? forAmount});
 
 /// The one rule for the right end of the second line of [row] (K50), the first
 /// case that fits; null for nothing. The diary ([isDiary]) says what its plus
-/// takes, also of the [vorrat]; the Vorrat its pack or piece; without a plus
-/// ([offersPlus]) a known package size shows.
+/// takes, also of the [vorrat]; the Vorrat its pack or piece, without a pack
+/// the typed amount; without a plus ([offersPlus]) a known package size shows.
 ProductSearchRowEnd? productSearchRowEnd(
   ProductSearchRow row, {
   required bool isDiary,
@@ -77,14 +77,26 @@ ProductSearchRowEnd? productSearchRowEnd(
     return ProductSearchAmountEnd(typed.value, typed.unit, isTyped: true);
   }
   if (isDiary) return _diaryPlus(row, vorrat);
+  if (offersPlus && _plusOpensForm(row)) return null;
   if (row.genericFood case final food?) {
     // One piece, else the plus asks (K36).
     return offersPlus && collectedGenericPiece(food) != null
         ? const ProductSearchAmountEnd(1, InventoryAmountUnit.piece)
         : null;
   }
-  return productSearchPackEnd(row);
+  // Without a pack the plus takes the typed amount (K62).
+  return productSearchPackEnd(row) ??
+      switch (row.typedTake) {
+        final typed? => ProductSearchAmountEnd(typed.value, typed.unit),
+        null => null,
+      };
 }
+
+// The plus on a hit without a barcode goes through the editor (K50).
+bool _plusOpensForm(ProductSearchRow row) => switch (row.source) {
+  ProductSearchHitSource(:final hit) => hit.code.trim().isEmpty,
+  _ => false,
+};
 
 /// One package of the food of [row] as the Vorrat takes it (K33): its size,
 /// or the pieces in it. Null where the row names none, so the plus asks
@@ -153,8 +165,7 @@ ProductSearchRowEnd? _diaryPlus(
   final List<double> portions;
   switch (row.source) {
     case ProductSearchHitSource(:final hit):
-      // A hit without a barcode goes through the editor.
-      if (hit.code.trim().isEmpty) return null;
+      if (_plusOpensForm(row)) return null;
       final parsed = const InventoryAmountParser().tryParse(
         rawWeight: hit.packageWeight,
         quantity: 1,

@@ -48,6 +48,100 @@ void main() {
     });
   });
 
+  // K33 (Review 2026-12-24): the source may give "one piece" as a number and
+  // a unit apart. With no usable weight beside it, it is no package size.
+  group('product_quantity 1 as one piece and no weight is no package size', () {
+    final cases = <String, Map<String, dynamic>>{
+      'product_quantity 1, unit "pcs"': {
+        'product_quantity': 1,
+        'product_quantity_unit': 'pcs',
+      },
+      'product_quantity 1, unit "pc"': {
+        'product_quantity': 1,
+        'product_quantity_unit': 'pc',
+      },
+      'product_quantity 1, no unit': {'product_quantity': 1},
+      'product_quantity 1, an empty unit': {
+        'product_quantity': 1,
+        'product_quantity_unit': '',
+      },
+      'product_quantity "1", unit "pcs"': {
+        'product_quantity': '1',
+        'product_quantity_unit': 'pcs',
+      },
+      'weight "1pcs" and product_quantity 1, unit "pcs"': {
+        'weight': '1pcs',
+        'product_quantity': 1,
+        'product_quantity_unit': 'pcs',
+      },
+      'weight "1pcs" and product_quantity 1, no unit': {
+        'weight': '1pcs',
+        'product_quantity': 1,
+      },
+    };
+    for (final entry in cases.entries) {
+      test('${entry.key}: no package size', () {
+        expect(resolver.resolveFromItem(entry.value).packageWeight, isNull);
+      });
+    }
+
+    test('the same through resolvePackageWeight', () {
+      expect(
+        resolver.resolvePackageWeight(
+          rawWeight: null,
+          productQuantity: 1,
+          productQuantityUnit: 'pcs',
+        ),
+        isNull,
+      );
+      expect(
+        resolver.resolvePackageWeight(
+          rawWeight: null,
+          productQuantity: 1,
+          productQuantityUnit: null,
+        ),
+        isNull,
+      );
+    });
+
+    test('product_quantity 500, unit "g": 500 g', () {
+      final resolved = resolver.resolveFromItem({
+        'product_quantity': 500,
+        'product_quantity_unit': 'g',
+      });
+      expect(resolved.packageWeight, '500 g');
+    });
+
+    test('product_quantity 6, unit "pcs": stays a real count', () {
+      final resolved = resolver.resolveFromItem({
+        'product_quantity': 6,
+        'product_quantity_unit': 'pcs',
+      });
+      expect(resolved.packageWeight, '6 pcs');
+    });
+
+    test('product_quantity 1, unit "kg": stays 1 kg', () {
+      final resolved = resolver.resolveFromItem({
+        'product_quantity': 1,
+        'product_quantity_unit': 'kg',
+      });
+      expect(resolved.packageWeight, '1 kg');
+    });
+
+    test('the same through the response parser', () {
+      const parser = OffProductSearchResponseParser();
+      final hit = parser
+          .parse(
+            '{"results": [{"code": "4000000000001", "product_name": '
+            '"Lasagne Bolognese", "brands": "Betty Bossi", '
+            '"energy-kcal_100g": 120, "product_quantity": 1, '
+            '"product_quantity_unit": "pcs"}]}',
+          )
+          .single;
+      expect(hit.packageWeight, isNull);
+    });
+  });
+
   group('every other size stays as the source says it', () {
     // (weight, shown)
     const kept = <String, String>{
