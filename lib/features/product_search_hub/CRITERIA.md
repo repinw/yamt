@@ -867,6 +867,30 @@ The basis still decides, though no row shows it any more after A2: the order
 says "je 100 ml" (K62, A1).
 The server's basis also holds when I saved the same product before (S66,
 proposal 2026-12-23, user may object).
+(D) Names in "Zuletzt" (G2, phone test 2026-12-24: two rows "Birne", only the
+picture told them apart; proposal 2026-12-24, user may object): a row shows
+its name alone, as before. Only when another row in "Zuletzt" has the same
+name (apart from case) does it show name, comma, brand ("Birne, Babylove"),
+as K17 does for generic foods (S23). A row without a brand shows its name
+alone; the brand of the other row already tells them apart. A brand that
+the name already holds, apart from case, is not appended again (S50). A
+generic food never shows a brand (K17). Two rows with the same name and the
+same brand both stay, with the same title; picture and values tell them
+apart; nothing is hidden or merged (cautious reading, see the list of
+"Zuletzt" below).
+| Rows in "Zuletzt" (name, brand)                     | Rows show                                  |
+| --------------------------------------------------- | ------------------------------------------ |
+| "Birne", Babylove; "Apfel", Vergro                  | "Birne"; "Apfel"                           |
+| "Birne", Babylove; "Birne", Dole                    | "Birne, Babylove"; "Birne, Dole"           |
+| "Birne", Babylove; generic "Birne"                  | "Birne, Babylove"; "Birne"                 |
+| "Birne", Babylove; "birne", no brand                | "Birne, Babylove"; "birne"                 |
+| "Milch", Weihenstephan; "Gut & Günstig Milch", Gut & Günstig | "Milch"; "Gut & Günstig Milch" (names differ) |
+| "Babylove Birne", Babylove; "Babylove Birne", no brand | "Babylove Birne"; "Babylove Birne" (S50: the brand is in the name) |
+| "Birne", Babylove, twice (two different products)   | "Birne, Babylove"; "Birne, Babylove"       |
+| "Birne", no brand, twice                            | "Birne"; "Birne"                           |
+The plus label, the check mark and the bar name the row as it shows
+("Birne, Babylove dazunehmen"; bar "Birne, Babylove, 100 g", S89, K24, K40);
+the lists keep the product name with the brand in small below it (S29).
 Which foods "Zuletzt" lists, and in which order, #940 does not change.
 Phone only: no.
 Must not: a "Nährwerte verifiziert" badge; a Vorrat icon on a food that is
@@ -1019,7 +1043,10 @@ row with the stock of all of them together (K16).
 The own pack row shows its stock text at the right (K16, K50), not "je 100 g"
 (with a typed amount whose unit does not fit the pack: K62, A1).
 For a searched barcode an own pack is titled with name and brand ("Skyr
-Milbona"), as K51 says; this criterion holds for typed words.
+Milbona"), as K51 says; this criterion holds for typed words. (D) In
+"Zuletzt" (empty field) a row is named as K12 (D) says: the brand only when
+another "Zuletzt" row has the same name (G2, proposal 2026-12-24, user may
+object).
 Several different own packs that fit (S20): the one whose name is the typed
 word stands first; none is hidden.
 | Typed  | In the Vorrat, with something left                  | Own pack rows, in order         |
@@ -1149,6 +1176,9 @@ The name counts as the typed word when both are equal apart from case. When
 it is not, the row shows the product name followed by the brand. A brand
 that the product name already holds, apart from case, is not appended again
 (S50, proposal 2026-12-22, user may object).
+(D) This table holds for typed words. A row in "Zuletzt" has no typed word;
+it is named as K12 (D) says: "Birne, Babylove" only when another "Zuletzt"
+row is also called "Birne" (G2, proposal 2026-12-24, user may object).
 A generic food never shows a brand, a barcode, a photo or a package size.
 Must not: the "Nährwerte verifiziert" badge; chips for salt or sugar.
 Identical brand hits show once (S14): when two brand hits have the same
@@ -1199,6 +1229,24 @@ mock 940 C-Apfel, C-Brot, C-Reis; proposal 2026-12-22 (criteria).
 | "0.2 l"              | "0,2 l"  |
 | "1pcs"               | nothing  |
 | none                 | nothing  |
+(D) Centilitres read as millilitres, like every other size (G15, phone test
+2026-12-24: "33 cl" stood beside "330 ml" and "0,5 l"; proposal 2026-12-24,
+user may object). Litres with a decimal stay as above; a whole number of
+litres reads "l" (K60).
+| Size from the source | Shown       |
+| -------------------- | ----------- |
+| "33 cl"              | "330 ml"    |
+| "33cl"               | "330 ml"    |
+| "33 CL"              | "330 ml"    |
+| "75 cl"              | "750 ml"    |
+| "37,5 cl"            | "375 ml"    |
+| "100 cl"             | "1 l" (K60) |
+| "150 cl"             | "1500 ml" (K60) |
+| "0,33 l"             | "0,33 l"    |
+| "0.5 l"              | "0,5 l"     |
+| "0,5 l"              | "0,5 l"     |
+| "330 ml"             | "330 ml"    |
+Must not: "cl" anywhere a size shows.
 Where a size shows at all is K50: in the rows of Essen never (Fund F11,
 proposal 2026-12-23, user may object); in Vorrat, Beleg, "Produkt wechseln"
 and Kombinieren when known, (A2) small and grey behind the name, "Vergro ·
@@ -1490,6 +1538,41 @@ chosen, the button reads "Einplanen" instead of "Ins Tagebuch" (K53).
 Superseded: the bar naming a brand hit by its product name ("Apfel, 90 g"
 for the row "Vergro", S29 for the bar) and a long name wrapping in the bar
 (K38); S89 replaces both.
+(D) An own pack counted in pieces reads in pieces (G9, phone test
+2026-12-24: "Frische Eier", "3 Stück da", came as "55 g" in bar and list;
+proposal 2026-12-24, user may object). What the plus takes does not change
+(K23, K62): only how the amount reads. In Essen, for an own pack counted in
+pieces whose piece weight is known (also a brand hit that counts as that own
+pack, S37, and an own pack that is a generic food lying in the Vorrat in
+pieces, S53), the amount reads "<n> Stück, <grams>" when the amount taken is
+a whole number of pieces, the same words as the Vorrat bar ("1 Stück,
+125 g"); otherwise it reads in grams as before. The grams are the whole
+amount, not the piece weight. "Stück" stays the same for one and more.
+Line 2 (kcal) and what the diary gets do not change.
+| Collected in Essen                                       | Amount taken | Bar line 1                       | List row amount     |
+| -------------------------------------------------------- | ------------ | -------------------------------- | ------------------- |
+| own pack "Frische Eier", 3 Stück da, piece 55 g, serving 55 g | 55 g    | "Frische Eier, 1 Stück, 55 g"    | "1 Stück, 55 g"     |
+| the same, serving 110 g                                  | 110 g        | "Frische Eier, 2 Stück, 110 g"   | "2 Stück, 110 g"    |
+| the same, no serving (K23: 100 g, at most what is left)  | 100 g        | "Frische Eier, 100 g"            | "100 g"             |
+| the same, typed "eier 110 g" (K62)                       | 110 g        | "Frische Eier, 2 Stück, 110 g"   | "2 Stück, 110 g"    |
+| the same, typed "eier 200 g" (K62), 3 Stück da = 165 g   | 165 g (at most what is left) | "Frische Eier, 3 Stück, 165 g" | "3 Stück, 165 g" |
+| own pack "Apfel", 3 Stück da at 125 g, typed "200g apfel" (K62) | 200 g | "Apfel, 200 g"                 | "200 g"             |
+| own pack "Brötchen", 4 Stück da, no piece weight (S59: the plus opens its page) | what I enter on its page | as before; this rule does not touch it (cautious) | as before |
+| generic Apfel (90 g), Banane (120 g), not in the Vorrat  | 90 g; 120 g  | "Apfel, 90 g"; "Banane, 120 g"   | "90 g"; "120 g"     |
+| brand hit "Eier", pack of 10 Stück, not in the Vorrat    | as K23       | in grams as before               | in grams as before  |
+A generic food that is not in the Vorrat stays in grams, also where its
+portion equals one piece (Banane 120 g). In the list, when I change the
+amount, its field stays in grams as today, starting with the old grams
+selected (K56; "55"); no switch to pieces is added (cautious reading). After
+"110" the row reads "2 Stück, 110 g", after "80" it reads "80 g". The
+table "Nährwerte" (K26) keeps "gesamt <grams>". The screen reader reads the
+amount as it shows ("1 Stück, 55 g"); the label of the amount stays "Menge
+Frische Eier ändern" (K40).
+The bar must still fit (S89, K38): line 1 stays one line, the name is cut
+with "…" and "<n> Stück, <grams>" stays whole ("Frische E…, 1 Stück, 55 g");
+with the keyboard open at text size 2.0 the bar is one line without name and
+amount (S72). In the list the amount and the kcal end on one right edge
+(K59) and show in full (K38); a long name wraps.
 Phone only: no.
 
 ### K25 – A tap on the count or the name opens the list
@@ -1547,6 +1630,8 @@ diary (K30).
 When I tap an amount to change it, the old number is selected (K56). Amount
 and kcal of a row end on one right edge (K59). A whole kilogram or litre
 reads as K60 says.
+(D) An own pack counted in pieces with a known piece weight reads "1 Stück,
+55 g" when a whole number of pieces is taken, else grams (K24 (D), G9).
 There is no "Planen" at the bottom; the button "Ins Tagebuch" stays fixed
 there (S80; Fund F16: the eat page mock puts "Planen" at the top, so no
 second button at the bottom).
@@ -1978,6 +2063,8 @@ ergänzen", e.g. "Energydrink ergänzen", user may object).
 In the lists the labels use the product name ("Menge Apfel ändern" and
 "Apfel entfernen" for the row "Vergro"); plus and check mark in the hit row
 stay named by the row ("Vergro dazunehmen", "Vergro ist dabei") (S29).
+(D) The screen reader reads an amount as it shows, also "1 Stück, 55 g"
+(K24 (D), G9); the label "Menge Frische Eier ändern" does not change.
 | back arrow of the list            | "Zurück zur Suche"           |
 | back arrow of the search          | "Zurück"                     |
 The plus label names the food as its row shows it ("Bauernbrot dazunehmen",
@@ -2598,6 +2685,8 @@ object). A size the server already writes as "1 kg" stays "1 kg".
 | ---------------------------- | ---------------- |
 | "1000 g"                     | "1 kg"           |
 | "2000 ml"                    | "2 l"            |
+| (D) "100 cl"                 | "1 l" (K18 (D), G15) |
+| (D) "33 cl"                  | "330 ml" (K18 (D), G15) |
 | "1 kg"                       | "1 kg"           |
 | "1250 g"                     | "1250 g"         |
 Phone only: no.

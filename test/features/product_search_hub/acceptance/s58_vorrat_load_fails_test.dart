@@ -1,6 +1,6 @@
 // K14, K29 (S58): the Vorrat cannot be loaded. The search says so in one
 // quiet line, shows the other hits, the plus collects a brand hit as a new
-// food, and "Produkt wechseln" asks for the amount of an item that names
+// food, and "Produkt ersetzen" asks for the amount of an item that names
 // none, never taking a portion as its stock.
 import 'dart:async';
 
@@ -13,6 +13,7 @@ import 'collect_scenario.dart';
 import 'generic_pick_scenario.dart';
 import 'generic_scenario.dart';
 import 'search_hub_harness.dart';
+import 'replace_sheet_support.dart' show tapErsetzen;
 import 'search_hub_scenario.dart';
 
 const _line = 'Den Vorrat konnten wir nicht laden.';
@@ -88,7 +89,7 @@ void main() {
     expect(find.text('Vergro, 100 g'), findsOneWidget, reason: 'the bar');
   });
 
-  searchTest('K29 (S58): "Produkt wechseln" for an item without an amount '
+  searchTest('K29 (S58): "Produkt ersetzen" for an item without an amount '
       'asks "Wie viel Apfel?" and takes no piece as its stock', (tester) async {
     final replaced = InventoryItem.create(
       id: 'ohne-menge',
@@ -100,7 +101,10 @@ void main() {
     final routes = PushedRoutes();
     await openCollecting(
       tester,
-      ProductSearchHubRouteArgs.selection(item: replaced),
+      ProductSearchHubRouteArgs.selection(
+        item: replaced,
+        replacesProduct: true,
+      ),
       vorratOverride: _UnreadableVorrat(),
       routes: routes,
       off: await serverWith(eaten: [serverApfel], raw: [serverApfel]),
@@ -115,6 +119,7 @@ void main() {
     );
     await typeSearch(tester, 'Apfel');
     await tapName(tester, 'Apfel');
+    await tapErsetzen(tester);
 
     expect(find.text('Wie viel Apfel?'), findsOneWidget);
     expect(handed.closed, isFalse, reason: 'it waits for the answer');

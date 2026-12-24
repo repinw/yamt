@@ -1,4 +1,4 @@
-// K66 (proposal): in "Produkt wechseln" a picked product or recent food
+// K66 (proposal): in "Produkt ersetzen" a picked product or recent food
 // replaces the old item entirely. Name and brand were already the hit's; the
 // values, the barcode and the picture must be its too, so that neither the
 // form, nor what the page hands back, nor the catalog write of the swap
@@ -88,7 +88,7 @@ Map<String, String> _values(WidgetTester tester) => {
   'barcode': _field(tester, 'receipt_review_manual_barcode_field'),
 };
 
-/// What "Produkt wechseln" for the old item handed back.
+/// What "Produkt ersetzen" for the old item handed back.
 class _Swap {
   new(this.popped);
 
@@ -201,7 +201,7 @@ void main() {
         );
   });
 
-  searchTest('K66: "Produkt wechseln", a tap on the hit Skyr Milbona (63 kcal, '
+  searchTest('K66: "Produkt ersetzen", a tap on the hit Skyr Milbona (63 kcal, '
       "code B): the form shows the hit's values and barcode, not 370 and A", (
     tester,
   ) async {
@@ -497,7 +497,7 @@ void main() {
   });
 
   group('guards', () {
-    searchTest('K66: "Selbst eintragen" in "Produkt wechseln" keeps the '
+    searchTest('K66: "Selbst eintragen" in "Produkt ersetzen" keeps the '
         'values and code of the item being edited', (tester) async {
       await _openForm(tester, hits: const [], tapRow: null);
       await tester.tap(find.byKey(ownActionKey));

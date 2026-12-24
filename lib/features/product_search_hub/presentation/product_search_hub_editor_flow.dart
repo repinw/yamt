@@ -125,6 +125,7 @@ openProductSearchHubCustomProductEditor({
   String? initialInfoMessage,
   ProductSearchHubFormPhotos? photos,
   bool isReopened = false,
+  bool markedNoBarcode = false,
 }) {
   return _openProductSearchHubEditor(
     context: context,
@@ -133,6 +134,7 @@ openProductSearchHubCustomProductEditor({
     initialInfoMessage: initialInfoMessage,
     photos: photos,
     isReopened: isReopened,
+    markedNoBarcode: markedNoBarcode,
   );
 }
 
@@ -146,12 +148,14 @@ Future<InventoryReceiptManualProductResult?> _openProductSearchHubEditor({
   bool isEdit = false,
   ProductSearchHubFormPhotos? photos,
   bool isReopened = false,
+  bool markedNoBarcode = false,
 }) async {
   final config = manual_product_models.InventoryReceiptManualProductConfig(
     item: draftItem,
     selectedProduct: selectedProduct,
     isEdit: isEdit,
     replacesPlainFood: args.replacesPlainFood,
+    markedNoBarcode: markedNoBarcode,
   );
   final container = ProviderScope.containerOf(context, listen: false);
   final provider = manualProductPhotoControllerProvider(config);

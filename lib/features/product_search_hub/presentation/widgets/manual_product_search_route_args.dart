@@ -96,6 +96,7 @@ class ManualProductSearchRouteArgs {
     this.initialInfoMessage,
     this.isEdit = false,
     this.replacesPlainFood = false,
+    this.markedNoBarcode = false,
     this.isReopened = false,
   });
 
@@ -124,6 +125,7 @@ class ManualProductSearchRouteArgs {
       initialInfoMessage: initialInfoMessage,
       isEdit: isEdit,
       replacesPlainFood: config.replacesPlainFood,
+      markedNoBarcode: config.markedNoBarcode,
       isReopened: isReopened,
     );
   }
@@ -212,6 +214,9 @@ class ManualProductSearchRouteArgs {
 
   /// Whether the editor's product replaces a plain food (#967).
   final bool replacesPlainFood;
+
+  /// Whether the editor comes back with "Hat keinen" chosen (K55).
+  final bool markedNoBarcode;
 
   /// Whether the editor comes back after its food's page was closed.
   final bool isReopened;

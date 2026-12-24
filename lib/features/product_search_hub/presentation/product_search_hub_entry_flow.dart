@@ -114,14 +114,18 @@ Future<ProductSearchHubEditedResult?> reopenProductSearchHubCreatedEntry({
   required inventory_models.InventoryReceiptManualProductResult result,
   ProductSearchHubFormPhotos? photos,
 }) async {
+  // Without kept photos the food came from the AI page, where nothing was
+  // chosen about a barcode. From now on it has been in the form.
+  final kept = photos ?? ProductSearchHubFormPhotos();
   final edited = await openProductSearchHubCustomProductEditor(
     context: context,
     draftItem: result.item,
     args: args,
-    photos: photos,
+    photos: kept,
     isReopened: true,
+    markedNoBarcode: photos != null && result.skipMissingBarcodePrompt,
   );
-  return _editedResult(edited, photos);
+  return _editedResult(edited, kept);
 }
 
 ProductSearchHubEditedResult? _editedResult(

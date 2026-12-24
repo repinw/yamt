@@ -14,6 +14,7 @@ class InventoryReceiptManualProductConfig {
     this.selectedProduct,
     this.isEdit = false,
     this.replacesPlainFood = false,
+    this.markedNoBarcode = false,
   });
 
   /// The item.
@@ -31,6 +32,10 @@ class InventoryReceiptManualProductConfig {
   /// still has (#967).
   final bool replacesPlainFood;
 
+  /// Whether the user chose "Hat keinen" in this form before its food's page
+  /// was closed, which the form then comes back with (K55).
+  final bool markedNoBarcode;
+
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
@@ -38,6 +43,7 @@ class InventoryReceiptManualProductConfig {
             other.item == item &&
             other.isEdit == isEdit &&
             other.replacesPlainFood == replacesPlainFood &&
+            other.markedNoBarcode == markedNoBarcode &&
             _selectedProductEquals(other.selectedProduct, selectedProduct);
   }
 
@@ -47,6 +53,7 @@ class InventoryReceiptManualProductConfig {
       item,
       isEdit,
       replacesPlainFood,
+      markedNoBarcode,
       _selectedProductHash(selectedProduct),
     );
   }
