@@ -1105,6 +1105,7 @@ Must not: the name cut after two lines; the page overflowing.
 Not covered: a single word longer than the line may still break inside the word; that goes to the later tile and word-break rework (User 2026-12-19, "Zum Kachel-Umbau").
 Note for building: the look baseline count of the eat page header for "look-name-ellipsis" goes down from 2 to 1 (only the brand keeps its "…").
 Changed 2026-12-23 (K115): the name no longer stands beside the image; it stands large on the left, under the top row, and the photo sits in the top right corner. The brand no longer has a line above the name; it moves into the small line under the name, "Milbona · 320 g im Vorrat". In that line the brand may still end with "…"; the stock part ("320 g im Vorrat") stays whole. The rule "every word of the name, no '…'" holds unchanged for every row of the table above (on the diary page see diary AM5).
+Changed 2026-12-24 (K115, "wir nehmen kopf 1."): the picture stands left of the name again, 112 wide; the name stands to its right, the small line "Milbona · 320 g im Vorrat" under the name. The brand stays in that small line, not above the name; the brand may still end with "…", the stock part stays whole. "Every word of the name, no '…'" still holds for every row of the table above; what gives way when the head gets too tall is K129, not the name.
 
 ### K59 (Look): The day and meal pill at the top shows its whole text
 Source: phone test 2026-12-19 (text size 2.0, diary entry details page: "Heute · Mittagessen" showed as "Heute · Mit…"); User 2026-12-17, "A: ganz zeigen" (dates never split); User 2026-12-19, "mach mal".
@@ -1125,7 +1126,8 @@ Decided after review (session decision 2026-12-19, confirmed by the orchestrator
 - At text size 1.0 the top row stays one row when "Planen" goes away.
 Note for building: the look baseline count of the day and meal pill for "look-name-ellipsis" goes down from 1 to 0 (the entry goes).
 Changed 2026-12-23 (K115): the pill now stands on the left, right after the close button ("Heute - snack wandert nach oben links neben x", user 2026-12-23); "Planen" stands at the right end of the row. The rules above stay. When "Planen" moves under the pill at large text, it lies over the product photo in the corner.
-Phone only: whether "Planen" stays easy to read and to hit over a real product photo, also when it has moved under the pill.
+Changed 2026-12-24 (K115, K126): the top row no longer lies over a picture; when "Planen" moves under the pill, the row grows and the picture and name stand below it. Retired line: "it lies over the product photo in the corner".
+Phone only: whether "Planen" stays easy to read and to hit, also when it has moved under the pill. (Changed 2026-12-24: no photo behind it any more.)
 
 ## Rückfrage vor Datenverlust (Issue: #1091)
 
@@ -2003,6 +2005,9 @@ Must not: a new question for the amount in the review step.
 The eat page loses its ruler. A tap on a food opens the amount at once: a
 number and a portion list sit directly above the keyboard, with the main
 button. The photo moves into the top right corner.
+(Changed 2026-12-24: the picture stands left of the name in a head that
+stays in place, section "Kopf, Tabelle und Zutatenliste nach dem Handytest",
+K115 and K125–K138.)
 
 Sources used below:
 
@@ -2013,6 +2018,7 @@ Sources used below:
   `essen-seite-mocks/entscheidungen.md` (side session notes
   local_1944b9ec…; later lines override earlier ones):
   - photo: "Foto 1, Ecke" (photo flush in the top right corner, name left);
+    replaced 2026-12-24 by "wir nehmen kopf 1." (K115);
   - top row: "Heute - snack wandert nach oben links neben x";
   - keyboard: from the search at once; from the Vorrat "ja dort sofort weil
     man meistens essen will"; from the diary "oder doch besser nein, also
@@ -2039,7 +2045,10 @@ Sources used below:
   closed, actions), N1–N4 (adding a portion; their round picture is old and
   does not count). Boards A, B, C, E, Kopf 1–5, F4 and F5 were rejected and
   are not sources. Only what these boards show counts, not every line of
-  `gen.py`.
+  `gen.py`. The rejected boards `Kopf1-*` to `Kopf5-*` of 2026-12-23 are not
+  the head 1 chosen on 2026-12-24 (boards `P1-*`, section "Kopf, Tabelle und
+  Zutatenliste nach dem Handytest"). Since 2026-12-24 the corner photo of F1–F3,
+  G1–G3 and H1–H4 no longer counts (K115).
 - **#940, 2026-12-23** = the agreement with the new search
   (`suche-940/fuer-essen-seite.md`): ways in from the search (S12, S55), the
   saved amount always in g or ml plus the counted portion, start with the
@@ -2075,7 +2084,8 @@ Sources used below:
   go): in light mode the fill must stand out clearly from the background.
 - **Macro order 2026-12-23** (user): fat, carbs and protein stand app-wide in
   that order, after kcal. No criterion of this section lists macros; the
-  nutrition table keeps its rows.
+  nutrition table keeps its rows. (Changed 2026-12-24: the head lists them,
+  K127.)
 
 Words used below: the **dock** is the block with the number, the portion
 list and the buttons; it sits directly above the keyboard, and at the bottom
@@ -2090,7 +2100,10 @@ KI estimate page. The diary entry page and the plan page in the diary are in
 
 Out of scope: the meal editor (K17, K18 keep their ruler); the rows of a
 meal I combine on the eat page ("Mit anderem Lebensmittel kombinieren"),
-which keep their ruler for now; "Vorrat aufgefüllt"; the cooking mode; the
+which keep their ruler for now (changed 2026-12-24: their rows get the look
+of ingredient list A, K134, K135; the field and ruler under a tapped amount
+stay); "Vorrat aufgefüllt" (changed 2026-12-24: this page, called "In den
+Vorrat" there, gets the head, K125); the cooking mode; the
 quick entry page; the sheet "Anders teilen" itself (K83–K87, #321).
 
 ### K101 – No ruler, no count wheel, no −/+ rows on the eat page
@@ -2156,6 +2169,8 @@ And: the kcal on the main button follow every key.
 When: I close the keyboard and then tap the number.
 Then: the keyboard opens again and the whole number is selected again.
 Must not: "250180" or "1801" after typing over a selected number.
+(Changed 2026-12-24: while the keyboard is closed the number shows neither
+the selection nor the green line, K138.)
 
 ### K104 – The dock sits directly above the keyboard
 Source: Summary 2026-12-23 (design D: docked above the keyboard); User
@@ -2178,6 +2193,8 @@ in; this section changes neither:
 And: the nutrition table and the card "Artikel" (or "Zutaten" and
 "Mahlzeit" for a meal) stand in the part above the dock, which scrolls; they
 may lie behind the keyboard.
+(Changed 2026-12-24: the scrolling part lies between the head and the dock;
+the head itself stays in place, K128.)
 When: I close the keyboard (its done key, system back, or a tap on the page
 outside the fields, K124).
 Then: the page stays open; the dock moves to the bottom of the page; the
@@ -2541,33 +2558,39 @@ keyboard open and closed, in this order from the left: bin (K113), the icon
 | a plan in the diary for a later day ("Ab dem geplanten Tag")  | the grey line "Ab dem geplanten Tag" above the main button |
 | Vorrat item "Skyr Natur"                                      | the bin only (K113)                                       |
 
-### K115 – The top: X, day and meal, "Planen"; the photo in the corner
+### K115 – The top: X, day and meal, "Planen"; the picture left of the name
 Source: User 2026-12-23 ("Heute - snack wandert nach oben links neben x";
-"Foto 1, Ecke"; "bildplazierung müssen wir im handytest ansehen später");
-boards F1–F3, G1, G2; the arrow: Summary 2026-12-23, K29; the meal row of
-the table: proposal 2026-12-23, user may object.
+"bildplazierung müssen wir im handytest ansehen später"); User 2026-12-24
+("wir nehmen kopf 1.", replaces "Foto 1, Ecke" of 2026-12-23); boards
+P1-foto, P1-icon, P1-lang, S-zu (sizes in `gen3.py`); the arrow: Summary
+2026-12-23, K29 (the boards leave it out only to stay simple).
+Changed 2026-12-24: the photo no longer sits in the top right corner and
+"Planen" no longer lies over it. Retired lines: "the product photo, square,
+sits flush in the top right corner …; 'Planen' lies over it"; "Must not: the
+photo in a box beside the name". The rest of this head on all pages: K125.
 Given: "Bio Magerquark Natur" by "Milbona" with a product photo, 320 g in
 the Vorrat.
 Then: the top row reads, from the left: the close button, the pill "Heute ·
 Snack", free space, "Planen" with its arrow (K29). The meal in the pill
 follows the time of day; "Snack" is only the example (session decision
 2026-12-24, user may object).
-And: the product photo, square, sits flush in the top right corner of the
-page, from the top edge down past the top row; "Planen" lies over it.
-And: the name stands large on the left under the top row, beside the
-photo, in full (K58); under it one small line "Milbona · 320 g im Vorrat".
+And: under the top row, on the left, the picture: square, 112 dp, corners
+rounded 16; right of it, 14 dp away, the name large, in full (K58); under
+the name one small line "Milbona · 320 g im Vorrat" (K130).
+And: picture and name lie wholly below the top row; "Planen" and the pill
+touch neither.
 
-| What the food has                           | In the corner                                   |
+| What the food has                           | The picture                                     |
 | ------------------------------------------- | ----------------------------------------------- |
-| a product photo                             | the photo                                       |
-| no photo, a drawn icon (#967)               | the icon on a tile (F3)                         |
-| neither                                     | its first letter on a tile (notes 2026-12-23: "Icon und Buchstabe ohne Foto") |
-| a cooked meal without a photo of its own    | the pictures of its ingredients together, as on the page today |
+| a product photo                             | the photo, filling the square                   |
+| no photo, a drawn icon (#967)               | the icon on a tile (board P1-icon)              |
+| neither                                     | its first letter on a tile (board P1-lang)      |
+| a cooked meal or several foods without a photo of their own | the pictures of its foods together (K133) |
 
-Must not: the photo in a box beside the name; the pill at the right end.
-Phone only: the placement with real product photos (tall, wide, on white),
-"Planen" over the photo, icon and letter without a photo, light and dark,
-large text.
+Must not: the picture flush in the top right corner; "Planen" over the
+picture; the pill at the right end.
+Phone only: real product photos in the 112 square (tall, wide, on white),
+icon and letter without a photo, light and dark, large text.
 
 ### K116 – Large text and a narrow phone
 Source: User 2026-12-17 ("A: ganz zeigen"); boards G1, G2; proposal
@@ -2580,6 +2603,9 @@ number its whole value; the portion field its whole text, wrapping between
 words when it must; the main button its text and kcal; nothing overflows.
 And: a word of the name is never split; a long word makes the name smaller
 or moves it below the photo (session decision 2026-12-24, user may object).
+Changed 2026-12-24 (head 1, K129): a word too long for the space right of
+the picture makes the name smaller; the name never moves below the picture.
+Retired: "or moves it below the photo".
 And: the dock with the number, the portion list and the main button stays
 fully visible above the open keyboard.
 Phone only: whether the dock still leaves enough of the page visible at
@@ -2646,6 +2672,9 @@ The fill against the dock behind it:
 Must not: a field drawn only as a line under the text; a white fill on the
 light dock; a fill in the dock's own colour.
 And: the selected number (K103) stays readable on the fill.
+(Changed 2026-12-24, finding 7: the number shows "focus" only while the
+keyboard is open for it; with the keyboard closed it shows "no focus",
+K138.)
 Phone only: whether the fill reads clearly on the phone in light mode.
 
 ### K120 (Look): The unit of a new portion stands on the line of the number
@@ -2749,3 +2778,427 @@ Must not: the tap that closes the keyboard also changes the number, saves,
 or closes the page.
 Not covered: whether scrolling the page closes the keyboard.
 Phone only: how it feels to tap the page away.
+
+## Kopf, Tabelle und Zutatenliste nach dem Handytest (2026-12-24)
+
+One head for every page that shows one food or one meal: the picture on the
+left, the name right of it, and under both the three macros, which follow
+the amount. The head stays in place; the nutrition table is always open
+below it. A meal of several foods shows their pictures together. The cooked
+meal's page and Kombinieren share one ingredient list ("A").
+
+Sources used below:
+
+- **User 2026-12-24** (decision notes `essen-seite-mocks/entscheidungen.md`,
+  section "Nach dem Handytest"; findings `handytest-1062-funde.md`):
+  - head: "wir nehmen kopf 1." (replaces "Foto 1, Ecke" of 2026-12-23);
+  - ingredient list: "ganz klar A. ich liebe es!" (board Z1; one list for the
+    cooked meal's page and Kombinieren);
+  - table: "lass die nährwerttabelle aufgeklappt" (always open below the
+    head, also with the keyboard open; it scrolls);
+  - finding 11: "vielleicht sollten wir einen header bauen der immer zu sehen
+    ist und extra die 3 makros zeigt";
+  - finding 20: "51s sieht anders aus als die neue detail seite. die sollen
+    wir gleich machen … also zumindest dass die bilder auf gleicher position
+    stehen" (the page "In den Vorrat" gets the same head);
+  - outside findings: "kombinierte produkte/gekochte haben auch im tagebuch
+    nur ein icon gezeigt"; "die icons von zusammegsetzten artikeln werden
+    nicht in einer 4er split angezeigt im vorrat" (only the head belongs
+    here; the Vorrat list and the diary list are #989).
+- **Phone test #1062, 2026-12-24** (`handytest-1062-funde.md`): finding 7
+  (the number stays selected and green with the keyboard closed), 18 (the
+  divider of a locked "Planen" stays green), 22 ("1,007 Portionen · 73 g"),
+  23 (the table runs behind the status bar; "2 Port. im Vorrat"), the
+  outside finding "1 Stk im Vorrat" against "1 Stück da" in the search.
+- **Boards** on the canvas page "Nach dem Handytest" (`essen-seite-mocks/
+  project`, exact sizes in `gen3.py`): P1-foto (photo), P1-icon (icon),
+  P1-lang (light, long name, letter), P1-gross (text size 1.6), S-zu (eat
+  page, keyboard closed), S-gericht (cooked meal with four tiles and list A),
+  S-vorrat ("In den Vorrat"), S-tagebuch (diary entry), Z1 (Kombinieren with
+  list A). Boards P2-*, P3-* and Z2 were not chosen and are not sources.
+  The boards leave out the arrow of "Planen", kJ and the sub rows of the
+  table only to stay simple: these stay as in the app. Their button words
+  ("In den Vorrat", "Ins Tagebuch" on Kombinieren, "Alle Nährwerte") are not
+  decided: the pages keep today's words.
+- **Macro order 2026-12-23** (user): fat, carbs, protein, app-wide, in that
+  order.
+- Lines marked "proposal" are the session's proposals of 2026-12-24; the
+  user may object.
+
+Pages with the head ("the head pages"): the eat page of a food (from the
+Vorrat, from the search, the KI estimate page), the eat page of a cooked
+meal, "In den Vorrat" (the page before a new product goes into the Vorrat;
+K38 calls it "Vorrat aufgefüllt", the stock add page),
+the diary entry page and the plan page (diary AM5), and Kombinieren (the eat
+page of a Vorrat item after "Mit anderem Lebensmittel kombinieren" added a
+food).
+
+Out of scope: "Gericht fertigstellen", "Gericht bearbeiten" (the meal
+editor), the recipe, the cooking mode, the list of collected foods in the
+search, everything of Kombinieren beyond its head and its ingredient list
+(#394), the Vorrat list and the diary list (#989), the page of a Vorrat item
+with nothing left (K102: as today). Not covered: board S-vorrat draws the
+row "Packungen − 1 +" in the bottom block; no source ordered that move, so
+the row stays where it is today.
+
+### K125 – One head on every head page
+Source: User 2026-12-24 ("wir nehmen kopf 1."; finding 20); boards P1-foto,
+P1-icon, P1-lang, S-zu, S-gericht, S-vorrat, S-tagebuch, Z1; sizes:
+`gen3.py`.
+Then: every head page shows, from the top: the top row (K126); the picture
+on the left, 112 dp square, corners rounded 16, 20 dp from the left edge;
+right of it, 14 dp away, the name, and under the name one small grey line
+(K130); under picture and name the three macros (K127).
+The name is large: 26 at text size 1.0 (boards P1-foto, P1-icon); a long
+name may be a little smaller, not below 22 at text size 1.0 (board P1-lang);
+it shows every word (K58, K129), and a word too long for its line makes it
+smaller (K116).
+
+| Page                                         | Name                           | Picture (K115, K133)                        |
+| -------------------------------------------- | ------------------------------ | ------------------------------------------- |
+| eat page of "Speisequark Magerstufe" from the Vorrat | "Speisequark Magerstufe" | its photo                              |
+| eat page of "Apfel" from the search          | "Apfel"                        | the drawn apple on a tile                   |
+| eat page of "Bio Haferdrink ungesüßt mit Calcium", no photo, no icon | the whole name | "B" on a tile                     |
+| eat page of the cooked meal "Chili sin Carne" | "Chili sin Carne"             | its own photo, else its foods together      |
+| "In den Vorrat" for "Speisequark Magerstufe" | "Speisequark Magerstufe"       | its photo                                   |
+| diary entry "Banane"                         | "Banane"                       | the drawn banana on a tile                  |
+| plan of "Haferflocken" for tomorrow          | "Haferflocken"                 | its photo                                   |
+| Kombinieren: "Gouda" with "Brot" added       | the meal name as today, e.g. "Gouda + Brot" | the foods together (K133)      |
+| KI estimate page                             | the estimate's name            | as today, in the 112 square                 |
+
+And: what the head shows besides name and line stays as today: the line that
+is no brand above the name of the KI estimate page; a tap on a picture
+without a photo opens "Icon ändern" where it does today.
+And: light and dark mode use the app's food label colours, as the boards
+P1-foto (dark) and P1-lang (light) show.
+Must not: a picture in the top right corner; on "In den Vorrat" the brand
+above the name and a tilted tile (today's look there, finding 20); on
+Kombinieren the tilted, overlapping pictures of today.
+Phone only: whether the five kinds of pages look alike when I go from one
+to the other.
+
+### K126 – The top row stands above the picture
+Source: User 2026-12-23 ("Heute - snack wandert nach oben links neben x");
+User 2026-12-24 ("wir nehmen kopf 1."); boards P1-*, S-*; K29, K38, K59.
+Then: the top row holds, from the left, the close button, the pill with day
+and meal, free space, and "Planen" with its arrow; picture and name start
+below it and nothing of the top row lies over them.
+
+| Page                     | Top row                                                        |
+| ------------------------ | -------------------------------------------------------------- |
+| eat page of a food or a cooked meal | X, pill, "Planen" with its arrow (K38)              |
+| "In den Vorrat"          | X; no pill; "Planen" (single, date picker) only where the page offers eating today (K38) |
+| diary entry page         | X, pill, "Planen" where the entry has it today (K38: single, no arrow) |
+| plan page                | X, pill, as today                                              |
+| Kombinieren              | X, pill; no "Planen" (board Z1)                                |
+
+And: when "Planen" moves under the pill (K59), the top row grows and the
+picture and the name move down with it.
+Not decided: whether "Planen" shows the calendar icon before its word. K47
+says the eat page keeps it; the boards P1-* draw "Planen" without it
+(question to the user). Until then the tester leaves the icon untested.
+Must not: "Planen" or the pill over the picture or the name.
+
+### K127 – The three macros follow the table
+Source: User 2026-12-24 (finding 11: "extra die 3 makros"; "wir nehmen kopf
+1."); boards P1-*, S-*, Z1; Macro order 2026-12-23; the per-page amounts
+and the missing values: proposal.
+Rule: under picture and name stand "Fett", "Kohlenhydrate" and "Eiweiß", in
+this order, each with its value, in the fixed colours of the Fett,
+Kohlenhydrate and Eiweiß rows of the nutrition table. Each value is the same
+text as the right column of that row of the table on the same page, at
+every moment: it changes with every key and every pick, together with the
+table and the kcal on the main button. At text size 1.0 each value stands
+large (22, bold) with its word small (13) under it (`gen3.py`).
+
+Which amount that is, per page:
+
+| Page                                               | The macros show                                   |
+| -------------------------------------------------- | ------------------------------------------------- |
+| eat page of a food, of a cooked meal, KI estimate  | the amount of number and portion field            |
+| "In den Vorrat"                                    | one pack (or one piece), as the table, whatever "Packungen" counts |
+| diary entry page and plan page with a number       | the amount of the number                          |
+| diary entry without a number (Schnelleintrag, portions of a cooked meal, a combined meal) | the entry's total, as the table |
+| Kombinieren                                        | the whole meal, as its table ("gesamt …")         |
+
+Examples ("Speisequark Magerstufe", per 100 g: 0,2 g Fett, 4,1 g
+Kohlenhydrate, 12 g Eiweiß; "Apfel": 0,5 g, 11,7 g, 0,4 g):
+
+| Page and amount                                                   | Fett   | Kohlenhydrate | Eiweiß |
+| ----------------------------------------------------------------- | ------ | ------------- | ------ |
+| Speisequark from the Vorrat, "Gramm", 200                         | 0,4 g  | 8,2 g         | 24 g   |
+| the same, I type 1, 8, 0                                          | 0,4 g  | 7,4 g         | 21,6 g |
+| "In den Vorrat", pack 500 g, "Packungen" 1                        | 1 g    | 20,5 g        | 60 g   |
+| "In den Vorrat", pack 500 g, "Packungen" 2                        | 1 g    | 20,5 g        | 60 g   |
+| "Apfel" from the search, "Klein (90 g)", 2                        | 0,9 g  | 21,1 g        | 0,7 g  |
+| "Eier", 2 "Stück", no weight per piece (the table shows "–")      | –      | –             | –      |
+| a product without a fat value (the table has no Fett row)         | –      | its value     | its value |
+| a food without any values (no table)                              | –      | –             | –      |
+| diary Schnelleintrag "Kuchen", 300 kcal, no macros typed (its table shows 0 g today) | 0 g | 0 g   | 0 g    |
+| Kombinieren: a food without a protein value in the meal (the meal table shows "–") | its value | its value | –  |
+
+A value shows with at most one decimal and a whole value stays whole, as
+the table does (K97). A missing value shows "–" with its word under it; the
+word never goes away (proposal: the three places stay fixed, as the table
+marks an unknown value with "–").
+Must not: kcal in the head (the boards show kcal only on the main button
+and in the table); a macro in another order; a value that differs from the
+table.
+
+### K128 – The head stays; the rest scrolls below it
+Source: User 2026-12-24 (finding 11: "einen header … der immer zu sehen
+ist"; "lass die nährwerttabelle aufgeklappt": the table scrolls); finding 23
+(the table ran behind the clock and the status icons); the fade and the
+height rule: proposal.
+Given: the eat page of "Speisequark Magerstufe", opened ready, the keyboard
+open.
+When: I scroll the part between the head and the dock up and down.
+Then: the head (top row, picture, name, line, macros) does not move; the
+table and the cards move under its lower edge and are not seen above it.
+And: nothing of the page scrolls into the status bar; clock and status icons
+stay on the page colour, readable.
+And: above the dock the scrolling part fades out softly over about 24 dp, as
+board P1-foto draws it and as the diary meal page does (diary M60).
+And: while I type or pick a portion, the head keeps its height, so the table
+below does not jump; values up to "999,9 g" count (proposal, as K62 for the
+table).
+The same holds with the keyboard closed and on every head page.
+Must not: the head scrolling away on a page where it fits (K129); a hard
+edge that cuts the content above the dock; content behind the status bar.
+Phone only: how the fade looks; that nothing shows behind the status bar on
+a real phone with a notch.
+
+### K129 – A head too tall lets picture and name scroll away
+Source: K58 (every word of the name) together with K128 (the head stays);
+proposal 2026-12-24 for what gives way, user may object (question to the
+user).
+To test now, as written; if the user answers otherwise, this criterion
+changes.
+Rule: when the head would take more than 45 % of the page height (the page
+without keyboard), only the top row and the three macros stay in place; the
+macros stand right under the top row, and picture, name and line become the
+first part of what scrolls, above the table. The name still shows every word
+(K58). Otherwise the whole head stays (K128).
+
+| Phone, text size | Name                                                              | Head                                   |
+| ---------------- | ----------------------------------------------------------------- | -------------------------------------- |
+| 360 × 800, 1.0   | "Speisequark Magerstufe"                                          | stays whole                            |
+| 360 × 800, 1.0   | "Bio Haferdrink ungesüßt mit Calcium"                             | stays whole                            |
+| 360 × 800, 2.0   | "Test Eiweissbrot Proteinkorn mit Leinsamen und Sonnenblumenkernen" | top row and macros stay; picture and name scroll |
+| 411 × 891, 1.6   | "Speisequark Magerstufe" (board P1-gross)                         | stays whole                            |
+| 360 × 800, 1.0   | Kombinieren of five foods, name "Gouda + Brot + Butter + Tomate + Gurke" | stays whole; every word of the name shows |
+
+Must not: "…" in the name; a word of the name broken inside (K116); the
+macros scrolling away.
+Phone only: at text size 2.0 with a long name and the keyboard open, how
+much of the table is left to see.
+
+### K130 – The small line under the name
+Source: K58 and K115 (brand and stock in one line); finding 23 ("2 Port. im
+Vorrat" is cut short without need); outside finding ("1 Stk im Vorrat"
+against "1 Stück da" in the search); board Z1 ("4 Zutaten · 870 g"); board
+S-vorrat ("Packung 500 g"); search S51 ("Stück: 125 g"); the
+rows marked "proposal": proposal.
+The line shows what it shows today, with these words:
+
+| Page                                                  | Line                                   |
+| ----------------------------------------------------- | -------------------------------------- |
+| Vorrat "Speisequark Magerstufe" by "Gutes Land", 500 g left | "Gutes Land · 500 g im Vorrat"   |
+| Vorrat "Apfel", 1 piece left                          | "1 Stück im Vorrat"                    |
+| Vorrat "Eier", 3 pieces left                          | "3 Stück im Vorrat"                    |
+| cooked meal, 1 portion left                           | "1 Portion im Vorrat"                  |
+| cooked meal, 2 portions left                          | "2 Portionen im Vorrat"                |
+| cooked meal, 0,5 portions left                        | "0,5 Portionen im Vorrat"              |
+| cooked meal, 1,5 portions left                        | "1,5 Portionen im Vorrat"              |
+| cooked meal served in pieces, 8 left                  | "8 Stück im Vorrat"                    |
+| cooked meal in the pot; with open recipe rows         | "Im Topf"; "1 Zeile offen", as today   |
+| food from the search, not in the Vorrat               | the brand, or no line, as today        |
+| "In den Vorrat", pack 500 g                           | "Gutes Land · Packung 500 g" (board S-vorrat) |
+| "In den Vorrat", generic "Apfel" counted in pieces    | "Stück: 125 g" (search S51)            |
+| diary entry page, plan page                           | as today (the brand, or that the values are estimated, or the kind of meal); no stock |
+| Kombinieren, the four foods of board Z1               | "4 Zutaten · 870 g"                    |
+| Kombinieren, one food in g left in it                 | "1 Zutat · 140 g" (proposal)           |
+| Kombinieren, 200 g "Haferflocken" and 300 ml "Milch"  | "2 Zutaten · 200 g + 300 ml", as the meal table joins units (proposal) |
+
+The line may wrap between words; the brand may end with "…", the stock and
+the Kombinieren part stay whole (K58).
+Must not: "Port." or "Stk" in this line.
+Not covered: "Stk" and "Port." elsewhere (Vorrat list, history, cooking);
+they stay as they are.
+
+### K131 – Large text: the macros stand in rows
+Source: board P1-gross (text size 1.6: one row per macro, word left, value
+right); K62 (labels never break inside a word); the switch between the two
+arrangements: proposal.
+
+| Text size | Phone      | Macros                                                   |
+| --------- | ---------- | -------------------------------------------------------- |
+| 1.0       | 360 and 411 wide | side by side, value over word (K127)               |
+| 1.3       | 411 wide   | side by side when "999,9 g" and every word fit whole in their columns; else rows |
+| 1.6       | 411 wide   | rows (P1-gross)                                          |
+| 2.0       | 360 wide   | rows                                                     |
+
+Rows: "Fett", "Kohlenhydrate", "Eiweiß" one under the other, each in its
+colour, the word on the left, the value on the right; the three switch
+together. The arrangement depends on text size and phone width only, never
+on the value shown, so typing never switches it (K128) (proposal).
+Must not: "Kohlenhydrat/e" or any word broken inside; a value split from its
+"g"; "…"; overflow.
+
+### K132 – The nutrition table is always open
+Source: User 2026-12-24 ("lass die nährwerttabelle aufgeklappt").
+Given: any head page that has a table today (a food without any values has
+none, K127), keyboard open or closed.
+Then: the table "Nährwerte" stands open in the scrolling part, with all its
+rows (kJ and kcal, the sub rows); I reach every row by scrolling, also with
+the keyboard open.
+And: the order of table and cards stays as on the page today; on
+Kombinieren the ingredient list stands above the table (board Z1).
+Must not: a link "Alle Nährwerte"; a table that folds, or that shows only
+with the keyboard closed (the session proposal of 2026-12-24 that the user
+turned down).
+
+### K133 – A picture made of several foods
+Source: outside findings 2026-12-24 ("kombinierte produkte/gekochte haben
+auch im tagebuch nur ein icon gezeigt"; "die icons von zusammegsetzten
+artikeln werden nicht in einer 4er split angezeigt"); board S-gericht and
+Z1 (four tiles: letter "K", drawn corn, tomato, onion); today's collage (one
+to four photos: two side by side, three or four in a grid; foods without a
+photo left out; an own photo wins). The rows marked "proposal": proposal.
+Rule: a meal of several foods without a photo of its own shows its foods in
+the 112 square, each as its photo, else its drawn icon, else its first
+letter on a tile, with a thin gap (2 dp) between the tiles. Foods count in
+the order of its ingredient list (proposal). An own photo of the meal wins,
+as today.
+
+| Foods                                   | The square                                            |
+| --------------------------------------- | ----------------------------------------------------- |
+| 1                                       | that food's picture fills it (proposal)               |
+| 2                                       | two halves side by side, as today                     |
+| 3                                       | two on top, the third wide below, as today            |
+| 4, e.g. Kidneybohnen (no photo, no icon), Mais, Tomaten, Zwiebel | 2 × 2: "K", corn, tomato, onion (S-gericht) |
+| 5 or more                               | the first four, 2 × 2; no "+1" (proposal)             |
+| 4, only "Mais" has a photo              | "K", the Mais photo, tomato, onion (today only the photo showed) |
+| none known (a recipe plan without foods) | the meal's photo, icon or letter, as one food         |
+
+Where the foods come from (one row per way they come to exist):
+
+| Page                         | Way in                                                                  | Foods shown                          |
+| ---------------------------- | ----------------------------------------------------------------------- | ------------------------------------ |
+| cooked meal from the Vorrat or the cookbook | made from a recipe: cooking mode, "Gericht fertigstellen", a recipe plan eaten | its ingredients          |
+| cooked meal                  | made with Kombinieren and "In Vorrat"                                   | its foods                            |
+| cooked meal                  | made by selecting Vorrat items and the check mark (K12)                 | its foods                            |
+| cooked meal                  | with open recipe rows                                                   | only the filled foods (proposal)     |
+| cooked meal                  | changed in the meal editor (K17)                                        | its foods after the change           |
+| Kombinieren                  | Vorrat item and foods from the Vorrat or the search added               | the item first, then the added foods; a food I take out leaves the picture at once |
+| diary entry page             | Kombinieren, "Mahlzeit ins Tagebuch"                                    | the entry's foods                    |
+| diary entry page             | portions of a cooked meal eaten (Vorrat, cookbook, diary "Essen")      | the meal's foods                     |
+| plan page                    | portions of a cooked meal planned                                       | the meal's foods                     |
+| plan page                    | a recipe planned from the cookbook (no foods)                           | one picture (last row above)         |
+| diary entry or plan page     | a food of the entry saved before drawn icons existed                    | its photo, else its first letter     |
+| KI estimate page, diary entry of a KI estimate | an estimate with ingredient lines                     | one picture, the estimate's own; its lines are no foods of their own (proposal) |
+
+Must not: a food without a photo left out of the square; the tilted,
+overlapping pictures on Kombinieren.
+Not covered: the Vorrat list and the diary list (#989) keep their pictures
+as today.
+Phone only: whether four tiles read at 112 dp.
+
+### K134 – Ingredient list A: one row
+Source: User 2026-12-24 ("ganz klar A. ich liebe es!"); board Z1 and
+S-gericht; the lines marked "proposal": proposal.
+Given: "Chili sin Carne" with Kidneybohnen 240 g (252 kcal, 1,2 g Fett, 36 g
+Kohlenhydrate, 19 g Eiweiß), Mais 140 g, Tomaten, gehackt 400 g, Zwiebel
+90 g.
+Then: each ingredient is one row: its picture 40 dp (corners 10), its photo,
+else its drawn icon, else its first letter (K133); right of it the name and
+under the name "252 kcal  F 1,2  KH 36  E 19": kcal in grey, "F …" in the fat
+colour, "KH …" in the carbs colour, "E …" in the protein colour, without
+"g"; on the right the amount, "240 g", bold; then the X where the page has
+one (K135). Thin lines between the rows, in the frame "Zutaten".
+The values are those of the amount the row shows (board S-gericht: 252 kcal
+for 240 g). kcal whole; F, KH, E with at most one decimal, a whole value
+whole (K97).
+
+| Ingredient                                  | Second line                         |
+| ------------------------------------------- | ----------------------------------- |
+| Kidneybohnen 240 g                          | "252 kcal  F 1,2  KH 36  E 19"      |
+| Zwiebel 90 g                                | "25 kcal  F 0,2  KH 4,4  E 1"       |
+| a food without a fat value                  | "84 kcal  F –  KH 14  E 5" (proposal) |
+| a food without kcal                         | "– kcal  F 0,8  KH 14  E 5" (proposal) |
+
+And: a long name wraps between words and shows every word, no "…" (as K53,
+K58; proposal: today Kombinieren cuts it after two lines).
+And: at large text the second line wraps between its parts; "KH 36" or
+"252 kcal" never splits; the amount stays on one line; nothing overflows
+(proposal).
+Must not: kcal right of the amount (today on Kombinieren); a row without a
+picture; the macros in another order.
+
+### K135 – What the rows of list A do, per page
+Source: User 2026-12-24 (list A for both pages); what a tap does stays as
+today on each page (brief of 2026-12-24).
+
+| Page                                                        | Tap on the amount                         | X                                              | Last row                         |
+| ----------------------------------------------------------- | ----------------------------------------- | ---------------------------------------------- | -------------------------------- |
+| cooked meal from the Vorrat or the cookbook                 | nothing, as today                         | only while no portion is gone, takes the food out of the meal, as today | none: no "+ Lebensmittel hinzufügen", as today |
+| Kombinieren                                                 | opens the field and the ruler under the row, as today (K101, out of scope) | takes the food out, also the Vorrat item, as today | "+ Lebensmittel hinzufügen", as today |
+
+And: on the cooked meal's page the open and ignored recipe rows ("Zutat
+ergänzen", "Nicht mehr ignorieren") stay under the ingredients as today,
+and "Nährwerte unvollständig" stays under the name of an ingredient that
+lacks values.
+And: on Kombinieren a tap on a row opens its field and ruler, as today;
+typed amounts change the row's second line, the macros in the head (K127)
+and the table.
+Must not: list A in the meal editor ("Gericht bearbeiten"), which keeps its
+rows and ruler (K17, K18); an X or an add row on the cooked meal's page that
+it does not have today.
+Not decided: four pages list foods today in a folded "Zutaten" list without
+pictures, kcal or X: the cooked meal's page opened only to eat (diary
+"Essen" → a cooked meal), the diary entry page and the plan page of a meal
+of several foods, and the KI estimate page with ingredient lines. No source
+says whether list A applies there (question to the user); until then they
+stay as today and get no test from this section.
+
+### K136 – Counting a cooked meal in grams, the table names only the grams
+Source: finding 22 ("1,007 Portionen · 73 g" and "0,124 Portionen · 9 g";
+"bei 'Gramm' reicht die Grammzahl").
+Given: "Chili sin Carne" from the Vorrat, 3 portions of 380 g (K111).
+
+| Field             | Number | Table column header     |
+| ----------------- | ------ | ----------------------- |
+| "Gramm"           | 500    | "500 g"                 |
+| "Gramm"           | 9      | "9 g"                   |
+| "Portion (380 g)" | 1      | "1 Portion · 380 g", as today |
+| "Portion (380 g)" | 2      | "2 Portionen · 760 g", as today |
+
+Must not: "1,316 Portionen · 500 g" or any part of a portion with "Gramm"
+picked.
+
+### K137 (Look): A locked "Planen" is grey in all its parts
+Source: finding 18 (the divider between "Planen" and the arrow stayed bright
+green while both were locked); K41, K107, K109.
+Given: "Skyr Natur" with 97 g in the Vorrat; I type 1000, so "Planen" and
+its arrow are locked (K107, K109).
+Then: "Planen", the divider and the arrow all show the locked look; no part
+of the button is green.
+When: I type 90.
+Then: all three parts show the normal look again.
+
+### K138 (Look): With the keyboard closed the number looks at rest
+Source: finding 7 (with the keyboard closed the number stayed selected and
+outlined green, "als wäre sie noch in Arbeit"); K103, K119, K124.
+Given: the eat page of "Banane", I typed 130.
+
+| How the keyboard closes                       | The number                                           |
+| --------------------------------------------- | ---------------------------------------------------- |
+| its done key                                  | 130, not selected; the field without focus (K119: fine grey line, no green) |
+| system back                                   | the same                                             |
+| a tap on the page outside the fields (K124)   | the same                                             |
+| the bin (K113)                                | the same                                             |
+| a diary entry opened (AM1)                    | not selected, no green line from the start           |
+
+When: I tap the number again.
+Then: the keyboard opens, the whole number is selected and the line is
+green (K103, K119).

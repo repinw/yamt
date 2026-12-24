@@ -3681,7 +3681,9 @@ no ruler, a number with a portion list, docked above the keyboard. The
 shared rules, the words "dock" and "portion list", and all sources are in
 `lib/features/inventory/CRITERIA.md`, section "Essen-Seite: Menge sofort
 offen, ohne Regler" (K101–K119). This section holds only what differs on
-the two diary pages.
+the two diary pages. Since 2026-12-24 the head of both pages (picture left,
+name, macros, fixed in place, table always open) is in the same file,
+section "Kopf, Tabelle und Zutatenliste nach dem Handytest" (K125–K138).
 
 Sources: **User 2026-12-23** ("oder doch besser nein, also bei nur ansehen
 wie aus dem tagebuch nicht": from the diary the keyboard stays closed until
@@ -3802,14 +3804,35 @@ Must not: a bin in the dock of the plan page; "Anders teilen" in the list
 of a planned meal.
 
 #### AM5 – The top of the diary pages follows the eat page
-Source: User 2026-12-23 ("Foto 1, Ecke"; "Heute - snack wandert nach oben
-links neben x"); board G3; inventory K115, K58, K59.
-Given: the entry "Haferflocken" by "Kölln", with a product photo.
+Source: User 2026-12-23 ("Heute - snack wandert nach oben links neben x");
+User 2026-12-24 ("wir nehmen kopf 1.", replaces "Foto 1, Ecke"; "lass die
+nährwerttabelle aufgeklappt"); boards S-tagebuch, P1-*; inventory K115,
+K125–K133, K58, K59.
+Changed 2026-12-24: the photo no longer sits in the top right corner.
+Retired line: "the photo sits flush in the top right corner".
+Given: the entry "Haferflocken" by "Kölln", 60 g, with a product photo;
+per 100 g 7 g Fett, 58,7 g Kohlenhydrate, 13,5 g Eiweiß.
 Then: the top row reads, from the left: the close button, the pill "Heute ·
 Frühstück", and on the right "Planen" where the entry has it today
-(inventory K38: the single plan button, no arrow); the photo sits flush in
-the top right corner; the name stands large on the left with every word
-(inventory K58).
+(inventory K38: the single plan button, no arrow); below it the photo on the
+left, 112 dp, and right of it the name with every word (inventory K58) and
+the small line "Kölln" (inventory K130: as today, no stock).
+And: under them "Fett 4,2 g", "Kohlenhydrate 35,2 g", "Eiweiß 8,1 g"
+(inventory K127); after I tap the number and type 80 they read 5,6 g, 47 g
+and 10,8 g.
+And: the head stays in place while the table scrolls below it, and the table
+is always open (inventory K128, K132).
+
+| Entry                                              | Picture (inventory K115, K133)          | Macros (inventory K127)   |
+| -------------------------------------------------- | --------------------------------------- | ------------------------- |
+| "Haferflocken" with a photo                        | the photo                               | of the number             |
+| "Banane" from the search, no photo                 | the drawn banana on a tile              | of the number             |
+| Schnelleintrag "Kuchen", 300 kcal, no macros typed | "K" on a tile                           | "0 g" three times, as its table shows today |
+| portions of a cooked meal of four foods, no photo of its own | the four foods, 2 × 2         | the entry's total         |
+| a combined meal of "Skyr Natur" and "Banane"       | the two foods side by side              | the entry's total         |
+| a plan of a recipe from the cookbook, no foods     | the plan's photo, icon or letter        | as its table              |
+
+The same holds on the plan page.
 Phone only: the placement with real product photos, as inventory K115.
 
 #### AM6 – Food that never lay in the Vorrat gives nothing to the Vorrat and takes nothing from it
