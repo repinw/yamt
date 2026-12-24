@@ -1,6 +1,6 @@
 // K54: the eaten amount is nowhere a package size. "Birne" by Babylove was
 // eaten with 100 g in Essen; a tap on its "Zuletzt" row in Beleg, in
-// "Produkt wechseln" and in Kombinieren hands over a food without a size.
+// "Produkt ersetzen" and in Kombinieren hands over a food without a size.
 import 'dart:async';
 
 import 'package:flutter/widgets.dart' show EditableText, Key, Text;
@@ -124,11 +124,12 @@ void main() {
     _expectFormWithoutEatenAmount(tester, weight: '190');
   });
 
-  searchTest('K54: "Produkt wechseln": the form opens with an empty package '
+  searchTest('K54: "Produkt ersetzen": the form opens with an empty package '
       'size, never 100 g', (tester) async {
     await _openAfterEating(
       tester,
       ProductSearchHubRouteArgs.selection(
+        replacesProduct: true,
         item: InventoryItem.create(
           id: 'ohne-menge',
           name: 'Etwas',

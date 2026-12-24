@@ -323,8 +323,9 @@ class HubRig {
     await settle(tester);
   }
 
-  /// "Produkt wechseln" on the open eat page, then "Produkt suchen oder
-  /// Barcode scannen", then the search page hands over [result].
+  /// "Produkt ersetzen" on the open eat page (K68: the search sheet opens at
+  /// once, no sheet "Produkt auswählen" before it), then the search hands
+  /// over [result].
   Future<void> swapTo(
     WidgetTester tester,
     InventoryReceiptManualProductResult? result,
@@ -335,8 +336,6 @@ class HubRig {
     expect(replace, findsOneWidget, reason: 'the eat page offers the swap');
     await tester.ensureVisible(replace);
     await tester.tap(replace);
-    await settle(tester);
-    await tester.tap(find.text('Produkt suchen oder Barcode scannen'));
     await settle(tester);
     await tester.tap(find.byKey(handOverKey));
     await settle(tester);

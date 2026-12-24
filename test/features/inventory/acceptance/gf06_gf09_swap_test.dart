@@ -27,7 +27,7 @@ InventoryItem _only(HubRig rig) {
 }
 
 void main() {
-  testWidgets('GF6: "Produkt wechseln" on a Vorrat item, the plain food '
+  testWidgets('GF6: "Produkt ersetzen" on a Vorrat item, the plain food '
       'picked: the item is the plain food and nothing is shared', (
     tester,
   ) async {

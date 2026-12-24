@@ -1,7 +1,8 @@
 // K29 for generic foods in the ways in that hand a food back: Beleg returns
-// at once, "Produkt wechseln" returns one pack of the replaced food, in the
-// same unit (GF9: "the amount stays 1000 g"). No product editor opens, and the
-// food stays a generic food (inventory GF6).
+// at once, "Produkt ersetzen" shows the values of the food first (K72) and
+// returns one pack of the replaced food at "Ersetzen", in the same unit (GF9:
+// "the amount stays 1000 g"). No product editor opens, and the food stays a
+// generic food (inventory GF6).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
@@ -10,6 +11,7 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
 import 'collect_scenario.dart';
 import 'generic_pick_scenario.dart';
 import 'generic_scenario.dart';
+import 'replace_sheet_support.dart' show tapErsetzen;
 import 'search_hub_scenario.dart';
 
 /// A food of the Vorrat that names no amount at all.
@@ -22,7 +24,7 @@ InventoryItem _withoutAmount() => InventoryItem.create(
 );
 
 ProductSearchHubRouteArgs _swap(InventoryItem replaced) =>
-    ProductSearchHubRouteArgs.selection(item: replaced);
+    ProductSearchHubRouteArgs.selection(item: replaced, replacesProduct: true);
 
 void main() {
   group('K29 Beleg', () {
@@ -74,7 +76,7 @@ void main() {
     });
   });
 
-  group('K29 "Produkt wechseln"', () {
+  group('K29 "Produkt ersetzen"', () {
     searchTest('K29: Reis, roh of 1000 g swapped for Apfel: one pack, 1000 g', (
       tester,
     ) async {
@@ -87,6 +89,8 @@ void main() {
       );
       await typeSearch(tester, 'Apfel');
       await tapName(tester, 'Apfel');
+      expect(handed.closed, isFalse, reason: 'the values page comes first');
+      await tapErsetzen(tester);
 
       final item = handed.food!.item;
       expect(item.genericFood?.id, 'apfel');
@@ -110,6 +114,8 @@ void main() {
       );
       await typeSearch(tester, 'Apfel');
       await tapName(tester, 'Apfel');
+      expect(handed.closed, isFalse, reason: 'the values page comes first');
+      await tapErsetzen(tester);
 
       final item = handed.food!.item;
       expect(item.amountUnit, InventoryAmountUnit.piece);
@@ -128,6 +134,8 @@ void main() {
       );
       await typeSearch(tester, 'Apfel');
       await tapName(tester, 'Apfel');
+      expect(handed.closed, isFalse, reason: 'the values page comes first');
+      await tapErsetzen(tester);
 
       final item = handed.food!.item;
       expect(item.amountUnit, InventoryAmountUnit.piece);
@@ -146,6 +154,7 @@ void main() {
       );
       await typeSearch(tester, 'Mehl');
       await tapName(tester, 'Mehl');
+      await tapErsetzen(tester);
 
       expect(find.text('Wie viel Mehl?'), findsOneWidget);
       expect(handed.closed, isFalse, reason: 'it waits for the answer');
@@ -171,8 +180,9 @@ void main() {
       );
       await typeSearch(tester, '');
       await tapName(tester, 'Apfel');
+      expect(handed.closed, isFalse, reason: 'the values page comes first');
+      await tapErsetzen(tester);
 
-      expect(handed.pushed, 0, reason: 'no editor or page was pushed');
       expect(handed.closed, isTrue);
       expect(handed.food!.item.genericFood?.id, 'apfel');
     });

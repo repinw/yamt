@@ -40,7 +40,7 @@ class InventoryReceiptManualProductController
   InventoryReceiptManualProductState build(
     InventoryReceiptManualProductConfig config,
   ) {
-    _userMarkedNoBarcode = false;
+    _userMarkedNoBarcode = config.markedNoBarcode;
     final nutrition =
         config.item.nutrition ?? config.selectedProduct?.nutrition;
     final weightInput = resolveManualProductWeightInput(
@@ -60,7 +60,8 @@ class InventoryReceiptManualProductController
       nameText: config.selectedProduct?.name ?? config.item.name,
       brandText: config.selectedProduct?.brand ?? config.item.brand ?? '',
       barcode: barcode,
-      hasNoBarcode: config.isEdit && barcode.isEmpty,
+      hasNoBarcode:
+          config.markedNoBarcode || (config.isEdit && barcode.isEmpty),
       weightAmount: weightInput.amount,
       selectedWeightUnit: weightInput.amount.isEmpty
           ? config.item.amountUnit

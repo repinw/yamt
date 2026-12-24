@@ -1,6 +1,6 @@
 // K61 (S91): "Erstellen" in Kombinieren and the recipe search writes nothing
 // (the meal or the line writes the product when it is saved); Beleg and
-// "Produkt wechseln" write nothing at "Erstellen" either; an AI estimate is
+// "Produkt ersetzen" write nothing at "Ersetzen" either; an AI estimate is
 // never written.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,7 +83,7 @@ void main() {
     _expectNothingShared(app);
   });
 
-  searchTest('K61: "Produkt wechseln": "Erstellen" alone writes nothing', (
+  searchTest('K61: "Produkt ersetzen": "Ersetzen" alone writes nothing', (
     tester,
   ) async {
     final item = InventoryItem.create(

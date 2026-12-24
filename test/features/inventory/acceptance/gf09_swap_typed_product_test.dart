@@ -62,7 +62,7 @@ void main() {
   for (final (label, start) in <(String, Future<InventoryItem> Function())>[
     ('a plain food', _apfelInPieces),
   ]) {
-    testWidgets('GF9: "Produkt wechseln" on $label opens the search page '
+    testWidgets('GF9: "Produkt ersetzen" on $label opens the search page '
         'with an item that is neither', (tester) async {
       final original = await start();
       final rig = await pumpVorratWithHub(
@@ -143,7 +143,7 @@ void main() {
       return pumpVorratWithHub(tester, items: [ai], openItemId: ai.id);
     }
 
-    testWidgets('GF9: the request of "Produkt wechseln" keeps the AI item '
+    testWidgets('GF9: the request of "Produkt ersetzen" keeps the AI item '
         'as it is', (tester) async {
       final original = _aiFood();
       final rig = await open(tester);

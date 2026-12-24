@@ -1,0 +1,95 @@
+// K24 (D), K26 (D), K40 (D), G9: an own pack counted in pieces with a known
+// piece weight reads "<n> Stück, <grams>" when a whole number of pieces is
+// taken, else grams.
+import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
+
+import '../../../helpers/app_font_test_utils.dart';
+import '../../../helpers/plain_words_layout.dart';
+import '../support/fake_search_vorrat.dart';
+import 'collect_scenario.dart';
+import 'search_hub_scenario.dart';
+
+void main() {
+  setUpAll(loadAppFonts);
+
+  // (typed, name, piece weight, left, bar line 1, list row amount)
+  final rows = <(String, String, double, int, String, String)>[
+    (
+      'Eier',
+      'Frische Eier',
+      55,
+      3,
+      'Frische Eier, 1 Stück, 55 g',
+      '1 Stück, 55 g',
+    ),
+    (
+      'eier 110 g',
+      'Frische Eier',
+      55,
+      3,
+      'Frische Eier, 2 Stück, 110 g',
+      '2 Stück, 110 g',
+    ),
+    (
+      'eier 200 g',
+      'Frische Eier',
+      55,
+      3,
+      'Frische Eier, 3 Stück, 165 g',
+      '3 Stück, 165 g',
+    ),
+    ('200g apfel', 'Apfel', 125, 3, 'Apfel, 200 g', '200 g'),
+  ];
+  for (final r in rows) {
+    searchTest('K24 (D)/K26 (D): "${r.$1}" in Essen: bar "${r.$5}", '
+        'list "${r.$6}"', (tester) async {
+      await openCollecting(
+        tester,
+        essen,
+        vorrat: [
+          vorratFood(
+            r.$2,
+            left: r.$4,
+            unit: InventoryAmountUnit.piece,
+            serving: r.$3,
+          ),
+        ],
+      );
+      await typeSearch(tester, r.$1);
+      await collect(tester, r.$2);
+      expect(find.text(r.$5), findsOneWidget, reason: 'bar line 1');
+      await openList(tester, 1);
+      expect(find.text(r.$6), findsOneWidget, reason: 'list row amount');
+      expect(
+        find.bySemanticsLabel('Menge ${r.$2} ändern'),
+        findsWidgets,
+        reason: 'K40: the label stays',
+      );
+    });
+  }
+
+  searchTest('K24 (D): at text size 2.0 on 360 dp the bar keeps '
+      '"1 Stück, 55 g" whole', (tester) async {
+    await openCollecting(
+      tester,
+      essen,
+      theme: AppTheme.light(),
+      width: 360,
+      textScale: 2,
+      vorrat: [
+        vorratFood(
+          'Frische Eier',
+          left: 3,
+          unit: InventoryAmountUnit.piece,
+          serving: 55,
+        ),
+      ],
+    );
+    await typeSearch(tester, 'Eier');
+    await collect(tester, 'Frische Eier');
+    expectTextWhole(tester, find.textContaining('1 Stück, 55 g'));
+    expect(tester.takeException(), isNull);
+  });
+}

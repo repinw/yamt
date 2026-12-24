@@ -72,6 +72,22 @@ enum ManualProductFormField {
     fiber => false,
   };
 
+  /// Whether the input holds a number.
+  bool get isNumber => switch (this) {
+    brand || name || barcode => false,
+    weightAmount ||
+    pieceWeight ||
+    kcal ||
+    fat ||
+    saturatedFat ||
+    polyunsaturatedFat ||
+    carbs ||
+    sugar ||
+    fiber ||
+    protein ||
+    salt => true,
+  };
+
   /// Text of this input in [state].
   String textIn(InventoryReceiptManualProductState state) => switch (this) {
     brand => state.brandText,

@@ -1,4 +1,4 @@
-// K9 (S56, S57): the hints of the recipe search and of "Produkt wechseln".
+// K9 (S56, S57): the hints of the recipe search and of "Produkt ersetzen".
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
@@ -22,15 +22,21 @@ void main() {
     expect(find.textContaining('Welche'), findsNothing);
   });
 
-  // "Produkt wechseln" hands the search a food of the Vorrat, which has no
-  // receipt line (no ocrName); a receipt line (Beleg) has one.
-  searchTest('K9 (S57): "Produkt wechseln" for "Haferflocken" asks "Welches '
-      'Produkt ist es?"', (tester) async {
+  // "Produkt ersetzen" hands the search a food of the Vorrat (K68): once the
+  // field is emptied the hint is "Womit ersetzen?"; "Welches Produkt ist es?"
+  // is superseded.
+  searchTest('K9 (K68): "Produkt ersetzen" for "Haferflocken" asks "Womit '
+      'ersetzen?"', (tester) async {
     await openSearch(
       tester,
-      ProductSearchHubRouteArgs.selection(item: vorratFood('Haferflocken')),
+      ProductSearchHubRouteArgs.selection(
+        item: vorratFood('Haferflocken'),
+        replacesProduct: true,
+      ),
     );
-    expect(find.text('Welches Produkt ist es?'), findsOneWidget);
+    await typeSearch(tester, '');
+    expect(find.text('Womit ersetzen?'), findsOneWidget);
+    expect(find.text('Welches Produkt ist es?'), findsNothing);
     expect(find.text('Was ist Haferflocken?'), findsNothing);
   });
 

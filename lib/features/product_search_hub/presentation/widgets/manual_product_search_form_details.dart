@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -116,7 +117,7 @@ class ManualProductDetailsForm extends StatefulWidget {
 class _ManualProductDetailsFormState extends State<ManualProductDetailsForm> {
   late final Map<ManualProductFormField, TextEditingController> _texts = {
     for (final field in ManualProductFormField.values)
-      field: TextEditingController(text: field.textIn(widget.state)),
+      field: TextEditingController(text: _written(field)),
   };
   final Map<ManualProductFormField, FocusNode> _focusNodes = {
     for (final field in ManualProductFormField.values) field: FocusNode(),
@@ -127,9 +128,21 @@ class _ManualProductDetailsFormState extends State<ManualProductDetailsForm> {
     super.didUpdateWidget(oldWidget);
     // A scan or a picked product changes the values from outside.
     for (final MapEntry(key: field, value: controller) in _texts.entries) {
-      final text = field.textIn(widget.state);
+      // What the user typed stays as typed.
+      if (controller.text == field.textIn(widget.state)) continue;
+      final text = _written(field);
       if (controller.text != text) controller.text = text;
     }
+  }
+
+  /// The text of [field], a number with the decimal sign of the app's
+  /// language (K67). The state reads both signs alike.
+  String _written(ManualProductFormField field) {
+    final text = field.textIn(widget.state);
+    if (!field.isNumber) return text;
+    final locale = AppLocalizations.of(context)!.localeName;
+    final sign = NumberFormat.decimalPattern(locale).symbols.DECIMAL_SEP;
+    return text.replaceAll('.', sign);
   }
 
   @override
