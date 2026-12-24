@@ -922,7 +922,7 @@ Then: "Planen" on the quick entry page has the same round pill shape and the
 same height as the "Planen" part on the eat page (K46). Both keep the
 calendar icon before "Planen", as in the screenshots 03-btn.png and 08s.png
 of the phone test.
-Changed 2026-12-24 (K126; orchestrator 2026-12-24, as the app shows it
+Changed 2026-12-24 (K126; session decision 2026-12-24, user may object; as the app shows it
 on the phone shots of 2026-12-24 and as boards P1-* draw it): on the eat
 page and every head page "Planen" is the word alone, without the calendar
 icon. Retired for the eat page: "Both keep the calendar icon". The quick
@@ -2760,6 +2760,10 @@ pages below; a tap on a button or row does its own thing); K104, K118; the
 lines marked "proposal": proposal 2026-12-24, user may object.
 Pages: the eat page of a food (Vorrat, search, KI estimate), of a cooked
 meal from the Vorrat, the diary entry page and the plan page (diary AM7).
+(Changed 2026-12-24, user: "wenn man rein klickt sieht man alle tabellen und
+optionen aufgeklappt": after the tap the table, the ingredients and the
+action cards stand open, K132; the tap unfolds nothing because nothing is
+folded. A tap on the heading "Zutaten" counts as a tap on the page.)
 Given: the page of "Bio Magerquark Natur" from the Vorrat, opened ready; I
 typed 180; the keyboard is open.
 
@@ -2901,7 +2905,7 @@ And: when "Planen" moves under the pill (K59), the top row grows and the
 picture and the name move down with it.
 And: "Planen" shows its word alone, without the calendar icon, as the app
 shows it today (phone shots 2026-12-24) and as boards P1-* draw it
-(orchestrator 2026-12-24; K47 changed).
+(session decision 2026-12-24, user may object; K47 changed).
 Must not: "Planen" or the pill over the picture or the name.
 
 ### K127 – The three macros follow the table
@@ -3063,6 +3067,26 @@ Kombinieren the ingredient list stands above the table (board Z1).
 Must not: a link "Alle Nährwerte"; a table that folds, or that shows only
 with the keyboard closed (the session proposal of 2026-12-24 that the user
 turned down).
+Changed 2026-12-24 (user: "bei tastatur sieht man den header und wenn man
+rein klickt sieht man alle tabellen und optionen aufgeklappt"): not only the
+table, everything on the head pages stands open. With the keyboard open I
+see the head and the dock; after a tap on the page (K124) the keyboard
+closes and the table, the ingredient list (K135) and the action cards
+("Artikel", "Mahlzeit", "Plan") stand open below the head, with all their
+rows; nothing has to be unfolded first. The sub rows of the table stay as
+today.
+
+| Page                                   | Folded today, open from now on                   |
+| -------------------------------------- | ------------------------------------------------ |
+| cooked meal opened only to eat         | "Zutaten" (started closed)                       |
+| KI estimate on the Vorrat item's page  | "Zutaten" of the estimate (started closed)       |
+| diary entry page, plan page, estimate page of the search | "Zutaten" (started open, could be folded) |
+| cards "Artikel", "Mahlzeit", "Plan"    | none of them folds today; they stay open         |
+
+Must not: any card or list on a head page that folds or starts closed.
+Not covered: the line "Nicht essbaren Anteil abziehen" (K118) opens its
+field only on a tap, as today; it is an action that enters a value, not a
+folded card.
 
 ### K133 – A picture made of several foods
 Source: outside findings 2026-12-24 ("kombinierte produkte/gekochte haben
@@ -3160,12 +3184,28 @@ and the table.
 Must not: list A in the meal editor ("Gericht bearbeiten"), which keeps its
 rows and ruler (K17, K18); an X or an add row on the cooked meal's page that
 it does not have today.
-Not decided: four pages list foods today in a folded "Zutaten" list without
-pictures, kcal or X: the cooked meal's page opened only to eat (diary
-"Essen" → a cooked meal), the diary entry page and the plan page of a meal
-of several foods, and the KI estimate page with ingredient lines. No source
-says whether list A applies there (question to the user); until then they
-stay as today and get no test from this section.
+Changed 2026-12-24 (user, answer to the question about the folded lists:
+"zuaten auch aufgeklappt lassen. bei tastatur sieht man den header und wenn
+man rein klickt sieht man alle tabellen und optionen aufgeklappt"): the
+ingredient list stands open as list A on every head page that lists foods.
+Retired: the line "Not decided: four pages list foods today in a folded
+'Zutaten' list …". The pages that had a folded list today get list A
+without an X, without "+ Lebensmittel hinzufügen" and with amounts that
+cannot be tapped (proposal 2026-12-24, user may object: they never could
+change the foods):
+
+| Page                                                        | Tap on the amount | X    | Last row | A food without a picture of its own | A food without values of its own |
+| ----------------------------------------------------------- | ----------------- | ---- | -------- | ----------------------------------- | -------------------------------- |
+| cooked meal opened only to eat (diary "Essen" → a cooked meal from the Vorrat) | nothing | none | none | its drawn icon, else its first letter (K133) | "–" in place of the value (K134) |
+| diary entry page and plan page of a meal of several foods (cooked meal portions, Kombinieren eaten at once) | nothing | none | none | the same; a food saved before drawn icons existed: its first letter | the same |
+| KI estimate page (the Vorrat item's page and the estimate page of the search) with ingredient lines | nothing | none | none | the first letter of the line, e.g. "N" for "Nudeln" | the same; a line that has only kcal shows "F –  KH –  E –" |
+
+Given: "Chili sin Carne" eaten as 1 portion; I open its diary entry.
+Then: the list "Zutaten" stands open with every food as a row of list A
+(K134), without my tap; the amounts are the amounts of the entry.
+Must not: a header or arrow that folds the list on any head page; a list that
+starts closed; an X or an add row on these four pages.
+Not covered: the cookbook's cooked meal summary (cookbook, out of scope).
 
 ### K136 – Counting a cooked meal in grams, the table names only the grams
 Source: finding 22 ("1,007 Portionen · 73 g" and "0,124 Portionen · 9 g";
