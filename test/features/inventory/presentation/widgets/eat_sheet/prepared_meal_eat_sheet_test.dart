@@ -196,7 +196,7 @@ void main() {
   ) async {
     await _openEat(tester, _meal());
 
-    expect(find.text('2 port. in stock'), findsOneWidget);
+    expect(find.text('2\u00a0portions in stock'), findsOneWidget);
 
     await dockEnterNumber(tester, '99');
 
@@ -233,7 +233,7 @@ void main() {
       locale: const Locale('de'),
     );
 
-    expect(await listOf(tester), contains('Portion 750 g'));
+    expect(await listOf(tester), contains('Portion (750 g)'));
     await pickPortion(tester, 'Gramm');
 
     await dockEnterNumber(tester, '1500');
@@ -260,10 +260,10 @@ void main() {
       locale: const Locale('de'),
     );
 
-    expect(await listOf(tester), contains('Alles 3 g'));
+    expect(await listOf(tester), contains('Alles (3 g)'));
     await pickPortion(tester, 'Gramm');
     await openPortionList(tester);
-    await pickPortion(tester, 'Alles 3 g');
+    await pickPortion(tester, 'Alles (3 g)');
     expect(_amountText(tester), '3');
     await _tap(tester, find.byKey(_confirmKey));
 

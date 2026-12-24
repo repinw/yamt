@@ -211,6 +211,20 @@ class EatMemory implements GlobalFoodServingSuggestionRepository {
     savedPortions.add((key, name));
   }
 
+  /// Every `deleteOwnPortion`: fingerprint and name (K147).
+  final List<(String, String)> deletedPortions = [];
+
+  /// Forgets my portion [label] of the food (K147).
+  Future<void> deleteOwnPortion({
+    required String foodFingerprint,
+    required String label,
+  }) async {
+    final key = foodFingerprint.trim();
+    final name = label.trim();
+    _own[key]?.remove(name);
+    deletedPortions.add((key, name));
+  }
+
   /// The override that hands this memory to the pages.
   Override get provide =>
       globalFoodServingSuggestionRepositoryProvider.overrideWithValue(this);

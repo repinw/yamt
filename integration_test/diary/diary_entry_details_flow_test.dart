@@ -367,7 +367,7 @@ void main() {
       find.byKey(DiaryEntryLabelSection.labelKey),
     );
     expect(label.per100Header, isNull);
-    expect(label.eatenHeader, '1/4 Portionen');
+    expect(label.eatenHeader, '1 von 4 Portionen');
 
     await tester.tap(find.byKey(eatDockMainButtonKey));
     await _pumpUntilClosed(tester);

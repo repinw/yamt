@@ -36,8 +36,8 @@ void main() {
     expect(stripText(tester, eatHeadStrip), '460 kcal');
     expect(_withoutSplit(await listOf(tester)), [
       'Gramm',
-      'Portion 380 g',
-      'Alles 1140 g',
+      'Portion (380 g)',
+      'Alles (1140 g)',
     ]);
   });
 
@@ -46,7 +46,7 @@ void main() {
     await openMealPage(tester, chili(portions: 2));
     expectDock(tester);
     expect(portionFieldText(tester), 'Portion (380 g)');
-    expect(await listOf(tester), ['Gramm', 'Portion 380 g', 'Alles 760 g']);
+    expect(await listOf(tester), ['Gramm', 'Portion (380 g)', 'Alles (760 g)']);
   });
 
   testWidgets(
@@ -58,7 +58,7 @@ void main() {
       expect(portionFieldText(tester), 'Portion');
       expect(_withoutSplit(await listOf(tester)), [
         'Portion',
-        'Alles 4 Portionen',
+        'Alles (4 Portionen)',
       ]);
     },
   );
@@ -72,7 +72,7 @@ void main() {
     );
     expectDock(tester);
     expect(portionFieldText(tester), 'Stück');
-    expect(await listOf(tester), ['Stück', 'Alles 8 Stück']);
+    expect(await listOf(tester), ['Stück', 'Alles (8 Stück)']);
   });
 
   testWidgets('K111: a meal still in the pot: the list is "Topf", no '
@@ -90,7 +90,7 @@ void main() {
       _linsensuppe().copyWith(pendingRecipeIngredients: ['Möhren']),
     );
     expectDock(tester);
-    expect(await listOf(tester), ['Portion', 'Alles 4 Portionen']);
+    expect(await listOf(tester), ['Portion', 'Alles (4 Portionen)']);
     const note =
         'Ein Plan zählt erst, wenn alle Zeilen gefüllt sind. Bis dahin ist er '
         'eine Erinnerung ohne kcal.';
@@ -160,8 +160,8 @@ void main() {
 
   final saved = <(String, List<String>, String, double)>[
     // field pick, keys, kcal, portions left after saving
-    ('Portion 380 g', ['1'], '460', 2),
-    ('Portion 380 g', ['2'], '920', 1),
+    ('Portion (380 g)', ['1'], '460', 2),
+    ('Portion (380 g)', ['2'], '920', 1),
     ('Gramm', ['5', '0', '0'], '605', 3 - 500 / 380),
   ];
   for (final (pick, keys, kcal, left) in saved) {

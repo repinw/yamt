@@ -52,6 +52,19 @@ class OfflinePhoneFirestore extends Fake implements FirebaseFirestore {
   /// How the phone is connected now.
   OfflinePhoneMode mode = OfflinePhoneMode.online;
 
+  final List<Future<void> Function()> _pendingWrites = [];
+
+  /// The phone gets its connection back: writes that were made offline reach
+  /// the server now, in order, and their futures complete.
+  Future<void> goOnline() async {
+    mode = OfflinePhoneMode.online;
+    final pending = [..._pendingWrites];
+    _pendingWrites.clear();
+    for (final send in pending) {
+      await send();
+    }
+  }
+
   /// How many reads without a source were started while not online.
   int serverReadsWhileOffline = 0;
 
@@ -282,15 +295,25 @@ class _Batch extends Fake implements WriteBatch {
         await document.cache.set(data, options);
       }
     }
-    if (!phone.isOnline) {
-      return await Completer<void>().future;
-    }
-    for (final (document, data, options) in _writes) {
-      if (data == null) {
-        await document.server.delete();
-      } else {
-        await document.server.set(data, options);
+    Future<void> send() async {
+      for (final (document, data, options) in _writes) {
+        if (data == null) {
+          await document.server.delete();
+        } else {
+          await document.server.set(data, options);
+        }
       }
     }
+
+    if (!phone.isOnline) {
+      // Never completes offline; it is sent when the phone is online again.
+      final sent = Completer<void>();
+      phone._pendingWrites.add(() async {
+        await send();
+        sent.complete();
+      });
+      return await sent.future;
+    }
+    await send();
   }
 }

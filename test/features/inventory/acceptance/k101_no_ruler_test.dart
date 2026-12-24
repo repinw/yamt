@@ -35,7 +35,7 @@ void main() {
     await openItemPage(tester, skyr(left: 1000, initial: 1000, quantity: 2));
     _expectNoRuler(tester);
     final rows = await listOf(tester);
-    expect(rows, contains('Packung 500 g'));
+    expect(rows, contains('Packung (500 g)'));
   });
 
   testWidgets('K101: a cooked meal has no ruler and no "Portionen - 2 +" row', (

@@ -330,14 +330,15 @@ void main() {
 
     expect(find.text('Milk'), findsOneWidget);
     expect(find.textContaining('Acme'), findsOneWidget);
-    expect(find.textContaining('1000 g in stock'), findsOneWidget);
-    expect(find.byKey(eatPageCornerPictureKey), findsOneWidget);
+    // K130: a no-break space stands between number and unit.
+    expect(find.textContaining('1000\u00a0g in stock'), findsOneWidget);
+    expect(find.byKey(eatHeadPictureKey), findsOneWidget);
   });
 
   testWidgets('shows the stock in German', (tester) async {
     await _pumpSheet(tester, _amountItem(), locale: const Locale('de'));
 
-    expect(find.textContaining('1000 g im Vorrat'), findsOneWidget);
+    expect(find.textContaining('1000\u00a0g im Vorrat'), findsOneWidget);
     expect(find.text('Nährwerte'), findsOneWidget);
   });
 
@@ -507,7 +508,7 @@ void main() {
         locale: const Locale('de'),
       );
 
-      expect(await listOf(tester), contains('Stück 35 g'));
+      expect(await listOf(tester), contains('Stück (35 g)'));
     },
   );
 
@@ -539,8 +540,8 @@ void main() {
       );
 
       final rows = await listOf(tester);
-      expect(rows, contains('Stück 75 g'));
-      expect(rows, isNot(contains('Stück 35 g')));
+      expect(rows, contains('Stück (75 g)'));
+      expect(rows, isNot(contains('Stück (35 g)')));
     },
   );
 
@@ -562,7 +563,7 @@ void main() {
     );
 
     final rows = await listOf(tester);
-    expect(rows, contains('Stück 75 g'), reason: 'the product serving stays');
+    expect(rows, contains('Stück (75 g)'), reason: 'the product serving stays');
     expect(rows.where((row) => row.contains('200')), isEmpty);
   });
 

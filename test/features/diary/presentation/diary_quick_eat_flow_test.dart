@@ -196,7 +196,7 @@ void main() {
     expect(listView.shrinkWrap, isFalse);
     expect(find.text('Greek Yogurt'), findsOneWidget);
     expect(find.text('Pasta Bowl'), findsOneWidget);
-    expect(find.text('0,5/2 Portionen'), findsOneWidget);
+    expect(find.text('0,5 von 2 Portionen'), findsOneWidget);
 
     await tester.tap(find.text('Greek Yogurt'));
     await tester.pumpAndSettle();

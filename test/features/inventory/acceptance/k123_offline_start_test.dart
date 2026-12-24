@@ -106,10 +106,10 @@ const _modes = [OfflinePhoneMode.failing, OfflinePhoneMode.hanging];
 
 const _fullList = [
   'Gramm',
-  'Löffel 15 g',
-  'Schüssel 250 g',
-  'Zuletzt 50 g',
-  'Alles 300 g',
+  'Löffel (15 g)',
+  'Schüssel (250 g)',
+  'Zuletzt (50 g)',
+  'Alles (300 g)',
   '+ Neue Portion',
 ];
 
@@ -166,9 +166,9 @@ void main() {
         expect(portionFieldText(tester), 'Gramm');
         expect(await listOf(tester), [
           'Gramm',
-          'Löffel 15 g',
-          'Zuletzt 80 g',
-          'Alles 220 g',
+          'Löffel (15 g)',
+          'Zuletzt (80 g)',
+          'Alles (220 g)',
           '+ Neue Portion',
         ]);
       });
@@ -184,7 +184,7 @@ void main() {
         expect(portionFieldText(tester), 'Gramm');
         expect(await listOf(tester), [
           'Gramm',
-          'Alles 300 g',
+          'Alles (300 g)',
           '+ Neue Portion',
         ]);
       });

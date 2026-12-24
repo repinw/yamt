@@ -256,6 +256,15 @@ Future<List<String>> listOf(WidgetTester tester) async {
   return portionRows(tester);
 }
 
+/// The small X at the right end of the row of my own portion [name] in the
+/// open portion list (K147). Rows of foreign portions have none.
+Key eatDockPortionDeleteKey(String name) =>
+    Key('eat_dock_portion_delete_$name');
+
+/// The fade at the lower edge of a portion list that goes on (K141); present
+/// only when the list is longer than the room above the dock.
+const eatDockPortionListFadeKey = Key('eat_dock_portion_list_fade');
+
 /// The main button.
 Finder get mainButton => find.byKey(eatDockMainButtonKey);
 

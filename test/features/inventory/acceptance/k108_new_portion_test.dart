@@ -171,10 +171,10 @@ void main() {
     expect(portionFieldText(tester), 'Schüssel (250 g)');
     expect(numberText(tester), '1');
     expect(numberSelected(tester), isTrue);
-    expect(await listOf(tester), contains('Schüssel 250 g'));
+    expect(await listOf(tester), contains('Schüssel (250 g)'));
 
     await _leaveAndReopen(tester);
-    expect(await listOf(tester), contains('Schüssel 250 g'));
+    expect(await listOf(tester), contains('Schüssel (250 g)'));
   });
 
   testWidgets('K108: "Abbrechen": the dock is as before, "Gramm", 250, '
@@ -230,7 +230,7 @@ void main() {
     expect(await listOf(tester), contains('Gramm'));
 
     await _leaveAndReopen(tester);
-    expect(await listOf(tester), contains('Stück 60 g'));
+    expect(await listOf(tester), contains('Stück (60 g)'));
   });
 
   testWidgets('K108: saved without eating: the portion is there when the page '
@@ -243,7 +243,7 @@ void main() {
     expect(world.map((p) => (p.label, p.amount)), [('Schüssel', 250.0)]);
 
     await _leaveAndReopen(tester);
-    expect(await listOf(tester), contains('Schüssel 250 g'));
+    expect(await listOf(tester), contains('Schüssel (250 g)'));
   });
 
   testWidgets('K108: a second pack of the same food lists the portion too', (
@@ -268,7 +268,7 @@ void main() {
       memory: memory,
     );
     expectDock(tester);
-    expect(await listOf(tester), contains('Schüssel 250 g'));
+    expect(await listOf(tester), contains('Schüssel (250 g)'));
   });
 
   testWidgets('K108: another food does not list it', (tester) async {
@@ -297,11 +297,11 @@ void main() {
     // "½ Packung 250 g" does not stand beside "Schüssel 250 g".
     expect(await listOf(tester), [
       'Gramm',
-      'Löffel 15 g',
-      '¼ Packung 125 g',
-      'Portion 150 g',
-      'Schüssel 250 g',
-      'Alles 320 g',
+      'Löffel (15 g)',
+      '¼ Packung (125 g)',
+      'Portion (150 g)',
+      'Schüssel (250 g)',
+      'Alles (320 g)',
       '+ Neue Portion',
     ]);
   });
@@ -321,8 +321,8 @@ void main() {
 
     await _leaveAndReopen(tester);
     final rows = await listOf(tester);
-    expect(rows, contains('Schüssel 250 g'));
-    expect(rows, contains('Zuletzt 100 g'));
+    expect(rows, contains('Schüssel (250 g)'));
+    expect(rows, contains('Zuletzt (100 g)'));
   });
 
   testWidgets('K108: the same name again replaces the older one: one row '
@@ -332,7 +332,7 @@ void main() {
     await _save(tester, 'Schüssel', '250');
     await _save(tester, 'Schüssel', '300');
     final rows = await listOf(tester);
-    expect(rows.where((r) => r.startsWith('Schüssel')), ['Schüssel 300 g']);
+    expect(rows.where((r) => r.startsWith('Schüssel')), ['Schüssel (300 g)']);
   });
 
   testWidgets('K108: only I see it: saving a portion gives nothing to the '

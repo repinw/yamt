@@ -193,7 +193,7 @@ void main() {
       }
     });
 
-    testWidgets('R7: "1/3 Portionen" stands on the right of the entry', (
+    testWidgets('R7: "1 von 3 Portionen" stands on the right of the entry', (
       tester,
     ) async {
       await _pump(
@@ -202,7 +202,7 @@ void main() {
         target: 730,
       );
 
-      expect(find.text('1/3 Portionen'), findsOneWidget);
+      expect(find.text('1 von 3 Portionen'), findsOneWidget);
     });
   });
 }

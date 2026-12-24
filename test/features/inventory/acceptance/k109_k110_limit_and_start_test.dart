@@ -322,7 +322,7 @@ void main() {
       await dockSettle(tester);
       expectOpensReady(tester, number: '250');
       expect(portionFieldText(tester), 'Gramm');
-      expect(await listOf(tester), contains('Zuletzt 250 g'));
+      expect(await listOf(tester), contains('Zuletzt (250 g)'));
     });
 
     testWidgets('K110: I ate 250 g, then the diary entry was deleted: the '
@@ -339,7 +339,7 @@ void main() {
       await tester.tap(find.byKey(const Key('inventory_acceptance_open_item')));
       await dockSettle(tester);
       expectOpensReady(tester, number: '250');
-      expect(await listOf(tester), contains('Zuletzt 250 g'));
+      expect(await listOf(tester), contains('Zuletzt (250 g)'));
     });
 
     testWidgets('K110: eaten from the Vorrat, the memory holds the total and '

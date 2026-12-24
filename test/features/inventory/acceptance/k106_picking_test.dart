@@ -37,7 +37,7 @@ void main() {
       await openItemPage(tester, magerquark(), before: [_last]);
       expectOpensReady(tester, number: '250');
       expect(portionFieldText(tester), 'Gramm');
-      await _pick(tester, 'Portion 150 g');
+      await _pick(tester, 'Portion (150 g)');
       _expectAfter(tester, '1', 'Portion (150 g)');
     },
   );
@@ -59,16 +59,16 @@ void main() {
     expectOpensReady(tester);
     expect(portionFieldText(tester), 'Klein (90 g)');
     await pressKeys(tester, ['3']);
-    await _pick(tester, 'Mittel 125 g');
+    await _pick(tester, 'Mittel (125 g)');
     _expectAfter(tester, '1', 'Mittel (125 g)');
   });
 
   testWidgets('K106: "Portion (150 g)", 1: I pick "Zuletzt 250 g": 250, '
       '"Gramm"', (tester) async {
     await openItemPage(tester, magerquark(), before: [_last]);
-    await _pick(tester, 'Portion 150 g');
+    await _pick(tester, 'Portion (150 g)');
     _expectAfter(tester, '1', 'Portion (150 g)');
-    await _pick(tester, 'Zuletzt 250 g');
+    await _pick(tester, 'Zuletzt (250 g)');
     _expectAfter(tester, '250', 'Gramm');
   });
 
@@ -79,7 +79,7 @@ void main() {
     await _pick(tester, 'Gramm');
     await pressKeys(tester, ['8', '0']);
     expect(numberText(tester), '80');
-    await _pick(tester, 'Alles 320 g');
+    await _pick(tester, 'Alles (320 g)');
     _expectAfter(tester, '320', 'Gramm');
   });
 
@@ -92,15 +92,15 @@ void main() {
       await open(tester);
       await _pick(tester, 'Gramm');
       await pressKeys(tester, ['8', '0']);
-      await _pick(tester, 'Packung 500 g');
+      await _pick(tester, 'Packung (500 g)');
       _expectAfter(tester, '1', 'Packung (500 g)');
     });
 
     testWidgets('K106: "Packung (500 g)", 1: I pick "¼ Packung 125 g": 1, '
         '"¼ Packung (125 g)"', (tester) async {
       await open(tester);
-      await _pick(tester, 'Packung 500 g');
-      await _pick(tester, '¼ Packung 125 g');
+      await _pick(tester, 'Packung (500 g)');
+      await _pick(tester, '¼ Packung (125 g)');
       _expectAfter(tester, '1', '¼ Packung (125 g)');
     });
 
@@ -108,7 +108,7 @@ void main() {
       tester,
     ) async {
       await open(tester);
-      await _pick(tester, 'Packung 500 g');
+      await _pick(tester, 'Packung (500 g)');
       await pressKeys(tester, ['2']);
       await _pick(tester, 'Gramm');
       _expectAfter(tester, '1000', 'Gramm');
@@ -116,7 +116,7 @@ void main() {
 
     testWidgets('K106: "¼ Packung (125 g)" with 3 gives 375 g', (tester) async {
       await open(tester);
-      await _pick(tester, '¼ Packung 125 g');
+      await _pick(tester, '¼ Packung (125 g)');
       await pressKeys(tester, ['3']);
       await _pick(tester, 'Gramm');
       _expectAfter(tester, '375', 'Gramm');
