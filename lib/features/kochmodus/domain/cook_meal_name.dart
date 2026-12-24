@@ -102,7 +102,8 @@ CookMealName cookMealName(CookRun run, String potId) {
     case CookRunKind.free:
       final foods = [
         for (final line in cookLinesByPot(run)[potId] ?? const <CookRunLine>[])
-          if (cookLineFood(line.text) case final food when food.isNotEmpty)
+          if (cookLineFood(cookRunLineText(run, line)) case final food
+              when food.isNotEmpty)
             food,
       ];
       return switch (foods) {

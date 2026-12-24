@@ -1,3 +1,4 @@
+import 'package:yamt/features/inventory/domain/cook_line_food.dart';
 import 'package:yamt/features/recipes/application/ingredient_exact_quantity.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/domain/cook_line_text.dart';
@@ -73,3 +74,33 @@ String cookLineLabel(CookRunLine line, TemplateIngredientRequirement? need) =>
       ].join(' '),
       _ => '${need.amount} ${need.unit.code} ${need.name}',
     };
+
+/// [need] with the food [food] in place of the one it names; a measure in its
+/// name stays ("Dose Mais").
+TemplateIngredientRequirement cookNeedWithFood(
+  TemplateIngredientRequirement need,
+  String food,
+) => TemplateIngredientRequirement(
+  amount: need.amount,
+  unit: need.unit,
+  name: cookLineWithFood(need.name, food),
+  countMeasureLabel: need.countMeasureLabel,
+  packageCountLabel: need.packageCountLabel,
+  allowsDirectPieceInventoryMatch: need.allowsDirectPieceInventoryMatch,
+  exactQuantity: need.exactQuantity,
+);
+
+/// [cookLineLabel] of [line] in the cooking [run], with the line's swap in
+/// place of its own food.
+String cookRunLineLabel(
+  CookRun run,
+  CookRunLine line,
+  TemplateIngredientRequirement? need,
+) => switch ((run.swapOf(line.id), need)) {
+  (null, _) => cookLineLabel(line, need),
+  (_, null) => cookRunLineText(run, line).trim(),
+  (final food?, final need?) => cookLineLabel(
+    line,
+    cookNeedWithFood(need, food),
+  ),
+};

@@ -69,6 +69,30 @@ bool cookFoodOnlyInsideWord(String text, String name) {
   return inside;
 }
 
+/// Whether the last food word of [said] is a typo of a word of [food]: one
+/// letter off, added or missing, not the first, in words of four letters or
+/// more ("meis" for "Mais", not "Reis" for "Eis").
+bool cookFoodMisspells(String said, String food) {
+  final head = cookFoodWords(said).lastOrNull;
+  if (head == null || head.length < 4) return false;
+  return cookFoodWords(food).any(
+    (word) =>
+        word.length >= 4 && word[0] == head[0] && _oneEditApart(head, word),
+  );
+}
+
+// Whether [a] and [b] differ by one letter changed, added or removed.
+bool _oneEditApart(String a, String b) {
+  if (a == b || (a.length - b.length).abs() > 1) return false;
+  final (short, long) = a.length <= b.length ? (a, b) : (b, a);
+  var i = 0;
+  while (i < short.length && short[i] == long[i]) {
+    i++;
+  }
+  final rest = short.length == long.length ? i + 1 : i;
+  return short.substring(rest) == long.substring(i + 1);
+}
+
 bool _startsOrEnds(String word, String food) =>
     word.startsWith(food) || word.endsWith(food);
 

@@ -98,7 +98,7 @@ class KochmodusIngredientCard extends StatelessWidget {
     );
     final amount = title.amount;
     final picture = RecipeLinePicture(
-      line: line.line.text,
+      line: line.namedText,
       icon: line.icon,
       size: AppGraphit.cardSymbol,
     );

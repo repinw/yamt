@@ -1,4 +1,5 @@
 import 'package:yamt/features/inventory/application/template_ingredient_unit_mapper.dart';
+import 'package:yamt/features/inventory/domain/cook_line_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
@@ -31,6 +32,11 @@ String cookRecipeLineText(
     _ => const <ItemTake>[],
   };
   final first = cookNamedItems(takes, items)?.first;
+  // [name] under the line's swap, when this cooking took another food.
+  String food(String name) => switch (run.swapOf(line.id)) {
+    null => name,
+    final swap => cookLineWithFood(name, swap),
+  };
   final takenItems = [for (final take in takes) ?items[take.itemId]];
   if ((cookWeighedTake(line, takenItems), first?.amountUnit) case (
     final grams?,
@@ -39,7 +45,7 @@ String cookRecipeLineText(
     return preparedMealFoodRow(
       grams.toDouble(),
       unit,
-      parsed?.name ?? line.text.trim(),
+      food(parsed?.name ?? line.text.trim()),
     );
   }
   final need = cookLineNeed(run, line, parsed, firstItem: first);
@@ -48,21 +54,21 @@ String cookRecipeLineText(
     if (parsed != null &&
         need.amount == parsed.amount &&
         need.unit == parsed.unit) {
-      return line.text;
+      return cookRunLineText(run, line);
     }
     final label = need.countMeasureLabel?.trim() ?? '';
     return need.unit == TemplateIngredientUnit.piece && label.isNotEmpty
-        ? '${need.amount} $label ${need.name}'
+        ? '${need.amount} $label ${food(need.name)}'
         : preparedMealFoodRow(
             need.amount.toDouble(),
             need.unit.toInventoryAmountUnit(),
-            need.name,
+            food(need.name),
           );
   }
   final taken = _takenOf(line, items);
   return taken == null
-      ? line.text
-      : preparedMealFoodRow(taken.amount, taken.unit, line.text.trim());
+      ? cookRunLineText(run, line)
+      : preparedMealFoodRow(taken.amount, taken.unit, food(line.text.trim()));
 }
 
 // What [line] takes from [items] in the unit of its first take, shown as

@@ -4,6 +4,8 @@ import 'package:yamt/features/inventory/domain/ingredient_match_lexicon.dart';
 import 'package:yamt/features/inventory/domain/ingredient_match_tokens.dart';
 import 'package:yamt/features/recipes/domain/cook_line_measure.dart';
 import 'package:yamt/features/recipes/domain/cook_line_text.dart';
+import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 
 /// The food a recipe line names, short: the capitalized words that start its
 /// [cookLineFoodName] up to a comma or a small word, else that whole name.
@@ -34,6 +36,26 @@ String cookLineFoodName(String text) {
     if (next == name) return name;
     name = next;
   }
+}
+
+/// The name of the food of [line] in the cooking [run]: its swap
+/// (`CookRun.swaps`) if there is one, else [cookLineFoodName] of its text.
+String cookRunLineName(CookRun run, CookRunLine line) =>
+    run.swapOf(line.id) ?? cookLineFoodName(line.text);
+
+/// The text of [line] in the cooking [run], with its swap in place of the food
+/// it names ([cookLineWithFood]).
+String cookRunLineText(CookRun run, CookRunLine line) =>
+    run.swapOf(line.id) == null
+    ? line.text
+    : cookLineWithFood(line.text, cookRunLineName(run, line));
+
+/// [text] with [food] in place of the food it names ([cookLineFoodName]):
+/// "800 g Chinakohl" for "800 g Spitzkohl". [food] alone when the text does
+/// not hold that name as it stands.
+String cookLineWithFood(String text, String food) {
+  final old = cookLineFoodName(text);
+  return text.contains(old) ? text.replaceFirst(old, food) : food;
 }
 
 /// The food a line names, as the cook reads it: [cookLineFoodPhrase], empty
