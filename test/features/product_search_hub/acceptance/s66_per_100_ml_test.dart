@@ -50,7 +50,7 @@ void main() {
     );
     await typeSearch(tester, 'Olivenöl');
     final text = rowText(tester, rowOf('Bertolli'));
-    expect(endOf(tester, rowOf('Bertolli'), ['Bertolli']), '');
+    expect(endOf(tester, rowOf('Bertolli'), ['Bertolli']), '100 ml');
     expect(text, isNot(contains('je 100')));
   });
 
@@ -70,7 +70,7 @@ void main() {
     );
     await typeSearch(tester, 'Milch');
     final text = rowText(tester, rowOf('Weihenstephan'));
-    expect(endOf(tester, rowOf('Weihenstephan'), ['Weihenstephan']), '');
+    expect(endOf(tester, rowOf('Weihenstephan'), ['Weihenstephan']), '100 ml');
     expect(text, isNot(contains('je 100')));
   });
 
@@ -92,7 +92,7 @@ void main() {
     );
     await typeSearch(tester, 'Orangensaft');
     expectTitle(tester, rowOf('Hohes C'), ['Hohes C'], exact: 'Hohes C');
-    expect(endOf(tester, rowOf('Hohes C'), ['Hohes C']), '');
+    expect(endOf(tester, rowOf('Hohes C'), ['Hohes C']), '100 ml');
     await collect(tester, 'Hohes C');
     expect(
       find.text('Hohes C, 100 ml'),
@@ -117,6 +117,7 @@ void main() {
     );
     await typeSearch(tester, 'Quark');
     final text = rowText(tester, rowOf('Milbona'));
+    expect(endOf(tester, rowOf('Milbona'), ['Milbona']), '100 g');
     expect(text, isNot(contains('je 100 ml')));
     expect(text, isNot(contains('je 100 g')));
   });
@@ -138,8 +139,8 @@ void main() {
     await typeSearch(tester, 'Milch');
     expect(
       endOf(tester, rowOf('Weihenstephan'), ['Weihenstephan']),
-      '',
-      reason: 'the row shows nothing (A2, K23)',
+      '100 ml',
+      reason: 'the right end of line 2 is what the plus takes (K50, K23)',
     );
     await collect(tester, 'Weihenstephan');
     expect(

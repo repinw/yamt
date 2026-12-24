@@ -108,8 +108,10 @@ void main() {
     expect(searchRows, findsOneWidget, reason: 'equal values: one row');
     expect(
       endOf(tester, searchRows, ['Cola Zero', 'Coca']),
-      '',
-      reason: 'no "ml" at the right end (A2, K50)',
+      '100 ml',
+      reason:
+          'a drink per 100 ml without a serving: the plus takes 100 ml '
+          '(K50), never a single "ml"',
     );
     final plus = find.bySemanticsLabel(RegExp(r'dazunehmen$'));
     expect(plus, findsOneWidget);

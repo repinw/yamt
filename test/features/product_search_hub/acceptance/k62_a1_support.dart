@@ -5,6 +5,7 @@
 import 'package:flutter/widgets.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'a2_support.dart';
 import 'generic_scenario.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
@@ -151,6 +152,7 @@ class RowShows {
     this.fat,
     this.carbs,
     this.protein,
+    this.stock,
     this.end,
     this.exact = false,
     this.pencil = false,
@@ -162,7 +164,7 @@ class RowShows {
   /// Name and brand, taken away to find the right end.
   final List<String> names;
 
-  /// The kcal as the row writes them, "116" or "1.160".
+  /// The kcal as the bar writes them, "116" or "1.160", before " kcal".
   final String kcal;
 
   /// F as the row writes it; `null` says the row has none.
@@ -174,7 +176,13 @@ class RowShows {
   /// E as the row writes it; `null` says the row has none.
   final String? protein;
 
-  /// The right end of the second line; `null` is not checked.
+  /// The stock text at the right end of the first line ("3 Stück da"), empty
+  /// for none (K50, K85); `null` is not checked.
+  final String? stock;
+
+  /// The right end of the second line, bold: what the plus takes or the typed
+  /// amount ("200 g", "je 100 ml"), empty for none (K50); `null` is not
+  /// checked.
   final String? end;
 
   /// Whether [name] is the exact title of the row.
@@ -198,9 +206,9 @@ void expectRows(WidgetTester tester, List<RowShows> rows) {
   for (final row in rows) {
     final text = rowText(tester, row.finder);
     expect(
-      _first(text, RegExp(r'([\d.]+) kcal')),
-      row.kcal,
-      reason: '${row.name}: kcal in "$text"',
+      kcalOf(tester, row.finder),
+      '${row.kcal} kcal',
+      reason: '${row.name}: the kcal in the bar below the picture',
     );
     for (final (letters, value) in [
       ('F', row.fat),
@@ -213,12 +221,30 @@ void expectRows(WidgetTester tester, List<RowShows> rows) {
         reason: '${row.name}: $letters in "$text"',
       );
     }
+    final stock = row.stock;
+    if (stock != null) {
+      expect(
+        stockOf(tester, row.finder, row.names),
+        stock,
+        reason: '${row.name}: the right end of the first line of "$text"',
+      );
+    }
     final end = row.end;
     if (end != null) {
       expect(
-        rightEnd(tester, row.finder, row.names),
+        endOf(tester, row.finder, row.names),
         end,
-        reason: '${row.name}: the right end of "$text"',
+        reason: '${row.name}: the right end of the second line of "$text"',
+      );
+    }
+    if (row.pencil) {
+      expect(
+        find.descendant(
+          of: row.finder,
+          matching: find.text('Nährwerte fehlen'),
+        ),
+        findsOneWidget,
+        reason: '${row.name}: "Nährwerte fehlen" in the second line',
       );
     }
     expect(

@@ -67,6 +67,11 @@ Future<void> _tapZuletzt(WidgetTester tester) async {
   final title = titleOf(tester, row, ['Babylove', 'Birne']);
   expect(title, isNot(contains('·')), reason: 'no size in "$title"');
   expect(title, isNot(anyOf(contains('100 g'), contains('190 g'))));
+  expect(
+    endOf(tester, row, ['Babylove', 'Birne']),
+    '',
+    reason: 'no package size at the right end either (K50, K54)',
+  );
   await tester.tap(find.descendant(of: row, matching: find.byType(Text)).first);
   await settle(tester);
 }

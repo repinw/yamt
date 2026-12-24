@@ -1,6 +1,7 @@
-// Helpers of the acceptance tests of round 3 about rows (#940, K12 to K19,
-// K50, K54, K57, K60): what stands at the right end of a row, the pencil of
-// K19, the columns of K57.
+// Helpers of the acceptance tests about rows (#940, K12 to K19, K50, K54,
+// K57, K60): the pencil of K19, the columns of K57. What stands at the ends
+// of the two lines (`stockOf`, `endOf`) and in the bar (`kcalOf`) is in
+// `a2_support.dart`.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,7 +9,6 @@ import 'package:yamt/features/inventory/data/off_product_search_repository.dart'
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 
 import 'collect_scenario.dart';
-import 'search_hub_scenario.dart';
 
 var _count = 0;
 
@@ -50,25 +50,6 @@ Finder rowWith(String text, {String? or}) => find.byWidgetPredicate((widget) {
         .isNotEmpty,
   );
 }, description: 'the food row that shows "$text"');
-
-/// What stands in [row] when its [names] (name, brand), the kcal and the
-/// values F, KH and E are taken away: the right end of the second line
-/// (K50), or "Nährwerte fehlen" (K19). Empty when nothing stands there.
-String rightEnd(WidgetTester tester, Finder row, List<String> names) {
-  var text = rowText(tester, row);
-  for (final name in names) {
-    text = text.replaceAll(name, '');
-  }
-  text = text
-      .replaceAll(RegExp(r'[\d.,]+ kcal'), '')
-      .replaceAll(RegExp(r'(?<![A-Za-z])(F|KH|E) [\d,]+'), '');
-  // The letter that stands in the place of a picture.
-  text = text.replaceAll(
-    RegExp(r'(?<![\wÄÖÜäöüß])[A-ZÄÖÜ](?![\wÄÖÜäöüß])'),
-    '',
-  );
-  return text.replaceAll(RegExp(r'\s+'), ' ').trim();
-}
 
 final Set<IconData> _pencils = <IconData>{
   Icons.edit,

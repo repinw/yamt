@@ -15,6 +15,7 @@ import '../support/fake_search_vorrat.dart';
 import 'collect_scenario.dart';
 import 'generic_scenario.dart';
 import 'k62_a1_support.dart';
+import 'k85_support.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
@@ -55,6 +56,16 @@ void main() {
       expect(rowText(tester, apfel), contains('KH 234'));
       expect(rowText(tester, vergro), contains('1.040 kcal'));
       expect(rowText(tester, vergro), contains('KH 224'));
+      for (final row in [apfel, vergro]) {
+        final m = macros(
+          tester,
+          row,
+          row == apfel ? ('10', '234', '8') : ('10', '224', '10'),
+        );
+        expect(m.kh.top, m.f.top, reason: 'F, KH, E in one line (K57)');
+        expect(m.e.top, m.f.top, reason: 'F, KH, E in one line (K57)');
+        expect(m.f.center.dy, closeTo(barRect(tester, row).center.dy, 3));
+      }
       final edeka = rowWith('Edeka');
       for (final letters in ['F', 'KH', 'E']) {
         expect(
@@ -108,6 +119,11 @@ void main() {
         expect(text, contains(part), reason: 'whole: $part in "$text"');
       }
       expect(tester.takeException(), isNull, reason: 'no overflow');
+      final m = macros(tester, own, ('10', '234', '8'));
+      expect(m.kh.top, m.f.top, reason: 'the values on one line');
+      expect(m.e.top, m.f.top, reason: 'the values on one line');
+      final stock = tester.getRect(find.text('3 Stück da'));
+      expect(stock.bottom, lessThanOrEqualTo(m.f.top + 1), reason: 'line 1');
     });
   }
 }

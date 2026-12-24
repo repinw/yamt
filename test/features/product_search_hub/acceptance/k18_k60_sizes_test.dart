@@ -1,8 +1,8 @@
 // K18, K60 (Fund F22), K50: a package size looks the same everywhere, and
 // whole kilograms and litres read "kg" and "l". A size shows in the rows of
-// Vorrat, Beleg, "Produkt wechseln" and Kombinieren, never in Essen. (A2)
-// It stands behind the name, "Vergro · 1 kg", not at the right end. The
-// stock text follows the same rule.
+// Vorrat, Beleg, "Produkt wechseln" and Kombinieren, never in Essen. Since
+// Zeile K2 it stands at the right end of line 2, bold ("1 kg"), and the stock
+// text at the right end of line 1 (K50).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
@@ -28,40 +28,38 @@ void main() {
   for (final entry in sizes.entries) {
     final shown = entry.value;
     for (final way in ['Vorrat', 'Kombinieren']) {
-      searchTest('K18/K60 (A2): $way, size "${entry.key}" shows '
-          '${shown.isEmpty ? 'nothing' : '"· $shown" behind the name'}', (
-        tester,
-      ) async {
-        await openSearch(
-          tester,
-          ways[way]!,
-          hits: [
-            foodHit(
-              'Apfel',
-              brand: 'Vergro',
-              size: entry.key.isEmpty ? null : entry.key,
-              nutrition: fullLabel(52),
-            ),
-          ],
-        );
-        await typeSearch(tester, 'Apfel');
-        final row = rowWith('Vergro');
-        expect(row, findsOneWidget);
-        expectTitle(tester, row, [
-          'Apfel',
-          'Vergro',
-        ], exact: shown.isEmpty ? 'Vergro' : 'Vergro · $shown');
-        expect(
-          endOf(tester, row, ['Apfel', 'Vergro']),
-          '',
-          reason: 'nothing at the right end (A2, K50)',
-        );
-      });
+      searchTest(
+        'K18/K60: $way, size "${entry.key}" shows '
+        '${shown.isEmpty ? 'nothing' : '"$shown" at the right end of line 2'}',
+        (tester) async {
+          await openSearch(
+            tester,
+            ways[way]!,
+            hits: [
+              foodHit(
+                'Apfel',
+                brand: 'Vergro',
+                size: entry.key.isEmpty ? null : entry.key,
+                nutrition: fullLabel(52),
+              ),
+            ],
+          );
+          await typeSearch(tester, 'Apfel');
+          final row = rowWith('Vergro');
+          expect(row, findsOneWidget);
+          expectTitle(tester, row, ['Apfel', 'Vergro'], exact: 'Vergro');
+          expect(
+            endOf(tester, row, ['Apfel', 'Vergro']),
+            shown,
+            reason: 'the size at the right end of line 2, nothing without one',
+          );
+        },
+      );
     }
   }
 
   searchTest('K18 (A4): Vorrat, "Lasagne Bolognese" with the size "1pcs" from '
-      'the server and no weight shows no size behind the name', (tester) async {
+      'the server and no weight shows no size at all', (tester) async {
     await openSearch(
       tester,
       ways['Vorrat']!,
@@ -99,11 +97,12 @@ void main() {
       final row = rowWith('Vergro');
       expect(row, findsOneWidget);
       final text = rowText(tester, row);
-      expect(text, contains('52 kcal'));
+      expect(kcalOf(tester, row), '52 kcal');
       expect(
-        RegExp(r'\d[\d.,]* ?(g|kg|l)\b').hasMatch(text.replaceAll('kcal', '')),
-        isFalse,
-        reason: 'no package size in Essen: $text',
+        endOf(tester, row, ['Apfel', 'Vergro']),
+        size.endsWith(' l') ? '100 ml' : '100 g',
+        // K50 (Orangensaft): a size in litres counts per 100 ml.
+        reason: 'no package size in Essen, the plus takes 100 g/ml: $text',
       );
     });
   }
@@ -132,7 +131,7 @@ void main() {
           vorrat: [vorratFood('Skyr', left: left, initial: left, unit: unit)],
         );
         await typeSearch(tester, 'Skyr');
-        expect(rightEnd(tester, rowWith('Skyr'), ['Skyr']), text);
+        expect(stockOf(tester, rowWith('Skyr'), ['Skyr']), text);
       });
     }
   }

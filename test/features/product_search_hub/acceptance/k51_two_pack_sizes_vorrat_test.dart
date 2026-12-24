@@ -71,14 +71,13 @@ void main() {
       await _search(tester, scanned: scanned);
       expect(searchRows, findsNWidgets(2), reason: 'two sizes, two rows');
       for (final (row, size) in [(0, '380 g'), (1, '500 g')]) {
-        expectTitle(tester, searchRows.at(row), [
-          'Kölln',
-          'Haferflocken',
-        ], size: size);
+        expectTitle(tester, searchRows.at(row), ['Kölln', 'Haferflocken']);
         expect(
           endOf(tester, searchRows.at(row), ['Kölln', 'Haferflocken']),
-          '',
-          reason: 'the size is behind the name, not at the right end (K50)',
+          size,
+          reason:
+              'the size is at the right end of line 2, not behind the '
+              'name (K50)',
         );
       }
 

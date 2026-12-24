@@ -53,10 +53,23 @@ void main() {
     );
 
     final text = rowText(tester, rowOf('Haferflocken'));
-    expect(text, contains('372 kcal'));
+    expect(
+      kcalOf(tester, rowOf('Haferflocken')),
+      '372 kcal',
+      reason: 'the kcal in the bar below the picture',
+    );
     _expectInOrder(text, ['F 7', 'KH 59', 'E 13,5']);
-    expect(text, contains('450 g da'), reason: 'the stock text');
-    expect(text, isNot(contains('500 g')), reason: 'stock text beats size');
+    final names = ['Haferflocken'];
+    expect(
+      stockOf(tester, rowOf('Haferflocken'), names),
+      '450 g da',
+      reason: 'the stock text at the right end of line 1',
+    );
+    expect(
+      endOf(tester, rowOf('Haferflocken'), names),
+      '100 g',
+      reason: 'what the plus takes, never the pack size 500 g (K50)',
+    );
     expectTitle(tester, rowOf('Haferflocken'), [
       'Haferflocken',
     ], exact: 'Haferflocken');
@@ -99,14 +112,15 @@ void main() {
     expect(milch, isNot(contains('1 l')), reason: 'no size in Essen');
     expect(
       endOf(tester, rowOf('Milch'), ['Milch']),
-      '',
-      reason: 'no "ml" at the right end (A2, K50)',
+      isNot('1 l'),
+      reason: 'never the package size in Essen (K50)',
     );
+    expect(endOf(tester, rowOf('Reis'), ['Reis']), isNot('400 g'));
     expectNoBasisInRows(tester);
   });
 
   searchTest('K12/K18/K50: in the Vorrat way "Zuletzt" shows the package '
-      'size', (tester) async {
+      'size at the right end of line 2', (tester) async {
     await openSearch(
       tester,
       ways['Vorrat']!,
@@ -120,11 +134,11 @@ void main() {
         ),
       ],
     );
-    expectTitle(tester, rowWith('Reis'), ['Reis'], exact: 'Reis · 400 g');
+    expectTitle(tester, rowWith('Reis'), ['Reis'], exact: 'Reis');
     expect(
       endOf(tester, rowWith('Reis'), ['Reis']),
-      '',
-      reason: 'the size is no longer at the right end (A2, K50)',
+      '400 g',
+      reason: 'the size at the right end of line 2, not behind the name (K50)',
     );
   });
 
@@ -139,6 +153,7 @@ void main() {
     );
     final text = rowText(tester, rowWith('Reis'));
     expect(text, isNot(contains('500g')));
-    expectTitle(tester, rowWith('Reis'), ['Reis'], exact: 'Reis · 500 g');
+    expectTitle(tester, rowWith('Reis'), ['Reis'], exact: 'Reis');
+    expect(endOf(tester, rowWith('Reis'), ['Reis']), '500 g');
   });
 }

@@ -73,42 +73,6 @@ void main() {
     expect(_foreground(_scanStyle(tester)), colors.ink);
   });
 
-  for (final width in [360.0, 411.0]) {
-    searchTest('K47: at text size 2.0 the kcal stand below every name, in '
-        '"Zuletzt" and in the hits, ${width.round()} dp', (tester) async {
-      await openSearch(
-        tester,
-        ways['Essen']!,
-        theme: AppTheme.light(),
-        width: width,
-        textScale: 2,
-        vorrat: [vorratFood('Brot', manual: true)],
-        hits: [hit('Brot', brand: 'Harry', nutrition: fullLabel(212))],
-      );
-      void expectBelow(String name, String kcal) {
-        final row = rowOf(name);
-        final nameRect = tester.getRect(
-          find.descendant(of: row, matching: find.text(name)),
-        );
-        final kcalRect = tester.getRect(
-          find.descendant(of: row, matching: find.text(kcal)),
-        );
-        expect(
-          kcalRect.top,
-          greaterThanOrEqualTo(nameRect.bottom - 0.5),
-          reason: 'the kcal stand below "$name"',
-        );
-        expect(kcalRect.left, closeTo(nameRect.left, 0.5));
-      }
-
-      expectBelow('Brot', '60 kcal');
-      await typeSearch(tester, 'Brot');
-      expectBelow('Brot', '60 kcal');
-      expectBelow('Harry', '212 kcal');
-      expect(tester.takeException(), isNull);
-    });
-  }
-
   for (final way in ['Essen', 'Vorrat']) {
     searchTest('K48: an empty "Zuletzt" is one quiet line without heading '
         '($way)', (tester) async {

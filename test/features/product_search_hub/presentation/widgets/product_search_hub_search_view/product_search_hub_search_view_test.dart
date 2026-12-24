@@ -94,11 +94,12 @@ void main() {
                   RegExp('[\u00A0\u202F]'),
                   ' ',
                 ) ==
-                'Whole milk Dairy Co · 1 l',
+                'Whole milk Dairy Co',
       ),
       findsOneWidget,
-      reason: 'the package size stands behind the name (A2)',
+      reason: 'the name alone; no size stands behind it (Zeile K2)',
     );
+    expect(find.textContaining('·'), findsNothing);
   });
 
   testWidgets('search passes route search context to lookup', (tester) async {

@@ -5,6 +5,7 @@ import 'package:yamt/core/theme/app_theme.dart';
 import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/plain_words_layout.dart';
 import '../support/fake_search_vorrat.dart';
+import 'k85_support.dart';
 import 'search_hub_scenario.dart';
 
 const _long = 'Haferflocken Zart Großpackung Bio mit Vollkorn und Leinsamen';
@@ -46,6 +47,7 @@ void main() {
         );
         expectTextWhole(tester, find.text(_long));
         expect(rowText(tester, rowOf(_long)), contains('372 kcal'));
+        expectBarText(tester, rowOf(_long), '372 kcal');
         for (final part in ['372 kcal', '450 g da']) {
           expectTextWhole(
             tester,
@@ -82,6 +84,7 @@ void main() {
         expect(row, findsOneWidget);
         expectTextWhole(tester, find.text('$_longHit Harry'));
         expect(rowText(tester, row), contains('219 kcal'));
+        expectBarText(tester, row, '219 kcal');
         expect(
           rowText(tester, row),
           isNot(contains('500 g')),

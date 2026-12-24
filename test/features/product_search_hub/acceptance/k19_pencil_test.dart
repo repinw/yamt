@@ -8,12 +8,13 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../support/fake_search_vorrat.dart';
+import 'a2_support.dart';
 import 'collect_scenario.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
-/// (nutrition, whether it is complete, text at the top right or null for
-/// "no kcal text at all").
+/// (nutrition, whether it is complete, text in the kcal bar or null for
+/// "no bar and no kcal text at all").
 typedef _Hit = (GlobalFoodNutrition, bool, String?);
 
 final Map<String, _Hit> _hits = {
@@ -79,9 +80,10 @@ void main() {
         expect(text, isNot(contains('E –')));
         expect(text, isNot(contains('– kcal')));
         if (top == null) {
-          expect(text, isNot(contains('kcal')), reason: 'nothing at the top');
+          expect(text, isNot(contains('kcal')), reason: 'no kcal text at all');
+          expect(kcalOf(tester, row), '', reason: 'no bar (L2)');
         } else {
-          expect(text, contains(top));
+          expect(kcalOf(tester, row), top, reason: 'the kcal in the bar');
         }
         if (complete) {
           expect(text, isNot(contains('Nährwerte fehlen')));

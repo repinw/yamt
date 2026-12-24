@@ -11,6 +11,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import '../../../helpers/app_font_test_utils.dart';
 import '../support/fake_product_search_sources.dart';
 import '../support/fake_search_vorrat.dart';
+import 'a2_support.dart';
 import 'generic_pick_scenario.dart';
 import 'generic_scenario.dart';
 import 'replace_sheet_support.dart';
@@ -160,11 +161,21 @@ void main() {
       await openReplace(
         tester,
         foods: [serverApfel],
-        others: [vorratFood('Apfelmus', left: 710)],
+        others: [vorratFood('Apfelmus', left: 710, weight: '710 g')],
       );
 
       expect(rowOf('Apfelmus'), findsOneWidget);
       expect(find.textContaining('710 g da'), findsOneWidget);
+      expect(
+        stockOf(tester, rowOf('Apfelmus'), ['Apfelmus']),
+        '710 g da',
+        reason: 'the stock text at the right end of line 1 (K50)',
+      );
+      expect(
+        endOf(tester, rowOf('Apfelmus'), ['Apfelmus']),
+        '710 g',
+        reason: 'the pack size at the right end of line 2 (K50, K70)',
+      );
     });
 
     searchTest('K70: "Skyr" Milbona with barcode B: no own pack, the brand '

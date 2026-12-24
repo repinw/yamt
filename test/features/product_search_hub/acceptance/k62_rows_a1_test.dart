@@ -1,10 +1,11 @@
 // K62 (A1, round 4 of #940, user decision "A" 2026-12-24): with a typed
 // amount the rows show the values for that amount, the line above the group
-// says "für 200 g" or "je 100 g/ml", and the amount itself no longer stands
-// in a row. One test per row of the criteria's table "The rows, A1", and the
-// rows of the table "What is searched and what the plus takes". K40: how the
-// screen reader reads a converted row. A2 (the package size behind the name)
-// is not tested here.
+// says "für 200 g" or "je 100 g/ml". Since Zeile K2 (2026-12-24) the kcal
+// stand in the bar below the picture, the stock text at the right end of the
+// first line, and the typed amount (or what the plus takes) at the right end
+// of the second line. One test per row of the criteria's table "The rows,
+// A1", and the rows of the table "What is searched and what the plus takes".
+// K40: how the screen reader reads a converted row, once, as one text.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
@@ -99,7 +100,8 @@ const _apfel = RowShows(
   fat: '1',
   carbs: '23,4',
   protein: '0,8',
-  end: '',
+  stock: '',
+  end: '200 g',
 );
 
 final List<_Case> _cases = [
@@ -120,7 +122,8 @@ final List<_Case> _cases = [
         fat: '1',
         carbs: '22,4',
         protein: '1',
-        end: '',
+        stock: '',
+        end: '200 g',
       ),
       RowShows(
         'Trimm',
@@ -129,7 +132,8 @@ final List<_Case> _cases = [
         fat: '0,2',
         carbs: '20,4',
         protein: '0,2',
-        end: '',
+        stock: '',
+        end: '200 g',
       ),
       RowShows(
         'Gala',
@@ -138,7 +142,8 @@ final List<_Case> _cases = [
         fat: '0,4',
         carbs: '25',
         protein: '0,6',
-        end: '',
+        stock: '',
+        end: '200 g',
       ),
     ],
   ),
@@ -168,7 +173,8 @@ final List<_Case> _cases = [
         fat: '1',
         carbs: '23,4',
         protein: '0,8',
-        end: '3 Stück da',
+        stock: '3 Stück da',
+        end: '200 g',
       ),
       RowShows(
         'Vergro',
@@ -177,7 +183,8 @@ final List<_Case> _cases = [
         fat: '1',
         carbs: '22,4',
         protein: '1',
-        end: '',
+        stock: '',
+        end: '200 g',
       ),
     ],
   ),
@@ -204,7 +211,8 @@ final List<_Case> _cases = [
         fat: '4',
         carbs: '104',
         protein: '18',
-        end: '4 Stück da',
+        stock: '4 Stück da',
+        end: '200 g',
       ),
     ],
   ),
@@ -222,7 +230,8 @@ final List<_Case> _cases = [
         fat: '0,4',
         carbs: '8',
         protein: '22',
-        end: '100 g da',
+        stock: '100 g da',
+        end: '200 g',
       ),
     ],
   ),
@@ -242,7 +251,8 @@ final List<_Case> _cases = [
         fat: '1',
         carbs: '22,4',
         protein: '1',
-        end: '',
+        stock: '',
+        end: '200 g',
       ),
       RowShows(
         'Edeka',
@@ -251,6 +261,7 @@ final List<_Case> _cases = [
         fat: '0,1',
         carbs: '9',
         protein: '0,1',
+        stock: '',
         end: 'je 100 ml',
       ),
     ],
@@ -283,7 +294,8 @@ final List<_Case> _cases = [
         fat: '14',
         carbs: '19,2',
         protein: '13,6',
-        end: '231 ml da',
+        stock: '231 ml da',
+        end: '400 ml',
       ),
       RowShows(
         'Milch',
@@ -293,7 +305,8 @@ final List<_Case> _cases = [
         fat: '14',
         carbs: '19,2',
         protein: '13,2',
-        end: '',
+        stock: '',
+        end: '400 ml',
       ),
       RowShows(
         'Milchbrötchen',
@@ -302,7 +315,8 @@ final List<_Case> _cases = [
         fat: '9',
         carbs: '52',
         protein: '9',
-        end: '',
+        stock: '',
+        end: '100 g',
       ),
     ],
   ),
@@ -325,7 +339,8 @@ final List<_Case> _cases = [
         fat: '14',
         carbs: '19,2',
         protein: '13,2',
-        end: '',
+        stock: '',
+        end: '400 ml',
       ),
       RowShows(
         'Weihenstephan',
@@ -334,7 +349,8 @@ final List<_Case> _cases = [
         fat: '14',
         carbs: '19,2',
         protein: '13,6',
-        end: '',
+        stock: '',
+        end: '400 ml',
       ),
       RowShows(
         'Milchbrötchen',
@@ -343,6 +359,7 @@ final List<_Case> _cases = [
         fat: '9',
         carbs: '52',
         protein: '9',
+        stock: '',
         end: 'je 100 g',
       ),
     ],
@@ -363,7 +380,8 @@ final List<_Case> _cases = [
         fat: '0,5',
         carbs: '11,7',
         protein: '0,4',
-        end: '',
+        stock: '',
+        end: '90 g',
       ),
       RowShows(
         'Vergro',
@@ -372,7 +390,8 @@ final List<_Case> _cases = [
         fat: '0,5',
         carbs: '11,2',
         protein: '0,5',
-        end: '',
+        stock: '',
+        end: '100 g',
       ),
       RowShows(
         'Trimm',
@@ -381,7 +400,8 @@ final List<_Case> _cases = [
         fat: '0,1',
         carbs: '10,2',
         protein: '0,1',
-        end: '',
+        stock: '',
+        end: '100 g',
       ),
     ],
   ),
@@ -401,7 +421,8 @@ final List<_Case> _cases = [
         fat: '0,5',
         carbs: '11,7',
         protein: '0,4',
-        end: '',
+        stock: '',
+        end: '90 g',
       ),
       RowShows(
         'Edeka',
@@ -410,7 +431,8 @@ final List<_Case> _cases = [
         fat: '0,2',
         carbs: '18',
         protein: '0,2',
-        end: '',
+        stock: '',
+        end: '200 ml',
       ),
       RowShows(
         'Vergro',
@@ -419,6 +441,7 @@ final List<_Case> _cases = [
         fat: '0,5',
         carbs: '11,2',
         protein: '0,5',
+        stock: '',
         end: 'je 100 g',
       ),
     ],
@@ -442,9 +465,10 @@ final List<_Case> _cases = [
       _apfel,
       RowShows(
         'Apfelchips',
-        ['Apfelchips'],
+        ['Apfelchips', 'Nährwerte fehlen'],
         kcal: '84',
-        end: 'Nährwerte fehlen',
+        stock: '',
+        end: '',
         pencil: true,
       ),
     ],
@@ -470,7 +494,8 @@ final List<_Case> _cases = [
         fat: '0',
         carbs: '0',
         protein: '0',
-        end: '',
+        stock: '',
+        end: '0,4 g',
       ),
     ],
   ),
@@ -490,7 +515,8 @@ final List<_Case> _cases = [
         fat: '10',
         carbs: '234',
         protein: '8',
-        end: '',
+        stock: '',
+        end: '2 kg',
       ),
       RowShows(
         'Vergro',
@@ -499,7 +525,8 @@ final List<_Case> _cases = [
         fat: '10',
         carbs: '224',
         protein: '10',
-        end: '',
+        stock: '',
+        end: '2 kg',
       ),
     ],
   ),
@@ -537,9 +564,9 @@ final List<_Case> _cases = [
         fat: '2,5',
         carbs: '58,5',
         protein: '2',
-        end: '3 Stück da',
+        stock: '3 Stück da',
+        end: '500 g',
       ),
-      // The size at the right end is A2's: not asserted here.
       RowShows(
         'Vergro',
         ['Apfel', 'Vergro'],
@@ -547,6 +574,8 @@ final List<_Case> _cases = [
         fat: '0,5',
         carbs: '11,2',
         protein: '0,5',
+        stock: '',
+        end: '1 kg',
       ),
     ],
   ),
@@ -584,9 +613,9 @@ final List<_Case> _cases = [
         fat: '0,2',
         carbs: '4',
         protein: '11',
-        end: '300 g da',
+        stock: '300 g da',
+        end: '500 g',
       ),
-      // The size at the right end is A2's: not asserted here.
       RowShows(
         'Ehrmann',
         ['Skyr', 'Ehrmann'],
@@ -594,6 +623,8 @@ final List<_Case> _cases = [
         fat: '0,2',
         carbs: '4',
         protein: '10',
+        stock: '',
+        end: '450 g',
       ),
     ],
   ),
@@ -633,7 +664,8 @@ final List<_Case> _cases = [
         fat: '0,4',
         carbs: '8',
         protein: '22',
-        end: '',
+        stock: '',
+        end: '200 g',
       ),
       RowShows(
         'Milbona',
@@ -642,7 +674,8 @@ final List<_Case> _cases = [
         fat: '0,4',
         carbs: '8',
         protein: '22',
-        end: '300 g da',
+        stock: '300 g da',
+        end: '200 g',
       ),
     ],
   ),
@@ -661,7 +694,8 @@ final List<_Case> _cases = [
         fat: '52,5',
         carbs: '72',
         protein: '49,5',
-        end: '',
+        stock: '',
+        end: '1500 ml',
       ),
     ],
   ),
@@ -680,7 +714,8 @@ final List<_Case> _cases = [
         fat: '10',
         carbs: '720',
         protein: '100',
-        end: '',
+        stock: '',
+        end: '1 kg',
       ),
     ],
   ),
@@ -706,7 +741,8 @@ final List<_Case> _cases = [
         fat: '7,5',
         carbs: '1,5',
         protein: '2',
-        end: '',
+        stock: '',
+        end: '12,5 g',
       ),
     ],
   ),
@@ -725,7 +761,8 @@ final List<_Case> _cases = [
         fat: '0,4',
         carbs: '8',
         protein: '22',
-        end: '600 g da',
+        stock: '600 g da',
+        end: '200 g',
       ),
     ],
   ),
@@ -753,15 +790,6 @@ void main() {
     });
   }
 
-  searchTest('K62 (A1): the typed amount stands in no row', (tester) async {
-    await _open(tester, _cases.first);
-
-    for (var i = 0; i < searchRows.evaluate().length; i++) {
-      final text = rowText(tester, searchRows.at(i));
-      expect(text, isNot(contains('200')), reason: 'the typed amount: $text');
-    }
-  });
-
   for (final way in ['Beleg', 'Kombinieren']) {
     searchTest('K62 (A1): $way, "200g apfel": no line "für …", the rows '
         'show per 100 as today', (tester) async {
@@ -787,9 +815,21 @@ void main() {
 
   group('K40: how the screen reader reads a converted row', () {
     for (final (title, id, label) in [
-      ('K62-1', 'Apfel', '116 kcal für 200 g'),
-      ('K62-5', 'Apfelsaft Edeka', '39 kcal je 100 ml'),
-      ('K62-12', 'Apfel', '1.160 kcal für 2 kg'),
+      (
+        'K62-1',
+        'Apfel',
+        '116 kcal, Fett 1, Kohlenhydrate 23,4, Eiweiß 0,8, für 200 g',
+      ),
+      (
+        'K62-5',
+        'Apfelsaft Edeka',
+        '39 kcal, Fett 0,1, Kohlenhydrate 9, Eiweiß 0,1, je 100 ml',
+      ),
+      (
+        'K62-12',
+        'Apfel',
+        '1.160 kcal, Fett 10, Kohlenhydrate 234, Eiweiß 8, für 2 kg',
+      ),
     ]) {
       searchTest('K40: the kcal of "$id" are read "$label"', (tester) async {
         final c = _cases.firstWhere((c) => c.title.startsWith(title));

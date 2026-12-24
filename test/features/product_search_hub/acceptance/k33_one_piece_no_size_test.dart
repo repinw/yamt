@@ -95,17 +95,17 @@ void main() {
   });
 
   searchTest('K33 (A4): Vorrat, "1pcs" with 400 g from the source: the row '
-      'says "· 400 g", the plus takes "1 Packung, 400 g"', (tester) async {
+      'says "400 g" at the right end of line 2, the plus takes '
+      '"1 Packung, 400 g"', (tester) async {
     await openCollecting(
       tester,
       ways['Vorrat']!,
       hits: [_lasagne(quantity: 400, quantityUnit: 'g')],
     );
     await typeSearch(tester, 'Lasagne');
-    expectTitle(tester, rowWith('Betty Bossi', or: 'Lasagne'), [
-      'Betty Bossi',
-      'Lasagne',
-    ], size: '400 g');
+    final row = rowWith('Betty Bossi', or: 'Lasagne');
+    expectTitle(tester, row, ['Betty Bossi', 'Lasagne']);
+    expect(endOf(tester, row, ['Betty Bossi', 'Lasagne']), '400 g');
     await tester.tap(find.bySemanticsLabel(RegExp('dazunehmen')));
     await settle(tester);
 

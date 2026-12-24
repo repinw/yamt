@@ -8,6 +8,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import '../support/fake_search_vorrat.dart';
+import 'k85_support.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
@@ -103,6 +104,13 @@ void main() {
       ),
       isTrue,
     );
+    final m = macros(tester, own, ('0,4', '14', '0,3'));
+    expect(m.kh.top, m.f.top, reason: 'F, KH, E on one line');
+    expect(m.e.top, m.f.top, reason: 'F, KH, E on one line');
+    final stock = tester.getRect(
+      find.descendant(of: own, matching: find.text('3 Stück da')),
+    );
+    expect(stock.bottom, lessThanOrEqualTo(m.f.top + 1), reason: 'line 1');
     expect(tester.takeException(), isNull);
   });
 
