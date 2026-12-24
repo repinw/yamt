@@ -2390,6 +2390,23 @@ When: saving the portion fails.
 Then: the dock stays on "Neue Portion" with my name and Menge, and an
 error line shows in the dock.
 
+A stock of pieces and an own portion of several pieces (code review
+2026-12-24, correction): a portion takes as many pieces as it weighs.
+Given: Vorrat "Eier", 10 Stück, 60 g each, my own portion "Zwei Eier" of
+120 g.
+
+| I enter                              | Diary  | Vorrat after                |
+| ------------------------------------ | ------ | --------------------------- |
+| 1× "Zwei Eier (120 g)"               | 120 g  | 8 Stück                     |
+| 120 "Gramm"                          | 120 g  | 8 Stück, the same           |
+| 1× "Stück (60 g)", the item's own piece weight | 60 g | 9 Stück                |
+| Vorrat "Ei", a plain food, 10 Stück, counted sizes "Klein (45 g)" and "Groß (65 g)": 1× "Groß (65 g)" | 65 g | 9 Stück (each counted size is one piece) |
+
+And: with 1 egg left, the row "Zwei Eier (120 g)" is not offered (K105: a
+portion more than is left is left out); an entered 1× "Zwei Eier" is too
+much: "Nur noch 1 Stück da", the main button locked (K109).
+Must not: 1× "Zwei Eier" takes only one egg.
+
 ### K109 – More typed than there is: "Nur noch 97 g da"
 Source: board G4; Summary 2026-12-23 ("Nur noch 97 g da", main button
 locked; foods newly picked from the search are never limited); #940,
@@ -3320,6 +3337,10 @@ Which amounts the rows show (session decision 2026-12-24, user may object):
 | a combined meal opened only to eat                          | those of what I eat now; they follow my typing        | 80 g for a third  |
 | diary entry page of a meal                                  | those of the entry                                    | as saved          |
 
+And: a meal with the same Vorrat item in two rows, "Milch" 200 ml and
+"Milch" 50 ml, shows each row with its own amount, kcal and macros (code
+review 2026-12-24, correction).
+
 Must not: a header or arrow that folds the list on any head page; a list that
 starts closed; an X or an add row on these four pages.
 Not covered: the cookbook's cooked meal summary (cookbook, out of scope).
@@ -3460,6 +3481,7 @@ field "Topf auf der Waage" is open.
 | type 5, 0, 0 and leave the field (tap the number) | the same | the same               |
 | type 5, 0, 0 and wait one second             | the same   | the same                 |
 | after the error, delete the digits and type 8, 0, 0 | stays until the weight is heavier than 646 g; at 800 it is gone | locked until then; at 800 both can be tapped |
+| after the error, empty the field                | gone; the page is as before weighing (code review 2026-12-24, correction) | can be tapped, as with an empty field today |
 
 Rule: while I type, no error line shows; it shows only after the done key,
 after leaving the field, or after one second without a key. A weight not
@@ -3577,6 +3599,7 @@ Must not: a button "Abbrechen" in this dialog.
 | Case                                                   | What happens                                               |
 | ------------------------------------------------------ | ---------------------------------------------------------- |
 | the field reads "Schüssel (250 g)", 2                  | the field becomes "Gramm" with 500, so the amount stays (ml for a drink) |
+| "Eier", 10 Stück, no weight per piece; my "Stück (60 g)" is the only weight; the field reads it, 2 | the field becomes "Stück" (no weight) with 2, not 120; the main button stays tappable (code review 2026-12-24, correction) |
 | "Zuletzt" was 1 "Schüssel" (250 g)                     | "Zuletzt (250 g)" stays; it is an amount, not the portion  |
 | diary entries counted as 2× "Schüssel"                 | unchanged: they keep their text and their grams            |
 | plans with "Schüssel"                                  | unchanged, as diary entries                                |
