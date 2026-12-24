@@ -8,6 +8,7 @@ import 'package:yamt/features/inventory/domain/inventory_stock_count.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_eat_sheet_result.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_meal_food_pick.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_action_card.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_sheet_body.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/'
@@ -148,13 +149,14 @@ Future<_EatWithEditResult> _eatWithEdit({
     context: context,
     args: args,
     result: result,
-    show: (current) =>
-        Navigator.of(context, rootNavigator: true).push<_EatStep>(
-          MaterialPageRoute<_EatStep>(
-            fullscreenDialog: true,
-            builder: (_) => page(current.item),
-          ),
-        ),
+    show: (current) => pushEatPage(
+      context,
+      current.item,
+      MaterialPageRoute<_EatStep>(
+        fullscreenDialog: true,
+        builder: (_) => page(current.item),
+      ),
+    ),
     isEdit: (step) => step is _EatEdit,
   );
   return switch (shown.step) {

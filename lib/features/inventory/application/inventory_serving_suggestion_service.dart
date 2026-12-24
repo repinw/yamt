@@ -103,3 +103,25 @@ InventoryServingSuggestionService inventoryServingSuggestionService(Ref ref) {
   final repository = ref.watch(globalFoodServingSuggestionRepositoryProvider);
   return InventoryServingSuggestionService(repository);
 }
+
+/// What is known of [item] for its eat page. The page's opener reads it
+/// before the page shows, so the page starts right from its first frame and
+/// does not change afterwards (K122). A failed read counts as nothing known.
+@riverpod
+Future<GlobalFoodServingSuggestionSet> itemServingSuggestions(
+  Ref ref,
+  InventoryItem item,
+) async {
+  final service = ref.watch(inventoryServingSuggestionServiceProvider);
+  try {
+    return await service.readSuggestions(item);
+  } on Object catch (error, stackTrace) {
+    developer.log(
+      'Failed to read what is known of ${item.id}.',
+      name: 'InventoryServingSuggestionService',
+      error: error,
+      stackTrace: stackTrace,
+    );
+    return const GlobalFoodServingSuggestionSet.empty();
+  }
+}

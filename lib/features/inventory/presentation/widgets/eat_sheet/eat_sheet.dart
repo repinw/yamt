@@ -1,5 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/features/inventory/application/inventory_serving_suggestion_service.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/inventory_prepared_meal_eat_request.dart';
@@ -43,20 +45,57 @@ Future<InventoryItemEatSheetResult?> showInventoryItemEatSheetResult({
   bool plansOnly = false,
   bool collects = false,
 }) {
-  return _showEatSheet(
+  return pushEatPage(
     context,
-    InventoryItemEatSheetBody(
-      item: item,
-      confirmIntent: InventoryItemEatSheetIntent.logOnly,
-      plansOnly: plansOnly,
-      collects: collects,
-      initialInventoryAmount: initialInventoryAmount,
-      initialLoggedAt: initialLoggedAt,
-      initialMealType: initialMealType,
-      hasOpenStock: hasOpenStock,
-      offersPlanDays: true,
+    item,
+    _sheetRoute<InventoryItemEatSheetResult>(
+      InventoryItemEatSheetBody(
+        item: item,
+        confirmIntent: InventoryItemEatSheetIntent.logOnly,
+        plansOnly: plansOnly,
+        collects: collects,
+        initialInventoryAmount: initialInventoryAmount,
+        initialLoggedAt: initialLoggedAt,
+        initialMealType: initialMealType,
+        hasOpenStock: hasOpenStock,
+        offersPlanDays: true,
+      ),
     ),
   );
+}
+
+/// Pushes [route], the eat page of [item], on the root navigator once what is
+/// known of the food is read, so the page starts right from its first frame
+/// (K122). Returns what the page pops with.
+Future<T?> pushEatPage<T>(
+  BuildContext context,
+  InventoryItem item,
+  Route<T> route,
+) async {
+  final navigator = Navigator.of(context, rootNavigator: true);
+  // Held while the page is open, so the page finds what was read.
+  final learned = ProviderScope.containerOf(
+    context,
+    listen: false,
+  ).listen(itemServingSuggestionsProvider(item).future, (_, _) {});
+  // Takes the taps while reading, so that a second one opens no second page.
+  final shield = OverlayEntry(
+    builder: (_) => const AbsorbPointer(child: SizedBox.expand()),
+  );
+  navigator.overlay!.insert(shield);
+  try {
+    try {
+      await learned.read();
+    } finally {
+      shield
+        ..remove()
+        ..dispose();
+    }
+    if (!navigator.mounted) return null;
+    return await navigator.push<T>(route);
+  } finally {
+    learned.close();
+  }
 }
 
 /// Opens the eat sheet for [meal] and returns the entered request.
@@ -67,21 +106,18 @@ Future<InventoryPreparedMealEatRequest?> showPreparedMealEatSheet(
   MealType? initialMealType,
   PreparedMealActions? actions,
 }) {
-  return _showEatSheet(
-    context,
-    PreparedMealEatSheetBody(
-      meal: meal,
-      localeName: AppLocalizations.of(context)!.localeName,
-      initialLoggedAt: initialLoggedAt,
-      initialMealType: initialMealType,
-      actions: actions,
+  return Navigator.of(context, rootNavigator: true).push(
+    _sheetRoute<InventoryPreparedMealEatRequest>(
+      PreparedMealEatSheetBody(
+        meal: meal,
+        localeName: AppLocalizations.of(context)!.localeName,
+        initialLoggedAt: initialLoggedAt,
+        initialMealType: initialMealType,
+        actions: actions,
+      ),
     ),
   );
 }
 
-Future<T?> _showEatSheet<T>(BuildContext context, Widget body) {
-  return Navigator.of(
-    context,
-    rootNavigator: true,
-  ).push<T>(MaterialPageRoute<T>(fullscreenDialog: true, builder: (_) => body));
-}
+Route<T> _sheetRoute<T>(Widget body) =>
+    MaterialPageRoute<T>(fullscreenDialog: true, builder: (_) => body);
