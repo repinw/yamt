@@ -12,6 +12,7 @@ import 'package:yamt/features/recipes/domain/recipes_exceptions.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
 import '../../../helpers/fake_prepared_meal_template_repository.dart';
+import '../../../helpers/no_last_cook.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
 import 'cook_services_harness.dart';
@@ -1008,4 +1009,5 @@ CookRunFinishService _service(
   meals: harness.meals,
   templates: templates ?? harness.templates,
   clock: () => _now,
+  lastCook: noLastCook(),
 );

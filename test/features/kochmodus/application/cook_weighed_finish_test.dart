@@ -4,6 +4,9 @@ import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_finish_service.dart';
 import 'package:yamt/features/kochmodus/application/cook_takes.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
+
+import '../../../helpers/no_last_cook.dart';
+
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
@@ -110,6 +113,7 @@ void main() {
       meals: harness.meals,
       templates: harness.templates,
       clock: () => DateTime.utc(2026, 11, 8, 12),
+      lastCook: noLastCook(),
     );
     items = [
       stockItem('carrot', 1000),

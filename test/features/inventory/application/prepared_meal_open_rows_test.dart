@@ -12,6 +12,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
 import '../../../helpers/fake_prepared_meal_repository.dart';
+import '../../../helpers/no_last_cook.dart';
 import '../../../helpers/prepared_meal_service_fakes.dart';
 
 final _cookedAt = DateTime.utc(2026, 10, 10, 18);
@@ -367,6 +368,7 @@ class _World {
     actor: null,
     ingredientParser: const TemplateIngredientParser(),
     clock: () => _now,
+    lastCook: noLastCook(),
   );
 }
 
