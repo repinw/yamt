@@ -40,10 +40,10 @@ or a meal without a recipe.
   (`KochmodusNutritionLabel`). The end screen takes one serving's values, its
   kind (portion or piece), and the grams of one from the view model
   (`KochmodusDone`, `KochmodusServing`, `KochmodusGrams`).
-- The bar of places has this order: "Utensilien", "Bereitlegen", the steps
+- The bar of places has this order: "Bereitlegen", "Utensilien", the steps
   "1" to "N", "Portionen". It scrolls sideways as one and brings the place the
-  cook is on into view; the places before it are filled, those after it only
-  outlined. A recipe without numbered steps (no instructions, or "Mit
+  cook is on into view; the places visited, up to the furthest one reached
+  while the page is open, are filled, those after it only outlined. A recipe without numbered steps (no instructions, or "Mit
   Anleitung" off) has one place "Kochen" instead of the steps; free cooking has
   no "Bereitlegen". A tap on a place opens it. While no pot or "Ohne Topf" is
   chosen, the steps and "Portionen" are faded and do nothing. The order of
@@ -68,7 +68,11 @@ or a meal without a recipe.
   the bar is read out as "Schritt N".
 - "Utensilien": the utensils stand as `KitchenUtensilTile`s, two in a row,
   with the chosen ones marked by `selected`; under them stand the button
-  "Topf oder Pfanne hinzufügen" and "Ohne Topf". A utensil the cook adds there is chosen at once; one that is
+  "Topf oder Pfanne hinzufügen" and "Ohne Topf". With more than four utensils
+  only four show first ("Alle zeigen" shows the rest): the ones last cooked in
+  come first (`KitchenUtensil.lastCookedAt`, `kochmodusPotOrder`), then those
+  never used; every chosen one stays in the short view, and a page opened again
+  starts short. "Ergibt:" is `KochmodusPotResult`. A utensil the cook adds there is chosen at once; one that is
   gone again after the undo of adding it is not. "Weiter · Kochen" stores the
   pots and goes on to the step the cooking was last at (step 1 the first
   time); it stays off while nothing is chosen. The page never asks for "Danach
@@ -82,7 +86,10 @@ or a meal without a recipe.
   (`KochmodusViewSwitch`), in sentence case and without a progress bar. The
   switch stands at the same place in both views and moves under the line when
   large text leaves no room. A swipe left or right changes the step, only
-  between the steps and only in the view "Schritt". It shows the
+  between the steps and only in the view "Schritt"; `KochmodusStepPager` drags
+  the step with the finger and slides to the neighbour on "Nächster Schritt" and
+  "Zurück" (a jump over steps, or a phone with animations off, changes at
+  once). It shows the
   instruction as the recipe writes it (`KochmodusStepSentence`): nothing is
   inserted, replaced, scaled, or marked in it. When other portions are cooked
   than the recipe is written for, a hint above the sentence says the amounts in
@@ -109,12 +116,15 @@ or a meal without a recipe.
   shows the recipe's estimate scaled with the portions (`recipeLineWeights`);
   "Gewicht fehlt" shows only when the recipe has none. A tap opens the
   "Wiegen" sheet of that line, also for a left-out line and one that does not
-  count. A step with no assigned line, or a recipe without its
+  count. The tile of a left-out line is struck through, as on "Fertig gekocht"
+  (not one that "zählt nicht mit"). A step with no assigned line, or a recipe without its
   assignment, shows no tile. The view "Zutaten" (`KochmodusStepLines`) lists
   every line of the cooking with its state and the steps that use it
   ("Schritt 2, 4"), "Wiegen" where weighing can help, "Doch dazugeben" on a
   left-out line, and under the last line "Timer", which starts a free timer
-  (`KochmodusActionFlow.startFreeTimer`). The cooking list (no numbered steps)
+  (`KochmodusActionFlow.startFreeTimer`). A step has its own "Timer" button
+  beside the buttons for its times, so a free timer is one tap away in the
+  view "Schritt" too. The cooking list (no numbered steps)
   has no switch: "Mit Anleitung kochen" turns the steps on again (it keeps the
   step the guide was last at), and "Noch zu wiegen" stands there.
 - "Bereitlegen" (`KochmodusPrepStep`) shows every time: the tiles of all lines
@@ -483,8 +493,11 @@ or a meal without a recipe.
   through `KochmodusController.change`. The edits of a draft wait for the edit
   that stores the run. A spoken "Timer 5 Minuten" and the Timer button name the
   timer "Timer N" (`KochmodusActionFlow.freeTimerName`), not the step label.
-  A timer that rang shows "Zeit ist um" with "+1 Min" and one button "Fertig",
-  which ends it as "Stopp" does for a running one. The examples for "Sprechen"
+  Each running timer is a card (`KochmodusTimerCard`): the rest time large with
+  its name under it, "+1 Min" and "Stopp" beside them (under the time at large
+  text). A timer that rang is the same card in the accent colour with "Zeit ist
+  um" and one button "Fertig", which ends it as "Stopp" does for a running one.
+  The soonest card stays in sight; more cards scroll below it. The examples for "Sprechen"
   and "Schreiben" show only after a tap on the button.
 - The lines said or typed while cooking, for "nein", live in
   `KochmodusSaidController` (held by `KochmodusController`), so "nein" works
@@ -519,6 +532,10 @@ or a meal without a recipe.
   Vorrat legen" waiting, as does a line weighed on an item counted in packs
   without a size; the reason says "anderes Lebensmittel wählen oder entfernen",
   not "erst wiegen" (`CookLineWithoutTake.canWeigh`).
+- The pots a cooking used get `KitchenUtensil.lastCookedAt` after the meals
+  are stored (`rememberCookedPots`); a failure is only logged, and the utensil's
+  "Zuletzt geändert" stays. The meals carry `PreparedMeal.fromCookingMode`, so
+  the Vorrat reads "Gekocht" for them.
 - Finish keeps an added item while any line holds it, also with a take of 0,
   and keeps it when another run takes it or its stock changed; the rest of the
   item stays in the Vorrat. Discard deletes every added item that is unchanged

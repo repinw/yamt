@@ -33,6 +33,10 @@ Other features may import these concrete files directly:
 
 - `data/auth_service.dart` for `firebaseAuthProvider`,
   `authStateChangesProvider`, and `userProfileProvider`.
+- `userProfileProvider` loads the profile again only when the account
+  changes (uid, email, name, anonymous), not with every new sign-in token of
+  Firebase: while it loads, no household is known and every list reads empty. A
+  failed load tries again with the next `User`; a loaded profile stays.
 - `data/auth_repository.dart` for tests and auth-owned controller overrides.
 - `data/user_profile_dto.dart` for features that read user profile
   documents from Firestore.

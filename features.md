@@ -1560,10 +1560,10 @@ and feature description docs. This is product-facing; architecture rules stay in
 - When "Was hast du da?" opens, and on "Kochen", a take that was cut for too
   little food is filled up again once more is there. A take is never cut
   there; weighed ingredients and ingredients that take nothing stay.
-- The cooking page has one bar of places under the top bar: "Utensilien",
-  "Bereitlegen", the numbered steps of the recipe ("1", "2", …), and
-  "Portionen". The bar scrolls sideways, marks the place the cook is on, and
-  brings it into view; a tap on a place opens it. A recipe without numbered
+- The cooking page has one bar of places under the top bar: "Bereitlegen",
+  "Utensilien", the numbered steps of the recipe ("1", "2", …), and
+  "Portionen". The bar scrolls sideways, fills the places the cook has been to,
+  and brings the place the cook is on into view; a tap on a place opens it. A recipe without numbered
   steps, or with "Mit Anleitung" off, has one place "Kochen" instead of the
   steps; free cooking has no "Bereitlegen". The cooking goes "Bereitlegen",
   "Utensilien", the steps, "Portionen", and "Zurück" goes one place back. A
@@ -1581,7 +1581,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   "Topf oder Pfanne hinzufügen", with a short "Hinzufügen" button; a
   new pot is chosen at once) asks "Worin kochst du?" with the utensils as
   tiles, two in a row; a chosen one has a ring and a check mark, and several
-  can be chosen. Under them stand "Topf oder Pfanne
+  can be chosen. With more than four utensils, four show first, the ones last
+  cooked in coming first and then those never used; "Alle zeigen" shows the
+  rest, and a chosen one always stays in sight. Under them stand "Topf oder Pfanne
   hinzufügen" and "Ohne Topf" for counted pieces. "Weiter · Kochen" stays off, with "Wähl einen
   Topf oder „Ohne Topf“.", until something is chosen, and "Ergibt:" names what
   comes out of the choice. It leads to step 1, or, when the cook went back to
@@ -1776,11 +1778,16 @@ and feature description docs. This is product-facing; architecture rules stay in
   reads like the other small text, not as a warning. A step has no "Noch zu
   wiegen". Above the buttons, "Danach: …" says what comes next: the next
   step, after the last one "Essen wiegen und in Portionen teilen" ("In
-  Portionen teilen" with "Ohne Topf"). A swipe left or right changes the step.
+  Portionen teilen" with "Ohne Topf"). A swipe left or right changes the step: the step follows the finger, and
+  "Nächster Schritt" and "Zurück" slide to the neighbour. A left-out ingredient
+  is struck through on its tile.
   "Zurück" on the first step goes to "Utensilien". Next to "Schritt N von M" the
   switch "Schritt | Zutaten" shows every ingredient of the cooking with its
   state and the steps that use it, with "Wiegen" or "Doch dazugeben" where that
-  helps, and a "Timer" under the last one. A tap on a single time in a step starts the timer at
+  helps, and a "Timer" under the last one. Besides the buttons for the times of a step, "Timer" starts a free timer on
+  every step. A running timer is a card with the rest time large, its name
+  under it, "+1 Min" and "Stopp"; a timer that rang turns the card to the
+  accent colour with "Zeit ist um" and "Fertig". A tap on a single time in a step starts the timer at
   once, none while a timer of that name still counts; a span of two times asks which end. When notifications are off
   or Android may let the timer ring late, a hint with "Erlauben" stands under
   the times. Lines added while cooking sit under "Gerade dazu".
@@ -1922,7 +1929,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   Kochbuch" also saves a Kochbuch recipe whose lines carry the amounts this
   cooking used. "Verwerfen" in the menu gives everything back and offers an
   undo; a food that was added to the Vorrat for this cooking and that nobody
-  uses is deleted again.
+  uses is deleted again. In the Vorrat, a meal
+  that the cooking put there reads "Gekocht · 3 von 4 Portionen" (or Stück).
 - The end screen follows "In den Vorrat legen", without a title. Per meal, in
   the order of the pots, it says "In jede Portion kommen" (one portion: "In die
   Portion kommen") and the grams of one portion large, then "4 Portionen · je

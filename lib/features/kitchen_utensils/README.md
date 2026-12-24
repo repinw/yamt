@@ -7,7 +7,9 @@ empty weight and photo) and the page "Utensilien" that manages them.
 
 ## Owns
 
-- Kitchen utensil models and their sort and validation rules.
+- Kitchen utensil models and their sort and validation rules. A utensil
+  keeps when a cooking in it last landed in the Vorrat (`lastCookedAt`), absent
+  until one did; Kochmodus writes it and sorts its short list by it.
 - Utensil documents (`FirestoreKitchenUtensilRepository` holds only these).
 - Utensil photos in Storage, owned by `KitchenUtensilPhotoRepository`: upload,
   small pictures, remembered download URLs and photo delete. Each photo
