@@ -20,7 +20,6 @@ class EatImageTile extends StatelessWidget {
     this.collageImageUrls = const <String?>[],
     this.size = AppFoodLabel.imageTile,
     this.angle = AppFoodLabel.imageTilt,
-    this.fallbackKey,
     this.fallbackLetter,
     this.icon,
     super.key,
@@ -41,9 +40,6 @@ class EatImageTile extends StatelessWidget {
   /// Tilt in radians.
   final double angle;
 
-  /// Key of the placeholder shown without an image.
-  final Key? fallbackKey;
-
   /// Letter shown on the calm placeholder without an image instead of the
   /// fallback icon, such as the first letter of the food's name.
   final String? fallbackLetter;
@@ -63,7 +59,6 @@ class EatImageTile extends StatelessWidget {
         collage.isNotEmpty;
     if (!hasImage && letter != null) {
       return SizedBox.square(
-        key: fallbackKey,
         dimension: size,
         child: AppItemPicture(name: letter, icon: icon),
       );
@@ -93,16 +88,11 @@ class EatImageTile extends StatelessWidget {
                     ? Center(
                         child: Icon(
                           Icons.restaurant_rounded,
-                          key: fallbackKey,
                           color: colors.onTile,
                           size: size * AppFoodLabel.imageFallbackIconShare,
                         ),
                       )
-                    : AppItemPicture(
-                        key: fallbackKey,
-                        name: letter,
-                        icon: icon,
-                      ),
+                    : AppItemPicture(name: letter, icon: icon),
               ),
             ),
           ),

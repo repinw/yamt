@@ -80,9 +80,7 @@ const lookBaseline = <String, Map<String, int>>{
     'lib/features/home/presentation/widgets/home_menu_panel.dart': 2,
     'lib/features/inventory/presentation/widgets/eat_sheet/eat_combine_food_row.dart':
         1,
-    'lib/features/inventory/presentation/widgets/eat_sheet/eat_meal_header.dart':
-        1,
-    'lib/features/inventory/presentation/widgets/eat_sheet/eat_page_header.dart':
+    'lib/features/inventory/presentation/widgets/eat_sheet/eat_side_header.dart':
         1,
     // Not a new exception: the ellipse of the brand, moved here from
     // inventory_entry_row.dart (user 2026-12-17, "die Marke weicht").

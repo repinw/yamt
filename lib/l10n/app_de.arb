@@ -699,6 +699,15 @@
       }
     }
   },
+  "eatPageHeadEnergy": "Brennwert {value}",
+  "@eatPageHeadEnergy": {
+    "description": "First line of the macros at the top of an eat page at large text: the energy of the entered amount; {value} is already formatted, for example '170 kcal' or '–'.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "eatPotWeighTitle": "Topf auf der Waage",
   "eatPotWeighReminder": "Seit dem letzten Wiegen kann Wasser verdunstet sein. Wieg den Topf nochmal, dann stimmt es für alle.",
   "eatPotNetWeight": "− leerer Topf {tare} g = {net} g im Topf",

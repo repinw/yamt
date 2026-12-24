@@ -25,14 +25,10 @@ String eatComponentAmount(
   );
 }
 
-/// Collapsible list of the ingredients of a meal.
+/// Collapsible list of the ingredients of a meal, open at first.
 class EatComponentsList extends StatefulWidget {
   /// Creates the list for [components] with their eaten amounts.
-  const new({
-    required this.components,
-    this.initiallyExpanded = false,
-    super.key,
-  });
+  const new({required this.components, super.key});
 
   /// Header that opens and closes the list.
   static const toggleKey = Key('eat_sheet_components_toggle');
@@ -40,15 +36,12 @@ class EatComponentsList extends StatefulWidget {
   /// Ingredients with the amounts being eaten.
   final List<EatComponentLine> components;
 
-  /// Whether the list starts open.
-  final bool initiallyExpanded;
-
   @override
   State<EatComponentsList> createState() => _EatComponentsListState();
 }
 
 class _EatComponentsListState extends State<EatComponentsList> {
-  late bool _isExpanded = widget.initiallyExpanded;
+  var _isExpanded = true;
 
   @override
   Widget build(BuildContext context) {

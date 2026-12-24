@@ -27,6 +27,9 @@ class EatPagePlanButton extends StatelessWidget {
   /// Key of the arrow part.
   static const planDaysKey = Key('eat_page_plan_days_button');
 
+  /// Key of the line between the two parts.
+  static const dividerKey = Key('eat_page_plan_divider');
+
   /// Called by the "Planen" part; the part is disabled when null.
   final VoidCallback? onPlan;
 
@@ -59,6 +62,10 @@ class EatPagePlanButton extends StatelessWidget {
       colors.tile,
     );
 
+    final locked = Theme.of(context).colorScheme.onSurface
+        .withValues(alpha: AppOpacities.disabledContent);
+    final canPlan = enabled && onPlan != null;
+
     final label = l10n.eatPagePlanIconTooltip;
     // The pill is as high as the day pill and grows with the text, so the
     // arrow, which has no text, is set to the height of the label. The tap
@@ -84,7 +91,11 @@ class EatPagePlanButton extends StatelessWidget {
             shape: planDays == null ? const StadiumBorder() : left,
           ),
           icon: showsIcon ? const Icon(Icons.event_rounded) : null,
-          label: Text(label),
+          label: Text(
+            label,
+            style: Theme.of(context).textTheme.labelLarge
+                ?.copyWith(color: canPlan ? colors.onAccent : locked),
+          ),
         ),
         if (planDays != null) ...[
           SizedBox(
@@ -92,10 +103,13 @@ class EatPagePlanButton extends StatelessWidget {
             height: pillHeight,
             // The line sits on the accent, so the two parts read as one pill.
             child: ColoredBox(
-              color: Color.alphaBlend(
-                colors.onAccent.withValues(alpha: AppOpacities.buttonTag),
-                colors.accent,
-              ),
+              key: dividerKey,
+              color: enabled
+                  ? Color.alphaBlend(
+                      colors.onAccent.withValues(alpha: AppOpacities.buttonTag),
+                      colors.accent,
+                    )
+                  : locked,
             ),
           ),
           IconButton.filled(
@@ -116,7 +130,10 @@ class EatPagePlanButton extends StatelessWidget {
               tapTargetSize: MaterialTapTargetSize.padded,
               shape: right,
             ),
-            icon: const Icon(Icons.expand_more_rounded),
+            icon: Icon(
+              Icons.expand_more_rounded,
+              color: enabled ? colors.onAccent : locked,
+            ),
           ),
         ],
       ],

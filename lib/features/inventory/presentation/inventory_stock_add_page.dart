@@ -16,13 +16,12 @@ import 'package:yamt/features/inventory/domain/product_missing_values.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/formatters/inventory_nutrition_format.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_action.dart';
-import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_stock_add_result.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_count_row.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_head.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_item_actions_card.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_missing_values_hint.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_operations.dart';
@@ -133,14 +132,35 @@ class _InventoryStockAddPageState extends ConsumerState<InventoryStockAddPage> {
         ? null
         : l10n.receiptReviewPackageSize(weight);
 
+    final nutrition = _shownNutrition(package, piece);
+    final facts = nutrition == null
+        ? const <NutritionFactsRow>[]
+        : nutritionFactsRows(
+            context,
+            eaten: nutrition.eaten,
+            per100: nutrition.per100,
+            unknownEaten: l10n.eatPageAmountUnknown,
+          );
+
     // Every exit waits for "buy again": X and back, and its buttons.
     return PopScope(
       canPop: !_isRunning,
       child: IgnorePointer(
         ignoring: _isRunning,
         child: EatPageScaffold(
+          head: EatHead(
+            name: item.name,
+            facts: facts,
+            brand: item.brand,
+            caption: caption,
+            imageUrl: item.imageUrl,
+            icon: ref.watch(
+              itemIconsProvider.select(
+                (known) => inventoryItemIcon(item, known),
+              ),
+            ),
+          ),
           whenControl: const SizedBox.shrink(),
-          kcal: null,
           confirmButtonKey: InventoryStockAddPage.confirmKey,
           confirmLabel: widget.collects
               ? l10n.productSearchCollectAddAction
@@ -159,32 +179,15 @@ class _InventoryStockAddPageState extends ConsumerState<InventoryStockAddPage> {
               ? () => Navigator.of(context).pop(const InventoryStockAddEat())
               : null,
           children: [
-            EatPageHeader(
-              title: item.name,
-              brand: item.brand,
-              caption: caption,
-              imageUrl: item.imageUrl,
-              fallbackLetter: inventoryPictureLetter(item.name),
-              icon: ref.watch(
-                itemIconsProvider.select(
-                  (known) => inventoryItemIcon(item, known),
-                ),
-              ),
-            ),
             if (missingItemValues(item, checkPackageSize: true)
                 case final missing when missing.isNotEmpty)
               EatMissingValuesHint(
                 missing: missing,
                 onPressed: () => _run(InventoryItemHubAction.edit),
               ),
-            if (_shownNutrition(package, piece) case final nutrition?)
+            if (nutrition != null)
               EatLabelTable(
-                rows: nutritionFactsRows(
-                  context,
-                  eaten: nutrition.eaten,
-                  per100: nutrition.per100,
-                  unknownEaten: l10n.eatPageAmountUnknown,
-                ),
+                rows: facts,
                 per100Header: l10n.caloriesEntryPer100Label(unit),
                 eatenHeader: switch (nutrition.amount) {
                   final amount? => formatNutritionHeaderAmount(

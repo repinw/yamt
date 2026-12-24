@@ -9,10 +9,10 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_details_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_details_state.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_dock_amount.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_entry_ingredients.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_label_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_portion_formatter.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_action_card.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_components_list.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_amount.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
@@ -202,7 +202,7 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
     void pop(DiaryPlanDetailsAction action) =>
         Navigator.of(context).pop(action);
     return EatPageScaffold(
-      head: diaryEntryHead(ref: ref, l10n: l10n, entry: preview),
+      head: diaryEntryHead(context: context, ref: ref, entry: preview),
       isDocked: true,
       dockAmount: _dockAmount(state),
       whenControl: EatWhenMenu(
@@ -213,8 +213,6 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
         onMealTypeChanged: controller.setMealType,
         onDayPicked: controller.setDay,
       ),
-      // A reminder has no kcal yet.
-      kcal: preview.nutritionPending ? null : preview.totalKcal,
       confirmLabel: isChanged
           ? l10n.diaryPlanSaveAction
           : l10n.diaryPlanAcceptAction,
@@ -236,18 +234,7 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
             entry: preview,
             eatenHeader: diaryPlanPortionText(l10n, preview, state.meal),
           ),
-        if (preview.isBundle)
-          EatComponentsList(
-            initiallyExpanded: true,
-            components: [
-              for (final food in preview.bundleComponents)
-                (
-                  name: food.name,
-                  amount: food.amountLabel,
-                  kcal: food.totalKcal,
-                ),
-            ],
-          ),
+        if (preview.isBundle) DiaryEntryIngredients(entry: preview),
         EatActionCard(
           title: l10n.diaryPlanSemanticsLabel,
           actions: [

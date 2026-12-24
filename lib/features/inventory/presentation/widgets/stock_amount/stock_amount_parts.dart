@@ -11,7 +11,7 @@ import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 import 'package:yamt/features/inventory/domain/inventory_stock_count.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_header.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_side_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/stock_amount_text.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -27,7 +27,7 @@ class StockAmountHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final unit = item.amountUnit;
-    return EatPageHeader(
+    return EatSideHeader(
       title: item.name,
       brand: item.brand,
       imageUrl: item.imageUrl,

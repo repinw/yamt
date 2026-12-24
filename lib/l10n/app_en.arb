@@ -1162,6 +1162,15 @@
       }
     }
   },
+  "eatPageHeadEnergy": "Energy {value}",
+  "@eatPageHeadEnergy": {
+    "description": "First line of the macros at the top of an eat page at large text: the energy of the entered amount; {value} is already formatted, for example '170 kcal' or '–'.",
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
   "eatPotWeighTitle": "Pot on the scale",
   "eatPotWeighReminder": "Water may have evaporated since the last weighing. Weigh the pot again so it is right for everyone.",
   "eatPotNetWeight": "− empty pot {tare} g = {net} g in the pot",

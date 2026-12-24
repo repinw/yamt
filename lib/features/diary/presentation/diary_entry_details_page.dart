@@ -13,9 +13,9 @@ import 'package:yamt/features/diary/presentation/controllers/diary_entry_details
 import 'package:yamt/features/diary/presentation/diary_entry_delete_flow.dart';
 import 'package:yamt/features/diary/presentation/diary_entry_details_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_dock_amount.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_entry_ingredients.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_label_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_status_scaffold.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_components_list.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
@@ -107,7 +107,7 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
     final l10n = AppLocalizations.of(context)!;
     final entry = state.entry;
     return EatPageScaffold(
-      head: diaryEntryHead(ref: ref, l10n: l10n, entry: state.preview),
+      head: diaryEntryHead(context: context, ref: ref, entry: state.preview),
       isDocked: true,
       dockAmount: state.canEditAmount
           ? diaryEntryDockAmount(
@@ -131,7 +131,6 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
         onDayPicked: (day) =>
             unawaited(_move(() => _controller.moveToDay(day))),
       ),
-      kcal: state.preview.totalKcal,
       // A prepared meal's portions cannot repeat; its button only closes.
       confirmLabel: isChanged || !canRepeat
           ? l10n.caloriesSaveEntryAction
@@ -154,18 +153,7 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
       cancelButtonKey: DiaryEntryDetailsPage.closeButtonKey,
       children: [
         DiaryEntryLabelSection(entry: state.preview),
-        if (entry.isBundle)
-          EatComponentsList(
-            initiallyExpanded: true,
-            components: [
-              for (final food in entry.bundleComponents)
-                (
-                  name: food.name,
-                  amount: food.amountLabel,
-                  kcal: food.totalKcal,
-                ),
-            ],
-          ),
+        if (entry.isBundle) DiaryEntryIngredients(entry: state.preview),
       ],
     );
   }

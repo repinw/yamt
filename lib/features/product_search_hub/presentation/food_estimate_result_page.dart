@@ -12,11 +12,9 @@ import 'package:yamt/features/inventory/presentation/models/'
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_chip.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_components_list.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_food_estimate_section.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_text_link.dart';
+    'eat_ingredient_list.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'inventory_item_eat_sheet_body.dart';
 import 'package:yamt/features/product_search_hub/domain/food_estimate_item.dart';
@@ -170,9 +168,8 @@ class _FoodEstimateResultPageState extends State<FoodEstimateResultPage> {
               ),
             ],
           ),
-          EatComponentsList(
-            initiallyExpanded: true,
-            components: foodEstimateComponents(
+          EatIngredientList(
+            ingredients: foodEstimateIngredients(
               l10n,
               estimate,
               _level,

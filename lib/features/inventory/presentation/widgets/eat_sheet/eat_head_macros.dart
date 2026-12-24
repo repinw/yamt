@@ -1,0 +1,186 @@
+import 'package:collection/collection.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_food_label_constants.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/theme/metric_accent_colors.dart';
+import 'package:yamt/core/utils/text_measure.dart';
+import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
+import 'package:yamt/l10n/app_localizations.dart';
+
+/// The largest value the columns of the head must hold, in g.
+const _widestValue = 999.9;
+
+/// The share of a column beside the carbs column, as a flex factor.
+const _columnFlex = 100;
+
+/// The kcal of the energy row of [facts], such as "170 kcal", or null when
+/// they are unknown.
+String? eatHeadKcal(AppLocalizations l10n, List<NutritionFactsRow> facts) {
+  final energy = facts.firstWhereOrNull(
+    (row) => row.label == l10n.caloriesNutritionTableEnergy,
+  );
+  final lines = energy?.eaten.split('\n');
+  return lines == null || lines.length < 2 ? null : lines.last;
+}
+
+/// Whether the macros of the head stand one under the other, because the
+/// largest value or a word does not fit its column side by side. It depends
+/// on the text size and the width only, so typing never switches it.
+bool eatHeadUsesRows(BuildContext context) {
+  final l10n = AppLocalizations.of(context)!;
+  final inner = MediaQuery.sizeOf(context).width - 2 * AppSpacing.xxl;
+  final column =
+      (inner - 2 * AppFoodLabel.headMacroGap) /
+      (2 + AppFoodLabel.headCarbsColumn);
+  final value =
+      '${NumberFormat.decimalPattern(l10n.localeName).format(_widestValue)} '
+      '${l10n.caloriesUnitGram}';
+  final valueWidth = measureTextWidth(context, value, _valueStyle(context));
+  bool fits(String word, double width) =>
+      valueWidth <= width &&
+      measureTextWidth(context, word, _wordStyle(context)) <= width;
+  return !(fits(l10n.caloriesFatLabel, column) &&
+      fits(l10n.caloriesProteinLabel, column) &&
+      fits(l10n.caloriesCarbsLabel, column * AppFoodLabel.headCarbsColumn));
+}
+
+TextStyle _valueStyle(BuildContext context) => context
+    .graphitRegularNumberOn(Theme.of(context).textTheme.titleLarge)!
+    .copyWith(height: AppFoodLabel.headMacroLineHeight);
+
+TextStyle _wordStyle(BuildContext context) =>
+    Theme.of(context).textTheme.bodyMedium!.copyWith(
+      fontSize: AppFoodLabel.headSmallText,
+      fontWeight: FontWeight.w500,
+      height: AppFoodLabel.headMacroLineHeight,
+    );
+
+/// Fat, carbs and protein of the head, each as the eaten column of its row in
+/// the table, or "–" without one; side by side, or in rows.
+class EatHeadMacros extends StatelessWidget {
+  /// Creates the macros of the table rows [facts].
+  const new({
+    required this.facts,
+    required this.asRows,
+    required this.showsEnergy,
+    super.key,
+  });
+
+  /// The rows of the nutrition table.
+  final List<NutritionFactsRow> facts;
+
+  /// Whether the macros stand one under the other.
+  final bool asRows;
+
+  /// Whether the kcal stand as a first row, where no strip shows them.
+  final bool showsEnergy;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final accents = MetricAccentColors.of(context);
+    final cells = [
+      for (final (id, label, color) in [
+        ('fat', l10n.caloriesFatLabel, accents.fat),
+        ('carbs', l10n.caloriesCarbsLabel, accents.carbs),
+        ('protein', l10n.caloriesProteinLabel, accents.protein),
+      ])
+        _cell(context, id: id, label: label, color: color),
+    ];
+    // Rows stand closer together, so a head at large text stays whole.
+    final top = asRows ? AppSpacing.xs : AppFoodLabel.headMacrosTop;
+    final gap = asRows ? AppSpacing.xxs : AppSpacing.tight;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (showsEnergy)
+          Padding(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.xxl,
+              top,
+              AppSpacing.xxl,
+              gap,
+            ),
+            child: Text(
+              l10n.eatPageHeadEnergy(
+                eatHeadKcal(l10n, facts) ?? l10n.eatPageAmountUnknown,
+              ),
+              key: const Key('eat_head_brennwert'),
+              style: _wordStyle(context).copyWith(
+                color: FoodLabelColors.of(context).ink,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+        Padding(
+          key: const Key('eat_head_macros'),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.xxl,
+            showsEnergy ? 0 : top,
+            AppSpacing.xxl,
+            AppSpacing.tight,
+          ),
+          child: asRows
+              ? Column(spacing: gap, children: cells)
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppFoodLabel.headMacroGap,
+                  children: [
+                    for (final (index, cell) in cells.indexed)
+                      Expanded(
+                        flex: index == 1
+                            ? (AppFoodLabel.headCarbsColumn * _columnFlex)
+                                  .round()
+                            : _columnFlex,
+                        child: cell,
+                      ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+
+  Widget _cell(
+    BuildContext context, {
+    required String id,
+    required String label,
+    required Color color,
+  }) {
+    final row = facts.firstWhereOrNull((row) => row.label == label);
+    final shown = row?.accent ?? color;
+    final word = Text(
+      label,
+      key: Key('eat_head_macro_word_$id'),
+      style: _wordStyle(context).copyWith(color: shown),
+    );
+    final style = asRows
+        ? context.graphitRegularNumberOn(_wordStyle(context))!
+        : _valueStyle(context);
+    final number = Text(
+      row?.eaten ?? AppLocalizations.of(context)!.eatPageAmountUnknown,
+      key: Key('eat_head_macro_value_$id'),
+      style: style.copyWith(color: shown),
+    );
+    return KeyedSubtree(
+      key: Key('eat_head_macro_$id'),
+      child: asRows
+          ? Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              spacing: AppSpacing.xs,
+              children: [
+                Flexible(child: word),
+                number,
+              ],
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              spacing: AppSpacing.xxs,
+              children: [number, word],
+            ),
+    );
+  }
+}

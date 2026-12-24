@@ -6,7 +6,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_action.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_header.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_side_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -39,7 +39,6 @@ class InventoryItemUsedUpHubBody extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     return EatPageScaffold(
       whenControl: const SizedBox.shrink(),
-      kcal: null,
       confirmButtonKey: const Key('inventory_item_hub_shopping_list_button'),
       confirmLabel: l10n.inventoryItemAddToListAction,
       onConfirm: isOnShoppingList
@@ -49,7 +48,7 @@ class InventoryItemUsedUpHubBody extends ConsumerWidget {
       deleteTooltip: l10n.inventoryItemRemoveAction,
       cancelButtonKey: const Key('inventory_item_hub_close_button'),
       children: [
-        EatPageHeader(
+        EatSideHeader(
           canChangeIcon: true,
           title: item.name,
           brand: item.brand,

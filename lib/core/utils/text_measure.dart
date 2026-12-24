@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 /// Whether the user set text larger than the default size.
@@ -86,6 +88,16 @@ double measureTextHeight(
     painter.dispose();
   }
 }
+
+/// Width of the longest word of [text] in [style], as `Text` sets it.
+double measureWidestWord(BuildContext context, String text, TextStyle? style) =>
+    text
+        .split(' ')
+        .fold(
+          0,
+          (width, word) =>
+              math.max(width, measureTextWidth(context, word, style)),
+        );
 
 /// Whether [text] set in [style] fits [maxWidth] by [maxHeight] in at most
 /// [maxLines] lines without breaking inside a word.

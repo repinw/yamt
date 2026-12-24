@@ -8,47 +8,49 @@ import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_nutrition_facts.dart';
-import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_entry_ingredients.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_head.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Head of the diary entry pages: the entry's image in the corner, its name
-/// and brand line, around the [EatPageTopRow] of the page.
+/// Head of the diary entry pages: the entry's picture, its name and brand
+/// line, and the values of its nutrition label.
 ///
-/// The image is the landing spot of the image that flies in from the diary
+/// The picture is the landing spot of the image that flies in from the diary
 /// row.
-EatPageHeader Function(EatPageTopRow) diaryEntryHead({
+EatHead diaryEntryHead({
+  required BuildContext context,
   required WidgetRef ref,
-  required AppLocalizations l10n,
   required CalorieEntry entry,
 }) {
+  final l10n = AppLocalizations.of(context)!;
   final imageRef = maybeLocalImageAssetRef(entry.imageAssetId);
   final imageBytes = imageRef == null
       ? null
       : ref.watch(localImageBytesProvider(imageRef)).asData?.value;
-  final icon = ref.watch(
-    itemIconsProvider.select(
-      (known) => known.shownIcon(entry.name, entry.icon),
-    ),
-  );
+  final icons = ref.watch(itemIconsProvider);
 
-  return (topRow) => EatPageHeader(
-    title: entry.name,
+  return EatHead(
+    name: entry.name,
+    facts: entry.nutritionPending
+        ? const <NutritionFactsRow>[]
+        : _rows(context, entry),
     brand: _brandLine(l10n, entry),
     imageUrl: entry.imageUrl,
     imageBytes: imageBytes,
-    fallbackLetter: inventoryPictureLetter(entry.name),
-    icon: icon,
-    collageImageUrls: [
-      for (final food in entry.bundleComponents) food.imageUrl,
-    ],
-    fallbackKey: DiaryEntryLabelSection.imageFallbackKey,
+    icon: icons.shownIcon(entry.name, entry.icon),
+    foods: [for (final food in diaryBundleIngredients(icons, entry)) food.food],
     heroTag: HeroTags.loggedEntryImage(entry.id),
-    topRow: topRow,
   );
 }
+
+List<NutritionFactsRow> _rows(BuildContext context, CalorieEntry entry) =>
+    nutritionFactsRows(
+      context,
+      eaten: calorieEntryEatenFacts(entry),
+      per100: calorieEntryPer100Facts(entry),
+    );
 
 /// The first brand, that the values are estimated, or what kind of
 /// bundle the entry is. Product databases often list the retailer, the
@@ -75,9 +77,6 @@ class DiaryEntryLabelSection extends StatelessWidget {
   /// Key of the nutrition label.
   static const labelKey = Key('diary_entry_details_label');
 
-  /// Key of the placeholder shown without an image.
-  static const imageFallbackKey = Key('diary_entry_details_image_fallback');
-
   /// The entry, with the totals of the entered amount.
   final CalorieEntry entry;
 
@@ -91,11 +90,7 @@ class DiaryEntryLabelSection extends StatelessWidget {
 
     return EatLabelTable(
       key: labelKey,
-      rows: nutritionFactsRows(
-        context,
-        eaten: calorieEntryEatenFacts(entry),
-        per100: per100,
-      ),
+      rows: _rows(context, entry),
       per100Header: per100 == null
           ? null
           : l10n.caloriesEntryPer100Label(

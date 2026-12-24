@@ -6,10 +6,12 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_controller.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_eat_sheet_result.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_head.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_plan_days_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_dock_amount.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_label_section.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_selection.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_sheet_content.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_sheet_fields.dart';
@@ -39,8 +41,8 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
     this.offersPlanDays = false,
     this.onStore,
     this.onEatInstead,
-    this.mealKcal,
-    this.onCollectMore,
+    this.mealHead,
+    this.onSecondary,
     this.headerBrand,
     this.headerCaption,
     this.headerImageBytes,
@@ -104,8 +106,9 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
   /// Shows "Ins Tagebuch", which submits here in place of [onSubmitted].
   final ValueChanged<InventoryItemEatSheetResult>? onEatInstead;
 
-  /// Kcal of the whole meal on the button; null when a food lacks them.
-  final ({double? kcal})? mealKcal;
+  /// Head of a meal that the page is about, in place of the item's; the page
+  /// then shows no label of the item.
+  final EatHead? mealHead;
 
   /// Shows "Noch etwas", which submits here to start a collection.
   final ValueChanged<InventoryItemEatSheetResult>? onCollectMore;
@@ -122,7 +125,7 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
   /// Called when the amount, the day, or the meal changes.
   final ValueChanged<InventoryItemEatSelection>? onSelectionChanged;
 
-  /// Head in place of the item's header and nutrition label.
+  /// Stands in place of the item's nutrition label.
   final Widget? header;
 
   /// Whether the item's picture opens "Icon ändern", as on the Vorrat page.
@@ -194,21 +197,20 @@ class _InventoryItemEatSheetBodyState
     final plansOnly = widget.plansOnly && !state.isPastDay;
     final l10n = AppLocalizations.of(context)!;
     return EatPageScaffold(
-      head: widget.header != null
-          ? null
-          : inventoryItemEatSheetHead(
-              ref: ref,
-              l10n: l10n,
-              state: state,
-              item: widget.item,
-              brand: widget.headerBrand,
-              caption: widget.headerCaption,
-              imageBytes: widget.headerImageBytes,
-              canChangeIcon: widget.canChangeIcon,
-            ),
+      head:
+          widget.mealHead ??
+          inventoryItemEatHead(
+            context,
+            ref,
+            state: state,
+            item: widget.item,
+            overline: widget.headerBrand,
+            caption: widget.headerCaption,
+            imageBytes: widget.headerImageBytes,
+            canChangeIcon: widget.canChangeIcon,
+          ),
       whenControl: inventoryItemEatWhenMenu(state, _controller, _canPlan),
       isPlan: state.isPlan || plansOnly,
-      kcal: (widget.mealKcal ?? (kcal: state.nutrition?.eaten.kcal)).kcal,
       confirmLabel: widget.collects
           ? l10n.productSearchCollectAddAction
           : widget.confirmLabel,
@@ -253,6 +255,7 @@ class _InventoryItemEatSheetBodyState
         controller: _controller,
         inedible: _fields.inedible,
         item: widget.item,
+        showsLabel: widget.mealHead == null,
         header: widget.header,
         footer: widget.footer,
         showsInedible:

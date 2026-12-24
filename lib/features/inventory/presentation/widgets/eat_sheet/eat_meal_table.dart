@@ -8,6 +8,32 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+/// The rows of the nutrition table of [meal].
+List<NutritionFactsRow> eatMealFacts(
+  BuildContext context,
+  EatMealNutrition meal,
+) => nutritionFactsRows(
+  context,
+  eaten: meal.total,
+  per100: meal.per100,
+  listed: meal.listed,
+  unknownEaten: AppLocalizations.of(context)!.eatPageMealUnknownValue,
+  atLeast: meal.incomplete,
+);
+
+/// The amounts of the foods of [meal] with their units, such as
+/// "200 g + 300 ml".
+String eatMealAmounts(AppLocalizations l10n, EatMealNutrition meal) {
+  final number = NumberFormat.decimalPattern(l10n.localeName)
+    ..maximumFractionDigits = 1;
+  return [
+    for (final MapEntry(key: unit, value: amount) in meal.amounts.entries)
+      // A no-break space keeps the amount and unit on one line when the
+      // header wraps under "total".
+      number.format(amount) + noBreakSpace + consumedUnitSymbol(l10n, unit),
+  ].join(' + ');
+}
+
 /// Nutrition label of a whole meal: per 100 g or ml of the meal, and the
 /// total of all foods, or one portion of it when the meal makes several.
 /// Energy or a macro that one food does not list shows "–"; any other
@@ -28,29 +54,15 @@ class EatMealTable extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final number = NumberFormat.decimalPattern(l10n.localeName)
-      ..maximumFractionDigits = 1;
     final meal = this.meal.perPortion(portions);
-    final amounts = [
-      for (final MapEntry(key: unit, value: amount) in meal.amounts.entries)
-        // A no-break space keeps the amount and unit on one line when the
-        // header wraps under "total".
-        number.format(amount) + noBreakSpace + consumedUnitSymbol(l10n, unit),
-    ].join(' + ');
+    final amounts = eatMealAmounts(l10n, meal);
     final singleUnit = meal.amounts.length == 1
         ? meal.amounts.keys.single
         : ConsumedUnit.grams;
 
     return EatLabelTable(
       key: tableKey,
-      rows: nutritionFactsRows(
-        context,
-        eaten: meal.total,
-        per100: meal.per100,
-        listed: meal.listed,
-        unknownEaten: l10n.eatPageMealUnknownValue,
-        atLeast: meal.incomplete,
-      ),
+      rows: eatMealFacts(context, meal),
       per100Header: meal.per100 == null
           ? null
           : l10n.caloriesEntryPer100Label(consumedUnitSymbol(l10n, singleUnit)),
