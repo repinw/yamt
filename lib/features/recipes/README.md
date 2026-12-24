@@ -44,8 +44,9 @@ Other features may consume these public Recipes entry points:
 - `templateIngredientParserProvider`
 - `TemplateIngredientRequirement`
 - `TemplateIngredientUnit`
-- `readTypedFoodAmount`: the name and the amount in g, kg, ml or l of a typed
-  text such as "200g Apfel" or "Milch 1,5 l". The product search uses it.
+- `parseTemplateIngredientQuantity`, `normalizeIngredientToken` and
+  `templateIngredientUnitConversions`: the number and the unit of an amount.
+  The product search reads a typed amount with them.
 
 ## Rules
 
