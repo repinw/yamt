@@ -10,6 +10,10 @@ import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_rules.dart';
 
+/// How far apart two amounts in g or ml may be and still be the same: what a
+/// multiplication of decimals leaves over.
+const _sameAmount = 1e-6;
+
 /// The g or ml of one piece of [item], or null.
 ({double weight, InventoryAmountUnit unit})? collectedPieceWeight(
   InventoryItem item,
@@ -56,6 +60,21 @@ InventoryItem collectedStockPack(List<InventoryItem> packs, double value) =>
       (pack) => (collectedStockLeft(pack) ?? 0) >= value,
     ) ??
     maxBy(packs, (pack) => collectedStockLeft(pack) ?? 0)!;
+
+/// The whole pieces that [value] g or ml make of the pack of [packs] they come
+/// from (K24); null when that pack does not count pieces of a known weight, or
+/// [value] is no whole number of them.
+int? collectedEatenPieces(List<InventoryItem> packs, double value) {
+  final pack = collectedStockPack(packs, value);
+  final weight = collectedPieceWeight(pack)?.weight;
+  if (pack.amountUnit != InventoryAmountUnit.piece || weight == null) {
+    return null;
+  }
+  final pieces = (value / weight).round();
+  return pieces > 0 && (value - pieces * weight).abs() < _sameAmount
+      ? pieces
+      : null;
+}
 
 /// What the plus takes of [packs] in the diary (K23), at most what is left in
 /// the pack to eat from first, or null when the food cannot be taken by

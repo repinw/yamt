@@ -11,10 +11,6 @@ import 'package:yamt/features/inventory/domain/'
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_stock.dart';
 
-/// How far apart two amounts in g or ml may be and still be the same: what a
-/// multiplication of decimals leaves over.
-const _sameAmount = 1e-6;
-
 /// What saving a collected food writes.
 sealed class CollectedSource {
   const new();
@@ -131,15 +127,8 @@ class CollectedFood {
   int? get eatenPieces {
     final source = this.source;
     final value = measure;
-    if (source is! CollectedStockFood || value == null) return null;
-    final pack = collectedStockPack(source.packs, value);
-    final weight = collectedPieceWeight(pack)?.weight;
-    if (pack.amountUnit != InventoryAmountUnit.piece || weight == null) {
-      return null;
-    }
-    final pieces = (value / weight).round();
-    return pieces > 0 && (value - pieces * weight).abs() < _sameAmount
-        ? pieces
+    return source is CollectedStockFood && value != null
+        ? collectedEatenPieces(source.packs, value)
         : null;
   }
 
