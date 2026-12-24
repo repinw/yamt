@@ -229,7 +229,13 @@ class _Amount extends StatelessWidget {
           return (productSearchUnitText(l10n, unit), null);
         }
         final parts = productSearchAmountParts(l10n, value, unit);
-        return (parts.text, parts.number);
+        return switch (food.eatenPieces) {
+          null => (parts.text, parts.number),
+          final pieces => (
+            productSearchBarAmountText(l10n, measure, pieces: pieces),
+            parts.number,
+          ),
+        };
     }
   }
 

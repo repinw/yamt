@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 
 import '../support/fake_search_vorrat.dart';
+import 'a2_support.dart';
 import 'collect_scenario.dart';
 import 'k51_code_support.dart';
 import 'r3_rows_helpers.dart';
@@ -69,6 +70,17 @@ void main() {
       await _open(tester, scanned: scanned);
       await _search(tester, scanned: scanned);
       expect(searchRows, findsNWidgets(2), reason: 'two sizes, two rows');
+      for (final (row, size) in [(0, '380 g'), (1, '500 g')]) {
+        expectTitle(tester, searchRows.at(row), [
+          'Kölln',
+          'Haferflocken',
+        ], size: size);
+        expect(
+          endOf(tester, searchRows.at(row), ['Kölln', 'Haferflocken']),
+          '',
+          reason: 'the size is behind the name, not at the right end (K50)',
+        );
+      }
 
       await _tap(tester, _plusIn(0), scanned: scanned);
 

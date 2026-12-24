@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
+import 'a2_support.dart';
 import 'search_hub_scenario.dart';
 
 final _eaten = DateTime.utc(2026, 12, 21);
@@ -86,6 +87,19 @@ void main() {
       expect(find.textContaining(' da'), findsOneWidget);
     });
   }
+
+  searchTest('K16/K50 (A2): Vorrat, an own pack of 500 g with 300 g left '
+      'shows the stock text and no size behind its name', (tester) async {
+    await openSearch(
+      tester,
+      ways['Vorrat']!,
+      vorrat: [vorratFood('Skyr', left: 300, initial: 500, weight: '500 g')],
+    );
+    await typeSearch(tester, 'Skyr');
+
+    expectTitle(tester, rowOf('Skyr'), ['Skyr'], exact: 'Skyr');
+    expect(endOf(tester, rowOf('Skyr'), ['Skyr']), '300 g da');
+  });
 
   searchTest('K16: "Zuletzt" shows the stock text of a food in stock only', (
     tester,

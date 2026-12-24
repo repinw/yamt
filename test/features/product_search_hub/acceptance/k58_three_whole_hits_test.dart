@@ -18,9 +18,12 @@ const _visibleDownTo = 473.0;
 void main() {
   setUpAll(loadAppFonts);
 
-  // "200g birne": the line "für 200 g" above the card (K62, A1) takes room
-  // too. The row "birne" with its line "je 100 g/ml" is A2's.
-  for (final (typed, line) in [('Birne', null), ('200g birne', 'für 200 g')])
+  // The line above the card takes room too: "je 100 g/ml" for "Birne" (A2,
+  // K14) and "für 200 g" for "200g birne" (K62, A1).
+  for (final (typed, line) in [
+    ('Birne', 'je 100 g/ml'),
+    ('200g birne', 'für 200 g'),
+  ])
     for (final dark in [false, true]) {
       searchTest('K58: keyboard open, something collected, "$typed": three '
           'whole hit rows between the field and the buttons '
@@ -63,7 +66,11 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         await typeSearch(tester, typed);
         if (line != null) {
-          expect(find.text(line), findsWidgets, reason: 'the line above');
+          expect(
+            find.text(line),
+            typed == 'Birne' ? findsNWidgets(2) : findsWidgets,
+            reason: 'the line above the card (and one at "Bestimmte Marke")',
+          );
         }
 
         final field = tester.getRect(find.byKey(searchFieldKey));

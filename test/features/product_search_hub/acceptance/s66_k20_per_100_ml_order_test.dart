@@ -4,6 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 
+import 'a2_support.dart';
 import 'generic_scenario.dart';
 import 'search_hub_scenario.dart';
 
@@ -44,5 +45,7 @@ void main() {
       'Fern',
       'Penny',
     ]);
+    // The order goes by the basis, though no row shows it (A2, K20, K50).
+    expectNoBasisInRows(tester);
   });
 }

@@ -35,15 +35,14 @@ List<ProductSearchRow> productSearchGenericRows(
   }
 
   return [
-    for (final (index, food)
+    for (final food
         in foods
             .whereNot((food) => without.contains(food.id))
-            .take(_genericRowLimit)
-            .indexed)
+            .take(_genericRowLimit))
       ProductSearchRow(
         id: 'generic_${food.id}',
         foodKey: productSearchGenericFoodKey(food.id, rowName(food)),
-        source: ProductSearchGenericSource(food, namesBasis: index == 0),
+        source: ProductSearchGenericSource(food),
         name: rowName(food),
         nutrition: food.nutrition,
         per100Ml: food.unit == InventoryAmountUnit.milliliter,
@@ -60,8 +59,8 @@ ProductSearchGenericFood? productSearchOrderFood(List<GenericFood> foods) {
 }
 
 /// The rows of one search: `cards` on top, the `brands` below them (K14),
-/// each with its line. Without a `cardLine` none stands above the cards;
-/// without a `brandLine` the heading says "je 100 g/ml".
+/// each with its line. Without a `cardLine` there is no card; without a
+/// `brandLine` the heading says "je 100 g/ml".
 typedef ProductSearchShownRows = ({
   List<ProductSearchRow> cards,
   List<ProductSearchRow> brands,
@@ -94,7 +93,12 @@ ProductSearchShownRows productSearchShownRows({
     isBarcode: productSearchBarcode(query) != null,
   );
   if (typed == null) {
-    return (cards: cards, brands: brands, cardLine: null, brandLine: null);
+    return (
+      cards: cards,
+      brands: brands,
+      cardLine: cards.isEmpty ? null : (forAmount: null),
+      brandLine: null,
+    );
   }
   final top = productSearchTypedGroup(
     cards,

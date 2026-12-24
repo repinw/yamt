@@ -109,6 +109,20 @@ String? productSearchBrandHitName({
       : '$name $trimmed';
 }
 
+/// The name of a "Zuletzt" row (K12): [name], followed by the [brand] when
+/// another row is called the same ([isShared]), unless the name holds the
+/// brand already (S50).
+String productSearchRecentName({
+  required String name,
+  required String? brand,
+  required bool isShared,
+}) {
+  final trimmed = brand?.trim() ?? '';
+  return isShared && trimmed.isNotEmpty && !_holdsWords(name, trimmed)
+      ? '$name, $trimmed'
+      : name;
+}
+
 /// Whether [name] holds [words] as whole words, apart from case: "Ja" is not
 /// in "Jasminreis".
 bool _holdsWords(String name, String words) => RegExp(
@@ -124,14 +138,19 @@ ProductSearchPackageSize? parseProductSearchPackageSize(String? raw) {
   final match = _packageSize.firstMatch(raw?.trim() ?? '');
   if (match == null) return null;
   final conversion = resolveInventoryAmountUnitAlias(match[3]);
-  final value = double.parse(match[2]!.replaceAll(',', '.'));
+  var value = double.parse(match[2]!.replaceAll(',', '.'));
   if (conversion == null || value <= 0) return null;
+  // Centilitres read as millilitres (K18).
+  if (conversion.base == InventoryAmountUnit.milliliter &&
+      conversion.multiplier == 10) {
+    value *= conversion.multiplier;
+  }
   final symbol = switch ((conversion.base, conversion.multiplier)) {
     (InventoryAmountUnit.gram, 1) => 'g',
     (InventoryAmountUnit.gram, 1000) => 'kg',
     (InventoryAmountUnit.gram, _) => 'mg',
     (InventoryAmountUnit.milliliter, 1) => 'ml',
-    (InventoryAmountUnit.milliliter, 10) => 'cl',
+    (InventoryAmountUnit.milliliter, 10) => 'ml',
     (InventoryAmountUnit.milliliter, 100) => 'dl',
     (InventoryAmountUnit.milliliter, _) => 'l',
     (InventoryAmountUnit.piece, _) => null,

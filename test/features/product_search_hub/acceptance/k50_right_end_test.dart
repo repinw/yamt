@@ -2,11 +2,16 @@
 // second line, one rule for "Zuletzt", the own packs and "Bestimmte Marke".
 // The heading over "Zuletzt" and "Bestimmte Marke" reads "je 100 g/ml"
 // (K12, K14); no row says "je 100 ml" or "· je 100 ml" (K16, K17).
+// A2 (round 4): the right end shows the stock text or nothing; the single
+// "ml" and the package size are gone from it, the size stands behind the name
+// in Vorrat, Beleg, Kombinieren and "Produkt ersetzen", never in Essen.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../support/fake_search_vorrat.dart';
+import 'a2_support.dart';
+import 'k62_a1_support.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
@@ -18,6 +23,7 @@ typedef _Case = ({
   List<String> names,
   String essen,
   String vorratWay,
+  String? vorratSize,
 });
 
 final Map<String, _Case> _table = {
@@ -39,6 +45,7 @@ final Map<String, _Case> _table = {
     names: ['Milch', 'Weihenstephan'],
     essen: '231 ml da',
     vorratWay: '231 ml da',
+    vorratSize: null,
   ),
   'own pack "Mehl", 51 g left': (
     vorrat: [vorratFood('Mehl', left: 51, initial: 1000)],
@@ -47,6 +54,7 @@ final Map<String, _Case> _table = {
     names: ['Mehl'],
     essen: '51 g da',
     vorratWay: '51 g da',
+    vorratSize: null,
   ),
   'own pack "Apfel", 3 Stück left': (
     vorrat: [vorratFood('Apfel', left: 3, unit: InventoryAmountUnit.piece)],
@@ -55,6 +63,7 @@ final Map<String, _Case> _table = {
     names: ['Apfel'],
     essen: '3 Stück da',
     vorratWay: '3 Stück da',
+    vorratSize: null,
   ),
   'brand hit "Birne", Dole, pack 460 g': (
     vorrat: const [],
@@ -64,7 +73,8 @@ final Map<String, _Case> _table = {
     typed: 'Birne',
     names: ['Dole', 'Birne'],
     essen: '',
-    vorratWay: '460 g',
+    vorratWay: '',
+    vorratSize: '460 g',
   ),
   'brand hit "Orangensaft", 1 l, values per 100 g': (
     vorrat: const [],
@@ -78,8 +88,9 @@ final Map<String, _Case> _table = {
     ],
     typed: 'Orangensaft',
     names: ['Hohes C', 'Orangensaft'],
-    essen: 'ml',
-    vorratWay: '1 l',
+    essen: '',
+    vorratWay: '',
+    vorratSize: '1 l',
   ),
   'brand hit "Olivenöl", no size, values per 100 ml': (
     vorrat: const [],
@@ -93,8 +104,9 @@ final Map<String, _Case> _table = {
     ],
     typed: 'Olivenöl',
     names: ['Bertolli', 'Olivenöl'],
-    essen: 'ml',
-    vorratWay: 'ml',
+    essen: '',
+    vorratWay: '',
+    vorratSize: null,
   ),
   'brand hit "Olivenöl", no size, values per 100 g': (
     vorrat: const [],
@@ -109,6 +121,7 @@ final Map<String, _Case> _table = {
     names: ['Bertolli', 'Olivenöl'],
     essen: '',
     vorratWay: '',
+    vorratSize: null,
   ),
   'own pack "Energydrink", 330 ml left, no fat value': (
     vorrat: [
@@ -124,6 +137,7 @@ final Map<String, _Case> _table = {
     names: ['Energydrink', 'Nährwerte fehlen'],
     essen: '',
     vorratWay: '',
+    vorratSize: null,
   ),
   'brand hit "Energydrink", 330 ml, no values at all': (
     vorrat: const [],
@@ -139,6 +153,7 @@ final Map<String, _Case> _table = {
     names: ['Bullo', 'Energydrink', 'Nährwerte fehlen'],
     essen: '',
     vorratWay: '',
+    vorratSize: '330 ml',
   ),
 };
 
@@ -147,19 +162,25 @@ void main() {
     final row = entry.value;
     for (final way in ['Essen', 'Vorrat']) {
       final expected = way == 'Essen' ? row.essen : row.vorratWay;
-      searchTest('K50: $way, ${entry.key}: right end '
-          '${expected.isEmpty ? 'is empty' : '"$expected"'}', (tester) async {
-        await openSearch(
-          tester,
-          ways[way]!,
-          vorrat: row.vorrat,
-          hits: row.hits,
-        );
-        if (row.typed.isNotEmpty) await typeSearch(tester, row.typed);
-        final found = rowWith(row.names.first);
-        expect(found, findsOneWidget, reason: 'the row stands there');
-        expect(rightEnd(tester, found, row.names), expected);
-      });
+      final size = way == 'Vorrat' ? row.vorratSize : null;
+      searchTest(
+        'K50 (A2): $way, ${entry.key}: right end '
+        '${expected.isEmpty ? 'is empty' : '"$expected"'}'
+        '${size == null ? ', no size behind the name' : ', "· $size" behind the name'}',
+        (tester) async {
+          await openSearch(
+            tester,
+            ways[way]!,
+            vorrat: row.vorrat,
+            hits: row.hits,
+          );
+          if (row.typed.isNotEmpty) await typeSearch(tester, row.typed);
+          final found = rowWith(row.names.first);
+          expect(found, findsOneWidget, reason: 'the row stands there');
+          expect(endOf(tester, found, row.names), expected);
+          expectTitle(tester, found, row.names, size: size);
+        },
+      );
     }
   }
 
@@ -201,28 +222,30 @@ void main() {
       );
     });
 
-    searchTest('K14/K50: $way, "Bestimmte Marke" reads "je 100 g/ml" at its '
-        'right, the own pack row and the brand rows say no basis', (
-      tester,
-    ) async {
-      await openSearch(
-        tester,
-        ways[way]!,
-        vorrat: [vorratFood('Bauernbrot', left: 320)],
-        hits: [
-          foodHit('Roggenbrot', brand: 'Lieken', nutrition: fullLabel(219)),
-        ],
-      );
-      await typeSearch(tester, 'Brot');
-      final heading = find.text('Bestimmte Marke');
-      final basis = find.text('je 100 g/ml');
-      expect(heading, findsOneWidget);
-      expect(basis, findsOneWidget, reason: 'the basis at the heading');
-      expect(centerY(tester, basis), closeTo(centerY(tester, heading), 2));
-      expect(find.text('je 100 g'), findsNothing);
-      expect(rowText(tester, rowWith('Bauernbrot')), isNot(contains('je 100')));
-      expect(rowText(tester, rowWith('Lieken')), isNot(contains('je 100')));
-    });
+    searchTest(
+      'K14/K50 (A2): $way, the line "je 100 g/ml" stands above the card and '
+      'at the right of "Bestimmte Marke", the rows say no basis',
+      (tester) async {
+        await openSearch(
+          tester,
+          ways[way]!,
+          vorrat: [vorratFood('Bauernbrot', left: 320)],
+          hits: [
+            foodHit('Roggenbrot', brand: 'Lieken', nutrition: fullLabel(219)),
+          ],
+        );
+        await typeSearch(tester, 'Brot');
+        expect(find.text('Bestimmte Marke'), findsOneWidget);
+        expectLines(tester, card: 'je 100 g/ml', brand: 'je 100 g/ml');
+        expect(find.text('je 100 g'), findsNothing);
+        expectNoBasisInRows(tester);
+        expect(
+          rowText(tester, rowWith('Bauernbrot')),
+          isNot(contains('je 100')),
+        );
+        expect(rowText(tester, rowWith('Lieken')), isNot(contains('je 100')));
+      },
+    );
   }
 
   searchTest('K16/K50: a drink in the Vorrat says "600 ml da" and nothing '

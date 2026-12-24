@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
 
 import 'generic_scenario.dart';
+import 'k62_a1_support.dart';
+import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
 void main() {
@@ -22,6 +24,23 @@ void main() {
       expect(searchRows, findsOneWidget, reason: 'Apfel is the only row');
       expect(find.text('Meine Packung'), findsNothing);
       expect(find.text('Bestimmte Marke'), findsNothing);
+      expectLines(tester, card: 'je 100 g/ml');
+    });
+
+    searchTest('K14 (A2): Essen, "Apfel" without a card (only a brand hit): '
+        'no line above the card, the line "je 100 g/ml" at "Bestimmte Marke" '
+        'only', (tester) async {
+      await openSearch(
+        tester,
+        ways['Essen']!,
+        off: await serverWith(
+          hits: [foodHit('Apfel', brand: 'Vergro', nutrition: fullLabel(52))],
+        ),
+      );
+      await typeSearch(tester, 'Apfel');
+
+      expect(find.text('Bestimmte Marke'), findsOneWidget);
+      expectLines(tester, card: null, brand: 'je 100 g/ml');
     });
 
     searchTest('K14: Essen, "Brot" with Bauernbrot in the Vorrat shows '
@@ -45,6 +64,7 @@ void main() {
         'Toastbrot',
       ]);
       expect(find.text('Meine Packung'), findsNothing);
+      expectLines(tester, card: 'je 100 g/ml');
     });
 
     searchTest('K14: the page shows never more than three generic foods, '

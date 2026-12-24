@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart' show EditableText, Key;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_product_search_sources.dart';
+import 'a2_support.dart';
 import 'collect_scenario.dart';
 import 'generic_scenario.dart';
 import 'k62_a1_support.dart';
@@ -175,8 +176,12 @@ void main() {
     _expectSearchedFor(off, 'skyr');
     expectLines(tester, card: null, brand: 'je 100 g/ml');
     expect(rowText(tester, rowWith('Milbona')), contains('63 kcal'));
-    // The pack size at the right end is A2's to move; until then it stays.
-    expect(rightEnd(tester, rowWith('Milbona'), ['Skyr', 'Milbona']), '500 g');
+    // A2: the pack size stands behind the name, not at the right end.
+    expectTitle(tester, rowWith('Milbona'), [
+      'Skyr',
+      'Milbona',
+    ], exact: 'Milbona · 500 g');
+    expect(endOf(tester, rowWith('Milbona'), ['Skyr', 'Milbona']), '');
     await collect(tester, 'Milbona');
     expect(find.text('1 Packung, 500 g'), findsOneWidget);
   });

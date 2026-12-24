@@ -1861,9 +1861,10 @@ When: I tap "Produkt ersetzen", tap the brand hit "Langkornreis", brand
 Then: the item is that product, with its name, brand, values and photo, and
 it is shared as any product picked there is; it is no longer a plain food
 and no longer shows the drawn icon of Reis. The amount stays 1000 g, as for
-any swap today. (Changed 2026-12-24, product_search_hub K73: this holds for
-a product without a package size of its own; a product with one brings its
-size, K66.)
+any swap today. (Changed 2026-12-24, product_search_hub K73, proposal,
+user may object: a product with its own package size brings that size
+(K66); for a product without one, the form asks for the size before it can
+be finished, and the item takes the size I enter, here 1000 g.)
 And: swapping it back to a plain food ("Produkt ersetzen", the plain food
 tapped in the sheet, "Ersetzen" on its values; product_search_hub K72, GF6)
 makes it the plain food again, private.

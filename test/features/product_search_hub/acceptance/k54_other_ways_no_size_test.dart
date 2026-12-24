@@ -9,6 +9,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 
+import 'a2_support.dart';
 import 'collect_scenario.dart';
 import 'generic_pick_scenario.dart' show Handed;
 import 'r3_rows_helpers.dart';
@@ -62,6 +63,10 @@ Future<void> _tapZuletzt(WidgetTester tester) async {
   await typeSearch(tester, '');
   final row = rowWith('Babylove', or: 'Birne');
   expect(row, findsOneWidget, reason: '"Zuletzt" holds the food');
+  // A food made only for eating has no size behind its name in any way (A2).
+  final title = titleOf(tester, row, ['Babylove', 'Birne']);
+  expect(title, isNot(contains('·')), reason: 'no size in "$title"');
+  expect(title, isNot(anyOf(contains('100 g'), contains('190 g'))));
   await tester.tap(find.descendant(of: row, matching: find.byType(Text)).first);
   await settle(tester);
 }

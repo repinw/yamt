@@ -4,6 +4,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 
+import 'a2_support.dart';
 import 'collect_scenario.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
@@ -52,7 +53,15 @@ void main() {
       final text = rowText(tester, row);
       expect(text, isNot(contains('100 g')), reason: 'the eaten amount');
       expect(text, isNot(contains('190 g')), reason: 'the pack');
-      expect(rightEnd(tester, row, ['Birne', 'Babylove']), '');
+      expect(endOf(tester, row, ['Birne', 'Babylove']), '');
+      expectTitle(tester, row, [
+        'Birne',
+        'Babylove',
+      ]); // no size behind the name either (A2, K54)
+      expect(
+        titleOf(tester, row, ['Birne', 'Babylove']),
+        isNot(anyOf(contains('100 g'), contains('190 g'))),
+      );
     });
   }
 
@@ -80,8 +89,8 @@ void main() {
   });
 
   for (final way in ['Essen', 'Vorrat']) {
-    searchTest('K54: $way, a drink of 330 ml eaten: "Zuletzt" still counts '
-        'per 100 ml and shows "ml"', (tester) async {
+    searchTest('K54 (A2): $way, a drink of 330 ml eaten: "Zuletzt" shows no '
+        '"ml" and no size', (tester) async {
       await _eatThenOpen(
         tester,
         'Cola',
@@ -91,7 +100,30 @@ void main() {
       );
       final row = rowWith('Zero', or: 'Cola');
       expect(row, findsOneWidget, reason: '"Zuletzt" holds the drink');
-      expect(rightEnd(tester, row, ['Cola', 'Zero']), 'ml');
+      expect(endOf(tester, row, ['Cola', 'Zero']), '');
+      expectTitle(tester, row, ['Cola', 'Zero']);
+      expectNoBasisInRows(tester);
     });
   }
+
+  searchTest('K54: Vorrat, the plus on that drink row asks in ml, so '
+      '"Zuletzt" still counts per 100 ml though the row shows no "ml"', (
+    tester,
+  ) async {
+    await _eatThenOpen(
+      tester,
+      'Cola',
+      'Zero',
+      foodHit('Cola', brand: 'Zero', size: '330 ml', nutrition: fullLabel(1)),
+      'Vorrat',
+    );
+    final plus = find.bySemanticsLabel(RegExp('dazunehmen'));
+    expect(plus, findsOneWidget, reason: 'the plus of the row');
+    await tester.tap(plus);
+    await settle(tester);
+
+    expect(find.text('Wie viel Cola?'), findsOneWidget);
+    expect(find.text('500 ml'), findsOneWidget);
+    expect(find.text('500 g'), findsNothing);
+  });
 }
