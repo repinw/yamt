@@ -4,6 +4,7 @@ import 'dart:developer' show log;
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/features/cookbook_new/application/recipe_ai_runs.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_version_repository.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
@@ -24,21 +25,10 @@ RecipeEstimateService recipeEstimateService(Ref ref) => RecipeEstimateService(
   runs: ref.watch(recipeEstimateRunsProvider),
 );
 
-/// Recipe estimate runs.
+/// The recipe estimate runs of this app run, by version, recipe, portions,
+/// and lines; a changed line or portion count is a new key.
 @Riverpod(keepAlive: true)
-RecipeEstimateRuns recipeEstimateRuns(Ref ref) => RecipeEstimateRuns();
-
-/// What this app run knows about recipe estimates, by version, recipe,
-/// portions, and lines. It outlives the short-lived [RecipeEstimateService], so
-/// all its callers share it. Nothing of it is stored.
-class RecipeEstimateRuns {
-  /// The estimates running now, which a caller for the same key joins.
-  final running = <String, Future<bool>>{};
-
-  /// The keys whose AI answer could not be used, which are not asked again
-  /// in this app run. A changed line or portion count is a new key.
-  final unusable = <String>{};
-}
+RecipeAiRuns recipeEstimateRuns(Ref ref) => RecipeAiRuns();
 
 /// Gives a saved recipe, or one of its versions, the AI's rough nutrition per
 /// portion and a weight per ingredient line, so the cook can plan before any
@@ -57,7 +47,7 @@ class RecipeEstimateService {
   final RecipeVersionRepository _versions;
   final RecipeEstimateRepository _estimates;
   final DateTime Function() _clock;
-  final RecipeEstimateRuns _runs;
+  final RecipeAiRuns _runs;
 
   /// Estimates the saved recipe [recipeId], or its version [versionId], unless
   /// its estimate already fits its ingredient lines and portions
@@ -91,15 +81,7 @@ class RecipeEstimateService {
       return true;
     }
     final key = [?versionId, recipe.recipeEstimateKey].join('|');
-    if (_runs.unusable.contains(key)) {
-      return false;
-    }
-    return await (_runs.running[key] ??= _askAndSave(recipe, versionId, key)
-        .whenComplete(() {
-          // Not returned: whenComplete would wait for it, and it is this
-          // future.
-          unawaited(_runs.running.remove(key));
-        }));
+    return await _runs.join(key, () => _askAndSave(recipe, versionId, key));
   }
 
   Future<bool> _askAndSave(
