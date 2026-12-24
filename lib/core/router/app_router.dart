@@ -51,11 +51,30 @@ Raw<GoRouter> appRouter(Ref ref) {
     navigatorKey: navigatorKey,
     observers: [routeObserver],
     initialLocation: AppRoutes.root,
-    refreshListenable: refreshListenable,
     redirect: (context, state) => appRouterRedirect(ref, state),
     routes: buildAppRoutes(ref),
   );
-  ref.onDispose(router.dispose);
+
+  // A refresh makes go_router decode its open pages again, which loses the
+  // `extra` of each page and the future of its `push`. So the router only
+  // refreshes when the redirect leads away from the current location.
+  void refreshIfRedirected() {
+    final location = router.routerDelegate.currentConfiguration;
+    if (location.isNotEmpty) {
+      final target = appRouterRedirect(
+        ref,
+        router.configuration.buildTopLevelGoRouterState(location),
+      );
+      if (target == null || target == location.uri.toString()) return;
+    }
+    router.refresh();
+  }
+
+  refreshListenable.addListener(refreshIfRedirected);
+  ref.onDispose(() {
+    refreshListenable.removeListener(refreshIfRedirected);
+    router.dispose();
+  });
   return router;
 }
 
