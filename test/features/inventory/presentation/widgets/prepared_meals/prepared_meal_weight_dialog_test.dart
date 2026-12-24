@@ -57,7 +57,7 @@ void main() {
     expect(_save(tester).onPressed, isNull);
 
     await _type(tester, '1000');
-    expect(find.text('Not heavier than the empty container'), findsOneWidget);
+    expect(find.text('Not heavier than the empty pot'), findsOneWidget);
     expect(_save(tester).onPressed, isNull);
 
     await _type(tester, '1730');

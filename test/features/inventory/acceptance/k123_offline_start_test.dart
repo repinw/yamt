@@ -210,11 +210,11 @@ void main() {
         expect(portionFieldText(tester), 'Becher (150 g)');
         expect(numberText(tester), '1');
         expect(numberSelected(tester), isTrue);
-        expect(await listOf(tester), contains('Becher 150 g'));
+        expect(await listOf(tester), contains('Becher (150 g)'));
         await _closeApp(tester);
 
         await _openPage(tester, phone);
-        expect(await listOf(tester), contains('Becher 150 g'));
+        expect(await listOf(tester), contains('Becher (150 g)'));
       });
     });
   }

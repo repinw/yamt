@@ -57,7 +57,7 @@ void main() {
       expect(portionFieldText(tester), 'Brotscheibe (40 g)');
       expect(await listOf(tester), [
         'Gramm',
-        'Brotscheibe 40 g',
+        'Brotscheibe (40 g)',
         '+ Neue Portion',
       ]);
     });

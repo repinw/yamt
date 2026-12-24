@@ -118,13 +118,22 @@ Finder removeKeyOf(String itemId) => find.byWidgetPredicate(
   description: 'the x of $itemId',
 );
 
-/// Closes the meal's detail page and opens it again.
-Future<void> reopenMeal(WidgetTester tester) async {
-  // The first back may only close the keyboard (K138).
-  for (var i = 0; i < 3 && find.byKey(mealEditOpenKey).evaluate().isEmpty; i++) {
+/// Goes back from the meal's pages to the Vorrat. The first back may only
+/// close the keyboard (K138), so it goes back until the Vorrat shows.
+Future<void> backToVorrat(WidgetTester tester) async {
+  for (
+    var i = 0;
+    i < 3 && find.byKey(mealEditOpenKey).evaluate().isEmpty;
+    i++
+  ) {
     await tester.binding.handlePopRoute();
     await settle(tester);
   }
+}
+
+/// Closes the meal's detail page and opens it again.
+Future<void> reopenMeal(WidgetTester tester) async {
+  await backToVorrat(tester);
   await openMeal(tester);
 }
 

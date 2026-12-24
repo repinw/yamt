@@ -28,8 +28,7 @@ Future<MealEditApp> _weighedMeal(WidgetTester tester) async {
     findsOneWidget,
     reason: 'the weighed meal offers "Gewicht ändern"',
   );
-  await tester.binding.handlePopRoute();
-  await settle(tester);
+  await backToVorrat(tester);
   await openEditor(tester);
   return app;
 }
