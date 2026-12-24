@@ -2246,7 +2246,7 @@ rows; it is older than the Answers 2026-12-23, which win (session decision
 | Vorrat "Skyr Natur", 97 g left, no pack size known, "Portion" 150 g, last time 50 g | Gramm · Zuletzt 50 g · Alles 97 g · + Neue Portion; the 150 g portion is left out, it is more than is left | G4 |
 | Vorrat "Milch", 1000 ml pack, 600 ml left, last time 200 ml                 | Milliliter · ¼ Packung 250 ml · ½ Packung 500 ml · Zuletzt 200 ml · Alles 600 ml · + Neue Portion; no "Packung 1000 ml" (more than is left) | proposal; package rows: session decision 2026-12-24 |
 | Vorrat "Eier", 10 Stück, no pack size known, weight per piece 60 g known    | Gramm · Stück 60 g · Alles 10 Stück · + Neue Portion                       | proposal |
-| Vorrat "Eier", 10 Stück, no pack size known, no weight per piece known      | Stück · Alles 10 Stück · + Neue Portion; no "Gramm"; the head shows "– kcal" (K127) | Answers 2026-12-23; list: proposal |
+| Vorrat "Eier", 10 Stück, no pack size known, no weight per piece known      | Stück · Alles 10 Stück · + Neue Portion; no "Gramm"; the head has no kcal strip, the picture takes its room (K127) | Answers 2026-12-23; list: proposal |
 | Vorrat "Skyr Natur", packs of 500 g, 1000 g left, "Portion" 150 g, never eaten | Gramm · ¼ Packung 125 g · Portion 150 g · ½ Packung 250 g · Packung 500 g · Alles 1000 g · + Neue Portion | Answers 2026-12-23; order: proposal |
 | Vorrat "Skyr Natur", one pack of 500 g, 500 g left, never eaten             | Gramm · ¼ Packung 125 g · ½ Packung 250 g · Alles 500 g · + Neue Portion; no "Packung 500 g" (same as "Alles") | proposal |
 | Vorrat "Skyr Natur", one pack of 500 g, 200 g left, never eaten             | Gramm · ¼ Packung 125 g · Alles 200 g · + Neue Portion; "½ Packung" and "Packung" are more than is left | proposal |
@@ -2299,7 +2299,7 @@ Given: "Apfel" from the search, 58 kcal per 100 g, today, Snack.
 | "Klein (90 g)" | 2           | "Ins Tagebuch"            | "104 kcal"              | 180 g, counted as 2× "Klein"   |
 | "Klein (90 g)" | 1,5         | "Ins Tagebuch"            | "78 kcal"               | 135 g, counted as 1,5× "Klein" |
 | "Gramm"        | 250         | "Ins Tagebuch"            | "145 kcal"              | 250 g, no counted portion      |
-| "Gramm"        | empty, or 0 | "Ins Tagebuch", cannot be tapped | as the table     | nothing                        |
+| "Gramm"        | empty, or 0 | "Ins Tagebuch", cannot be tapped | as the table's Brennwert row; no strip where it has no value (K127) | nothing                        |
 
 (Changed 2026-12-24, K139: the kcal moved from the main button to the head.)
 
@@ -2361,7 +2361,8 @@ A food in ml shows "ml" after "Menge" (proposal).
 A food counted in pieces whose weight is not known gets it here (Answers
 2026-12-23, "Ja, dort"):
 Given: "Eier" in the Vorrat, 10 Stück, no weight per piece; the field reads
-"Stück", 2 typed; the head shows "– kcal" (K127).
+"Stück", 2 typed; the head has no kcal strip, the picture takes its room
+(K127).
 When: I tap "+ Neue Portion", type the name "Stück" and the Menge 60, and
 tap "Speichern".
 Then: the field reads "Stück (60 g)", the number "1" is selected, and the
@@ -2873,7 +2874,16 @@ of the piece, 14 dp away, the name, and under the name one small grey line
 Changed 2026-12-24 (user, "auch oben, da fehlt kcal"; picture
 `kopf-mit-kcal.png`, boards P1-foto, P1-icon, P1-lang, S-gericht): the
 picture was a 112 square; now it is 112 × 88 over the kcal strip. Without a
-strip (K127, K131) the picture fills the whole 112 square.
+strip (unknown kcal K127, large text K131) the picture takes the room of the
+strip too: 112 × 116, so nothing below it moves when the kcal become known
+(session decision 2026-12-24, user may object; as L2 of `lib/core/widgets`;
+before: "fills the whole 112 square").
+Picture and strip are the app's shared piece "picture with kcal bar" of
+`lib/core/widgets` (its criteria L1–L7, commit 966335c04, also used by the
+search rows). Its inner look (one shape, colours, hairline, text size,
+screen reader) is set there and not repeated here; these criteria set only
+what the head gives it: 112 wide, picture 88 + strip 28, corners 16
+(changed 2026-12-24, orchestrator).
 The name is large: 26 at text size 1.0 (boards P1-foto, P1-icon); a long
 name may be a little smaller, not below 22 at text size 1.0 (board P1-lang);
 it shows every word (K58, K129), and a word too long for its line makes it
@@ -2889,7 +2899,7 @@ smaller (K116).
 | diary entry "Banane"                         | "Banane"                       | the drawn banana on a tile                  |
 | plan of "Haferflocken" for tomorrow          | "Haferflocken"                 | its photo                                   |
 | Kombinieren: "Gouda" with "Brot" added       | the meal name as today, e.g. "Gouda + Brot" | the foods together (K133)      |
-| KI estimate page                             | the estimate's name            | as today, in the 112 square                 |
+| KI estimate page                             | the estimate's name            | as today, in the picture of the piece (K125) |
 
 And: what the head shows besides name and line stays as today: the line that
 is no brand above the name of the KI estimate page; a tap on a picture
@@ -2972,8 +2982,9 @@ Retired 2026-12-24: "Must not: kcal in the head" (user, "auch oben, da fehlt
 kcal").
 
 The kcal in the head (changed 2026-12-24; user "auch oben, da fehlt kcal";
-picture `kopf-mit-kcal.png`): under the picture stands the kcal strip, light,
-with the kcal in dark bold type, e.g. "170 kcal". Its kcal are always the
+picture `kopf-mit-kcal.png`): under the picture stands the kcal strip, the
+shared piece of K125 (its colours: L4 of `lib/core/widgets`), e.g.
+"170 kcal". Its kcal are always the
 kcal of the table's Brennwert row (its right column), and follow every key
 and pick with it, for the same amount as the macros (table above).
 (Changed 2026-12-24, user "ja, kcal auf dem knopf weg": the head and the
@@ -2987,15 +2998,26 @@ K139.)
 | cooked meal "Chili sin Carne", "Portion (290 g)", 1     | "157 kcal" (board S-gericht) |
 | Kombinieren, the four foods of board Z1                 | "470 kcal", as its table  |
 | "In den Vorrat", pack 500 g, "Packungen" 2              | "340 kcal", one pack, as the table |
-| "Eier", 2 "Stück", no weight (the table shows "–")      | "– kcal" (proposal)       |
-| a food without any values (no table), or the table has no Brennwert row | no strip; the picture fills the 112 square (proposal, as the search shows a picture without kcal strip) |
+| "Eier", 2 "Stück", no weight (the table shows "–")      | no strip; the picture 112 × 116 (K125); the table keeps its "–" |
+| a food without any values (no table), or the table has no Brennwert row | no strip; the picture 112 × 116 (K125) |
+
+Changed 2026-12-24 (session decision, user may object; the shared piece
+wins, L2 of `lib/core/widgets`, so search and eat pages look the same):
+unknown kcal show no strip; "– kcal" never stands in a strip. Before: Eier
+showed "– kcal", and the picture filled the 112 square.
 
 The strip uses whole kcal with a dot for thousands, "3.480 kcal", as the
 table; the text stays whole on one line (proposal).
-Light mode: the strip stays light with dark type and must stand out clearly
-from the page behind it, as the fill of K119 does (proposal).
+Light mode: the strip is dark with light type, the dark theme turned round
+(board P1-lang; L4 of `lib/core/widgets`: bar in the text colour, kcal in
+the background colour). Retired 2026-12-24: "the strip stays light with
+dark type" (orchestrator, board P1-lang and the shared piece, commit
+966335c04).
 Large text (macros in rows, K131): no strip; the kcal stand as the first
-row "Brennwert 170 kcal" above "Fett" (proposal).
+row "Brennwert 170 kcal" above "Fett" (proposal); the picture is 112 × 116
+(K125). With unknown kcal the row reads "Brennwert –", as the table (session
+decision 2026-12-24, user may object). L5 of `lib/core/widgets` (the bar
+grows with the text) applies to the list rows (K134) only.
 
 ### K128 – The head stays; the rest scrolls below it
 Source: User 2026-12-24 (finding 11: "einen header … der immer zu sehen
@@ -3100,9 +3122,11 @@ colour, the word on the left, the value on the right; the three switch
 together. The arrangement depends on text size and phone width only, never
 on the value shown, so typing never switches it (K128) (proposal).
 Changed 2026-12-24 (kcal in the head, K127; proposal): in rows the picture
-has no kcal strip and fills its 112 square; the first row is "Brennwert" with
-the kcal, e.g. "Brennwert 170 kcal", in the table's ink colour, then "Fett",
-"Kohlenhydrate", "Eiweiß". Side by side, the kcal stand in the strip under
+has no kcal strip and is 112 × 116 (K125; before: "fills its 112 square",
+changed 2026-12-24, session decision, user may object); the first row is
+"Brennwert" with the kcal, e.g. "Brennwert 170 kcal", or "Brennwert –" with
+unknown kcal, in the table's ink colour, then "Fett", "Kohlenhydrate",
+"Eiweiß". Side by side, the kcal stand in the strip under
 the picture.
 Must not: "Kohlenhydrat/e" or any word broken inside; a value split from its
 "g" or "kcal"; "…"; overflow; kcal both in a strip and in a row.
@@ -3148,7 +3172,7 @@ Z1 (four tiles: letter "K", drawn corn, tomato, onion); today's collage (one
 to four photos: two side by side, three or four in a grid; foods without a
 photo left out; an own photo wins). The rows marked "proposal": proposal.
 Rule: a meal of several foods without a photo of its own shows its foods in
-the 112 square, each as its photo, else its drawn icon, else its first
+the picture of the piece (K125), each as its photo, else its drawn icon, else its first
 letter on a tile, with a thin gap (2 dp) between the tiles. Foods count in
 the order of its ingredient list (proposal). An own photo of the meal wins,
 as today.
@@ -3182,7 +3206,8 @@ Where the foods come from (one row per way they come to exist):
 
 Changed 2026-12-24 (kcal strip, K125, K127): the tiles fill the picture,
 112 wide and 88 high, above the kcal strip; without a strip (K127, K131)
-they fill the whole 112 square. Board S-gericht and `kopf-mit-kcal.png`
+they fill 112 × 116 (K125; changed 2026-12-24 from "the whole 112 square",
+session decision, user may object). Board S-gericht and `kopf-mit-kcal.png`
 show four tiles over "157 kcal".
 Must not: a food without a photo left out of the square; the tilted,
 overlapping pictures on Kombinieren; a tile under the kcal strip.
@@ -3204,9 +3229,13 @@ Kohlenhydrate, 19 g Eiweiß), Mais 140 g, Tomaten, gehackt 400 g, Zwiebel
 Then: each ingredient is one row.
 - Left one piece with corners 10: on top its picture, 36 high, filling the
   piece's width (its photo, else its drawn icon, else its first letter,
-  K133); right below it a light strip, 18 high, with "252 kcal" in dark bold
-  type. All strips of one list are equally wide, as wide as the longest kcal
-  text of the list needs, at least 60 dp.
+  K133); right below it the kcal strip, 18 high, with "252 kcal". Picture
+  and strip are the shared piece of K125 (`lib/core/widgets` L1–L7: look,
+  colours, text); this row gives it picture 36 + strip 18 and corners 10.
+  All strips of one list are equally wide, by the shared calculation (L6 of
+  `lib/core/widgets`: the longest kcal text of the list with room). Retired
+  2026-12-24: "at least 60 dp" (session decision, user may object: the
+  shared piece wins).
 - Right of it, line 1: the name. Line 2, at the height of the strip: "F 1,2",
   "KH 36", "E 19" in fixed columns, one under the other from row to row; the
   letter grey, the number in the fat, carbs or protein colour, without "g".
@@ -3233,8 +3262,9 @@ and grows wider with it; the F, KH, E columns may wrap under the name, each
 part ("KH 36") whole; the amount stays on one line; nothing overflows. How
 the search arranges its row at large text is open there; whichever it
 decides, both rows follow the same rule.
-And in light mode (proposal): the strip stays light with dark type and
-stands out clearly from the light card, as the fill of K119.
+And in light mode: the strip is dark with light type, as in the head (K127,
+L4 of `lib/core/widgets`). Retired 2026-12-24: "the strip stays light with
+dark type" (orchestrator, board P1-lang and commit 966335c04).
 Must not: kcal right of the amount (today on Kombinieren); kcal in line 2;
 a row without a picture; the macros in another order; strips of different
 widths in one list.
@@ -3338,7 +3368,7 @@ full-width filled buttons (proposal).
 | ------------------------------------------------- | ------------------------------------------------------ |
 | eat page of "Speisequark", "Gramm", 250           | "Ins Tagebuch"; no "170 kcal" on it                    |
 | eat page of the cooked meal "Chili sin Carne"     | "Ins Tagebuch"; no kcal                                |
-| "Eier", 2 "Stück", no weight                      | "Ins Tagebuch"; no "– kcal" on it                      |
+| "Eier", 2 "Stück", no weight                      | "Ins Tagebuch"; no kcal and no "–" on it (the head has no strip, K127) |
 | "In den Vorrat"                                   | its text, no kcal (as today)                           |
 | diary entry "Haferflocken", unchanged / 80 typed  | "Nochmal" / "Speichern"; no kcal on either (diary AM1) |
 | plan page of a planned row                        | its text, no kcal                                      |
