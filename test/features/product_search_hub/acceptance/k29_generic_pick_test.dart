@@ -123,8 +123,9 @@ void main() {
       expect(item.servingQuantity, 125);
     });
 
-    searchTest('K29: a food of the Vorrat without an amount swapped for '
-        'Apfel takes 1 piece of 125 g', (tester) async {
+    searchTest('K29 (K73): a food of the Vorrat without an amount swapped '
+        'for Apfel asks "Wie viel Apfel?" after "Ersetzen", never takes 1 '
+        'piece of 125 g', (tester) async {
       final replaced = _withoutAmount();
       final handed = await openToPick(
         tester,
@@ -137,10 +138,8 @@ void main() {
       expect(handed.closed, isFalse, reason: 'the values page comes first');
       await tapErsetzen(tester);
 
-      final item = handed.food!.item;
-      expect(item.amountUnit, InventoryAmountUnit.piece);
-      expect(item.initialAmount / item.amountScale, 1);
-      expect(item.servingQuantity, 125);
+      expect(find.text('Wie viel Apfel?'), findsOneWidget);
+      expect(handed.closed, isFalse, reason: 'it waits for the answer');
     });
 
     searchTest('K29: a food of the Vorrat without an amount swapped for '

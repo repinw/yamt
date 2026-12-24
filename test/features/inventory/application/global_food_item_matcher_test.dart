@@ -374,8 +374,6 @@ void main() {
 
     expect(candidates, isEmpty);
     expect(repository.calls, isEmpty);
-    expect(matcher.defaultSelectionFor(candidates), isNull);
-    expect(matcher.defaultSelectionNeedsReviewFor(candidates), isFalse);
   });
 
   test('lookUpCandidates maps OFF results into review candidates', () async {
@@ -417,8 +415,6 @@ void main() {
     expect(candidates.first.item.imageUrl, isNotNull);
     expect(candidates.first.item.packageWeight, '110 ml');
     expect(candidates.first.item.nutrition?.per100Kcal, 215);
-    expect(matcher.defaultSelectionFor(candidates), 'off-4061458029995');
-    expect(matcher.defaultSelectionNeedsReviewFor(candidates), isFalse);
   });
 
   test('lookUpCandidates reports sourceFailed for a failing catalog', () async {
@@ -971,7 +967,6 @@ void main() {
 
       expect(candidates, hasLength(1));
       expect(candidates.first.item.id, 'aldi-milk');
-      expect(matcher.defaultSelectionFor(candidates), 'aldi-milk');
     },
   );
 

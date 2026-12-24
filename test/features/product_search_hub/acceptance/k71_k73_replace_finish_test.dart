@@ -29,8 +29,34 @@ String _field(WidgetTester tester, String key) => tester
     .controller
     .text;
 
-/// Fills what the form still asks for and taps its finishing button.
-Future<void> _finishForm(WidgetTester tester) async {
+/// Fills what the form still asks for and taps its finishing button. With
+/// [size] the package size is typed when the field is empty (K73: a product
+/// without a size is asked for it), and an empty barcode gets a code.
+Future<void> _finishForm(WidgetTester tester, {String? size}) async {
+  if (size != null &&
+      _field(tester, 'receipt_review_manual_weight_field').isEmpty) {
+    await tester.enterText(
+      find.byKey(const Key('receipt_review_manual_weight_field')),
+      size,
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+    // The unit field offers g and ml: take g.
+    const unit = Key('receipt_review_manual_weight_unit_field');
+    if (find
+        .descendant(of: find.byKey(unit), matching: find.text('ml'))
+        .evaluate()
+        .isNotEmpty) {
+      await tester.tap(find.byKey(unit));
+      await tester.pump();
+    }
+  }
+  if (size != null) {
+    await tester.enterText(
+      find.byKey(const Key('receipt_review_manual_barcode_field')),
+      '4012345678901',
+    );
+    await tester.pump(const Duration(milliseconds: 100));
+  }
   for (final key in [
     'receipt_review_manual_saturated_fat_field',
     'receipt_review_manual_sugar_field',
@@ -115,7 +141,8 @@ void main() {
           others: [vorratFood('Skyr', brand: 'Milbona', id: 'skyr-2')],
         );
         await typeSearch(tester, 'Skyr');
-        await tapRowName(tester, 'Skyr');
+        // The own pack's title is the brand, "Milbona" (S50, K17).
+        await tapRowName(tester, 'Milbona');
         return app;
       },
       'a hit without values': (tester) async {
@@ -148,7 +175,7 @@ void main() {
           findsOneWidget,
         );
         expect(find.text('Erstellen'), findsNothing);
-        expect(app.vorrat.items, [before], reason: 'nothing replaced yet');
+        expect(app.itemOf('apfel-1'), before, reason: 'nothing replaced yet');
       });
     }
 
@@ -235,7 +262,7 @@ void main() {
           ),
           reason: 'kcal, F, KH, E in this order',
         );
-        expect(sheet, findsOneWidget, reason: 'the sheet stays below');
+        expect(sheetBelow, findsOneWidget, reason: 'the sheet stays below');
         expect(app.vorrat.items, [before]);
         for (final not in ['Planen', 'Ins Tagebuch']) {
           expect(find.text(not), findsNothing);
@@ -386,7 +413,8 @@ void main() {
     });
 
     searchTest('K73: "Reis, roh" 1000 g replaced by Langkornreis, Ja! with '
-        'no size: 1000 g (GF9)', (tester) async {
+        'no size: the form asks for the size and the item takes the 750 g I '
+        'enter', (tester) async {
       final app = await openReplace(
         tester,
         item: vorratFood('Reis, roh', id: 'reis-1', left: 1000),
@@ -400,11 +428,11 @@ void main() {
       );
       await typeSearch(tester, 'Langkornreis');
       await tapRowName(tester, 'Ja!');
-      await _finishForm(tester);
+      await _finishForm(tester, size: '750');
 
       final item = app.itemOf('reis-1');
       expect(item.name, 'Langkornreis');
-      expect(item.currentAmount, 1000);
+      expect(item.weight, contains('750'));
       expect(item.amountUnit, InventoryAmountUnit.gram);
     });
 
@@ -423,7 +451,7 @@ void main() {
       await tapErsetzen(tester);
 
       expect(find.text('Wie viel Banane?'), findsOneWidget);
-      expect(sheet, findsOneWidget, reason: 'nothing closed yet');
+      expect(sheetBelow, findsOneWidget, reason: 'nothing closed yet');
       expect(app.vorrat.items, [unknown], reason: 'nothing handed back');
 
       await phoneBack(tester);

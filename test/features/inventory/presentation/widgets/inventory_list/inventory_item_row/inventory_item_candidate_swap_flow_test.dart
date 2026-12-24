@@ -3,12 +3,8 @@ import 'package:yamt/features/inventory/application/'
     'global_food_item_matcher.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
-import 'package:yamt/features/inventory/domain/global_food_item.dart';
-import 'package:yamt/features/inventory/domain/global_food_match_candidate.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
-import 'package:yamt/features/inventory/domain/'
-    'receipt_review_item_draft.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_item_row/inventory_item_candidate_swap_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
@@ -20,94 +16,6 @@ import '../../../../support/generic_food_ways_support.dart'
     show plainFoodResult, serverApfel;
 
 void main() {
-  group('buildInventoryItemCandidateSwapRequestFromCandidate', () {
-    test('returns selected candidate and preserves source item weight', () {
-      final sourceItem = _item(weight: '500 g');
-      final candidateItem = _globalFoodItem(id: 'candidate-1');
-      final draft = ReceiptReviewItemDraft(
-        item: sourceItem,
-        candidates: <GlobalFoodMatchCandidate>[
-          GlobalFoodMatchCandidate(
-            item: candidateItem,
-            score: 10,
-            reason: GlobalFoodMatchReason.nameExact,
-            requiresPersistence: true,
-          ),
-        ],
-      );
-
-      final request = buildInventoryItemCandidateSwapRequestFromCandidate(
-        draft: draft,
-        candidateId: 'candidate-1',
-        sourceItem: sourceItem,
-      );
-
-      expect(request?.resolvedProduct, candidateItem);
-      expect(request?.sharing.catalogProduct, isTrue);
-      expect(request?.weight, '500 g');
-    });
-
-    test(
-      'falls back to candidate package weight when source weight is empty',
-      () {
-        final sourceItem = _item();
-        final candidateItem = _globalFoodItem(
-          id: 'candidate-1',
-          packageWeight: '750 ml',
-        );
-        final draft = ReceiptReviewItemDraft(
-          item: sourceItem,
-          candidates: <GlobalFoodMatchCandidate>[
-            GlobalFoodMatchCandidate(
-              item: candidateItem,
-              score: 10,
-              reason: GlobalFoodMatchReason.nameExact,
-            ),
-          ],
-        );
-
-        final request = buildInventoryItemCandidateSwapRequestFromCandidate(
-          draft: draft,
-          candidateId: 'candidate-1',
-          sourceItem: sourceItem,
-        );
-
-        expect(request?.weight, '750 ml');
-      },
-    );
-
-    test('returns null for empty or unknown candidate ids', () {
-      final sourceItem = _item();
-      final draft = ReceiptReviewItemDraft(
-        item: sourceItem,
-        candidates: <GlobalFoodMatchCandidate>[
-          GlobalFoodMatchCandidate(
-            item: _globalFoodItem(id: 'candidate-1'),
-            score: 10,
-            reason: GlobalFoodMatchReason.nameExact,
-          ),
-        ],
-      );
-
-      expect(
-        buildInventoryItemCandidateSwapRequestFromCandidate(
-          draft: draft,
-          candidateId: null,
-          sourceItem: sourceItem,
-        ),
-        isNull,
-      );
-      expect(
-        buildInventoryItemCandidateSwapRequestFromCandidate(
-          draft: draft,
-          candidateId: 'missing',
-          sourceItem: sourceItem,
-        ),
-        isNull,
-      );
-    });
-  });
-
   group('buildInventoryItemCandidateSwapRequestFromManualResult', () {
     test(
       'maps selected OFF product through matcher and keeps inventory weight',
@@ -290,17 +198,5 @@ InventoryItem _item({
     entryDate: DateTime.utc(2026),
     storeName: 'Store',
     quantity: 1,
-  );
-}
-
-GlobalFoodItem _globalFoodItem({
-  required String id,
-  String packageWeight = '1 kg',
-}) {
-  return GlobalFoodItem.create(
-    id: id,
-    name: 'Candidate',
-    now: DateTime.utc(2026),
-    packageWeight: packageWeight,
   );
 }
