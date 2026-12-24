@@ -2229,6 +2229,12 @@ When: on "Eier" without a weight I save 2 without entering one.
 Then: the diary gets "2 Stück Eier" without kcal, and the Vorrat loses 2
 Stück, as an egg without a weight is eaten today (proposal 2026-12-23, user
 may object).
+And: "Eier" without a weight cannot join a combined meal ("Mit anderem
+Lebensmittel kombinieren"); the existing snack bar says so (session
+decision 2026-12-24, user may object).
+And: a stock of whole pieces takes a started piece as a whole one, on the
+eat page and when a plan is eaten: 1,2 Stück takes 2 Stück from the stock
+(session decision 2026-12-24, user may object).
 
 ### K106 – Picking from the portion list
 Source: boards N1, N4 and board D (a picked portion starts at 1, "Gramm"
@@ -2271,6 +2277,8 @@ And: the diary row of the "2" entry shows "2×", as diary L8 says.
 And: an entry from the Vorrat takes the same grams from the stock.
 Must not: a red error text under an empty number; the grey button is
 enough.
+And: the arrow beside "Planen" (K29) is locked too while the amount is not
+valid (session decision 2026-12-24, user may object).
 
 ### K108 – "+ Neue Portion" opens the new portion in the dock
 Source: User 2026-12-23 ("Ja, so"; "die zahl ist plötzlich rechts": the
@@ -2324,7 +2332,11 @@ What a named portion is (session decision 2026-12-24, user may object):
 - it belongs to the food (same name and brand), not to one pack: a new
   pack of "Bio Magerquark Natur" lists "Schüssel 250 g" too;
 - a food can have several; they stay when I later eat other amounts;
-- only I see them, not the others of my household;
+- only I see them, not the others of my household; their names are never
+  shared with other users, and names shared earlier are not shown. Only a
+  weight the food itself knows (its own piece weight, a counted portion of
+  a plain food) is shared, without a name (session decision 2026-12-24,
+  user may object);
 - the same name again replaces the older one: "Schüssel" with 300 after
   "Schüssel" with 250 leaves one row "Schüssel 300 g".
 When: saving the portion fails.
@@ -2453,6 +2465,9 @@ A meal whose pot must be weighed today: the field for the pot weight stands
 directly above the number in the dock and has the keyboard first; after it,
 the number gets it. A meal that need not be weighed today opens ready with
 the number (proposal).
+While I type the pot weight, the portions I entered stay: 4 portions, empty
+pot 155 g, typing 1640 gives "Portion (371 g)" (session decision 2026-12-24,
+user may object).
 
 ### K112 – "Anders teilen" is the last row of a cooked meal's list
 Source: User 2026-12-23 ("Ja, dorthin"); #321, 2026-12-23; K82–K84.
@@ -2615,7 +2630,8 @@ And: the selected number (K103) stays readable on the fill.
 Phone only: whether the fill reads clearly on the phone in light mode.
 
 ### K120 (Look): The unit of a new portion stands on the line of the number
-Source: Finding 2026-12-24 (#1062: the "g" sits higher than the "250").
+Source: the orchestrator's finding in the re-test of the search, 2026-12-24
+(#1062: the "g" sits higher than the "250").
 Applies to: the field "Menge" of "Neue Portion" (K108), at text size 1.0
 and 2.0.
 The unit ("g", "ml") stands on the same baseline as the number and stays at
@@ -2623,8 +2639,8 @@ the right end of the field, also without focus and while "Menge" is empty.
 "Menge" stays as high as "Name".
 
 ### K121 (Look): The unit of the inedible share stands on the line of the number
-Source: Finding 2026-12-24 (#1062, the same check as K120 on the other units
-of the eat page).
+Source: the orchestrator's finding in the re-test of the search, 2026-12-24
+(#1062, the same check as K120 on the other units of the eat page).
 Applies to: the field of "Nicht essbaren Anteil abziehen" (K118), at text
 size 1.0 and 2.0.
 Its label, the number and the unit stand on the same baseline.
