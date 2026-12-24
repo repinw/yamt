@@ -3098,6 +3098,7 @@ The line shows what it shows today, with these words:
 | "In den Vorrat", pack 500 g                           | "Gutes Land · Packung: 500 g", today's words, as "Stück: 125 g" |
 | "In den Vorrat", generic "Apfel" counted in pieces    | "Stück: 125 g" (search S51)            |
 | diary entry page, plan page                           | as today (the brand, or that the values are estimated, or the kind of meal); no stock |
+| diary entry of one cooked meal, no brand              | "Mahlzeit" (English "Meal"), not "Mahlzeiten" (orchestrator, render of 2026-12-24; proposal) |
 | Kombinieren, the four foods of board Z1               | "4 Zutaten · 870 g"                    |
 | Kombinieren, one food in g left in it                 | "1 Zutat · 140 g" (proposal)           |
 | Kombinieren, 200 g "Haferflocken" and 300 ml "Milch"  | "2 Zutaten · 200 g + 300 ml", as the meal table joins units (proposal) |
@@ -3310,6 +3311,15 @@ change the foods):
 Given: "Chili sin Carne" eaten as 1 portion; I open its diary entry.
 Then: the list "Zutaten" stands open with every food as a row of list A
 (K134), without my tap; the amounts are the amounts of the entry.
+
+Which amounts the rows show (session decision 2026-12-24, user may object):
+
+| Page                                                        | Amounts of the rows                                   | e.g. Kidneybohnen |
+| ----------------------------------------------------------- | ----------------------------------------------------- | ----------------- |
+| the Vorrat page of a cooked meal                            | those of the whole meal                               | 240 g             |
+| a combined meal opened only to eat                          | those of what I eat now; they follow my typing        | 80 g for a third  |
+| diary entry page of a meal                                  | those of the entry                                    | as saved          |
+
 Must not: a header or arrow that folds the list on any head page; a list that
 starts closed; an X or an add row on these four pages.
 Not covered: the cookbook's cooked meal summary (cookbook, out of scope).
@@ -3460,6 +3470,12 @@ And: "Planen" never vanishes while I type; it stays in its place, locked
 or not.
 And: the dock keeps its height while I type; it may change only when the
 error line comes or goes, not with each key.
+And: while the error line shows, it takes the place of the reminder above
+the field ("Seit dem letzten Wiegen kann Wasser verdunstet sein. …"), so
+the dock does not grow and the head stays whole: with the keyboard open at
+text size 1.0 the words "Fett", "Kohlenhydrate" and "Eiweiß" under the
+numbers stay readable (orchestrator, render of 2026-12-24; proposal).
+Must not: the table covers the names of the macros.
 
 ### K143 (Look): "Topf auf der Waage" is a filled field with "g"
 Source: finding 27 (empty, the field was only a line without "g" and did
@@ -3481,10 +3497,11 @@ Source: finding 24 (after "Abbrechen" in "Gewicht ändern" the keyboard
 opened again, though it was closed before); proposal for the other dialogs.
 Rule: a dialog or sheet opened from a head page ("Gewicht ändern", the bin's
 question K113, the X question D6, the delete question of K147) that I close
-with "Abbrechen", system back or a tap beside it leaves the keyboard as it
-was before it opened.
+without the deed (its safe button, e.g. "Behalten"; "Abbrechen" where the
+dialog has one; system back; a tap beside it) leaves the keyboard as it was
+before it opened.
 
-| Before the dialog                    | After "Abbrechen"                          |
+| Before the dialog                    | After closing it without the deed          |
 | ------------------------------------ | ------------------------------------------ |
 | keyboard closed, number at rest (K138) | keyboard closed, number at rest          |
 | keyboard open for the number         | keyboard open for the number, its text as before |
@@ -3537,14 +3554,25 @@ product's portion "Portion" of 40 g.
 Then: in the open portion list the row "Schüssel (250 g)" has a small X at
 its right end; "Portion (40 g)" has none.
 When: I tap the X.
-Then: the app's usual question asks "„Schüssel (250 g)“ löschen?" with
-"Abbrechen" and "Löschen" (English: "Delete “Schüssel (250 g)”?", "Cancel",
-"Delete").
+Then: the app's confirmation dialog opens (decision Dialog, C6–C10 of
+`lib/core/widgets`): the title "„Schüssel (250 g)“ löschen?", under it the
+sentence "Wir nehmen die Portion aus deiner Liste. Dein Tagebuch bleibt,
+wie es ist." (proposal), left "Löschen", right "Behalten" (English:
+"Delete “Schüssel (250 g)”?", "We take the portion off your list. Your
+diary stays as it is.", "Delete", "Keep").
 When: I tap "Löschen".
 Then: the row is gone, the list stays open, and "Schüssel" no longer shows
 for this food on any page.
-When: I tap "Abbrechen" instead.
+When: I tap "Behalten" instead.
 Then: nothing changes; the list stays open (K144).
+When: the delete fails for another reason than a missing connection
+(proposal).
+Then: the row comes back and the message "Portion konnte nicht gelöscht
+werden" (English "Couldn't delete the portion") shows where I can read
+it, not hidden behind the open list or the keyboard.
+(Changed 2026-12-24, orchestrator: the dialog follows the older decision
+Dialog; before it had "Abbrechen" and no sentence.)
+Must not: a button "Abbrechen" in this dialog.
 
 | Case                                                   | What happens                                               |
 | ------------------------------------------------------ | ---------------------------------------------------------- |
