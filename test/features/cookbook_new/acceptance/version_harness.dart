@@ -43,10 +43,12 @@ class VersionApp {
   );
 
   /// Opens the household with [recipes] in the Kochbuch. [store] is the
-  /// Firestore of the versions; the default is a plain one.
+  /// Firestore of the versions; the default is a plain one. [repository] is
+  /// the version repository the app uses; the default reads [store].
   static Future<VersionApp> open({
     List<PreparedMeal> recipes = const [],
     VersionStore? store,
+    RecipeVersionRepository? repository,
   }) async {
     final estimates = FakeVersionEstimates();
     final assignments = FakeVersionAssignments();
@@ -56,7 +58,7 @@ class VersionApp {
       overrides: [
         preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
         recipeVersionRepositoryProvider.overrideWithValue(
-          RecipeVersionRepository(scope: versionStore.scope),
+          repository ?? RecipeVersionRepository(scope: versionStore.scope),
         ),
         recipeEstimateRepositoryProvider.overrideWithValue(estimates),
         recipeAssignmentRepositoryProvider.overrideWithValue(assignments),

@@ -93,6 +93,37 @@ class RecipeVersionRepository {
     }
   }
 
+  /// As [readAll], but asks the server first, so no version is missing that
+  /// only the server holds yet; the local cache answers when that read fails,
+  /// as offline.
+  Future<List<RecipeVersion>> readAllFromServer() async {
+    final collection = _collection;
+    if (collection == null) return const <RecipeVersion>[];
+    await _writeBarrier;
+    try {
+      QuerySnapshot<Map<String, dynamic>> snapshot;
+      try {
+        snapshot = await collection.reference.get();
+      } on FirebaseException catch (error, stackTrace) {
+        if (error.code == 'permission-denied') rethrow;
+        logFailure(
+          'Failed to read the recipe versions from the server.',
+          _logName,
+          error,
+          stackTrace,
+        );
+        snapshot = await collection.reference.get(
+          const GetOptions(source: Source.cache),
+        );
+      }
+      return await _openAll(collection, snapshot);
+    } on FirebaseException catch (error, stackTrace) {
+      if (error.code != 'permission-denied') rethrow;
+      _logDenied(error, stackTrace);
+      return const <RecipeVersion>[];
+    }
+  }
+
   /// Loads the version [id], from the local cache first so it works offline;
   /// `null` when it does not exist. Throws when it does not open or parse.
   Future<RecipeVersion?> load(String id) async {

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_version_repository.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 
+import '../../../helpers/failing_firestore.dart';
 import '../acceptance/version_harness.dart';
 
 RecipeVersion _v(String id, {String name = 'Mit Hähnchenhack'}) =>
@@ -149,15 +150,15 @@ void main() {
 
   test('F23: a denied watch gives an empty list, the Kochbuch works before '
       'the new rules are live', () async {
-    final denied = RecipeVersionRepository(
-      scope: (
-        householdId: 'h1',
-        firestore: DeniedReadsFirestore(),
-        cipher: store.cipher,
-      ),
+    final firestore = FailingFirestore();
+    final repo = RecipeVersionRepository(
+      scope: (await VersionStore.open(firestore)).scope,
     );
+    await repo.save(_v('v1'));
+    await _settle();
+    firestore.failure = permissionDenied();
 
-    expect(await denied.watchAll().first, isEmpty);
+    expect(await repo.watchAll().first, isEmpty);
   });
 
   test('F20: a save, a change, and a delete finish offline, and the phone '
@@ -197,15 +198,15 @@ void main() {
   );
 
   test('F23: a denied read gives an empty list too', () async {
-    final denied = RecipeVersionRepository(
-      scope: (
-        householdId: 'h1',
-        firestore: DeniedReadsFirestore(),
-        cipher: store.cipher,
-      ),
+    final firestore = FailingFirestore();
+    final repo = RecipeVersionRepository(
+      scope: (await VersionStore.open(firestore)).scope,
     );
+    await repo.save(_v('v1'));
+    await _settle();
+    firestore.failure = permissionDenied();
 
-    expect(await denied.readAll(), isEmpty);
+    expect(await repo.readAll(), isEmpty);
   });
 
   test('F20: a change right after a write that a read overtakes starts from '

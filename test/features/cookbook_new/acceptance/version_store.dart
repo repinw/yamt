@@ -99,14 +99,6 @@ class _RejectedBatch implements WriteBatch {
   void update<T>(DocumentReference<T> document, T data) {}
 }
 
-/// A database whose rules do not let anyone read the versions yet: a watch of
-/// them fails with `permission-denied`.
-class DeniedReadsFirestore extends FakeFirebaseFirestore {
-  @override
-  CollectionReference<Map<String, dynamic>> collection(String path) =>
-      _Denied(super.collection(path), denied: false);
-}
-
 /// A database whose batches wait in [waiting] once [holds] is on: a posted
 /// commit that a following read overtakes.
 class HoldingFirestore extends FakeFirebaseFirestore {
@@ -153,59 +145,4 @@ class _HeldBatch implements WriteBatch {
   @override
   void update<T>(DocumentReference<T> document, T data) =>
       _inner.update(document, data);
-}
-
-// ignore: subtype_of_sealed_class, a stand-in that only fails reads.
-class _Denied implements CollectionReference<Map<String, dynamic>> {
-  new(this._inner, {required this.denied});
-
-  final CollectionReference<Map<String, dynamic>> _inner;
-  final bool denied;
-
-  @override
-  DocumentReference<Map<String, dynamic>> doc([String? path]) =>
-      _DeniedDocument(_inner.doc(path));
-
-  @override
-  Stream<QuerySnapshot<Map<String, dynamic>>> snapshots({
-    bool includeMetadataChanges = false,
-    ListenSource source = ListenSource.defaultSource,
-  }) => denied
-      ? Stream.error(
-          FirebaseException(
-            plugin: 'cloud_firestore',
-            code: 'permission-denied',
-          ),
-        )
-      : _inner.snapshots();
-
-  @override
-  Future<QuerySnapshot<Map<String, dynamic>>> get([GetOptions? options]) =>
-      denied
-      ? Future.error(
-          FirebaseException(
-            plugin: 'cloud_firestore',
-            code: 'permission-denied',
-          ),
-        )
-      : _inner.get(options);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnsupportedError('${invocation.memberName}');
-}
-
-// ignore: subtype_of_sealed_class, a stand-in that only opens collections.
-class _DeniedDocument implements DocumentReference<Map<String, dynamic>> {
-  new(this._inner);
-
-  final DocumentReference<Map<String, dynamic>> _inner;
-
-  @override
-  CollectionReference<Map<String, dynamic>> collection(String path) =>
-      _Denied(_inner.collection(path), denied: true);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      throw UnsupportedError('${invocation.memberName}');
 }
