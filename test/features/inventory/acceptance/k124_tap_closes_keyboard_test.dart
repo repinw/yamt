@@ -5,6 +5,7 @@ import '../../product_search_hub/acceptance/search_hub_scenario.dart'
     show searchTest;
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
+import 'eat_head_handles.dart';
 
 // Source: K124 in lib/features/inventory/CRITERIA.md (#1062; user 2026-12-24,
 // "wenn man item öffnet soll man mit reinklicken auf die seite die tatstaur
@@ -41,13 +42,14 @@ Future<void> _expectTapClosesKeyboard(
   Offset Function() point, {
   required String typed,
 }) async {
-  final before = mainText(tester);
+  final before = textOf(tester, eatHeadKcalKey);
   await tester.tapAt(point());
   await dockSettle(tester);
 
   expect(keyboardOpen(tester), isFalse, reason: 'the keyboard is closed');
   expect(numberText(tester), typed, reason: 'the number stays');
-  expect(mainText(tester), before, reason: 'the kcal stay');
+  expect(textOf(tester, eatHeadKcalKey), before, reason: 'the kcal stay');
+  expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
   expectDock(tester);
 }
 

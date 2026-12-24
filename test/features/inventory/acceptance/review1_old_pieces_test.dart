@@ -4,6 +4,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
+import 'eat_head_handles.dart';
 
 // Review 1 of #1062, finding 7: an old Vorrat item counted in pieces without
 // a unit amount (the stock is 6, not 6000): "Brötchen", 6 left, one portion
@@ -36,10 +37,11 @@ void main() {
     await openItemPage(tester, _broetchen());
     await dockEnterNumber(tester, '1,5');
     expect(
-      RegExp('kcal').hasMatch(mainText(tester)),
-      isTrue,
-      reason: 'the main button has its kcal line: ${mainText(tester)}',
+      textOf(tester, eatHeadKcalKey),
+      endsWith('kcal'),
+      reason: 'the head has its kcal strip',
     );
+    expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
     expect(mainEnabled(tester), isTrue, reason: '1,5 stays within 6 pieces');
   });
 
@@ -49,10 +51,11 @@ void main() {
     await openItemPage(tester, _broetchen());
     await dockEnterAmount(tester, '100', unit: 'Gramm');
     expect(
-      RegExp('kcal').hasMatch(mainText(tester)),
-      isTrue,
-      reason: 'the main button has its kcal line: ${mainText(tester)}',
+      textOf(tester, eatHeadKcalKey),
+      endsWith('kcal'),
+      reason: 'the head has its kcal strip',
     );
+    expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
     expect(mainEnabled(tester), isTrue, reason: '100 g are within 6 pieces');
   });
 }

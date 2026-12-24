@@ -41,8 +41,11 @@ const eatDockNewPortionSaveKey = Key('eat_dock_new_portion_save');
 /// stands next to the fields of "Neue Portion", not on the page above.
 const eatDockNewPortionErrorKey = Key('eat_dock_new_portion_error');
 
-/// The photo, icon tile or letter tile in the top right corner (K115).
-const eatPageCornerPictureKey = Key('eat_page_corner_picture');
+/// The old name of the head picture (K115, changed 2026-12-24: it stands left
+/// of the name, no longer in the corner). The key is now the one of
+/// `eat_head_handles.dart` (`eatHeadPictureKey`); the name stays only so that
+/// the widget test `inventory_item_eat_sheet_test.dart` still compiles.
+const eatPageCornerPictureKey = Key('eat_head_picture');
 
 /// The line of the missing values and the card of the page (K118): the part
 /// above the dock, which scrolls.
@@ -256,7 +259,7 @@ Future<List<String>> listOf(WidgetTester tester) async {
 /// The main button.
 Finder get mainButton => find.byKey(eatDockMainButtonKey);
 
-/// What the main button says, with its kcal.
+/// What the main button says (K139: its text only, no kcal).
 String mainText(WidgetTester tester) {
   expect(mainButton, findsOneWidget, reason: 'the dock has its main button');
   return norm(textsUnder(tester, mainButton).join(' '));

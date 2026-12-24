@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
+import 'eat_head_handles.dart';
 
 // Source: K108 in lib/features/inventory/CRITERIA.md (#1062): "+ Neue
 // Portion" opens the new portion in the dock. The amount stands left, the
@@ -221,7 +222,11 @@ void main() {
     expect(portionFieldText(tester), 'Stück (60 g)');
     expect(numberText(tester), '1');
     expect(numberSelected(tester), isTrue);
-    expect(mainText(tester), contains('84 kcal'), reason: '60 g at 140 kcal');
+    expect(
+      textOf(tester, eatHeadKcalKey),
+      '84 kcal',
+      reason: '60 g at 140 kcal',
+    );
     expect(await listOf(tester), contains('Gramm'));
 
     await _leaveAndReopen(tester);

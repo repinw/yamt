@@ -26,6 +26,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../../../../helpers/root_navigator_test_utils.dart';
 import '../../../../../support/prepared_meal_test_data.dart';
 import '../../../acceptance/eat_dock_handles.dart';
+import '../../../acceptance/eat_head_handles.dart';
 
 PreparedMeal _meal() => preparedMealTestData();
 
@@ -209,9 +210,10 @@ void main() {
         .substring(0, 10);
     await _openEat(tester, _meal());
 
-    expect(mainText(tester), contains('133 kcal'));
+    expect(textOf(tester, eatHeadKcalKey), '133 kcal');
+    expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
     await dockEnterNumber(tester, '0.5');
-    expect(mainText(tester), contains('67 kcal'));
+    expect(textOf(tester, eatHeadKcalKey), '67 kcal');
     await _tap(tester, find.byKey(_confirmKey));
 
     expect(find.textContaining('eat:0.5:'), findsOneWidget);
@@ -373,11 +375,7 @@ void main() {
   testWidgets('lists the ingredients scaled to the portions', (tester) async {
     await _openEat(tester, _meal());
 
-    expect(find.text('1 ingredient'), findsOneWidget);
-    expect(find.text('Rice'), findsNothing);
-
-    await _tap(tester, find.byKey(EatComponentsList.toggleKey));
-
+    // K135: the list always stands open, no fold toggle.
     expect(find.text('Rice'), findsOneWidget);
     expect(find.text('33.3 g'), findsOneWidget);
 
