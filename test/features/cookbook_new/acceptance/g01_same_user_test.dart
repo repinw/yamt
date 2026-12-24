@@ -1,7 +1,8 @@
 // G1 of lib/features/cookbook_new/CRITERIA.md over the real household chain:
-// the same user stays signed in, but Firebase reports a new account object
-// or the display name changes, so the profile and the household key load
-// again. The "Gekocht" page, its field and the typing stay meanwhile.
+// the same user stays signed in. A new account object of the same user (a
+// renewed token) loads nothing again; a changed display name makes the
+// profile and the household key load again. Either way the "Gekocht" page,
+// its field and the typing stay.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_state_views.dart';
@@ -40,14 +41,19 @@ void _expectPageStays(WidgetTester tester, G1RealChain chain, int frame) {
 }
 
 void main() {
-  final causes = <String, void Function(G1RealChain)>{
-    'Firebase reports a new account object of the same user': (chain) =>
-        chain.newUserObject(),
-    'the display name changes': (chain) =>
-        chain.newUserObject(displayName: 'Anna'),
+  // Whether the profile and the household key load again for the cause.
+  final causes = <String, ({void Function(G1RealChain) emit, bool reloads})>{
+    'Firebase reports a new account object of the same user': (
+      emit: (chain) => chain.newUserObject(),
+      reloads: false,
+    ),
+    'the display name changes': (
+      emit: (chain) => chain.newUserObject(displayName: 'Anna'),
+      reloads: true,
+    ),
   };
 
-  for (final MapEntry(key: cause, value: emit) in causes.entries) {
+  for (final MapEntry(key: cause, value: (:emit, :reloads)) in causes.entries) {
     testWidgets('G1: $cause, the page stays and the typing is saved', (
       tester,
     ) async {
@@ -65,11 +71,19 @@ void main() {
         50,
         each: (frame) => _expectPageStays(tester, chain, frame),
       );
-      expect(
-        chain.keyReads,
-        greaterThan(keyReadsBefore),
-        reason: 'the household key was reloaded, so the test tests something',
-      );
+      if (reloads) {
+        expect(
+          chain.keyReads,
+          greaterThan(keyReadsBefore),
+          reason: 'the household key was reloaded, so the test tests something',
+        );
+      } else {
+        expect(
+          chain.keyReads,
+          keyReadsBefore,
+          reason: 'a new account object of the same user loads nothing again',
+        );
+      }
 
       final calls = tester.testTextInput.log
           .skip(logBefore)
