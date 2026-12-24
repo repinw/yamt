@@ -161,7 +161,8 @@ void main() {
       expect(read.lines[1].swappedTo, isNull);
     });
 
-    test('LK6: a recorded cooking of the Original keeps its own text as the Original line', () async {
+    test('LK6: a recorded cooking of the Original keeps its own text as '
+        'the Original line', () async {
       final h = await LastCookHarness.open();
       final run = recipeRun(lines: [textLine('l1', '200 g Linsen')]);
 

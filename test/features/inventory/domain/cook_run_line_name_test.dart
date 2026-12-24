@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/inventory/domain/cook_line_food.dart';
+import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 
 import '../../kochmodus/kochmodus_fixtures.dart';
 import '../../recipes/cook_run_fixtures.dart';
@@ -42,7 +42,7 @@ void main() {
   group('cookRunLineName and cookRunLineText', () {
     final line = textLine('line-0', '800 g Spitzkohl');
 
-    test('K52: without a swap the name and the text are the recipe\'s', () {
+    test("K52: without a swap the name and the text are the recipe's", () {
       final run = buildCookRun(lines: [line]);
 
       expect(cookRunLineName(run, line), 'Spitzkohl');

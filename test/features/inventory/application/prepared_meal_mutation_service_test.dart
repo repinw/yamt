@@ -18,8 +18,8 @@ import 'package:yamt/features/inventory/domain/prepared_meal_pot_weighing.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
 import '../../../helpers/fake_prepared_meal_repository.dart';
-import '../../../helpers/no_last_cook.dart';
 import '../../../helpers/inventory_item_whole_list_writes.dart';
+import '../../../helpers/no_last_cook.dart';
 
 void main() {
   group('prepared meal mutation workflows', () {
