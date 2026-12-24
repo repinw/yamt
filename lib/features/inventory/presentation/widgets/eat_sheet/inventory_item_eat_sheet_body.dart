@@ -20,6 +20,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
 const _addMoreKey = Key('inventory_item_amount_dialog_add_more_button');
+const Key _moreKey = EatPageScaffold.moreButtonKey;
 
 /// Eat page content for an inventory item.
 class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
@@ -42,7 +43,7 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
     this.onStore,
     this.onEatInstead,
     this.mealKcal,
-    this.onSecondary,
+    this.onCollectMore,
     this.headerBrand,
     this.headerCaption,
     this.headerImageBytes,
@@ -62,8 +63,7 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
   /// Intent of the confirm button.
   final InventoryItemEatSheetIntent confirmIntent;
 
-  /// Inventory amount to start with; g and ml may have a decimal, a stock of
-  /// pieces any part of one.
+  /// Inventory amount to start with, also a part of a g, ml or piece.
   final num? initialInventoryAmount;
 
   /// Preselected log time.
@@ -109,8 +109,8 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
   /// Kcal of the whole meal on the button; null when a food lacks them.
   final ({double? kcal})? mealKcal;
 
-  /// Runs in place of logging the food from the second button.
-  final VoidCallback? onSecondary;
+  /// Shows "Noch etwas", which submits here to start a collection.
+  final ValueChanged<InventoryItemEatSheetResult>? onCollectMore;
 
   /// Line above the name in place of the item's brand.
   final String? headerBrand;
@@ -187,6 +187,7 @@ class _InventoryItemEatSheetBodyState
     });
     final state = ref.watch(_provider);
     final addMoreText = widget.addMoreActionText;
+    final more = widget.onCollectMore;
     final amountField = state.usesPortionMode
         ? _fields.pieceWeight
         : _fields.inventoryAmount;
@@ -221,12 +222,10 @@ class _InventoryItemEatSheetBodyState
           ? null
           : () => _submit(widget.confirmIntent, to: widget.onEatInstead),
       cancelButtonKey: const Key('inventory_item_amount_dialog_cancel_button'),
-      secondaryLabel: addMoreText,
-      secondaryButtonKey: _addMoreKey,
-      onSecondary: addMoreText == null
-          ? null
-          : widget.onSecondary ??
-                () => _submit(InventoryItemEatSheetIntent.logOnly),
+      secondaryLabel: more == null ? addMoreText : l10n.productSearchMoreRow,
+      secondaryButtonKey: more == null ? _addMoreKey : _moreKey,
+      // Without a label the frame has no second button.
+      onSecondary: () => _submit(InventoryItemEatSheetIntent.logOnly, to: more),
       children: [
         widget.header ??
             InventoryItemEatLabelSection(

@@ -16,7 +16,7 @@ void main() {
     '37,5 cl': '375 ml',
     '100 cl': '1 l',
     '150 cl': '1500 ml',
-    '0,33 l': '0,33 l',
+    '0,33 l': '330 ml',
   };
   for (final entry in sizes.entries) {
     searchTest('K18 (D): Vorrat, size "${entry.key}" shows "${entry.value}" '

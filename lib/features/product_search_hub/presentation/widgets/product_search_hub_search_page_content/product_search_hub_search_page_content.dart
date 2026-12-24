@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_product_search_constants.dart';
 import 'package:yamt/core/device/voice_search_service.dart';
-import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/product_search_hub/application/'
@@ -19,11 +18,9 @@ import 'package:yamt/features/product_search_hub/presentation/controllers/'
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
-    'product_search_hub_collection_save_flow.dart';
-import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_search_coordinator.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_collection_bar.dart';
+    'product_search_hub_bottom_bar.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_hub_recently_selected_tab/'
     'product_search_hub_recently_selected_tab.dart';
@@ -31,6 +28,8 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_hub_search_actions/product_search_hub_search_actions.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_hub_search_results/product_search_hub_search_results.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_hub_search_view/product_search_replace_pick.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_hub_top_bar.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -44,7 +43,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 const _logName = 'ProductSearchHubSearchPageContent';
 
 /// The search page: the top bar, "Zuletzt" or the hits, the two actions, and
-/// the collection bar while foods are collected.
+/// the bar of what is collected or picked to replace with.
 class ProductSearchHubSearchPageContent extends ConsumerWidget {
   /// Creates the page.
   const new({
@@ -64,6 +63,7 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     required this.onRowPlus,
     required this.onOpenList,
     required this.onSaveCollection,
+    required this.replacePick,
     super.key,
   });
 
@@ -115,6 +115,9 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
   /// Saves the collected foods.
   final VoidCallback onSaveCollection;
 
+  /// The plain food picked in "Produkt ersetzen".
+  final ProductSearchReplacePick replacePick;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
@@ -150,13 +153,6 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     );
     // The scaffold takes the keyboard's inset away from its body.
     final isKeyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
-    // For a later day the bar plans instead (K53).
-    final plans = productSearchCollectionPlans(
-      collection,
-      args,
-      ref.watch(clockProvider)(),
-    );
-    final canSave = plans ? collection.canPlan : collection.canSave;
     final cardRows = search.cardRows;
     final brandRows = search.shownBrandRows;
     final actions = Padding(
@@ -255,25 +251,16 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                       ),
                       child: actions,
                     ),
-                  if (!collection.isEmpty)
-                    // 8 pixels between the buttons and the bar (K58).
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        AppSpacing.xl,
-                        actionsAboveBar ? 0 : AppSpacing.xs,
-                        AppSpacing.xl,
-                        AppSpacing.xs,
-                      ),
-                      child: ProductSearchCollectionBar(
-                        foods: collection.foods,
-                        latest: collection.latest!,
-                        isDiary: args.isDiary,
-                        isCompact: isCramped,
-                        plans: plans,
-                        onOpenList: onOpenList,
-                        onSave: canSave ? onSaveCollection : null,
-                      ),
-                    ),
+                  ProductSearchHubBottomBar(
+                    args: args,
+                    collection: collection,
+                    picked: replacePick.value,
+                    isCompact: isCramped,
+                    hasActionsAbove: actionsAboveBar,
+                    onOpenList: onOpenList,
+                    onSaveCollection: onSaveCollection,
+                    onReplace: onRowSelected,
+                  ),
                 ],
               ),
             ),
@@ -289,8 +276,21 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
         isDiary: args.isDiary,
         listed: search.typedMacros,
         isCollected: collection.keyOf(row) != null,
-        onTap: () => onRowSelected(row),
+        isPicked: row.id == replacePick.value?.id,
+        // On the hits the frame reaches the edges of the card on top.
+        frameOutset: search.hasSearchQuery ? AppSpacing.md : 0,
+        onTap: () => _tapRow(row),
         // No plus where the cook looks for one food (K28).
         onPlus: args.offersPlus ? () => onRowPlus(row) : null,
       );
+
+  // In "Produkt ersetzen" a plain food is only picked: the bar replaces (K72).
+  void _tapRow(ProductSearchRow row) {
+    if (args.opensAsSheet && row.genericFood != null) {
+      searchFocusNode.unfocus();
+      replacePick.toggle(row);
+    } else {
+      onRowSelected(row);
+    }
+  }
 }

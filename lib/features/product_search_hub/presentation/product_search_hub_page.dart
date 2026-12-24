@@ -102,6 +102,12 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Watched on the AI page too, so what "Noch etwas" collects there stays.
+    final isSavingCollection =
+        widget.args.offersPlus &&
+        ref.watch(
+          productSearchCollectionControllerProvider.select((c) => c.isSaving),
+        );
     final aiDraftItem = _aiDraftItem;
     if (_showsAiPage && aiDraftItem != null) {
       return ManualProductAiSearchPage(
@@ -114,11 +120,6 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
         onResult: (result) => _runWhenIdle(() => _completeAiResult(result)),
       );
     }
-    final isSavingCollection =
-        widget.args.offersPlus &&
-        ref.watch(
-          productSearchCollectionControllerProvider.select((c) => c.isSaving),
-        );
     final search = ProductSearchCollectionHost(
       args: widget.args,
       onSaved: () => _closeHub(true),
@@ -198,6 +199,8 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
                 result: result,
                 newKey: row.ownProductKey,
                 typed: row.typedTake,
+                // Its page is the only way to collect a row without a plus.
+                offersMore: !row.hasPlusValues,
               ),
         );
         if (saved && mounted) _closeHub(true);
@@ -241,6 +244,7 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
             sourceKey: sourceKey,
             result: result,
             newKey: const Uuid().v4(),
+            offersMore: true,
           ),
     );
   }
@@ -253,6 +257,7 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
     required inventory_models.InventoryReceiptManualProductResult result,
     String? newKey,
     CollectedMeasure? typed,
+    bool offersMore = false,
   }) async {
     if (_isSourceBlocked(sourceKey)) {
       log(
@@ -279,6 +284,8 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
       setSaving: (isSaving) => setState(() => _isSaving = isSaving),
       close: _closeHub,
       typed: typed,
+      newKey: newKey,
+      offersMore: offersMore,
     );
   }
 

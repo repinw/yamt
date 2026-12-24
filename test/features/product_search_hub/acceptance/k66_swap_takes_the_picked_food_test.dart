@@ -26,6 +26,7 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
 import '../support/fake_product_search_sources.dart';
 import '../support/fake_search_vorrat.dart';
 import 'collect_scenario.dart';
+import 'k33_server_hit_support.dart';
 import 'r3_rows_helpers.dart';
 import 'round2_harness.dart';
 import 'search_hub_harness.dart';
@@ -438,6 +439,44 @@ void main() {
         _field(tester, 'receipt_review_manual_weight_field'),
         isEmpty,
         reason: 'not the old 500',
+      );
+
+      await _tapSave(tester);
+      expect(swap.result, isNull, reason: 'saving asks for the size');
+
+      await tester.enterText(
+        find.byKey(const Key('receipt_review_manual_weight_field')),
+        '400',
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      await _save(tester, swap);
+      await tester.pump(const Duration(seconds: 11));
+
+      expect(swap.result!.item.weight, '400 g');
+    });
+
+    searchTest('K66 (K33 A4): a hit whose size from the server is "1pcs" '
+        'without a weight: the size field is empty, not "1 Stück" and not the '
+        'old 500 g; saving asks for it, and 400 g is what the item has', (
+      tester,
+    ) async {
+      final lasagne = serverHit(
+        name: 'Skyr',
+        brand: 'Milbona',
+        weight: '1pcs',
+        code: _codeB,
+        values: const {
+          'energy-kcal_100g': 63,
+          'fat_100g': 0.2,
+          'carbohydrates_100g': 4,
+          'proteins_100g': 11,
+        },
+      );
+      final swap = await _openForm(tester, hits: [lasagne]);
+      expect(
+        _field(tester, 'receipt_review_manual_weight_field'),
+        isEmpty,
+        reason: 'not "1", not the old 500',
       );
 
       await _tapSave(tester);

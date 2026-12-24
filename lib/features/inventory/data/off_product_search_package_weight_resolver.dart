@@ -60,18 +60,14 @@ class OffProductSearchPackageWeightResolver {
     required double? productQuantity,
     required String? productQuantityUnit,
   }) {
-    if (rawWeight != null && rawWeight.isNotEmpty) {
-      final isTrivialPiece = RegExp(
-        r'^\s*1\s*(?:st(?:k|ück|ueck)?\.?|pcs?|pieces?|portion)?\s*$',
-        caseSensitive: false,
-      ).hasMatch(rawWeight);
-      if (isTrivialPiece &&
-          productQuantity != null &&
-          productQuantity > 0 &&
-          productQuantityUnit != null &&
-          productQuantityUnit.isNotEmpty) {
-        return '${formatQuantity(productQuantity)} $productQuantityUnit';
-      }
+    // "One piece" alone is no package size, so it counts as no text (K33).
+    final trivialPiece = RegExp(
+      r'^\s*1\s*(?:st(?:k|ück|ueck)?\.?|pcs?|pieces?|portion)?\s*$',
+      caseSensitive: false,
+    );
+    if (rawWeight != null &&
+        rawWeight.isNotEmpty &&
+        !trivialPiece.hasMatch(rawWeight)) {
       return rawWeight;
     }
 

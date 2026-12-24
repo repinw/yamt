@@ -9,6 +9,7 @@ class InventoryManualAddQuickEatConfig {
     this.preselectedLoggedAt,
     this.collects = false,
     this.replaces = false,
+    this.offersMore = false,
   });
 
   /// Default non quick-eat settings.
@@ -29,4 +30,8 @@ class InventoryManualAddQuickEatConfig {
   /// Whether the food replaces the product of a food of the Vorrat, so its
   /// page says "Ersetzen" (#940).
   final bool replaces;
+
+  /// Whether the food's page offers "Noch etwas", which starts a collection
+  /// with it (K52).
+  final bool offersMore;
 }

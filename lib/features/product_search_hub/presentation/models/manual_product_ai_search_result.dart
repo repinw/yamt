@@ -13,6 +13,7 @@ class ManualProductAiSearchResult {
     required this.globalPackageWeight,
     this.eatSelection,
     this.eatRequest,
+    this.joinsCollection = false,
   });
 
   /// Built inventory item.
@@ -31,6 +32,9 @@ class ManualProductAiSearchResult {
   /// [eatSelection].
   final InventoryItemEatRequest? eatRequest;
 
+  /// Whether "Noch etwas" confirmed the food, so it joins the collection.
+  final bool joinsCollection;
+
   /// This result with [item].
   ManualProductAiSearchResult withItem(InventoryItem item) =>
       ManualProductAiSearchResult(
@@ -39,5 +43,6 @@ class ManualProductAiSearchResult {
         globalPackageWeight: globalPackageWeight,
         eatSelection: eatSelection,
         eatRequest: eatRequest,
+        joinsCollection: joinsCollection,
       );
 }

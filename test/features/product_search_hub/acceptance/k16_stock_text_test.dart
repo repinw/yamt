@@ -88,8 +88,10 @@ void main() {
     });
   }
 
-  searchTest('K16/K50 (A2): Vorrat, an own pack of 500 g with 300 g left '
-      'shows the stock text and no size behind its name', (tester) async {
+  searchTest('K16/K50 (round 5, A5): Vorrat, an own pack of 500 g with 300 g '
+      'left shows its size behind the name and the stock text at the right', (
+    tester,
+  ) async {
     await openSearch(
       tester,
       ways['Vorrat']!,
@@ -97,8 +99,68 @@ void main() {
     );
     await typeSearch(tester, 'Skyr');
 
+    expectTitle(tester, rowOf('Skyr'), ['Skyr'], exact: 'Skyr · 500 g');
+    expect(endOf(tester, rowOf('Skyr'), ['Skyr']), '300 g da');
+  });
+
+  searchTest('K16/K50 (round 5, A5): Essen, the same own pack shows the stock '
+      'text and no size', (tester) async {
+    await openSearch(
+      tester,
+      ways['Essen']!,
+      vorrat: [vorratFood('Skyr', left: 300, initial: 500, weight: '500 g')],
+    );
+    await typeSearch(tester, 'Skyr');
+
     expectTitle(tester, rowOf('Skyr'), ['Skyr'], exact: 'Skyr');
     expect(endOf(tester, rowOf('Skyr'), ['Skyr']), '300 g da');
+  });
+
+  searchTest('K16/K50 (round 5, A5): Beleg, the same own pack: "Skyr · 500 g" '
+      'and "300 g da"', (tester) async {
+    await openSearch(
+      tester,
+      beleg('SKYR'),
+      vorrat: [vorratFood('Skyr', left: 300, initial: 500, weight: '500 g')],
+    );
+    await typeSearch(tester, 'Skyr');
+
+    expectTitle(tester, rowOf('Skyr'), ['Skyr'], exact: 'Skyr · 500 g');
+    expect(endOf(tester, rowOf('Skyr'), ['Skyr']), '300 g da');
+  });
+
+  searchTest('K16/K50 (round 5, A5): Vorrat, a drink of 1 l with 231 ml left: '
+      '"Milch · 1 l" and "231 ml da"', (tester) async {
+    await openSearch(
+      tester,
+      ways['Vorrat']!,
+      vorrat: [
+        vorratFood(
+          'Milch',
+          left: 231,
+          initial: 1000,
+          unit: InventoryAmountUnit.milliliter,
+          weight: '1 l',
+        ),
+      ],
+    );
+    await typeSearch(tester, 'Milch');
+
+    expectTitle(tester, rowOf('Milch'), ['Milch'], exact: 'Milch · 1 l');
+    expect(endOf(tester, rowOf('Milch'), ['Milch']), '231 ml da');
+  });
+
+  searchTest('K16/K50 (round 5, A5): Vorrat, an own pack in pieces without a '
+      'pack ("Apfel", 3 Stück) shows no size', (tester) async {
+    await openSearch(
+      tester,
+      ways['Vorrat']!,
+      vorrat: [vorratFood('Apfel', left: 3, unit: InventoryAmountUnit.piece)],
+    );
+    await typeSearch(tester, 'Apfel');
+
+    expectTitle(tester, rowOf('Apfel'), ['Apfel'], exact: 'Apfel');
+    expect(endOf(tester, rowOf('Apfel'), ['Apfel']), '3 Stück da');
   });
 
   searchTest('K16: "Zuletzt" shows the stock text of a food in stock only', (

@@ -42,6 +42,7 @@ class InventoryStockAddPage extends ConsumerStatefulWidget {
     this.initialPackages = 1,
     this.offersEat = false,
     this.collects = false,
+    this.offersMore = false,
     super.key,
   });
 
@@ -68,6 +69,9 @@ class InventoryStockAddPage extends ConsumerStatefulWidget {
 
   /// Whether the product only joins a collection: "Hinzufügen" (K52).
   final bool collects;
+
+  /// Whether the page offers "Noch etwas", which starts a collection (K52).
+  final bool offersMore;
 
   @override
   ConsumerState<InventoryStockAddPage> createState() =>
@@ -146,6 +150,10 @@ class _InventoryStockAddPageState extends ConsumerState<InventoryStockAddPage> {
           onConfirm: () =>
               Navigator.of(context).pop(InventoryStockAddConfirmed(_packages)),
           cancelButtonKey: const Key('inventory_stock_add_close'),
+          secondaryLabel: widget.offersMore ? l10n.productSearchMoreRow : null,
+          secondaryButtonKey: EatPageScaffold.moreButtonKey,
+          onSecondary: () => Navigator.of(context)
+              .pop(InventoryStockAddConfirmed(_packages, collectsMore: true)),
           onPlan: widget.offersEat ? _plan : null,
           onDiary: widget.offersEat
               ? () => Navigator.of(context).pop(const InventoryStockAddEat())

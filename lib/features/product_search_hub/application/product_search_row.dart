@@ -166,14 +166,11 @@ class ProductSearchRow {
         : ProductSearchStockEnd(stock);
   }
 
-  /// The package size behind the name (K50). None in the diary ([isDiary]),
-  /// for a plain food (K17), or where the stock text says more.
+  /// The package size behind the name (K50), also beside a stock text. None
+  /// in the diary ([isDiary]) or for a plain food (K17).
   ProductSearchPackageSize? titleSize({required bool isDiary}) {
-    if (isDiary || genericFood != null || (hasPlusValues && stock != null)) {
-      return null;
-    }
+    if (isDiary || genericFood != null) return null;
     return switch (source) {
-      // A pack that lacks a value shows no stock text, so its size.
       ProductSearchOwnPackSource(:final newPack) =>
         parseProductSearchPackageSize(newPack.weight),
       _ => size,

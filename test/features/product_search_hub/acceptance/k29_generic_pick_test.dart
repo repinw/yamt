@@ -1,9 +1,11 @@
 // K29 for generic foods in the ways in that hand a food back: Beleg returns
-// at once, "Produkt ersetzen" shows the values of the food first (K72) and
-// returns one pack of the replaced food at "Ersetzen", in the same unit (GF9:
-// "the amount stays 1000 g"). No product editor opens, and the food stays a
-// generic food (inventory GF6).
+// at once, "Produkt ersetzen" asks the short question (K72, user 2026-12-24,
+// "ich nehme c") and returns one pack of the replaced food at its "Ersetzen",
+// in the same unit (GF9: "the amount stays 1000 g"). No product editor and no
+// page opens, and the food stays a generic food (inventory GF6).
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
@@ -11,7 +13,8 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
 import 'collect_scenario.dart';
 import 'generic_pick_scenario.dart';
 import 'generic_scenario.dart';
-import 'replace_sheet_support.dart' show tapErsetzen;
+import 'replace_sheet_support.dart'
+    show replaceQuestion, tapQuestionErsetzen, tapRowName;
 import 'search_hub_scenario.dart';
 
 /// A food of the Vorrat that names no amount at all.
@@ -41,7 +44,11 @@ void main() {
       expect(handed.closed, isTrue, reason: 'the page returned at once');
       expect(handed.food!.item.name, 'Apfel');
       expect(handed.food!.item.genericFood?.id, 'apfel');
-      expect(handed.pushed, 0, reason: 'no editor or page was pushed');
+      expect(
+        find.byKey(const Key('receipt_review_manual_name_field')),
+        findsNothing,
+        reason: 'no editor or page was pushed',
+      );
     });
 
     searchTest('K29: Beleg: Mehl returns at once too, the question for an '
@@ -70,7 +77,11 @@ void main() {
       await typeSearch(tester, '');
       await tapName(tester, 'Apfel');
 
-      expect(handed.pushed, 0, reason: 'no editor or page was pushed');
+      expect(
+        find.byKey(const Key('receipt_review_manual_name_field')),
+        findsNothing,
+        reason: 'no editor or page was pushed',
+      );
       expect(handed.closed, isTrue);
       expect(handed.food!.item.genericFood?.id, 'apfel');
     });
@@ -89,8 +100,9 @@ void main() {
       );
       await typeSearch(tester, 'Apfel');
       await tapName(tester, 'Apfel');
-      expect(handed.closed, isFalse, reason: 'the values page comes first');
-      await tapErsetzen(tester);
+      expect(handed.closed, isFalse, reason: 'the pick hands nothing back');
+      expect(replaceQuestion, findsOneWidget, reason: 'the question opens');
+      await tapQuestionErsetzen(tester);
 
       final item = handed.food!.item;
       expect(item.genericFood?.id, 'apfel');
@@ -114,8 +126,9 @@ void main() {
       );
       await typeSearch(tester, 'Apfel');
       await tapName(tester, 'Apfel');
-      expect(handed.closed, isFalse, reason: 'the values page comes first');
-      await tapErsetzen(tester);
+      expect(handed.closed, isFalse, reason: 'the pick hands nothing back');
+      expect(replaceQuestion, findsOneWidget, reason: 'the question opens');
+      await tapQuestionErsetzen(tester);
 
       final item = handed.food!.item;
       expect(item.amountUnit, InventoryAmountUnit.piece);
@@ -135,8 +148,9 @@ void main() {
       );
       await typeSearch(tester, 'Apfel');
       await tapName(tester, 'Apfel');
-      expect(handed.closed, isFalse, reason: 'the values page comes first');
-      await tapErsetzen(tester);
+      expect(handed.closed, isFalse, reason: 'the pick hands nothing back');
+      expect(replaceQuestion, findsOneWidget, reason: 'the question opens');
+      await tapQuestionErsetzen(tester);
 
       expect(find.text('Wie viel Apfel?'), findsOneWidget);
       expect(handed.closed, isFalse, reason: 'it waits for the answer');
@@ -153,7 +167,9 @@ void main() {
       );
       await typeSearch(tester, 'Mehl');
       await tapName(tester, 'Mehl');
-      await tapErsetzen(tester);
+      expect(handed.closed, isFalse, reason: 'the pick hands nothing back');
+      expect(replaceQuestion, findsOneWidget, reason: 'the question opens');
+      await tapQuestionErsetzen(tester);
 
       expect(find.text('Wie viel Mehl?'), findsOneWidget);
       expect(handed.closed, isFalse, reason: 'it waits for the answer');
@@ -179,8 +195,42 @@ void main() {
       );
       await typeSearch(tester, '');
       await tapName(tester, 'Apfel');
-      expect(handed.closed, isFalse, reason: 'the values page comes first');
-      await tapErsetzen(tester);
+      expect(handed.closed, isFalse, reason: 'the pick hands nothing back');
+      expect(replaceQuestion, findsOneWidget, reason: 'the question opens');
+      await tapQuestionErsetzen(tester);
+
+      expect(handed.closed, isTrue);
+      expect(handed.food!.item.genericFood?.id, 'apfel');
+    });
+
+    searchTest('K29 (S47): the own pack Apfel (a generic food in the Vorrat) '
+        'asks the question, its "Ersetzen" replaces; no product editor', (
+      tester,
+    ) async {
+      final replaced = vorratFood('Reis', left: 1000);
+      final handed = await openToPick(
+        tester,
+        _swap(replaced),
+        vorrat: [
+          replaced,
+          await stockedGeneric(
+            serverApfel,
+            name: 'Apfel',
+            amount: const GenericFoodPieces(3, 125),
+          ),
+        ],
+        foods: [serverApfel],
+      );
+      await typeSearch(tester, 'Apfel');
+      await tapRowName(tester, 'Apfel');
+      expect(handed.closed, isFalse, reason: 'the pick hands nothing back');
+      expect(
+        find.byKey(const Key('receipt_review_manual_name_field')),
+        findsNothing,
+        reason: 'no editor or page was pushed',
+      );
+      expect(replaceQuestion, findsOneWidget, reason: 'the question opens');
+      await tapQuestionErsetzen(tester);
 
       expect(handed.closed, isTrue);
       expect(handed.food!.item.genericFood?.id, 'apfel');

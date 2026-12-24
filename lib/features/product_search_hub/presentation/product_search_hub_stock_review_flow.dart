@@ -23,7 +23,8 @@ import 'package:yamt/features/product_search_hub/presentation/'
 /// (`eats`), or plan it from the picked packages on the day `planOn` (#946).
 /// With [collects] the page's button says "Hinzufügen" (K52). A food without
 /// a pack shows, and is returned, as one pack of the [typed] amount (K62);
-/// "Bearbeiten" does not take that amount into the editor.
+/// "Bearbeiten" does not take that amount into the editor. With [offersMore]
+/// the page has "Noch etwas", and the result then joins a collection.
 Future<
   ({InventoryReceiptManualProductResult result, bool eats, DateTime? planOn})?
 >
@@ -33,6 +34,7 @@ reviewProductSearchHubStockResult({
   required InventoryReceiptManualProductResult result,
   bool offersEat = false,
   bool collects = false,
+  bool offersMore = false,
   CollectedMeasure? typed,
 }) async {
   var packages = 1;
@@ -49,6 +51,11 @@ reviewProductSearchHubStockResult({
       initialPackages: packages,
       offersEat: offersEat,
       collects: collects,
+      // A food that still lacks a value joins no collection by "Noch etwas"
+      // (K19).
+      offersMore:
+          offersMore &&
+          hasProductSearchPlusValues(typedPack(current).item.nutrition),
     ),
     isEdit: (step) {
       if (step case InventoryStockAddEdit(packages: final count)) {
@@ -61,8 +68,10 @@ reviewProductSearchHubStockResult({
   final current = typedPack(shown.result);
   return switch (shown.step) {
     null || InventoryStockAddEdit() => null,
-    InventoryStockAddConfirmed(:final packages) => (
-      result: _withCount(current, packages),
+    InventoryStockAddConfirmed(:final packages, :final collectsMore) => (
+      result: collectsMore
+          ? _withCount(current, packages).joiningCollection()
+          : _withCount(current, packages),
       eats: false,
       planOn: null,
     ),

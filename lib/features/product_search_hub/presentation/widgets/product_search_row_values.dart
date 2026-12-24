@@ -95,8 +95,9 @@ class ProductSearchRowValues extends StatelessWidget {
   }
 }
 
-/// The name, and behind it small and grey the package size (K50). One text,
-/// so both wrap together (K41), and the size takes the last word along (K82).
+/// The name, and behind it the package size in the same style (K50). One
+/// text, so both wrap together (K41), and the size takes the last word along
+/// (K82).
 class _Title extends StatelessWidget {
   const new({required this.row, required this.isDiary});
 
@@ -116,28 +117,15 @@ class _Title extends StatelessWidget {
     final behind = l10n
         .productSearchTitleSize(productSearchSizeText(l10n, size))
         .replaceAll(' ', '\u00A0');
-    final sizeStyle = textTheme.bodySmall?.copyWith(color: colors.muted);
     return LayoutBuilder(
       builder: (context, constraints) {
         // A last word that cannot share a line with the size would break
         // inside; then the size wraps without it (K41).
         final lastWord = name.substring(name.lastIndexOf(' ') + 1);
         final shared =
-            measureTextWidth(context, '$lastWord\u00A0', style) +
-                measureTextWidth(context, behind, sizeStyle) <=
+            measureTextWidth(context, '$lastWord\u00A0$behind', style) <=
             constraints.maxWidth;
-        return Text.rich(
-          TextSpan(
-            text: name,
-            children: [
-              TextSpan(
-                text: '${shared ? '\u00A0' : ' '}$behind',
-                style: sizeStyle,
-              ),
-            ],
-          ),
-          style: style,
-        );
+        return Text('$name${shared ? '\u00A0' : ' '}$behind', style: style);
       },
     );
   }

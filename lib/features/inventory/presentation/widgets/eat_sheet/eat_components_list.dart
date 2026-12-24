@@ -98,26 +98,47 @@ class _EatComponentsListState extends State<EatComponentsList> {
                 ),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                  child: Row(
-                    spacing: AppSpacing.md,
-                    children: [
-                      Expanded(child: Text(name, style: rowStyle)),
-                      Text(
-                        amount,
-                        style:
-                            (kcal == null
-                                    ? context.graphitRegularNumberOn(rowStyle)
-                                    : rowStyle)
-                                ?.copyWith(
-                                  color: kcal == null ? null : colors.muted,
+                  // Large text breaks the amount and the kcal within their
+                  // half of the line, so nothing overflows.
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => Row(
+                      spacing: AppSpacing.md,
+                      children: [
+                        Expanded(child: Text(name, style: rowStyle)),
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: constraints.maxWidth / 2,
+                          ),
+                          child: Wrap(
+                            alignment: WrapAlignment.end,
+                            spacing: AppSpacing.md,
+                            children: [
+                              Text(
+                                amount,
+                                style:
+                                    (kcal == null
+                                            ? context.graphitRegularNumberOn(
+                                                rowStyle,
+                                              )
+                                            : rowStyle)
+                                        ?.copyWith(
+                                          color: kcal == null
+                                              ? null
+                                              : colors.muted,
+                                        ),
+                              ),
+                              if (kcal != null)
+                                Text(
+                                  l10n.eatPageKcal(kcal.round()),
+                                  style: context.graphitRegularNumberOn(
+                                    rowStyle,
+                                  ),
                                 ),
-                      ),
-                      if (kcal != null)
-                        Text(
-                          l10n.eatPageKcal(kcal.round()),
-                          style: context.graphitRegularNumberOn(rowStyle),
+                            ],
+                          ),
                         ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),

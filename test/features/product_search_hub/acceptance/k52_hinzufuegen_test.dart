@@ -49,6 +49,9 @@ void _expectNoOldButtons() {
   expect(find.textContaining('In Vorrat'), findsNothing);
   expect(find.text('Planen'), findsNothing);
   expect(find.text('Einplanen'), findsNothing);
+  // Round 5, A3: "Noch etwas" is only for the first food, while nothing is
+  // collected.
+  expect(find.text('Noch etwas'), findsNothing);
 }
 
 void main() {

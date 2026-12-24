@@ -1,6 +1,8 @@
-// K77 (Look) (#940, round 4, part B): the sheet and the values page at text
-// size 2.0 on a 360 dp phone, in light and dark, with their tap areas and
-// screen reader labels.
+// K77 (Look) (#940, round 4, part B; user 2026-12-24, "ich nehme c"): the
+// sheet and the short question of K72 at text size 2.0 on a 360 dp phone, in
+// light and dark, with their tap areas and screen reader labels. (The replace
+// bar and the picked row's border are gone.)
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,10 +11,20 @@ import 'generic_scenario.dart';
 import 'replace_sheet_support.dart';
 import 'search_hub_scenario.dart';
 
-Future<void> _openValues(WidgetTester tester, {bool dark = false}) async {
-  await openReplace(tester, foods: [serverBanane], dark: dark);
-  await typeSearch(tester, 'Banane');
-  await tapRowName(tester, 'Banane');
+Future<void> _openAsked(
+  WidgetTester tester, {
+  bool dark = false,
+  double width = 411,
+  double textScale = 1,
+}) async {
+  await openReplace(
+    tester,
+    foods: [serverBanane],
+    dark: dark,
+    width: width,
+    textScale: textScale,
+  );
+  await tapGenericRow(tester, 'Banane');
 }
 
 void _expectTapArea(WidgetTester tester, Finder finder, String what) {
@@ -35,27 +47,29 @@ void main() {
     expect(find.text('Womit ersetzen?'), findsOneWidget);
   });
 
-  searchTest('K77: text size 2.0 on 360 dp: the values page shows name, '
-      'kcal, F, KH, E in full and "Ersetzen" can be reached', (tester) async {
-    await openReplace(tester, width: 360, textScale: 2, foods: [serverBanane]);
-    await typeSearch(tester, 'Banane');
-    await tapRowName(tester, 'Banane');
+  searchTest('K77: text size 2.0 on 360 dp: the short question shows no '
+      'overflow, every word stays readable, both buttons stay visible and '
+      '"Ersetzen" can be tapped', (tester) async {
+    await _openAsked(tester, width: 360, textScale: 2);
 
     expect(tester.takeException(), isNull);
-    final page = find.byKey(genericValuesPageKey);
-    for (final part in ['Banane', '79 kcal', '0,4', '15,9', '1,3']) {
+    final view = Offset.zero & tester.view.physicalSize / 3;
+    expect(view.contains(tester.getCenter(questionButton('Ersetzen'))), isTrue);
+    expect(
+      view.contains(tester.getCenter(questionButton('Abbrechen'))),
+      isTrue,
+    );
+    for (final element
+        in find
+            .descendant(of: replaceQuestion, matching: find.byType(Text))
+            .evaluate()) {
       expect(
-        find.descendant(
-          of: page,
-          matching: find.byWidgetPredicate(
-            (w) => w is Text && (w.data ?? '').contains(part),
-          ),
-        ),
-        findsWidgets,
-        reason: part,
+        (element.renderObject! as RenderParagraph).didExceedMaxLines,
+        isFalse,
+        reason: 'nothing is cut',
       );
     }
-    await tapErsetzen(tester);
+    await tapQuestionErsetzen(tester);
     expect(sheet, findsNothing, reason: '"Ersetzen" was reachable');
   });
 
@@ -74,47 +88,42 @@ void main() {
 
   for (final dark in [false, true]) {
     final mode = dark ? 'dark' : 'light';
-    searchTest('K77: $mode: the sheet and the values page show, the strip '
-        'above is dimmed, F, KH and E keep three colours', (tester) async {
-      await _openValues(tester, dark: dark);
+    searchTest('K77: $mode: the sheet and the question show, the strip above '
+        'is dimmed, no row has a border in the accent colour', (tester) async {
+      await _openAsked(tester, dark: dark);
 
       expect(tester.takeException(), isNull);
-      expect(find.byKey(genericValuesPageKey), findsOneWidget);
-      await tester.tap(find.bySemanticsLabel('Zurück zur Suche').first);
-      await settle(tester);
       expect(sheet, findsOneWidget);
+      expect(replaceQuestion, findsOneWidget);
+      expect(pickedRows(tester), isEmpty);
       final barrier = tester.widget<ModalBarrier>(
         find.byType(ModalBarrier).last,
       );
-      expect(barrier.color, isNotNull, reason: 'the strip is dimmed');
+      expect(barrier.color, isNotNull, reason: 'the question is dimmed');
       expect(barrier.color!.a, greaterThan(0));
     });
   }
 
   searchTest('K77: tap areas of at least 48 by 48', (tester) async {
-    await _openValues(tester);
+    await _openAsked(tester);
 
-    _expectTapArea(tester, find.bySemanticsLabel('Zurück zur Suche'), 'back');
-    _expectTapArea(
-      tester,
-      find.ancestor(
-        of: find.text('Ersetzen'),
-        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
-      ),
-      '"Ersetzen"',
-    );
-    await tester.tap(find.bySemanticsLabel('Zurück zur Suche').first);
-    await settle(tester);
+    _expectTapArea(tester, questionButton('Ersetzen'), '"Ersetzen"');
+    _expectTapArea(tester, questionButton('Abbrechen'), '"Abbrechen"');
+    await tapQuestionAbbrechen(tester);
     _expectTapArea(tester, replaceSheetBackButton, 'arrow of the sheet');
   });
 
   searchTest('K77: screen reader labels', (tester) async {
-    await _openValues(tester);
+    await _openAsked(tester);
 
-    expect(find.bySemanticsLabel('Zurück zur Suche'), findsWidgets);
+    expect(
+      find.bySemanticsLabel('Apfel durch Banane ersetzen?'),
+      findsWidgets,
+      reason: 'the dialog is announced with its question',
+    );
+    expect(find.bySemanticsLabel('Abbrechen'), findsWidgets);
     expect(find.bySemanticsLabel('Ersetzen'), findsWidgets);
-    await tester.tap(find.bySemanticsLabel('Zurück zur Suche').first);
-    await settle(tester);
+    await tapQuestionAbbrechen(tester);
     expect(tester.getSemantics(replaceSheetBackButton).label, 'Zurück');
     expect(
       find

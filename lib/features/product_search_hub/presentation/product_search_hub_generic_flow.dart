@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/product_search_hub/application/'
@@ -17,8 +18,6 @@ import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_collection_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
-import 'package:yamt/features/product_search_hub/presentation/'
-    'product_search_generic_values_page.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_editor_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -67,9 +66,9 @@ Future<void> collectProductSearchGenericRow({
 /// The product that a tap on [row], a row of the plain [food], picks. Its
 /// amount is where the page of the way in starts: the [typed] amount (K62),
 /// else the smallest portion for the diary and a meal and what the plus takes
-/// for the Vorrat. A receipt line ignores the amount. "Produkt ersetzen" shows
-/// the values first (K72) and takes what one pack of the replaced food holds.
-/// Null when the cook closes that page or the question for the amount.
+/// for the Vorrat. A receipt line ignores the amount. "Produkt ersetzen" takes
+/// what one pack of the replaced food holds. Null when the cook closes the
+/// question for the amount.
 Future<InventoryReceiptManualProductResult?> productSearchGenericPick({
   required BuildContext context,
   required ProductSearchHubRouteArgs args,
@@ -82,18 +81,7 @@ Future<InventoryReceiptManualProductResult?> productSearchGenericPick({
     l10n: AppLocalizations.of(context)!,
     sourceItem: args.item,
   );
-  final amount = args.opensAsSheet
-      ? await Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute<CollectedAmount>(
-            builder: (_) => ProductSearchGenericValuesPage(
-              row: row,
-              food: food,
-              takeAmount: (pageContext) =>
-                  _replacementAmount(pageContext, args, food, name),
-            ),
-          ),
-        )
-      : typed ?? await _startAmount(context, args, food, name);
+  final amount = typed ?? await _startAmount(context, args, food, name);
   if (amount == null) return null;
   return collectedGenericResult(
     baseItem: baseItem,
@@ -128,26 +116,40 @@ Future<CollectedAmount?> _vorratAmount(
     collectedGenericPiece(food) ??
     await showProductSearchAskSheet(context, food: name, unit: food.unit);
 
-// "Produkt ersetzen" makes the amount the stock, so for a Vorrat food that
-// names no amount the cook says it: never a portion or a piece (S58, K73).
 Future<CollectedAmount?> _replacementAmount(
   BuildContext context,
   ProductSearchHubRouteArgs args,
   GenericFood food,
   String name,
-) async {
+) async =>
+    productSearchReplacementAmount(
+      args: args,
+      food: food,
+      vorrat: ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(inventoryItemsProvider),
+    ) ??
+    await showProductSearchAskSheet(context, food: name, unit: food.unit);
+
+/// What "Produkt ersetzen" takes of the plain [food] without asking, with the
+/// foods of the [vorrat]: what one pack of the replaced food holds, else its smallest portion where there is no stock to
+/// keep. Null when the cook says it, as the amount becomes the stock: never a
+/// portion or a piece (S58, K73). A receipt line takes no amount.
+CollectedAmount? productSearchReplacementAmount({
+  required ProductSearchHubRouteArgs args,
+  required GenericFood food,
+  required AsyncValue<List<InventoryItem>> vorrat,
+}) {
   final replaced = args.item;
   if (replaced == null) return collectedGenericPortion(food);
+  // "Produkt ersetzen" takes no amount while the Vorrat cannot be read (S58).
+  if (vorrat.hasError && !vorrat.hasValue && args.replacesProduct) return null;
   final amount = genericReplacementAmount(replaced, food);
   if (amount != null) return amount;
-  final vorrat = ProviderScope.containerOf(
-    context,
-    listen: false,
-  ).read(inventoryItemsProvider).value;
-  // A Vorrat that cannot be read may hold it. A receipt line takes no amount.
+  // A Vorrat that cannot be read may hold it.
   final isStocked =
-      vorrat?.any((item) => item.id == replaced.id) ?? !args.isReceiptLine;
-  return isStocked
-      ? await showProductSearchAskSheet(context, food: name, unit: food.unit)
-      : collectedGenericPortion(food);
+      vorrat.value?.any((item) => item.id == replaced.id) ??
+      !args.isReceiptLine;
+  return isStocked ? null : collectedGenericPortion(food);
 }

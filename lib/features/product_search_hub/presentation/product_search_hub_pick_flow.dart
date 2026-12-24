@@ -5,6 +5,8 @@ import 'package:yamt/features/product_search_hub/domain/product_search_hub_mode.
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
+    'product_search_hub_collect_page_flow.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_completion_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_entry_flow.dart';
@@ -21,6 +23,8 @@ import 'package:yamt/features/product_search_hub/presentation/'
 /// and the diary show their page before they save it. [setSaving] tells the
 /// hub page while the food is saved, and [close] closes the hub with its
 /// result. The Vorrat and the eat page start with the [typed] amount (K62).
+/// With [offersMore] they have "Noch etwas", which collects the food under
+/// [newKey] instead of saving it, as "Noch etwas" on the AI page does.
 ///
 /// Returns the food with the edits made in a follow-up page that the user
 /// canceled, or null when there is nothing to reopen.
@@ -32,6 +36,8 @@ Future<InventoryReceiptManualProductResult?> completeProductSearchHubPick({
   required ValueChanged<bool> setSaving,
   required void Function([Object? result]) close,
   CollectedMeasure? typed,
+  String? newKey,
+  bool offersMore = false,
 }) async {
   if (args.mode == ProductSearchHubMode.selection) {
     close(result);
@@ -62,8 +68,18 @@ Future<InventoryReceiptManualProductResult?> completeProductSearchHubPick({
     args: args,
     result: result,
     typed: typed,
+    offersMore: offersMore,
   );
   if (reviewed.closed || !context.mounted) return reviewed.result;
+  if (reviewed.result.joinsCollection) {
+    return await collectProductSearchResult(
+      context: context,
+      args: args,
+      result: reviewed.result,
+      newKey: newKey,
+      typed: typed,
+    );
+  }
 
   setSaving(true);
 
@@ -136,6 +152,7 @@ _reviewBeforeSave({
   required ProductSearchHubRouteArgs args,
   required InventoryReceiptManualProductResult result,
   required CollectedMeasure? typed,
+  required bool offersMore,
 }) async {
   switch (args.mode) {
     // A food from the AI page was already put into the Vorrat there.
@@ -146,6 +163,7 @@ _reviewBeforeSave({
         result: result,
         offersEat: args.offersEatInstead,
         typed: typed,
+        offersMore: offersMore,
       );
       if (reviewed != null && reviewed.eats && context.mounted) {
         final eaten = await eatProductSearchHubDiaryFood(
@@ -191,6 +209,7 @@ _reviewBeforeSave({
         args: args,
         result: result,
         typed: typed,
+        offersMore: offersMore,
       );
       if (eaten.toStock && context.mounted) {
         final stocked = await reviewProductSearchHubStockResult(

@@ -1,18 +1,16 @@
-// K71, K72, K73 (#940, round 4, part B): a brand hit, a "Zuletzt" food,
-// "Selbst eintragen" and an AI estimate end in "Ersetzen"; a generic food
-// shows its values first and only "Ersetzen" replaces; what the amount is
-// afterwards.
-import 'package:flutter/rendering.dart';
+// K71, K73 (#940, round 4, part B; round 5, A2; user 2026-12-24, "ich nehme
+// c"): a brand hit, a "Zuletzt" food, "Selbst eintragen" and an AI estimate
+// end in "Ersetzen"; after it the sheet and the item's page close; what the
+// amount is afterwards. A generic food opens no page, only the short question
+// (K72, in k72_replace_question_test.dart).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/data/'
     'food_estimate_repository.dart';
 
 import '../support/fake_search_vorrat.dart';
 import 'acceptance_harness.dart' show FixedEstimates, askTheAi;
-import 'generic_pick_scenario.dart';
 import 'generic_scenario.dart';
 import 'replace_sheet_support.dart';
 import 'search_hub_scenario.dart';
@@ -76,28 +74,6 @@ Future<void> _finishForm(WidgetTester tester, {String? size}) async {
   await tester.tap(find.byKey(_saveKey));
   await settle(tester);
 }
-
-/// The text of every Text inside [root], in tree order, one space between.
-String _textsIn(Finder root) => [
-  for (final element
-      in find.descendant(of: root, matching: find.byType(Text)).evaluate())
-    (element.widget as Text).data ?? '',
-].join(' ');
-
-Color? _colorOf(WidgetTester tester, String part) => tester
-    .renderObject<RenderParagraph>(
-      find
-          .descendant(
-            of: find.byKey(genericValuesPageKey),
-            matching: find.byWidgetPredicate(
-              (w) => w is Text && (w.data ?? '').contains(part),
-            ),
-          )
-          .first,
-    )
-    .text
-    .style
-    ?.color;
 
 InventoryItem _withoutAmount() => InventoryItem.create(
   id: 'ohne-menge',
@@ -210,156 +186,19 @@ void main() {
       expect(item.nutrition?.per100Kcal, 58);
       expect(item.nutrition?.per100Carbs, 4);
       expect(sheet, findsNothing, reason: 'the sheet closed (K74)');
+      expect(replaceQuestion, findsNothing, reason: 'no second question (K72)');
+      expect(itemPage, findsNothing, reason: "the item's page closed too");
       expect(find.text('Rückgängig'), findsNothing, reason: 'no undo (K74)');
     });
-  });
 
-  group('K72 a generic food shows its values first', () {
-    for (final (name, server, unit, kcal, fat, carbs, protein) in [
-      (
-        'Banane',
-        serverBanane,
-        'je 100 g',
-        '79 kcal',
-        'F 0,4',
-        'KH 15,9',
-        'E 1,3',
-      ),
-      (
-        'Milch, 3,5 % Fett',
-        serverMilch35,
-        'je 100 ml',
-        '62 kcal',
-        'F 3,5',
-        'KH 4,8',
-        'E 3,3',
-      ),
-    ]) {
-      searchTest('K72: a tap on "$name" opens its values page; nothing is '
-          'replaced yet', (tester) async {
-        final before = apfelItem();
-        final app = await openReplace(tester, foods: [server]);
-        await typeSearch(tester, name.split(',').first);
-        await tapRowName(tester, name);
-
-        expect(find.byKey(genericValuesPageKey), findsOneWidget);
-        final text = _textsIn(find.byKey(genericValuesPageKey));
-        for (final part in [
-          name,
-          unit,
-          kcal,
-          fat,
-          carbs,
-          protein,
-          'Ersetzen',
-        ]) {
-          expect(text, contains(part));
-        }
-        expect(
-          [kcal, fat, carbs, protein].map(text.indexOf).toList(),
-          orderedEquals(
-            [kcal, fat, carbs, protein].map(text.indexOf).toList()..sort(),
-          ),
-          reason: 'kcal, F, KH, E in this order',
-        );
-        expect(sheetBelow, findsOneWidget, reason: 'the sheet stays below');
-        expect(app.vorrat.items, [before]);
-        for (final not in ['Planen', 'Ins Tagebuch']) {
-          expect(find.text(not), findsNothing);
-        }
-        expect(
-          find.byKey(const Key('receipt_review_manual_name_field')),
-          findsNothing,
-          reason: 'no product form for a generic food',
-        );
-      });
-    }
-
-    searchTest('K72: F, KH and E stand in three different colours', (
-      tester,
-    ) async {
+    searchTest('K71: a generic food opens no form: the short question opens '
+        'and the button "Ersetzen" stands in it', (tester) async {
       await openReplace(tester, foods: [serverBanane]);
-      await typeSearch(tester, 'Banane');
-      await tapRowName(tester, 'Banane');
+      await tapGenericRow(tester, 'Banane');
 
-      final colors = {
-        _colorOf(tester, '0,4'),
-        _colorOf(tester, '15,9'),
-        _colorOf(tester, '1,3'),
-      };
-      expect(colors, hasLength(3));
-      expect(colors, isNot(contains(null)));
-    });
-
-    searchTest('K72: a generic own pack and a generic food from "Zuletzt" '
-        'open the same page', (tester) async {
-      final pack = await stockedGeneric(
-        serverBanane,
-        name: 'Banane',
-        amount: const GenericFoodPieces(3, 120),
-      );
-      final eaten = await eatenBefore(
-        serverMilch35,
-        name: 'Milch, 3,5 % Fett',
-        grams: 200,
-      );
-      await openReplace(
-        tester,
-        others: [pack, eaten],
-        foods: [serverBanane, serverMilch35],
-      );
-      await typeSearch(tester, 'Banane');
-      await tapRowName(tester, 'Banane');
-      expect(find.byKey(genericValuesPageKey), findsOneWidget, reason: 'pack');
-      await tester.tap(find.bySemanticsLabel('Zurück zur Suche').first);
-      await settle(tester);
-
-      await typeSearch(tester, '');
-      await tapRowName(tester, 'Milch, 3,5 % Fett');
-      expect(
-        find.byKey(genericValuesPageKey),
-        findsOneWidget,
-        reason: 'recent',
-      );
-    });
-
-    for (final way in ['the back arrow', 'the phone back']) {
-      searchTest('K72: $way: the sheet shows again with its text and hits, '
-          'the item unchanged', (tester) async {
-        final before = apfelItem();
-        final app = await openReplace(tester, foods: [serverBanane]);
-        await typeSearch(tester, 'Banane');
-        await tapRowName(tester, 'Banane');
-
-        if (way == 'the back arrow') {
-          await tester.tap(find.bySemanticsLabel('Zurück zur Suche').first);
-          await settle(tester);
-        } else {
-          await phoneBack(tester);
-        }
-
-        expect(find.byKey(genericValuesPageKey), findsNothing);
-        expect(sheet, findsOneWidget);
-        expect(fieldText(tester), 'Banane');
-        expect(rowOf('Banane'), findsOneWidget);
-        expect(app.vorrat.items, [before]);
-      });
-    }
-
-    searchTest('K72: "Ersetzen" closes the page and the sheet; the item is '
-        'the generic food Banane, private, no editor', (tester) async {
-      final app = await openReplace(tester, foods: [serverBanane]);
-      await typeSearch(tester, 'Banane');
-      await tapRowName(tester, 'Banane');
-      await tapErsetzen(tester);
-
-      final item = app.itemOf('apfel-1');
-      expect(item.name, 'Banane');
-      expect(item.genericFood, isNotNull);
-      expect(item.staysPrivate, isTrue);
-      expect(find.byKey(genericValuesPageKey), findsNothing);
-      expect(sheet, findsNothing);
-      expect(find.text('Rückgängig'), findsNothing);
+      expect(find.byKey(_saveKey), findsNothing);
+      expect(questionButton('Ersetzen'), findsOneWidget);
+      expect(find.byKey(replaceBarKey), findsNothing, reason: 'no bar');
     });
   });
 
@@ -372,9 +211,8 @@ void main() {
         item: vorratFood('Reis, roh', id: 'reis-1', left: 1000),
         foods: [serverApfel],
       );
-      await typeSearch(tester, 'Apfel');
-      await tapRowName(tester, 'Apfel');
-      await tapErsetzen(tester);
+      await tapGenericRow(tester, 'Apfel');
+      await tapQuestionErsetzen(tester);
 
       final item = app.itemOf('reis-1');
       expect(item.name, 'Apfel');
@@ -390,9 +228,8 @@ void main() {
         item: apfelItem(left: 6),
         foods: [serverBanane],
       );
-      await typeSearch(tester, 'Banane');
-      await tapRowName(tester, 'Banane');
-      await tapErsetzen(tester);
+      await tapGenericRow(tester, 'Banane');
+      await tapQuestionErsetzen(tester);
 
       final item = app.itemOf('apfel-1');
       expect(item.name, 'Banane');
@@ -436,8 +273,9 @@ void main() {
       expect(item.amountUnit, InventoryAmountUnit.gram);
     });
 
-    searchTest('K73: an item whose amount cannot be known: "Ersetzen" first '
-        'asks "Wie viel Banane?"; closing it shows the values page again', (
+    searchTest('K73: an item whose amount cannot be known: the question '
+        'reads only the kcal, its "Ersetzen" first asks "Wie viel Banane?"; '
+        'closing that shows the sheet as before, nothing replaced', (
       tester,
     ) async {
       final unknown = _withoutAmount();
@@ -446,18 +284,47 @@ void main() {
         item: unknown,
         foods: [serverBanane],
       );
-      await typeSearch(tester, 'Banane');
-      await tapRowName(tester, 'Banane');
-      await tapErsetzen(tester);
+      await tapGenericRow(tester, 'Banane');
+      expect(
+        questionTexts(tester).last,
+        'Banane hat 79 kcal je 100 g.',
+        reason: 'no amount in the sentence',
+      );
+      await tapQuestionErsetzen(tester);
 
       expect(find.text('Wie viel Banane?'), findsOneWidget);
+      expect(replaceQuestion, findsNothing);
       expect(sheetBelow, findsOneWidget, reason: 'nothing closed yet');
       expect(app.vorrat.items, [unknown], reason: 'nothing handed back');
 
       await phoneBack(tester);
       expect(find.text('Wie viel Banane?'), findsNothing);
-      expect(find.byKey(genericValuesPageKey), findsOneWidget);
+      expect(sheet, findsOneWidget);
+      expect(replaceQuestion, findsNothing, reason: 'no question again');
+      expect(pickedRows(tester), isEmpty);
       expect(app.vorrat.items, [unknown]);
+    });
+
+    searchTest('K73 (S58): any item while the Vorrat cannot be loaded: the '
+        'question reads only the kcal, its "Ersetzen" asks "Wie viel '
+        'Banane?", never one piece', (tester) async {
+      final app = await openReplace(
+        tester,
+        unreadable: true,
+        foods: [serverBanane],
+      );
+      final before = app.vorrat.items.single;
+      await tapGenericRow(tester, 'Banane');
+
+      expect(
+        questionTexts(tester).last,
+        'Banane hat 79 kcal je 100 g.',
+        reason: 'the amount cannot be known',
+      );
+      await tapQuestionErsetzen(tester);
+
+      expect(find.text('Wie viel Banane?'), findsOneWidget);
+      expect(app.vorrat.items.single, before, reason: 'no piece taken');
     });
   });
 }

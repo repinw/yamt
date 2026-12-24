@@ -51,12 +51,20 @@ void main() {
     );
     expect(list.bottom, closeTo(actions.top, 0.5), reason: 'no new gap');
 
-    final fade = find.byWidgetPredicate((widget) {
+    final fades = find.byWidgetPredicate((widget) {
       if (widget is! DecoratedBox) return false;
       final decoration = widget.decoration;
       return decoration is BoxDecoration && decoration.gradient != null;
     });
-    expect(fade, findsOneWidget);
+    // Two fades stand on the list: the top one (K83) and the one above the
+    // buttons (K78). This test looks at the one above the buttons.
+    final above = [
+      for (var i = 0; i < fades.evaluate().length; i++)
+        if ((tester.getRect(fades.at(i)).bottom - actions.top).abs() < 0.5)
+          fades.at(i),
+    ];
+    expect(above, hasLength(1), reason: 'one fade ends at the buttons');
+    final fade = above.single;
     final rect = tester.getRect(fade);
     expect(rect.bottom, closeTo(actions.top, 0.5));
     expect(rect.height, inInclusiveRange(1, 8), reason: 'the row padding');

@@ -81,9 +81,14 @@ Future<InventoryReceiptManualProductResult?> collectProductSearchResult({
     final size =
         parseProductSearchPackageSize(current.item.weight) ??
         parseProductSearchPackageSize(current.globalPackageWeight);
-    collection.collect(
-      collectedNewFood(key, current, collectedPageAmount(current.item, size)),
+    // Only the AI page hands over an estimate that is confirmed already.
+    final amount = collectedPageAmount(
+      current.item,
+      size,
+      fromAiPage:
+          result.confirmed && current.item.productSnapshot.aiEstimate != null,
     );
+    collection.collect(collectedNewFood(key, current, amount));
     return null;
   }
 

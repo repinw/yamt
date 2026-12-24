@@ -713,16 +713,23 @@ Sources of this section (folder
     mehrfachauswahl und als sheet". Everything else in B is proposal
     2026-12-24, user may object; the KORREKTUR wins over B's first draft
     (no "Rückgängig", a generic food shows its values first; that values
-    page is replaced by round 5, A1).
-- **Round 5** = `auftrag-runde-5.md` (the orchestrator's order of
+    page is replaced by the short question of K72).
+- **Round 5** = `auftrag-runde-5.md` (the session's order of
   2026-12-24 after the second phone test, `nachtest-940.md`, findings N1 to
-  N15), part A: A1 the replace bar instead of the values page (N4, N5, N7;
-  picture `bilder/Ersetzen.png`, version A), A2 the item's page closes after
-  "Ersetzen" (N6), A3 "Noch etwas" (N10), A4 "1pcs" without a weight is no
-  package size (N11), A5 size and stock together, the size in the name's
-  style (N13, N14; picture `bilder/Groesse.png`, version 1). The user's
-  words are quoted where used; the user was shown the pictures and chose no
-  other version, so the rules are proposal 2026-12-24, user may object.
+  N15), part A: A1 a replace bar instead of the values page (N4, N5, N7;
+  superseded the same day, see the next point), A2 the item's page closes
+  after "Ersetzen" (N6), A3 "Noch etwas" (N10), A4 "1pcs" without a weight
+  is no package size (N11), A5 size and stock together, the size in the
+  name's style (N13, N14; picture `bilder/Groesse.png`, version 1). The
+  user's words are quoted where used; for `Groesse.png` the user was shown
+  the picture and chose no other version, so those rules are proposal
+  2026-12-24, user may object.
+- **User 2026-12-24, "ich nehme c"** = the user's comment on the picture
+  `bilder/Ersetzen.png` (three versions for replacing by a generic food):
+  version C, "Kurze Frage", a dialog with both pictures, the question,
+  one sentence and "Abbrechen" / "Ersetzen" (K72). It supersedes A1's
+  replace bar. What the picture does not show is proposal 2026-12-24, user
+  may object.
 - **Proposal 2026-12-24 (criteria)** = small points the criteria agent
   settled on 2026-12-24 while writing round 4: user may object.
 - **Proposal 2026-12-22 (criteria)** = small points the criteria agent
@@ -1075,7 +1082,8 @@ A food that lies in the Vorrat with something left shows "<amount> da" in
 the accent colour, in "Zuletzt" and as own pack. The amount is what the
 Vorrat page shows as left for that food, all packs together, in the unit
 the Vorrat holds it in. A food with nothing left shows no stock text and is
-no own pack (K15).
+no own pack (K15). From 1000 g or ml on it reads in kg or l, "1,5 kg da",
+where that says the amount exactly (K60; round 5, B3, changed 2026-12-24).
 | How "Skyr" came into the Vorrat, and what happened since                      | Stock text   | Own pack on top |
 | ------------------------------------------------------------------------------ | ------------ | --------------- |
 | a receipt scan, pack of 500 g, untouched                                       | "500 g da"   | yes             |
@@ -1239,14 +1247,17 @@ mock 940 C-Apfel, C-Brot, C-Reis; proposal 2026-12-22 (criteria).
 | "2000 ml"            | "2 l" (K60)  |
 | "1250 g"             | "1250 g" |
 | "1 kg"               | "1 kg"   |
-| "0.2 l"              | "0,2 l"  |
+| "0.2 l"              | "200 ml" (B2) |
 | "1pcs"               | nothing (no package size at all, K33 round 5 A4) |
 | "1pcs" with the weight 400 g from the source | "400 g" (round 5, A4) |
 | none                 | nothing  |
 (D) Centilitres read as millilitres, like every other size (G15, phone test
 2026-12-24: "33 cl" stood beside "330 ml" and "0,5 l"; proposal 2026-12-24,
-user may object). Litres with a decimal stay as above; a whole number of
-litres reads "l" (K60).
+user may object). A whole number of litres reads "l" (K60).
+(B2) A size under 1 litre or 1 kilogram reads in ml or g (round 5, B2, phone
+test 2026-12-24, finding N2: "Booster Absolute Zero · 0,33 l" beside
+"330 ml" on the other cans; changed 2026-12-24: was "Litres with a decimal
+stay"; proposal 2026-12-24, user may object).
 | Size from the source | Shown       |
 | -------------------- | ----------- |
 | "33 cl"              | "330 ml"    |
@@ -1256,9 +1267,12 @@ litres reads "l" (K60).
 | "37,5 cl"            | "375 ml"    |
 | "100 cl"             | "1 l" (K60) |
 | "150 cl"             | "1500 ml" (K60) |
-| "0,33 l"             | "0,33 l"    |
-| "0.5 l"              | "0,5 l"     |
-| "0,5 l"              | "0,5 l"     |
+| "0,33 l"             | "330 ml" (B2) |
+| "0.5 l"              | "500 ml" (B2) |
+| "0,5 l"              | "500 ml" (B2) |
+| "0,5 kg"             | "500 g" (B2)  |
+| "6 x 0,33 l"         | "6 × 330 ml" (B2) |
+| "1,5 l"              | "1,5 l"       |
 | "330 ml"             | "330 ml"    |
 Must not: "cl" anywhere a size shows.
 Where a size shows at all is K50: in the rows of Essen never (Fund F11,
@@ -1559,18 +1573,23 @@ proposal 2026-12-24, user may object). What the plus takes does not change
 (K23, K62): only how the amount reads. In Essen, for an own pack counted in
 pieces whose piece weight is known (also a brand hit that counts as that own
 pack, S37, and an own pack that is a generic food lying in the Vorrat in
-pieces, S53), the amount reads "<n> Stück, <grams>" when the amount taken is
-a whole number of pieces, the same words as the Vorrat bar ("1 Stück,
-125 g"); otherwise it reads in grams as before. The grams are the whole
-amount, not the piece weight. "Stück" stays the same for one and more.
+pieces, S53), the amount reads "<n> Stück, <grams>" in the list when the
+amount taken is a whole number of pieces, the same words as the Vorrat bar
+("1 Stück, 125 g"); otherwise it reads in grams as before. The grams are the
+whole amount, not the piece weight. "Stück" stays the same for one and more.
+The bar in Essen names such a food with the pieces alone, "Bunte Eier,
+1 Stück" (round 5, B4, phone test 2026-12-24, finding N8: "Bunte…, 1 Stück,
+50 g" cut the name; changed 2026-12-24: the bar said the grams too; proposal
+2026-12-24, user may object). The grams stand in the list. The bar in the
+Vorrat stays as it was.
 Line 2 (kcal) and what the diary gets do not change.
 | Collected in Essen                                       | Amount taken | Bar line 1                       | List row amount     |
 | -------------------------------------------------------- | ------------ | -------------------------------- | ------------------- |
-| own pack "Frische Eier", 3 Stück da, piece 55 g, serving 55 g | 55 g    | "Frische Eier, 1 Stück, 55 g"    | "1 Stück, 55 g"     |
-| the same, serving 110 g                                  | 110 g        | "Frische Eier, 2 Stück, 110 g"   | "2 Stück, 110 g"    |
+| own pack "Frische Eier", 3 Stück da, piece 55 g, serving 55 g | 55 g    | "Frische Eier, 1 Stück"          | "1 Stück, 55 g"     |
+| the same, serving 110 g                                  | 110 g        | "Frische Eier, 2 Stück"          | "2 Stück, 110 g"    |
 | the same, no serving (K23: 100 g, at most what is left)  | 100 g        | "Frische Eier, 100 g"            | "100 g"             |
-| the same, typed "eier 110 g" (K62)                       | 110 g        | "Frische Eier, 2 Stück, 110 g"   | "2 Stück, 110 g"    |
-| the same, typed "eier 200 g" (K62), 3 Stück da = 165 g   | 165 g (at most what is left) | "Frische Eier, 3 Stück, 165 g" | "3 Stück, 165 g" |
+| the same, typed "eier 110 g" (K62)                       | 110 g        | "Frische Eier, 2 Stück"          | "2 Stück, 110 g"    |
+| the same, typed "eier 200 g" (K62), 3 Stück da = 165 g   | 165 g (at most what is left) | "Frische Eier, 3 Stück"        | "3 Stück, 165 g" |
 | own pack "Apfel", 3 Stück da at 125 g, typed "200g apfel" (K62) | 200 g | "Apfel, 200 g"                 | "200 g"             |
 | own pack "Brötchen", 4 Stück da, no piece weight (S59: the plus opens its page) | what I enter on its page | as before; this rule does not touch it (cautious) | as before |
 | generic Apfel (90 g), Banane (120 g), not in the Vorrat  | 90 g; 120 g  | "Apfel, 90 g"; "Banane, 120 g"   | "90 g"; "120 g"     |
@@ -1584,7 +1603,7 @@ table "Nährwerte" (K26) keeps "gesamt <grams>". The screen reader reads the
 amount as it shows ("1 Stück, 55 g"); the label of the amount stays "Menge
 Frische Eier ändern" (K40).
 The bar must still fit (S89, K38): line 1 stays one line, the name is cut
-with "…" and "<n> Stück, <grams>" stays whole ("Frische E…, 1 Stück, 55 g");
+with "…" and "<n> Stück" stays whole ("Frische E…, 1 Stück");
 with the keyboard open at text size 2.0 the bar is one line without name and
 amount (S72). In the list the amount and the kcal end on one right edge
 (K59) and show in full (K38); a long name wraps.
@@ -1686,7 +1705,7 @@ Then: the page for that one food opens.
 In Rezept, #940 does not change what a row tap does; in Beleg and
 Kombinieren it does not change it for brand hits. In "Produkt ersetzen"
 a row tap is K71 (the form, its button "Ersetzen") and K72 (a generic food
-is picked and the replace bar shows; round 5, A1, was: its values first)
+opens a short question with "Ersetzen"; user 2026-12-24 "ich nehme c")
 (round 4, 2026-12-24).
 This criterion fixes nothing about that page; another session redesigns it
 (U12).
@@ -1697,7 +1716,7 @@ generic food. The same holds for that food in "Zuletzt".
 | Way in              | Tap on the own pack row "Apfel" (a generic food in the Vorrat) |
 | ------------------- | -------------------------------------------------------------- |
 | Beleg               | the line gets Apfel as the generic row would give it; no product editor |
-| "Produkt ersetzen"  | Apfel is picked and the replace bar shows, as for the generic row, and only "Ersetzen" in the bar replaces (K72; changed 2026-12-24, was: taken at once, then its values page); no product editor. When the amount cannot be known (the Vorrat cannot be loaded, or the replaced item names no amount), "Ersetzen" asks "Wie viel Apfel?" first and never takes 1 Stück (K73) |
+| "Produkt ersetzen"  | the short question opens, as for the generic row, and only its "Ersetzen" replaces (K72; changed 2026-12-24, user "ich nehme c", was: the replace bar); no product editor. When the amount cannot be known (the Vorrat cannot be loaded, or the replaced item names no amount), "Ersetzen" asks "Wie viel Apfel?" first and never takes 1 Stück (K73) |
 | Vorrat              | starts with 1 piece (for a food without pieces, such as Mehl: the question for the amount, K36); no product editor |
 | Kombinieren         | Apfel joins as the generic row would give it; no product editor (S53, proposal 2026-12-22, user may object) |
 | Essen               | eaten from the Vorrat, as today                                 |
@@ -1853,6 +1872,13 @@ K7 and K8 keep "Weiter bearbeiten".
 Must not: the collection disappears without the question; an X on the
 question; a button "OK", "Ja" or "Abbrechen"; "Weiter sammeln" on two lines
 at text size 1.0 on 384 dp.
+With enlarged text (above 1.0), where a word of a button does not fit half
+the width, as "Verwerfen" at text size 2.0, the two buttons stand one above
+the other, "Verwerfen" above "Weiter sammeln", each as wide as the question;
+no word breaks inside. Otherwise they stand side by side as before (round 5,
+B5, phone test
+2026-12-24, finding N15: "Verwerfe-n"; proposal 2026-12-24, user may object).
+The same holds for every confirm dialog of the app.
 While "Ins Tagebuch" or "In den Vorrat" is saving, the back arrow and the
 phone's back do nothing (S63, proposal 2026-12-22, user may object). Saving
 waits only for the app's own storage, never for the server (as K32 without a
@@ -1932,7 +1958,7 @@ A size of "one piece" without a weight is no package size (round 5, A4;
 user 2026-12-24 at the phone test, N11: "produkte ohne packungsgewicht
 sollen nicht als stück angegeben werden. beispiel lasagne gescannt aber die
 nährwerte fehlten -> da stand packung hat 1 stück."; the details proposal
-2026-12-24 by the orchestrator, user may object; changed 2026-12-24: such a
+2026-12-24 by the session, user may object; changed 2026-12-24: such a
 hit took "1 Packung" with the plus and filled the form with "1 Stück").
 A hit whose size from the source says only one piece ("1pcs") and that
 names no weight has no known package size. It is then a product without a
@@ -2303,7 +2329,7 @@ changed 2026-12-24 by round 5, A5: user at the phone test, N13: "die "xxx g"
 da angabe überschreibt die packungsgröße wenn man in vorrat packen will."
 and N14: "und die packungsgröße sollte irgendwie auffälliger stehen."; the
 user was shown three versions (`bilder/Groesse.png`) and chose no other
-than version 1, proposal 2026-12-24 by the orchestrator, user may object;
+than version 1, proposal 2026-12-24 by the session, user may object;
 was: "in small grey text" and "except a row that shows a stock text (the
 stock text says more there, as before)"):
 in Vorrat, Beleg, "Produkt wechseln", "Produkt ersetzen" (the sheet, K68)
@@ -2479,13 +2505,18 @@ A page that the plus opens only collects, also while nothing is collected
 yet, so its main button reads "Hinzufügen" too, without "Planen" (proposal
 2026-12-23, user may object). A page opened by a row tap while nothing is
 collected stays "Ins Tagebuch" (first row above).
+| Collected | Page opened by                                                  | Main button    | "Planen" |
+| --------- | --------------------------------------------------------------- | -------------- | -------- |
+| nothing   | the plus on the own pack "Brötchen", 4 Stück da, no piece weight (S59, K23) | "Hinzufügen" | none |
+| nothing   | the plus on a hit without a barcode that opens its page          | "Hinzufügen"   | none     |
+| nothing   | a tap on the row "Brötchen"                                     | "Ins Tagebuch" | as today |
 
 "Noch etwas" on the first food that has no plus (round 5, A3; user
 2026-12-24 at the phone test, N10: "wenn man als erstes artikel ein ki
 Produkt erstellt, dann kann man nur in den vorrat legen und das
 zusammenfinden anderer Produkte wird nicht mehr angeboten"; against it the
 user's wish of 2026-12-22 that one food needs no extra tap, so two buttons:
-proposal 2026-12-24 by the orchestrator, user may object; changed
+proposal 2026-12-24 by the session, user may object; changed
 2026-12-24: these pages entered at once and offered no collecting).
 While nothing is collected, in Essen and in the Vorrat, three pages get a
 second, quiet button "Noch etwas" at the left of the main button: the page
@@ -2495,18 +2526,20 @@ was completed in the form and "Erstellen" (K19, K55; such a hit has no
 plus). The main button and "Planen" stay as today and still enter at once.
 "Noch etwas" puts the food, with the amount, day and meal chosen on the
 page, into the collection (as K29, S61), closes every page back to the
-search, and the search shows the bar with count 1. In the Vorrat the
-number of packs or pieces chosen on the page is what joins. Nothing is in
+search, and the search shows the bar with count 1. What joins is what the
+page has chosen: on the AI page, which has no counter, its grams; on the
+page after "Selbst eintragen", its amount, and in the Vorrat the number of
+packs or pieces chosen there. Nothing is in
 the diary or the Vorrat yet: "Ins Tagebuch" or "In den Vorrat" in the bar
 saves it (K30, K37), and leaving asks first (K31). The keyboard is open
 again if it was open before (S75, K13).
 | Way in | Collected | Page                                                                  | Buttons                                          | After "Noch etwas"                                                       |
 | ------ | --------- | --------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------ |
 | Essen, "Heute · Mittagessen" | nothing | AI page, estimate "Gemischter Salat", 250 g, 170 kcal | "Noch etwas", "Ins Tagebuch", "Planen" as today | the search with the bar: count 1, "Gemischter Salat, 250 g", "170 kcal", "Ins Tagebuch"; the diary has no entry yet |
-| Essen  | nothing   | page of "Testbrot" after "Selbst eintragen" and "Erstellen", 75 g     | "Noch etwas", "Ins Tagebuch", "Planen" as today  | the bar: count 1, "Testbrot, 75 g"                                       |
+| Essen  | nothing   | page of "Testbrot" (pack 500 g) after "Selbst eintragen" and "Erstellen"; the amount starts with the pack, I type 75 | "Noch etwas", "Ins Tagebuch", "Planen" as today  | the bar: count 1, "Testbrot, 75 g"                                       |
 | Essen  | nothing   | page of "Energydrink" after its values were filled in and "Erstellen" (K55) | "Noch etwas", "Ins Tagebuch", "Planen" as today | the bar: count 1, "Energydrink" with the amount of the page |
-| Vorrat | nothing   | the page after "Mit KI schätzen", 2 chosen on it                      | "Noch etwas" and the main button as today        | the bar: count 1, the food with the 2 chosen on the page; the Vorrat unchanged yet |
-| Vorrat | nothing   | the page after "Selbst eintragen" and "Erstellen"                     | "Noch etwas" and the main button as today        | the bar: count 1                                                         |
+| Vorrat | nothing   | the AI page, estimate "Gemischter Salat", 400 g chosen on it          | "Noch etwas" and the main button as today        | the bar: count 1, "Gemischter Salat" with 400 g; the Vorrat unchanged yet |
+| Vorrat | nothing   | the page after "Selbst eintragen" and "Erstellen" ("Testbrot", pack 500 g), 2 packs chosen on it | "Noch etwas" and the main button as today | the bar: count 1, "Testbrot" with 2 packs of 500 g; the Vorrat unchanged yet |
 | Essen  | nothing   | then, after "Noch etwas", the plus on "Apfel" (90 g)                  | –                                                | count 2: "Gemischter Salat" and Apfel; "Ins Tagebuch" saves both          |
 | Essen  | Apfel 90 g | AI page                                                              | "Hinzufügen" only, no "Planen", no "Noch etwas" (rows above) | –                                                        |
 | Essen  | nothing   | page of "Apfel" after a tap on its row (the row has a plus)           | "Ins Tagebuch", "Planen" as today; no "Noch etwas" (user 2026-12-23, S78: "wenn man ein produkt wählt und es ist das einzige, dann geht es dirtekt ins tagebuch"; the plus is the way to collect) | – |
@@ -2517,14 +2550,30 @@ same hint shows.
 "Noch etwas" is not offered in Beleg, Kombinieren, Rezept, the cooking
 mode, or "Produkt ersetzen" (K28: no collecting there; there the AI page
 and the form end in "Ersetzen", K71).
-Look: at text size 1.0 on phones 360 and 384 dp wide, "Noch etwas" and the
-main button stand on one line and neither is cut; at text size 2.0 nothing
-overflows.
-| Collected | Page opened by                                                  | Main button    | "Planen" |
-| --------- | --------------------------------------------------------------- | -------------- | -------- |
-| nothing   | the plus on the own pack "Brötchen", 4 Stück da, no piece weight (S59, K23) | "Hinzufügen" | none |
-| nothing   | the plus on a hit without a barcode that opens its page          | "Hinzufügen"   | none     |
-| nothing   | a tap on the row "Brötchen"                                     | "Ins Tagebuch" | as today |
+Look: on the AI page and on the page after "Selbst eintragen", at text
+size 1.0 on phones 360 and 384 dp wide, "Noch etwas" and the main button
+stand on one line and neither is cut; at text size 2.0 nothing overflows.
+
+"Neu analysieren" moves into the content (proposal of the session
+2026-12-24, user may object; reason: the second button place at the bottom
+of the AI page held "Neu analysieren", which "Noch etwas" now needs).
+On the AI page with its estimate, in every way in (Essen, Vorrat, while
+collecting, "Produkt ersetzen", Beleg, and wherever its button reads
+"Übernehmen"), "Neu analysieren" no longer stands among the buttons at the
+bottom. It stands in the content as a quiet text button, on the same
+wrapping line behind the choice of the portion ("mager", "normal",
+"reichhaltig"). It does the same as before: it goes back to the AI input
+with its photos and text. At the bottom stand at most "Noch etwas" and the
+main button, and "Noch etwas" only where the rows above say so.
+| Way in, AI page with an estimate | Bottom of the page                     | "Neu analysieren"                          |
+| -------------------------------- | -------------------------------------- | ------------------------------------------ |
+| Essen, nothing collected         | "Noch etwas", "Ins Tagebuch" ("Planen" as today) | behind "mager", "normal", "reichhaltig" |
+| Essen, Apfel collected           | "Hinzufügen"                           | the same place                             |
+| "Produkt ersetzen" (K71)         | "Ersetzen"                             | the same place                             |
+| Beleg                            | its main button as today               | the same place                             |
+| any way in: tap "Neu analysieren" | –                                     | the AI input opens with its photos and text, as before |
+Must not: "Neu analysieren" among the bottom buttons; its place changing
+with the way in.
 Must not: "Ins Tagebuch", "In Vorrat …", "Planen" or "Einplanen" on such a
 page while something is collected (Fund F5: after "Selbst eintragen" it said
 "Ins Tagebuch"); "Noch etwas" while something is collected or on a page
@@ -2798,15 +2847,23 @@ K50) and the line "für …" above a group (K62, A1: "für 2 kg") an amount
 reads the same: whole kilograms and litres read "kg" and
 "l"; everything else stays in g or ml (proposal 2026-12-23, user may
 object). A size the server already writes as "1 kg" stays "1 kg".
+The stock text alone (K16) also reads "kg" or "l" for a broken amount from
+1000 on, with a decimal comma, where at most two decimals say it exactly:
+"1,5 kg da", "1,25 kg da", but "1234 g da" (round 5, B3, phone test
+2026-12-24, finding N12: "1500 g da" beside "1 kg da"; changed 2026-12-24:
+was "1500 g da"; proposal 2026-12-24, user may object). A size under 1000
+that the server writes in litres or kilograms reads in ml or g (K18, B2).
 | Amount  | Reads    | As stock text |
 | ------- | -------- | ------------- |
 | 999 g   | "999 g"  | "999 g da"    |
 | 1000 g  | "1 kg"   | "1 kg da"     |
-| 1250 g  | "1250 g" | "1250 g da"   |
-| 1500 g  | "1500 g" | "1500 g da"   |
+| 1250 g  | "1250 g" | "1,25 kg da"  |
+| 1500 g  | "1500 g" | "1,5 kg da"   |
+| 1234 g  | "1234 g" | "1234 g da"   |
 | 2000 g  | "2 kg"   | "2 kg da"     |
 | 1000 ml | "1 l"    | "1 l da"      |
 | 2000 ml | "2 l"    | "2 l da"      |
+| 1500 ml | "1500 ml" | "1,5 l da"   |
 | Package size from the source | Vorrat row shows ((A2) behind the name, K50) |
 | ---------------------------- | ---------------- |
 | "1000 g"                     | "1 kg"           |
@@ -3132,9 +3189,8 @@ The sheet has, from top to bottom:
   scan button (K11);
 - the hits (own packs and generic foods in one card, then "Bestimmte
   Marke", K14), or "Zuletzt" while the field is empty (K12);
-- "Mit KI schätzen" and "Selbst eintragen" (K13);
-- only while a generic food is picked: below them the replace bar
-  "Banane → Apfel" with "Ersetzen" (K72; round 5, A1, changed 2026-12-24).
+- "Mit KI schätzen" and "Selbst eintragen" (K13).
+A tap on a generic food opens a short question above the sheet (K72).
 | The field                        | Shows                                     |
 | -------------------------------- | ----------------------------------------- |
 | when the sheet opens             | the text "Apfel", and its hits            |
@@ -3144,8 +3200,8 @@ The hint "Womit ersetzen?" stands on one line at text size 1.0 on phones
 360 and 384 dp wide, as K49 asks for the hints of Essen and Vorrat. In
 English: "Replace with what?".
 Must not: a plus, a check mark, the collection bar with a count (K24) or
-the list (K28: no collecting; the replace bar of K72 is not a collection:
-no count, no list; changed 2026-12-24, round 5 A1, was: "the bar");
+the list (K28: no collecting); any bar at the bottom of the sheet, also no
+replace bar (superseded 2026-12-24 by K72, user "ich nehme c");
 the hint "Noch etwas?"; a second title above the field (no "Produkt
 ersetzen", no "Produkt auswählen", no item name as a subtitle); the old
 sheet "Produkt auswählen" with its guessed candidates and its entry
@@ -3234,7 +3290,7 @@ the replace (K74) reads
 | a hit with "Nährwerte fehlen", or its pencil ("Energydrink")    | the form to fill in the values (K19, K66)                     | "Ersetzen"           |
 | "Selbst eintragen"                                              | the form, filled in with the item's own name and values to change (inventory GF9: "keep the AI's values", "'Gramm pro Stück' left at 125") | "Ersetzen" |
 | "Mit KI schätzen"                                               | the AI page (K8); once it has estimated, its button that takes the estimate | "Ersetzen"     |
-| a generic food                                                  | nothing opens: the row is picked and the replace bar shows (K72; round 5 A1, was: its values page) | "Ersetzen" in the bar |
+| a generic food                                                  | no page: the short question above the sheet (K72; changed 2026-12-24, user "ich nehme c", was: the replace bar) | "Ersetzen" in the question |
 K66's "nothing from the old item" holds for picked hits and "Zuletzt"
 foods; "Selbst eintragen" starts from the item itself, as inventory GF9
 describes.
@@ -3243,85 +3299,95 @@ Given: "Apfel" (1 Stück, 52 kcal) replaced by "Skyr", Milprima, with
 Then: the sheet closes (K74); once the item's page has saved, it closes
 too, and the Vorrat list shows the item as "Skyr", Milprima, 58 kcal per
 100 g, with the Skyr photo and nothing of Apfel (K66). (Changed 2026-12-24,
-round 5 A2, proposal by the orchestrator, user may object: was "the item's
+round 5 A2, proposal by the session, user may object: was "the item's
 page shows" the new food; built so on master.)
 Must not: "Erstellen" on any step of this way in; the item replaced by a
 tap on a brand hit, a "Zuletzt" food, a generic food or a pencil alone,
 before "Ersetzen".
 Phone only: no.
 
-### K72 – A tap picks a generic food; the replace bar says what becomes what; only "Ersetzen" replaces
-Changed 2026-12-24 (round 5, A1): was "A generic food shows its values
-first", a values page as a full page above the sheet with a back arrow
-("Zurück zur Suche") and its own "Ersetzen". That page is gone.
-Source: Fund G22 (picture s7-banane.png: "Banane" replaced at once,
-"Uneinheitlich"); round 4 KORREKTUR ("erst der Knopf ersetzt"); user
-2026-12-24 at the phone test about the values page, N5: "was ist das für
-eine seite?!", "die kann man bestimmt besser gestalten", and N4 (nothing in
-the sheet said "ersetzen"); the user was shown three versions
-(`bilder/Ersetzen.png`) and chose no other than version A, the bar:
-proposal 2026-12-24 by the orchestrator, user may object; K24 for how the
-bar is built; K29 (S47) for a generic own pack and "Zuletzt"; proposal
-2026-12-24 (criteria), user may object, where marked (P).
+### K72 – A tap on a generic food asks a short question; only its "Ersetzen" replaces
+Source: user 2026-12-24 on the picture of three versions
+(`bilder/Ersetzen.png`): "ich nehme c" (version C, "Kurze Frage": the two
+pictures with an arrow, the question "Banane durch Apfel ersetzen?", the
+sentence "Danach steht 1 Stück Apfel im Vorrat, 58 kcal je 100 g.", the
+buttons "Abbrechen" and "Ersetzen"); Fund G22 (picture s7-banane.png:
+"Banane" replaced at once); round 4 KORREKTUR ("erst der Knopf ersetzt");
+K29 (S47) for a generic own pack and "Zuletzt"; core widgets C6, C7, C11
+for the dialog; proposal 2026-12-24, user may object, where marked (P).
+Superseded 2026-12-24 (user, "ich nehme c"): the replace bar with the
+picked row and its border (round 5 A1, version A); before it the values
+page (round 4) and the immediate replace (Fund G22).
 When: in the sheet I tap a generic food: a generic row, a generic food that
 stands as an own pack (S47), or a generic food in "Zuletzt".
-Then: no page opens. The tapped row is picked: it gets a border in the
-accent colour. The keyboard closes. At the bottom of the sheet, below "Mit
-KI schätzen" and "Selbst eintragen", the replace bar shows, built and
-placed like the collection bar (K24):
-- line 1: the item's name, an arrow, the new food's name: "Banane → Apfel".
-  It is always one line; when it is too long, the old name is cut with "…"
-  first, then the new one;
-- line 2: the amount the item will have (K73), " · ", and the kcal of the
-  new food per 100: "1 Stück · 58 kcal je 100 g" (a drink: "je 100 ml").
-  When the amount cannot be known (K73), only "58 kcal je 100 g". Kcal are
-  whole numbers, as in the rows; a whole kilogram or litre reads "kg" or
-  "l" (K60);
-- at the right the button "Ersetzen".
-| Item replaced             | Tapped in the sheet                          | Line 1                         | Line 2                          |
-| ------------------------- | -------------------------------------------- | ------------------------------ | ------------------------------- |
-| "Banane", 1 Stück         | generic "Apfel", 58 kcal per 100 g           | "Banane → Apfel"               | "1 Stück · 58 kcal je 100 g"    |
-| "Apfel", 6 Stück          | generic "Banane", 79 kcal per 100 g          | "Apfel → Banane"               | "6 Stück · 79 kcal je 100 g"    |
-| "Reis, roh", 1000 g       | generic "Apfel"                              | "Reis, roh → Apfel"            | "1 kg · 58 kcal je 100 g"       |
-| "Milch", 1000 ml          | generic "Milch, 3,5 % Fett", 62 kcal per 100 ml | "Milch → Milch, 3,5 % Fett" | "1 l · 62 kcal je 100 ml"       |
-| an item whose amount cannot be known (K73), "Banane" | generic "Apfel"   | "Banane → Apfel"               | "58 kcal je 100 g"              |
-| "Banane", 1 Stück         | the own pack "Apfel" (a generic food in the Vorrat, S47) | "Banane → Apfel"    | "1 Stück · 58 kcal je 100 g"    |
-| "Banane", 1 Stück         | generic "Apfel" in "Zuletzt" (field emptied) | "Banane → Apfel"               | "1 Stück · 58 kcal je 100 g"    |
-| a long item name, 384 dp, text size 1.0 | a long generic name           | one line; the old name cut with "…" before the new one is | as above          |
-What I do while a generic food is picked:
-| I do                                                                | Then                                                        |
-| ------------------------------------------------------------------- | ----------------------------------------------------------- |
-| tap "Ersetzen"                                                      | the sheet closes and hands the generic food back; the item's page saves it, then closes too (K74) |
-| tap "Ersetzen" while the amount cannot be known (K73)               | first the question "Wie viel Apfel?" (K36); after the answer, as the row above; closing the question hands back nothing and shows the sheet with "Apfel" still picked and the bar |
-| tap another generic food, "Birne"                                   | the border moves to "Birne"; the bar reads "Banane → Birne" |
-| tap the picked "Apfel" again                                        | nothing is picked; border and bar are gone                  |
-| type in the field or delete a letter, so the text changes           | nothing is picked; border and bar are gone                  |
-| empty the field with the "x"                                        | nothing is picked; border and bar are gone; "Zuletzt" shows (K68) |
-| scan a barcode (its code goes into the field, K74)                  | nothing is picked (the text changed)                        |
-| tap a brand hit, then leave its form with its "X" (K74)             | the sheet with the same text; "Apfel" still picked, the bar still there |
-| open "Mit KI schätzen" or "Selbst eintragen", then leave without replacing | the same: "Apfel" still picked, the bar still there |
-| tap a brand hit and "Ersetzen" in its form                          | the brand product replaces the item (K71), not the picked "Apfel" |
-| close the sheet (back arrow, drag, phone's back with the keyboard closed, the dimmed strip; K69) | the sheet closes; nothing replaced; the item unchanged (P) |
-| tap into the field without typing                                   | the keyboard opens; "Apfel" stays picked and the bar stands above the keyboard, as the collection bar does (K24), until the text changes (P) |
-At most one food is picked at a time. A brand hit, a "Zuletzt" food that is
-not a generic food, a hit without values, "Mit KI schätzen" and "Selbst
-eintragen" are not picked; they work as K71 says, with the form or the AI
-page and its button "Ersetzen".
+Then: the keyboard closes, and a dialog in the middle opens above the sheet
+(core widgets C6, with the exception named there). From top to bottom:
+- the picture of the item, an arrow, the picture of the new food; each
+  picture as the row and the item's page show it, without one the usual
+  sign of that food (core widgets G15) (P for the rule);
+- the question "Banane durch Apfel ersetzen?" (English: "Replace Banane
+  with Apfel?");
+- one sentence with the amount the item will have (K73) and the kcal of the
+  new food per 100 g, or per 100 ml for a drink (table below);
+- two buttons side by side: at the left "Abbrechen", quiet (tonal grey, text
+  in the normal text colour); at the right "Ersetzen", filled in the accent
+  colour (English: "Cancel", "Replace").
+Names stand as the rows name them. Kcal are whole numbers, as in the rows;
+a whole kilogram or litre reads "kg" or "l" (K60).
+The sentence (P for every row but the first; the rule: "steht" when the
+number shown is exactly 1, else "stehen"):
+| Item replaced                         | Tapped                                  | Sentence                                                              |
+| ------------------------------------- | --------------------------------------- | --------------------------------------------------------------------- |
+| "Banane", 1 Stück                     | generic "Apfel", 58 kcal per 100 g      | "Danach steht 1 Stück Apfel im Vorrat, 58 kcal je 100 g."             |
+| "Apfel", 6 Stück                      | generic "Banane", 79 kcal per 100 g     | "Danach stehen 6 Stück Banane im Vorrat, 79 kcal je 100 g."           |
+| "Reis, roh", 1000 g                   | generic "Apfel"                         | "Danach steht 1 kg Apfel im Vorrat, 58 kcal je 100 g."                |
+| "Mehl", 500 g                         | generic "Apfel"                         | "Danach stehen 500 g Apfel im Vorrat, 58 kcal je 100 g."              |
+| "Reis, roh", 1500 g                   | generic "Apfel"                         | "Danach stehen 1,5 kg Apfel im Vorrat, 58 kcal je 100 g."             |
+| "Milch", 1000 ml                      | generic "Milch, 3,5 % Fett", 62 kcal per 100 ml | "Danach steht 1 l Milch, 3,5 % Fett im Vorrat, 62 kcal je 100 ml." |
+| "Milch", 250 ml                       | generic "Milch, 3,5 % Fett"             | "Danach stehen 250 ml Milch, 3,5 % Fett im Vorrat, 62 kcal je 100 ml." |
+| "Milch", 1000 ml                      | generic "Apfel" (counted in g, K73)     | "Danach steht 1 kg Apfel im Vorrat, 58 kcal je 100 g."                |
+| an item whose amount cannot be known (K73), "Banane" | generic "Apfel"          | "Apfel hat 58 kcal je 100 g."                                         |
+| "Banane", 1 Stück                     | the own pack "Apfel" (S47)              | as the first row                                                      |
+| "Banane", 1 Stück                     | generic "Apfel" in "Zuletzt"            | as the first row                                                      |
+The question with a name that has a comma: "Reis, roh durch Milch, 3,5 %
+Fett ersetzen?", without quotes around the names (P).
+English (P): "Afterwards 1 piece of Apfel is in stock, 58 kcal per 100 g.",
+"Afterwards 6 pieces of Banane are in stock, 79 kcal per 100 g.",
+"Afterwards 1 kg of Apfel is in stock, …", "Afterwards 500 g of Apfel are in
+stock, …"; amount unknown: "Apfel has 58 kcal per 100 g."
+What I do while the question is open:
+| I do                                                         | Then                                                        |
+| ------------------------------------------------------------ | ----------------------------------------------------------- |
+| tap "Ersetzen"                                               | the dialog and the sheet close and hand the generic food back; the item's page saves it, then closes too (K74) |
+| tap "Ersetzen" while the amount cannot be known (K73)        | the dialog closes and "Wie viel Apfel?" opens (K36); after the answer, as the row above; closing that question hands back nothing and shows the sheet as before the tap, nothing replaced, no dialog again (P) |
+| tap "Abbrechen"                                              | the dialog closes; the sheet stands as before the tap: the same text, the same hits, the keyboard closed; nothing replaced (P for the keyboard) |
+| tap beside the dialog (also on the dimmed strip of the item's page, K69) | the same as "Abbrechen": only the dialog closes, not the sheet (P) |
+| press the phone's back                                       | the same as "Abbrechen" (P)                                 |
+| tap the row twice quickly                                    | one dialog opens, not two (P)                               |
+| tap "Ersetzen" twice quickly                                 | the item is replaced once (P)                               |
+A brand hit, a "Zuletzt" food that is not a generic food, a hit without
+values, "Mit KI schätzen" and "Selbst eintragen" open no dialog; they work
+as K71 says, with the form or the AI page and its button "Ersetzen", and no
+second question comes after that "Ersetzen" (P).
 After "Ersetzen" the item is the generic food as K29 (S47) and inventory
 GF6, GF9 say: no product editor, it stays a generic food, private.
-Screen reader (P): the picked row is read as selected (its selected state;
-no new words); "Ersetzen" in the bar is read "Ersetzen". The collection bar
-is not announced when it shows (K40 names no announcement), so the replace
-bar is not either.
-Must not: the item replaced by the tap on the row; a page with the values
-of the generic food; two rows picked at once; an amount field, a counter, a
-count, "Planen", a day or meal choice, or "Ins Tagebuch" in the bar; the
-product form for a generic food; a pick that stays while the search text
-has changed.
-Superseded: the immediate replace by a generic food (Fund G22; the K29 row
-"Produkt wechseln", changed); the values page of round 4 (round 5, A1).
-Phone only: whether the border and the bar read as "this one will replace
-that one".
+Large text (P): long names wrap in the question and the sentence; nothing is
+cut and no "…". At text size 2.0 on a 360 dp phone every word is readable;
+when the text does not fit, it scrolls inside the dialog and both buttons
+stay visible below it. The buttons follow core widgets C7 and C11: side by
+side, at least 48 high; when a word of a label does not fit into half the
+width, they stand one above the other, "Ersetzen" on top, each the full
+width; no word broken inside, no "…".
+Screen reader (P): the dialog is announced with its question ("Banane durch
+Apfel ersetzen?"); the sentence is read after it; the two pictures and the
+arrow are not read; the buttons read "Abbrechen" and "Ersetzen".
+Must not: the item replaced by the tap on the row, or by any way out of the
+dialog but "Ersetzen"; a bar at the bottom of the sheet, a border, or a row
+that stays picked; a page with the values of the generic food; an amount
+field, a counter, "Planen", a day or meal choice in the dialog; the product
+form for a generic food; an X in the dialog (core widgets C9).
+Phone only: whether the dialog reads as "this one will replace that one",
+and how the pictures look.
 
 ### K73 – The amount after replacing
 Source: K29 (S47: a generic food is taken "as the generic row would"),
@@ -3355,7 +3421,7 @@ what the older criteria left open:
 | "Reis, roh", 1000 g                        | brand hit "Langkornreis", Ja!, no size; the form asks for the size, I enter 1000 g | "Langkornreis", package size 1000 g (K66) |
 | any item, the Vorrat cannot be loaded (S58) | generic "Banane"                         | as the next row                                     |
 | a Vorrat item that names no amount         | generic "Apfel"                           | a tap on "Ersetzen" asks "Wie viel Apfel?" (K36); never "1 Stück, 125 g" |
-| an item whose amount cannot be known (either case above) | generic "Banane"            | the bar's line 2 reads only "79 kcal je 100 g" (K72); a tap on "Ersetzen" in the bar first opens the question for the amount (K36, "Wie viel Banane?"); only after it is answered does the sheet close and hand the food back (K74); closing that question hands back nothing and shows the sheet again with "Banane" still picked and the bar (changed 2026-12-24, round 5 A1: was "on the values page") |
+| an item whose amount cannot be known (either case above) | generic "Banane"            | the short question's sentence reads only "Banane hat 79 kcal je 100 g." (K72); its "Ersetzen" first opens the question for the amount (K36, "Wie viel Banane?"); only after it is answered does the sheet close and hand the food back (K74); closing that question hands back nothing and shows the sheet as before, nothing replaced (changed 2026-12-24, user "ich nehme c": was "from the replace bar") |
 Must not: a portion of the new food ("1 Stück" of 120 g, 100 g) taken as
 the item's stock (S58).
 Phone only: no.
@@ -3364,13 +3430,13 @@ Phone only: no.
 Source: round 4 KORREKTUR ("über dem Blatt als ganze Seite, Zurück führt
 ins Blatt mit Suchtext"; "KEIN 'Rückgängig', keine neue Meldung"); proposal
 2026-12-24, user may object, for the rest. Changed 2026-12-24 (round 5):
-the values page is gone (A1, K72: a generic food is picked in the sheet and
-replaced from its bar); after a successful save the item's page closes too
-(A2, proposal by the orchestrator, user may object; built so on master;
+the values page is gone (K72: a generic food is replaced from a short
+question above the sheet; user "ich nehme c" 2026-12-24); after a successful save the item's page closes too
+(A2, proposal by the session, user may object; built so on master;
 was: "the item's page shows the new food at once").
 The form (K71), the barcode scanner (K11) and the AI page (K13) open as
 full pages above the sheet. The sheet stays below them. A generic food
-opens no page (K72).
+opens no page, only the short question (K72).
 | From the sheet with "Apfel" in the field, I open | then I leave it by                 | Then                                                         |
 | ------------------------------------------------ | ---------------------------------- | ------------------------------------------------------------ |
 | the form of "Skyr", Milprima                     | its "X", unchanged (K7: no question) | the sheet with "Apfel" and its hits, as I left it          |
@@ -3378,14 +3444,13 @@ opens no page (K72).
 | the scanner                                      | the phone's back, nothing scanned  | the sheet with "Apfel" and its hits                          |
 | the scanner                                      | a scan of 23922181                 | the sheet with the code in the field and its hits (as K51, without a plus); nothing replaced yet |
 | the AI page                                      | its back, nothing estimated        | the sheet with "Apfel" and its hits                          |
-| the form of "Skyr", Milprima, while generic "Banane" is picked (K72) | its "X", unchanged | the sheet with "Apfel", its hits, "Banane" still picked and the replace bar |
-| any of these, or the replace bar of a picked generic food (K72) | "Ersetzen"     | the sheet and every page above it close at once and hand the food back; the item's page saves the replace, as today, and then closes too |
+| any of these, or the short question of a generic food (K72) | "Ersetzen"     | the sheet and every page above it close at once and hand the food back; the item's page saves the replace, as today, and then closes too |
 "Ersetzen" closes everything at once; the save happens afterwards on the
 item's page, as today (session decision, proposal 2026-12-24, user may
 object: a failing save is rare, writes work offline). When that save
 fails: K76 (the item's page stays open with the message). The one exception
-is the question for the amount (K73): it opens from the bar's "Ersetzen"
-before the food is handed back.
+is the question for the amount (K73): it opens from the short question's
+"Ersetzen" before the food is handed back.
 After a successful save the item's page closes as well, and the Vorrat list
 shows the item as the new food, with nothing of the old one: "Skyr",
 Milprima, 58 kcal per 100 g, the Skyr photo; or "Banane", its icon, 79 kcal
@@ -3422,7 +3487,7 @@ visible.
 | the product search (both sources)                  | "Produktsuche fehlgeschlagen." with "Erneut versuchen" (K3)                      | in the sheet, in place of the hits             |
 | no connection                                      | "Ohne Verbindung keine Suche. Sobald du online bist, wird erneut gesucht." (K3)  | in the sheet                                   |
 | the Vorrat cannot be loaded                        | the quiet line "Den Vorrat konnten wir nicht laden." (K14, S58)                  | in the sheet, above the hits                   |
-| saving the replace, after "Ersetzen" (from the form, the replace bar of K72 or the AI page) | "Aktion fehlgeschlagen. Bitte erneut versuchen." | on the item's page, as today; the sheet and the pages above it are already closed (K74) |
+| saving the replace, after "Ersetzen" (from the form, the short question of K72 or the AI page) | "Aktion fehlgeschlagen. Bitte erneut versuchen." | on the item's page, as today; the sheet and the pages above it are already closed (K74) |
 After a failed save the item is unchanged: its name, brand, picture,
 values and amount stay as before.
 Must not: a search error as a message at the bottom while the sheet covers
@@ -3434,28 +3499,30 @@ Phone only: no.
 ### K77 (Look) – The sheet in light and dark, at large text, for the screen reader
 Source: K38, K39, K40, K43, K49; proposal 2026-12-24, user may object, for
 what differs.
-Changed 2026-12-24 (round 5, A1): the values page is gone; its rows here
-are replaced by the replace bar of K72.
-K38 to K40 hold for the sheet and the replace bar as for the search page.
+Changed 2026-12-24 (user "ich nehme c"): the replace bar and the picked
+row's border are gone; the short question of K72 has its own rules for
+large text and the screen reader there.
+K38 to K40 hold for the sheet as for the search page.
 Only these differ:
-- Text size 2.0 on a 360 dp phone: the sheet, the replace bar and the form
-  show no overflow; in the bar "Ersetzen" and the new food's name stay
-  visible (the old name is cut first, K72), nothing else is cut off, and
-  "Ersetzen" can be tapped. The bar is checked with the keyboard closed,
-  as a tap on a row closes it (K72). The hint "Womit ersetzen?" may wrap at
-  text size 2.0 (K43); at 1.0 it stays on one line (K68).
-- Light and dark: the sheet's surface and its dimmed strip follow the
-  theme; the border of the picked row has the accent colour in both.
-- Tap areas of at least 48 by 48: the back arrow of the sheet and
-  "Ersetzen" in the bar.
+- Text size 2.0 on a 360 dp phone: the sheet, the short question (K72) and
+  the form show no overflow, and nothing is cut off. The hint "Womit
+  ersetzen?" may wrap at text size 2.0 (K43); at 1.0 it stays on one line
+  (K68).
+- Light and dark: the sheet's surface, its dimmed strip and the short
+  question follow the theme; "Ersetzen" in the question is filled in the
+  accent colour in both.
+- Tap areas of at least 48 by 48: the back arrow of the sheet and both
+  buttons of the short question.
 | Element                              | Screen reader label   |
 | ------------------------------------ | --------------------- |
 | back arrow at the left of the field  | "Zurück"              |
 | "x" that empties the field           | as it is today (K9)   |
 | drag handle                          | not read on its own   |
-| the picked generic row (K72)         | its row label, read as selected |
-| "Ersetzen" in the replace bar        | "Ersetzen"            |
-Phone only: contrast, and how the sheet looks over the item's page.
+| the short question (K72)             | announced with its question, "Banane durch Apfel ersetzen?" |
+| the two pictures and the arrow in it | not read              |
+| its buttons                          | "Abbrechen", "Ersetzen" |
+Phone only: contrast, and how the sheet and the question look over the
+item's page.
 
 ### K78 (Look) – The list ends softly above the two buttons
 Source: phone test 2026-12-24, finding G1 (a thin grey edge of the next
@@ -3486,9 +3553,9 @@ the hint is back.
 Phone only: no.
 
 ### K81 (Look) – "Ersetzen" stands in the middle of its button
-Retired 2026-12-24: the values page is gone (round 5, A1, K72); "Ersetzen"
-now stands in the replace bar, built like the button of the collection bar
-(K24). The text below is kept for the record.
+Retired 2026-12-24: the values page is gone; "Ersetzen" now stands in the
+short question of K72 (user "ich nehme c"). The text below is kept for the
+record.
 Source: picture of the built values page, 2026-12-24 ("Ersetzen" stood at
 the left of the wide button, with nothing at its right); (D) proposal
 2026-12-24, user may object.
@@ -3506,3 +3573,48 @@ size take the last word of the name with them: "Apfel Gala Bio" / "Milprima
 as with a very long word at large text, the dot and the size wrap without it,
 and the size is still not split (K41).
 Phone only: no.
+
+### K83 (Look) – Room between the search field and the list
+Source: phone test 2026-12-24, finding N1 (round 5, B1); user 2026-12-24:
+"eingabefeld und die produkte schneiden sich. da bisschen margin oder padding
+rein"; the 8 dp and the soft edge are proposal 2026-12-24, user may object.
+In the search and in the sheet "Produkt ersetzen", 8 dp of room lie between
+the search field with the scan button and the first thing of the list: a row,
+the card on top, "für 200 g" or "je 100 g/ml". While the list scrolls, it
+fades into the page colour over its first 8 dp as it does at its end (K78),
+so no row, plus or line touches the field or the button. Where "Zuletzt"
+stands on top, the 8 dp are the room above its heading. K58 holds unchanged:
+for it, the room above the search field and above the headings "Zuletzt" and
+"Bestimmte Marke" is 4 dp smaller.
+Phone only: whether the list's top looks calm.
+
+### K84 – An open search keeps its way in, and its result still arrives
+Source: phone test of the eat page 2026-12-24 (after the eat page of Apfel
+was closed, the same search said "Vorrat auffüllen" instead of "Essen
+suchen", and a tap on Banane opened the Vorrat page; the cause, proven by
+the session: the app refreshes its pages in the background, for example
+when the sign-in renews its key, and rebuilt the open pages without what
+they were opened with); the rule and the rows are proposal of the session
+2026-12-24, user may object.
+When sign-in, the data key, the version check or the calorie goal reports
+something in the background and the app does not have to go anywhere else,
+every open page stays as it is: the same way in, the same text, the same
+collection, and the result of a search still goes where it was asked for.
+| Open when the background report comes                                  | Afterwards                                                                 |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| the search from Essen, Apfel collected, "Heute · Mittagessen"          | the hint still "Noch etwas?" (empty field) or "Essen suchen" (nothing collected), never "Vorrat auffüllen"; the bar with Apfel, count 1; day and meal "Heute · Mittagessen"; a tap on the row Banane opens the eat page of Banane, not the Vorrat page |
+| the search from Essen, below an open eat page of Apfel                  | after I close the eat page: the same search from Essen, as above           |
+| the sheet "Produkt ersetzen" of the item "Banane" (K68)                | still a sheet over the item's page with its text; "Ersetzen" afterwards really replaces the item (K72, K74) |
+| "Bon-Zeile suchen" for a receipt line                                  | the food I pick afterwards goes to that receipt line                       |
+| the search for a recipe line                                           | the food I pick afterwards goes to that recipe line                        |
+Counter-check: these still lead at once to their own page, as before:
+| Background report            | Then                                     |
+| ---------------------------- | ---------------------------------------- |
+| signed out                   | the sign-in page, as today               |
+| an update is needed          | the update page, as today                |
+| the data key is missing      | its page, as today                       |
+Must not: an open search changing its way in, its hint, its collection, or
+day and meal by itself; a picked food going to another way in than the one
+the search was opened for.
+Phone only: a real renewal of the sign-in key (a test triggers the report
+directly).

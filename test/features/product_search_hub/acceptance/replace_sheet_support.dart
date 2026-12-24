@@ -2,6 +2,8 @@
 // part B, K68 to K77): the Vorrat item "Apfel" is opened on its page, the
 // button "Produkt ersetzen" is tapped, and the sheet of the search stands
 // over the page. Only the data layer is faked.
+import 'dart:ui' show Tristate;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -67,8 +69,14 @@ final Finder replaceSheetBackButton = find.descendant(
 /// The drag handle at the top of the sheet.
 const replaceSheetHandleKey = Key('replace_sheet_handle');
 
-/// The page with the values of a generic food (K72).
-const genericValuesPageKey = Key('generic_values_page');
+/// LEGACY (the replace bar is gone, K72 changed 2026-12-24, "ich nehme c"):
+/// only `test/core/router/k84_open_search_report_test.dart` still uses it,
+/// with [pickGeneric] and [tapReplaceBar]. Delete them with that test's move
+/// to the short question. New tests use [replaceQuestion].
+const replaceBarKey = Key('product_search_replace_bar');
+
+/// LEGACY, see [replaceBarKey].
+const replaceActionKey = Key('product_search_replace_action');
 
 /// The item's page (the Vorrat page the sheet stands over).
 const _openKey = Key('replace_host_open_item');
@@ -127,8 +135,12 @@ class ReplaceVorrat extends FakeSearchVorrat {
   /// not read it).
   bool unreadable = false;
 
+  /// How many writes were tried (a double tap on "Ersetzen" must write once).
+  int writes = 0;
+
   @override
   Future<bool> replaceItems(List<InventoryItem> items) async {
+    writes++;
     if (failWrites) {
       await Future<void>.delayed(Duration.zero);
       return false;
@@ -342,7 +354,7 @@ Finder get sheet => find.byKey(replaceSheetKey);
   return (top: rect.top, height: rect.height);
 }
 
-/// Taps the button "Ersetzen" (the values page, the form, the AI page).
+/// Taps the button "Ersetzen" (the form, the AI page, the short question).
 Future<void> tapErsetzen(WidgetTester tester) async {
   final button = find.text('Ersetzen');
   expect(button, findsOneWidget, reason: 'one button "Ersetzen" stands there');
@@ -375,3 +387,214 @@ Finder get sheetBelow => find.byKey(replaceSheetKey, skipOffstage: false);
 List<String> vorratNames(ReplaceApp app) => [
   for (final item in app.vorrat.items) item.name,
 ];
+
+// LEGACY: the replace bar (K72 before 2026-12-24), kept for k84 only.
+
+/// The replace bar.
+Finder get replaceBar => find.byKey(replaceBarKey);
+
+/// The button "Ersetzen" of the replace bar.
+Finder get replaceAction => find.byKey(replaceActionKey);
+
+/// LEGACY (k84 only): taps the button "Ersetzen" of the replace bar.
+Future<void> tapReplaceBar(WidgetTester tester) async {
+  expect(replaceBar, findsOneWidget, reason: 'the replace bar stands there');
+  expect(replaceAction, findsOneWidget);
+  await tester.tap(replaceAction);
+  await settle(tester);
+}
+
+/// Whether the keyboard focus sits in the search field.
+bool fieldFocused(WidgetTester tester) => tester
+    .widget<EditableText>(
+      find.descendant(
+        of: find.byKey(searchFieldKey),
+        matching: find.byType(EditableText),
+      ),
+    )
+    .focusNode
+    .hasFocus;
+
+Color? _borderColorOf(Widget widget) {
+  ShapeBorder? shape;
+  Decoration? decoration;
+  if (widget is DecoratedBox) decoration = widget.decoration;
+  if (widget is Ink) decoration = widget.decoration;
+  if (widget is Material) shape = widget.shape;
+  if (widget is Card) shape = widget.shape;
+  if (decoration is BoxDecoration) {
+    final border = decoration.border;
+    return border != null && border.top.width > 0 ? border.top.color : null;
+  }
+  if (decoration is ShapeDecoration) shape = decoration.shape;
+  if (shape is OutlinedBorder && shape.side.width > 0) return shape.side.color;
+  return null;
+}
+
+/// The texts of the rows that carry a border in the accent colour (K72: none
+/// may, the picked row with its border is gone).
+Set<String> pickedRows(WidgetTester tester) {
+  final scheme = Theme.of(tester.element(sheet)).colorScheme;
+  final borders = find
+      .descendant(
+        of: sheet,
+        matching: find.byWidgetPredicate((w) {
+          final color = _borderColorOf(w);
+          return color != null &&
+              (color == scheme.primary || color == scheme.secondary);
+        }),
+      )
+      .evaluate()
+      .map((e) {
+        final box = e.renderObject! as RenderBox;
+        return box.localToGlobal(Offset.zero) & box.size;
+      })
+      .toList();
+  final picked = <String>{};
+  for (final element in searchRows.evaluate()) {
+    final box = element.renderObject! as RenderBox;
+    final rect = box.localToGlobal(Offset.zero) & box.size;
+    final framed = borders.any(
+      (b) =>
+          b.contains(rect.center) &&
+          b.height <= rect.height + 40 &&
+          b.height >= rect.height * 0.5,
+    );
+    if (framed) {
+      picked.add(rowText(tester, find.byKey(element.widget.key!)));
+    }
+  }
+  return picked;
+}
+
+/// Whether the row of [name] is read as selected by the screen reader.
+bool rowReadAsSelected(WidgetTester tester, String name) {
+  final title = find
+      .descendant(of: rowHas(name), matching: find.textContaining(name))
+      .first;
+  return tester
+          .getSemantics(title)
+          .getSemanticsData()
+          .flagsCollection
+          .isSelected ==
+      Tristate.isTrue;
+}
+
+/// LEGACY (k84 only): types the search and taps the generic row [name]; the
+/// replace bar shows. New tests use [tapGenericRow].
+Future<void> pickGeneric(
+  WidgetTester tester,
+  String name, {
+  String? search,
+}) async {
+  await typeSearch(tester, search ?? name.split(',').first);
+  await tapRowName(tester, name);
+  expect(
+    replaceBar,
+    findsOneWidget,
+    reason: 'the tap on a generic food picks it and the replace bar shows',
+  );
+}
+
+/// The routes pushed so far (a page that opened shows up here).
+int pushedCount(ReplaceApp app) => app.routes.pushed.length;
+
+/// Whether the item's page is gone (K74, round 5, A2).
+Finder get itemPage =>
+    find.byKey(const Key('eat_item_action_replace'), skipOffstage: false);
+
+// The short question of K72 (user 2026-12-24, "ich nehme c"): a dialog in the
+// middle, found by its texts; the criteria name no keys for it.
+
+/// The dialog "Banane durch Apfel ersetzen?" above the sheet.
+Finder get replaceQuestion => find.byType(Dialog);
+
+/// The button of the question labelled [label] ("Abbrechen" or "Ersetzen").
+Finder questionButton(String label) => find.descendant(
+  of: replaceQuestion,
+  matching: find.ancestor(
+    of: find.text(label),
+    matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+  ),
+);
+
+/// Types [search] (default: the name up to a comma), taps the row of the
+/// generic food [name] outside its plus and lets the question open.
+Future<void> tapGenericRow(
+  WidgetTester tester,
+  String name, {
+  String? search,
+}) async {
+  await typeSearch(tester, search ?? name.split(',').first);
+  await tapRowName(tester, name);
+  expect(
+    replaceQuestion,
+    findsOneWidget,
+    reason: 'the tap on a generic food opens the short question (K72)',
+  );
+}
+
+/// Taps "Ersetzen" in the question.
+Future<void> tapQuestionErsetzen(WidgetTester tester) async {
+  expect(questionButton('Ersetzen'), findsOneWidget);
+  await tester.tap(questionButton('Ersetzen'));
+  await settle(tester);
+}
+
+/// Taps "Abbrechen" in the question.
+Future<void> tapQuestionAbbrechen(WidgetTester tester) async {
+  expect(questionButton('Abbrechen'), findsOneWidget);
+  await tester.tap(questionButton('Abbrechen'));
+  await settle(tester);
+}
+
+/// The texts of the question without its buttons, top to bottom: the
+/// question, then the sentence.
+List<String> questionTexts(WidgetTester tester) {
+  expect(replaceQuestion, findsOneWidget, reason: 'the question stands there');
+  final inButtons = find
+      .descendant(
+        of: replaceQuestion,
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      )
+      .evaluate()
+      .expand(
+        (button) => find
+            .descendant(
+              of: find.byWidget(button.widget),
+              matching: find.byType(Text),
+            )
+            .evaluate()
+            .map((e) => e.widget),
+      )
+      .toSet();
+  final parts = <(double, String)>[];
+  for (final element
+      in find
+          .descendant(of: replaceQuestion, matching: find.byType(Text))
+          .evaluate()) {
+    final text = element.widget as Text;
+    if (inButtons.contains(text)) continue;
+    final box = element.renderObject! as RenderBox;
+    parts.add((
+      box.localToGlobal(Offset.zero).dy,
+      text.data ?? text.textSpan?.toPlainText() ?? '',
+    ));
+  }
+  parts.sort((a, b) => a.$1.compareTo(b.$1));
+  return [for (final part in parts) part.$2];
+}
+
+/// Expects the question to read [question] and then [sentence], with the two
+/// buttons "Abbrechen" and "Ersetzen".
+void expectQuestion(
+  WidgetTester tester, {
+  required String question,
+  required String sentence,
+  String cancel = 'Abbrechen',
+  String replace = 'Ersetzen',
+}) {
+  expect(questionTexts(tester), [question, sentence]);
+  expect(questionButton(cancel), findsOneWidget);
+  expect(questionButton(replace), findsOneWidget);
+}

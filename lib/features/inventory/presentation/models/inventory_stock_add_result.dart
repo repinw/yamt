@@ -7,10 +7,13 @@ sealed class InventoryStockAddResult {
 /// Put [packages] packages of the product into the Vorrat.
 final class InventoryStockAddConfirmed extends InventoryStockAddResult {
   /// Creates the result.
-  const new(this.packages);
+  const new(this.packages, {this.collectsMore = false});
 
   /// Number of packages, at least one.
   final int packages;
+
+  /// Whether "Noch etwas" confirmed them: the product joins a collection.
+  final bool collectsMore;
 }
 
 /// Open the product editor, then come back to the page with [packages].

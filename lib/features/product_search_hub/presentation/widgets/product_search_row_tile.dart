@@ -23,6 +23,8 @@ class ProductSearchRowTile extends StatelessWidget {
     required this.onTap,
     this.onPlus,
     this.isCollected = false,
+    this.isPicked = false,
+    this.frameOutset = 0,
     this.listed = const [],
   }) : super(key: ValueKey<String>('search_row_${row.id}'));
 
@@ -47,6 +49,13 @@ class ProductSearchRowTile extends StatelessWidget {
 
   /// Whether the food is collected, so the plus shows a check mark.
   final bool isCollected;
+
+  /// Whether the food is picked to replace with (K72): the row has a frame in
+  /// the accent colour and is read as selected.
+  final bool isPicked;
+
+  /// How far the frame reaches past each side of the row.
+  final double frameOutset;
 
   /// The values of all rows on the page, which widen the columns (K57).
   final List<ProductSearchMacroGrams> listed;
@@ -74,31 +83,36 @@ class ProductSearchRowTile extends StatelessWidget {
             isCollected: isCollected,
             onPressed: onPlus,
           );
-    return Row(
+    final tile = Row(
       children: [
         Expanded(
           child: Material(
             type: MaterialType.transparency,
             child: AppInkWell(
               onTap: onTap,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: AppProductSearch.rowMinHeight,
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                  child: Row(
-                    children: [
-                      ProductSearchFoodPicture(row: row),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: ProductSearchRowValues(
-                          row: row,
-                          isDiary: isDiary,
-                          listed: listed,
+              child: Semantics(
+                selected: isPicked ? true : null,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minHeight: AppProductSearch.rowMinHeight,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: Row(
+                      children: [
+                        ProductSearchFoodPicture(row: row),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: ProductSearchRowValues(
+                            row: row,
+                            isDiary: isDiary,
+                            listed: listed,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -106,6 +120,30 @@ class ProductSearchRowTile extends StatelessWidget {
           ),
         ),
         if (button != null) ...[const SizedBox(width: AppSpacing.xs), button],
+      ],
+    );
+    // The frame lies over the row, so picking moves nothing.
+    return Stack(
+      clipBehavior: Clip.none,
+      fit: StackFit.passthrough,
+      children: [
+        tile,
+        if (isPicked)
+          Positioned.fill(
+            left: -frameOutset,
+            right: -frameOutset,
+            child: IgnorePointer(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border.all(
+                    color: FoodLabelColors.of(context).accent,
+                    width: AppSizes.selectedBorder,
+                  ),
+                  borderRadius: BorderRadius.circular(AppRadius.lg),
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }

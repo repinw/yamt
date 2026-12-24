@@ -67,6 +67,9 @@ class EatPageScaffold extends StatelessWidget {
   /// Key of the second button.
   final Key? secondaryButtonKey;
 
+  /// Key of the second button when it is "Noch etwas".
+  static const moreButtonKey = Key('eat_page_more_button');
+
   /// Called by the second button.
   final VoidCallback? onSecondary;
 

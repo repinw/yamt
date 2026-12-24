@@ -111,13 +111,14 @@ InventoryReceiptManualProductResult collectedResultToSave(
 
 /// What the Vorrat page of [item] collects: its packages of [size]. A plain
 /// food has no package: it counts its pieces, or one amount in g or ml
-/// (K34).
+/// (K34). A food [fromAiPage] has none either: that page counts grams (K52).
 CollectedAmount collectedPageAmount(
   InventoryItem item,
-  ProductSearchPackageSize? size,
-) {
+  ProductSearchPackageSize? size, {
+  bool fromAiPage = false,
+}) {
   final packs = collectedPacksOf(item, item.quantity, size: size);
-  if (item.genericFood == null) return packs;
+  if (item.genericFood == null && !fromAiPage) return packs;
   final unit = item.amountUnit;
   if (unit == null || item.initialAmount <= 0) return packs;
   final value = item.initialAmount / item.amountScale;

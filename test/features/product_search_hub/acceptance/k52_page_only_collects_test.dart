@@ -21,6 +21,9 @@ void _expectOnlyCollects() {
   expect(find.textContaining('In Vorrat'), findsNothing);
   expect(find.text('Planen'), findsNothing);
   expect(find.text('Einplanen'), findsNothing);
+  // Round 5, A3: a page that the plus or an own pack's row opens only
+  // collects; "Noch etwas" is for the first food that has no plus.
+  expect(find.text('Noch etwas'), findsNothing);
 }
 
 void main() {

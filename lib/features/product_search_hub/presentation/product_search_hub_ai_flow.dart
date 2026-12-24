@@ -51,5 +51,6 @@ InventoryReceiptManualProductResult productSearchHubAiResult(
     confirmed: true,
     eatSelection: result.eatSelection,
     eatRequest: result.eatRequest,
+    joinsCollection: result.joinsCollection,
   );
 }
