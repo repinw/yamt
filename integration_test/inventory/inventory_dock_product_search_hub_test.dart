@@ -8,7 +8,7 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/home/presentation/widgets/inventory_add_actions.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
-    'product_search_hub_route_args.dart';
+    'product_search_hub_route_extra.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_search_hub_page.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'food_estimate_photo_input.dart';
