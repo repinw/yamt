@@ -399,6 +399,29 @@ Future<void> settleUntil(
   }
 }
 
+/// How many photos on screen are loaded: network images that no longer show
+/// the pot icon as their place holder.
+int _loadedPhotos(WidgetTester tester) => find
+    .byType(AppCachedNetworkImage)
+    .evaluate()
+    .where(
+      (element) => find
+          .descendant(
+            of: find.byElementPredicate((e) => e == element),
+            matching: potIcons(),
+          )
+          .evaluate()
+          .isEmpty,
+    )
+    .length;
+
+/// Waits until [count] photos on screen are loaded (no pot icon in them), so
+/// that a slow machine does not leave a pot where the photo will be.
+Future<void> photosShown(WidgetTester tester, int count) async {
+  await settleUntil(tester, () => _loadedPhotos(tester) == count);
+  expect(_loadedPhotos(tester), count, reason: '$count photos are loaded');
+}
+
 /// Waits until a small picture is stored next to the photo with [photo].
 Future<void> settleUntilSmallPicture(
   WidgetTester tester,

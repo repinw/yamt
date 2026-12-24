@@ -21,6 +21,7 @@ void main() {
       grams: 89,
     );
     await openPage(tester, setup);
+    await photosShown(tester, 2);
 
     for (final (id, name, weight) in [
       ('a', 'Großer Topf', '1.586'),
@@ -76,6 +77,7 @@ void main() {
       withPhoto: false,
     );
     await openPage(tester, setup);
+    await photosShown(tester, 1);
 
     final icon = potIcons();
     expect(icon, findsOneWidget, reason: 'the pot icon of the tile');
@@ -116,7 +118,7 @@ void main() {
     expect(find.text('G'), findsNothing, reason: 'no first letter');
 
     photoGate!.complete();
-    await settle(tester);
+    await photosShown(tester, 1);
     expect(coverUrls(tester), hasLength(1), reason: 'then the photo');
     expect(potIcons(), findsNothing);
   });

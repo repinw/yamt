@@ -1,9 +1,6 @@
 // U19: the same tile in "Worin kochst du?", tested on the tile alone.
 //
-// This file needs the public widget `KitchenUtensilTile` (named parameters
-// `utensil` and `onTap`), agreed
-// with the session of package 2. It does not exist yet, so the file does not
-// compile yet; every other acceptance file does not depend on it.
+// The tile takes `utensil` and `onTap`; what a tap does is up to the caller.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
@@ -65,6 +62,7 @@ void main() {
       ]),
     );
 
+    await photosShown(tester, 1);
     final name = find.text('Großer Plastikbehälter');
     expect(name, findsOneWidget);
     expect(isCutOff(tester, name), isFalse, reason: 'the whole name');

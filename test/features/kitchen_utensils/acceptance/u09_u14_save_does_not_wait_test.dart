@@ -45,10 +45,12 @@ void main() {
     await openPage(tester, setup);
     await settle(tester);
 
+    await photosShown(tester, 1);
     singleUrl(tester, 'the tile loses its photo offline');
     expect(potIcons(), findsNothing);
 
     await openEditSheet(tester);
+    await photosShown(tester, 2);
     expect(coverUrls(tester), hasLength(2), reason: 'tile and sheet offline');
     expect(potIcons(), findsNothing);
   });
@@ -69,6 +71,7 @@ void main() {
       await openPage(tester, setup);
       await settle(tester);
 
+      await photosShown(tester, 1);
       expect(
         coverUrls(tester),
         hasLength(1),
