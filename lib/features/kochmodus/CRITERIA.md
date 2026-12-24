@@ -1264,8 +1264,27 @@ Schüssel" (646 g).
 When: I am on "Utensilien".
 Then: it reads "Worin kochst du?" and "Wir ziehen das leere Gewicht
 später ab, damit deine Portionen stimmen."
-And: the pots stand as package 3's tiles, in two columns; a chosen pot is
-marked.
+And: the pots stand as package 3's tiles (repinw/yamt#1117, U16 and U19 on
+its branch): a square photo with round corners and no frame of its own,
+name and weight under it, the pot icon without a photo.
+And: the tiles stand two in a row, at every text size (caller 2026-12-24, as
+this criterion said before; U20's three columns hold only on the page
+"Utensilien").
+And: all names on the step have the same text size, and each shows in full,
+broken only between words (package 3's U24, caller 2026-12-24).
+Changed 2026-12-24 (caller 2026-12-24, package 3 #1117: the tile lost its
+frame): before, this said only "a chosen pot is marked".
+| Pot                          | Chosen | Tile shows                                            | Screen reader         |
+| ---------------------------- | ------ | ----------------------------------------------------- | --------------------- |
+| "Große Pfanne", with a photo | yes    | a ring around the photo and a check mark on it        | reads it as chosen    |
+| "Großer Topf", no photo      | yes    | a ring around the pot icon's square and a check mark  | reads it as chosen    |
+| "Weiße Schüssel"             | no     | no ring, no check mark                                | reads it as not chosen |
+And: when two pots are chosen (two meals, K47), both show ring and check
+mark at once.
+And: the check mark stands on the top right corner of the square, and ring
+and check mark are in the app's accent colour (proposal 2026-12-24, user
+may object).
+And: choosing or un-choosing moves no tile and changes no tile's size.
 And: below stand "Ohne Topf" and "Hinzufügen", then the main button
 (K32).
 And: "Großer Plastikbehälter" stands whole (package 3's tile).
@@ -1274,7 +1293,8 @@ And: on the recipe page, the status of a cooking stored at the pots says
 called "Utensilien" everywhere).
 Must not: "Danach in Dosen" or any other choice of containers; "Dose" or
 "Dosen" in a text of the cooking about its meal.
-Phone only: how the tiles look with real photos.
+Phone only: how the tiles look with real photos; that ring and check mark
+are easy to see on a photo, light and dark.
 
 ### K46 – A cooking begun with "Danach in Dosen" reads "Portion"
 Source: user 2026-12-23 ("Ja, immer Portion"); proposal 2026-12-23, user
@@ -1328,7 +1348,14 @@ Phone only: that the grams read from a step away.
 Source: user 2026-12-23 ("nehmen das hier", board `S-Karte`: at most one
 card, the version first, else the photo question); caller 2026-12-23
 (package 1 writes the version card and when a cooking differs, package 3
-the photo question); mocks `W7`, `S-Karte`.
+the photo question); mocks `W7`, `S-Karte`; orchestrator and package 3,
+2026-12-24 (each card lands with its own package).
+Changed 2026-12-24: package 2 lands without any card on the end screen.
+"Als Fassung merken?" comes with package 1 and the photo question with
+package 3, each with its own landing. Until then the end screen of this
+package shows no card in every row below; a missing card is not a fault of
+package 2. The table is the rule those packages follow when they add their
+card.
 | The cooking differs from the recipe (package 1) | The recipe has a photo of its own | Card                            |
 | ----------------------------------------------- | --------------------------------- | ------------------------------- |
 | yes (400 g Hack instead of 500 g, no Kümmel)    | no                                | "Als Fassung merken?"           |
