@@ -4,11 +4,16 @@ import 'package:yamt/features/inventory/data/off_product_search_repository.dart'
 import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/product_search_hub/application/'
-    'product_search_row_end.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_rules.dart';
+
+/// How a row shows while an amount is typed (K62): the values for `forAmount`,
+/// else per 100. A row per 100 below a "für …" line `saysBasis` itself.
+typedef ProductSearchTypedView = ({
+  CollectedMeasure? forAmount,
+  bool saysBasis,
+});
 
 /// Where the food of a search row comes from, which decides what a tap opens.
 sealed class ProductSearchRowSource {
@@ -152,30 +157,10 @@ class ProductSearchRow {
     ProductSearchHitSource() => null,
   };
 
-  /// The one rule for the right end of the second line (K50), the first case
-  /// that fits; null for nothing. While an amount is typed, the rows per 100
-  /// below "für …" say their basis (K62).
-  ProductSearchRowEnd? get end {
-    // Also a row that lacks a value: its kcal stay per 100 (K19).
-    if (typedView?.saysBasis ?? false) {
-      return ProductSearchBasisEnd(per100Ml: per100Ml);
-    }
-    final stock = this.stock;
-    return !hasPlusValues || stock == null
-        ? null
-        : ProductSearchStockEnd(stock);
-  }
-
-  /// The package size behind the name (K50), also beside a stock text. None
-  /// in the diary ([isDiary]) or for a plain food (K17).
-  ProductSearchPackageSize? titleSize({required bool isDiary}) {
-    if (isDiary || genericFood != null) return null;
-    return switch (source) {
-      ProductSearchOwnPackSource(:final newPack) =>
-        parseProductSearchPackageSize(newPack.weight),
-      _ => size,
-    };
-  }
+  /// What the Vorrat holds of the food, where the row says it (K50): not
+  /// without all values (K19), nor beside "je 100 g" or "je 100 ml" (K62).
+  ProductSearchStock? get shownStock =>
+      !hasPlusValues || (typedView?.saysBasis ?? false) ? null : stock;
 
   /// The barcode by which the row also stands for a pack of the Vorrat (S37):
   /// that of a hit, unless it is a product of its own.

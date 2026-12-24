@@ -76,6 +76,10 @@ class ProductSearchHubSearchCoordinator {
   Timer? _searchDebounce;
   int _activeRequestId = 0;
   String _query = '';
+  // The hits as the lookup found them, and the query they belong to, so the
+  // rows can be built again.
+  List<OffProductSearchResult> _foundHits = const [];
+  String _foundQuery = '';
   List<OffProductSearchResult> _results = const [];
   List<ProductSearchRow> _brandRows = const [];
   List<GenericFood> _genericFoods = const [];
@@ -90,16 +94,13 @@ class ProductSearchHubSearchCoordinator {
   /// Visible product search results.
   List<OffProductSearchResult> get results => _results;
 
-  /// The rows of [results].
-  List<ProductSearchRow> get brandRows => _brandRows;
-
   /// The plain foods of the same answer as [results].
   List<GenericFood> get genericFoods => _genericFoods;
 
   /// The rows on top of the hits: the own packs and the plain foods (K14).
   List<ProductSearchRow> get cardRows => _shown.cards;
 
-  /// The [brandRows] that stand below [cardRows].
+  /// The brand hits that stand below [cardRows].
   List<ProductSearchRow> get shownBrandRows => _shown.brands;
 
   /// The line above [cardRows] (K62), if one stands there.
@@ -107,13 +108,6 @@ class ProductSearchHubSearchCoordinator {
 
   /// The line beside the heading of [shownBrandRows] (K62); null for the usual.
   ProductSearchGroupLine? get brandLine => _shown.brandLine;
-
-  /// The values of all shown rows while an amount is typed: they can be wider
-  /// than per 100, so the columns take the widest of them (K57).
-  List<({double? fat, double? carbs, double? protein})> get typedMacros => [
-    for (final row in [...cardRows, ...shownBrandRows])
-      if (row.typedView != null) row.shownMacros,
-  ];
 
   /// Whether a search request is currently running.
   bool get isSearching => _isSearching;
@@ -151,6 +145,7 @@ class ProductSearchHubSearchCoordinator {
       _activeRequestId++;
       _isSearching = false;
       _hasFailed = false;
+      _foundHits = const [];
       _results = const [];
       _brandRows = const [];
       _genericFoods = const [];
@@ -196,6 +191,7 @@ class ProductSearchHubSearchCoordinator {
     _activeRequestId++;
     _isSearching = false;
     _hasFailed = false;
+    _foundHits = const [];
     _results = const [];
     _brandRows = const [];
     _genericFoods = const [];
@@ -222,13 +218,23 @@ class ProductSearchHubSearchCoordinator {
     _isSearching = false;
     _hasFailed = lookupResult.hasFailed;
     _genericFoods = lookupResult.genericFoods;
-    _results = orderHits(lookupResult.results, query, _genericFoods);
-    _brandRows = buildRows(_results, query, _genericFoods);
+    _foundHits = lookupResult.results;
+    _foundQuery = query;
+    _buildHits();
     _publish();
   }
 
-  /// Puts the rows together again, after the Vorrat changed.
-  void refreshRows() => _publish();
+  /// Builds the rows again, after the Vorrat changed, which orders the hits
+  /// and says which foods count per 100 ml (K12).
+  void refreshRows() {
+    _buildHits();
+    _publish();
+  }
+
+  void _buildHits() {
+    _results = orderHits(_foundHits, _foundQuery, _genericFoods);
+    _brandRows = buildRows(_results, _foundQuery, _genericFoods);
+  }
 
   void _publish() {
     _arrange();

@@ -728,12 +728,6 @@ abstract class AppLocalizations {
   /// **'We are listening …'**
   String get productSearchHintListening;
 
-  /// The package size behind the name of a food in a search row, with its separating dot.
-  ///
-  /// In en, this message translates to:
-  /// **'· {size}'**
-  String productSearchTitleSize(String size);
-
   /// Button in the product search that opens the barcode scan; shows its text only while the field is empty and nothing is collected.
   ///
   /// In en, this message translates to:
@@ -1070,23 +1064,11 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get productSearchLabelBack;
 
-  /// Screen reader label of the kcal of a row converted for a typed amount, e.g. "116 kcal for 200 g".
+  /// One macro of a search row as the screen reader reads it, in the row's order after the kcal: the label (Fett, Kohlenhydrate, Eiweiß) and the grams without a unit, e.g. "Fett 0,5" (K40). {label} is the translated label; {grams} is the formatted number.
   ///
   /// In en, this message translates to:
-  /// **'{kcal} kcal for {amount}'**
-  String productSearchLabelKcalFor(String kcal, String amount);
-
-  /// Screen reader label of the kcal of a row whose values are per 100 g.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal per 100 g'**
-  String productSearchLabelKcalPer100g(String kcal);
-
-  /// Screen reader label of the kcal of a row whose values are per 100 ml.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal per 100 ml'**
-  String productSearchLabelKcalPer100ml(String kcal);
+  /// **'{label} {grams}'**
+  String productSearchLabelMacro(String label, String grams);
 
   /// No description provided for @inventoryPageTitle.
   ///
