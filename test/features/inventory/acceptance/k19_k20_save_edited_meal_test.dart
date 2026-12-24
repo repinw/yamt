@@ -61,7 +61,7 @@ void main() {
       );
       await _detailPage(tester);
       expect(find.text('Mehl'), findsNWidgets(2));
-      expect(find.textContaining('2 Portionen im Vorrat'), findsOneWidget);
+      expect(find.textContaining('2\u00a0Portionen im Vorrat'), findsOneWidget);
     });
 
     testWidgets('K19: nothing but the name: the new name, both "Mehl" '

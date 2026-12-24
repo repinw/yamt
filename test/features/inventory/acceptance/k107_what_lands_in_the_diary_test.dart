@@ -6,6 +6,7 @@ import '../../product_search_hub/acceptance/search_hub_scenario.dart'
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
 import 'eat_head_handles.dart';
+import '../../../helpers/app_font_test_utils.dart';
 
 // Source: K107 in lib/features/inventory/CRITERIA.md (#1062): number and
 // portion decide what lands in the diary. "Apfel" from the search, 58 kcal
@@ -15,6 +16,8 @@ bool _kcal(WidgetTester tester, String kcal) =>
     RegExp('(^|\\s)$kcal kcal').hasMatch(stripText(tester, eatHeadStrip));
 
 void main() {
+  setUpAll(loadAppFonts);
+
   final rows = <(String, List<String>, String, double, double?)>[
     // number keys, kcal, saved grams, counted portion size
     ('1', ['1'], '52', 90, 90),

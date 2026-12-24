@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
@@ -131,7 +132,7 @@ Future<void> openEntry(
 }) => openDetailsPage(
   tester,
   1,
-  theme: theme,
+  theme: theme ?? AppTheme.light(),
   entryOverride: entry,
   moreOverrides: [
     (memory ?? EatMemory()).provide,
@@ -211,7 +212,11 @@ Future<d.DiaryAcceptanceHarness> openPlan(
     account,
     tiles: [place(DiaryTileIds.entries, mode: FoodListView.list.id)],
   );
-  await account.pumpDiary(tester, locale: locale, theme: theme);
+  await account.pumpDiary(
+    tester,
+    locale: locale,
+    theme: theme ?? AppTheme.light(),
+  );
   final today = DateUtils.dateOnly(account.now);
   final days = DateUtils.dateOnly(plan.loggedAt).difference(today).inDays;
   if (days > 0) {

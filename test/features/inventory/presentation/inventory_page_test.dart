@@ -1189,13 +1189,7 @@ void main() {
     expect(find.byKey(EatItemActionsCard.inedibleKey), findsNothing);
 
     // Without other foods the item card offers it again.
-    await _tapVisible(
-      tester,
-      find.descendant(
-        of: find.byKey(const ValueKey<String>('b')),
-        matching: find.byTooltip('Remove from the list'),
-      ),
-    );
+    await _tapVisible(tester, find.byKey(const Key('eat_ingredient_remove_b')));
     expect(find.byKey(EatCombineSection.addKey), findsNothing);
     expect(find.byKey(EatItemActionsCard.combineKey), findsOneWidget);
     expect(find.byKey(EatItemActionsCard.inedibleKey), findsOneWidget);
@@ -1573,13 +1567,7 @@ void main() {
     expect(find.text('Milk + Oats'), findsOneWidget);
 
     // Without other foods the hub's item is back.
-    await _tapVisible(
-      tester,
-      find.descendant(
-        of: find.byKey(const ValueKey<String>('b')),
-        matching: find.byTooltip('Remove from the list'),
-      ),
-    );
+    await _tapVisible(tester, find.byKey(const Key('eat_ingredient_remove_b')));
     expect(find.byType(EatMealTable), findsNothing);
     expect(find.text('Milk'), findsWidgets);
   });

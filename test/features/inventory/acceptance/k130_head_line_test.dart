@@ -100,7 +100,12 @@ void main() {
 
     testWidgets('K130: one food, 140 g: "1 Zutat · 140 g"', (tester) async {
       phone(tester);
-      await openKombinieren(tester, mealFood('mais', 'Mais'), []);
+      // Without picks the page is the plain eat page: take the hub item out.
+      await openKombinieren(tester, mealFood('hub', 'Haferflocken'), [
+        mealFood('mais', 'Mais'),
+      ]);
+      await tester.tap(find.byKey(eatIngredientRemoveKey('hub')));
+      await dockSettle(tester);
       expect(find.text('Mais'), findsWidgets);
       await setRowAmount(tester, 'mais', '140');
       expect(_line(tester), '1 Zutat · 140 g');

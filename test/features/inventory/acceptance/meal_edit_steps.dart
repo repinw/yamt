@@ -120,8 +120,11 @@ Finder removeKeyOf(String itemId) => find.byWidgetPredicate(
 
 /// Closes the meal's detail page and opens it again.
 Future<void> reopenMeal(WidgetTester tester) async {
-  await tester.binding.handlePopRoute();
-  await settle(tester);
+  // The first back may only close the keyboard (K138).
+  for (var i = 0; i < 3 && find.byKey(mealEditOpenKey).evaluate().isEmpty; i++) {
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+  }
   await openMeal(tester);
 }
 

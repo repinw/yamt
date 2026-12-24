@@ -9,13 +9,13 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_page.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_result.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_combine_food_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_combine_section.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ruler.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../../../helpers/auth_user_data_key_session.dart';
 import '../../../acceptance/eat_dock_handles.dart';
+import '../../../acceptance/eat_head_handles.dart';
 
 const _openKey = Key('open_item_hub');
 const Key _confirmKey = eatDockMainButtonKey;
@@ -141,27 +141,18 @@ double _rulerValue(WidgetTester tester) {
   return tester.widget<Slider>(find.byKey(EatRuler.sliderKey)).value;
 }
 
-Finder _rowOf(String name) {
-  return find.ancestor(
-    of: find.text(name),
-    matching: find.byType(EatCombineFoodRow),
-  );
-}
+/// The row of the food [name] ("Rice": the Vorrat item "rice").
+Finder _rowOf(String name) =>
+    find.byKey(Key('eat_ingredient_row_${name.toLowerCase()}'));
 
 Finder _inRow(String name, String text) {
   return find.descendant(of: _rowOf(name), matching: find.text(text));
 }
 
-/// Calories of the whole meal on the main button.
-int _mealKcal(WidgetTester tester) {
-  final label = tester.widget<Text>(
-    find.descendant(
-      of: find.byKey(_confirmKey),
-      matching: find.textContaining('kcal'),
-    ),
-  );
-  return int.parse(label.data!.split(' ').first);
-}
+/// Calories of the whole meal in the strip of the head (K139: not on the
+/// main button).
+int _mealKcal(WidgetTester tester) =>
+    int.parse(stripText(tester, eatHeadStrip).split(' ').first);
 
 void main() {
   testWidgets('a picked food without calories leaves the meal kcal off the '
@@ -183,6 +174,7 @@ void main() {
     await _openHub(tester, null, [water]);
     expect(_inRow('Water', 'Water'), findsOneWidget);
 
+    expect(eatHeadStrip, findsNothing, reason: 'no kcal of the meal');
     expect(
       find.descendant(
         of: find.byKey(_confirmKey),

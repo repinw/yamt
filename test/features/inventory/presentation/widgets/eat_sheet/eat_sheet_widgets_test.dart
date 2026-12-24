@@ -7,6 +7,8 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_head.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_scaffold.dart';
@@ -17,6 +19,8 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../acceptance/eat_head_handles.dart';
+
 EatRulerMark _mark(String label, double value, List<String> taps) {
   return EatRulerMark(
     label: label,
@@ -25,6 +29,8 @@ EatRulerMark _mark(String label, double value, List<String> taps) {
     onPressed: () => taps.add(label),
   );
 }
+
+final _topRow = (close: const SizedBox(), when: const SizedBox(), plan: null);
 
 void main() {
   test('portion amounts use quarter glyphs', () {
@@ -37,52 +43,68 @@ void main() {
     expect(formatQuickChipAmount(0.3, plain), '0.3');
   });
 
-  testWidgets('header shows the image, the brand in capitals and the name', (
+  testWidgets('head shows the own image, the brand, the name and the line', (
     tester,
   ) async {
     await tester.pumpWidget(
       _TestApp(
         child: EatPageHeader(
-          title: 'Rice bowl',
-          brand: 'Acme',
-          caption: '2 port. in stock',
-          imageBytes: _pngBytes(),
-          imageKey: const Key('hero_image'),
+          head: EatHead(
+            name: 'Rice bowl',
+            facts: const [],
+            brand: 'Acme',
+            caption: '2 port. in stock',
+            imageBytes: _pngBytes(),
+          ),
+          topRow: _topRow,
+          child: const SizedBox(),
         ),
       ),
     );
 
     final image = tester.widget<Image>(
       find.descendant(
-        of: find.byKey(const Key('hero_image')),
+        of: find.byKey(eatHeadImageKey),
         matching: find.byType(Image),
       ),
     );
-    expect(image.image, isA<MemoryImage>());
-    expect(find.text('Acme'), findsOneWidget);
+    final provider = image.image;
+    expect(
+      provider is ResizeImage ? provider.imageProvider : provider,
+      isA<MemoryImage>(),
+    );
     expect(find.text('Rice bowl'), findsOneWidget);
-    expect(find.text('2 port. in stock'), findsOneWidget);
+    expect(find.textContaining('Acme'), findsOneWidget);
+    expect(find.textContaining('2\u00a0port. in stock'), findsOneWidget);
   });
 
-  testWidgets('header shows the foods as a collage without an own image', (
+  testWidgets('head shows the foods as tiles without an own image', (
     tester,
   ) async {
     await tester.pumpWidget(
-      const _TestApp(
+      _TestApp(
         child: EatPageHeader(
-          title: 'Milk + Oats',
-          collageImageUrls: [
-            'https://example.com/milk.png',
-            null,
-            'https://example.com/oats.png',
-          ],
-          fallbackKey: Key('fallback_icon'),
+          head: const EatHead(
+            name: 'Milk + Oats',
+            facts: [],
+            foods: [
+              (
+                name: 'Milk',
+                imageUrl: 'https://example.com/milk.png',
+                imageBytes: null,
+                icon: null,
+              ),
+              (name: 'Oats', imageUrl: null, imageBytes: null, icon: null),
+            ],
+          ),
+          topRow: _topRow,
+          child: const SizedBox(),
         ),
       ),
     );
 
-    expect(find.byKey(const Key('eat_image_tile_collage')), findsOneWidget);
-    expect(find.byKey(const Key('fallback_icon')), findsNothing);
+    expect(find.byKey(eatHeadTileKey(0)), findsOneWidget);
+    expect(find.byKey(eatHeadTileKey(1)), findsOneWidget);
   });
 
   testWidgets('hero image falls back when image url is invalid', (

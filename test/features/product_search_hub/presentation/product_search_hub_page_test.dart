@@ -302,6 +302,15 @@ _MockFirebaseAuth _signedInAuth() {
   return firebaseAuth;
 }
 
+/// Back from the eat page: the first back may only close the keyboard (K138).
+Future<void> _backToTheEditor(WidgetTester tester) async {
+  for (var i = 0; i < 2; i++) {
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    if (find.text('product search child route').evaluate().isNotEmpty) return;
+  }
+}
+
 void main() {
   testWidgets('an empty start shows the quiet line without a heading', (
     tester,
@@ -533,8 +542,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(eatDockNumberKey), findsOneWidget);
 
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    await _backToTheEditor(tester);
 
     expect(find.text('product search child route'), findsOneWidget);
     expect(childArgs.last.flow, ManualProductSearchChildFlow.editor);
@@ -578,8 +586,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(eatDockNumberKey), findsOneWidget);
 
-      await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
+      await _backToTheEditor(tester);
 
       expect(find.text('product search child route'), findsOneWidget);
       expect(childArgs.last.item.name, 'Skyr natur');

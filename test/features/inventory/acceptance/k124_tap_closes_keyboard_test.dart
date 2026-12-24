@@ -6,6 +6,7 @@ import '../../product_search_hub/acceptance/search_hub_scenario.dart'
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
 import 'eat_head_handles.dart';
+import '../../../helpers/app_font_test_utils.dart';
 
 // Source: K124 in lib/features/inventory/CRITERIA.md (#1062; user 2026-12-24,
 // "wenn man item öffnet soll man mit reinklicken auf die seite die tatstaur
@@ -68,6 +69,8 @@ Future<VorratAcceptance> _open(WidgetTester tester) => openItemPage(
 );
 
 void main() {
+  setUpAll(loadAppFonts);
+
   group('K124: the page of a Vorrat food, 180 typed, keyboard open', () {
     testWidgets('K124: a tap on the nutrition table closes the keyboard: the '
         'number stays 180, the kcal stay, nothing is saved, the page stays '
