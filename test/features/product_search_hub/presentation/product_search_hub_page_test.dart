@@ -373,7 +373,8 @@ void main() {
       find.byKey(const Key('search_row_recent_recent-yogurt')),
       findsOneWidget,
     );
-    expect(find.text('Greek yogurt'), findsOneWidget);
+    // K50: the package size stands behind the name, "Greek yogurt · 500 g".
+    expect(find.textContaining('Greek yogurt'), findsOneWidget);
   });
 
   testWidgets('search intent leaves the keyboard closed', (tester) async {

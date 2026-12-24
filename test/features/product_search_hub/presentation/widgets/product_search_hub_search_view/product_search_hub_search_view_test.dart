@@ -86,7 +86,19 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('search_row_hit_search-milk')), findsOneWidget);
-    expect(find.text('Whole milk Dairy Co'), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            (widget.data ?? widget.textSpan?.toPlainText() ?? '').replaceAll(
+                  RegExp('[\u00A0\u202F]'),
+                  ' ',
+                ) ==
+                'Whole milk Dairy Co · 1 l',
+      ),
+      findsOneWidget,
+      reason: 'the package size stands behind the name (A2)',
+    );
   });
 
   testWidgets('search passes route search context to lookup', (tester) async {

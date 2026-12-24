@@ -16,6 +16,7 @@ import '../support/fake_search_vorrat.dart';
 import 'collect_scenario.dart';
 import 'k51_scenario.dart';
 import 'r3_rows_helpers.dart';
+import 'a2_support.dart';
 import 'search_hub_scenario.dart';
 
 const _code = '4012345678901';
@@ -284,8 +285,16 @@ void main() {
           expect(searchRows, findsOneWidget);
         } else {
           expect(searchRows, findsNWidgets(2));
-          expect(find.textContaining('380 g'), findsOneWidget);
-          expect(find.textContaining('500 g'), findsOneWidget);
+          for (final size in ['380 g', '500 g']) {
+            expect(
+              [
+                for (var i = 0; i < 2; i++)
+                  plainSpaces(rowText(tester, searchRows.at(i))),
+              ].where((text) => text.contains(' · $size')),
+              hasLength(1),
+              reason: 'the size stands behind the name (A2, K50)',
+            );
+          }
         }
       },
     );

@@ -94,6 +94,7 @@ class TextVoiceSearchBarState extends State<TextVoiceSearchBar>
 
   @override
   Widget build(BuildContext context) {
+    final isListening = _usesInternalVoiceSearch && isListeningToSpeech;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -101,7 +102,9 @@ class TextVoiceSearchBarState extends State<TextVoiceSearchBar>
           child: TextVoiceSearchField(
             controller: widget.controller,
             label: widget.label,
-            hintText: widget.hintText,
+            hintText: isListening
+                ? widget.listeningHintText ?? widget.hintText
+                : widget.hintText,
             fieldKey: widget.fieldKey,
             clearButtonKey: widget.clearButtonKey,
             focusNode: widget.focusNode,
@@ -114,7 +117,7 @@ class TextVoiceSearchBarState extends State<TextVoiceSearchBar>
             useBareSurface: widget.useBareSurface,
             clearTooltip: widget.clearTooltip,
             voiceButtonKey: widget.voiceButtonKey,
-            isVoiceListening: _usesInternalVoiceSearch && isListeningToSpeech,
+            isVoiceListening: isListening,
             voiceTooltip: _resolveVoiceTooltip(context),
             onVoiceButtonPressed: _handleVoiceButtonPressed,
             onTap: widget.onTap,

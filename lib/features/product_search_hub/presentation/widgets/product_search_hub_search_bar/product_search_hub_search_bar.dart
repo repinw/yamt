@@ -59,6 +59,7 @@ class ProductSearchHubSearchBar extends StatelessWidget {
       voiceSearchService: voiceSearchService,
       voiceSearchController: voiceSearchController,
       hintText: hint,
+      listeningHintText: l10n.productSearchHintListening,
       clearTooltip: l10n.productSearchHubClearSearchAction,
       useCompactSurface: true,
     );

@@ -110,8 +110,8 @@ class HomeBottomNavBar extends StatelessWidget {
   }
 }
 
-/// The ground of a bar at the bottom of a home shell page: it paints the
-/// page's paper colour solid behind [child], so nothing of the page shows
+/// The ground of a bar at the bottom of a page: it paints the page's paper
+/// colour solid behind [child], so nothing of the page shows
 /// beside or around it, and fades the page softly into it above its top edge.
 ///
 /// The fade is painted outside the box, so the box has the size of [child]
@@ -119,10 +119,17 @@ class HomeBottomNavBar extends StatelessWidget {
 /// taps in it reach the page.
 class HomeBarBackdrop extends StatelessWidget {
   /// Creates the ground of a bar around [child].
-  const new({required this.child, super.key});
+  const new({
+    required this.child,
+    this.fadeHeight = AppGraphit.navBarFade,
+    super.key,
+  });
 
   /// The bar, usually a [SafeArea] with its margins.
   final Widget child;
+
+  /// How far above the bar the page fades out.
+  final double fadeHeight;
 
   @override
   Widget build(BuildContext context) {
@@ -134,8 +141,8 @@ class HomeBarBackdrop extends StatelessWidget {
         Positioned(
           left: 0,
           right: 0,
-          top: -AppGraphit.navBarFade,
-          height: AppGraphit.navBarFade,
+          top: -fadeHeight,
+          height: fadeHeight,
           child: IgnorePointer(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -192,7 +199,7 @@ class _ActionButton extends StatelessWidget {
                     color: colors.onAccent,
                     size: AppSizes.homeBottomNavIcon,
                   ),
-                  _NavWord(
+                  HomeNavWord(
                     label: action.label,
                     height: sizes.height,
                     style: homeNavLabelStyle(
@@ -251,7 +258,7 @@ class _HomeBottomNavItemButton extends StatelessWidget {
                   color: isSelected ? colors.accentText : colors.muted,
                   size: AppSizes.homeBottomNavIcon,
                 ),
-                _NavWord(
+                HomeNavWord(
                   label: item.label,
                   height: sizes.height,
                   style: homeNavLabelStyle(
@@ -264,34 +271,6 @@ class _HomeBottomNavItemButton extends StatelessWidget {
               ],
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-/// A word of the bar at its final size in a line of the reserved [height].
-///
-/// The height is the scaled line height, so it grows with large text like
-/// any text container; the word itself may be smaller to fit its tab.
-class _NavWord extends StatelessWidget {
-  const new({required this.label, required this.height, required this.style});
-
-  final String label;
-  final double height;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: height,
-      child: Center(
-        child: Text(
-          label,
-          maxLines: 1,
-          softWrap: false,
-          textScaler: TextScaler.noScaling,
-          style: style,
         ),
       ),
     );

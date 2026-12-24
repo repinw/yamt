@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_product_search_constants.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/product_search_hub/application/'
@@ -133,11 +134,55 @@ class _RowButton extends StatelessWidget {
       style: IconButton.styleFrom(
         backgroundColor: isCollected ? colors.accent : colors.track,
         foregroundColor: isCollected ? colors.onAccent : colors.ink,
-        fixedSize: const Size.square(AppProductSearch.plusSize),
-        shape: const CircleBorder(),
+        fixedSize: const Size.square(AppSizes.minTapTarget),
+        // Centres the icon in the circle, which stands at the end.
+        padding: const EdgeInsetsDirectional.only(
+          start: AppSizes.minTapTarget - AppProductSearch.plusSize,
+        ),
+        shape: const _EndCircle(),
         tapTargetSize: MaterialTapTargetSize.padded,
       ),
       icon: Icon(icon, semanticLabel: label),
     );
   }
+}
+
+/// The circle of a [_RowButton], drawn at the end of its tap area, so that it
+/// ends where the lines of the rows end (K79).
+class _EndCircle extends CircleBorder {
+  const new({super.side});
+
+  Rect _circle(Rect rect, TextDirection? textDirection) {
+    const size = AppProductSearch.plusSize;
+    return Rect.fromLTWH(
+      textDirection == TextDirection.rtl ? rect.left : rect.right - size,
+      rect.center.dy - size / 2,
+      size,
+      size,
+    );
+  }
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      Path()..addOval(_circle(rect, textDirection));
+
+  @override
+  Path getInnerPath(Rect rect, {TextDirection? textDirection}) =>
+      getOuterPath(rect, textDirection: textDirection);
+
+  // The inherited shortcuts would fill and morph a centred circle.
+  @override
+  bool get preferPaintInterior => false;
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) =>
+      a is _EndCircle ? this : super.lerpFrom(a, t);
+
+  @override
+  ShapeBorder? lerpTo(ShapeBorder? b, double t) =>
+      b is _EndCircle ? b : super.lerpTo(b, t);
+
+  @override
+  _EndCircle copyWith({BorderSide? side, double? eccentricity}) =>
+      _EndCircle(side: side ?? this.side);
 }

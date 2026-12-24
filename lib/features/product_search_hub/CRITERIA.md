@@ -3271,3 +3271,31 @@ Only these differ:
 | back arrow of the values page        | "Zurück zur Suche"    |
 | "Ersetzen"                           | "Ersetzen"            |
 Phone only: contrast, and how the sheet looks over the item's page.
+
+### K78 (Look) – The list ends softly above the two buttons
+Source: phone test 2026-12-24, finding G1 (a thin grey edge of the next
+row's plus showed above "Mit KI schätzen" and "Selbst eintragen"); (D)
+proposal 2026-12-24, user may object.
+Where the list scrolls behind the two buttons or the bar, it fades into the
+page colour over its last 8 dp. The fade takes no room of its own, so K58
+holds unchanged, and a whole row that ends the list shows in full.
+Must not: a sliver of the next row standing sharp above the buttons.
+Phone only: whether the list's end looks calm.
+
+### K79 (Look) – The plus ends on the right end of the lines
+Source: phone test 2026-12-24, finding G3 (the circle of the plus ended 2 dp
+before the right end of the divider); (D) proposal 2026-12-24, user may
+object.
+The circle of the plus, the check mark and the pencil ends at its right
+exactly where the row's divider ends, and in "Zuletzt" and "Bestimmte Marke"
+where "je 100 g/ml" ends. The tap area stays 48 by 48.
+Phone only: no.
+
+### K80 (Look) – The empty field says that we are listening
+Source: phone test 2026-12-24, finding G8 (only the small microphone changed
+its colour); the wording of the cooking mode's "Wir hören zu …"; (D)
+proposal 2026-12-24, user may object.
+While the microphone of the search field listens, the empty field shows "Wir
+hören zu …" ("We are listening …") in place of its hint. When listening ends,
+the hint is back.
+Phone only: no.

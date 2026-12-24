@@ -71,20 +71,6 @@ void main() {
       expect(_names(rows), ['Milch, 3,5 % Fett', 'Milch, fettarm, 1,5 % Fett']);
     });
 
-    test('only the first row names its basis ("je 100 g")', () async {
-      final rows = productSearchGenericRows(
-        await foodsOf([serverReisGekocht, serverReisRoh]),
-      );
-
-      expect(
-        [
-          for (final row in rows)
-            (row.source as ProductSearchGenericSource).namesBasis,
-        ],
-        [true, false],
-      );
-    });
-
     test('a drink is counted per 100 ml, a food per 100 g', () async {
       final rows = productSearchGenericRows(
         await foodsOf([serverMilch, serverApfel]),

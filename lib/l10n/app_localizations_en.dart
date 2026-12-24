@@ -354,6 +354,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productSearchHintMore => 'Anything else?';
 
   @override
+  String get productSearchHintListening => 'We are listening …';
+
+  @override
   String get productSearchScanAction => 'Scan';
 
   @override
@@ -964,24 +967,10 @@ class AppLocalizationsEn extends AppLocalizations {
       '(The receipt photo would appear here)';
 
   @override
-  String get inventoryReceiptReviewReadAsPrefix => 'Read as';
-
-  @override
   String get inventoryReceiptReviewCandidatesAction => 'Candidates';
 
   @override
-  String get inventoryReceiptReviewProductSelectionLabel => 'Select product';
-
-  @override
   String get inventoryReceiptReviewRecentProductsTitle => 'Recently added';
-
-  @override
-  String get inventoryReceiptReviewManualDataAction =>
-      'Search product or scan barcode';
-
-  @override
-  String get inventoryReceiptReviewManualDataHint =>
-      'Search product or scan barcode. Add nutrition later.';
 
   @override
   String get inventoryReceiptReviewManualDataSaveAction => 'Apply';

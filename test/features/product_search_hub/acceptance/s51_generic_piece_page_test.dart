@@ -1,11 +1,13 @@
 // K29 (S51), way in Vorrat: the page of a generic food in pieces speaks of
 // pieces, not of packages. A product with packages keeps "Packungen".
+import 'package:flutter/widgets.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/presentation/'
     'inventory_stock_add_page.dart';
 
 import 'collect_scenario.dart';
 import 'generic_scenario.dart';
+import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
 Future<CollectApp> _open(WidgetTester tester) async => await openCollecting(
@@ -96,7 +98,7 @@ void main() {
     await typeSearch(tester, 'Skyr');
     await tester.tap(
       find
-          .descendant(of: rowOf('Milbona'), matching: find.text('Milbona'))
+          .descendant(of: rowWith('Milbona'), matching: find.byType(Text))
           .first,
     );
     await settle(tester);

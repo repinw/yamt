@@ -98,6 +98,7 @@ class ProductSearchHubTopBar extends StatelessWidget {
                       controller: controller,
                       label: hint,
                       hintText: hint,
+                      listeningHintText: l10n.productSearchHintListening,
                       fieldKey: const Key('product_search_hub_search_field'),
                       voiceButtonKey: const Key(
                         'product_search_hub_voice_search_button',

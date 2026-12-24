@@ -201,6 +201,10 @@
   "@productSearchHintMore": {
     "description": "Hint in the empty search field after at least one food was collected, so the cook adds more."
   },
+  "productSearchHintListening": "We are listening …",
+  "@productSearchHintListening": {
+    "description": "Hint in the empty search field while the microphone listens."
+  },
   "productSearchScanAction": "Scan",
   "@productSearchScanAction": {
     "description": "Button in the product search that opens the barcode scan; shows its text only while the field is empty and nothing is collected."
@@ -910,12 +914,8 @@
   "inventoryReceiptReviewOriginalReceiptAction": "View original receipt",
   "inventoryReceiptReviewOriginalReceiptTitle": "Original receipt preview",
   "inventoryReceiptReviewOriginalReceiptUnavailable": "(The receipt photo would appear here)",
-  "inventoryReceiptReviewReadAsPrefix": "Read as",
   "inventoryReceiptReviewCandidatesAction": "Candidates",
-  "inventoryReceiptReviewProductSelectionLabel": "Select product",
   "inventoryReceiptReviewRecentProductsTitle": "Recently added",
-  "inventoryReceiptReviewManualDataAction": "Search product or scan barcode",
-  "inventoryReceiptReviewManualDataHint": "Search product or scan barcode. Add nutrition later.",
   "inventoryReceiptReviewManualDataSaveAction": "Apply",
   "inventoryReceiptReviewManualDataRequired": "Please select a product, scan a barcode, or add nutrition.",
   "inventoryReceiptReviewSwitchAction": "Switch",

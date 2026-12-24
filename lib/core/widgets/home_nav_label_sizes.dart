@@ -137,3 +137,42 @@ HomeNavLabelSizes homeNavLabelSizes(
   );
   return (tab: tab, action: action, height: _lineHeight(context, natural));
 }
+
+/// A word of the bar at its final size in a line of the reserved [height].
+///
+/// The height is the scaled line height, so it grows with large text like
+/// any text container; the word itself may be smaller to fit its tab.
+class HomeNavWord extends StatelessWidget {
+  /// Creates the word [label].
+  const new({
+    required this.label,
+    required this.height,
+    required this.style,
+    super.key,
+  });
+
+  /// The word.
+  final String label;
+
+  /// The height of its line.
+  final double height;
+
+  /// Its style, at the final font size.
+  final TextStyle? style;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: height,
+      child: Center(
+        child: Text(
+          label,
+          maxLines: 1,
+          softWrap: false,
+          textScaler: TextScaler.noScaling,
+          style: style,
+        ),
+      ),
+    );
+  }
+}
