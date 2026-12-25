@@ -53,11 +53,7 @@ Future<TextEditingController> _pump(
             onNameChanged: (_) {},
             portions: portions,
             onPortionsChanged: onPortions ?? (_) {},
-            namePhoto: RecipePhotoButton(
-              photo: photo,
-              original: null,
-              onPressed: () {},
-            ),
+            namePhoto: RecipePhotoButton(photo: photo, onPressed: () {}),
           ),
         ),
       ),

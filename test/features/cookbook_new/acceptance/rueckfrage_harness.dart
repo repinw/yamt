@@ -32,10 +32,14 @@ Future<void> removeByLongPress(
   await app.tapText(tester, 'Entfernen');
 }
 
-/// Opens the recipe page of "Linsensuppe" and taps its trash.
-Future<void> removeByTrash(WidgetTester tester, CookbookAcceptance app) async {
+/// Opens the recipe page of "Linsensuppe" and taps "Entfernen" in its menu
+/// "⋯" (D1, R8).
+Future<void> removeByPageMenu(
+  WidgetTester tester,
+  CookbookAcceptance app,
+) async {
   await app.openRecipe(tester, 'recipe-1');
-  await app.tapLabel(tester, 'Entfernen');
+  await tapRecipeMenuItem(tester, app, 'Entfernen');
 }
 
 /// Leaves the open question by [way] and lets the Kochbuch settle.

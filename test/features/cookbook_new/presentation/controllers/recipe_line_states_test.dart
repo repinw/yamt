@@ -26,7 +26,7 @@ InventoryItem _item(String id, {int amount = 2000, String? imageUrl}) =>
       imageUrl: imageUrl,
     );
 
-Future<Map<int, RecipeLineState>?> _states({
+Future<Map<String, RecipeLineState>?> _states({
   required List<CookRun> runs,
   List<InventoryItem> items = const [],
 }) async {
@@ -80,7 +80,7 @@ void main() {
       items: [_item('spare', amount: 500), _item('used', amount: 300)],
     );
 
-    expect((states![0]! as RecipeLineAssigned).stock, (
+    expect((states!['line-0']! as RecipeLineAssigned).stock, (
       amount: 300,
       unit: InventoryAmountUnit.gram,
     ));
@@ -99,7 +99,7 @@ void main() {
         ],
         items: items,
       );
-      return states![0]! as RecipeLineAssigned;
+      return states!['line-0']! as RecipeLineAssigned;
     }
 
     test('is the photo of the item the line takes from', () async {
@@ -165,9 +165,9 @@ void main() {
       ],
     );
 
-    expect(states!.keys, [0, 1]);
-    expect(states[0], isA<RecipeLineOpen>());
-    expect(states[1], isA<RecipeLineIgnored>());
+    expect(states!.keys, ['line-0', 'line-1']);
+    expect(states['line-0'], isA<RecipeLineOpen>());
+    expect(states['line-1'], isA<RecipeLineIgnored>());
   });
 
   test('maps the recipe lines by their index in the recipe', () async {
@@ -184,11 +184,14 @@ void main() {
       ],
     );
 
-    expect(states!.keys, unorderedEquals([0, 1, 2, 3]));
-    expect(states[0], isA<RecipeLineIgnored>());
-    expect(states[1], isA<RecipeLineIgnored>());
-    expect(states[2], isA<RecipeLineOpen>());
-    expect(states[3], isA<RecipeLineAssigned>());
+    expect(
+      states!.keys,
+      unorderedEquals(['line-0', 'line-1', 'line-2', 'line-3']),
+    );
+    expect(states['line-0'], isA<RecipeLineIgnored>());
+    expect(states['line-1'], isA<RecipeLineIgnored>());
+    expect(states['line-2'], isA<RecipeLineOpen>());
+    expect(states['line-3'], isA<RecipeLineAssigned>());
   });
 
   test('each state keeps the text the run took from the recipe', () async {
@@ -204,9 +207,9 @@ void main() {
       ],
     );
 
-    expect(states![0]!.text, 'text line-0');
-    expect(states[1]!.text, 'text line-1');
-    expect(states[2]!.text, 'text line-2');
+    expect(states!['line-0']!.text, 'text line-0');
+    expect(states['line-1']!.text, 'text line-1');
+    expect(states['line-2']!.text, 'text line-2');
   });
 
   test('leaves out lines the cook run added or the cook spoke', () async {
@@ -223,7 +226,7 @@ void main() {
       ],
     );
 
-    expect(states!.keys, [0]);
+    expect(states!.keys, ['line-0']);
   });
 
   test('a line on the shopping list is its own state', () async {
@@ -238,8 +241,8 @@ void main() {
       ],
     );
 
-    expect(states![0], isA<RecipeLineShopping>());
-    expect(states[1], isA<RecipeLineAssigned>());
+    expect(states!['line-0'], isA<RecipeLineShopping>());
+    expect(states['line-1'], isA<RecipeLineAssigned>());
   });
 
   test('an assigned line shows what its Vorrat items hold', () async {
@@ -260,7 +263,7 @@ void main() {
       items: [_item('a', amount: 700), _item('b', amount: 300)],
     );
 
-    final state = states![0]! as RecipeLineAssigned;
+    final state = states!['line-0']! as RecipeLineAssigned;
     expect(state.stock, (amount: 1000, unit: InventoryAmountUnit.gram));
   });
 
@@ -281,7 +284,7 @@ void main() {
       items: [_item('a')],
     );
 
-    final state = states![0]! as RecipeLineAssigned;
+    final state = states!['line-0']! as RecipeLineAssigned;
     expect(state.stock, isNull);
   });
 
@@ -300,10 +303,10 @@ void main() {
       ],
     );
 
-    expect(states![0]!.own, (amount: 200, unit: null));
-    expect(states[1]!.own, (amount: 6, unit: null));
-    expect(states[2]!.own, isNull);
-    expect(states[3]!.own, (amount: 0, unit: null));
+    expect(states!['line-0']!.own, (amount: 200, unit: null));
+    expect(states['line-1']!.own, (amount: 6, unit: null));
+    expect(states['line-2']!.own, isNull);
+    expect(states['line-3']!.own, (amount: 0, unit: null));
   });
 
   test('the own amount never scales below 1', () async {
@@ -316,7 +319,7 @@ void main() {
       ],
     );
 
-    expect(states![0]!.own, (amount: 1, unit: null));
+    expect(states!['line-0']!.own, (amount: 1, unit: null));
   });
 
   test('a line with part in the Vorrat and the rest on the shopping list '
@@ -339,7 +342,7 @@ void main() {
     );
 
     expect(states, hasLength(1));
-    final state = states![0]! as RecipeLineAssigned;
+    final state = states!['line-0']! as RecipeLineAssigned;
     expect(state.stock, (amount: 300, unit: InventoryAmountUnit.gram));
     expect(state.rest, (amount: 200, unit: InventoryAmountUnit.gram));
   });
@@ -361,51 +364,29 @@ void main() {
       ],
     );
 
-    expect((states![0]! as RecipeLineAssigned).rest, isNull);
-  });
-
-  test('a line with its rest on the list counts once, as shopping', () {
-    final counts = recipeLineCounts({
-      0: const RecipeLineAssigned(
-        'Mehl',
-        (amount: 300, unit: InventoryAmountUnit.gram),
-        rest: (amount: 200, unit: InventoryAmountUnit.gram),
-      ),
-      1: const RecipeLineAssigned('Salz', null),
-    });
-
-    expect(counts, (ready: 1, shopping: 1, ignored: 0, open: 0));
-  });
-
-  test('counts the lines by state', () {
-    final counts = recipeLineCounts({
-      0: const RecipeLineAssigned('Mehl', null),
-      1: const RecipeLineIgnored('Salz'),
-      2: const RecipeLineOpen('Eier'),
-      3: const RecipeLineOpen('Milch'),
-      4: const RecipeLineShopping('Butter'),
-    });
-
-    expect(counts, (ready: 1, shopping: 1, ignored: 1, open: 2));
+    expect((states!['line-0']! as RecipeLineAssigned).rest, isNull);
   });
 
   group('recipeLineStateAt', () {
-    const states = {0: RecipeLineOpen('2 Eier'), 1: RecipeLineOpen('Salz')};
+    const states = {
+      'line-0': RecipeLineOpen('2 Eier'),
+      'line-1': RecipeLineOpen('Salz'),
+    };
 
     test('is the state at the index when it was taken from that text', () {
-      expect(recipeLineStateAt(states, 1, 'Salz'), states[1]);
+      expect(recipeLineStateAt(states, 'line-1', 'Salz'), states['line-1']);
     });
 
     test('is null when the run took another text at that index', () {
-      expect(recipeLineStateAt(states, 0, 'Salz'), isNull);
+      expect(recipeLineStateAt(states, 'line-0', 'Salz'), isNull);
     });
 
     test('is null for an index the run has no line at', () {
-      expect(recipeLineStateAt(states, 2, 'Salz'), isNull);
+      expect(recipeLineStateAt(states, 'line-2', 'Salz'), isNull);
     });
 
     test('is null without any states', () {
-      expect(recipeLineStateAt(null, 0, 'Salz'), isNull);
+      expect(recipeLineStateAt(null, 'line-0', 'Salz'), isNull);
     });
   });
 }

@@ -11,7 +11,7 @@ import '../../../../helpers/fake_vorrat_lists.dart';
 import '../../../recipes/cook_run_fixtures.dart';
 import '../../../recipes/cook_run_version_fixtures.dart';
 
-Future<Map<int, RecipeLineState>?> _states(CookRun run) async {
+Future<Map<String, RecipeLineState>?> _states(CookRun run) async {
   final container = ProviderContainer(
     overrides: [
       cookRunsProvider.overrideWith((ref) => Stream.value([run])),
@@ -30,8 +30,8 @@ Future<Map<int, RecipeLineState>?> _states(CookRun run) async {
   return states;
 }
 
-bool _notCounted(Map<int, RecipeLineState>? states, int index) =>
-    (states![index]! as RecipeLineIgnored).notCounted;
+bool _notCounted(Map<String, RecipeLineState>? states, int index) =>
+    (states!['line-$index']! as RecipeLineIgnored).notCounted;
 
 CookRun _run({Set<String>? notWeighed}) {
   final run = buildCookRun(
@@ -43,7 +43,8 @@ CookRun _run({Set<String>? notWeighed}) {
   return notWeighed == null ? run : cookRunWith(run, notWeighed: notWeighed);
 }
 
-// P31, P28 on the recipe page: "zählt nicht mit" is what the run holds in
+// P31, P28 on the recipe page: "nicht gewogen" (kochmodus P43; was "zählt
+// nicht mit") is what the run holds in
 // `notWeighed`; "weggelassen" is any other left-out line.
 void main() {
   test(

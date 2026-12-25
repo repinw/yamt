@@ -82,33 +82,6 @@ void main() {
   );
 
   testWidgets(
-    'Z6: Bearbeiten with changed lines, the AI fails at saving: saved, notice',
-    (tester) async {
-      const lines = ['200 g Nudeln', '1 Dose Mais'];
-      const steps = ['Nudeln kochen'];
-      final z = await AssignmentAcceptance.open(
-        recipes: [
-          savedRecipe(steps: steps, assignment: assignmentOf(lines, steps)),
-        ],
-      );
-      z.ai.failure = Exception('offline');
-      await z.app.start(tester);
-      await openEditPage(tester, z.app, 'recipe-1');
-      await z.app.typeInto(
-        tester,
-        'Nächste Zutat, z. B. 1 Zwiebel',
-        '1 Zwiebel',
-      );
-      await z.app.tapLabel(tester, 'Zutat hinzufügen');
-
-      await z.app.tapText(tester, 'Rezept speichern');
-
-      expect(z.recipe('recipe-1').recipeIngredients, [...lines, '1 Zwiebel']);
-      expect(z.notice, findsOneWidget);
-    },
-  );
-
-  testWidgets(
     'Z6: Rezeptidee "Im Kochbuch speichern", the AI fails: saved, notice',
     (tester) async {
       final z = await AssignmentAcceptance.open();

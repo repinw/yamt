@@ -12,7 +12,6 @@ import 'package:yamt/features/cookbook_new/data/'
     'ingredient_list_scan_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_editor_draft.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/domain/scanned_ingredient_list.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_editor_controller.dart';
@@ -22,38 +21,11 @@ import 'package:yamt/features/inventory/data/prepared_meal_image_picker.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
-import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 
 import '../../../../helpers/fake_prepared_meal_template_repository.dart';
 import '../../../../helpers/fake_recipe_assignment_client.dart';
 
 final _now = DateTime.utc(2026, 11, 7, 12);
-
-PreparedMeal _recipe({
-  List<String> ingredients = const ['1 Zwiebel', '200 g Mehl'],
-  Map<String, RecipeLineWeight> weights = const {},
-}) => PreparedMeal(
-  id: 'recipe-1',
-  name: 'Brot',
-  totalPortions: 2,
-  remainingPortions: 2,
-  totalKcal: 0,
-  totalProtein: 0,
-  totalCarbs: 0,
-  totalFat: 0,
-  createdAt: DateTime.utc(2026, 11),
-  updatedAt: DateTime.utc(2026, 11),
-  components: const [],
-  recipeIngredients: ingredients,
-  recipeInstructions: const ['Kneten'],
-  recipeLineWeights: weights,
-);
-
-const _aiWeight = RecipeLineWeight(
-  amount: 150,
-  unit: RecipeLineWeightUnit.gram,
-  source: RecipeLineWeightSource.ai,
-);
 
 class _FakeScanRepository implements IngredientListScanRepository {
   new({
@@ -202,44 +174,34 @@ class _Setup {
   final _RecordingEstimates estimates;
   late final ProviderContainer container;
 
-  final _states = <String?, List<AsyncValue<RecipeEditorState?>>>{};
+  final _states = <RecipeEditorState>[];
+  var _isOpen = false;
 
-  /// Listens to the editor of [recipeId] once, so its state survives, and
-  /// returns every state it had.
-  List<AsyncValue<RecipeEditorState?>> open([String? recipeId]) =>
-      _states.putIfAbsent(recipeId, () {
-        final states = <AsyncValue<RecipeEditorState?>>[];
-        container.listen(
-          recipeEditorControllerProvider(recipeId ?? 'new', recipeId),
-          (_, next) => states.add(next),
-          fireImmediately: true,
-        );
-        return states;
-      });
-
-  RecipeEditorController controller([String? recipeId]) {
-    open(recipeId);
-    return container.read(
-      recipeEditorControllerProvider(recipeId ?? 'new', recipeId).notifier,
-    );
+  /// Listens to the editor once, so its state survives, and returns every
+  /// state it had.
+  List<RecipeEditorState> open() {
+    if (!_isOpen) {
+      _isOpen = true;
+      container.listen(
+        recipeEditorControllerProvider('new'),
+        (_, next) => _states.add(next),
+        fireImmediately: true,
+      );
+    }
+    return _states;
   }
 
-  RecipeEditorState? editor([String? recipeId]) {
-    open(recipeId);
-    return container
-        .read(recipeEditorControllerProvider(recipeId ?? 'new', recipeId))
-        .value;
+  RecipeEditorController controller() {
+    open();
+    return container.read(recipeEditorControllerProvider('new').notifier);
   }
 
-  RecipeEditorDraft? draft([String? recipeId]) => editor(recipeId)?.draft;
-
-  /// Waits until the editor of [recipeId] has loaded.
-  Future<void> loaded(String recipeId) {
-    open(recipeId);
-    return container.read(
-      recipeEditorControllerProvider(recipeId, recipeId).future,
-    );
+  RecipeEditorState editor() {
+    open();
+    return container.read(recipeEditorControllerProvider('new'));
   }
+
+  RecipeEditorDraft draft() => editor().draft;
 }
 
 void main() {
@@ -250,88 +212,12 @@ void main() {
       final states = setup.open();
 
       expect(states, hasLength(1));
-      expect(states.single.value, isA<RecipeEditorState>());
-      expect(setup.draft()!.original, isNull);
-      expect(setup.draft()!.isEmpty, isTrue);
-    });
-
-    test('a saved recipe loads into a draft of its lines', () async {
-      final setup = _Setup(
-        recipes: [
-          _recipe(weights: {'1 Zwiebel': _aiWeight}),
-        ],
-      );
-
-      final states = setup.open('recipe-1');
-      await setup.loaded('recipe-1');
-
-      expect(states.first.isLoading, isTrue);
-      final draft = states.last.value!.draft;
-      expect(draft.original?.id, 'recipe-1');
-      expect(draft.name, 'Brot');
-      expect(draft.ingredients.map((line) => line.text), [
-        '1 Zwiebel',
-        '200 g Mehl',
-      ]);
-      expect(draft.ingredients.first.weight, _aiWeight);
-      expect(draft.steps.map((line) => line.text), ['Kneten']);
-    });
-
-    test('a recipe that is gone gives no draft', () async {
-      final setup = _Setup(recipes: [_recipe()]);
-
-      final states = setup.open('other');
-      await setup.loaded('other');
-
-      expect(states.last.hasValue, isTrue);
-      expect(states.last.value, isNull);
-    });
-
-    test(
-      'a later change of the saved recipe does not reset the edits',
-      () async {
-        final setup = _Setup(recipes: [_recipe()]);
-        await setup.loaded('recipe-1');
-        setup.controller('recipe-1').setName('Bauernbrot');
-
-        await setup.templates.save(_recipe().copyWith(name: 'Anderes Brot'));
-        await Future<void>.delayed(const Duration(milliseconds: 10));
-
-        expect(setup.draft('recipe-1')!.name, 'Bauernbrot');
-      },
-    );
-  });
-
-  group('edits', () {
-    test('every setter changes the draft', () {
-      final setup = _Setup();
-
-      setup.controller()
-        ..setName('Suppe')
-        ..setPortions(4)
-        ..setRecipeUrl('https://example.com/suppe')
-        ..addLine(.ingredients, ' Mehl ')
-        ..addLine(.ingredients, 'Salz')
-        ..addLine(.steps, 'Kochen')
-        ..setLine(.ingredients, 1, 'Meersalz')
-        ..removeLine(.ingredients, 0)
-        ..restoreLine(.ingredients, 0, const RecipeEditorLine(text: 'Mehl'));
-
-      final draft = setup.draft()!;
-      expect(draft.name, 'Suppe');
-      expect(draft.portions, 4);
-      expect(draft.recipeUrl, 'https://example.com/suppe');
-      expect(draft.ingredients.map((line) => line.text), ['Mehl', 'Meersalz']);
-      expect(draft.steps.map((line) => line.text), ['Kochen']);
-
-      setup.controller().removeLine(.ingredients, 0);
-
-      expect(setup.draft()!.ingredients.map((line) => line.text), ['Meersalz']);
+      expect(setup.draft().isEmpty, isTrue);
     });
 
     group('addIngredients', () {
       List<String> texts(_Setup setup) =>
-          setup.draft()!.ingredients.map((line) => line.text).toList();
+          setup.draft().ingredients.map((line) => line.text).toList();
 
       test('a typed line without a separator is one line, no split', () {
         final setup = _Setup();
@@ -339,7 +225,7 @@ void main() {
         setup.controller().addIngredients(' 200 g Nudeln ');
 
         expect(texts(setup), ['200 g Nudeln']);
-        expect(setup.editor()!.split, isNull);
+        expect(setup.editor().split, isNull);
       });
 
       test('a comma or semicolon splits it and remembers the typed text', () {
@@ -348,7 +234,7 @@ void main() {
         setup.controller().addIngredients('200 g Nudeln, 1 Dose Mais; Salz');
 
         expect(texts(setup), ['200 g Nudeln', '1 Dose Mais', 'Salz']);
-        expect(setup.editor()!.split, (
+        expect(setup.editor().split, (
           text: '200 g Nudeln, 1 Dose Mais; Salz',
           count: 3,
         ));
@@ -360,7 +246,7 @@ void main() {
         setup.controller().addIngredients('0,5 l Milch');
 
         expect(texts(setup), ['0,5 l Milch']);
-        expect(setup.editor()!.split, isNull);
+        expect(setup.editor().split, isNull);
       });
 
       test('a blank text adds nothing and keeps an earlier split', () {
@@ -370,7 +256,7 @@ void main() {
           ..addIngredients('  ');
 
         expect(texts(setup), ['a', 'b']);
-        expect(setup.editor()!.split, isNotNull);
+        expect(setup.editor().split, isNotNull);
       });
 
       test('mergeSplit puts the split lines back as the typed line', () {
@@ -381,7 +267,7 @@ void main() {
           ..mergeSplit();
 
         expect(texts(setup), ['Salz', 'Mehl, Zucker']);
-        expect(setup.editor()!.split, isNull);
+        expect(setup.editor().split, isNull);
       });
 
       test('mergeSplit without a split changes nothing', () {
@@ -405,11 +291,11 @@ void main() {
         for (var i = 0; i < 6; i++) {
           final setup = _Setup();
           final controller = setup.controller()..addIngredients('a, b');
-          expect(setup.editor()!.split, isNotNull);
+          expect(setup.editor().split, isNotNull);
 
           change(i)(controller);
 
-          expect(setup.editor()!.split, isNull, reason: 'change $i');
+          expect(setup.editor().split, isNull, reason: 'change $i');
         }
       });
     });
@@ -419,7 +305,7 @@ void main() {
 
       expect(await setup.controller().paste('  \n '), RecipePasteResult.empty);
 
-      expect(setup.draft()!.isEmpty, isTrue);
+      expect(setup.draft().isEmpty, isTrue);
       expect(setup.scans.readTexts, isEmpty);
     });
 
@@ -437,11 +323,11 @@ void main() {
         );
 
         expect(setup.scans.readTexts, isEmpty);
-        expect(setup.draft()!.name, 'Suppe');
-        expect(setup.draft()!.ingredients, isEmpty);
-        expect(setup.draft()!.steps, isEmpty);
+        expect(setup.draft().name, 'Suppe');
+        expect(setup.draft().ingredients, isEmpty);
+        expect(setup.draft().steps, isEmpty);
         expect([
-          for (final state in states) state.value!.isScanning,
+          for (final state in states) state.isScanning,
         ], everyElement(isFalse));
       },
     );
@@ -462,7 +348,7 @@ void main() {
       expect(await setup.controller().paste(atLimit), RecipePasteResult.read);
 
       expect(setup.scans.readTexts, [atLimit]);
-      expect(setup.draft()!.ingredients, hasLength(1));
+      expect(setup.draft().ingredients, hasLength(1));
     });
 
     test('paste uses the AI answer and resets isScanning', () async {
@@ -483,7 +369,7 @@ void main() {
       );
 
       expect(scans.readTexts, ['irgendein Text']);
-      final draft = setup.draft()!;
+      final draft = setup.draft();
       expect(draft.name, 'Brot');
       expect(draft.portions, 6);
       expect(draft.ingredients.map((line) => line.text), [
@@ -491,7 +377,7 @@ void main() {
         'Salz',
       ]);
       expect(draft.steps.map((line) => line.text), ['Backen']);
-      final scanning = [for (final state in states) state.value!.isScanning];
+      final scanning = [for (final state in states) state.isScanning];
       expect(scanning.first, isFalse);
       expect(scanning, contains(true));
       expect(scanning.last, isFalse);
@@ -510,10 +396,10 @@ void main() {
       )..open();
 
       final pasting = setup.controller().paste('Mehl');
-      expect(setup.editor()!.isScanning, isTrue);
+      expect(setup.editor().isScanning, isTrue);
       await pasting;
 
-      expect(setup.editor()!.isScanning, isFalse);
+      expect(setup.editor().isScanning, isFalse);
     });
 
     test('paste reads the text by rules when the AI fails', () async {
@@ -527,12 +413,12 @@ void main() {
         RecipePasteResult.read,
       );
 
-      final draft = setup.draft()!;
+      final draft = setup.draft();
       expect(draft.name, 'Brot');
       expect(draft.portions, 4);
       expect(draft.ingredients.map((line) => line.text), ['Mehl', 'Salz']);
       expect(draft.steps.map((line) => line.text), ['Kneten']);
-      expect(setup.editor()!.isScanning, isFalse);
+      expect(setup.editor().isScanning, isFalse);
     });
 
     test('paste reads the text by rules when the AI answer is empty', () async {
@@ -552,11 +438,11 @@ void main() {
         RecipePasteResult.read,
       );
 
-      final draft = setup.draft()!;
+      final draft = setup.draft();
       expect(draft.name, isEmpty);
       expect(draft.ingredients, hasLength(2));
       expect(draft.steps, hasLength(1));
-      expect(setup.editor()!.isScanning, isFalse);
+      expect(setup.editor().isScanning, isFalse);
     });
 
     test('canUseCamera follows the picker', () {
@@ -575,9 +461,9 @@ void main() {
 
       expect(await setup.controller().scan(), isTrue);
 
-      expect(setup.draft()!.name, 'Suppe');
-      expect(setup.draft()!.ingredients, isEmpty);
-      expect(setup.editor()!.isScanning, isFalse);
+      expect(setup.draft().name, 'Suppe');
+      expect(setup.draft().ingredients, isEmpty);
+      expect(setup.editor().isScanning, isFalse);
       expect(setup.scans.readPages, isNull);
     });
 
@@ -597,12 +483,12 @@ void main() {
       expect(await setup.controller().scan(), isTrue);
 
       expect(scans.readPages, ['a.jpg', 'b.jpg']);
-      final draft = setup.draft()!;
+      final draft = setup.draft();
       expect(draft.name, 'Brot');
       expect(draft.portions, 8);
       expect(draft.ingredients.map((line) => line.text), ['500 g Mehl']);
       expect(draft.steps.map((line) => line.text), ['Backen']);
-      final scanning = [for (final state in states) state.value!.isScanning];
+      final scanning = [for (final state in states) state.isScanning];
       expect(scanning.first, isFalse);
       expect(scanning, contains(true));
       expect(scanning.last, isFalse);
@@ -627,9 +513,9 @@ void main() {
 
         expect(await setup.controller().scan(), isFalse);
 
-        expect(setup.draft()!.name, 'Suppe');
-        expect(setup.draft()!.portions, 3);
-        expect(setup.editor()!.isScanning, isFalse);
+        expect(setup.draft().name, 'Suppe');
+        expect(setup.draft().portions, 3);
+        expect(setup.editor().isScanning, isFalse);
       },
     );
 
@@ -641,8 +527,8 @@ void main() {
 
       expect(await setup.controller().scan(), isFalse);
 
-      expect(setup.editor()!.isScanning, isFalse);
-      expect(setup.draft()!.name, 'Suppe');
+      expect(setup.editor().isScanning, isFalse);
+      expect(setup.draft().name, 'Suppe');
     });
 
     test('a failing read returns false and resets isScanning', () async {
@@ -652,8 +538,8 @@ void main() {
 
       expect(await setup.controller().scan(), isFalse);
 
-      expect(setup.editor()!.isScanning, isFalse);
-      expect(setup.draft()!.ingredients, isEmpty);
+      expect(setup.editor().isScanning, isFalse);
+      expect(setup.draft().ingredients, isEmpty);
     });
   });
 
@@ -663,7 +549,7 @@ void main() {
       final setup = _Setup(picker: _FakePicker(bytes: bytes));
 
       expect(await setup.controller().pickPhoto(camera: true), isTrue);
-      expect(setup.draft()!.photo, bytes);
+      expect(setup.draft().photo, bytes);
       expect(await setup.controller().pickPhoto(camera: false), isTrue);
       expect(setup.picker.picks, ['camera', 'file']);
     });
@@ -674,11 +560,11 @@ void main() {
         final setup = _Setup();
 
         expect(await setup.controller().pickPhoto(camera: false), isTrue);
-        expect(setup.draft()!.photo, isNull);
+        expect(setup.draft().photo, isNull);
 
         setup.picker.fails = true;
         expect(await setup.controller().pickPhoto(camera: true), isFalse);
-        expect(setup.draft()!.photo, isNull);
+        expect(setup.draft().photo, isNull);
       },
     );
   });
@@ -699,7 +585,7 @@ void main() {
 
       expect(setup.templates.writeCount, 0);
       expect(setup.estimates.started, isEmpty);
-      expect(setup.editor()!.isSaving, isFalse);
+      expect(setup.editor().isSaving, isFalse);
     });
 
     test(
@@ -723,7 +609,7 @@ void main() {
         expect(saved.imageAssetId, isNull);
         expect(setup.estimates.started, [id]);
         // The page leaves for the recipe, so the draft stays saving.
-        expect(setup.editor()!.isSaving, isTrue);
+        expect(setup.editor().isSaving, isTrue);
       },
     );
 
@@ -784,76 +670,7 @@ void main() {
 
       expect(setup.templates.templates, isEmpty);
       expect(setup.estimates.started, isEmpty);
-      expect(setup.editor()!.isSaving, isFalse);
-    });
-  });
-
-  group('save a saved recipe', () {
-    test('saves the changes onto the recipe as it is now and starts the '
-        'estimate', () async {
-      final setup = _Setup(recipes: [_recipe()]);
-      await setup.loaded('recipe-1');
-      setup.controller('recipe-1')
-        ..setName('Bauernbrot')
-        ..setLine(.ingredients, 1, '300 g Mehl');
-      // What arrived after the editor opened: an estimate and a Vorrat item.
-      final estimate = RecipeEstimate(
-        kcal: 400,
-        protein: 10,
-        carbs: 50,
-        fat: 5,
-        portions: 2,
-        linesKey: recipeLinesKey(const ['1 Zwiebel', '200 g Mehl']),
-        createdAt: _now,
-      );
-      await setup.templates.save(
-        _recipe().copyWith(
-          recipeEstimate: estimate,
-          recipeIngredientAssignments: const {
-            '200 g Mehl': ['flour'],
-          },
-          recipeLineWeights: const {'1 Zwiebel': _aiWeight},
-        ),
-      );
-
-      final id = await setup.controller('recipe-1').save();
-
-      expect(id, 'recipe-1');
-      final saved = setup.templates.templates.single;
-      expect(saved.name, 'Bauernbrot');
-      expect(saved.recipeIngredients, ['1 Zwiebel', '300 g Mehl']);
-      expect(saved.updatedAt, _now);
-      expect(saved.recipeEstimate, estimate);
-      expect(saved.recipeIngredientAssignments, {
-        '300 g Mehl': ['flour'],
-      });
-      expect(saved.recipeLineWeights, {'1 Zwiebel': _aiWeight});
-      expect(setup.estimates.started, ['recipe-1']);
-    });
-
-    test('a recipe that is gone returns null and resets isSaving', () async {
-      final setup = _Setup(recipes: [_recipe()]);
-      await setup.loaded('recipe-1');
-      await setup.templates.delete('recipe-1');
-
-      expect(await setup.controller('recipe-1').save(), isNull);
-
-      expect(setup.templates.templates, isEmpty);
-      expect(setup.estimates.started, isEmpty);
-      expect(setup.editor('recipe-1')!.isSaving, isFalse);
-    });
-
-    test('a failing save returns null and resets isSaving', () async {
-      final setup = _Setup(recipes: [_recipe()]);
-      await setup.loaded('recipe-1');
-      setup.controller('recipe-1').setName('Bauernbrot');
-      setup.templates.failWrites = true;
-
-      expect(await setup.controller('recipe-1').save(), isNull);
-
-      expect(setup.templates.templates.single.name, 'Brot');
-      expect(setup.estimates.started, isEmpty);
-      expect(setup.editor('recipe-1')!.isSaving, isFalse);
+      expect(setup.editor().isSaving, isFalse);
     });
   });
 }
