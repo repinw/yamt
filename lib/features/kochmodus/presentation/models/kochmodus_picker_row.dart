@@ -1,7 +1,4 @@
-import 'package:meta/meta.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
-    'inventory_receipt_group.dart';
 
 /// One Vorrat item as the picker of a line offers it, in the item's unit
 /// and scale: what it still has for the line (`available`), what other
@@ -27,27 +24,11 @@ typedef KochmodusPickerOffers = ({
   List<KochmodusOffer> rest,
 });
 
-/// One row of the list of the Vorrat picker.
-@immutable
-sealed class KochmodusPickerRow {
-  /// Creates the row.
-  const new();
-}
-
-/// A Vorrat item the cook can tap.
-final class KochmodusPickerOfferRow extends KochmodusPickerRow {
-  /// Creates the row of [offer].
-  const new(this.offer);
-
-  /// The item as the picker offers it.
-  final KochmodusOffer offer;
-}
-
-/// The header of the items of one receipt ("Nach Beleg").
-final class KochmodusPickerReceiptRow extends KochmodusPickerRow {
-  /// Creates the header of [group].
-  const new(this.group);
-
-  /// The receipt.
-  final InventoryReceiptGroup group;
-}
+/// What the cook picked in "Welches nimmst du?": the Vorrat `items` he took
+/// (`fromStock`), or the one food just added to the Vorrat for this pick.
+/// `name` is what the row he tapped showed.
+typedef KochmodusPicked = ({
+  List<InventoryItem> items,
+  String name,
+  bool fromStock,
+});

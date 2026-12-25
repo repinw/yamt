@@ -12,7 +12,6 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_parse.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
-import 'package:yamt/features/recipes/domain/cook_line_not_counted.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
@@ -70,12 +69,14 @@ class CookRunStartService {
   /// The draft of cooking the Kochbuch recipe [template] for [portions]
   /// portions, the recipe's own when `null`, on "Zuweisen", as the Fassung
   /// [versionId] ([CookRun.versionId]), of which [originals] names the
-  /// Original's line of each line ([CookRun.originals]). Its id is
+  /// Original's line of each line ([CookRun.originals]). The lines at the
+  /// places [omitted] stay out as "Wie letztes Mal" left them
+  /// (`LastTimeRecipe.omitted`). Its id is
   /// `recipe-<templateId>`, so the household has one run per recipe. Every
   /// recipe line keeps its index as id (`line-<index>`); a line the recipe
-  /// leaves out stays, ignored, and so does a line that does not count in the
-  /// nutrition, such as a pinch of salt ([cookLineNotCounted]); only such a
-  /// line is "zählt nicht mit" ([CookRun.notWeighed]). The recipe's
+  /// leaves out stays, ignored. No line starts "nicht gewogen"
+  /// ([CookRun.notWeighed]): salt and water are asked like any other. The
+  /// recipe's
   /// rough weight of a line ([PreparedMeal.recipeLineWeights]) becomes the
   /// need of a line whose text names no amount ([CookRunLine.roughWeight]), and
   /// the piece weight of a line in pieces without the recipe's own. Throws a
@@ -86,6 +87,7 @@ class CookRunStartService {
     int? portions,
     String? versionId,
     List<String?>? originals,
+    Set<int> omitted = const {},
   }) {
     final basePortions = max(1, template.totalPortions);
     final ignored = template.ignoredRecipeIngredients.toSet();
@@ -109,12 +111,12 @@ class CookRunStartService {
       versionId: versionId,
       originals: {
         for (final (index, text) in (originals ?? const []).indexed)
-          'line-$index': text,
+          cookRecipeLineId(index): text,
       },
       lines: [
         for (final (index, text) in template.recipeIngredients.indexed)
           CookRunLine(
-            id: 'line-$index',
+            id: cookRecipeLineId(index),
             text: text,
             origin: CookLineOrigin.recipe,
             conversion:
@@ -125,7 +127,7 @@ class CookRunStartService {
             amount: null,
             amountPortions: null,
             amountUnit: null,
-            settlement: ignored.contains(text) || cookLineNotCounted(text)
+            settlement: omitted.contains(index) || ignored.contains(text)
                 ? const LineIgnored()
                 : const LineOpen(),
             weighed: null,
@@ -206,6 +208,8 @@ class CookRunStartService {
       startedByName: _nonBlank(user.displayName) ?? _nonBlank(user.email) ?? '',
       startedAt: _clock(),
       lines: lines,
+      // Nothing is "nicht gewogen" before the cook says so.
+      notWeighed: const {},
       pots: null,
       withGuide: steps.isNotEmpty,
       guideStep: 0,

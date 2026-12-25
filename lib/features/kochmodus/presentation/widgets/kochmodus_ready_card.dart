@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/core/widgets/app_switch_list_tile.dart';
 import 'package:yamt/core/widgets/macro_grams.dart';
@@ -13,16 +15,18 @@ import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart'
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_row_texts.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The card of "Was hast du da?" once nothing is left to answer. With lines
+/// The card of "Vorbereiten" once nothing is left to answer. With lines
 /// on the shopping list: "Fast alles da", how many, and "Erst einkaufen",
 /// which pauses and goes back to the recipe page, whose snack bar opens the
-/// shopping list. Else "Alles bereit" with the portions, the energy and the
-/// macros of one portion when they are known ("≈" while a line's weight is
-/// only estimated, `KochmodusView.estimated`), "Mit Anleitung" when the
-/// recipe has instructions, and "Kochen", which goes on to the cooking page.
-/// "Später" under both only closes the page.
+/// shopping list. Else "Alles bereit" with the energy, fat, carbohydrates and
+/// protein of one portion when they are known ("≈" while a line's weight is
+/// only estimated, `KochmodusView.estimated`; a note while a "nicht gewogen"
+/// line's value is unknown) and for how many portions, "Mit
+/// Anleitung" when the recipe has instructions, and "Kochen", which goes on to
+/// the cooking page.
 class KochmodusReadyCard extends StatelessWidget {
   /// Creates the card of [view] for the cooking of [target].
   const new({required this.target, required this.view, super.key});
@@ -30,7 +34,7 @@ class KochmodusReadyCard extends StatelessWidget {
   /// Key of "Mit Anleitung".
   static const guideKey = ValueKey<String>('kochmodus-assign-guide');
 
-  /// Key of "Später", here and beside the progress while lines are open.
+  /// Key of "Pause" in the top bar.
   static const laterKey = ValueKey<String>('kochmodus-assign-later');
 
   /// Key of "Kochen" or "Erst einkaufen".
@@ -41,14 +45,6 @@ class KochmodusReadyCard extends StatelessWidget {
 
   /// The cooking as it is now.
   final KochmodusView view;
-
-  /// "Später": closes the page; the run keeps its reservations.
-  static void later(BuildContext context) {
-    final message = AppLocalizations.of(context)!.kochmodusAssignLaterDone;
-    final messenger = ScaffoldMessenger.of(context);
-    context.pop();
-    messenger.showAppSnackBar(message);
-  }
 
   Future<void> _pause(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
@@ -92,6 +88,8 @@ class KochmodusReadyCard extends StatelessWidget {
     final toBuy = view.shopping.length;
     final buying = toBuy > 0;
     final portion = view.perPortion;
+    final unknown = view.hasUnknownValue;
+    final unknownNote = kochmodusUnknownNote(l10n, view, kcal: portion?.kcal);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
@@ -102,25 +100,28 @@ class KochmodusReadyCard extends StatelessWidget {
               : l10n.kochmodusAssignSettledTitle,
           style: textTheme.headlineMedium?.copyWith(color: colors.ink),
         ),
-        Text(
-          buying
-              ? l10n.kochmodusAssignToBuy(toBuy)
-              : l10n.kochmodusAssignReadyText(view.run.portions),
-          style: textTheme.bodyLarge?.copyWith(color: colors.muted),
-        ),
-        if (!buying && portion != null) ...[
+        if (buying || portion == null)
           Text(
-            view.estimated.isEmpty
-                ? l10n.kochmodusAssignKcalPerPortion(portion.kcal)
-                : l10n.kochmodusAssignKcalPerPortionEstimated(portion.kcal),
-            style: textTheme.titleMedium?.copyWith(color: colors.ink),
+            buying
+                ? l10n.kochmodusAssignToBuy(toBuy)
+                : l10n.kochmodusAssignReadyText(view.run.portions),
+            style: textTheme.bodyLarge?.copyWith(color: colors.muted),
+          )
+        else ...[
+          _PortionValues(
+            portion: portion,
+            estimated: view.estimated.isNotEmpty || unknown,
           ),
-          MacroGrams.columns(
-            protein: portion.protein,
-            carbs: portion.carbs,
-            fat: portion.fat,
+          Text(
+            l10n.kochmodusReadyPerPortion(view.run.portions),
+            style: textTheme.bodyMedium?.copyWith(color: colors.muted),
           ),
         ],
+        if (!buying && unknownNote != null)
+          Text(
+            unknownNote,
+            style: textTheme.bodyMedium?.copyWith(color: colors.muted),
+          ),
         if (!buying && view.guideVisible)
           AppSwitchListTile(
             key: guideKey,
@@ -146,12 +147,50 @@ class KochmodusReadyCard extends StatelessWidget {
             buying ? l10n.kochmodusAssignPause : l10n.kochmodusAssignCook,
           ),
         ),
-        TextButton(
-          key: laterKey,
-          onPressed: () => later(context),
-          child: Text(l10n.kochmodusAssignLater),
-        ),
       ],
+    );
+  }
+}
+
+// "598 kcal F 25 g KH 62 g E 34 g" of one portion, the grams in their fixed
+// colours; a value never splits from its letter.
+class _PortionValues extends StatelessWidget {
+  const new({required this.portion, required this.estimated});
+
+  final KochmodusPortionNutrition portion;
+  final bool estimated;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final colors = FoodLabelColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final tones = MacroGrams.textColors(context);
+    final kcal = l10n.commonKcalValue(portion.kcal);
+    return Text.rich(
+      TextSpan(
+        children: [
+          TextSpan(
+            text: keepTogether(estimated ? l10n.eatPageApprox(kcal) : kcal),
+            style: textTheme.titleLarge?.copyWith(color: colors.ink),
+          ),
+          for (final (letter, grams, tone) in [
+            (l10n.caloriesFatShortLetter, portion.fat, tones.fat),
+            (l10n.macroGramsCarbsShort, portion.carbs, tones.carbs),
+            (l10n.caloriesProteinShortLetter, portion.protein, tones.protein),
+          ]) ...[
+            const TextSpan(text: '  '),
+            TextSpan(text: '$letter$noBreakSpace'),
+            TextSpan(
+              text: keepTogether(l10n.cookAmountGrams('$grams')),
+              style: context.graphitRegularNumberOn(
+                textTheme.titleMedium?.copyWith(color: tone),
+              ),
+            ),
+          ],
+        ],
+      ),
+      style: textTheme.titleMedium?.copyWith(color: colors.muted),
     );
   }
 }

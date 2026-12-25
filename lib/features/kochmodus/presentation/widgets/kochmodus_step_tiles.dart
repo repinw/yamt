@@ -86,7 +86,7 @@ class _Tile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     var texts = kochmodusTileTexts(l10n, line);
-    // "zählt nicht mit" is one expression: a tile widens for it.
+    // "nicht gewogen" is one expression: a tile widens for it.
     if (texts.weight == l10n.kochmodusRowNotCounted) {
       texts = (
         title: texts.title,
@@ -97,12 +97,12 @@ class _Tile extends StatelessWidget {
     final styles = _tileStyles(
       context,
       toWeigh: texts.state == l10n.kochmodusTileWeighState,
-      // A line that does not count, such as a pinch of salt, still goes in.
+      // A "nicht gewogen" line still goes in.
       leftOut: line.settlement is LineIgnored && !line.notCounted,
     );
     final word = _widestPart(context, texts, styles);
     final width = math.min(row, math.max(column, word));
-    // A line that is left out or "zählt nicht mit" opens the sheet too.
+    // A line that is left out or "nicht gewogen" opens the sheet too.
     return SizedBox(
       width: width,
       child: AppInkWell(

@@ -1,8 +1,9 @@
-import 'dart:math' show max;
+import 'dart:math' show max, min;
 
 import 'package:collection/collection.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
+import 'package:yamt/features/kochmodus/application/cook_estimate.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
 import 'package:yamt/features/kochmodus/application/cook_pick_need.dart';
 import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
@@ -70,6 +71,10 @@ List<ItemTake> cookTakesFor({
         ),
     ];
   }
+  // A "nicht gewogen" line's estimate grows with the line.
+  if (items.length == 1 && cookTakeIsEstimate(run, line, items.single)) {
+    return [cookEstimateTake(line, need, items.single)];
+  }
   final reference = items.firstWhere(
     (item) => cookTakeFor(need, item, line.conversion) != null,
     orElse: () => items.first,
@@ -95,6 +100,24 @@ List<ItemTake> cookTakesFor({
     ))
       take.itemId: take,
   };
+  // A need the items cannot say, such as grams on a food counted in pieces:
+  // what the line takes of them already ("Alles") stays.
+  if (first == null) {
+    if (line.settlement case LineAssigned(:final takes)) {
+      final byId = {for (final item in items) item.id: item};
+      for (final take in takes) {
+        final item = byId[take.itemId];
+        if (item == null || take.amount <= 0) continue;
+        filled[item.id] = ItemTake(
+          itemId: item.id,
+          amount: min(
+            take.amount,
+            cookAvailableFor(run, line, item, otherReservations),
+          ),
+        );
+      }
+    }
+  }
   for (final item in items) {
     if ((fills(item) && _staysChosen(item, reference, first)) ||
         line.addedItemIds.contains(item.id)) {

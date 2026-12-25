@@ -27,6 +27,8 @@ KochmodusTileTexts kochmodusTileTexts(
 String kochmodusWeighQuestion(AppLocalizations l10n, KochmodusLineView line) {
   String estimate() =>
       l10n.kochmodusWeighEstimateHint(_weightAndState(l10n, line).weight!);
+  // Its estimate is never offered as the weight.
+  if (line.notCounted) return l10n.kochmodusWeighAskAmount;
   return switch (line.weight) {
     CookWeightEstimated() => estimate(),
     CookWeightMissing()
@@ -46,6 +48,9 @@ String kochmodusWeighQuestion(AppLocalizations l10n, KochmodusLineView line) {
 ) {
   if (line.entryMissing) {
     return (weight: l10n.kochmodusEntryMissing, state: null);
+  }
+  if (line.notCounted) {
+    return (weight: kochmodusNotWeighedText(l10n, line), state: null);
   }
   final replaced = _replacedState(l10n, line);
   final toWeigh = replaced ?? l10n.kochmodusTileWeighState;
@@ -75,12 +80,7 @@ String kochmodusWeighQuestion(AppLocalizations l10n, KochmodusLineView line) {
       weight: l10n.kochmodusWeightMissing,
       state: line.needsOtherFood ? replaced : toWeigh,
     ),
-    CookWeightNotCounted() => (
-      weight: line.notCounted
-          ? l10n.kochmodusRowNotCounted
-          : l10n.kochmodusRowIgnored,
-      state: null,
-    ),
+    CookWeightNotCounted() => (weight: l10n.kochmodusRowIgnored, state: null),
   };
 }
 

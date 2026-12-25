@@ -11,6 +11,7 @@ import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart'
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_text.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_weigh_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -146,11 +147,6 @@ class _EstimateRow extends StatelessWidget {
   final KochmodusTarget target;
   final KochmodusLineView line;
 
-  int? get _estimate => switch (line.weight) {
-    CookWeightEstimated(:final grams) => grams,
-    _ => null,
-  };
-
   Future<void> _change(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final grams = await KochmodusWeighSheet.show(
@@ -172,7 +168,7 @@ class _EstimateRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    final estimate = _estimate;
+    final estimate = line.weight is CookWeightEstimated;
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(top: BorderSide(color: colors.rule)),
@@ -191,11 +187,11 @@ class _EstimateRow extends StatelessWidget {
                     style: textTheme.titleMedium?.copyWith(color: colors.ink),
                   ),
                   Text(
-                    estimate == null
-                        ? l10n.kochmodusWeightMissing
-                        : l10n.kochmodusEstimateRow(estimate),
+                    estimate
+                        ? kochmodusNotWeighedText(l10n, line)
+                        : l10n.kochmodusWeightMissing,
                     style: textTheme.bodySmall?.copyWith(
-                      color: estimate == null ? colors.low : colors.muted,
+                      color: estimate ? colors.muted : colors.low,
                     ),
                   ),
                 ],

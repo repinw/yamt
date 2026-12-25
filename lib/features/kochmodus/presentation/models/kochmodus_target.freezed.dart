@@ -123,10 +123,10 @@ return free(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String recipeId,  int? portions)?  recipe,TResult Function( String runId)?  run,TResult Function( String runId)?  free,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function( String recipeId,  int? portions,  String? versionId)?  recipe,TResult Function( String runId)?  run,TResult Function( String runId)?  free,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case KochmodusRecipeTarget() when recipe != null:
-return recipe(_that.recipeId,_that.portions);case KochmodusRunTarget() when run != null:
+return recipe(_that.recipeId,_that.portions,_that.versionId);case KochmodusRunTarget() when run != null:
 return run(_that.runId);case KochmodusFreeTarget() when free != null:
 return free(_that.runId);case _:
   return orElse();
@@ -146,10 +146,10 @@ return free(_that.runId);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String recipeId,  int? portions)  recipe,required TResult Function( String runId)  run,required TResult Function( String runId)  free,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function( String recipeId,  int? portions,  String? versionId)  recipe,required TResult Function( String runId)  run,required TResult Function( String runId)  free,}) {final _that = this;
 switch (_that) {
 case KochmodusRecipeTarget():
-return recipe(_that.recipeId,_that.portions);case KochmodusRunTarget():
+return recipe(_that.recipeId,_that.portions,_that.versionId);case KochmodusRunTarget():
 return run(_that.runId);case KochmodusFreeTarget():
 return free(_that.runId);}
 }
@@ -165,10 +165,10 @@ return free(_that.runId);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String recipeId,  int? portions)?  recipe,TResult? Function( String runId)?  run,TResult? Function( String runId)?  free,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function( String recipeId,  int? portions,  String? versionId)?  recipe,TResult? Function( String runId)?  run,TResult? Function( String runId)?  free,}) {final _that = this;
 switch (_that) {
 case KochmodusRecipeTarget() when recipe != null:
-return recipe(_that.recipeId,_that.portions);case KochmodusRunTarget() when run != null:
+return recipe(_that.recipeId,_that.portions,_that.versionId);case KochmodusRunTarget() when run != null:
 return run(_that.runId);case KochmodusFreeTarget() when free != null:
 return free(_that.runId);case _:
   return null;
@@ -182,11 +182,12 @@ return free(_that.runId);case _:
 
 
 class KochmodusRecipeTarget extends KochmodusTarget {
-  const KochmodusRecipeTarget({required this.recipeId, this.portions}): super._();
+  const KochmodusRecipeTarget({required this.recipeId, this.portions, this.versionId}): super._();
   
 
  final  String recipeId;
  final  int? portions;
+ final  String? versionId;
 
 /// Create a copy of KochmodusTarget
 /// with the given fields replaced by the non-null parameter values.
@@ -198,18 +199,18 @@ $KochmodusRecipeTargetCopyWith<KochmodusRecipeTarget> get copyWith => _$Kochmodu
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is KochmodusRecipeTarget&&(identical(other.recipeId, recipeId) || other.recipeId == recipeId)&&(identical(other.portions, portions) || other.portions == portions));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is KochmodusRecipeTarget&&(identical(other.recipeId, recipeId) || other.recipeId == recipeId)&&(identical(other.portions, portions) || other.portions == portions)&&(identical(other.versionId, versionId) || other.versionId == versionId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,recipeId,portions);
+    return Object.hash(runtimeType,recipeId,portions,versionId);
 }
 
 @override
 String toString() {
-    return 'KochmodusTarget.recipe(recipeId: $recipeId, portions: $portions)';
+    return 'KochmodusTarget.recipe(recipeId: $recipeId, portions: $portions, versionId: $versionId)';
 }
 
 
@@ -220,7 +221,7 @@ abstract mixin class $KochmodusRecipeTargetCopyWith<$Res> implements $KochmodusT
   factory $KochmodusRecipeTargetCopyWith(KochmodusRecipeTarget value, $Res Function(KochmodusRecipeTarget) _then) = _$KochmodusRecipeTargetCopyWithImpl;
 @useResult
 $Res call({
- String recipeId, int? portions
+ String recipeId, int? portions, String? versionId
 });
 
 
@@ -237,11 +238,12 @@ class _$KochmodusRecipeTargetCopyWithImpl<$Res>
 
 /// Create a copy of KochmodusTarget
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') $Res call({Object? recipeId = null,Object? portions = freezed,}) {
+@pragma('vm:prefer-inline') $Res call({Object? recipeId = null,Object? portions = freezed,Object? versionId = freezed,}) {
   return _then(KochmodusRecipeTarget(
 recipeId: null == recipeId ? _self.recipeId : recipeId // ignore: cast_nullable_to_non_nullable
 as String,portions: freezed == portions ? _self.portions : portions // ignore: cast_nullable_to_non_nullable
-as int?,
+as int?,versionId: freezed == versionId ? _self.versionId : versionId // ignore: cast_nullable_to_non_nullable
+as String?,
   ));
 }
 

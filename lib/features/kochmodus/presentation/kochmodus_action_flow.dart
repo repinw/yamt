@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +9,7 @@ import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actio
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_said_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_timer_controller.dart';
+import 'package:yamt/features/kochmodus/presentation/kochmodus_estimate_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_line_assign_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
@@ -120,14 +123,14 @@ abstract final class KochmodusActionFlow {
   /// "Wiegen" or "Ändern" of [line]: the sheet stores the grams, takes the
   /// line out of this cooking ("Weglassen") or stops counting it ("Nicht
   /// wiegen"). A left-out line comes back with "Doch dazugeben" or with grams,
-  /// and grams make a line count that is "zählt nicht mit".
+  /// and grams make a "nicht gewogen" line an ordinary one.
   static Future<void> weigh(
     BuildContext context,
     KochmodusTarget target,
     KochmodusLineView line,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    final leftOut = line.settlement is LineIgnored && !line.notWeighed;
+    final leftOut = line.settlement is LineIgnored && !line.notCounted;
     final answer = await KochmodusWeighSheet.showLine(
       context,
       title: line.text,
@@ -137,19 +140,29 @@ abstract final class KochmodusActionFlow {
         action: leftOut
             ? l10n.kochmodusWeighAddBackAction
             : l10n.kochmodusAssignIgnore,
-        notWeighed: line.notWeighed ? null : l10n.kochmodusWeighNotWeighAction,
+        notWeighed: line.notCounted ? null : l10n.kochmodusWeighNotWeighAction,
       ),
     );
     if (answer == null || !context.mounted) return;
     final grams = answer.typed;
     if (answer.notWeighed || (grams == null && !leftOut)) {
       final said = _said(context, target);
-      await run(
+      final app = Navigator.of(context, rootNavigator: true).context;
+      final asked = KochmodusEstimateFlow.toEstimate(
+        ProviderScope.containerOf(context, listen: false)
+            .read(kochmodusControllerProvider(target).notifier)
+            .viewWithoutRest(line.id),
+        line.id,
+      );
+      final stored = await run(
         context,
         target,
         (controller) =>
             said.leaveOut(controller, line.id, notWeighed: answer.notWeighed),
       );
+      if (stored && answer.notWeighed && asked != null && app.mounted) {
+        unawaited(KochmodusEstimateFlow.estimate(app, target, asked));
+      }
       return;
     }
     if (line.settlement is LineIgnored) {

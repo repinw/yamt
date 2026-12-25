@@ -106,8 +106,9 @@ class _LineRow extends StatelessWidget {
       if (texts.state != l10n.kochmodusTileWeighState) ?texts.state,
       if (steps.isNotEmpty) l10n.kochmodusLineSteps(steps.join(', ')),
     ];
-    final leftOut = line.settlement is LineIgnored && !line.notWeighed;
+    final leftOut = line.settlement is LineIgnored && !line.notCounted;
     final weighable =
+        !line.notCounted &&
         !line.entryMissing &&
         !line.needsOtherFood &&
         (line.weight is CookWeightEstimated ||

@@ -10,6 +10,7 @@ import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
+import 'package:yamt/features/recipes/domain/cook_run_rest.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
 /// What a line said or typed while cooking did (`KochmodusActions.takeSaid`),
@@ -28,7 +29,7 @@ typedef KochmodusSaid = ({
 });
 
 /// A line "Portion" took out, for `KochmodusActions.undoRemove`: as it was,
-/// where, if "zählt nicht mit", and its swap.
+/// where, if "nicht gewogen", and its swap.
 typedef KochmodusRemoved = ({
   CookRunLine line,
   int index,
@@ -52,31 +53,33 @@ extension KochmodusActions on KochmodusController {
     next: true,
   );
 
-  /// Settles the line [lineId] as [settlement]: shopping, left out, or open.
+  /// Settles [lineId]: shopping, left out, or open; its rest leaves the list.
   Future<bool> settle(String lineId, LineSettlement settlement) =>
-      change((run) => run.settle(lineId, settlement));
+      change((run) => run.settle(lineId, settlement).withoutRest(lineId));
 
   /// Takes the line [lineId] from the Vorrat items [itemIds] in that order,
-  /// after its amount [own] and the weight [weighed] in grams ("Wiegen"), and
-  /// with [rest] on the shopping list ([kochmodusWithRest]) in the same
-  /// change; without items it opens again. Fails when all of them left the
-  /// Vorrat since the cook picked them.
+  /// after its amount [own] and the weight [weighed] in grams ("Wiegen"), in
+  /// the same change. With [swap] the line is called so for this cooking
+  /// (`kochmodusSwapped`), and with [whole] it takes that much of the first
+  /// item alone (`kochmodusWithWholeTake`). Without items it opens again.
+  /// Fails when all of them left the Vorrat since the cook picked them.
   Future<bool> assignItems(
     String lineId,
     List<String> itemIds, {
     ({int? amount, TemplateIngredientUnit? unit})? own,
     int? weighed,
-    String? rest,
+    String? swap,
+    int? whole,
   }) => change((run) {
     final amounted = kochmodusWithOwn(run, lineId, own, weighed);
-    final rested = rest == null
-        ? amounted
-        : kochmodusWithRest(amounted, lineId, rest);
-    final refilled = refillTakes(rested, lineId, itemIds);
+    final swapped = kochmodusSwapped(amounted, lineId, swap);
+    final refilled = refillTakes(swapped, lineId, itemIds);
     if (itemIds.isNotEmpty && refilled.lineOf(lineId)?.settlement is LineOpen) {
       throw StateError('The items picked for $lineId are gone.');
     }
-    return refilled;
+    return itemIds.isEmpty
+        ? refilled
+        : kochmodusWithWholeTake(refilled, lineId, itemIds.first, whole);
   });
 
   /// Takes the food [found] that search, barcode or AI just put into the
@@ -87,44 +90,47 @@ extension KochmodusActions on KochmodusController {
   /// it takes the found food [alone]
   /// ("Anderes nehmen"). Discard deletes the food again, and so does finish
   /// once no line holds it. What the cook weighed is the total, so a weighed
-  /// line splits it over its items again, the new first.
+  /// line splits it over its items again, the new first. [swap] and [whole]
+  /// as for `assignItems`.
   Future<bool> assignFound(
     String lineId,
     InventoryItem found, {
     ({int? amount, TemplateIngredientUnit? unit})? own,
     int? weighed,
     bool alone = false,
+    String? swap,
+    int? whole,
   }) => change((run) {
-    final amounted = kochmodusWithOwn(run, lineId, own, weighed);
-    final others = switch (amounted.lineOf(lineId)?.settlement) {
-      LineAssigned(:final takes) when !alone => [
-        for (final take in takes)
-          if (take.itemId != found.id) take.itemId,
-      ],
-      _ => const <String>[],
-    };
-    return refillTakes(amounted.addedItem(lineId, found.id), lineId, [
-      found.id,
-      ...others,
-    ], found: found);
+    final amounted = kochmodusSwapped(
+      kochmodusWithOwn(run, lineId, own, weighed),
+      lineId,
+      swap,
+    );
+    final refilled = refillTakes(
+      amounted.addedItem(lineId, found.id),
+      lineId,
+      kochmodusFoundFirst(amounted, lineId, found.id, alone: alone),
+      found: found,
+    );
+    return kochmodusWithWholeTake(refilled, lineId, found.id, whole);
   });
 
-  /// Sets the amount of the line [lineId] for this cooking, in the line's
-  /// unit, or in [unit] when its text names none; `null` goes back to the
-  /// recipe's. An assigned line takes again from the same items, at most what
-  /// they have (see `cookTakesFor`).
+  /// Sets the amount of the line [lineId] for this cooking, in its unit, else
+  /// in [unit]; `null` goes back to the recipe's. An assigned line takes again
+  /// from the same items (`cookTakesFor`).
   Future<bool> setAmount(
     String lineId,
     int? amount, {
     TemplateIngredientUnit? unit,
-  }) => change(
-    (run) => _refillLine(run.withAmount(lineId, amount, unit: unit), lineId),
-  );
+  }) => change((run) {
+    final view = viewWithoutRest(lineId);
+    final amounted = kochmodusAmounted(run, lineId, amount, unit, view);
+    return _refillLine(amounted, lineId);
+  });
 
-  /// "N kaufen" of a line whose items hold too little: the line [lineId]
-  /// takes [own], what they have, like [setAmount], and [rest], such as
-  /// "200 ml Milch", goes on the shopping list as a line of its own
-  /// (`cookRestLineId`) in place of an earlier one.
+  /// "N kaufen" of a line whose items hold too little: the line [lineId] takes
+  /// [own], what they have, like [setAmount], and [rest], such as "200 ml
+  /// Milch", goes on the shopping list (`cookRestLineId`) for an earlier one.
   Future<bool> buyRest(
     String lineId, {
     required int? own,
@@ -141,12 +147,6 @@ extension KochmodusActions on KochmodusController {
   /// take again: that weight when kept in g or ml (`cookWeighedTake`).
   Future<bool> weigh(String lineId, int? grams) =>
       change((run) => _refillLine(run.weigh(lineId, grams), lineId));
-
-  /// Adds the open line [text] from [origin]; its id, `null` when it failed.
-  Future<String?> addLine(String text, CookLineOrigin origin) async {
-    final line = kochmodusNewLine(text, origin);
-    return await change((run) => run.addLine(line)) ? line.id : null;
-  }
 
   /// Takes the line [said] while cooking: a weight that names a line
   /// ("30 g Öl", `cookLineForSaid`) adds to what it weighed; an amount in its
@@ -180,7 +180,7 @@ extension KochmodusActions on KochmodusController {
           line.id,
         ),
         (_, final count?, final line?) => _refillLine(
-          run.withAmount(line.id, count.amount),
+          kochmodusCounted(run, line.id, count.amount, items.values),
           line.id,
         ),
         _ => run.addLine(added),

@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_inventory_math.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/kochmodus/application/cook_estimate.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
 import 'package:yamt/features/kochmodus/application/cook_takes.dart';
 import 'package:yamt/features/kochmodus/domain/cook_pot_split.dart';
@@ -214,7 +215,7 @@ List<CookFinishBlock> cookFinishBlocks(
           continue;
         }
         final available = cookAvailableFor(run, line, item, const {});
-        if (take.amount > available) {
+        if (take.amount > available && !cookTakeIsEstimate(run, line, item)) {
           short.add(
             CookStockShort(
               lineId: line.id,

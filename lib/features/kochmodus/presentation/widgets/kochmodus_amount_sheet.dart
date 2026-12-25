@@ -1,14 +1,13 @@
 import 'dart:math' show max, min;
 
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_presets.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_text.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_keypad.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pad_sheet.dart';
 import 'package:yamt/features/recipes/application/ingredient_exact_quantity.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -17,11 +16,12 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// `null` to go back to the recipe's.
 typedef KochmodusAmountChoice = ({int? own});
 
-/// "Menge für dieses Kochen": a number field with − and + around what a line
-/// needs, in the line's unit, and presets that fill it; the recipe stays as
-/// it is. The field holds whole numbers, so an amount with a part of a unit
-/// ("1/4 Zwiebel") stands empty with the part as its hint, never as the whole
-/// number it rounds to, and taking it untouched changes nothing.
+/// "Menge für dieses Kochen": what a line needs, in the line's unit, between −
+/// and +, with the keys of "Wiegen" and presets that fill it; the recipe stays
+/// as it is. The first digit replaces the number shown. The keys type whole
+/// numbers, so an amount with a part of a unit ("1/4 Zwiebel") shows as that
+/// part, never as the whole number it rounds to, and taking it untouched
+/// changes nothing.
 class KochmodusAmountSheet extends StatefulWidget {
   /// Creates the sheet for [line] of a cooking of [portions] portions.
   const new({required this.line, required this.portions, super.key});
@@ -29,8 +29,9 @@ class KochmodusAmountSheet extends StatefulWidget {
   /// Key of "Übernehmen".
   static const applyKey = ValueKey<String>('kochmodus-amount-apply');
 
-  /// Key of the number field.
-  static const fieldKey = ValueKey<String>('kochmodus-amount-field');
+  /// Key of the key for [digit].
+  static ValueKey<String> digitKey(int digit) =>
+      ValueKey<String>('kochmodus-amount-$digit');
 
   /// Key of the preset "Vorhandenes".
   static const ValueKey<String> availableKey =
@@ -49,7 +50,7 @@ class KochmodusAmountSheet extends StatefulWidget {
   static const _pieceStep = 1;
   static const _massStep = 50;
 
-  // The most the field holds, so that it cannot overflow.
+  // The most the number holds.
   static const _maxAmount = 99999;
   static const _maxDigits = 5;
 
@@ -78,51 +79,57 @@ class KochmodusAmountSheet extends StatefulWidget {
 }
 
 class _KochmodusAmountSheetState extends State<KochmodusAmountSheet> {
-  // What the empty field stands for when it cannot hold the amount: the line's
-  // own part of a unit, or the recipe's after its preset.
+  // What stands for the amount while no number does: the line's own part of a
+  // unit, or the recipe's after its preset.
   late TemplateIngredientRequirement? _part = cookNeedHasPart(widget.line.shown)
       ? widget.line.shown
       : null;
 
-  late final _controller = TextEditingController(
-    text: switch (widget.line.need) {
-      null => '',
-      final need => _part == null ? '${need.amount}' : '',
-    },
-  );
+  late String _typed = switch (widget.line.need) {
+    final need? when _part == null => '${need.amount}',
+    _ => '',
+  };
 
-  int? get _value => int.tryParse(_controller.text);
+  // Whether the number was not typed here: the next digit replaces it and ⌫
+  // empties it.
+  bool _shown = true;
 
-  void _fill(int amount) {
-    final text = '${min(amount, KochmodusAmountSheet._maxAmount)}';
-    setState(
-      () => _controller.value = TextEditingValue(
-        text: text,
-        selection: TextSelection.collapsed(offset: text.length),
-      ),
+  int? get _value => int.tryParse(_typed);
+
+  void _press(int digit) => setState(() {
+    _typed = kochmodusTypedDigits(
+      _shown ? '' : _typed,
+      digit,
+      maxDigits: KochmodusAmountSheet._maxDigits,
     );
-  }
-
-  // "Rezept" for an amount with a part of a unit, which the field cannot hold.
-  void _fillRecipePart() => setState(() {
-    _part = widget.line.parsed;
-    _controller.clear();
+    _shown = false;
   });
 
-  // What "Übernehmen" changes: nothing for an empty field that stands for what
-  // the line has already.
+  void _delete() => setState(() {
+    _typed = _shown ? '' : _typed.substring(0, _typed.length - 1);
+    _shown = false;
+  });
+
+  void _fill(int amount) => setState(() {
+    _typed = '${min(amount, KochmodusAmountSheet._maxAmount)}';
+    _shown = true;
+  });
+
+  // "Rezept" for an amount with a part of a unit, which no key can type.
+  void _fillRecipePart() => setState(() {
+    _part = widget.line.parsed;
+    _typed = '';
+    _shown = true;
+  });
+
+  // What "Übernehmen" changes: nothing for no number that stands for what the
+  // line has already.
   KochmodusAmountChoice? get _choice {
     final line = widget.line;
     if (_value case final value?) return (own: line.ownAmountFor(value));
     return identical(_part, line.parsed) && line.line.amount != null
         ? const (own: null)
         : null;
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
   }
 
   @override
@@ -134,7 +141,91 @@ class _KochmodusAmountSheetState extends State<KochmodusAmountSheet> {
     final parsed = widget.line.parsed;
     final value = _value;
     final part = _part;
-    final step = widget.line.amountUnit == TemplateIngredientUnit.piece
+    return KochmodusPadSheet(
+      head: [
+        Text(
+          l10n.kochmodusAmountKicker,
+          style: textTheme.labelMedium?.copyWith(color: colors.muted),
+        ),
+        Text(
+          need?.name ?? widget.line.namedText,
+          style: textTheme.titleLarge?.copyWith(color: colors.ink),
+        ),
+        if (parsed != null)
+          Text(
+            l10n.kochmodusAmountRecipe(
+              kochmodusNeedText(l10n, parsed),
+              widget.portions,
+            ),
+            style: textTheme.bodySmall?.copyWith(color: colors.muted),
+          ),
+        // Keeps its height while the presets come and go.
+        ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: kMinInteractiveDimension,
+          ),
+          child: KochmodusAmountPresets(
+            line: widget.line,
+            value: value,
+            standsForRecipe: identical(part, parsed),
+            onRecipePart: _fillRecipePart,
+            onFill: _fill,
+          ),
+        ),
+      ],
+      number: _AmountNumber(
+        line: widget.line,
+        value: value,
+        part: part,
+        onFill: _fill,
+      ),
+      digitKey: KochmodusAmountSheet.digitKey,
+      onDigit: _press,
+      onDelete: _typed.isEmpty ? null : _delete,
+      confirmKey: KochmodusAmountSheet.applyKey,
+      confirmLabel: l10n.cookPickerApply,
+      onConfirm: value == null && part == null
+          ? null
+          : () => Navigator.of(context).pop(_choice),
+      // In the place of the buttons under the main one of "Wiegen", so the
+      // keys stand where they stand there.
+      below: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
+        child: Center(
+          child: Text(
+            l10n.kochmodusAmountNote,
+            textAlign: TextAlign.center,
+            style: textTheme.bodySmall?.copyWith(color: colors.muted),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// The number and its unit between − and +; large text shrinks them.
+class _AmountNumber extends StatelessWidget {
+  const new({
+    required this.line,
+    required this.value,
+    required this.part,
+    required this.onFill,
+  });
+
+  final KochmodusLineView line;
+  final int? value;
+  // What stands for the amount while [value] is null.
+  final TemplateIngredientRequirement? part;
+  final ValueChanged<int> onFill;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final style = KochmodusPadSheet.numberStyle(context);
+    final value = this.value;
+    final part = this.part;
+    final unit = _unitLabel(l10n, line);
+    final step = line.amountUnit == TemplateIngredientUnit.piece
         ? KochmodusAmountSheet._pieceStep
         : KochmodusAmountSheet._massStep;
     final fewer = value != null
@@ -143,112 +234,44 @@ class _KochmodusAmountSheetState extends State<KochmodusAmountSheet> {
     final more = value != null
         ? value + step
         : part?.exactQuantity?.ceil() ?? step;
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.xl,
-          0,
-          AppSpacing.xl,
-          AppSpacing.xl + MediaQuery.viewInsetsOf(context).bottom,
+    return Row(
+      spacing: AppSpacing.md,
+      children: [
+        IconButton.filledTonal(
+          key: KochmodusAmountSheet.fewerKey,
+          tooltip: l10n.cookFewer,
+          onPressed: fewer == null ? null : () => onFill(fewer),
+          icon: const Icon(Icons.remove_rounded),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.md,
-          children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.kochmodusAmountKicker,
-                  style: textTheme.labelMedium?.copyWith(color: colors.muted),
-                ),
-                Text(
-                  need?.name ?? widget.line.namedText,
-                  style: textTheme.titleLarge?.copyWith(color: colors.ink),
-                ),
-                if (parsed != null)
+        Expanded(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: MergeSemantics(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                spacing: AppSpacing.xs,
+                children: [
                   Text(
-                    l10n.kochmodusAmountRecipe(
-                      kochmodusNeedText(l10n, parsed),
-                      widget.portions,
-                    ),
-                    style: textTheme.bodySmall?.copyWith(color: colors.muted),
+                    value != null
+                        ? '$value'
+                        : part == null
+                        ? '0'
+                        : ingredientQuantityText(part),
+                    style: style,
                   ),
-              ],
+                  if (unit != null) Text(unit, style: style),
+                ],
+              ),
             ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: AppSpacing.md,
-              children: [
-                IconButton.filledTonal(
-                  key: KochmodusAmountSheet.fewerKey,
-                  tooltip: l10n.cookFewer,
-                  onPressed: fewer == null ? null : () => _fill(fewer),
-                  icon: const Icon(Icons.remove_rounded),
-                ),
-                Expanded(
-                  child: Semantics(
-                    label: need?.name ?? widget.line.namedText,
-                    child: TextField(
-                      key: KochmodusAmountSheet.fieldKey,
-                      controller: _controller,
-                      selectAllOnFocus: true,
-                      keyboardType: TextInputType.number,
-                      textInputAction: TextInputAction.done,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(
-                          KochmodusAmountSheet._maxDigits,
-                        ),
-                      ],
-                      textAlign: TextAlign.center,
-                      style: context
-                          .graphitNumberOn(textTheme.headlineMedium)
-                          ?.copyWith(color: colors.ink),
-                      decoration: InputDecoration(
-                        hintText: part == null
-                            ? '0'
-                            : ingredientQuantityText(part),
-                        suffixText: _unitLabel(l10n, widget.line),
-                        suffixStyle: textTheme.titleMedium?.copyWith(
-                          color: colors.muted,
-                        ),
-                      ),
-                      onChanged: (_) => setState(() {}),
-                      onTapUpOutside: (_) => FocusScope.of(context).unfocus(),
-                    ),
-                  ),
-                ),
-                IconButton.filledTonal(
-                  key: KochmodusAmountSheet.moreKey,
-                  tooltip: l10n.cookMore,
-                  onPressed: () => _fill(more),
-                  icon: const Icon(Icons.add_rounded),
-                ),
-              ],
-            ),
-            KochmodusAmountPresets(
-              line: widget.line,
-              value: value,
-              standsForRecipe: identical(part, parsed),
-              onRecipePart: _fillRecipePart,
-              onFill: _fill,
-            ),
-            Text(
-              l10n.kochmodusAmountNote,
-              style: textTheme.bodySmall?.copyWith(color: colors.muted),
-            ),
-            FilledButton(
-              key: KochmodusAmountSheet.applyKey,
-              onPressed: value == null && part == null
-                  ? null
-                  : () => Navigator.of(context).pop(_choice),
-              style: KochmodusStepFoot.mainButtonStyle(context),
-              child: Text(l10n.cookPickerApply),
-            ),
-          ],
+          ),
         ),
-      ),
+        IconButton.filledTonal(
+          key: KochmodusAmountSheet.moreKey,
+          tooltip: l10n.cookMore,
+          onPressed: () => onFill(more),
+          icon: const Icon(Icons.add_rounded),
+        ),
+      ],
     );
   }
 }

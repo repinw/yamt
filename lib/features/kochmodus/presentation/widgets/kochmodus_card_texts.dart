@@ -15,19 +15,21 @@ typedef KochmodusCardHint = ({String text, bool warn});
 /// "Butter zum Braten", "Salz"). A text with a measure of its own that cannot
 /// be split safely stays whole as the name, without an amount. A weight or the
 /// cook's own amount takes the place of such a measure ("10 g" and "Öl" for
-/// "etwas Öl"). A number stays with its unit on one line.
+/// "etwas Öl"). A number stays with its unit on one line. Without [weighed]
+/// the weight is left aside: the amount as the line's own text says it.
 ({String? amount, String name}) kochmodusCardTitle(
   AppLocalizations l10n,
-  KochmodusLineView line,
-) {
+  KochmodusLineView line, {
+  bool weighed = true,
+}) {
   final need = line.shown;
   final text = line.namedText.trim();
   // Where the recipe names no amount, the need carries the whole text.
   final food = line.parsed == null ? cookTextMeasure(text)?.food : null;
-  final weighed = line.weighsInstead ? line.line.weighed : null;
-  if (weighed != null) {
+  final grams = weighed && line.weighsInstead ? line.line.weighed : null;
+  if (grams != null) {
     return (
-      amount: keepNumbersWithUnits(l10n.cookAmountGrams('$weighed')),
+      amount: keepNumbersWithUnits(l10n.cookAmountGrams('$grams')),
       name: food ?? (need == null ? text : kochmodusNeedParts(l10n, need).name),
     );
   }
@@ -93,42 +95,34 @@ final _numberBeforeSpace = RegExp(r'(\S*[\d½¼¾⅓⅔⅛]) (?=(\S*))');
 /// made capitals.
 String kochmodusCardLabel(AppLocalizations l10n, KochmodusLineView line) =>
     switch (line.settlement) {
+      _ when line.notCounted => l10n.kochmodusRowNotCounted,
       LineOpen() => l10n.kochmodusCardAsk,
       LineAssigned() when line.shortBy != null => l10n.kochmodusRowShort,
       LineAssigned() when line.needsOtherFood => l10n.kochmodusRowUnclear,
       LineAssigned() => l10n.kochmodusCardReady,
       LineShopping() => l10n.kochmodusRowShopping,
-      LineIgnored() when line.notCounted => l10n.kochmodusRowNotCounted,
       LineIgnored() => l10n.kochmodusRowIgnored,
     };
 
-/// The state of [line] in its row of "Alle Zutaten" in a word or two: what
-/// is there in the unit its food is kept in ("500 g da", "350 ml da" on "5 EL
-/// Öl", [kochmodusThereText]), "im Einkauf", "weggelassen", "zählt nicht mit",
-/// "zu wenig da", "Menge unklar", "Gewicht fehlt" for a line that is weighed
-/// while cooking, and for an open line "jetzt" while it is on the card
-/// ([onCard]), else "offen".
-String kochmodusRowWord(
-  AppLocalizations l10n,
-  KochmodusLineView line, {
-  required bool onCard,
-}) => switch (line.settlement) {
-  LineOpen() => onCard ? l10n.kochmodusRowNow : l10n.kochmodusRowOpen,
-  LineAssigned() when line.shortBy != null => l10n.kochmodusRowShort,
-  LineAssigned() when line.needsOtherFood => l10n.kochmodusRowUnclear,
-  LineAssigned() when line.weighWhileCooking => l10n.kochmodusWeightMissing,
-  LineAssigned() => switch (kochmodusThereText(l10n, line)) {
-    final amount? => l10n.kochmodusRowThere(amount),
-    null => l10n.kochmodusRowReady,
-  },
-  LineShopping() => l10n.kochmodusRowShopping,
-  LineIgnored() when line.notCounted => l10n.kochmodusRowNotCounted,
-  LineIgnored() => l10n.kochmodusRowIgnored,
-};
+/// The state of [line] in its row on "Vorbereiten" in a word or two: "offen",
+/// "bereit", "im Einkauf", "weggelassen", "nicht gewogen", and as a warning
+/// "zu wenig da", "Menge unklar" or "Gewicht fehlt" for a line that is weighed
+/// while cooking.
+String kochmodusRowWord(AppLocalizations l10n, KochmodusLineView line) =>
+    switch (line.settlement) {
+      _ when line.notCounted => kochmodusNotWeighedRowText(l10n, line),
+      LineOpen() => l10n.kochmodusRowOpen,
+      LineAssigned() when line.shortBy != null => l10n.kochmodusRowShort,
+      LineAssigned() when line.needsOtherFood => l10n.kochmodusRowUnclear,
+      LineAssigned() when line.weighWhileCooking => l10n.kochmodusWeightMissing,
+      LineAssigned() => l10n.recipeRowReady,
+      LineShopping() => l10n.kochmodusRowShopping,
+      LineIgnored() => l10n.kochmodusRowIgnored,
+    };
 
 /// The calm lines on the card of [line]. An open line has none: the cook
-/// picks the food, so the card never says what the Vorrat might hold; only a
-/// line that does not count says so. A line taken from the Vorrat names its
+/// picks the food, so the card never says what the Vorrat might hold. A line
+/// taken from the Vorrat names its
 /// foods with what is there, the notes ("Nur 300 ml", "Rest steht auf der
 /// Einkaufsliste", "≈ 180 g") and, as warnings, what is missing.
 List<KochmodusCardHint> kochmodusCardHints(
@@ -138,7 +132,6 @@ List<KochmodusCardHint> kochmodusCardHints(
   KochmodusCardHint calm(String text) => (text: text, warn: false);
   KochmodusCardHint warn(String text) => (text: text, warn: true);
   return switch (line.settlement) {
-    LineOpen() when line.notCounted => [calm(l10n.kochmodusCardNotCounted)],
     LineOpen() => const [],
     LineAssigned() => [
       if (_items(l10n, line) case final items?) calm(items),
@@ -154,13 +147,8 @@ List<KochmodusCardHint> kochmodusCardHints(
       ..._problems(l10n, line).map(warn),
     ],
     LineShopping() => const [],
-    LineIgnored() => [
-      calm(
-        line.notCounted
-            ? l10n.kochmodusCardNotCounted
-            : l10n.kochmodusChangeIgnoreSub,
-      ),
-    ],
+    LineIgnored() when line.notCounted => const [],
+    LineIgnored() => [calm(l10n.kochmodusChangeIgnoreSub)],
   };
 }
 

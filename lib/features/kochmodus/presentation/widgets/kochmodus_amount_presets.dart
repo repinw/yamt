@@ -5,7 +5,7 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_text.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// "Vorhandenes" and "Rezept" of the amount sheet: each fills the field and
+/// "Vorhandenes" and "Rezept" of the amount sheet: each fills the number and
 /// shows only when it would change [value].
 class KochmodusAmountPresets extends StatelessWidget {
   /// Creates the presets of [line].
@@ -27,16 +27,17 @@ class KochmodusAmountPresets extends StatelessWidget {
   /// The line.
   final KochmodusLineView line;
 
-  /// What the field holds.
+  /// The number shown.
   final int? value;
 
-  /// Whether the field, while empty, stands for the recipe's amount.
+  /// Whether the sheet, while it shows no number, stands for the recipe's
+  /// amount.
   final bool standsForRecipe;
 
-  /// Takes a recipe amount with a part of a unit, which the field cannot hold.
+  /// Takes a recipe amount with a part of a unit, which no key can type.
   final VoidCallback onRecipePart;
 
-  /// Fills the field.
+  /// Fills the number.
   final ValueChanged<int> onFill;
 
   @override

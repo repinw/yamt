@@ -3,6 +3,7 @@ import 'package:riverpod/riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/utils/log_failure.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/kochmodus/application/cook_estimate_take.dart';
 import 'package:yamt/features/kochmodus/application/cook_refill.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
@@ -13,6 +14,7 @@ import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
+import 'package:yamt/features/recipes/domain/cook_run_rest.dart';
 
 part 'kochmodus_said_controller.g.dart';
 
@@ -61,43 +63,48 @@ class KochmodusSaidController extends _$KochmodusSaidController {
   }
 
   /// "Weglassen" of the line [lineId] in the run of [cooking], or with
-  /// [notWeighed] "Nicht wiegen": the line stays and counts no more. It is
-  /// remembered as it was while it counted, or as "zählt nicht mit" before
+  /// [notWeighed] "Nicht wiegen" (`cookWithoutWeighing`): the line stays. It
+  /// is remembered as it was before, also as "nicht gewogen" before
   /// "Weglassen". A line that is gone, or left out already, stays as it is for
   /// "Weglassen". Returns whether it worked.
   Future<bool> leaveOut(
     KochmodusController cooking,
     String lineId, {
     bool notWeighed = false,
-  }) => cooking.change((run) {
-    final line = run.lineOf(lineId);
-    if (line == null) return run;
-    final counts = line.settlement is! LineIgnored;
-    final wasNotWeighed = run.isNotWeighed(lineId);
-    final left = notWeighed
-        ? run.withNotWeighed(lineId)
-        : counts || wasNotWeighed
-        ? run.settle(lineId, const LineIgnored())
-        : run;
-    // "Nicht wiegen" on a left-out line keeps what is remembered of it.
-    final removed = counts || (wasNotWeighed && !notWeighed)
-        ? (
-            line: line,
-            index: run.lines.indexOf(line),
-            notWeighed: wasNotWeighed,
-            swappedTo: run.swapOf(lineId),
-          )
-        : before(line);
-    if (removed != null) {
-      _takenOut[lineId] = (
-        removed: removed,
-        left: left.lineOf(lineId)!,
-        notWeighed: left.isNotWeighed(lineId),
-        swappedTo: left.swapOf(lineId),
-      );
-    }
-    return left;
-  });
+  }) {
+    final items = cooking.viewWithoutRest(lineId)?.items ?? const {};
+    return cooking.change((stored) {
+      // Neither way leaves anything of the line to buy.
+      final run = stored.withoutRest(lineId);
+      final line = run.lineOf(lineId);
+      if (line == null) return run;
+      final counts = line.settlement is! LineIgnored;
+      final wasNotWeighed = run.isNotWeighed(lineId);
+      final left = notWeighed
+          ? cookWithoutWeighing(run, lineId, items)
+          : counts || wasNotWeighed
+          ? run.settle(lineId, const LineIgnored())
+          : run;
+      // "Nicht wiegen" on a left-out line keeps what is remembered of it.
+      final removed = counts || (wasNotWeighed && !notWeighed)
+          ? (
+              line: line,
+              index: run.lines.indexOf(line),
+              notWeighed: wasNotWeighed,
+              swappedTo: run.swapOf(lineId),
+            )
+          : before(line);
+      if (removed != null) {
+        _takenOut[lineId] = (
+          removed: removed,
+          left: left.lineOf(lineId)!,
+          notWeighed: left.isNotWeighed(lineId),
+          swappedTo: left.swapOf(lineId),
+        );
+      }
+      return left;
+    });
+  }
 
   /// [line], taken out by [leaveOut], as it was until then, for
   /// `KochmodusActions.undoRemove`; `null` when it was taken out elsewhere, or
@@ -131,8 +138,8 @@ class KochmodusSaidController extends _$KochmodusSaidController {
     return taken;
   }
 
-  /// Keeps for "nein" what grams said for the line [before] did, which counted
-  /// no more, as [notWeighed] or left out, as stored by now. Returns whether
+  /// Keeps for "nein" what grams said for the line [before] did, which was
+  /// [notWeighed] or left out, as stored by now. Returns whether
   /// anything was stored.
   Future<bool> keepWeighed(
     CookRunLine before, {
@@ -200,8 +207,12 @@ CookRun _undone(CookRun run, KochmodusSaid said, CookRefill refill) {
       .settle(before.id, before.settlement);
   return cookRefillLine(
     _withAmountOf(
-      // Settling alone would turn "zählt nicht mit" into "weggelassen".
-      said.notWeighed ? settled.withNotWeighed(before.id) : settled,
+      // Settling alone would drop "nicht gewogen".
+      switch (before.settlement) {
+        _ when !said.notWeighed => settled,
+        LineAssigned() => settled.withEstimateNotWeighed(before.id),
+        _ => settled.withNotWeighed(before.id),
+      },
       before,
       said.after,
     ),

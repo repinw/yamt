@@ -1,5 +1,3 @@
-import 'dart:math';
-
 import 'package:collection/collection.dart';
 import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/features/inventory/domain/cook_line_food.dart';
@@ -7,6 +5,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/inventory/domain/recipe_line_icon.dart';
+import 'package:yamt/features/kochmodus/application/cook_estimate.dart';
 import 'package:yamt/features/kochmodus/application/cook_finish_check.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_parse.dart';
@@ -103,16 +102,27 @@ KochmodusLineView kochmodusLineView(
   );
   final hasPart = shown?.exactQuantity != null && cookNeedHasPart(parsed);
   final guessed = cookTakeGuessed(line, need, first);
-  final weight = cookLineWeightOf(line, items);
+  final estimate =
+      takenItems.length == 1 &&
+      cookTakeIsEstimate(run, line, takenItems.single);
+  final notWeighed = run.isNotWeighed(line.id);
+  // An estimated food is never exact and never asked to be weighed.
+  final weight = switch (cookLineWeightOf(line, items)) {
+    CookWeightExact(:final grams) || CookWeightEstimated(:final grams)
+        when notWeighed =>
+      CookWeightEstimated(grams),
+    final other => other,
+  };
   final counts =
       line.settlement is LineAssigned &&
+      !notWeighed &&
       !weighsInstead &&
       !rough &&
       !(hasPart && !guessed) &&
       !entryMissing;
   return KochmodusLineView(
     line: line,
-    notWeighed: run.isNotWeighed(line.id),
+    notCounted: notWeighed,
     // A rough weight adds nothing to a text with its own measure.
     text: cookRunLineLabel(
       run,
@@ -160,23 +170,10 @@ KochmodusLineView kochmodusLineView(
     canFollowWeight: canFollowWeight,
     weighsInstead: weighsInstead,
     weight: weight,
-    recipeEstimate:
-        weight is CookWeightMissing &&
-            line.origin == CookLineOrigin.recipe &&
-            !entryMissing &&
-            line.amount == null &&
-            recipeWeight != null
-        ? (
-            amount: max(
-              1,
-              (recipeWeight.amount * run.portions / max(1, run.basePortions))
-                  .round(),
-            ),
-            unit: switch (recipeWeight.unit) {
-              RecipeLineWeightUnit.gram => InventoryAmountUnit.gram,
-              RecipeLineWeightUnit.milliliter => InventoryAmountUnit.milliliter,
-            },
-          )
+    suggestedNeed:
+        (weight is CookWeightMissing || weight is CookWeightNotCounted) &&
+            !entryMissing
+        ? cookSuggestedNeed(run, line, recipeWeight)
         : null,
     pieceWeightEstimated:
         recipeConversion == null && recipeWeight?.isFromUser == false,
@@ -196,6 +193,7 @@ KochmodusLineView kochmodusLineView(
     shortBy: switch ((need?.amount, available)) {
       (final needed?, final there?)
           when counts &&
+              !estimate &&
               there < needed &&
               !(guessed && stockLeft?.amount != 0) =>
         needed - there,
