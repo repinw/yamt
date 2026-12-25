@@ -1,4 +1,3 @@
-import 'package:riverpod/riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/features/calories/application/burn_week_run_controller.dart';
@@ -21,6 +20,7 @@ class DiaryDayDashboardLiveData {
     required this.selectedDayEntries,
     required this.plannedEntries,
     required this.runState,
+    required this.tdeeLoad,
   });
 
   /// Week overview for the visible diary window.
@@ -35,6 +35,9 @@ class DiaryDayDashboardLiveData {
   /// Current Burn Week run state.
   final BurnWeekRunState runState;
 
+  /// Where the daily TDEE stood when [weekOverview] was built.
+  final DailyTdeeLoad tdeeLoad;
+
   /// Overview for the selected day.
   CalorieWeekDayOverview get selectedDayOverview => weekOverview.days.last;
 }
@@ -43,7 +46,7 @@ class DiaryDayDashboardLiveData {
 ///
 /// It loads again by itself when an input changes: the week overview, the Burn
 /// Week run, the overview revision that every entry and plan write marks, and
-/// whether the daily TDEE still loads.
+/// where the load of the daily TDEE stands.
 @riverpod
 Future<DiaryDayDashboardLiveData> diaryDayDashboardLiveData(
   Ref ref,
@@ -53,12 +56,12 @@ Future<DiaryDayDashboardLiveData> diaryDayDashboardLiveData(
   try {
     final normalizedDay = normalizeLocalDay(selectedDay);
     // The entries and plans below are read once, so a write loads them again.
+    ref.watch(calorieOverviewRevisionProvider);
     // The budget is interim while the daily TDEE loads; once it has loaded the
     // dashboard is built again, also when the offsets leave the goals as they
-    // are.
-    ref
-      ..watch(calorieOverviewRevisionProvider)
-      ..watch(goalTdeeOffsetsByDayProvider.select((state) => state.isLoading));
+    // are. Read with the inputs of this build, so the data says itself whether
+    // its budget is interim.
+    final tdeeLoad = ref.watch(dailyTdeeLoadProvider);
     final weekOverviewFuture = ref.watch(
       calorieWeekOverviewForWindowProvider(normalizedDay).future,
     );
@@ -84,6 +87,7 @@ Future<DiaryDayDashboardLiveData> diaryDayDashboardLiveData(
       selectedDayEntries: selectedDayEntries,
       plannedEntries: plannedEntries,
       runState: runState,
+      tdeeLoad: tdeeLoad,
     );
   } finally {
     keepAliveLink.close();

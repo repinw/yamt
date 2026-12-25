@@ -3,8 +3,11 @@ import 'package:riverpod/riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/calories/application/calorie_goal_controller.dart';
 import 'package:yamt/features/calories/application/daily_tdee_provider.dart';
+import 'package:yamt/features/calories/application/daily_tdee_series.dart';
+import 'package:yamt/features/calories/application/diary_today_provider.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_tdee_offsets.dart';
+import 'package:yamt/features/health/application/manual_health_weight_entries_controller.dart';
 import 'package:yamt/features/health/application/weight_series_provider.dart';
 
 part 'calorie_budget_settings_provider.g.dart';
@@ -95,7 +98,42 @@ void retryDailyTdeeLoad(Ref ref) {
     ..invalidate(goalTdeeOffsetsByDayProvider);
 }
 
-/// Whether the daily TDEE goal offsets are still loading, so the budget stands
-/// on the stored goals.
-bool isDailyTdeeLoading(Ref ref) =>
-    ref.read(goalTdeeOffsetsByDayProvider).isLoading;
+/// Where the load of the daily TDEE goal offsets stands.
+enum DailyTdeeLoad {
+  /// Not loading: the budget is final.
+  done,
+
+  /// Loading without a failure so far: the budget stands on the stored goals.
+  firstAttempt,
+
+  /// Loading again after a failure: the budget stands on the stored goals.
+  retrying,
+}
+
+/// Where the load of the daily TDEE goal offsets stands.
+@riverpod
+DailyTdeeLoad dailyTdeeLoad(Ref ref) {
+  final offsets = ref.watch(goalTdeeOffsetsByDayProvider);
+  if (!offsets.isLoading) return DailyTdeeLoad.done;
+  // A provider that waits for its retry keeps its future pending, so whatever
+  // awaits it only looks loading: each input tells about its own failure.
+  final settings = ref.watch(calorieGoalControllerProvider);
+  final startDay = switch (settings.value) {
+    final value? => DailyTdeeSeries.startDay(
+      value,
+      ref.watch(diaryTodayProvider),
+    ),
+    null => null,
+  };
+  final inputs = <AsyncValue<Object?>>[
+    offsets,
+    settings,
+    ref.watch(dailyTdeeProvider),
+    ref.watch(manualHealthWeightEntriesControllerProvider),
+    ref.watch(healthWeightSamplesProvider),
+    if (startDay != null) ref.watch(calorieEntriesFromProvider(startDay)),
+  ];
+  return inputs.any((input) => input.hasError)
+      ? DailyTdeeLoad.retrying
+      : DailyTdeeLoad.firstAttempt;
+}

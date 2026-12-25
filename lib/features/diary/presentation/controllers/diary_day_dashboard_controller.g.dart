@@ -12,7 +12,9 @@ part of 'diary_day_dashboard_controller.dart';
 ///
 /// The live data loads again by itself when one of its inputs changes; this
 /// controller shows what it delivers. When the macro goal settings change, it
-/// shows the day again without loading again.
+/// shows the day again without loading again. During the first load attempt of
+/// the daily TDEE, the saved copy stays instead of the live data, whose budget
+/// is interim then.
 
 @ProviderFor(DiaryDayDashboardController)
 final diaryDayDashboardControllerProvider =
@@ -22,7 +24,9 @@ final diaryDayDashboardControllerProvider =
 ///
 /// The live data loads again by itself when one of its inputs changes; this
 /// controller shows what it delivers. When the macro goal settings change, it
-/// shows the day again without loading again.
+/// shows the day again without loading again. During the first load attempt of
+/// the daily TDEE, the saved copy stays instead of the live data, whose budget
+/// is interim then.
 final class DiaryDayDashboardControllerProvider
     extends
         $NotifierProvider<DiaryDayDashboardController, DiaryDayDashboardState> {
@@ -30,7 +34,9 @@ final class DiaryDayDashboardControllerProvider
   ///
   /// The live data loads again by itself when one of its inputs changes; this
   /// controller shows what it delivers. When the macro goal settings change, it
-  /// shows the day again without loading again.
+  /// shows the day again without loading again. During the first load attempt of
+  /// the daily TDEE, the saved copy stays instead of the live data, whose budget
+  /// is interim then.
   DiaryDayDashboardControllerProvider._({
     required DiaryDayDashboardControllerFamily super.from,
     required DateTime super.argument,
@@ -77,13 +83,15 @@ final class DiaryDayDashboardControllerProvider
 }
 
 String _$diaryDayDashboardControllerHash() =>
-    r'0860e4cb6e5891f22dabd5b03075fdef720483e1';
+    r'23476f4421b13594eda6d0b3f252429ec5a1a757';
 
 /// Shows and caches the render-ready diary dashboard for one day.
 ///
 /// The live data loads again by itself when one of its inputs changes; this
 /// controller shows what it delivers. When the macro goal settings change, it
-/// shows the day again without loading again.
+/// shows the day again without loading again. During the first load attempt of
+/// the daily TDEE, the saved copy stays instead of the live data, whose budget
+/// is interim then.
 
 final class DiaryDayDashboardControllerFamily extends $Family
     with
@@ -107,7 +115,9 @@ final class DiaryDayDashboardControllerFamily extends $Family
   ///
   /// The live data loads again by itself when one of its inputs changes; this
   /// controller shows what it delivers. When the macro goal settings change, it
-  /// shows the day again without loading again.
+  /// shows the day again without loading again. During the first load attempt of
+  /// the daily TDEE, the saved copy stays instead of the live data, whose budget
+  /// is interim then.
 
   DiaryDayDashboardControllerProvider call(DateTime selectedDay) =>
       DiaryDayDashboardControllerProvider._(argument: selectedDay, from: this);
@@ -120,7 +130,9 @@ final class DiaryDayDashboardControllerFamily extends $Family
 ///
 /// The live data loads again by itself when one of its inputs changes; this
 /// controller shows what it delivers. When the macro goal settings change, it
-/// shows the day again without loading again.
+/// shows the day again without loading again. During the first load attempt of
+/// the daily TDEE, the saved copy stays instead of the live data, whose budget
+/// is interim then.
 
 abstract class _$DiaryDayDashboardController
     extends $Notifier<DiaryDayDashboardState> {
