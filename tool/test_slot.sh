@@ -1,18 +1,20 @@
 #!/usr/bin/env bash
 # Runs a command in one of two test slots, so at most two sessions on this
-# PC run Flutter tests at the same time, or three while memory allows. Takes
+# PC run Flutter tests at the same time, or four while memory allows. Takes
 # whichever slot is free, else waits until one frees up, then runs the command
 # once and returns its exit code.
 #
-#   tool/test_slot.sh rtk test flutter test -j 1 -d flutter-tester <paths>
+#   tool/test_slot.sh rtk test flutter test -j 2 -d flutter-tester <paths>
 #
 # Slot 1 is the lock file of the former one-run lock
 # (`flock -o ~/.cache/yamt-flutter-test.lock …`), so runs that still use that
 # command count as slot 1.
 #
-# Slot 3 is only for `flutter test` runs (the analyzer needs too much memory),
-# and only while slots 1 and 2 are busy and at least 10 GB of memory and 8 GB
-# of swap are free.
+# Slots 3 and 4 are only for `flutter test` runs (the analyzer needs too much
+# memory), and each opens only while all slots before it are busy. Slot 3
+# needs 8 GB of free memory, slot 4 needs 10 GB, and both need 8 GB of free
+# swap. Both also wait until the last start in any slot is 90 seconds ago: a
+# run takes its memory only after a while, so an earlier reading is too good.
 #
 # A command that does nothing for five minutes is ended with all its
 # processes, and the script exits with 124: a hung test would block the slot
@@ -29,7 +31,13 @@ fi
 lock_dir=${YAMT_TEST_LOCK_DIR:-$HOME/.cache}
 slots=("$lock_dir/yamt-flutter-test.lock" "$lock_dir/yamt-flutter-test-2.lock")
 third_slot="$lock_dir/yamt-flutter-test-3.lock"
-min_available_kb=$((10 * 1024 * 1024))
+fourth_slot="$lock_dir/yamt-flutter-test-4.lock"
+# Its lock lets one run at a time decide about slots 3 and 4, and its
+# modification time is the last start in any slot.
+start_file="$lock_dir/yamt-flutter-test-start.lock"
+start_gap_seconds=90
+third_min_available_kb=$((8 * 1024 * 1024))
+fourth_min_available_kb=$((10 * 1024 * 1024))
 min_swap_free_kb=$((8 * 1024 * 1024))
 meminfo=/proc/meminfo
 check_seconds=10
@@ -64,9 +72,10 @@ is_flutter_test() {
   return 1
 }
 
-# Fails when a value is missing or the file cannot be read.
-memory_allows_third() {
-  local key value _ available='' swap_free=''
+# Takes the free memory that the run needs, in kB. Fails when a value is
+# missing or the file cannot be read.
+memory_allows() {
+  local min_available_kb=$1 key value _ available='' swap_free=''
   [[ -r $meminfo ]] || return 1
   while read -r key value _; do
     case $key in
@@ -78,13 +87,44 @@ memory_allows_third() {
     ((available >= min_available_kb && swap_free >= min_swap_free_kb))
 }
 
-# Reads the memory only while holding the slot, so two waiting runs never
-# start on the same reading.
-take_third_slot() {
-  take_slot "$third_slot" || return 1
-  memory_allows_third && return 0
+last_start_is_old() {
+  local last_start
+  last_start=$(stat -c %Y "$start_file") &&
+    ((EPOCHSECONDS - last_start >= start_gap_seconds))
+}
+
+# Runs only under the lock of the start file, so two waiting runs never start
+# on the same reading. Slot 4 is tried only when slot 3 is held, not when
+# slot 3 is free but lacks memory.
+take_checked_slot() {
+  local min_available_kb=$third_min_available_kb
+  last_start_is_old || return 1
+  if ! take_slot "$third_slot"; then
+    take_slot "$fourth_slot" || return 1
+    min_available_kb=$fourth_min_available_kb
+  fi
+  if memory_allows "$min_available_kb"; then
+    touch "$start_file"
+    return 0
+  fi
   exec {lock_fd}>&-
   return 1
+}
+
+take_extra_slot() {
+  local start_fd taken=1
+  exec {start_fd}>>"$start_file" || return 1
+  flock -n "$start_fd" && take_checked_slot && taken=0
+  exec {start_fd}>&-
+  return "$taken"
+}
+
+take_any_slot() {
+  if take_slot "${slots[@]}"; then
+    touch "$start_file"
+    return 0
+  fi
+  [[ -n $extra_allowed ]] && take_extra_slot
 }
 
 # Sets `tree` to the CPU ticks that the given processes and all their
@@ -135,14 +175,14 @@ end_tree() {
 }
 
 waiting_message="both test slots are busy, waiting…"
-third_allowed=
+extra_allowed=
 if is_flutter_test "$@"; then
-  third_allowed=1
-  waiting_message="both test slots are busy and the third is taken or lacks memory, waiting…"
+  extra_allowed=1
+  waiting_message="both test slots are busy and slots 3 and 4 are taken, lack memory, or wait for the last start to settle, waiting…"
 fi
 
 announced=
-until take_slot "${slots[@]}" || { [[ -n $third_allowed ]] && take_third_slot; }; do
+until take_any_slot; do
   if [[ -z $announced ]]; then
     echo "test_slot: $waiting_message" >&2
     announced=1
