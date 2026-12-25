@@ -2165,9 +2165,11 @@ made by me or by another member of the household; then I split the 4
 portions into 3 (plans take nothing, so all 4 were there, K82).
 | Then                                       | Expected                                                        |
 | ------------------------------------------ | --------------------------------------------------------------- |
-| the plan stands in its owner's plan         | "¾/3 Portionen", 488 kcal, 16 g fat, 52 g carbs, 34 g protein: the same food as planned, counted in the meal's portions as they are now (as the diary does today for a meal portioned anew) |
+| the plan stands in its owner's plan         | "¾ von 3 Portionen", 488 kcal, 16 g fat, 52 g carbs, 34 g protein: the same food as planned, counted in the meal's portions as they are now (as the diary does today for a meal portioned anew) |
 | its owner accepts the plan into the diary   | the entry has 488 kcal; the meal loses 473 g, not 631 g, and keeps 1419 g |
-| I plan anew after the split                 | "1/3 Portionen", 631 g, 651 kcal                                 |
+| I plan anew after the split                 | "1 von 3 Portionen", 631 g, 651 kcal                             |
+(Changed 2026-12-25, coordinator, user may object: "¾/3" and "1/3
+Portionen" read "x von y" as K146 says.)
 Must not: the plan's kcal change by the split; accepting it takes a whole
 new portion.
 
