@@ -191,12 +191,6 @@ abstract final class AppFontSizes {
   /// Extra-small label size for dense chrome labels.
   static const double labelXSmall = 10;
 
-  /// Large label size from the current diary baseline.
-  static const double labelLarge = 14;
-
-  /// Small label size from the current diary baseline.
-  static const double labelSmall = 11;
-
   /// Home tab title size for regular layouts.
   static const double homeTabTitle = headlineSmall;
 
