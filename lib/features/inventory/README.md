@@ -459,9 +459,7 @@ already documented as a reusable presentation surface.
   portion list (`EatDockPortionField`, last row "+ Neue Portion" with
   `EatDockNewPortion`), the optional bin, and the main button. The diary's
   entry and plan pages build their own and take their portions from
-  `domain/eat_portions.dart` (`EatPortion`). `EatCornerPicture` and
-  `eatCornerNameStyle` put the picture in the top right corner. The eat page
-  has no amount ruler; `EatRuler` with `EatRulerMark` stays only for the
+  `domain/eat_portion.dart` (`EatPortion`). The eat page has no amount ruler; `EatRuler` with `EatRulerMark` stays only for the
   rows of a combined meal and the meal editor.
 - `presentation/widgets/eat_sheet/`: `InventoryItemEatSheetBody` (the eat
   page for one item, with header overrides, a custom second action, an
@@ -486,8 +484,13 @@ already documented as a reusable presentation surface.
   it names the food and the day, or the day count; `product_search_hub` uses
   it) and `formatQuickChipAmount`
   (the amount with a quarter glyph such as "½"; `eat_sheet_l10n.dart`),
-  `foodEstimateLevelLabel` and `foodEstimateComponents` (the name of an AI
-  food's preparation level and its ingredient lines at that level;
+  `EatHead` (eat_head.dart, what the head of an eat page shows: name, nutrition
+  rows, picture; the diary's entry and plan pages build it), `EatIngredient`
+  and `EatIngredientList` (eat_ingredient.dart, eat_ingredient_list.dart, the
+  frame "Zutaten" with one row per food; the diary's entry page and the
+  product search's food estimate page use them),
+  `foodEstimateLevelLabel` and `foodEstimateIngredients` (the name of an AI
+  food's preparation level and its ingredient rows at that level;
   `eat_food_estimate_section.dart`), so later
   features can show and edit foods in the same food label look.
 
