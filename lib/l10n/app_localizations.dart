@@ -10647,12 +10647,6 @@ abstract class AppLocalizations {
   /// **'Ingredients'**
   String get cookingIngredientsTitle;
 
-  /// No description provided for @cookingStockLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} in stock'**
-  String cookingStockLeft(String amount);
-
   /// No description provided for @cookingAmountWithUnit.
   ///
   /// In en, this message translates to:
@@ -10664,12 +10658,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count} pcs'**
   String cookingPieces(int count);
-
-  /// No description provided for @cookingMissing.
-  ///
-  /// In en, this message translates to:
-  /// **'missing'**
-  String get cookingMissing;
 
   /// No description provided for @cookingTypeAction.
   ///
@@ -11066,6 +11054,286 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Original for {count}'**
   String recipeOriginalPortions(int count);
+
+  /// Difference line of a Fassung: one food replaces the Original's food; parts are joined by ' · ' in code.
+  ///
+  /// In en, this message translates to:
+  /// **'{food} instead of {originalFood}'**
+  String recipeVersionDiffSwap(String food, String originalFood);
+
+  /// Difference line of a Fassung: a food with its amount replaces the Original's food with its amount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} {food} instead of {originalAmount} {originalFood}'**
+  String recipeVersionDiffSwapAmount(
+    String amount,
+    String food,
+    String originalAmount,
+    String originalFood,
+  );
+
+  /// Difference line of a Fassung: a food with its amount replaces the Original's food, which has no amount in the recipe (e.g. '1 Prise Salz statt Salz').
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} {food} instead of {originalFood}'**
+  String recipeVersionDiffSwapNewAmount(
+    String amount,
+    String food,
+    String originalFood,
+  );
+
+  /// Difference line of a Fassung: a food without amount replaces the Original's food with its amount.
+  ///
+  /// In en, this message translates to:
+  /// **'{food} instead of {originalAmount} {originalFood}'**
+  String recipeVersionDiffSwapOriginalAmount(
+    String food,
+    String originalAmount,
+    String originalFood,
+  );
+
+  /// Difference line of a Fassung: the same food with another amount; the unit is the same for both amounts.
+  ///
+  /// In en, this message translates to:
+  /// **'{food} {amount} instead of {originalAmount} {unit}'**
+  String recipeVersionDiffAmount(
+    String food,
+    String amount,
+    String originalAmount,
+    String unit,
+  );
+
+  /// Difference line of a Fassung: the same food with another amount, where each amount brings its own unit (e.g. 'Spitzkohl 1,2 kg statt 750 g').
+  ///
+  /// In en, this message translates to:
+  /// **'{food} {amount} instead of {originalAmount}'**
+  String recipeVersionDiffAmountFull(
+    String food,
+    String amount,
+    String originalAmount,
+  );
+
+  /// Difference line of a Fassung: a food of the Original is left out.
+  ///
+  /// In en, this message translates to:
+  /// **'without {food}'**
+  String recipeVersionDiffWithout(String food);
+
+  /// Difference line of a Fassung: a food is added that the Original does not have.
+  ///
+  /// In en, this message translates to:
+  /// **'+ {food}'**
+  String recipeVersionDiffAdded(String food);
+
+  /// Difference line of a Fassung: the portions it is made for, when they differ from the Original.
+  ///
+  /// In en, this message translates to:
+  /// **'For {count}'**
+  String recipeVersionDiffFor(int count);
+
+  /// Difference line of a Fassung whose steps differ from the Original's steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps changed'**
+  String get recipeVersionDiffStepsChanged;
+
+  /// Difference line of a Fassung that differs from the Original in nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'Same as the original'**
+  String get recipeVersionDiffSameAsOriginal;
+
+  /// Name of the Original version of a recipe, on the version button and in the version menu.
+  ///
+  /// In en, this message translates to:
+  /// **'Original'**
+  String get recipeVersionOriginal;
+
+  /// Title of the sheet that lists the versions of a recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get recipeVersionTitle;
+
+  /// Name of the version made by the last cooking; date is already formatted, with the year when it is another year.
+  ///
+  /// In en, this message translates to:
+  /// **'Like last time · {date}'**
+  String recipeVersionLastTime(String date);
+
+  /// Button in the version menu that deletes an own version of a recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete version'**
+  String get recipeVersionDelete;
+
+  /// Ingredient row of a 'like last time' version whose food was left out in that cooking; it is shown struck through.
+  ///
+  /// In en, this message translates to:
+  /// **'{food} (left out last time)'**
+  String recipeVersionLastTimeOmitted(String food);
+
+  /// Name of the version made from the last cooking, shown without a date.
+  ///
+  /// In en, this message translates to:
+  /// **'Like last time'**
+  String get recipeVersionLastTimeName;
+
+  /// Button in the question about an amount of the last cooking: takes back the Original's amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Original: {amount}'**
+  String recipeVersionOriginalAmount(String amount);
+
+  /// Question when a 'like last time' version has an amount that differs from the Original, for the portions now shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Last time {amount} for {portions, plural, =1{1 portion} other{{portions} portions}}. Keep it?'**
+  String recipeVersionKeepAmountQuestion(String amount, int portions);
+
+  /// Button that keeps the amount of the last cooking in the question about it.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep {amount}'**
+  String recipeVersionKeepAmount(String amount);
+
+  /// Label of the name field in the save sheet of a version.
+  ///
+  /// In en, this message translates to:
+  /// **'Name of the version'**
+  String get recipeVersionNameLabel;
+
+  /// Default name of a new own version; number is the smallest free number.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {number}'**
+  String recipeVersionNameDefault(int number);
+
+  /// Error under the name field when another version of the recipe has the same name.
+  ///
+  /// In en, this message translates to:
+  /// **'A version already has this name.'**
+  String get recipeVersionNameTaken;
+
+  /// Title of the sheet that saves the changes of the recipe as a version.
+  ///
+  /// In en, this message translates to:
+  /// **'Save version'**
+  String get recipeVersionSaveTitle;
+
+  /// Button that saves the changes as a new own version.
+  ///
+  /// In en, this message translates to:
+  /// **'As new version'**
+  String get recipeVersionSaveAsNew;
+
+  /// Button beside the version button on the recipe page: keeps the cooking's changes as a new own version.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as version'**
+  String get recipeVersionKeepAsVersion;
+
+  /// Button that saves the changes into the own version that is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Change “{name}”'**
+  String recipeVersionSaveChanges(String name);
+
+  /// Message after saving a new own version.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” saved. The original stays.'**
+  String recipeVersionSaved(String name);
+
+  /// Message after saving changes into an own version.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” saved'**
+  String recipeVersionChangedSaved(String name);
+
+  /// Sentence in the save sheet and the card: the Original is not changed.
+  ///
+  /// In en, this message translates to:
+  /// **'The original stays as it is.'**
+  String get recipeVersionOriginalStays;
+
+  /// Error in the save sheet when a version could not be saved; the sheet stays open.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not save the version.'**
+  String get recipeVersionSaveFailed;
+
+  /// Title of the confirm dialog before deleting an own version.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete “{name}”?'**
+  String recipeVersionDeleteQuestion(String name);
+
+  /// Sentence in the confirm dialog before deleting an own version.
+  ///
+  /// In en, this message translates to:
+  /// **'We delete this version. The original stays.'**
+  String get recipeVersionDeleteConsequence;
+
+  /// Message after deleting an own version; it comes with an undo action.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” deleted'**
+  String recipeVersionDeleted(String name);
+
+  /// Title of the page to change portions and amounts for the running cooking only.
+  ///
+  /// In en, this message translates to:
+  /// **'Change for this cooking'**
+  String get recipeCookingEditTitle;
+
+  /// Button that applies the changes to the running cooking only.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply to this cooking'**
+  String get recipeCookingEditSave;
+
+  /// Whole box on the cooking edit page: the Original stays unchanged, and after cooking the cooking can be kept as a version.
+  ///
+  /// In en, this message translates to:
+  /// **'The original stays as it is. After cooking you can keep this as a version.'**
+  String get recipeCookingEditNote;
+
+  /// Line on the recipe page under the version button while a cooking runs: the changes made for this cooking only.
+  ///
+  /// In en, this message translates to:
+  /// **'Changed for this cooking: {changes}'**
+  String recipeChangedForCooking(String changes);
+
+  /// Hint above the steps of the recipe page when the portions differ from the portions the step texts are written for; count is the portions of the steps, portions the portions being cooked.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Amounts in the text are for 1 portion. You\'re cooking {portions}.} other{Amounts in the text are for {count} portions. You\'re cooking {portions}.}}'**
+  String recipePortionsHint(int count, int portions);
+
+  /// State word of an ingredient row on the recipe page while a cooking runs and the cook chose an item for the line.
+  ///
+  /// In en, this message translates to:
+  /// **'ready'**
+  String get recipeRowReady;
+
+  /// Under the food of an ingredient row whose food the cook swapped for this cooking.
+  ///
+  /// In en, this message translates to:
+  /// **'instead of {food}'**
+  String recipeRowSwapped(String food);
+
+  /// Under the amount of an ingredient row whose amount differs in this cooking; amount is the recipe's amount, formatted in code.
+  ///
+  /// In en, this message translates to:
+  /// **'In the recipe {amount}'**
+  String recipeRowInRecipe(String amount);
+
+  /// Message on the recipe page when the version shown was deleted by someone else in the household.
+  ///
+  /// In en, this message translates to:
+  /// **'“{name}” no longer exists.'**
+  String recipeVersionGone(String name);
 
   /// No description provided for @recipeStepsTitle.
   ///
@@ -13183,35 +13451,11 @@ abstract class AppLocalizations {
   /// **'Put into the stock'**
   String get cookToStock;
 
-  /// Hint of the item picker: each tapped item gives what it has, the last fills the rest.
-  ///
-  /// In en, this message translates to:
-  /// **'From your stock'**
-  String get cookPickerHint;
-
-  /// No description provided for @cookPickerOrder.
-  ///
-  /// In en, this message translates to:
-  /// **'We use them in the order of the numbers.'**
-  String get cookPickerOrder;
-
   /// Button that assigns the picked items to the line.
   ///
   /// In en, this message translates to:
   /// **'Apply'**
   String get cookPickerApply;
-
-  /// Foot of the picker 'Welches nimmst du?' while the picked foods do not cover what the line needs; amount such as '200 ml'.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount} still missing.'**
-  String kochmodusPickerStillMissing(String amount);
-
-  /// Button at the foot of the picker that keeps the picks although something is missing.
-  ///
-  /// In en, this message translates to:
-  /// **'Leave it like this'**
-  String get kochmodusPickerKeep;
 
   /// Confirmation line under the ingredient card after a new pack went into the stock: pack size, what the recipe takes and what stays.
   ///
@@ -13279,10 +13523,10 @@ abstract class AppLocalizations {
   /// **'C'**
   String get macroGramsCarbsShort;
 
-  /// State of a recipe line such as a pinch of salt, which is not weighed and not counted in the nutrition.
+  /// State of a line answered "Nicht wiegen": it counts with its estimated value, no weight.
   ///
   /// In en, this message translates to:
-  /// **'doesn\'t count'**
+  /// **'not weighed'**
   String get recipeLineNotCounted;
 
   /// Right side of a row in the food picker of a cooking line when nothing of that food is left for the line because other lines take it.
@@ -13333,17 +13577,35 @@ abstract class AppLocalizations {
   /// **'≈ {amount} estimated'**
   String kochmodusWeightEstimated(String amount);
 
-  /// Shown on the recipe page in the place of the estimated energy and macros while the estimate of a recipe is being made.
-  ///
-  /// In en, this message translates to:
-  /// **'We are estimating the nutrition …'**
-  String get recipeEstimating;
-
   /// Header of the value column of the food-label nutrition table of a recipe whose values are an estimate for one portion.
   ///
   /// In en, this message translates to:
   /// **'1 portion · estimated'**
   String get recipeNutritionPortionEstimated;
+
+  /// Header of the value column of the nutrition table for a version whose values are those of its last cooking; date is formatted in code.
+  ///
+  /// In en, this message translates to:
+  /// **'1 portion · last cooked on {date}'**
+  String recipeNutritionPortionCooked(String date);
+
+  /// Header of the value column of the nutrition table while a cooking runs.
+  ///
+  /// In en, this message translates to:
+  /// **'1 portion · this cooking'**
+  String get recipeNutritionPortionCooking;
+
+  /// Shown in place of the values line on the recipe page while a just saved version's nutrition is still being estimated.
+  ///
+  /// In en, this message translates to:
+  /// **'Nutrition is being estimated …'**
+  String get recipeNutritionEstimating;
+
+  /// Shown in place of the values line on the recipe page when the nutrition estimate failed or is not there yet.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not estimate the nutrition yet.'**
+  String get recipeNutritionFailed;
 
   /// Main button on the page after cooking while a pot is not weighed yet; it opens the weighing of the first pot that waits.
   ///
@@ -13369,11 +13631,17 @@ abstract class AppLocalizations {
   /// **'{amount} · as in the recipe'**
   String kochmodusTakeAskRecipe(String amount);
 
-  /// Answer to 'How much do you take?': everything the picked food still holds.
+  /// Answer "all of it" on the sheet "Wie viel nimmst du?": the amount comes first.
   ///
   /// In en, this message translates to:
-  /// **'All of it · {amount}'**
-  String kochmodusTakeAskAll(String amount);
+  /// **'{amount} · all of it'**
+  String kochmodusTakeAskAmountAll(String amount);
+
+  /// Picked food on the sheet "Wie viel nimmst du?": the amount comes first, then the food and "da".
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} {food} here'**
+  String kochmodusTakeAskAmountFood(String amount, String food);
 
   /// Answer to 'How much do you take?': opens the amount sheet.
   ///
@@ -13405,17 +13673,47 @@ abstract class AppLocalizations {
   /// **'Might fit'**
   String get kochmodusPickerSuggested;
 
+  /// Heading of the typical values of a Vorrat food with a plain food on the pick sheet, shown above its macros.
+  ///
+  /// In en, this message translates to:
+  /// **'typical values'**
+  String get kochmodusPickerTypical;
+
+  /// Sort choice of "Alles im Vorrat": the food that came into the Vorrat last first.
+  ///
+  /// In en, this message translates to:
+  /// **'Newly added'**
+  String get kochmodusPickerNewest;
+
+  /// Sort choice of "Alles im Vorrat": by the name, as the Vorrat page sorts A–Z.
+  ///
+  /// In en, this message translates to:
+  /// **'A–Z'**
+  String get kochmodusPickerSortAZ;
+
+  /// Line on the pick sheet naming the recipe line the pick is for; the amount comes first.
+  ///
+  /// In en, this message translates to:
+  /// **'For {amount} {name}'**
+  String kochmodusPickerFor(String amount, String name);
+
+  /// Message on the pick sheet when the chosen Vorrat item was deleted meanwhile.
+  ///
+  /// In en, this message translates to:
+  /// **'This item is no longer in the Vorrat.'**
+  String get kochmodusPickerItemGone;
+
+  /// Message when the line of the running cooking was removed by another device.
+  ///
+  /// In en, this message translates to:
+  /// **'This ingredient is no longer in this cooking.'**
+  String get kochmodusLineGone;
+
   /// Title above the other stock foods in the picker where the cook chooses the food.
   ///
   /// In en, this message translates to:
   /// **'Everything in stock'**
   String get kochmodusPickerAll;
-
-  /// Energy of one portion on the card 'Alles bereit' while the weight of at least one ingredient is only estimated.
-  ///
-  /// In en, this message translates to:
-  /// **'Per serving · ≈ {kcal} kcal'**
-  String kochmodusAssignKcalPerPortionEstimated(int kcal);
 
   /// Header of the value column of the food label under 'Alles bereit' while the weight of at least one ingredient is only estimated.
   ///
@@ -13723,12 +14021,6 @@ abstract class AppLocalizations {
   /// **'What do you have?'**
   String get kochmodusAssignTitle;
 
-  /// Progress above the thin bar in the head of the assigning page.
-  ///
-  /// In en, this message translates to:
-  /// **'{settled} of {total} sorted'**
-  String kochmodusAssignProgress(int settled, int total);
-
   /// Head title of the assigning page once every ingredient is settled.
   ///
   /// In en, this message translates to:
@@ -13746,12 +14038,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Almost everything here'**
   String get kochmodusAssignAlmostTitle;
-
-  /// Energy of one portion under the Zuweisen head once everything is settled.
-  ///
-  /// In en, this message translates to:
-  /// **'Per serving · {kcal} kcal'**
-  String kochmodusAssignKcalPerPortion(int kcal);
 
   /// No description provided for @kochmodusAssignAll.
   ///
@@ -13777,29 +14063,83 @@ abstract class AppLocalizations {
   /// **'Ready'**
   String get kochmodusCardReady;
 
-  /// No description provided for @kochmodusCardNotCounted.
-  ///
-  /// In en, this message translates to:
-  /// **'Doesn\'t count toward the nutrition.'**
-  String get kochmodusCardNotCounted;
-
   /// No description provided for @kochmodusCardChangeAmount.
   ///
   /// In en, this message translates to:
   /// **'Change amount'**
   String get kochmodusCardChangeAmount;
 
-  /// No description provided for @kochmodusRowThere.
+  /// Action in the card's sheet: picks another food for the line (the field of a swap).
   ///
   /// In en, this message translates to:
-  /// **'{amount} here'**
-  String kochmodusRowThere(String amount);
+  /// **'Take something else'**
+  String get kochmodusCardOtherFood;
 
-  /// No description provided for @kochmodusRowReady.
+  /// Action in the card's sheet: the line becomes open again.
   ///
   /// In en, this message translates to:
-  /// **'here'**
-  String get kochmodusRowReady;
+  /// **'Undo choice'**
+  String get kochmodusCardUnpick;
+
+  /// Note after undoing the choice of a line.
+  ///
+  /// In en, this message translates to:
+  /// **'The ingredient is open again'**
+  String get kochmodusCardUnpicked;
+
+  /// Second line of a row answered "Nicht wiegen": the line goes into the pot and counts with its estimated amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes in, we estimate the amount'**
+  String get kochmodusCardNotWeighedNote;
+
+  /// Second line of a row that is left out ('Weglassen').
+  ///
+  /// In en, this message translates to:
+  /// **'Does not go in'**
+  String get kochmodusCardIgnoredNote;
+
+  /// Action hint in the sheet, only when the amount was changed for this cooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Going back to {amount} works here too'**
+  String kochmodusCardBackToRecipe(String amount);
+
+  /// Second line of a row whose amount was changed for this cooking; both amounts are written with their units.
+  ///
+  /// In en, this message translates to:
+  /// **'In recipe {recipeAmount}, changed to {amount}'**
+  String kochmodusRecipeAmountChanged(String recipeAmount, String amount);
+
+  /// Title of the card on the end screen that offers to keep this cooking as an own version.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep as version?'**
+  String get kochmodusKeepVersionTitle;
+
+  /// Button on the keep card: opens the save sheet for a new own version.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep'**
+  String get kochmodusKeepSaveAction;
+
+  /// Button on the keep card: nothing is saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Only this time'**
+  String get kochmodusKeepOnlyThisTime;
+
+  /// Second line of a row: the free stock of the picked food, in the unit of the line.
+  ///
+  /// In en, this message translates to:
+  /// **'of {total}'**
+  String kochmodusStockOf(String total);
+
+  /// Second line of a row when the line counts pieces and the stock is kept by weight: the weight of one piece, approximately.
+  ///
+  /// In en, this message translates to:
+  /// **'about {amount} of {total}'**
+  String kochmodusStockApprox(String amount, String total);
 
   /// No description provided for @kochmodusRowShopping.
   ///
@@ -13813,17 +14153,11 @@ abstract class AppLocalizations {
   /// **'left out'**
   String get kochmodusRowIgnored;
 
-  /// No description provided for @kochmodusRowNotCounted.
+  /// Row state of a line answered "Nicht wiegen": it counts with its estimated value, no weight.
   ///
   /// In en, this message translates to:
-  /// **'doesn\'t count'**
+  /// **'not weighed'**
   String get kochmodusRowNotCounted;
-
-  /// No description provided for @kochmodusRowNow.
-  ///
-  /// In en, this message translates to:
-  /// **'now'**
-  String get kochmodusRowNow;
 
   /// No description provided for @kochmodusRowOpen.
   ///
@@ -13951,6 +14285,12 @@ abstract class AppLocalizations {
   /// **'The rest goes on the shopping list'**
   String get kochmodusReadyRestOnList;
 
+  /// Second line of the 'Alles bereit' card: the values per portion, with the portion count.
+  ///
+  /// In en, this message translates to:
+  /// **'per portion · {count, plural, =1{1 portion} other{{count} portions}}'**
+  String kochmodusReadyPerPortion(int count);
+
   /// Problem label of a line in Zuweisen whose item holds less than the line takes (amount with unit, such as '200 g'). Also the sub line of an ingredient on the Portion step that takes more than its stock item holds.
   ///
   /// In en, this message translates to:
@@ -13981,12 +14321,6 @@ abstract class AppLocalizations {
   /// **'Weight missing'**
   String get kochmodusWeightMissing;
 
-  /// Label of the '+' button at the end of the assigning page (plus icon in front).
-  ///
-  /// In en, this message translates to:
-  /// **'Another ingredient'**
-  String get kochmodusAssignAddLine;
-
   /// Switch in the Zuweisen foot: cook with the guide; only when the recipe has steps.
   ///
   /// In en, this message translates to:
@@ -14005,11 +14339,17 @@ abstract class AppLocalizations {
   /// **'Paused. The stock stays reserved.'**
   String get kochmodusAssignLaterDone;
 
-  /// Outlined button in the Zuweisen foot; only closes the page.
+  /// Button at the top of the Vorbereiten page: does what 'Später' did.
   ///
   /// In en, this message translates to:
-  /// **'Later'**
-  String get kochmodusAssignLater;
+  /// **'Pause'**
+  String get kochmodusTopPauseAction;
+
+  /// Text after the pause button when no other line text is shown.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused.'**
+  String get kochmodusPausedState;
 
   /// Main button in the Zuweisen foot: start cooking (disabled while lines are open).
   ///
@@ -14251,18 +14591,6 @@ abstract class AppLocalizations {
   /// **'Other time'**
   String get kochmodusTimerOtherTime;
 
-  /// Title of the Vorrat picker of one ingredient; the ingredient stands above it.
-  ///
-  /// In en, this message translates to:
-  /// **'Which one do you take?'**
-  String get kochmodusPickerTitle;
-
-  /// Last row of the Vorrat picker: opens the product search with the ingredient's food.
-  ///
-  /// In en, this message translates to:
-  /// **'Search for something else'**
-  String get kochmodusPickerSearchOther;
-
   /// Title of the sheet that opens from Schreiben while cooking, to type new lines.
   ///
   /// In en, this message translates to:
@@ -14377,11 +14705,11 @@ abstract class AppLocalizations {
   /// **'Weighing is optional. The nutrition uses what is taken from the stock.'**
   String get kochmodusEstimatesNote;
 
-  /// Sub line of an estimated line in the Prüfen sheet.
+  /// Sub line of an estimated line in the Prüfen sheet: "not weighed", then the estimated weight with "≈". {amount} is the finished weight text with its unit. The "≈", the amount and its unit never break apart; only the "·" may break.
   ///
   /// In en, this message translates to:
-  /// **'not weighed · about {grams} g'**
-  String kochmodusEstimateRow(int grams);
+  /// **'not weighed · ≈ {amount}'**
+  String kochmodusEstimateRow(String amount);
 
   /// Sub line of the weigh keypad when changing an estimate from the Prüfen sheet.
   ///
@@ -14466,12 +14794,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{food} doesn\'t count yet: its weight is missing'**
   String kochmodusUncounted(String food);
-
-  /// Cooking mode, Vorrat picker: the search found no food
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing found'**
-  String get kochmodusPickerNoHits;
 
   /// Disabled In Vorrat button: lines are neither assigned nor ignored yet.
   ///
@@ -14995,12 +15317,6 @@ abstract class AppLocalizations {
   /// **'if you like'**
   String get cookbookEditStepsOptional;
 
-  /// Title of the recipe editor when editing a saved recipe.
-  ///
-  /// In en, this message translates to:
-  /// **'Edit recipe'**
-  String get recipeEditorEditTitle;
-
   /// Label of the recipe photo control in the editor header.
   ///
   /// In en, this message translates to:
@@ -15012,6 +15328,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit'**
   String get recipeEditorEdit;
+
+  /// Label of the name field on the recipe edit page.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get recipeEditNameLabel;
+
+  /// Note under the name and photo on the recipe edit page: changing them never makes a new version.
+  ///
+  /// In en, this message translates to:
+  /// **'Name and photo apply to all versions.'**
+  String get recipeEditNameShared;
+
+  /// Label of the portions row on the recipe page and the recipe edit page.
+  ///
+  /// In en, this message translates to:
+  /// **'Portions'**
+  String get recipePortionsLabel;
 
   /// Line above the turned-off save button of the recipe editor that names what is missing.
   ///
@@ -15073,12 +15407,6 @@ abstract class AppLocalizations {
   /// **'Reading the recipe …'**
   String get recipeLinkReading;
 
-  /// Note on a recipe row whose Vorrat item the cook chose himself.
-  ///
-  /// In en, this message translates to:
-  /// **'Chosen from your inventory'**
-  String get recipeLineFromStockChosen;
-
   /// Closed row on the recipe page that opens the full nutrition table.
   ///
   /// In en, this message translates to:
@@ -15090,6 +15418,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'≈ {kcal} kcal per serving · estimated'**
   String recipeEstimateKcal(int kcal);
+
+  /// Calories on the recipe page under the title, per serving; '≈' is shown while the values are estimated.
+  ///
+  /// In en, this message translates to:
+  /// **'≈ {kcal} kcal'**
+  String recipeValuesKcal(int kcal);
+
+  /// Note under the values line of a version that was never cooked and whose values are estimated.
+  ///
+  /// In en, this message translates to:
+  /// **'per serving · estimated, never cooked'**
+  String get recipeValuesNoteEstimated;
+
+  /// Note under the values line of a version whose values are those of its last cooking; date is formatted in code.
+  ///
+  /// In en, this message translates to:
+  /// **'per serving · last cooked on {date}'**
+  String recipeValuesNoteCooked(String date);
+
+  /// Note under the values line while a cooking runs and some ingredient lines are still open; the values are estimated for them.
+  ///
+  /// In en, this message translates to:
+  /// **'per serving · this cooking, {count} still open'**
+  String recipeValuesNoteCookingOpen(int count);
+
+  /// Note under the values line while a cooking runs and every ingredient line is answered.
+  ///
+  /// In en, this message translates to:
+  /// **'per serving · this cooking'**
+  String get recipeValuesNoteCooking;
 
   /// Small label above a recipe that was shared into the app from another app.
   ///
@@ -15127,35 +15485,11 @@ abstract class AppLocalizations {
   /// **'All ready'**
   String get recipeLinesReadyTitle;
 
-  /// Count of ready ingredients on the recipe page card.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} ready'**
-  String recipeLinesReady(int count);
-
   /// Count of ingredients on the shopping list: recipe page card title and counts.
   ///
   /// In en, this message translates to:
   /// **'{count} on the shopping list'**
   String recipeLinesShopping(int count);
-
-  /// Count of left-out ingredients on the recipe page card.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} left out'**
-  String recipeLinesIgnored(int count);
-
-  /// Count of open ingredients on the recipe page card.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} open'**
-  String recipeLinesOpen(int count);
-
-  /// Joins two counts on the recipe page card.
-  ///
-  /// In en, this message translates to:
-  /// **'{first} · {second}'**
-  String recipeLinesJoined(String first, String second);
 
   /// Chip on a recipe ingredient line that is neither assigned nor ignored yet.
   ///
@@ -15181,11 +15515,11 @@ abstract class AppLocalizations {
   /// **'left out'**
   String get recipeLineIgnored;
 
-  /// Hint on the recipe page explaining that cooking waits until every ingredient line is assigned or ignored.
+  /// Action on an ingredient row (recipe edit page and cooking card): opens a field to type another food for this line.
   ///
   /// In en, this message translates to:
-  /// **'Cooking starts once every ingredient is ready or left out.'**
-  String get recipeCookNeedsAllLines;
+  /// **'Swap'**
+  String get recipeLineSwapAction;
 
   /// Visible label under the scan tool icon on the recipe-from-list page, next to the save button. Scans pages of an ingredient list with the camera.
   ///
@@ -15228,6 +15562,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Prepare'**
   String get recipePrepareAction;
+
+  /// Main button of the recipe page while a cooking runs in its preparation or is paused.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue preparing'**
+  String get recipeContinuePreparing;
+
+  /// Main button of the recipe page while a cooking runs in its steps; it continues the cooking where it stands.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep cooking'**
+  String get recipeContinueCooking;
+
+  /// Main button of the recipe page while a cooking runs in its steps, with the step it continues at.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep cooking · Step {step}'**
+  String recipeContinueCookingStep(int step);
+
+  /// Version button on the recipe page, showing the name of the shown version with a dropdown mark.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ▾'**
+  String recipeVersionButton(String name);
+
+  /// Accessible name of the "⋯" menu button in the recipe page head. Proposal, the user may object.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get recipePageMenu;
 
   /// Small kicker above the title of the product search page for a recipe line in the cook flow; the ingredient is the recipe line text and is shown uppercased.
   ///
