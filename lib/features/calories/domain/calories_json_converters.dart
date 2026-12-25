@@ -68,7 +68,7 @@ class NullableCalorieNutrientDetailsConverter
 
   /// Lists the keys of the values that are a minimum; no key without one.
   static const _atLeast = 'at_least';
-  static const _keys = {
+  static const Map<Nutrient, String> _keys = {
     Nutrient.saturatedFat: _saturatedFat,
     Nutrient.polyunsaturatedFat: _polyunsaturatedFat,
     Nutrient.sugar: _sugar,

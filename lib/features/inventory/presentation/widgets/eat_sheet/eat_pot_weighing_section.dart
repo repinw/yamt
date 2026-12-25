@@ -104,10 +104,10 @@ class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
     final number = textTheme.titleLarge?.copyWith(color: colors.ink);
     // The "g" is as large as the number, so it stands on its line and in the
     // middle of the field, also while the field is empty.
-    final decoration = eatDockFieldDecoration(
-      context,
-      unit: l10n.inventoryUnitGram,
-    ).copyWith(suffixStyle: textTheme.titleLarge?.copyWith(color: colors.muted));
+    final decoration =
+        eatDockFieldDecoration(context, unit: l10n.inventoryUnitGram).copyWith(
+          suffixStyle: textTheme.titleLarge?.copyWith(color: colors.muted),
+        );
     // Wide enough for the longest weight and its "g" at any text size.
     final fieldWidth = math.max(
       AppGraphit.numberField,
