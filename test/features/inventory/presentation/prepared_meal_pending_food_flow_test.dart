@@ -7,15 +7,16 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/inventory/presentation/inventory_stock_amount_page.dart';
 import 'package:yamt/features/inventory/presentation/models/food_pick_route_args.dart';
+import 'package:yamt/features/inventory/presentation/models/inventory_meal_food_pick.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'prepared_meal_food_source.dart';
-import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
 import 'package:yamt/features/inventory/presentation/'
     'prepared_meal_pending_food_flow.dart';
 import 'package:yamt/features/inventory/presentation/widgets/stock_amount/'
@@ -45,11 +46,11 @@ InventoryItem _food({required InventoryAmountUnit unit, double? pieceWeight}) =>
       servingQuantityUnit: pieceWeight == null ? null : 'g',
     );
 
-RecipeFoodNew _pick(
+InventoryMealFoodPick _pick(
   InventoryItem item, {
   required int amount,
   double? typedWeight,
-}) => RecipeFoodNew((
+}) => (
   result: InventoryReceiptManualProductResult(
     item: item,
     action: InventoryReceiptManualProductAction.addToInventory,
@@ -64,28 +65,22 @@ RecipeFoodNew _pick(
     portionBaseUnit: typedWeight == null ? null : ConsumedUnit.grams,
     portionCount: typedWeight == null ? null : amount.toDouble(),
   ),
-));
+);
 
 /// Runs `fill` with the food pick answering [pick]; returns what the pick
-/// route was opened with, the fill result, and what `onFill` and `onTake`
-/// got.
+/// route was opened with, the fill result, and what `onFill` got.
 Future<
   ({
     FoodPickRouteArgs? opened,
     bool? filled,
     InventoryItem? filledItem,
     int? filledAmount,
-    List<InventoryItem>? taken,
     FakeInventoryItemRepository stock,
   })
 >
 _fill(
   WidgetTester tester, {
-  required RecipeFoodPick? pick,
-  String? query,
-  String? ingredient = '3 Eggs',
-  int? pieceWeight,
-  TemplateIngredientRequirement? need,
+  required InventoryMealFoodPick? pick,
   bool fillSucceeds = true,
 }) async {
   final stock = FakeInventoryItemRepository(const []);
@@ -93,7 +88,6 @@ _fill(
   bool? filled;
   InventoryItem? filledItem;
   int? filledAmount;
-  List<InventoryItem>? taken;
   final router = GoRouter(
     routes: [
       GoRoute(
@@ -105,14 +99,6 @@ _fill(
               filled = await PreparedMealPendingFoodFlow.fill(
                 context: context,
                 source: PreparedMealFoodSource.search,
-                query: query,
-                ingredient: ingredient,
-                pieceWeight: pieceWeight,
-                need: need,
-                onTake: (items) async {
-                  taken = items;
-                  return true;
-                },
                 onFill: (item, amount) async {
                   filledItem = item;
                   filledAmount = amount;
@@ -159,33 +145,19 @@ _fill(
     filled: filled,
     filledItem: filledItem,
     filledAmount: filledAmount,
-    taken: taken,
     stock: stock,
   );
 }
 
 void main() {
-  testWidgets('opens the food pick with the query, ingredient, piece weight '
-      'and need', (tester) async {
-    final run = await _fill(
-      tester,
-      pick: null,
-      query: 'Eggs',
-      pieceWeight: 60,
-      need: const TemplateIngredientRequirement(
-        amount: 3,
-        unit: TemplateIngredientUnit.piece,
-        name: 'Eggs',
-      ),
-    );
+  testWidgets('opens the food pick for a meal food, asked as bought', (
+    tester,
+  ) async {
+    final run = await _fill(tester, pick: null);
 
     final opened = run.opened!;
-    expect(opened.query, 'Eggs');
-    expect(opened.ingredient, '3 Eggs');
-    expect(opened.pieceWeight, 60);
-    expect(opened.ingredientUnit, InventoryAmountUnit.piece);
-    expect(opened.ingredientNeed, 3);
-    expect(opened.takesFromStock, isTrue);
+    expect(opened.source, PreparedMealFoodSource.search);
+    expect(opened.genericFoodOrder, GenericFoodOrder.raw);
     // Closing the pick is a cancel.
     expect(run.filled, isNull);
     expect(run.filledItem, isNull);
@@ -277,19 +249,7 @@ void main() {
     expect(run.stock.items, isEmpty);
   });
 
-  testWidgets('a food that is in the Vorrat goes to onTake, nothing is added', (
-    tester,
-  ) async {
-    final inStock = _food(unit: InventoryAmountUnit.gram);
-    final run = await _fill(tester, pick: RecipeFoodInStock([inStock]));
-
-    expect(run.filled, isTrue);
-    expect(run.taken, [inStock]);
-    expect(run.filledItem, isNull);
-    expect(run.stock.items, isEmpty);
-  });
-
-  testWidgets('a new food goes to onFill, never to onTake', (tester) async {
+  testWidgets('a new food goes to onFill', (tester) async {
     final run = await _fill(
       tester,
       pick: _pick(_food(unit: InventoryAmountUnit.gram), amount: 250),
@@ -297,7 +257,6 @@ void main() {
 
     expect(run.filled, isTrue);
     expect(run.filledAmount, 250);
-    expect(run.taken, isNull);
   });
 
   group('recount', () {

@@ -22,7 +22,6 @@ import 'package:yamt/features/inventory/presentation/models/'
     'inventory_meal_food_pick.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'prepared_meal_food_source.dart';
-import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -30,20 +29,9 @@ import 'package:yamt/l10n/app_localizations.dart';
 abstract final class PreparedMealPendingFoodFlow {
   const new _();
 
-  /// Opens the food pick at [source], the search for [query]. The found food
-  /// is added to the Vorrat with exactly the entered amount, and [onFill]
-  /// uses that amount for the row.
-  ///
-  /// For the recipe [ingredient], such as "250 g Mehl", the pick asks which
-  /// food it is, scanning first; a food in pieces without a piece weight
-  /// starts with [pieceWeight], which [pieceWeightEstimated] marks as only the
-  /// AI's estimate of the line. [need] is what the line needs: its unit
-  /// decides whether a full pack can go in without a question, and its
-  /// amount is what "Egal, irgendeins" takes. With [onTake] the pick also
-  /// offers the Vorrat, and a food that is in the Vorrat already goes to
-  /// [onTake] instead: nothing is added, so nothing is removed either. The
-  /// Vorrat items [heldItemIds] have nothing left for the line: the pick does
-  /// not offer them, and their product goes in as a new pack.
+  /// Opens the food pick at [source]. The found food is added to the Vorrat
+  /// with exactly the entered amount, and [onFill] uses that amount for the
+  /// row.
   ///
   /// Returns null when the cook cancels, otherwise whether it worked. When
   /// [onFill] fails, the added food is removed again.
@@ -51,53 +39,39 @@ abstract final class PreparedMealPendingFoodFlow {
     required BuildContext context,
     required PreparedMealFoodSource source,
     required Future<bool> Function(InventoryItem item, int usedAmount) onFill,
-    Future<bool> Function(List<InventoryItem> items)? onTake,
-    String? query,
-    String? ingredient,
-    int? pieceWeight,
-    bool pieceWeightEstimated = false,
-    TemplateIngredientRequirement? need,
-    Set<String> heldItemIds = const {},
   }) async {
-    final l10n = AppLocalizations.of(context)!;
     final container = ProviderScope.containerOf(context, listen: false);
-    final args = FoodPickRouteArgs(
-      // An open line and a recipe line are both asked as bought (GF12).
-      genericFoodOrder: GenericFoodOrder.raw,
-      source: source,
-      query: query,
-      ingredient: ingredient,
-      pieceWeight: pieceWeight,
-      pieceWeightEstimated: pieceWeightEstimated,
-      ingredientUnit: need?.unit.toInventoryAmountUnit(),
-      ingredientNeed: need?.amount,
-      takesFromStock: onTake != null,
-      heldItemIds: heldItemIds,
+    final pick = await context.push<InventoryMealFoodPick>(
+      AppRoutes.homeFoodPick,
+      extra: FoodPickRouteArgs(
+        // An open line is asked as bought (GF12).
+        genericFoodOrder: GenericFoodOrder.raw,
+        source: source,
+      ),
     );
-    final InventoryMealFoodPick? pick;
-    if (ingredient == null) {
-      pick = await context.push<InventoryMealFoodPick>(
-        AppRoutes.homeFoodPick,
-        extra: args,
-      );
-    } else {
-      final answer = await context.push<RecipeFoodPick>(
-        AppRoutes.homeFoodPick,
-        extra: args,
-      );
-      if (!context.mounted) return null;
-      switch (answer) {
-        case RecipeFoodInStock(:final items) when onTake != null:
-          return await onTake(items);
-        case RecipeFoodNew(:final food):
-          pick = food;
-        case RecipeFoodInStock() || null:
-          pick = null;
-      }
-    }
     if (pick == null || !context.mounted) {
       return null;
     }
+    final added = await add(context, pick);
+    final item = added.item;
+    if (added.canceled) return null;
+    if (item == null) return false;
+    final filled = await onFill(item, added.amount);
+    if (!filled) await remove(container, item.id);
+    return filled;
+  }
+
+  /// Adds the food of [pick] to the Vorrat with exactly its entered amount,
+  /// for a caller with a pick of its own. `item` is the added food, `null`
+  /// when the cook `canceled` or the save failed. [neverStocked] marks a
+  /// food made only to be used up (`InventoryItem.neverStocked`).
+  static Future<({InventoryItem? item, int amount, bool canceled})> add(
+    BuildContext context,
+    InventoryMealFoodPick pick, {
+    bool neverStocked = false,
+  }) async {
+    final l10n = AppLocalizations.of(context)!;
+    final container = ProviderScope.containerOf(context, listen: false);
     final request = pick.request;
     // Pieces are kept in thousandths; a food without a package size counts
     // whole ones.
@@ -114,22 +88,15 @@ abstract final class PreparedMealPendingFoodFlow {
       adjustItem: (item) => resizeInventoryManualAddItemToConsumedAmount(
         item: _withTypedPieceWeight(item, request),
         inventoryAmount: amount,
-      ),
+      ).copyWith(neverStocked: neverStocked),
     );
-    final item = outcome.item;
-    switch (outcome.status) {
-      case InventoryManualProductSaveStatus.canceled:
-        return null;
-      case InventoryManualProductSaveStatus.saved when item != null:
-        final filled = await onFill(item, amount);
-        if (!filled) await remove(container, item.id);
-        return filled;
-      case InventoryManualProductSaveStatus.saved:
-      case InventoryManualProductSaveStatus.failed:
-      // Only the diary eat flow plans.
-      case InventoryManualProductSaveStatus.planned:
-        return false;
-    }
+    return (
+      item: outcome.status == InventoryManualProductSaveStatus.saved
+          ? outcome.item
+          : null,
+      amount: amount,
+      canceled: outcome.status == InventoryManualProductSaveStatus.canceled,
+    );
   }
 
   /// "Ändern" of [item], which [fill] just added for a recipe line that needs
@@ -154,10 +121,11 @@ abstract final class PreparedMealPendingFoodFlow {
       pieceWeight: pieceWeight,
     );
     if (counted == null) return null;
+    // What the cook counted at home is stock.
     final saved = resizeInventoryManualAddItemToConsumedAmount(
       item: counted.item,
       inventoryAmount: counted.amount,
-    );
+    ).copyWith(neverStocked: false);
     // Without a listener the controller is gone before the save is written.
     final keep = container.listen(inventoryItemsControllerProvider, (_, _) {});
     try {

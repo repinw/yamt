@@ -7,6 +7,7 @@ import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
@@ -68,9 +69,7 @@ abstract final class InventoryItemHubFlow {
         ),
       ),
     );
-    if (!context.mounted) {
-      return;
-    }
+    if (!context.mounted) return;
     final current = _current(ref, item);
     switch (result) {
       case null:
@@ -217,7 +216,8 @@ abstract final class InventoryItemHubFlow {
     }
 
     final controller = ref.read(inventoryItemsControllerProvider.notifier);
-    final saved = await _guard(() => controller.updateItem(edited)) ?? false;
+    final stored = edited.editedByHand(item);
+    final saved = await _guard(() => controller.updateItem(stored)) ?? false;
     if (!context.mounted) {
       return false;
     }
