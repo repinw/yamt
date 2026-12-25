@@ -3,6 +3,14 @@
 // from here; they come from the criteria.
 import 'package:flutter_riverpod/flutter_riverpod.dart' show AsyncData;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/features/inventory/data/inventory_activity_event_repository.dart'
+    show
+        inventoryActivityActorProvider,
+        inventoryActivityEventRepositoryProvider;
+
+import '../../../helpers/prepared_meal_service_fakes.dart'
+    show NoActivityEvents;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/provider/app_version_provider.dart';
 import 'package:yamt/core/theme/app_theme.dart';
@@ -214,6 +222,11 @@ Future<VorratAcceptance> openMealPage(
     extraOverrides: [
       _memoryOf(memory, before).provide,
       appVersionProvider.overrideWithValue(const AsyncData('1.0.0+1')),
+      inventoryActivityActorProvider.overrideWithValue(null),
+      // Taking a food out of the meal writes an activity event.
+      inventoryActivityEventRepositoryProvider.overrideWithValue(
+        NoActivityEvents(),
+      ),
     ],
   );
   await tester.tap(find.byKey(_openMeal));
