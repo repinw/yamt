@@ -510,7 +510,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String productSearchListPieces(int count) {
-    return '$count pieces';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pieces',
+      one: '1 piece',
+    );
+    return '$_temp0';
   }
 
   @override
@@ -542,7 +548,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String productSearchSheetApprox(int count) {
-    return 'about $count pieces';
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'about $count pieces',
+      one: 'about 1 piece',
+    );
+    return '$_temp0';
   }
 
   @override

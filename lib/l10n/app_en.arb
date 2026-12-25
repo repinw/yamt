@@ -443,7 +443,7 @@
       }
     }
   },
-  "productSearchListPieces": "{count} pieces",
+  "productSearchListPieces": "{count, plural, =1{1 piece} other{{count} pieces}}",
   "@productSearchListPieces": {
     "description": "Amount of a food counted in pieces in the Vorrat list.",
     "placeholders": {
@@ -495,7 +495,7 @@
       }
     }
   },
-  "productSearchSheetApprox": "about {count} pieces",
+  "productSearchSheetApprox": "{count, plural, =1{about 1 piece} other{about {count} pieces}}",
   "@productSearchSheetApprox": {
     "description": "Line below the amount field in the sheet after a gram amount; {count} is the rounded number of pieces, at least 1.",
     "placeholders": {

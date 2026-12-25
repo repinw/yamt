@@ -887,7 +887,7 @@ abstract class AppLocalizations {
   /// Amount of a food counted in pieces in the Vorrat list.
   ///
   /// In en, this message translates to:
-  /// **'{count} pieces'**
+  /// **'{count, plural, =1{1 piece} other{{count} pieces}}'**
   String productSearchListPieces(int count);
 
   /// Hint in the diary list when the amount is more than what the own pack has left in the Vorrat; {amount} is what is left.
@@ -935,7 +935,7 @@ abstract class AppLocalizations {
   /// Line below the amount field in the sheet after a gram amount; {count} is the rounded number of pieces, at least 1.
   ///
   /// In en, this message translates to:
-  /// **'about {count} pieces'**
+  /// **'{count, plural, =1{about 1 piece} other{about {count} pieces}}'**
   String productSearchSheetApprox(int count);
 
   /// Title of the confirm dialog when the cook leaves the search with foods collected.

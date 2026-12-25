@@ -50,10 +50,17 @@ String productSearchAmountText(
   }
   final number = productSearchNumber(l10n, value);
   return (
-    text: l10n.inventoryEatSheetAmountWithUnit(
-      number,
-      productSearchUnitText(l10n, unit),
-    ),
+    text: switch (unit) {
+      // "1 piece", "3 pieces" (K60); a part of a piece counts as more.
+      InventoryAmountUnit.piece || null => l10n.inventoryEatSheetPiecesHeader(
+        value % 1 == 0 ? value : 2,
+        number,
+      ),
+      _ => l10n.inventoryEatSheetAmountWithUnit(
+        number,
+        productSearchUnitText(l10n, unit),
+      ),
+    },
     number: number,
   );
 }
