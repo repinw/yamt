@@ -13,6 +13,7 @@ Future<List<NutritionFactsRow>> _rows(
   required NutritionFacts eaten,
   NutritionFacts? per100,
   Set<Nutrient> atLeast = const {},
+  bool isApproximate = false,
 }) async {
   late List<NutritionFactsRow> rows;
   await tester.pumpWidget(
@@ -27,6 +28,7 @@ Future<List<NutritionFactsRow>> _rows(
             eaten: eaten,
             per100: per100,
             atLeast: atLeast,
+            isApproximate: isApproximate,
           );
           return const SizedBox.shrink();
         },
@@ -100,5 +102,41 @@ void main() {
 
     expect(_row(rows, 'Brennwert').eaten, '1.849 kJ\n442 kcal');
     expect(_row(rows, 'Fett').eaten.replaceAll('\u00A0', ' '), 'mind. 178,5 g');
+  });
+
+  testWidgets('R4: without isApproximate no row shows "≈", as on every other '
+      'screen', (tester) async {
+    final rows = await _rows(
+      tester,
+      const Locale('de'),
+      eaten: eaten,
+      per100: per100,
+    );
+
+    for (final row in rows) {
+      expect(row.eaten, isNot(contains('≈')), reason: row.label);
+      expect(row.per100 ?? '', isNot(contains('≈')), reason: row.label);
+    }
+  });
+
+  testWidgets('R4: with isApproximate every eaten value starts with "≈", the '
+      'energy row before the kcal, and per 100 g stays plain', (tester) async {
+    final rows = await _rows(
+      tester,
+      const Locale('de'),
+      eaten: eaten,
+      per100: per100,
+      isApproximate: true,
+    );
+
+    expect(_row(rows, 'Brennwert').eaten, contains('≈'));
+    expect(
+      _row(rows, 'Brennwert').eaten.replaceAll('\u00A0', ' '),
+      endsWith('≈ 442 kcal'),
+    );
+    for (final row in rows) {
+      expect(row.eaten, contains('≈'), reason: row.label);
+      expect(row.per100 ?? '', isNot(contains('≈')), reason: row.label);
+    }
   });
 }

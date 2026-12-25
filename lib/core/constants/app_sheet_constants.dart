@@ -41,4 +41,12 @@ abstract final class AppSheetTokens {
   /// Downward fling velocity in logical pixels per second that closes the
   /// sheet.
   static const double dismissFlingVelocity = 700;
+
+  /// Below this height, at text scale 1, the sheet "Welches nimmst du?" drops
+  /// its two actions, so that the foods stay visible over the keyboard.
+  static const double pickActionsMinHeight = 420;
+
+  /// Below this height, at text scale 1, that sheet also drops the line that
+  /// says what the food is for.
+  static const double pickHeadMinHeight = 300;
 }

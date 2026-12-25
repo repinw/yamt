@@ -23,6 +23,7 @@ import 'package:yamt/features/inventory/presentation/models/prepared_meal_food_s
 import 'package:yamt/features/kitchen_utensils/presentation/'
     'kitchen_utensils_page.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_assign_page.dart';
+import 'package:yamt/features/kochmodus/presentation/kochmodus_cooking_edit_page.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
 import 'package:yamt/features/meal_templates/presentation/'
     'meal_template_import_review_page.dart';
@@ -206,12 +207,18 @@ List<RouteBase> buildAppRoutes(Ref ref) {
         line: int.tryParse(
           state.uri.queryParameters[AppRoutes.homeCookLineParam] ?? '',
         ),
+        versionId: state.uri.queryParameters[AppRoutes.homeCookVersionParam],
       ),
     ),
     GoRoute(
       path: AppRoutes.homeCookRun,
       builder: (context, state) =>
           KochmodusPage.run(runId: state.pathParameters['runId'] ?? ''),
+    ),
+    GoRoute(
+      path: AppRoutes.homeCookRunEdit,
+      builder: (context, state) =>
+          KochmodusCookingEditPage(runId: state.pathParameters['runId'] ?? ''),
     ),
     GoRoute(
       path: AppRoutes.homeFreeCooking,
@@ -253,8 +260,7 @@ List<RouteBase> buildAppRoutes(Ref ref) {
 }
 
 // The hub of the food pick [args]. The keyboard stays closed, so the foods
-// show; a tap into the field opens it. Only a recipe line without a food name
-// opens it, since there is nothing to show.
+// show; a tap into the field opens it.
 ProductSearchHubRouteArgs _foodPickArgs(FoodPickRouteArgs args) =>
     ProductSearchHubRouteArgs(
       mode: ProductSearchHubMode.mealFood,
@@ -265,13 +271,4 @@ ProductSearchHubRouteArgs _foodPickArgs(FoodPickRouteArgs args) =>
         PreparedMealFoodSource.search => ProductSearchHubInitialIntent.search,
       },
       initialQuery: args.query,
-      autofocusSearchField:
-          args.ingredient != null && (args.query ?? '').trim().isEmpty,
-      ingredient: args.ingredient,
-      pieceWeight: args.pieceWeight,
-      pieceWeightEstimated: args.pieceWeightEstimated,
-      ingredientUnit: args.ingredientUnit,
-      ingredientNeed: args.ingredientNeed,
-      takesFromStock: args.takesFromStock,
-      heldItemIds: args.heldItemIds,
     );
