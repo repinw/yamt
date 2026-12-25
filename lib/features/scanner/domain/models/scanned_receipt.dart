@@ -56,9 +56,6 @@ abstract class ScannedReceipt with _$ScannedReceipt {
   /// Reads a receipt from the JSON that [toJson] wrote.
   factory fromJson(Map<String, dynamic> json) => _$ScannedReceiptFromJson(json);
 
-  /// Primary source file path of the receipt (if available).
-  String? get primarySourceFilePath => sourceFilePaths.firstOrNull;
-
   /// Mathematical sum of all item prices minus line discounts.
   double get calculatedTotal {
     return items.fold<double>(0, (sum, item) => sum + item.effectivePrice);
@@ -81,10 +78,6 @@ abstract class ScannedReceipt with _$ScannedReceipt {
             item.status != ReceiptItemStatus.ignored,
       )
       .length;
-
-  /// Number of confirmed items.
-  int get confirmedCount =>
-      items.where((item) => item.status == ReceiptItemStatus.confirmed).length;
 
   /// Whether the receipt is ready to be saved into inventory.
   bool get isReadyToSave =>
