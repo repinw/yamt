@@ -8,22 +8,26 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/app_version_provider.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
-import 'package:go_router/go_router.dart';
-import 'package:yamt/core/constants/app_routes.dart';
-import 'package:yamt/core/device/voice_search_service.dart';
-import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
+import 'package:yamt/features/inventory/presentation/inventory_item_hub_page.dart';
+import 'package:yamt/features/inventory/presentation/inventory_stock_add_flow.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_manual_add_quick_eat_config.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_eat_flow.dart';
 import 'package:yamt/features/product_search_hub/data/food_estimate_repository.dart';
@@ -33,26 +37,19 @@ import 'package:yamt/features/product_search_hub/domain/food_estimate.dart'
 import 'package:yamt/features/product_search_hub/presentation/product_ai_search_page.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/manual_product_search_page_route.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/manual_product_search_route_args.dart';
-import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
-
-import '../../../helpers/fake_inventory_item_repository.dart';
-
-import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/presentation/inventory_item_hub_page.dart';
-import 'package:yamt/features/inventory/presentation/inventory_stock_add_flow.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/auth_user_data_key_session.dart';
-import '../../shoppinglist/support/fake_shopping_list_repository.dart';
+import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../diary/acceptance/am_harness.dart'
-    show haferflocken, openEntry, openPlan, plainEntry, plannedHaferflocken;
+    show openEntry, openPlan, plainEntry, plannedHaferflocken;
 import '../../product_search_hub/acceptance/generic_scenario.dart'
     show serverFood;
-import 'eat_dock_handles.dart';
+import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 import 'acceptance_harness.dart' show pumpVorrat;
+import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
-import 'eat_memory.dart';
 import 'eat_head_handles.dart';
 import 'k58_k59_support.dart' show useScreen;
 
@@ -448,7 +445,7 @@ class _Voice extends Fake implements VoiceSearchService {
   Future<void> cancelListening() async {}
 }
 
-class _Photos extends Fake implements ProductPhotoRepository {}
+class _Photos extends Fake implements ProductPhotoRepository;
 
 class _Estimates implements FoodEstimateRepository {
   @override

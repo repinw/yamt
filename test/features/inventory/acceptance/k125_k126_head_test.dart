@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
-import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
 import 'eat_head_handles.dart';
 import 'eat_head_pages.dart';

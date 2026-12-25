@@ -53,8 +53,10 @@ void main() {
     );
   });
 
-  testWidgets('K59: a pot weight too light locks Plan (it stays, K142) and the content under '
-      'the top row keeps its y position (cooked meal page)', (tester) async {
+  testWidgets('K59: a pot weight too light locks Plan (it stays, K142) and the '
+      'content under the top row keeps its y position (cooked meal page)', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1;
     tester.platformDispatcher.textScaleFactorTestValue = 2;

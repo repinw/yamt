@@ -28,7 +28,7 @@ import 'eat_dock_harness.dart' show stockFood;
 // dock, never by running out of time.
 
 const _user = 'user-1';
-final _skyrFingerprint = computeFoodFingerprint(name: 'Skyr Natur');
+final String _skyrFingerprint = computeFoodFingerprint(name: 'Skyr Natur');
 
 /// "Skyr Natur" in the Vorrat, [left] g left, no pack size known.
 InventoryItem _skyr({int left = 300}) =>
@@ -102,7 +102,10 @@ Future<void> _closeApp(WidgetTester tester) async {
   await tester.pump();
 }
 
-const _modes = [OfflinePhoneMode.failing, OfflinePhoneMode.hanging];
+const List<OfflinePhoneMode> _modes = [
+  OfflinePhoneMode.failing,
+  OfflinePhoneMode.hanging,
+];
 
 const _fullList = [
   'Gramm',

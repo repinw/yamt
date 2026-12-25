@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_meal_actions_card.dart';
 
-import 'acceptance_harness.dart' show settle;
 import 'meal_edit_harness.dart';
 
 // Source: K24 in lib/features/inventory/CRITERIA.md (issue #903). Common

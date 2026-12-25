@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/calories/domain/calorie_entry.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import '../../diary/acceptance/am_harness.dart' show haferflocken, openEntry;

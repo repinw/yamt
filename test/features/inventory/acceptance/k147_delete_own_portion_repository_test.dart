@@ -19,7 +19,7 @@ import '../../../helpers/offline_phone_firestore.dart';
 
 const _me = 'user-1';
 const _other = 'user-2';
-final _fingerprint = computeFoodFingerprint(name: 'Haferflocken');
+final String _fingerprint = computeFoodFingerprint(name: 'Haferflocken');
 final _at = DateTime(2026, 12, 20, 12);
 
 FirestoreGlobalFoodServingSuggestionRepository _repo(

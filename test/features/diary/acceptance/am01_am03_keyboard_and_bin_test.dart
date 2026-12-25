@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'am_harness.dart';
-import '../../inventory/acceptance/eat_head_handles.dart';
 import '../../../helpers/app_font_test_utils.dart';
+import '../../inventory/acceptance/eat_head_handles.dart';
+import 'am_harness.dart';
 
 // Sources: AM1 and AM3 in lib/features/diary/CRITERIA.md, section
 // "Essen-Seite aus dem Tagebuch" (#1062): from the diary the keyboard stays

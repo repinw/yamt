@@ -18,7 +18,7 @@ const Key _eatConfirmKey = eatDockMainButtonKey;
 const _stockConfirmKey = Key('inventory_stock_add_confirm');
 
 /// "200 g" with a space or with the no-break space the pages use.
-final _twoHundredGrams = find.textContaining(RegExp(r'200\s?g'));
+final Finder _twoHundredGrams = find.textContaining(RegExp(r'200\s?g'));
 
 String _amount(WidgetTester tester) => tester
     .widget<EditableText>(

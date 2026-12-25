@@ -37,11 +37,9 @@ enum OfflinePhoneMode {
 /// The Firestore of a phone. See the library comment.
 class OfflinePhoneFirestore extends Fake implements FirebaseFirestore {
   /// A phone with an empty cache, [mode] online.
-  OfflinePhoneFirestore({
-    FakeFirebaseFirestore? server,
-    FakeFirebaseFirestore? cache,
-  }) : server = server ?? FakeFirebaseFirestore(),
-       cache = cache ?? FakeFirebaseFirestore();
+  new({FakeFirebaseFirestore? server, FakeFirebaseFirestore? cache})
+    : server = server ?? FakeFirebaseFirestore(),
+      cache = cache ?? FakeFirebaseFirestore();
 
   /// The backend.
   final FakeFirebaseFirestore server;
@@ -114,7 +112,7 @@ class OfflinePhoneFirestore extends Fake implements FirebaseFirestore {
 }
 
 class _Query extends Fake implements Query<Map<String, dynamic>> {
-  _Query(this.phone, this.server, this.cache);
+  new(this.phone, this.server, this.cache);
 
   final OfflinePhoneFirestore phone;
   final Query<Map<String, dynamic>> server;
@@ -192,7 +190,7 @@ class _Query extends Fake implements Query<Map<String, dynamic>> {
 
 class _Collection extends _Query
     implements CollectionReference<Map<String, dynamic>> {
-  _Collection(
+  new(
     super.phone,
     CollectionReference<Map<String, dynamic>> super.server,
     CollectionReference<Map<String, dynamic>> super.cache,
@@ -218,7 +216,7 @@ class _Collection extends _Query
 
 class _Document extends Fake
     implements DocumentReference<Map<String, dynamic>> {
-  _Document(this.phone, this.server, this.cache);
+  new(this.phone, this.server, this.cache);
 
   final OfflinePhoneFirestore phone;
   final DocumentReference<Map<String, dynamic>> server;
@@ -275,7 +273,7 @@ class _Document extends Fake
 }
 
 class _Batch extends Fake implements WriteBatch {
-  _Batch(this.phone);
+  new(this.phone);
 
   final OfflinePhoneFirestore phone;
   final List<(_Document, Map<String, dynamic>?, SetOptions?)> _writes = [];

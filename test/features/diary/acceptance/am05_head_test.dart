@@ -47,15 +47,14 @@ CalorieEntry _combined(String name, List<CalorieEntryBundleComponent> parts) =>
       updatedAt: DateTime(2026, 12, 12, 12),
     );
 
-CalorieEntryBundleComponent _part(String name, {String? icon}) =>
-    CalorieEntryBundleComponent(
-      name: name,
-      amountLabel: '100 g',
-      totalKcal: 100,
-      totalProtein: 6,
-      totalCarbs: 15,
-      totalFat: 2,
-    );
+CalorieEntryBundleComponent _part(String name) => CalorieEntryBundleComponent(
+  name: name,
+  amountLabel: '100 g',
+  totalKcal: 100,
+  totalProtein: 6,
+  totalCarbs: 15,
+  totalFat: 2,
+);
 
 void main() {
   setUpAll(loadAppFonts);
@@ -150,7 +149,7 @@ void main() {
     });
 
     testWidgets('AM5: portions of a cooked meal of four foods, no photo of '
-        'its own: the four foods, 2 x 2; the macros are the entry\'s total', (
+        "its own: the four foods, 2 x 2; the macros are the entry's total", (
       tester,
     ) async {
       phone(tester);

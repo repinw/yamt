@@ -160,18 +160,16 @@ List<CalorieEntryBundleComponent> listParts({int count = 4}) => [
       totalCarbs: food.carbs,
       totalFat: food.fat,
       imageUrl: food.photo,
-      icon: food.icon == null
-          ? null
-          : ItemIcon(name: food.icon!, generation: 1),
+      icon: food.icon == null ? null : ItemIcon(name: food.icon, generation: 1),
       sourceInventoryItemId: food.id,
     ),
 ];
 
 /// A diary entry or plan of [portions] portions of the meal at [at].
 CalorieEntry chiliEntry({
+  required DateTime at,
   int count = 4,
   num portions = 1,
-  required DateTime at,
   String id = 'entry-1',
 }) {
   final meal = chiliOf(count: count);

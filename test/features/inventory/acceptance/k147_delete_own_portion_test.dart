@@ -16,9 +16,9 @@ import 'eat_head_pages.dart' show phone;
 // "Portion (40 g)" none. The X opens the app's confirmation dialog (decision
 // Dialog): the title "„Schüssel (250 g)“ löschen?", a sentence, "Löschen" on
 // the left and "Behalten" on the right, no "Abbrechen" (changed 2026-12-24).
-// A failed delete brings the row back with a message. Not tested here (diary entries and plans keep
-// their text and grams, no connection, other phone): the repository case is
-// in k147_delete_own_portion_repository_test.dart.
+// A failed delete brings the row back with a message. Not tested here (diary
+// entries and plans keep their text and grams, no connection, other phone):
+// the repository case is in k147_delete_own_portion_repository_test.dart.
 
 const _food = 'Haferflocken';
 
@@ -32,7 +32,7 @@ Future<void> _open(WidgetTester tester, EatMemory memory) async {
   phone(tester);
   await openItemPage(
     tester,
-    stockFood(_food, id: 'hafer', left: 500, weight: '500 g', serving: 40),
+    stockFood(_food, id: 'hafer', weight: '500 g', serving: 40),
     memory: memory,
   );
   await openPortionList(tester);
@@ -143,7 +143,7 @@ void main() {
     phone(tester);
     await openItemPage(
       tester,
-      stockFood(_food, id: 'hafer', left: 500, weight: '500 g', serving: 40),
+      stockFood(_food, id: 'hafer', weight: '500 g', serving: 40),
       memory: memory,
     );
     await openPortionList(tester);
@@ -178,7 +178,7 @@ void main() {
         ),
         (
           'plan page',
-          (tester, memory) async =>
+          (tester, memory) =>
               openPlan(tester, plannedHaferflocken(), memory: memory),
         ),
       ]) {

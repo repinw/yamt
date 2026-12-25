@@ -30,7 +30,7 @@ EatRulerMark _mark(String label, double value, List<String> taps) {
   );
 }
 
-final _topRow = (close: const SizedBox(), when: const SizedBox(), plan: null);
+const EatPageTopRow _topRow = (close: SizedBox(), when: SizedBox(), plan: null);
 
 void main() {
   test('portion amounts use quarter glyphs', () {
@@ -82,9 +82,9 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _TestApp(
+      const _TestApp(
         child: EatPageHeader(
-          head: const EatHead(
+          head: EatHead(
             name: 'Milk + Oats',
             facts: [],
             foods: [
@@ -98,7 +98,7 @@ void main() {
             ],
           ),
           topRow: _topRow,
-          child: const SizedBox(),
+          child: SizedBox(),
         ),
       ),
     );
@@ -186,7 +186,6 @@ void main() {
     Widget page({required bool isPlan}) => _TestApp(
       child: EatPageScaffold(
         whenControl: const SizedBox(),
-        kcal: null,
         confirmButtonKey: const Key('confirm'),
         onConfirm: () {},
         cancelButtonKey: const Key('close'),
@@ -209,7 +208,6 @@ void main() {
     Widget page({VoidCallback? onStore}) => _TestApp(
       child: EatPageScaffold(
         whenControl: const SizedBox(),
-        kcal: null,
         confirmButtonKey: const Key('confirm'),
         onConfirm: () {},
         cancelButtonKey: const Key('close'),
@@ -234,7 +232,6 @@ void main() {
     Widget page({String? deleteTooltip}) => _TestApp(
       child: EatPageScaffold(
         whenControl: const SizedBox(),
-        kcal: null,
         confirmButtonKey: const Key('confirm'),
         onConfirm: () {},
         cancelButtonKey: const Key('close'),
@@ -261,7 +258,6 @@ void main() {
     Widget page({bool? planEnabled}) => _TestApp(
       child: EatPageScaffold(
         whenControl: const SizedBox(),
-        kcal: null,
         confirmButtonKey: const Key('confirm'),
         onConfirm: () {},
         cancelButtonKey: const Key('close'),
@@ -291,7 +287,6 @@ void main() {
       width: 600,
       child: EatPageScaffold(
         whenControl: const Text('TODAY · SNACK'),
-        kcal: null,
         confirmButtonKey: const Key('confirm'),
         onConfirm: () {},
         cancelButtonKey: const Key('close'),
@@ -335,7 +330,6 @@ void main() {
       _TestApp(
         child: EatPageScaffold(
           whenControl: const Text(longPill),
-          kcal: null,
           confirmButtonKey: const Key('confirm'),
           onConfirm: () {},
           cancelButtonKey: const Key('close'),
@@ -460,7 +454,6 @@ void main() {
                   canPop: false,
                   child: EatPageScaffold(
                     whenControl: SizedBox(),
-                    kcal: null,
                     confirmButtonKey: Key('confirm'),
                     onConfirm: null,
                     cancelButtonKey: Key('close'),

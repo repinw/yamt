@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
@@ -28,7 +27,7 @@ const _reminder = 'Seit dem letzten Wiegen kann Wasser verdunstet sein.';
 
 PreparedMeal _pot() => chili(portions: 2).copyWith(potTareWeight: 646);
 
-final _pot646 = find.byKey(EatPotWeighingSection.grossKey);
+final Finder _pot646 = find.byKey(EatPotWeighingSection.grossKey);
 
 Future<void> _type(WidgetTester tester, String text) async {
   await tester.enterText(_pot646, text);
@@ -74,7 +73,7 @@ void main() {
     _expectPlan(tester);
   });
 
-  testWidgets('K142: 500 and the keyboard\'s done key: the error shows, '
+  testWidgets("K142: 500 and the keyboard's done key: the error shows, "
       'both stay locked', (tester) async {
     phone(tester);
     await openMealPage(tester, _pot());

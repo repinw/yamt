@@ -12,7 +12,7 @@ import '../../../helpers/offline_phone_firestore.dart';
 // a second), then counts as a food never eaten. Never an error, never a hang.
 
 const _user = 'user-1';
-final _fingerprint = computeFoodFingerprint(name: 'Haferflocken');
+final String _fingerprint = computeFoodFingerprint(name: 'Haferflocken');
 final _at = DateTime(2026, 12, 20, 12);
 
 FirestoreGlobalFoodServingSuggestionRepository _repo(
