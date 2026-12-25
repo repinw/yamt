@@ -8,9 +8,7 @@ import 'package:yamt/features/kochmodus/presentation/kochmodus_assign_page.dart'
 import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ingredient_card.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ingredient_row.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pots_step.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_prep_step.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ready_card.dart';
@@ -19,7 +17,9 @@ import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
+import '../../test/features/kochmodus/amount_keypad.dart';
 import '../../test/features/kochmodus/kochmodus_fixtures.dart';
+import '../../test/features/kochmodus/pick_window_keys.dart';
 import '../../test/features/kochmodus/presentation/kochmodus_cooking_harness.dart';
 import '../../test/features/kochmodus/presentation/kochmodus_page_harness.dart';
 import '../../test/features/recipes/cook_run_fixtures.dart';
@@ -79,18 +79,20 @@ void main() {
     // Zuweisen: two foods are called Hackfleisch, so "Hab ich" asks which.
     await tester.tap(find.byKey(KochmodusCardAnswers.haveKey));
     await harness.idle(tester);
-    expect(find.byKey(KochmodusItemPickerSheet.rowKey('mince')), findsOne);
-    expect(find.byKey(KochmodusItemPickerSheet.rowKey('mince2')), findsOne);
+    expect(find.byKey(pickRowKey('mince')), findsOne);
+    expect(find.byKey(pickRowKey('mince2')), findsOne);
     // Rice is no name match: it stands under "Alles im Vorrat", on the
     // same list.
-    expect(find.byKey(KochmodusItemPickerSheet.suggestedKey), findsOne);
-    expect(find.byKey(KochmodusItemPickerSheet.allKey), findsOne);
-    expect(find.byKey(KochmodusItemPickerSheet.rowKey('rice')), findsOne);
+    // The page runs in English: "Passt vielleicht" is "Might fit", "Alles im
+    // Vorrat" is "Everything in stock".
+    expect(find.text('Might fit'), findsOne);
+    expect(find.text('Everything in stock'), findsOne);
+    expect(find.byKey(pickRowKey('rice')), findsOne);
     // The tapped food covers the 625 g, so the sheet closes with it; it holds
     // a bit more, so the cook is asked how much he takes.
-    await tester.tap(find.byKey(KochmodusItemPickerSheet.rowKey('mince')));
+    await tester.tap(find.byKey(pickRowKey('mince')));
     await harness.idle(tester);
-    expect(find.byKey(KochmodusItemPickerSheet.keepKey), findsNothing);
+    expect(find.text('Zweite Packung'), findsNothing);
     await tester.tap(
       find.byKey(KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.recipe)),
     );
@@ -99,13 +101,14 @@ void main() {
     // The cook wants 170 g, not the 625 g of the recipe.
     await tester.tap(find.byKey(KochmodusIngredientRow.rowKey('line-0')));
     await harness.idle(tester);
-    await tester.tap(find.byKey(KochmodusIngredientCard.amountKey));
+    // An answered row opens the sheet of its line; "Menge ändern" is in it.
+    await tester.tap(
+      find.byKey(const ValueKey<String>('kochmodus-row-amount')),
+    );
     await harness.idle(tester);
-    await tester.enterText(find.byKey(KochmodusAmountSheet.fieldKey), '170');
+    await tapAmountDigits(tester, '170');
     await harness.idle(tester);
     await tester.tap(find.byKey(KochmodusAmountSheet.applyKey));
-    await harness.idle(tester);
-    await tester.tap(find.byKey(KochmodusIngredientCard.closeKey));
     await harness.idle(tester);
     // The carrots are left out.
     await tester.tap(find.byKey(KochmodusCardAnswers.ignoreKey));

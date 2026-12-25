@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
-import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/closed_day_repository.dart';
@@ -22,9 +21,6 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
 import 'package:yamt/features/home/home_page.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
-import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
-import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_assign_page.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_assign_step.dart';
@@ -35,7 +31,6 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_discard_m
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_done_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_entered_card.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ingredient_row.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_meal_box.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portion_lines.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portion_step.dart';
@@ -54,6 +49,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
 import '../../test/features/kochmodus/kochmodus_fixtures.dart';
+import '../../test/features/kochmodus/pick_window_keys.dart';
 import '../../test/features/kochmodus/presentation/kochmodus_cooking_harness.dart';
 import '../../test/features/kochmodus/presentation/kochmodus_page_harness.dart';
 import '../../test/features/recipes/cook_run_fixtures.dart';
@@ -65,36 +61,6 @@ import '../../test/helpers/memory_app_preferences.dart';
 GoRoute _placeholder(String path) => GoRoute(
   path: path,
   builder: (context, state) => Scaffold(key: ValueKey<String>(path)),
-);
-
-const _pickKey = Key('kochmodus-flow-pick-found-food');
-
-/// The product search "Hab ich" opens when no food of the Vorrat is the one
-/// the line names: one button that hands back [found] as a new food with
-/// [amount] of it.
-GoRoute _foodPickRoute(InventoryItem found, int amount) => GoRoute(
-  path: AppRoutes.homeFoodPick,
-  builder: (context, state) => Scaffold(
-    body: TextButton(
-      key: _pickKey,
-      onPressed: () => context.pop<RecipeFoodPick>(
-        RecipeFoodNew((
-          result: InventoryReceiptManualProductResult(
-            item: found,
-            action: InventoryReceiptManualProductAction.addToInventory,
-            requiresGlobalPersistence: false,
-            skipMissingBarcodePrompt: true,
-          ),
-          request: InventoryItemEatRequest(
-            inventoryAmount: amount,
-            loggedAt: DateTime(2026, 11, 8),
-            mealType: MealType.lunch,
-          ),
-        )),
-      ),
-      child: const Text('pick'),
-    ),
-  ),
 );
 
 /// The real Kochbuch tab with the real recipe page and cooking routes on top
@@ -244,7 +210,7 @@ Future<void> _pickFood(
   KochmodusTakeAnswer answer = KochmodusTakeAnswer.recipe,
 }) async {
   await _tap(tester, harness, KochmodusCardAnswers.haveKey);
-  await _tap(tester, harness, KochmodusItemPickerSheet.rowKey(itemId));
+  await _tap(tester, harness, pickRowKey(itemId));
   if (find.byType(KochmodusTakeSheet).evaluate().isNotEmpty) {
     await _tap(tester, harness, KochmodusTakeSheet.answerKey(answer));
   }
@@ -352,7 +318,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(RecipePage.cookKey),
-        matching: find.text(l10nRecipe.cookbookContinueAction),
+        matching: find.text(l10nRecipe.recipeContinuePreparing),
       ),
       findsOneWidget,
     );
@@ -416,7 +382,12 @@ void main() {
       tester.widget<FilledButton>(find.byKey(RecipePage.cookKey)).onPressed,
       isNotNull,
     );
+    // The menu "⋯" holds "Bearbeiten".
+    await tester.tap(find.byKey(const ValueKey<String>('recipe-menu')));
+    await tester.pumpAndSettle();
     expect(find.byKey(RecipePage.editKey), findsOneWidget);
+    await tester.tapAt(const Offset(1, 1));
+    await tester.pumpAndSettle();
     await tester.pumpWidget(const SizedBox.shrink());
   });
 
@@ -429,18 +400,11 @@ void main() {
       harness,
       kochmodusRecipe(ingredients: ['500 g Hackfleisch', '200 g Karotten']),
     );
-    await harness.stock(tester, [_named('mince', 'Hackfleisch', 800)]);
-    await _openCookbook(
-      tester,
-      harness,
-      FakeShoppingListRepository(),
-      routes: [
-        _foodPickRoute(
-          stockItem('found-carrots', 300).copyWith(weight: '300 g'),
-          300,
-        ),
-      ],
-    );
+    await harness.stock(tester, [
+      _named('mince', 'Hackfleisch', 800),
+      _named('carrots', 'Karotten', 300),
+    ]);
+    await _openCookbook(tester, harness, FakeShoppingListRepository());
 
     // The recipe page: "Vorbereiten" opens "Zuweisen".
     await _tap(tester, harness, CookbookRecipeCard.cardKey('t1'));
@@ -472,13 +436,10 @@ void main() {
     expect(find.byKey(KochmodusReadyCard.guideKey), findsNothing);
     expect(find.byKey(KochmodusReadyCard.mainKey), findsNothing);
 
-    // The Vorrat holds only the mince, which is no suggestion for the
-    // carrots: "Etwas anderes suchen" goes to the search, which finds them,
-    // and the line takes what it needs of the 300 g.
+    // "Welches nimmst du?" lists the 300 g of carrots; the line takes what it
+    // needs of them.
     await _tap(tester, harness, KochmodusCardAnswers.haveKey);
-    expect(find.byKey(KochmodusItemPickerSheet.suggestedKey), findsNothing);
-    await _tap(tester, harness, KochmodusItemPickerSheet.searchOtherKey);
-    await _tap(tester, harness, _pickKey);
+    await _tap(tester, harness, pickRowKey('carrots'));
     // The 300 g pack holds a bit more than the 200 g of the line: the cook is
     // asked how much he takes, as after a pick from the Vorrat.
     expect(find.byType(KochmodusTakeSheet), findsOneWidget);
@@ -491,7 +452,6 @@ void main() {
     expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
     final carrots = (await harness.storedRun(tester, 'recipe-t1')).lines[1];
     expect(carrots.settlement, isA<LineAssigned>());
-    expect(carrots.addedItemIds, hasLength(1));
     expect((carrots.settlement as LineAssigned).takes.single.amount, 200);
 
     // Everything is settled: the food label of one portion stands under
@@ -526,9 +486,9 @@ void main() {
       await tester.runAsync(() => harness.cook.storedRun('recipe-t1')),
       isNull,
     );
-    // The carrots found while assigning stay in the Vorrat with the rest.
+    // The carrots stay in the Vorrat with the rest.
     final left = await tester.runAsync(
-      () => harness.cook.storedItem(carrots.addedItemIds.single),
+      () => harness.cook.storedItem('carrots'),
     );
     expect(left!.currentAmount, 100);
 
@@ -571,6 +531,8 @@ void main() {
       find.byKey(KochmodusTypeSheet.fieldKey),
       '200 g Mehl',
     );
+    // The button is on from the frame after the typing (K75).
+    await tester.pump();
     await _tap(tester, harness, KochmodusTypeSheet.addKey);
     expect(find.text('200 g Mehl'), findsOneWidget);
 
@@ -584,7 +546,7 @@ void main() {
       KochmodusChangeSheet.answerKey(KochmodusChange.have),
     );
     // The cook picks the Vorrat food; none is taken by itself.
-    await _tap(tester, harness, KochmodusItemPickerSheet.rowKey('flour'));
+    await _tap(tester, harness, pickRowKey('flour'));
     await _tap(tester, harness, KochmodusPortionStep.cookbookKey);
     final run = (await tester.runAsync(
       () => harness.cook.runs.watchAll().first,
