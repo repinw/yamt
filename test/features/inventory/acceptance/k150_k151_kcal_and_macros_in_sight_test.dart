@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_confirm_dialog.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_when_menu.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_pot_weighing_section.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_when_menu.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import 'eat_dock_handles.dart';
@@ -261,9 +261,12 @@ void main() {
       await _potKeys(tester, ['7', '1', '6']);
       final grown = pageScrolled(tester);
       await _potKeys(tester, ['delete', 'delete', 'delete']);
+      final potField = tester.widget<EditableText>(
+        find.descendant(of: _pot, matching: find.byType(EditableText)),
+      );
       debugPrint(
         'POT after delete: '
-        '"${tester.widget<EditableText>(find.descendant(of: _pot, matching: find.byType(EditableText))).controller.text}" '
+        '"${potField.controller.text}" '
         'lines: ${find.textContaining('70 g im Topf').evaluate().length}',
       );
       expectKcalAndMacrosInSight(tester, reason: 'after deleting');

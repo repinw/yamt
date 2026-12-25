@@ -18,7 +18,8 @@ import 'eat_head_pages.dart' show phone;
 // findings 26 and 27): "Chili sin Carne" weighed in its pot, empty pot 646 g,
 // the field "Topf auf der Waage" open. While I type no error shows; it shows
 // after the done key, after leaving the field or after three seconds without
-// a key (changed 2026-12-25, finding 9: one second was too short). A weight not heavier than the pot is locked (main button and "Planen")
+// a key (changed 2026-12-25, finding 9: one second was too short). A weight not
+// heavier than the pot is locked (main button and "Planen")
 // before the error shows. "Planen" never vanishes while I type; the dock keeps
 // its height. The field is a filled field with "g", the word is "Topf".
 
@@ -326,7 +327,7 @@ void main() {
     }
 
     for (final action in [TextInputAction.next, TextInputAction.done]) {
-      testWidgets('K111: the keyboard\'s ${action.name} key in the pot field '
+      testWidgets("K111: the keyboard's ${action.name} key in the pot field "
           'moves the keyboard to the number', (tester) async {
         phone(tester);
         await openMealPage(tester, _pot());

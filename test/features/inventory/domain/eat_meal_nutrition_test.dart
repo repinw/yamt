@@ -75,7 +75,7 @@ void main() {
           unit: ConsumedUnit.grams,
         ),
       ],
-      atLeast: {Nutrient.fiber},
+      atLeast: const {Nutrient.fiber},
     );
 
     expect(meal.total.fiber, 6);
@@ -91,7 +91,7 @@ void main() {
           unit: ConsumedUnit.grams,
         ),
       ],
-      atLeast: {Nutrient.fiber},
+      atLeast: const {Nutrient.fiber},
     );
 
     expect(meal.total.fiber, isNull);

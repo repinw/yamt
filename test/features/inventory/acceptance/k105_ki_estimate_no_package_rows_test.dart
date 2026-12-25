@@ -40,7 +40,7 @@ InventoryItem _butterbrot() {
   final item = InventoryItem.create(
     id: 'item-brot',
     name: _name,
-    entryDate: DateTime.utc(2026, 12, 1),
+    entryDate: DateTime.utc(2026, 12),
     storeName: 'Store',
     quantity: 1,
     initialAmount: 60,

@@ -6,7 +6,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
 import 'package:yamt/core/domain/meal_type.dart';
@@ -30,13 +29,13 @@ import '../../calories/support/fake_calories_repositories.dart';
 import '../../diary/acceptance/am_harness.dart' show openPlan;
 import 'k152_harness.dart';
 
-class _MockFirebaseAuth extends Mock implements FirebaseAuth {}
+class _MockFirebaseAuth extends Mock implements FirebaseAuth;
 
-class _MockUser extends Mock implements User {}
+class _MockUser extends Mock implements User;
 
 /// A commit store that saves the entry in the fake diary.
 class _DiaryStore implements InventoryCalorieEntryCommitStore {
-  const _DiaryStore(this._diary);
+  const new(this._diary);
 
   final FakeCalorieLogRepository _diary;
 
@@ -101,8 +100,8 @@ void main() {
           FakeInventoryItemRepository([_food(0), _food(1)]),
         ),
         calorieEntrySaverProvider.overrideWithValue(
-          (entry, {scannedSourceRef, persistEntry}) async =>
-              persistEntry == null ? false : persistEntry(entry),
+          (entry, {scannedSourceRef, persistEntry}) =>
+              persistEntry == null ? Future.value(false) : persistEntry(entry),
         ),
         inventoryCalorieEntryCommitStoreProvider.overrideWithValue(
           _DiaryStore(diary),

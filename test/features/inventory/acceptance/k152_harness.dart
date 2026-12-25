@@ -40,7 +40,6 @@ PreparedMealComponent _ingredient({
     quantity: 1,
     weight: '500 g',
     initialAmount: 500,
-    currentAmount: 0,
     amountUnit: InventoryAmountUnit.gram,
     nutrition: GlobalFoodNutrition(
       qualityStatus: GlobalFoodNutritionQualityStatus.verified,
