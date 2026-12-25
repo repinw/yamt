@@ -58,10 +58,6 @@ abstract final class AppFoodLabel {
   /// needs.
   static const double headCarbsColumn = 1.25;
 
-  /// Largest share of the page height that the head takes while it stays in
-  /// place as a whole.
-  static const double headShare = 0.45;
-
   /// Height of the picture in an ingredient row.
   static const double rowPicture = 36;
 

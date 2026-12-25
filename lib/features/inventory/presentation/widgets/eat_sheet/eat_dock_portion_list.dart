@@ -55,6 +55,10 @@ class EatDockPortionList extends StatefulWidget {
 
 class _EatDockPortionListState extends State<EatDockPortionList> {
   ScrollController? _scroll;
+  // How high the rows stand. It never grows while the list is open: a dialog
+  // takes the keyboard for a moment, and a list that grew then would lose its
+  // place.
+  var _height = double.infinity;
 
   @override
   void dispose() {
@@ -86,6 +90,7 @@ class _EatDockPortionListState extends State<EatDockPortionList> {
         _rowHeight(context, row.label, hasDelete: row.delete != null),
     ];
     final window = _window(heights, widget.maxHeight - footer);
+    _height = math.min(_height, window.height);
     // The first build decides where the list opens.
     final scroll = _scroll ??= ScrollController(
       initialScrollOffset: window.offset,
@@ -110,12 +115,10 @@ class _EatDockPortionListState extends State<EatDockPortionList> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ConstrainedBox(
-                constraints: BoxConstraints(maxHeight: window.height),
-                // From the bottom, so the rows nearest to the field stay in
-                // place when the room changes.
+                constraints: BoxConstraints(maxHeight: _height),
+                // From the top, so the rows below a deleted one move up.
                 child: SingleChildScrollView(
                   controller: scroll,
-                  reverse: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -181,7 +184,7 @@ class _EatDockPortionListState extends State<EatDockPortionList> {
   }
 
   /// How high the scrolling rows of [heights] stand in [room], and how far
-  /// they are scrolled up from the bottom. When they do not all fit, the row
+  /// they are scrolled down from the top. When they do not all fit, the row
   /// at an edge with more rows behind it is cut through its middle, and the
   /// picked row shows.
   ({double height, double offset}) _window(List<double> heights, double room) {
@@ -192,24 +195,22 @@ class _EatDockPortionListState extends State<EatDockPortionList> {
     double sum(int from, [int? to]) =>
         heights.sublist(from, to).fold(0, (sum, height) => sum + height);
 
-    // From the bottom, where the list opens when the picked row shows there.
+    // At the bottom, where the list opens when the picked row shows there.
     final bottom = _cut(heights.reversed, available);
     if (picked < 0 || picked == heights.length - 1 || sum(picked) <= bottom) {
-      return (height: bottom, offset: 0);
+      return (height: bottom, offset: total - bottom);
     }
-    // Else from the top.
+    // Else at the top.
     final top = _cut(heights, available);
-    if (sum(0, picked + 1) <= top) return (height: top, offset: total - top);
+    if (sum(0, picked + 1) <= top) return (height: top, offset: 0);
     // Else between: both edges cut through a row.
     final below = heights[picked + 1] / 2;
-    return (
-      height: _cut(
-        heights.sublist(0, picked).reversed,
-        available,
-        shown: below + heights[picked],
-      ),
-      offset: sum(picked + 1) - below,
+    final height = _cut(
+      heights.sublist(0, picked).reversed,
+      available,
+      shown: below + heights[picked],
     );
+    return (height: height, offset: sum(0, picked + 1) + below - height);
   }
 
   /// The most of [room] that ends in the middle of one of the [next] rows,

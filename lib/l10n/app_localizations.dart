@@ -5394,11 +5394,11 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{Open plans from {day}} other{Open plans on {count} days, last {day}}}'**
   String diaryOverduePlansHint(int count, String day);
 
-  /// No description provided for @diaryPlanAcceptLaterHint.
+  /// Hint under the accept-plan option when the plan can only be eaten from a later day. {date} is the already formatted short date, e.g. 26. Dec.
   ///
   /// In en, this message translates to:
-  /// **'From the planned day on'**
-  String get diaryPlanAcceptLaterHint;
+  /// **'Possible from {date}'**
+  String diaryPlanAcceptFromHint(String date);
 
   /// No description provided for @diaryPlanAcceptAllAction.
   ///

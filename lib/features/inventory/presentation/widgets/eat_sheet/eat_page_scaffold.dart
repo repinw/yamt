@@ -10,12 +10,11 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_keyboard.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_plan_button.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_top_row_layout.dart';
 
-/// Full-screen frame of the eat page: a top bar with close, time, and plan,
-/// or the head of the food, then the scrolling content, and the confirm
-/// button at the bottom.
-class EatPageScaffold extends StatelessWidget {
+/// Full-screen frame of the eat page: a top row with close, time, and plan,
+/// then the scrolling head of the food and content, and the confirm button
+/// at the bottom.
+class EatPageScaffold extends StatefulWidget {
   /// Creates the eat page frame.
   const new({
     required this.whenControl,
@@ -44,8 +43,8 @@ class EatPageScaffold extends StatelessWidget {
     super.key,
   });
 
-  /// The head of a page about a food or meal, which stays above the content
-  /// with the top row. Without it, only the top row stays at the top.
+  /// The head of a page about a food or meal, which scrolls with the
+  /// content below the top row. Only the top row stays in place.
   final EatHead? head;
 
   /// Whether the buttons stand in the dock, which sits on the keyboard.
@@ -142,33 +141,48 @@ class EatPageScaffold extends StatelessWidget {
   static const Key deleteButtonKey = EatPageButtons.deleteKey;
 
   @override
+  State<EatPageScaffold> createState() => _EatPageScaffoldState();
+}
+
+class _EatPageScaffoldState extends State<EatPageScaffold> {
+  // The portion list of the dock ends below the top row.
+  final _topRowKey = GlobalKey();
+
+  @override
   Widget build(BuildContext context) {
+    final EatPageScaffold(
+      :head,
+      :isDocked,
+      :dockAmount,
+      :onPlan,
+      :planHidden,
+      :cancelButtonKey,
+    ) = widget;
     final colors = FoodLabelColors.of(context);
-    final plan = onPlan;
-    final planButton = plan == null && !planHidden
+    final planButton = onPlan == null && !planHidden
         ? null
         : EatPagePlanButton(
-            onPlan: plan,
-            onPlanDays: onPlanDays,
-            enabled: planEnabled,
+            onPlan: onPlan,
+            onPlanDays: widget.onPlanDays,
+            enabled: widget.planEnabled,
             // The top row of a head has the word alone.
             showsIcon: head == null,
           );
 
     final buttons = EatPageButtons(
-      kcal: kcal,
-      confirmButtonKey: confirmButtonKey,
-      onConfirm: onConfirm,
-      confirmLabel: confirmLabel,
-      isPlan: isPlan,
-      secondaryLabel: secondaryLabel,
-      secondaryButtonKey: secondaryButtonKey,
-      onSecondary: onSecondary,
-      confirmHint: confirmHint,
-      onStore: onStore,
-      onDiary: onDiary,
-      onDelete: onDelete,
-      deleteTooltip: deleteTooltip,
+      kcal: widget.kcal,
+      confirmButtonKey: widget.confirmButtonKey,
+      onConfirm: widget.onConfirm,
+      confirmLabel: widget.confirmLabel,
+      isPlan: widget.isPlan,
+      secondaryLabel: widget.secondaryLabel,
+      secondaryButtonKey: widget.secondaryButtonKey,
+      onSecondary: widget.onSecondary,
+      confirmHint: widget.confirmHint,
+      onStore: widget.onStore,
+      onDiary: widget.onDiary,
+      onDelete: widget.onDelete,
+      deleteTooltip: widget.deleteTooltip,
       isDocked: isDocked,
     );
 
@@ -185,17 +199,20 @@ class EatPageScaffold extends StatelessWidget {
           AppSpacing.xs,
           AppSpacing.xxl,
           // The end of a head page scrolls clear of the fade.
-          head == null ? AppSpacing.xl : AppSpacing.xxxl,
+          head == null ? AppSpacing.xl : EatPageHeader.fadeHeight,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.xxl,
-          children: children,
+          children: widget.children,
         ),
       );
-
       final bar = isDocked
-          ? EatDock(amount: dockAmount, buttons: buttons)
+          ? EatDock(
+              amount: dockAmount,
+              buttons: buttons,
+              topRowKey: _topRowKey,
+            )
           : SafeArea(
               top: false,
               child: DecoratedBox(
@@ -218,44 +235,20 @@ class EatPageScaffold extends StatelessWidget {
         backgroundColor: colors.paper,
         body: SafeArea(
           bottom: false,
-          child: switch (head) {
-            final head? => EatPageHeader(
-              head: head,
-              topRow: (
-                close: close,
-                when: whenControl,
-                plan: plan == null && planButton != null
-                    ? MeasureOnly(child: planButton)
-                    : planButton,
-              ),
-              child: content,
+          child: EatPageHeader(
+            head: head,
+            topRow: (
+              close: close,
+              when: widget.whenControl,
+              plan: onPlan == null && planButton != null
+                  ? MeasureOnly(child: planButton)
+                  : planButton,
             ),
-            null => Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xs,
-                    AppSpacing.xs,
-                    AppSpacing.md,
-                    0,
-                  ),
-                  child: EatTopRowLayout(
-                    close: close,
-                    when: whenControl,
-                    plan: planButton,
-                    planHidden: plan == null,
-                  ),
-                ),
-                Expanded(
-                  child: SingleChildScrollView(
-                    key: eatPageScrollKey,
-                    child: content,
-                  ),
-                ),
-              ],
-            ),
-          },
+            topRowKey: _topRowKey,
+            // The body below has no inset left to read.
+            keyboardInset: MediaQuery.viewInsetsOf(context).bottom,
+            child: content,
+          ),
         ),
         // Snack bars of this page float above the buttons instead of
         // covering them.
@@ -263,7 +256,7 @@ class EatPageScaffold extends StatelessWidget {
             ? bar
             // The part under a head fades out above the buttons.
             : HomeBarBackdrop(
-                fadeHeight: AppSpacing.xxxl,
+                fadeHeight: EatPageHeader.fadeHeight,
                 fadeKey: const Key('eat_page_scroll_fade'),
                 child: bar,
               ),

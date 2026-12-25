@@ -17,7 +17,15 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// bottom of the screen, behind the keyboard, so the dock lifts itself.
 class EatDock extends StatefulWidget {
   /// Creates the dock.
-  const new({required this.buttons, this.amount, super.key});
+  const new({
+    required this.buttons,
+    required this.topRowKey,
+    this.amount,
+    super.key,
+  });
+
+  /// The top row of the page, which the portion list never covers.
+  final GlobalKey topRowKey;
 
   /// The buttons at the bottom.
   final Widget buttons;
@@ -60,7 +68,11 @@ class _EatDockState extends State<EatDock> {
                 AppSpacing.xl,
                 AppSpacing.md,
               ),
-              child: amount != null && _isAddingPortion
+              // Scrolls only where even the screen is too low for the dock,
+              // such as at the largest text on a small phone.
+              child: SingleChildScrollView(
+                reverse: true,
+                child: amount != null && _isAddingPortion
                   ? EatDockNewPortion(
                       amount: amount.newPortionAmount,
                       unit: amount.newPortionUnit,
@@ -77,6 +89,7 @@ class _EatDockState extends State<EatDock> {
                         widget.buttons,
                       ],
                     ),
+              ),
             ),
           ),
         ),
@@ -113,6 +126,7 @@ class _EatDockState extends State<EatDock> {
               Expanded(
                 flex: _portionFlex,
                 child: EatDockPortionField(
+                  topRowKey: widget.topRowKey,
                   label: amount.portionLabel,
                   rows: [
                     for (final row in amount.rows)

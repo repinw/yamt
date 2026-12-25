@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
@@ -227,7 +228,11 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
           : null,
       confirmHint: isChanged || widget.canAccept
           ? null
-          : l10n.diaryPlanAcceptLaterHint,
+          : l10n.diaryPlanAcceptFromHint(
+              DateFormat.MMMd(
+                Localizations.localeOf(context).toLanguageTag(),
+              ).format(widget.plan.loggedAt),
+            ),
       cancelButtonKey: DiaryPlanDetailsPage.closeButtonKey,
       children: [
         if (!preview.nutritionPending)

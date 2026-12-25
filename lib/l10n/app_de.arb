@@ -1822,7 +1822,7 @@
       }
     }
   },
-  "diaryPlanAcceptLaterHint": "Ab dem geplanten Tag",
+  "diaryPlanAcceptFromHint": "Geht erst am {date}",
   "diaryPlanAcceptAllAction": "Alle wie geplant gegessen",
   "diaryPlansAccepted": "{count, plural, =1{1 Plan gegessen} other{{count} Pläne gegessen}}",
   "diaryPlansAcceptedPartly": "{eaten} von {total} Plänen gegessen",

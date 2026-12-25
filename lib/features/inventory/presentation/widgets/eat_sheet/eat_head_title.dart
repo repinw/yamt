@@ -14,13 +14,21 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// line under it.
 class EatHeadTitle extends StatelessWidget {
   /// Creates the row of [head].
-  const new({required this.head, required this.kcal, super.key});
+  const new({
+    required this.head,
+    required this.kcal,
+    this.pictureKey,
+    super.key,
+  });
 
   /// The head.
   final EatHead head;
 
   /// The kcal of the strip under the picture, or null where none shows.
   final String? kcal;
+
+  /// Key of the picture piece, by which the page finds its strip.
+  final Key? pictureKey;
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +56,10 @@ class EatHeadTitle extends StatelessWidget {
       child: Row(
         spacing: AppFoodLabel.headGap,
         children: [
-          EatHeadPicture(head: head, kcal: kcal),
+          KeyedSubtree(
+            key: pictureKey,
+            child: EatHeadPicture(head: head, kcal: kcal),
+          ),
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) => Column(
