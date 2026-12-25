@@ -19,6 +19,7 @@ import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/core/provider/network_connectivity.dart';
 import 'package:yamt/core/router/app_router.dart';
 import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/core/widgets/keyboard_back_scope.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/auth/domain/user_data_key_state.dart';
@@ -250,6 +251,8 @@ Future<RouterApp> pumpRealRouter(
             localizationsDelegates: appLocalizationsDelegates,
             supportedLocales: AppLocalizations.supportedLocales,
             routerConfig: ref.watch(appRouterProvider),
+            // As in the app: the first back closes an open keyboard.
+            builder: (_, child) => KeyboardBackScope(child: child!),
           );
         },
       ),

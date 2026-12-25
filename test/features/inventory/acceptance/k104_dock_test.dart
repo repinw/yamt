@@ -174,7 +174,7 @@ void main() {
       vorrat: [
         vorratFood('Brötchen', left: 4, unit: InventoryAmountUnit.piece),
       ],
-      moreOverrides: [EatMemory().provide],
+      moreOverrides: [...EatMemory().provide],
     );
     tester.testTextInput.register();
     await typeSearch(tester, 'Brötchen');

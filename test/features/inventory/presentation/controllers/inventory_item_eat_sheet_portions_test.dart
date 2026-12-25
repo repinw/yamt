@@ -33,7 +33,7 @@ Future<
 >
 _open(InventoryItem item, EatMemory memory) async {
   final container = ProviderContainer(
-    overrides: [clockProvider.overrideWithValue(() => _now), memory.provide],
+    overrides: [clockProvider.overrideWithValue(() => _now), ...memory.provide],
   );
   addTearDown(container.dispose);
   // The opener of the page has read what is known of the food (K122).

@@ -1,9 +1,8 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_serving_suggestion_service.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/own_serving_portion_repository.dart';
 import 'package:yamt/features/inventory/domain/food_fingerprint.dart';
 import 'package:yamt/features/inventory/domain/global_food_serving_suggestion.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -22,7 +21,7 @@ typedef DiaryEntryFood = ({
 DiaryEntryFoodService diaryEntryFoodService(Ref ref) {
   return DiaryEntryFoodService(
     items: ref.watch(inventoryItemRepositoryProvider),
-    servings: ref.watch(inventoryServingSuggestionServiceProvider),
+    ownPortions: ref.watch(ownServingPortionRepositoryProvider),
     now: ref.watch(clockProvider),
   );
 }
@@ -33,12 +32,12 @@ class DiaryEntryFoodService {
   /// Creates the service.
   const new({
     required this._items,
-    required this._servings,
+    required this._ownPortions,
     required this._now,
   });
 
   final InventoryItemRepository _items;
-  final InventoryServingSuggestionService _servings;
+  final OwnServingPortionRepository _ownPortions;
   final DateTime Function() _now;
 
   /// The Vorrat item [entry] came from, or null when it came from none or
@@ -59,9 +58,7 @@ class DiaryEntryFoodService {
     required CalorieEntry entry,
     required InventoryItem? item,
   }) {
-    return _servings.readOwnPortions(
-      foodFingerprint: _fingerprint(entry, item),
-    );
+    return _ownPortions.read(foodFingerprint: _fingerprint(entry, item));
   }
 
   /// Saves the portion [label] of [amount] for the food of [entry], whose
@@ -72,7 +69,7 @@ class DiaryEntryFoodService {
     required String label,
     required double amount,
   }) {
-    return _servings.saveOwnPortion(
+    return _ownPortions.save(
       foodFingerprint: _fingerprint(entry, item),
       globalFoodItemId: item?.globalFoodItemId,
       amount: amount,
@@ -89,7 +86,7 @@ class DiaryEntryFoodService {
     required InventoryItem? item,
     required String label,
   }) {
-    return _servings.deleteOwnPortion(
+    return _ownPortions.delete(
       foodFingerprint: _fingerprint(entry, item),
       label: label,
     );

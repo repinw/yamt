@@ -97,33 +97,4 @@ void main() {
       reason: 'the personal "last eaten" is written before the transaction',
     );
   });
-
-  test(
-    '11: "Schüssel" 250 then "schüssel" 300 leaves one portion, 300',
-    () async {
-      final firestore = FakeFirebaseFirestore();
-      final repository = FirestoreGlobalFoodServingSuggestionRepository(
-        firestore: firestore,
-        currentUserId: 'user-1',
-      );
-      final savedAt = DateTime.parse('2026-12-24T10:00:00.000Z');
-      for (final (name, amount) in [('Schüssel', 250.0), ('schüssel', 300.0)]) {
-        await repository.saveOwnPortion(
-          foodFingerprint: 'magerquark__milbona',
-          amount: amount,
-          unit: ConsumedUnit.grams,
-          label: name,
-          savedAt: savedAt,
-        );
-        await pumpEventQueue();
-      }
-
-      final read = await repository.readSuggestions(
-        foodFingerprint: 'magerquark__milbona',
-      );
-      expect(read.ownPortions.map((p) => (p.label?.toLowerCase(), p.amount)), [
-        ('schüssel', 300.0),
-      ]);
-    },
-  );
 }

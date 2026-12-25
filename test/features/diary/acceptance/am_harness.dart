@@ -135,7 +135,7 @@ Future<void> openEntry(
   theme: theme ?? AppTheme.light(),
   entryOverride: entry,
   moreOverrides: [
-    (memory ?? EatMemory()).provide,
+    ...(memory ?? EatMemory()).provide,
     inventoryItemRepositoryProvider.overrideWithValue(
       FakeInventoryItemRepository(vorrat),
     ),
@@ -167,7 +167,7 @@ class _PlanAccount extends d.DiaryAcceptanceHarness {
   @override
   List<Override> overrides() => [
     ...super.overrides(),
-    memory.provide,
+    ...memory.provide,
     inventoryItemRepositoryProvider.overrideWithValue(
       FakeInventoryItemRepository(vorrat),
     ),

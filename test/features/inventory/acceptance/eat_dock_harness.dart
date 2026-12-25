@@ -186,7 +186,7 @@ Future<VorratAcceptance> openItemPage(
     items: [item],
     openItemId: item.id,
     extraOverrides: [
-      _memoryOf(memory, before).provide,
+      ..._memoryOf(memory, before).provide,
       appVersionProvider.overrideWithValue(const AsyncData('1.0.0+1')),
     ],
     now: now,
@@ -216,7 +216,7 @@ Future<VorratAcceptance> openMealPage(
     mealsStore: mealsStore,
     openMealId: meal.id,
     extraOverrides: [
-      _memoryOf(memory, before).provide,
+      ..._memoryOf(memory, before).provide,
       appVersionProvider.overrideWithValue(const AsyncData('1.0.0+1')),
     ],
   );
@@ -238,7 +238,7 @@ Future<CollectApp> openApfelPage(
   final app = await openCollecting(
     tester,
     args ?? essen,
-    moreOverrides: [_memoryOf(memory, before).provide],
+    moreOverrides: [..._memoryOf(memory, before).provide],
     theme: AppTheme.light(),
     off: await serverWith(eaten: [server], perWord: true),
   );
@@ -265,7 +265,7 @@ Future<CollectApp> openSearchPage(
     essen,
     vorrat: vorrat,
     hits: hits,
-    moreOverrides: [_memoryOf(memory, before).provide],
+    moreOverrides: [..._memoryOf(memory, before).provide],
     theme: AppTheme.light(),
   );
   tester.testTextInput.register();

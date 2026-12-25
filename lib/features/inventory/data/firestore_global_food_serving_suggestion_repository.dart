@@ -1,11 +1,10 @@
-import 'dart:async';
 import 'dart:developer' show log;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
-import 'package:yamt/features/inventory/data/firestore_own_serving_portions.dart';
 import 'package:yamt/features/inventory/data/global_catalog_created_by_field.dart';
 import 'package:yamt/features/inventory/data/own_serving_portion_document.dart';
+import 'package:yamt/features/inventory/data/own_serving_portion_repository.dart';
 import 'package:yamt/features/inventory/domain/'
     'global_food_serving_suggestion.dart';
 import 'package:yamt/features/inventory/domain/'
@@ -21,12 +20,7 @@ const String _repositoryLogName =
 const String _globalSuggestionsCollection = 'global_food_item_serving_sizes';
 const String _votesCollection = 'global_food_item_serving_votes';
 
-/// Defines firestore global food serving suggestion repository.
-///
-/// Reads answer from the local cache when the phone has loaded the food
-/// before, also without a connection, and load from the server in the
-/// background for the next time. Only a food the phone never loaded waits for
-/// the server, and only briefly.
+/// What the user ate last time of a food, and the sizes all users share.
 class FirestoreGlobalFoodServingSuggestionRepository
     implements GlobalFoodServingSuggestionRepository {
   /// The firestore global food serving suggestion repository.
@@ -34,11 +28,6 @@ class FirestoreGlobalFoodServingSuggestionRepository
 
   final FirebaseFirestore _firestore;
   final String? _currentUserId;
-
-  FirestoreOwnServingPortions get _ownPortions => FirestoreOwnServingPortions(
-    firestore: _firestore,
-    currentUserId: _currentUserId,
-  );
 
   @override
   Future<GlobalFoodServingSuggestionSet> readSuggestions({
@@ -48,41 +37,56 @@ class FirestoreGlobalFoodServingSuggestionRepository
   }) async {
     final fingerprintKey = buildFingerprintServingItemKey(foodFingerprint);
     final globalKey = buildGlobalServingItemKey(globalFoodItemId);
-    if (fingerprintKey == null && globalKey == null) {
-      return const GlobalFoodServingSuggestionSet.empty();
-    }
+    final (preferences, shared) = await (
+      Future.wait([
+        for (final document in _preferenceDocuments(fingerprintKey, globalKey))
+          document.get(),
+      ]),
+      _readSharedSuggestions(
+        fingerprintKey: fingerprintKey,
+        globalKey: globalKey,
+        limit: limit < 1 ? 1 : limit,
+      ),
+    ).wait;
+    return GlobalFoodServingSuggestionSet(
+      personalSuggestion: _newestPreference(preferences),
+      globalSuggestions: shared,
+    );
+  }
 
-    try {
-      final safeLimit = limit < 1 ? 1 : limit;
-      Future<GlobalFoodServingSuggestionSet> fromServer() => _readFromServer(
-        foodFingerprint: foodFingerprint,
+  /// A food counts as loaded when the cache holds a last eaten amount or a
+  /// shared size of it, or knows every preference document of it.
+  @override
+  Future<GlobalFoodServingSuggestionSet?> readCachedSuggestions({
+    required String foodFingerprint,
+    String? globalFoodItemId,
+    int limit = 5,
+  }) async {
+    final fingerprintKey = buildFingerprintServingItemKey(foodFingerprint);
+    final globalKey = buildGlobalServingItemKey(globalFoodItemId);
+    final (preferences, shared) = await (
+      Future.wait([
+        for (final document in _preferenceDocuments(fingerprintKey, globalKey))
+          _readCachedDocument(document),
+      ]),
+      _readSharedSuggestions(
         fingerprintKey: fingerprintKey,
         globalKey: globalKey,
-        limit: safeLimit,
-      );
-      final cached = await _readFromCache(
-        foodFingerprint: foodFingerprint,
-        fingerprintKey: fingerprintKey,
-        globalKey: globalKey,
-        limit: safeLimit,
-      );
-      if (cached != null) {
-        unawaited(refreshServingCache(fromServer()));
-        return cached;
-      }
-      return await fromServer().timeout(
-        servingFirstReadPatience,
-        onTimeout: () => const GlobalFoodServingSuggestionSet.empty(),
-      );
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to read serving suggestions.',
-        name: _repositoryLogName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return const GlobalFoodServingSuggestionSet.empty();
-    }
+        limit: limit < 1 ? 1 : limit,
+        options: servingCacheOnly,
+      ),
+    ).wait;
+    final personal = _newestPreference(preferences.nonNulls);
+    final hasLoaded =
+        personal != null ||
+        shared.isNotEmpty ||
+        (preferences.isNotEmpty && !preferences.contains(null));
+    return hasLoaded
+        ? GlobalFoodServingSuggestionSet(
+            personalSuggestion: personal,
+            globalSuggestions: shared,
+          )
+        : null;
   }
 
   @override
@@ -213,109 +217,6 @@ class FirestoreGlobalFoodServingSuggestionRepository
     }
   }
 
-  @override
-  Future<void> saveOwnPortion({
-    required String foodFingerprint,
-    required double amount,
-    required ConsumedUnit unit,
-    required String label,
-    required DateTime savedAt,
-    String? globalFoodItemId,
-  }) => _ownPortions.save(
-    foodFingerprint: foodFingerprint,
-    amount: amount,
-    unit: unit,
-    label: label,
-    savedAt: savedAt,
-    globalFoodItemId: globalFoodItemId,
-  );
-
-  @override
-  Future<void> deleteOwnPortion({
-    required String foodFingerprint,
-    required String label,
-  }) => _ownPortions.delete(foodFingerprint: foodFingerprint, label: label);
-
-  @override
-  Future<List<ServingSizeSuggestion>> readOwnPortions({
-    required String foodFingerprint,
-  }) => _ownPortions.read(foodFingerprint: foodFingerprint);
-
-  Future<GlobalFoodServingSuggestionSet> _readFromServer({
-    required String foodFingerprint,
-    required String? fingerprintKey,
-    required String? globalKey,
-    required int limit,
-  }) async {
-    final (preferences, shared, own) = await (
-      Future.wait([
-        for (final document in _preferenceDocuments(fingerprintKey, globalKey))
-          document.get(),
-      ]),
-      _readSharedSuggestions(
-        fingerprintKey: fingerprintKey,
-        globalKey: globalKey,
-        limit: limit,
-      ),
-      _ownPortions.readFrom(foodFingerprint),
-    ).wait;
-    return GlobalFoodServingSuggestionSet(
-      personalSuggestion: _newestPreference(preferences),
-      globalSuggestions: shared,
-      ownPortions: own,
-    );
-  }
-
-  /// What this phone already holds of a food, or null when it never loaded
-  /// it: it holds no portion of it, and not every preference document of the
-  /// food is in the cache.
-  Future<GlobalFoodServingSuggestionSet?> _readFromCache({
-    required String foodFingerprint,
-    required String? fingerprintKey,
-    required String? globalKey,
-    required int limit,
-  }) async {
-    try {
-      final (preferences, shared, own) = await (
-        Future.wait([
-          for (final document in _preferenceDocuments(
-            fingerprintKey,
-            globalKey,
-          ))
-            _readCachedDocument(document),
-        ]),
-        _readSharedSuggestions(
-          fingerprintKey: fingerprintKey,
-          globalKey: globalKey,
-          limit: limit,
-          options: servingCacheOnly,
-        ),
-        _ownPortions.readFrom(foodFingerprint, servingCacheOnly),
-      ).wait;
-      final personal = _newestPreference(preferences.nonNulls);
-      final hasLoaded =
-          personal != null ||
-          shared.isNotEmpty ||
-          own.isNotEmpty ||
-          (preferences.isNotEmpty && !preferences.contains(null));
-      return hasLoaded
-          ? GlobalFoodServingSuggestionSet(
-              personalSuggestion: personal,
-              globalSuggestions: shared,
-              ownPortions: own,
-            )
-          : null;
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to read cached serving suggestions.',
-        name: _repositoryLogName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return null;
-    }
-  }
-
   /// The cached [document], which may be one that does not exist, or null
   /// when the cache does not know it.
   Future<DocumentSnapshot<Map<String, dynamic>>?> _readCachedDocument(
@@ -323,7 +224,9 @@ class FirestoreGlobalFoodServingSuggestionRepository
   ) async {
     try {
       return await document.get(servingCacheOnly);
-    } on FirebaseException {
+    } on FirebaseException catch (error) {
+      // So the cache says that it does not know the document.
+      if (error.code != 'unavailable') rethrow;
       return null;
     }
   }

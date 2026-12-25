@@ -27,6 +27,7 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'inventory_item_eat_sheet_body.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../../helpers/own_portions_test_support.dart';
 import '../../../acceptance/eat_dock_handles.dart';
 import '../../../acceptance/eat_head_handles.dart';
 
@@ -80,12 +81,6 @@ class _FakeGlobalFoodServingSuggestionRepository
         })
       >[];
 
-  /// Only the portions the user named.
-  @override
-  Future<List<ServingSizeSuggestion>> readOwnPortions({
-    required String foodFingerprint,
-  }) async => const <ServingSizeSuggestion>[];
-
   @override
   Future<GlobalFoodServingSuggestionSet> readSuggestions({
     required String foodFingerprint,
@@ -94,6 +89,13 @@ class _FakeGlobalFoodServingSuggestionRepository
   }) async {
     return nextResult;
   }
+
+  @override
+  Future<GlobalFoodServingSuggestionSet?> readCachedSuggestions({
+    required String foodFingerprint,
+    String? globalFoodItemId,
+    int limit = 5,
+  }) async => null;
 
   @override
   Future<void> recordSelection({
@@ -119,22 +121,6 @@ class _FakeGlobalFoodServingSuggestionRepository
       label: label,
     ));
   }
-
-  @override
-  Future<void> saveOwnPortion({
-    required String foodFingerprint,
-    required double amount,
-    required ConsumedUnit unit,
-    required String label,
-    required DateTime savedAt,
-    String? globalFoodItemId,
-  }) async {}
-
-  @override
-  Future<void> deleteOwnPortion({
-    required String foodFingerprint,
-    required String label,
-  }) async {}
 }
 
 InventoryItem _pieceItem() {
@@ -219,6 +205,7 @@ Widget _buildTestApp({
 }) {
   final overrides = [
     clockProvider.overrideWithValue(() => now ?? _now),
+    noOwnPortions,
     if (servingSuggestionRepository != null)
       globalFoodServingSuggestionRepositoryProvider.overrideWithValue(
         servingSuggestionRepository,

@@ -760,7 +760,7 @@ void main() {
       List<(String, int)> restored,
       List<(String, int)> takenBack,
     ) => [
-      memory.provide,
+      ...memory.provide,
       inventoryItemRepositoryProvider.overrideWithValue(
         const _Items(['inventory-1'], brand: 'Milbona, Lidl'),
       ),
@@ -784,7 +784,7 @@ void main() {
         tester,
         [_skyr()],
         locale: const Locale('de'),
-        overrides: [ownPortions().provide],
+        overrides: [...ownPortions().provide],
       );
       await openPortionList(tester);
       await pickPortion(tester, 'Schüssel (100 g)');
@@ -808,7 +808,7 @@ void main() {
         tester,
         [_skyr()],
         locale: const Locale('de'),
-        overrides: [memory.provide],
+        overrides: [...memory.provide],
       );
       await openPortionList(tester);
       await pickPortion(tester, '+ Neue Portion');

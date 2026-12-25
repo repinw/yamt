@@ -10,6 +10,7 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/core/widgets/keyboard_back_scope.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
@@ -43,6 +44,8 @@ import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/fake_shopping_shelf_choice_repository.dart';
 import '../../../helpers/household_members_overrides.dart';
 import '../../../helpers/memory_app_preferences.dart';
+import '../../../helpers/system_back_test_utils.dart'
+    show withKeyboardBackScope;
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
@@ -293,6 +296,7 @@ Future<VorratAcceptance> pumpVorrat(
               locale: locale,
               localizationsDelegates: appLocalizationsDelegates,
               supportedLocales: AppLocalizations.supportedLocales,
+              builder: (_, child) => KeyboardBackScope(child: child!),
               routerConfig: GoRouter(
                 routes: [
                   GoRoute(path: '/', builder: (_, _) => home),
@@ -305,12 +309,14 @@ Future<VorratAcceptance> pumpVorrat(
                 ],
               ),
             )
-          : MaterialApp(
-              theme: AppTheme.light(),
-              locale: locale,
-              localizationsDelegates: appLocalizationsDelegates,
-              supportedLocales: AppLocalizations.supportedLocales,
-              home: home,
+          : withKeyboardBackScope(
+              MaterialApp(
+                theme: AppTheme.light(),
+                locale: locale,
+                localizationsDelegates: appLocalizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: home,
+              ),
             ),
     ),
   );

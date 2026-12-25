@@ -1,5 +1,7 @@
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/widgets/keyboard_back_scope.dart';
 
 /// Lets the view report an open keyboard, as a device does while a text
 /// field has focus, until [closeTestKeyboard] or the end of the test.
@@ -72,3 +74,13 @@ Future<void> _send(
     (_) {},
   );
 }
+
+/// [app], a `MaterialApp` with a `home`, under the keyboard back scope as the
+/// app has it. The scope sits above the app, so that it hears the back before
+/// the app pops a route; a `MaterialApp.router` takes it in its `builder`.
+Widget withKeyboardBackScope(Widget app) => Builder(
+  builder: (context) => MediaQuery.fromView(
+    view: View.of(context),
+    child: KeyboardBackScope(child: app),
+  ),
+);

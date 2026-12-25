@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/data/'
     'global_food_serving_suggestion_repository.dart';
+import 'package:yamt/features/inventory/data/own_serving_portion_repository.dart';
 import 'package:yamt/features/inventory/domain/food_fingerprint.dart';
 import 'package:yamt/features/inventory/domain/global_food_serving_suggestion.dart';
 
@@ -51,9 +52,14 @@ typedef RecordedEat = ({
   bool share,
 });
 
-/// The in-memory serving repository. It remembers the last eaten total of a
-/// food and the portions I named, per fingerprint, for the one user.
-class EatMemory implements GlobalFoodServingSuggestionRepository {
+/// The in-memory serving repositories. It remembers the last eaten total of a
+/// food and the portions I named, per fingerprint, for the one user: it is
+/// both the repository of the shared and last eaten amounts and the
+/// repository of my own portions.
+class EatMemory
+    implements
+        GlobalFoodServingSuggestionRepository,
+        OwnServingPortionRepository {
   /// A memory that already holds [before].
   new({Iterable<EatenBefore> before = const []}) {
     before.forEach(seed);
@@ -65,10 +71,10 @@ class EatMemory implements GlobalFoodServingSuggestionRepository {
   /// Every `recordSelection`, in order.
   final List<RecordedEat> recorded = [];
 
-  /// Every `saveOwnPortion` that worked: fingerprint and name.
+  /// Every `save` of a portion that worked: fingerprint and name.
   final List<(String, String)> savedPortions = [];
 
-  /// Whether `saveOwnPortion` fails.
+  /// Whether saving a portion fails.
   bool failSavingPortions = false;
 
   /// How long `readSuggestions` takes, like a slow connection.
@@ -147,13 +153,12 @@ class EatMemory implements GlobalFoodServingSuggestionRepository {
     return GlobalFoodServingSuggestionSet(
       personalSuggestion: _last[foodFingerprint.trim()],
       globalSuggestions: _shared[foodFingerprint.trim()] ?? const [],
-      ownPortions: _ownSorted(foodFingerprint.trim()),
     );
   }
 
   /// Only my own portions (review item 10).
   @override
-  Future<List<ServingSizeSuggestion>> readOwnPortions({
+  Future<List<ServingSizeSuggestion>> read({
     required String foodFingerprint,
   }) async {
     if (readDelay > Duration.zero) {
@@ -161,6 +166,18 @@ class EatMemory implements GlobalFoodServingSuggestionRepository {
     }
     return _ownSorted(foodFingerprint.trim());
   }
+
+  /// The memory is its own cache: it answers like [readSuggestions].
+  @override
+  Future<GlobalFoodServingSuggestionSet?> readCachedSuggestions({
+    required String foodFingerprint,
+    String? globalFoodItemId,
+    int limit = 5,
+  }) => readSuggestions(
+    foodFingerprint: foodFingerprint,
+    globalFoodItemId: globalFoodItemId,
+    limit: limit,
+  );
 
   @override
   Future<void> recordSelection({
@@ -190,7 +207,17 @@ class EatMemory implements GlobalFoodServingSuggestionRepository {
   }
 
   @override
-  Future<void> saveOwnPortion({
+  Future<List<ServingSizeSuggestion>> readCached({
+    required String foodFingerprint,
+  }) => read(foodFingerprint: foodFingerprint);
+
+  @override
+  Future<List<ServingSizeSuggestion>> readFromServer({
+    required String foodFingerprint,
+  }) => read(foodFingerprint: foodFingerprint);
+
+  @override
+  Future<void> save({
     required String foodFingerprint,
     required double amount,
     required ConsumedUnit unit,
@@ -211,7 +238,7 @@ class EatMemory implements GlobalFoodServingSuggestionRepository {
     savedPortions.add((key, name));
   }
 
-  /// Every `deleteOwnPortion`: fingerprint and name (K147).
+  /// Every `delete`: fingerprint and name (K147).
   final List<(String, String)> deletedPortions = [];
 
   /// Whether a delete fails for another reason than a missing connection
@@ -220,7 +247,7 @@ class EatMemory implements GlobalFoodServingSuggestionRepository {
 
   /// Forgets my portion [label] of the food (K147).
   @override
-  Future<void> deleteOwnPortion({
+  Future<void> delete({
     required String foodFingerprint,
     required String label,
   }) async {
@@ -231,7 +258,9 @@ class EatMemory implements GlobalFoodServingSuggestionRepository {
     deletedPortions.add((key, name));
   }
 
-  /// The override that hands this memory to the pages.
-  Override get provide =>
-      globalFoodServingSuggestionRepositoryProvider.overrideWithValue(this);
+  /// The overrides that hand this memory to the pages.
+  List<Override> get provide => [
+    globalFoodServingSuggestionRepositoryProvider.overrideWithValue(this),
+    ownServingPortionRepositoryProvider.overrideWithValue(this),
+  ];
 }

@@ -126,7 +126,7 @@ Future<List<_Shown>> _searchFrames(
   await openCollecting(
     tester,
     essen,
-    moreOverrides: [memory.provide],
+    moreOverrides: [...memory.provide],
     theme: AppTheme.light(),
     off: await serverWith(eaten: [server], perWord: true),
   );
@@ -211,7 +211,7 @@ void main() {
       items: [item],
       openItemId: item.id,
       extraOverrides: [
-        memory.provide,
+        ...memory.provide,
         appVersionProvider.overrideWithValue(const AsyncData('1.0.0+1')),
       ],
     );
@@ -234,7 +234,7 @@ void main() {
       items: [item],
       openItemId: item.id,
       extraOverrides: [
-        memory.provide,
+        ...memory.provide,
         appVersionProvider.overrideWithValue(const AsyncData('1.0.0+1')),
       ],
     );

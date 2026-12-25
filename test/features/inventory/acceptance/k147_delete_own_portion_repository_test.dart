@@ -3,8 +3,7 @@ import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
-import 'package:yamt/features/inventory/data/'
-    'firestore_global_food_serving_suggestion_repository.dart';
+import 'package:yamt/features/inventory/data/own_serving_portion_repository.dart';
 import 'package:yamt/features/inventory/domain/food_fingerprint.dart';
 
 import '../../../helpers/offline_phone_firestore.dart';
@@ -12,7 +11,8 @@ import '../../../helpers/offline_phone_firestore.dart';
 // Source: K147 in lib/features/inventory/CRITERIA.md (#1062, finding 10): the
 // table "no connection", "my other phone", "another member of the household"
 // and "I make Schüssel again with + Neue Portion, 300 g". The repository
-// seam the tests call: `deleteOwnPortion({foodFingerprint, label})`.
+// seam the tests call: `OwnServingPortionRepository.delete(foodFingerprint,
+// label)`.
 //
 // Over `OfflinePhoneFirestore`: a write made offline reaches the phone's
 // cache at once and the server when `goOnline()` is called.
@@ -22,19 +22,14 @@ const _other = 'user-2';
 final String _fingerprint = computeFoodFingerprint(name: 'Haferflocken');
 final _at = DateTime(2026, 12, 20, 12);
 
-FirestoreGlobalFoodServingSuggestionRepository _repo(
-  FirebaseFirestore firestore,
-  String user,
-) => FirestoreGlobalFoodServingSuggestionRepository(
-  firestore: firestore,
-  currentUserId: user,
-);
+OwnServingPortionRepository _repo(FirebaseFirestore firestore, String user) =>
+    OwnServingPortionRepository(firestore: firestore, currentUserId: user);
 
 Future<void> _save(
-  FirestoreGlobalFoodServingSuggestionRepository repo,
+  OwnServingPortionRepository repo,
   String label,
   double grams,
-) => repo.saveOwnPortion(
+) => repo.save(
   foodFingerprint: _fingerprint,
   amount: grams,
   unit: ConsumedUnit.grams,
@@ -42,12 +37,8 @@ Future<void> _save(
   savedAt: _at,
 );
 
-Future<List<String>> _names(
-  FirestoreGlobalFoodServingSuggestionRepository repo,
-) async => [
-  for (final portion in await repo.readOwnPortions(
-    foodFingerprint: _fingerprint,
-  ))
+Future<List<String>> _names(OwnServingPortionRepository repo) async => [
+  for (final portion in await repo.read(foodFingerprint: _fingerprint))
     '${portion.label} ${portion.amount.round()}',
 ];
 
@@ -67,9 +58,7 @@ void main() {
     expect(await _names(mine), ['Schüssel 250']);
 
     phone.mode = OfflinePhoneMode.failing;
-    unawaited(
-      mine.deleteOwnPortion(foodFingerprint: _fingerprint, label: 'Schüssel'),
-    );
+    unawaited(mine.delete(foodFingerprint: _fingerprint, label: 'Schüssel'));
     await _later(tester);
     expect(await _names(mine), isEmpty, reason: 'gone on the phone at once');
     expect(await _names(_repo(phone.server, _me)), [
@@ -90,9 +79,7 @@ void main() {
     final mine = _repo(phone, _me);
     await _save(mine, 'Schüssel', 250);
     phone.mode = OfflinePhoneMode.failing;
-    unawaited(
-      mine.deleteOwnPortion(foodFingerprint: _fingerprint, label: 'Schüssel'),
-    );
+    unawaited(mine.delete(foodFingerprint: _fingerprint, label: 'Schüssel'));
     await _later(tester);
     unawaited(_save(mine, 'Schüssel', 300));
     await _later(tester);
@@ -113,7 +100,7 @@ void main() {
     await _repo(
       phone,
       _me,
-    ).deleteOwnPortion(foodFingerprint: _fingerprint, label: 'Schüssel');
+    ).delete(foodFingerprint: _fingerprint, label: 'Schüssel');
     await _later(tester); // The delete goes on in the background.
 
     expect(await _names(_repo(phone.server, _me)), isEmpty);
@@ -130,10 +117,7 @@ void main() {
     final second = OfflinePhoneFirestore(server: server.server);
     expect(await _names(_repo(second, _me)), ['Schüssel 250']);
 
-    await first.deleteOwnPortion(
-      foodFingerprint: _fingerprint,
-      label: 'Schüssel',
-    );
+    await first.delete(foodFingerprint: _fingerprint, label: 'Schüssel');
     await _later(tester);
 
     // Own portions are read from the cache first and refreshed from the

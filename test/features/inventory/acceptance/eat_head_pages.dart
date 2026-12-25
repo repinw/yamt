@@ -328,7 +328,7 @@ Future<void> openMealOnlyToEat(WidgetTester tester, PreparedMeal meal) async {
     preparedMeals: [meal],
     openMealId: meal.id,
     extraOverrides: [
-      EatMemory().provide,
+      ...EatMemory().provide,
       appVersionProvider.overrideWithValue(const AsyncData('1.0.0+1')),
     ],
   );
