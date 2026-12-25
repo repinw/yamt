@@ -241,7 +241,7 @@ void main() {
     );
 
     expect(actions.consumedPortions, isNull);
-    expect(find.text('1 row open'), findsOneWidget);
+    expect(find.text('1\u00A0row open'), findsOneWidget);
   });
 
   testWidgets('the eat page closes and says so when the meal is gone', (
@@ -277,18 +277,12 @@ void main() {
     );
     await tester.tap(find.text('eat'));
     await tester.pumpAndSettle();
-    expect(
-      find.byKey(eatDockMainButtonKey),
-      findsOneWidget,
-    );
+    expect(find.byKey(eatDockMainButtonKey), findsOneWidget);
 
     repository.emit(const []);
     await tester.pumpAndSettle();
 
-    expect(
-      find.byKey(eatDockMainButtonKey),
-      findsNothing,
-    );
+    expect(find.byKey(eatDockMainButtonKey), findsNothing);
     expect(find.text('Meal is no longer in stock'), findsOneWidget);
   });
 

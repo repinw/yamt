@@ -108,7 +108,7 @@ void main() {
     expect(plan.bundleTotalPortions, 3);
   });
 
-  testWidgets('K86: the diary shows a plan made after the split as "1/3 '
+  testWidgets('K86: the diary shows a plan made after the split as "1 von 3 '
       'Portionen"', (tester) async {
     final world = await pumpSplit(tester, meals: [pfanne()]);
     await openMealPage(tester);
@@ -116,11 +116,14 @@ void main() {
     final fresh = await planForTomorrow(tester, world);
     final l10n = await AppLocalizations.delegate.load(const Locale('de'));
 
-    expect(diaryPlanPortionText(l10n, fresh, world.meal()), '1/3 Portionen');
+    expect(
+      diaryPlanPortionText(l10n, fresh, world.meal()),
+      '1 von 3 Portionen',
+    );
   });
 
   // The diary writes a share of a portion in its own way: "¾".
-  testWidgets('K86: the diary shows the old plan as "¾/3 Portionen" with '
+  testWidgets('K86: the diary shows the old plan as "¾ von 3 Portionen" with '
       '488 kcal', (tester) async {
     final world = await pumpSplit(tester, meals: [pfanne()]);
     final old = await planForTomorrow(tester, world);
@@ -132,6 +135,6 @@ void main() {
     final kept = world.plans.plans.single;
     expect(kept.id, old.id);
     expect(kept.totalKcal.round(), 488);
-    expect(diaryPlanPortionText(l10n, kept, world.meal()), '¾/3 Portionen');
+    expect(diaryPlanPortionText(l10n, kept, world.meal()), '¾ von 3 Portionen');
   });
 }
