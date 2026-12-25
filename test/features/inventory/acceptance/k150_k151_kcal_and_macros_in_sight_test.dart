@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_confirm_dialog.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_when_menu.dart';
@@ -13,7 +14,13 @@ import 'eat_dock_harness.dart';
 import 'eat_head_handles.dart';
 import 'eat_head_pages.dart' show phone, speisequark;
 import 'split_harness.dart'
-    show StreamingMeals, chooseNumber, splitBrief, tapSplitButton;
+    show
+        StreamingMeals,
+        chooseNumber,
+        splitBrief,
+        splitCloseKey,
+        splitTap,
+        tapSplitButton;
 
 // Sources: K150 and K151 in lib/features/inventory/CRITERIA.md (#1062,
 // second phone test, findings 4, 7, 10, 12, 18 and the note on "Anders
@@ -332,6 +339,76 @@ void main() {
       expect(expectKcalAndMacrosInSight(tester), KcalBranch.headFits);
       expect(pageScrolled(tester), 0);
     });
+
+    for (final done in [true, false]) {
+      testWidgets('K151: "Anders teilen" ${done ? 'done' : 'cancelled'} with '
+          'the keyboard open, after I scrolled by hand: the page '
+          '${done ? 'stands at its head' : 'stays where I read'}', (
+        tester,
+      ) async {
+        phone(tester);
+        final meals = StreamingMeals([chili()]);
+        await openMealPage(tester, chili(), mealsStore: meals);
+        await raiseKeyboard(tester);
+        await scrollPart(tester, 100);
+        final scrolled = pageScrolled(tester);
+        expect(scrolled, greaterThan(20), reason: 'scrolled by hand');
+        await openPortionList(tester);
+        await pickPortion(tester, 'Anders teilen');
+        await splitBrief(tester);
+        await lowerKeyboard(tester);
+        if (done) {
+          await chooseNumber(tester, 2);
+          await tapSplitButton(tester, 2);
+        } else {
+          await splitTap(tester, find.byKey(splitCloseKey));
+        }
+        await dockSettle(tester);
+        await raiseKeyboard(tester);
+
+        if (done) {
+          expect(expectKcalAndMacrosInSight(tester), KcalBranch.headFits);
+          expect(pageScrolled(tester), 0);
+        } else {
+          expect(pageScrolled(tester), closeTo(scrolled, 1));
+        }
+      });
+    }
+
+    for (final keep in [true, false]) {
+      testWidgets('K151: the delete question of my own portion, answered '
+          '"${keep ? 'Behalten' : 'Löschen'}" while the keyboard went down '
+          'and came back, after I scrolled by hand: the page stays', (
+        tester,
+      ) async {
+        phone(tester);
+        final memory = EatMemory()
+          ..seedOwn('Haferflocken', label: 'Schüssel', weight: 250);
+        await openItemPage(
+          tester,
+          stockFood('Haferflocken', id: 'hafer', weight: '500 g', serving: 40),
+          memory: memory,
+        );
+        await raiseKeyboard(tester);
+        await scrollPart(tester, 200);
+        final scrolled = pageScrolled(tester);
+        expect(scrolled, greaterThan(20), reason: 'scrolled by hand');
+        await openPortionList(tester);
+        await tester.tap(find.byKey(eatDockPortionDeleteKey('Schüssel')));
+        await dockSettle(tester);
+        await lowerKeyboard(tester);
+        expect(find.byKey(AppConfirmDialog.safeKey), findsOneWidget);
+        await tester.tap(
+          find.byKey(
+            keep ? AppConfirmDialog.safeKey : AppConfirmDialog.deedKey,
+          ),
+        );
+        await dockSettle(tester);
+        await raiseKeyboard(tester);
+
+        expect(pageScrolled(tester), closeTo(scrolled, 1));
+      });
+    }
 
     testWidgets('K151: a food, opened ready, not scrolled: I open the list '
         'and tap "+ Neue Portion": the kcal and the macros stand above the '
