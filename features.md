@@ -303,14 +303,16 @@ and feature description docs. This is product-facing; architecture rules stay in
 - The eat page has no ruler. A tap on a food opens the amount at once: a
   dock directly above the keyboard holds one number (selected, so typing
   replaces it), a portion list beside it, the bin where the page has one,
-  and the main button with its kcal. The picture sits in the top right
-  corner; the day and meal stand at the top left next to the close button.
+  and the main button. The top row with close, day and meal, and "Planen"
+  stays in place. Below it scroll the picture with the kcal, the name, the
+  three macros and the table; when the keyboard opens, the page moves so
+  that the kcal and the macros stand above the dock.
   Tapping the main button saves at once; the first back closes only the
   keyboard. Opening a diary entry or a plan leaves the keyboard closed until
   a tap on the number.
 - The portion list opens upwards: "Gramm" (or "Milliliter", "Stück"), the
-  named portions and, for a known package size, "¼ Packung", "½ Packung" and
-  "Packung", all from small to large, then "Zuletzt", "Alles" and "+ Neue
+  named portions and, for a known package size (never for an AI estimate),
+  "¼ Packung", "½ Packung" and "Packung", all from small to large, then "Zuletzt", "Alles" and "+ Neue
   Portion". A portion counts the number in it: 2 × "Klein (90 g)" is 180 g.
   Rows with more than the Vorrat has are left out. The page starts with what
   was eaten last time in the portion it was counted in, else the smallest
