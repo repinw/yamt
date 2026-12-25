@@ -54,7 +54,7 @@ class _RecipeGuidedPageState extends ConsumerState<RecipeGuidedPage> {
   var _page = 0;
 
   RecipeEditorController get _controller =>
-      ref.read(recipeEditorControllerProvider(_editorId, null).notifier);
+      ref.read(recipeEditorControllerProvider(_editorId).notifier);
 
   @override
   void dispose() {
@@ -80,7 +80,7 @@ class _RecipeGuidedPageState extends ConsumerState<RecipeGuidedPage> {
       _controller.addLine(.steps, _step.text);
       _step.clear();
     }
-    await RecipeEditorFlow.save(context, _controller, isNew: true);
+    await RecipeEditorFlow.save(context, _controller);
   }
 
   Future<void> _confirmClose() async {
@@ -107,16 +107,13 @@ class _RecipeGuidedPageState extends ConsumerState<RecipeGuidedPage> {
 
   @override
   Widget build(BuildContext context) {
-    final provider = recipeEditorControllerProvider(_editorId, null);
+    final provider = recipeEditorControllerProvider(_editorId);
     // A scan or paste names the recipe while it has no name; the field shows
     // it.
-    ref.listen(provider.select((editor) => editor.value?.draft.name), (
-      _,
-      name,
-    ) {
-      if (name != null && _name.text != name) _name.text = name;
+    ref.listen(provider.select((editor) => editor.draft.name), (_, name) {
+      if (_name.text != name) _name.text = name;
     });
-    final editor = ref.watch(provider).requireValue!;
+    final editor = ref.watch(provider);
     // The main button of the last page names itself by a step that is typed
     // but not added yet too.
     return ListenableBuilder(

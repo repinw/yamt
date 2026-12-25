@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_controller.dart';
+import 'package:yamt/features/cookbook_new/presentation/controllers/shown_recipe.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -13,12 +14,14 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// one ingredient) or the cooking page of a recipe.
 abstract final class RecipeCookFlow {
   /// Opens the cooking page of the cook [run] of the recipe [recipeId]
-  /// once its lines are assigned, else "Zuweisen" for [portions] portions.
+  /// once its lines are assigned, else "Zuweisen" for [portions] portions of
+  /// the shown Fassung.
   ///
   /// Nothing waits for the push: its future only ends on a pop, and "Zum
   /// Kochbuch" leaves the cooking page with a go.
   static void open({
     required BuildContext context,
+    required WidgetRef ref,
     required String recipeId,
     required CookRun? run,
     required int portions,
@@ -33,6 +36,7 @@ abstract final class RecipeCookFlow {
           recipeId,
           runId: run == null || run.needsAssigning ? null : run.id,
           portions: portions,
+          versionId: _shownVersionId(ref, recipeId),
         ),
       ),
     );
@@ -43,6 +47,7 @@ abstract final class RecipeCookFlow {
   /// The tap itself chooses no Vorrat item.
   static void openLine({
     required BuildContext context,
+    required WidgetRef ref,
     required String recipeId,
     required int? line,
     required int portions,
@@ -52,10 +57,18 @@ abstract final class RecipeCookFlow {
     }
     unawaited(
       context.push<void>(
-        AppRoutes.homeCookPath(recipeId, portions: portions, line: line),
+        AppRoutes.homeCookPath(
+          recipeId,
+          portions: portions,
+          line: line,
+          versionId: _shownVersionId(ref, recipeId),
+        ),
       ),
     );
   }
+
+  static String? _shownVersionId(WidgetRef ref, String recipeId) =>
+      ref.read(shownRecipeProvider(recipeId)).value?.versionId;
 
   /// Cooks the Vorlage [recipeId] as the recipe page shows it now and
   /// replaces the page with the "Gekocht" step. A failure says so and stays.

@@ -53,7 +53,7 @@ class RecipeView {
   /// The recipe as the page shows it; a Vorlage as one ingredient per food.
   final PreparedMeal recipe;
 
-  /// The recipe as it is saved.
+  /// The recipe as it is saved, the Original.
   final PreparedMeal saved;
 
   /// The portions to cook.
@@ -74,9 +74,10 @@ class RecipeView {
   /// foods as ingredients.
   bool get isVorlage => saved.recipeIngredients.isEmpty;
 
-  /// The AI's estimate per portion while it fits the saved ingredient lines
-  /// and portions; `null` before it comes and after they change.
-  RecipeEstimate? get estimate => saved.fittingRecipeEstimate;
+  /// The AI's estimate per portion of the shown [recipe] while it fits its
+  /// ingredient lines and portions; `null` before it comes and after they
+  /// change.
+  RecipeEstimate? get estimate => recipe.fittingRecipeEstimate;
 
   /// The [estimate] of one portion as its food label shows it: energy, fat,
   /// carbohydrates, and protein, in whole kcal and grams, since the AI only

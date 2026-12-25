@@ -17,9 +17,10 @@ import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dar
 
 /// The recipe [recipeId] from [templates] with its ingredients for
 /// [portions] (`null` for its own) and their Vorrat [items], or `null` when
-/// the recipe is gone. It loads and fails with [templates] and [items]. A
-/// recipe with a running cook run takes its [runPortions] instead; a Vorlage
-/// has no cook run.
+/// the recipe is gone. It loads and fails with [templates] and [items]. The
+/// page shows [shown] instead of the stored recipe, such as a Fassung of it. A
+/// recipe with a running cook run takes its [runPortions]; a Vorlage has
+/// neither.
 ///
 /// An ingredient takes the items the recipe saved that can still supply it,
 /// else the best match.
@@ -31,6 +32,7 @@ AsyncValue<RecipeView?> buildRecipeView({
   required String localeCode,
   required int? portions,
   int? runPortions,
+  PreparedMeal? shown,
 }) {
   for (final async in [templates, items]) {
     if (async case AsyncError(:final error, :final stackTrace)) {
@@ -48,7 +50,7 @@ AsyncValue<RecipeView?> buildRecipeView({
     return const AsyncData(null);
   }
   final isVorlage = stored.recipeIngredients.isEmpty;
-  final recipe = isVorlage ? vorlageAsRecipe(stored, parser) : stored;
+  final recipe = isVorlage ? vorlageAsRecipe(stored, parser) : shown ?? stored;
   // A Vorlage food is sized from its own amount, as cooking takes it.
   final vorlageFoodByLine = {
     if (isVorlage)
@@ -56,7 +58,7 @@ AsyncValue<RecipeView?> buildRecipeView({
   };
   // A recipe needs at least one portion to scale from.
   final basePortions = max(1, recipe.totalPortions);
-  final chosen = (isVorlage ? null : runPortions) ?? portions ?? basePortions;
+  final chosen = runPortions ?? portions ?? basePortions;
 
   return AsyncData(
     RecipeView(

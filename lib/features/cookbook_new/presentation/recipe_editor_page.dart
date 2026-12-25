@@ -4,9 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
-import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/widgets/app_state_views.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_editor_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/'
@@ -14,13 +12,16 @@ import 'package:yamt/features/cookbook_new/presentation/models/'
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'free_cooking_discard_dialog.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'recipe_edit_view.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_editor_form.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_flow_top_bar.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Writes a new recipe, or changes the saved recipe [recipeId]: photo, name,
-/// portions, ingredient lines, and steps.
+/// Writes a new recipe: photo, name, portions, ingredient lines, and steps.
+/// With [recipeId] it is "Bearbeiten" of that saved recipe
+/// ([RecipeEditView]).
 class RecipeEditorPage extends ConsumerStatefulWidget {
   /// Creates the editor; a new recipe without [recipeId].
   const new({
@@ -49,9 +50,9 @@ class RecipeEditorPage extends ConsumerStatefulWidget {
 }
 
 class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage> {
-  /// This editor's own draft: a new recipe's editor never shares it with
-  /// another one, such as one that a shared text opens on top.
-  late final String _editorId = widget.recipeId ?? const Uuid().v4();
+  /// This editor's own draft: it never shares it with another one, such as
+  /// one that a shared text opens on top.
+  final String _editorId = const Uuid().v4();
 
   /// Whether a typed line waits in a field that adds lines. Only what
   /// depends on it listens, so typing does not rebuild the fields.
@@ -77,45 +78,24 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final recipeId = widget.recipeId;
+    // A saved recipe has its own page: the lines become a Fassung.
+    if (recipeId != null) return RecipeEditView(recipeId: recipeId);
     final recipeUrl = widget.args.recipeUrl;
     final sharedText = widget.args.sharedText;
-    final provider = recipeEditorControllerProvider(_editorId, recipeId);
-    final value = ref.watch(provider);
-    final editor = value.asData?.value;
-    final isBusy = editor?.isBusy ?? false;
-    final body = value.when(
-      data: (editor) => editor == null
-          ? Padding(
-              padding: const EdgeInsets.all(AppSpacing.xxl),
-              child: Text(
-                l10n.recipeNotFound,
-                key: RecipeEditorPage.notFoundKey,
-                textAlign: TextAlign.center,
-              ),
-            )
-          : RecipeEditorForm(
-              editorId: _editorId,
-              recipeId: recipeId,
-              args: widget.args,
-              onPendingChanged: (pending) => _hasPendingLine.value = pending,
-            ),
-      error: (_, _) => AppErrorRetryView(
-        retryButtonKey: RecipeEditorPage.retryKey,
-        message: l10n.recipeLoadFailed,
-        retryLabel: l10n.inventoryRetryAction,
-        onRetry: () => ref.invalidate(provider),
-      ),
-      loading: () => const AppLoadingView(),
-    );
+    final editor = ref.watch(recipeEditorControllerProvider(_editorId));
+    final isBusy = editor.isBusy;
 
     // A scan or a save finishes before the page closes, and leaving unsaved
     // input asks first.
     return ValueListenableBuilder<bool>(
       valueListenable: _hasPendingLine,
-      child: body,
+      child: RecipeEditorForm(
+        editorId: _editorId,
+        args: widget.args,
+        onPendingChanged: (pending) => _hasPendingLine.value = pending,
+      ),
       builder: (context, hasPendingLine, body) {
-        final hasUnsaved =
-            hasPendingLine || (editor?.draft.hasChanges ?? false);
+        final hasUnsaved = hasPendingLine || editor.draft.hasChanges;
         return PopScope(
           canPop: !isBusy && !hasUnsaved,
           onPopInvokedWithResult: (didPop, _) {
@@ -141,8 +121,7 @@ class _RecipeEditorPageState extends ConsumerState<RecipeEditorPage> {
                       ),
                       _ when sharedText != null =>
                         l10n.recipeEditorSharedKicker,
-                      _ when recipeId == null => l10n.cookbookNewRecipeTitle,
-                      _ => l10n.recipeEditorEditTitle,
+                      _ => l10n.cookbookNewRecipeTitle,
                     },
                   ),
                   Expanded(child: body!),

@@ -130,7 +130,6 @@ RecipeVersionContent recipeVersionContent({
       for (final line in kept)
         RecipeEditorLine(
           text: line.text,
-          saved: line.text,
           weight: _scaled(base.recipeLineWeights[line.before], line.factor),
         ),
     ]),

@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:meta/meta.dart';
+import 'package:yamt/features/cookbook_new/domain/recipe_difference.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
@@ -95,6 +96,24 @@ class RecipeVersion {
     recipeAiAssignment: assignment,
   );
 
+  /// The version with the [name], changed at [updatedAt].
+  RecipeVersion renamed(String name, DateTime updatedAt) => RecipeVersion(
+    id: id,
+    recipeId: recipeId,
+    name: name,
+    createdAt: createdAt,
+    updatedAt: updatedAt,
+    portions: portions,
+    ingredients: ingredients,
+    originals: originals,
+    steps: steps,
+    ignoredIngredients: ignoredIngredients,
+    lineWeights: lineWeights,
+    amountConversions: amountConversions,
+    estimate: estimate,
+    assignment: assignment,
+  );
+
   /// The version with what [change] makes of [recipe] as this version has
   /// it: the estimate, the line weights, and the assignment, which are what
   /// the AI answers. `null` when [change] changes nothing.
@@ -152,3 +171,47 @@ class RecipeVersion {
   @override
   int get hashCode => const DeepCollectionEquality().hash(_props);
 }
+
+/// The versions of the recipe [recipeId] among [versions], the oldest first.
+List<RecipeVersion> recipeVersionsOf(
+  Iterable<RecipeVersion> versions,
+  String recipeId,
+) => versions.where((version) => version.recipeId == recipeId).sorted((a, b) {
+  final byAge = a.createdAt.compareTo(b.createdAt);
+  return byAge != 0 ? byAge : a.id.compareTo(b.id);
+});
+
+/// What [version] changes against its recipe [original]. The cook wrote its
+/// amounts, so one counts as changed as soon as it differs.
+RecipeDifference recipeVersionDifference(
+  PreparedMeal original,
+  RecipeVersion version,
+) => recipeContentDifference(
+  original,
+  portions: version.portions,
+  ingredients: version.ingredients,
+  originals: version.originals,
+  steps: version.steps,
+);
+
+/// What the content of a version changes against its recipe [original], as
+/// [recipeVersionDifference] says it, also before it is saved.
+RecipeDifference recipeContentDifference(
+  PreparedMeal original, {
+  required int portions,
+  required List<String> ingredients,
+  required List<String?> originals,
+  required List<String> steps,
+}) => recipeDifference(
+  original: original,
+  portions: portions,
+  lines: [
+    for (final (index, text) in ingredients.indexed)
+      RecipeDifferenceLine(
+        text: text,
+        original: originals.elementAtOrNull(index),
+      ),
+  ],
+  steps: steps,
+  tolerance: 0,
+);

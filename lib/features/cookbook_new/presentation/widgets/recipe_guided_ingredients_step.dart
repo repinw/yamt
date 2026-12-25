@@ -61,6 +61,7 @@ class RecipeGuidedIngredientsStep extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final lines = editor.draft.ingredients;
+    final listKey = GlobalObjectKey(addController);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
@@ -76,8 +77,14 @@ class RecipeGuidedIngredientsStep extends StatelessWidget {
           addTooltip: l10n.cookbookGuidedAddIngredient,
           onAdd: onAdd,
           autofocus: true,
+          listBelowKey: listKey,
         ),
-        RecipeLineList(lines: lines, onChanged: onChanged, onRemove: onRemove),
+        RecipeLineList(
+          key: listKey,
+          lines: lines,
+          onChanged: onChanged,
+          onRemove: onRemove,
+        ),
         if (editor.split case final split?)
           RecipeSplitNote(count: split.count, onMerge: onMerge)
         else if (lines.isNotEmpty)

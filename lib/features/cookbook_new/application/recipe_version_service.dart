@@ -1,4 +1,3 @@
-import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
@@ -50,15 +49,7 @@ class RecipeVersionService {
 
   /// The versions of the recipe [recipeId], the oldest first.
   Future<List<RecipeVersion>> ofRecipe(String recipeId) async =>
-      _ofRecipe(await _versions.readAll(), recipeId);
-
-  List<RecipeVersion> _ofRecipe(
-    List<RecipeVersion> versions,
-    String recipeId,
-  ) => versions.where((version) => version.recipeId == recipeId).sorted((a, b) {
-    final byAge = a.createdAt.compareTo(b.createdAt);
-    return byAge != 0 ? byAge : a.id.compareTo(b.id);
-  });
+      recipeVersionsOf(await _versions.readAll(), recipeId);
 
   /// Saves [content] as a new version [name] of [recipe] and returns it. The
   /// AI is asked for what [content] needs, without waiting for it.
@@ -88,10 +79,9 @@ class RecipeVersionService {
     required RecipeVersionContent content,
     required String name,
   }) async {
-    RecipeVersion? saved;
-    await _versions.change(
+    final changed = await _change(
       version.id,
-      (stored) => saved = _version(
+      (stored) => _version(
         content,
         id: stored.id,
         recipeId: stored.recipeId,
@@ -100,12 +90,22 @@ class RecipeVersionService {
         updatedAt: _clock(),
       ),
     );
-    final changed = saved;
-    if (changed == null) {
-      throw StateError('The recipe version ${version.id} is gone.');
-    }
     _askAi(changed, content);
     return changed;
+  }
+
+  /// Writes only the [name] onto [version] as it is stored now, so what came
+  /// meanwhile stays, and returns it. Throws as [saveOnto].
+  Future<RecipeVersion> rename(RecipeVersion version, String name) =>
+      _change(version.id, (stored) => stored.renamed(name, _clock()));
+
+  Future<RecipeVersion> _change(
+    String id,
+    RecipeVersion Function(RecipeVersion stored) change,
+  ) async {
+    RecipeVersion? changed;
+    await _versions.change(id, (stored) => changed = change(stored));
+    return changed ?? (throw StateError('The recipe version $id is gone.'));
   }
 
   /// Deletes [version]; what else belongs to one version goes here too.
@@ -115,7 +115,10 @@ class RecipeVersionService {
   /// [restore]; what else belongs to the versions of a recipe goes here too.
   /// It asks the server for them, as the local cache may hold only some.
   Future<List<RecipeVersion>> deleteOfRecipe(String recipeId) async {
-    final versions = _ofRecipe(await _versions.readAllFromServer(), recipeId);
+    final versions = recipeVersionsOf(
+      await _versions.readAllFromServer(),
+      recipeId,
+    );
     if (versions.isNotEmpty) {
       await _versions.delete([for (final version in versions) version.id]);
     }

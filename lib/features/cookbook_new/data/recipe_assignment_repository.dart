@@ -52,9 +52,10 @@ class RecipeAssignmentRepository {
 
   /// Assigns the recipe [name] with the ingredient [lines] and the [steps].
   /// The result carries the [recipeAssignmentKey] of [lines] and [steps].
-  /// Throws when the request fails; a [FormatException] says the answer
-  /// cannot be used, as when it has another shape, does not give one entry
-  /// per step, or names a line twice in one step.
+  /// A line named more than once in one step counts once, at its first
+  /// mention. Throws when the request fails; a [FormatException] says the
+  /// answer cannot be used, as when it has another shape, does not give one
+  /// entry per step, or names a line the recipe does not have.
   Future<RecipeAiAssignment> loadAssignment({
     required String name,
     required List<String> lines,
@@ -110,9 +111,12 @@ class RecipeAssignmentRepository {
           _ => throw FormatException('Bad recipe assignment step line: $line'),
         },
     ];
-    if (stepLines.map((line) => line.line).toSet().length != stepLines.length) {
-      throw FormatException('Recipe assignment names a line twice: $used');
-    }
-    return RecipeStepAssignment(lines: stepLines);
+    final named = <int>{};
+    return RecipeStepAssignment(
+      lines: [
+        for (final line in stepLines)
+          if (named.add(line.line)) line,
+      ],
+    );
   }
 }
