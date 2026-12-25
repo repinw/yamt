@@ -169,7 +169,8 @@ and feature description docs. This is product-facing; architecture rules stay in
 - Meal sections for breakfast, lunch, dinner, and snacks.
 - Tapping a logged entry opens its item details in the food label look of
   the eat page: image, brand and name, the nutrition label per 100 g or ml
-  and for the eaten amount, and the amount on the ruler. The main button
+  and for the eaten amount, and the number and portion list of the eat page's
+  dock. The main button
   "Nochmal" logs the food again; when the Vorrat holds the food (the
   entry's own pack, a pack with its barcode, or one with its name and
   brand), it first asks "Vom Vorrat abziehen?" with the packs to pick from,
@@ -184,7 +185,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   meal's portions offer only removing. The day
   and meal menu top right moves the entry at once. A changed amount moves the stock
   of a Vorrat entry too, and every change offers an undo. Prepared meals and
-  combined entries list their foods instead of the ruler.
+  combined entries list their foods and have no amount field.
 - Quick-eat flow from inventory, prepared meals, or AI/manual product entry.
   Its actions open from the "Essen" button of the bar: barcode
   first, then Vorrat, quick entry, AI, and search. On a future day a food
@@ -299,26 +300,28 @@ and feature description docs. This is product-facing; architecture rules stay in
   and removes a pause.
 - The main button of the eat page says "Ins Tagebuch", and "Einplanen" on a
   future day.
-- The amount on the eat page of a food in grams or milliliters reads
-  "count × weight of one portion": a wheel with the count in half steps (a
-  tap types any count, such as 1,3), "×", the weight field with the
-  portion's name under it, and the sum on the right. The ruler shows the
-  sum; with a named portion it snaps to half portions, without one it moves
-  freely. Weights take one decimal (37,5 g); the Vorrat takes them rounded
-  to whole grams. A typed weight keeps the count; a weight that is not the
-  named portion's own drops the name. The page starts with what was eaten
-  last time, else the smallest named portion, else one package or what is
-  left of it.
-- A food counted in pieces reads the same way, "count × weight of one
-  piece": the wheel counts whole pieces (a typed count too), or half pieces
-  when the Vorrat keeps parts of a piece, and ends at the pieces in stock
-  (a typed count over the stock takes all of it). The weight field has the
-  piece size ("M") or "Stück" under it and switches between g and ml; the
-  sum is on the right. The ruler moves the pieces; the piece size chips and
-  "+ als Stückgröße merken" sit under it.
-- One row of chips under the ruler scrolls sideways: "Zuletzt", the
-  product's serving ("Portion" when it has no name), named portions, other
-  learned amounts, ¼ and ½ of the package, and "Alles".
+- The eat page has no ruler. A tap on a food opens the amount at once: a
+  dock directly above the keyboard holds one number (selected, so typing
+  replaces it), a portion list beside it, the bin where the page has one,
+  and the main button with its kcal. The picture sits in the top right
+  corner; the day and meal stand at the top left next to the close button.
+  Tapping the main button saves at once; the first back closes only the
+  keyboard. Opening a diary entry or a plan leaves the keyboard closed until
+  a tap on the number.
+- The portion list opens upwards: "Gramm" (or "Milliliter", "Stück"), the
+  named portions and, for a known package size, "¼ Packung", "½ Packung" and
+  "Packung", all from small to large, then "Zuletzt", "Alles" and "+ Neue
+  Portion". A portion counts the number in it: 2 × "Klein (90 g)" is 180 g.
+  Rows with more than the Vorrat has are left out. The page starts with what
+  was eaten last time in the portion it was counted in, else the smallest
+  portion. A cooked meal counts in "Portion" (and grams when it was weighed).
+- "+ Neue Portion" opens a name and an amount in the dock. A named portion
+  is saved for the food, for the user only; the same name again replaces it.
+  A food counted in pieces gets its weight per piece here.
+- More than the Vorrat holds shows "Nur noch 97 g da" above the number and
+  locks the main button. A food from the search that is not in the Vorrat has
+  no limit. A drink without a package size reads "Je 100 ml" and counts in
+  ml.
 - A diary entry eaten as a named portion reads "2× 40 g Brotscheibe"; other
   entries show the sum.
 - On a future day, a Vorrat item or a cooked meal is saved as a plan, with
@@ -865,7 +868,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   the whole dish, afterwards for what is left ("2 von 4 Portionen"), and the
   whole dish counts as that weight scaled to all portions. The weighing is
   stored for the household like one on the eat page: grams per portion, the
-  grams of the amount ruler, the "Je 100 g" column and the grams in the Vorrat
+  grams of the portion list, the "Je 100 g" column and the grams in the Vorrat
   row follow it. A portion stays its share of the meal's nutrients, so its
   kcal and the diary entries made before do not change. Pieces, a meal in
   the pot and an eaten-up meal have no "Gewicht ändern".
@@ -1060,7 +1063,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   enough), with quick phrases such as "large portion". The server prompt
   template `food-estimate-template` can change without an app release.
 - The AI result opens on the eat page: photo, name, nutrition label, amount
-  ruler with the estimated portion, the ingredients with grams and kcal, and
+  the dock with the estimated portion, the ingredients with grams and kcal, and
   lean / normal / rich chips that shift the energy. Confirm logs the food
   when opened from the diary and adds it to the Vorrat otherwise, with no
   Vorrat page after it. In the Vorrat the "Ins Tagebuch" icon beside the

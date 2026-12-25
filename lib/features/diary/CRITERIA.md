@@ -2727,6 +2727,10 @@ and the safe button "Weiter bearbeiten".
 And: saving the amount closes the page without a question, as today.
 Must not: 80 g is lost without the question; an X on the question; a
 button "OK", "Ja" or "Abbrechen".
+Changed 2026-12-23 (section "Essen-Seite aus dem Tagebuch", AM1): the
+amount is now typed into the number, or picked in the portion list; the
+ruler is gone. The rows above hold unchanged, also when the keyboard is
+open as I tap X.
 
 Open questions for the user (Rückfrage vor Datenverlust):
 
@@ -3631,3 +3635,138 @@ Given: the fake server would answer for every name.
 | a recipe "Hähnchen mit Reis" eaten                                  | nothing named so                            | the recipe's photo, else "H" | nothing |
 
 M69 (Look): in the view "Balken", the grey surface behind the drawn icon of a planned entry is a rounded square that follows the dashed frame (M48, I1), like the icon surfaces everywhere else, never a circle; size, paleness, the first letter of M48 and a planned entry with a photo stay as they are. Source: session, phone test 2026-12-23, user may object (the circle inside the dashed square looks untidy).
+
+## Essen-Seite aus dem Tagebuch (2026-12-23)
+
+The diary entry page and the plan page get the new amount of the eat page:
+no ruler, a number with a portion list, docked above the keyboard. The
+shared rules, the words "dock" and "portion list", and all sources are in
+`lib/features/inventory/CRITERIA.md`, section "Essen-Seite: Menge sofort
+offen, ohne Regler" (K101–K119). This section holds only what differs on
+the two diary pages.
+
+Sources: **User 2026-12-23** ("oder doch besser nein, also bei nur ansehen
+wie aus dem tagebuch nicht": from the diary the keyboard stays closed until
+I tap the number; "mülleimer auch mit tastatur": the bin of a diary entry
+stays left of the main button, also with the keyboard open); **Summary
+2026-12-23** (confirmed "sonst passt es"); **board G3** (diary entry
+"Haferflocken", keyboard closed, the main button "Speichern" after a
+change). Lines marked "proposal" are proposals of 2026-12-23; the user may
+object.
+
+#### AM1 – From the diary the keyboard stays closed until I tap the number
+Source: User 2026-12-23; board G3; inventory K103.
+Given: the diary entry "Haferflocken", 60 g, today, Frühstück.
+When: I tap it in the diary.
+Then: the page shows the number "60" with the field "Gramm" in the dock at
+the bottom; no keyboard is open and the number is not selected; the main
+button reads "Nochmal".
+When: I tap the number.
+Then: the keyboard opens and the whole number is selected.
+When: I type 80.
+Then: the main button reads "Speichern" with the kcal of 80 g, and "Planen"
+goes away as K59 (inventory) says.
+And: X with the changed amount asks first (D6).
+The entry counts as unchanged ("Nochmal") while its total stays the same
+and no other named portion is picked (session decision 2026-12-24, user may
+object):
+
+| On the entry "Brot", 2× "Brotscheibe" of 40 g (80 g), I … | Main button | Stock             |
+| ---------------------------------------------------------- | ----------- | ----------------- |
+| change nothing                                             | "Nochmal"   | –                 |
+| pick "Gramm", the number reads 80                          | "Nochmal"   | –                 |
+| pick another named portion "Kanten 80 g", 1                | "Speichern" | moves nothing     |
+| type 3                                                     | "Speichern" | as for any change |
+
+| Page from the diary       | On opening                           |
+| ------------------------- | ------------------------------------ |
+| a diary entry             | keyboard closed, number not selected |
+| a plan (plan page)        | keyboard closed, number not selected |
+
+#### AM2 – What the number and the portion list show on a diary entry
+Source: User 2026-12-23 (no ruler, from the diary too); board G3 (number
+and the field "Gramm"); the rows marked "proposal": proposal 2026-12-23,
+user may object.
+One row per way an entry comes into the diary (as in D2). The list of a
+diary entry holds, from the top: the unit of the entry; the portion the
+entry counted; the portions I named myself for this food (inventory K108);
+for an entry from the Vorrat also the portion of that item; and "+ Neue
+Portion" last (board G3). It does not hold the portions of the product data,
+which the entry does not keep. No "Zuletzt" and no "Alles" (proposal). An
+entry from the Vorrat gets only the portion of its item, no package rows
+("¼ Packung", "½ Packung", "Packung") (session decision 2026-12-24, user
+may object). An
+entry in pieces without a known weight shows only "Stück". (Changed
+2026-12-24, session decision, user may object: the list contents, "+ Neue
+Portion" for Milch and the KI estimate, and "Eier" with "Stück" only.)
+
+| How the entry came into the diary                                  | Number | Closed field          | List                                        | Source   |
+| ------------------------------------------------------------------ | ------ | --------------------- | ------------------------------------------- | -------- |
+| a product from the search, "Haferflocken" 60 g, product "Portion" 40 g | 60 | "Gramm"               | Gramm · + Neue Portion; no "Portion 40 g"   | G3; list: session decision 2026-12-24 |
+| eaten from the Vorrat, "Skyr Natur" 150 g, "Portion" 150 g         | 150    | "Gramm"               | Gramm · Portion 150 g · + Neue Portion      | G3       |
+| counted as 2× "Brotscheibe" of 40 g (80 g)                         | 2      | "Brotscheibe (40 g)"  | Gramm · Brotscheibe 40 g · + Neue Portion   | G3; field: proposal |
+| eaten from the Vorrat, "Milch" 200 ml                              | 200    | "Milliliter"          | Milliliter · + Neue Portion  | session decision 2026-12-24 |
+| 2 pieces of "Eier", no weight per piece known                      | 2      | "Stück"               | Stück; no "+ Neue Portion"   | session decision 2026-12-24 |
+| a KI estimate, eaten straight into the diary, 350 g                | 350    | "Gramm"               | Gramm · + Neue Portion       | session decision 2026-12-24 |
+| a plan eaten as planned                                            | as the row of its food | as that row   | as that row                  | proposal |
+| Schnelleintrag "Kuchen", 300 kcal                                  | none   | none                  | none; no keyboard            | proposal |
+| portions of a cooked meal of the Vorrat                            | none   | none                  | none; no keyboard            | proposal |
+| a combined meal or several-food entry                              | none   | none                  | none; its foods show as today | proposal |
+
+The amount shows in the counted portion only when it is a count of it in
+whole tenths; else it shows in "Gramm" (session decision 2026-12-24, user
+may object):
+
+| Entry                                   | Number | Closed field          |
+| --------------------------------------- | ------ | --------------------- |
+| 80 g counted as "Brotscheibe" of 40 g   | 2      | "Brotscheibe (40 g)"  |
+| 60 g counted as "Brotscheibe" of 40 g   | 1,5    | "Brotscheibe (40 g)"  |
+| 100 g counted as "Scheibe" of 33,3 g    | 100    | "Gramm"               |
+
+When: on the "Brotscheibe" entry I pick "Gramm".
+Then: the number reads 80 (inventory K106).
+When: on the "Skyr Natur" entry from the Vorrat I save 200 g.
+Then: the entry and its stock change together, as for every Eintrag mit
+Vorrat-Abzug.
+And: typing more than the entry and the Vorrat hold together shows the line
+of inventory K109 and locks the main button.
+
+#### AM3 – The bin of a diary entry stands left of the main button, also with the keyboard open
+Source: User 2026-12-23 ("mülleimer auch mit tastatur"); board G3; D2.
+Given: the entry "Haferflocken", 60 g; I tapped the number, the keyboard is
+open.
+Then: the bin "Eintrag entfernen" stands left of the main button in the
+dock.
+When: I tap it.
+Then: the keyboard closes and the question of D2 shows, as today.
+And: the same holds with the keyboard closed.
+
+#### AM4 – The plan page: number and portion list, no bin
+Source: User 2026-12-23 (from the diary: keyboard closed); inventory K101
+(no −/+ row), K111; proposal 2026-12-23, user may object, for the meal row
+and the card.
+Given: a plan of "Haferflocken", 60 g, for tomorrow.
+Then: the dock shows "60", "Gramm" and the main button "Wie geplant
+gegessen"; after I type 80 it reads "Plan speichern", as today.
+Given: a plan of 2 portions "Chili sin Carne" (380 g each).
+Then: the dock shows "2" with "Portion (380 g)"; the row "Portionen − 2 +"
+is gone.
+And: the card "Plan" with "Auch planen für…" and "Aus Plan entfernen" stays
+under the table and may lie behind the keyboard.
+And: a plan of cooked-meal portions takes whole portions only, as today:
+with 1,5 typed the main button cannot be tapped; more than the meal has left
+shows the line of inventory K109, e.g. "Nur noch 3 Portionen da", and locks
+the main button (session decision 2026-12-24, user may object).
+Must not: a bin in the dock of the plan page; "Anders teilen" in the list
+of a planned meal.
+
+#### AM5 – The top of the diary pages follows the eat page
+Source: User 2026-12-23 ("Foto 1, Ecke"; "Heute - snack wandert nach oben
+links neben x"); board G3; inventory K115, K58, K59.
+Given: the entry "Haferflocken" by "Kölln", with a product photo.
+Then: the top row reads, from the left: the close button, the pill "Heute ·
+Frühstück", and on the right "Planen" where the entry has it today
+(inventory K38: the single plan button, no arrow); the photo sits flush in
+the top right corner; the name stands large on the left with every word
+(inventory K58).
+Phone only: the placement with real product photos, as inventory K115.

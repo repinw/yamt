@@ -45,7 +45,8 @@ and inventory-backed calorie handoff context.
   readable.
 - Inventory pages, widgets, controllers, and presentation-only helpers.
 - Global food item matching and serving suggestion persistence used by
-  inventory flows.
+  inventory flows. It also keeps, per user, the portions the user named and
+  the amount eaten last (see Rules).
 - The receipt candidate order: own exact alias, others' exact alias, server
   hits in server order, then own and catalog hits with enough name overlap.
   A fit score only ranks inside the last group. The receipt search sends the
@@ -450,11 +451,23 @@ already documented as a reusable presentation surface.
   the eat sheet for a prepared meal and logs the eaten portions as one bundle
   entry.
 - `PreparedMealCover` and the receipt review sheets listed above.
+- `presentation/widgets/eat_sheet/eat_dock_amount.dart` (`EatDockAmount`,
+  `EatDockRow`): the amount of an eat page, one number with a portion list
+  beside it. A page builds it and passes it to
+  `EatPageScaffold(dockAmount:)`, which puts `EatDock` directly above the
+  keyboard (at the bottom of the page while the keyboard is closed): number,
+  portion list (`EatDockPortionField`, last row "+ Neue Portion" with
+  `EatDockNewPortion`), the optional bin, and the main button. The diary's
+  entry and plan pages build their own and take their portions from
+  `domain/eat_portions.dart` (`EatPortion`). `EatCornerPicture` and
+  `eatCornerNameStyle` put the picture in the top right corner. The eat page
+  has no amount ruler; `EatRuler` with `EatRulerMark` stays only for the
+  rows of a combined meal and the meal editor.
 - `presentation/widgets/eat_sheet/`: `InventoryItemEatSheetBody` (the eat
   page for one item, with header overrides, a custom second action, an
   optional trash button ("Aussortieren": the amount only, no reason), and a selection callback),
   `EatPageScaffold` (the day and meal control is optional; `onPlan` plans at once for that day and meal, `onPlanDays` adds an arrow that opens the days sheet, `planHidden` keeps the hidden plan button's place so the top row keeps its height), `EatPageHeader`, `EatLabelTable` (the diary's meal page uses it too; `EatLabelColumns`, eat_label_columns.dart, same folder, measures its columns, so numbers with their units and words stay whole at large text, labels move above the values when they no longer fit beside them, and the table keeps its arrangement while the amount changes),
-  `EatAmountRuler` with `EatRulerMark`, `EatSheetTextField`, `EatWhenMenu`
+  `EatSheetTextField`, `EatWhenMenu`
   with `showEatPlanDayPicker` (a date picker from today on; the diary's plan
   page, the stock add page, "Nochmal planen" on the diary entry page, and
   the Kochbuch's recipe plan use it),
@@ -480,6 +493,14 @@ already documented as a reusable presentation surface.
 
 ## Rules
 
+- Two kinds of document share `users/{uid}/global_food_item_serving_prefs`,
+  told apart by the item key. Per food (fingerprint, and global id when it
+  has one) one document keeps the total eaten last time, in g or ml, and the
+  name of the portion it was counted in; the eat page starts with it and
+  lists it as "Zuletzt". A portion the user names with "+ Neue Portion" is a
+  document of its own (item key `portion_…`, amount, unit, label), one per
+  food and name, read back by the food's fingerprint. It belongs to the user,
+  not to a pack or the household. The shared serving votes are separate.
 - After an eat that takes from the Vorrat and leaves the food at or below the
   "Fast leer" mark, the app asks "Vorrat ist bald leer, auf Einkaufsliste
   setzen?" and can put the food on the shopping list. It asks once until the food is
