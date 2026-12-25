@@ -18,8 +18,12 @@ class EatDockPortionField extends StatefulWidget {
     required this.label,
     required this.rows,
     required this.action,
+    required this.topRowKey,
     super.key,
   });
+
+  /// The top row of the page; the open list ends below it.
+  final GlobalKey topRowKey;
 
   /// Text of the closed field.
   final String label;
@@ -37,7 +41,6 @@ class EatDockPortionField extends StatefulWidget {
 
 class _EatDockPortionFieldState extends State<EatDockPortionField> {
   final _list = OverlayPortalController();
-  final _link = LayerLink();
   var _hasDeleteFailed = false;
 
   void _toggle() => setState(() {
@@ -81,40 +84,37 @@ class _EatDockPortionFieldState extends State<EatDockPortionField> {
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && _list.isShowing) setState(_list.hide);
       },
-      child: CompositedTransformTarget(
-        link: _link,
-        child: OverlayPortal(
-          controller: _list,
-          overlayChildBuilder: _buildList,
-          child: Semantics(
-            button: true,
-            child: Material(
-              key: const Key('eat_dock_portion_field'),
-              color: eatDockFieldColor(context),
+      child: OverlayPortal.overlayChildLayoutBuilder(
+        controller: _list,
+        overlayChildBuilder: _buildList,
+        child: Semantics(
+          button: true,
+          child: Material(
+            key: const Key('eat_dock_portion_field'),
+            color: eatDockFieldColor(context),
+            borderRadius: BorderRadius.circular(AppRadius.md),
+            child: InkWell(
+              canRequestFocus: false,
               borderRadius: BorderRadius.circular(AppRadius.md),
-              child: InkWell(
-                canRequestFocus: false,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                onTap: _toggle,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.xs,
-                  ),
-                  child: Row(
-                    spacing: AppSpacing.xs,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          widget.label,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            color: colors.ink,
-                          ),
+              onTap: _toggle,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: AppSpacing.md,
+                  vertical: AppSpacing.xs,
+                ),
+                child: Row(
+                  spacing: AppSpacing.xs,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        widget.label,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          color: colors.ink,
                         ),
                       ),
-                      Icon(Icons.expand_less_rounded, color: colors.ink),
-                    ],
-                  ),
+                    ),
+                    Icon(Icons.expand_less_rounded, color: colors.ink),
+                  ],
                 ),
               ),
             ),
@@ -124,14 +124,22 @@ class _EatDockPortionFieldState extends State<EatDockPortionField> {
     );
   }
 
-  Widget _buildList(BuildContext overlayContext) {
-    final field = context.findRenderObject()! as RenderBox;
-    // The list ends at the field and may reach up to the status bar. It is
-    // as wide as the field, and wider when a row would break, up to the left
+  // Built during layout, so the list follows the field while the keyboard
+  // moves it.
+  Widget _buildList(BuildContext overlayContext, OverlayChildLayoutInfo field) {
+    // The list ends at the field and may reach up to the top row. It is as
+    // wide as the field, and wider when a row would break, up to the left
     // edge of the screen.
-    final end = field.localToGlobal(Offset(field.size.width, 0));
+    final end = MatrixUtils.transformPoint(
+      field.childPaintTransform,
+      Offset(field.childSize.width, 0),
+    );
+    final topRow =
+        widget.topRowKey.currentContext!.findRenderObject()! as RenderBox;
     final room =
-        end.dy - MediaQuery.viewPaddingOf(overlayContext).top - AppSpacing.md;
+        end.dy -
+        topRow.localToGlobal(Offset(0, topRow.size.height)).dy -
+        AppSpacing.md;
     final action = widget.action;
 
     return Stack(
@@ -143,19 +151,17 @@ class _EatDockPortionFieldState extends State<EatDockPortionField> {
             onTap: () => setState(_list.hide),
           ),
         ),
-        CompositedTransformFollower(
-          link: _link,
-          targetAnchor: Alignment.topRight,
-          followerAnchor: Alignment.bottomRight,
-          offset: const Offset(0, -AppSpacing.tight),
+        Positioned(
+          right: field.overlaySize.width - end.dx,
+          bottom: field.overlaySize.height - end.dy + AppSpacing.tight,
           child: TextFieldTapRegion(
             child: EatDockPortionList(
               rows: widget.rows,
               errorText: _hasDeleteFailed
                   ? AppLocalizations.of(context)!.eatDockDeleteFailed
                   : null,
-              width: field.size.width,
-              maxWidth: math.max(field.size.width, end.dx - AppSpacing.md),
+              width: field.childSize.width,
+              maxWidth: math.max(field.childSize.width, end.dx - AppSpacing.md),
               // Room for one portion above the row of the action.
               maxHeight: math.max(2 * kMinInteractiveDimension, room),
               onPick: (row) => _pick(row.onPick),

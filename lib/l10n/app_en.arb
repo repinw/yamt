@@ -2732,7 +2732,15 @@
       }
     }
   },
-  "diaryPlanAcceptLaterHint": "From the planned day on",
+  "diaryPlanAcceptFromHint": "Possible from {date}",
+  "@diaryPlanAcceptFromHint": {
+    "description": "Hint under the accept-plan option when the plan can only be eaten from a later day. {date} is the already formatted short date, e.g. 26. Dec.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
   "diaryPlanAcceptAllAction": "Eat all as planned",
   "diaryPlansAccepted": "{count, plural, =1{1 plan eaten} other{{count} plans eaten}}",
   "@diaryPlansAccepted": {

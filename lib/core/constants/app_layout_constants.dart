@@ -94,7 +94,7 @@ abstract final class AppDurations {
   static const Duration snackBar = Duration(seconds: 4);
 
   /// Without a key for this long, typing counts as done.
-  static const Duration typingPause = Duration(seconds: 1);
+  static const Duration typingPause = Duration(seconds: 3);
 
   /// How long a soft spring motion takes to settle.
   static const Duration spring = Duration(milliseconds: 600);

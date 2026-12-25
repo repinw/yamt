@@ -53,7 +53,7 @@ bool eatHeadUsesRows(BuildContext context) {
 /// Whether in rows each value stands below its word, because a word and the
 /// largest value do not fit on one line. Side by side a longer value would
 /// break the word and make the head higher while the amount is typed.
-bool _stacksValues(BuildContext context, {required bool showsEnergy}) {
+bool _stacksValues(BuildContext context) {
   final l10n = AppLocalizations.of(context)!;
   final number = NumberFormat.decimalPattern(l10n.localeName);
   final inner =
@@ -72,12 +72,11 @@ bool _stacksValues(BuildContext context, {required bool showsEnergy}) {
         l10n.caloriesCarbsLabel,
         l10n.caloriesProteinLabel,
       ].any((word) => tooWide(word, grams, _wordStyle(context))) ||
-      showsEnergy &&
-          tooWide(
-            l10n.caloriesNutritionTableEnergy,
-            '${number.format(_widestKcal)} ${l10n.caloriesUnitKcal}',
-            _energyStyle(context),
-          );
+      tooWide(
+        l10n.caloriesNutritionTableEnergy,
+        '${number.format(_widestKcal)} ${l10n.caloriesUnitKcal}',
+        _energyStyle(context),
+      );
 }
 
 TextStyle _valueStyle(BuildContext context) => context
@@ -107,24 +106,25 @@ class EatHeadMacros extends StatelessWidget {
   const new({
     required this.facts,
     required this.asRows,
-    required this.showsEnergy,
+    this.energyKey,
     super.key,
   });
 
   /// The rows of the nutrition table.
   final List<NutritionFactsRow> facts;
 
-  /// Whether the macros stand one under the other.
+  /// Whether the macros stand one under the other. The kcal then stand as a
+  /// first row, since no strip shows them.
   final bool asRows;
 
-  /// Whether the kcal stand as a first row, where no strip shows them.
-  final bool showsEnergy;
+  /// Key of that row, by which the page finds the kcal.
+  final Key? energyKey;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final accents = MetricAccentColors.of(context);
-    final stacks = asRows && _stacksValues(context, showsEnergy: showsEnergy);
+    final stacks = asRows && _stacksValues(context);
     final cells = [
       for (final (id, label, color) in [
         ('fat', l10n.caloriesFatLabel, accents.fat),
@@ -141,7 +141,7 @@ class EatHeadMacros extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // The kcal stand like a macro row: word left, value right.
-        if (showsEnergy)
+        if (asRows)
           Padding(
             padding: EdgeInsets.fromLTRB(
               AppSpacing.xxl,
@@ -150,13 +150,16 @@ class EatHeadMacros extends StatelessWidget {
               gap,
             ),
             child: KeyedSubtree(
-              key: const Key('eat_head_brennwert'),
-              child: _row(
-                stacks: stacks,
-                word: Text(l10n.caloriesNutritionTableEnergy, style: energy),
-                value: Text(
-                  eatHeadKcal(l10n, facts) ?? l10n.eatPageAmountUnknown,
-                  style: context.graphitRegularNumberOn(energy),
+              key: energyKey,
+              child: KeyedSubtree(
+                key: const Key('eat_head_brennwert'),
+                child: _row(
+                  stacks: stacks,
+                  word: Text(l10n.caloriesNutritionTableEnergy, style: energy),
+                  value: Text(
+                    eatHeadKcal(l10n, facts) ?? l10n.eatPageAmountUnknown,
+                    style: context.graphitRegularNumberOn(energy),
+                  ),
                 ),
               ),
             ),
@@ -165,7 +168,7 @@ class EatHeadMacros extends StatelessWidget {
           key: const Key('eat_head_macros'),
           padding: EdgeInsets.fromLTRB(
             AppSpacing.xxl,
-            showsEnergy ? 0 : top,
+            asRows ? 0 : top,
             AppSpacing.xxl,
             AppSpacing.tight,
           ),

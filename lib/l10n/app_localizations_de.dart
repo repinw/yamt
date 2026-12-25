@@ -3427,7 +3427,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get diaryPlanAcceptLaterHint => 'Ab dem geplanten Tag';
+  String diaryPlanAcceptFromHint(String date) {
+    return 'Geht erst am $date';
+  }
 
   @override
   String get diaryPlanAcceptAllAction => 'Alle wie geplant gegessen';

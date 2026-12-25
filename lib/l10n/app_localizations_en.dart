@@ -3389,7 +3389,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get diaryPlanAcceptLaterHint => 'From the planned day on';
+  String diaryPlanAcceptFromHint(String date) {
+    return 'Possible from $date';
+  }
 
   @override
   String get diaryPlanAcceptAllAction => 'Eat all as planned';

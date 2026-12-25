@@ -186,14 +186,21 @@ class InventoryItemEatSheetState {
   bool get canSubmit => (stockAmount ?? 0) >= 1 && !isOverStock;
 
   /// The portions the list offers: those that are left, without a package
-  /// that is all of it. A stock of pieces counts what is left in pieces.
+  /// that is all of it. A stock of pieces counts what is left in pieces. The
+  /// weight of an AI estimate is no package, so it offers none.
   List<EatPortion> get offeredPortions {
+    final real = calculator.item.aiEstimated
+        ? [
+            for (final portion in portions)
+              if (!portion.isPackage) portion,
+          ]
+        : portions;
     final inUnit = left;
-    if (inUnit == null) return portions;
+    if (inUnit == null) return real;
     final inPieces = isPieceStock && unit != null;
     final max = inPieces ? _stockLeft : inUnit;
     return [
-      for (final known in portions)
+      for (final known in real)
         if (inPieces ? _piecesOf(known) : known.amount case final taken
             when taken <= max + _tolerance &&
                 !(known.isPackage && (taken - max).abs() <= _tolerance))

@@ -5,6 +5,7 @@ import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/no_break_space.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_framed_box.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_columns.dart';
@@ -59,8 +60,7 @@ class EatLabelTable extends StatelessWidget {
         : columns.cells(
             per100Text: per100Header,
             per100Style: headerStyle,
-            // A number and its unit never part, whatever the amount.
-            eatenText: keepNumbersWithUnits(eatenHeader ?? ''),
+            eatenText: _headerText(context, columns.eaten, headerStyle),
             eatenStyle: headerStyle,
           );
 
@@ -82,6 +82,16 @@ class EatLabelTable extends StatelessWidget {
           ),
       ],
     );
+  }
+
+  // A number and its unit never part, whatever the amount. A header of two
+  // parts, such as "1 Portion · 70 g", that needs two lines breaks at its
+  // dot, which goes.
+  String _headerText(BuildContext context, double width, TextStyle? style) {
+    final text = keepNumbersWithUnits(eatenHeader ?? '');
+    return measureTextWidth(context, text, style) > width
+        ? text.replaceFirst(' · ', '\n')
+        : text;
   }
 
   EatLabelColumns _measure(

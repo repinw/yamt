@@ -8,6 +8,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Up to 99999 g, so the weight always parses.
@@ -66,20 +67,26 @@ class EatPotWeighingSection extends StatefulWidget {
 }
 
 class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
-  final _controller = TextEditingController();
-  late final _focus = FocusNode()..addListener(_onFocusChanged);
+  final _field = EatSheetTextField();
   Timer? _pause;
+
+  @override
+  void initState() {
+    super.initState();
+    _field.focusNode.addListener(_onFocusChanged);
+  }
 
   @override
   void dispose() {
     _pause?.cancel();
-    _focus.dispose();
-    _controller.dispose();
+    // Disposing the node notifies its listeners.
+    _field.focusNode.removeListener(_onFocusChanged);
+    _field.dispose();
     super.dispose();
   }
 
   void _onFocusChanged() {
-    if (!_focus.hasFocus) _endTyping();
+    if (!_field.focusNode.hasFocus) _endTyping();
   }
 
   void _endTyping() {
@@ -94,11 +101,13 @@ class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
     final textTheme = Theme.of(context).textTheme;
     final muted = textTheme.bodySmall?.copyWith(color: colors.muted);
     final net = widget.netWeight;
+    final number = textTheme.titleLarge?.copyWith(color: colors.ink);
+    // The "g" is as large as the number, so it stands on its line and in the
+    // middle of the field, also while the field is empty.
     final decoration = eatDockFieldDecoration(
       context,
       unit: l10n.inventoryUnitGram,
-    );
-    final number = textTheme.titleLarge?.copyWith(color: colors.ink);
+    ).copyWith(suffixStyle: textTheme.titleLarge?.copyWith(color: colors.muted));
     // Wide enough for the longest weight and its "g" at any text size.
     final fieldWidth = math.max(
       AppGraphit.numberField,
@@ -130,6 +139,9 @@ class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
             style: textTheme.bodyMedium?.copyWith(color: colors.ink),
           ),
         Row(
+          // The lines above and below come and go; the key keeps the field,
+          // and its keyboard, in place among them.
+          key: const ValueKey('eat_pot_row'),
           spacing: AppSpacing.md,
           children: [
             Expanded(
@@ -142,9 +154,11 @@ class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
               width: fieldWidth,
               child: TextField(
                 key: EatPotWeighingSection.grossKey,
-                controller: _controller,
-                focusNode: _focus,
+                controller: _field.controller,
+                focusNode: _field.focusNode,
                 autofocus: widget.autofocus,
+                // Also a field that has the focus: typing replaces it.
+                onTap: _field.selectAll,
                 keyboardType: TextInputType.number,
                 textInputAction: TextInputAction.next,
                 onEditingComplete: () {
