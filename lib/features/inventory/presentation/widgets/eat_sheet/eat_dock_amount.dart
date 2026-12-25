@@ -25,6 +25,10 @@ class EatDockRow {
   final ({String name, Future<bool> Function() run})? delete;
 }
 
+/// A row below the portions that does something instead of picking one, such
+/// as "+ Neue Portion".
+typedef EatDockAction = ({String label, VoidCallback onTap});
+
 /// The amount an eat dock enters: one number, counted in the portion picked
 /// from the list beside it.
 class EatDockAmount {
@@ -40,6 +44,7 @@ class EatDockAmount {
     required this.newPortionUnit,
     required this.onSavePortion,
     this.above,
+    this.onSplit,
   });
 
   /// What stands directly above the number, such as the weight of the pot.
@@ -58,7 +63,7 @@ class EatDockAmount {
   /// The closed portion field, such as "Gramm" or "Klein (90 g)".
   final String portionLabel;
 
-  /// The rows of the portion list from the top, without "+ Neue Portion".
+  /// The rows of the portion list from the top, without the row of an action.
   final List<EatDockRow> rows;
 
   /// Line above the number, such as "Nur noch 97 g da", or null.
@@ -73,4 +78,8 @@ class EatDockAmount {
   /// Saves a new portion and picks it. Returns false when saving failed.
   /// Without it, the list has no "+ Neue Portion".
   final Future<bool> Function(String name, double amount)? onSavePortion;
+
+  /// Divides a cooked meal anew, by "Anders teilen" at the end of the list.
+  /// Returns true once it was divided. A list has this or "+ Neue Portion".
+  final Future<bool> Function()? onSplit;
 }

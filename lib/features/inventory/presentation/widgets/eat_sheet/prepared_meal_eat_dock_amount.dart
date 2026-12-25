@@ -9,7 +9,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The amount the dock of a cooked meal enters: portions or pieces, grams
 /// once the meal was weighed, and everything left. [above] stands directly
-/// above the number.
+/// above the number. With [onSplit] the list ends with "Anders teilen".
 EatDockAmount preparedMealEatDockAmount({
   required AppLocalizations l10n,
   required PreparedMealEatSheetState state,
@@ -18,6 +18,7 @@ EatDockAmount preparedMealEatDockAmount({
   required bool isInPot,
   required bool autofocus,
   Widget? above,
+  Future<bool> Function()? onSplit,
 }) {
   final calculator = state.calculator;
   final meal = calculator.meal;
@@ -103,6 +104,7 @@ EatDockAmount preparedMealEatDockAmount({
     newPortionAmount: '',
     newPortionUnit: '',
     onSavePortion: null,
+    onSplit: onSplit,
   );
 }
 

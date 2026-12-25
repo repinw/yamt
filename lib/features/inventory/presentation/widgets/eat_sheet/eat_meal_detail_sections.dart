@@ -36,28 +36,20 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The parts of a meal's detail page under the eat controls: the "Zutaten"
 /// box, where rows are filled, ignored or opened again and foods taken out
-/// again, and the "Mahlzeit" card with edit, recipe, weight, split, unbundle
-/// and throw away.
+/// again, and the "Mahlzeit" card with edit, recipe, weight, unbundle and
+/// throw away.
 ///
 /// It follows the live meal. When the meal is gone, for example after
 /// unbundling, it closes the page.
 class EatMealDetailSections extends ConsumerStatefulWidget {
   /// Creates the sections for [meal].
-  const new({
-    required this.meal,
-    required this.actions,
-    required this.onSplit,
-    super.key,
-  });
+  const new({required this.meal, required this.actions, super.key});
 
   /// The meal as the page opened it.
   final PreparedMeal meal;
 
   /// What the Vorrat page does for each action.
   final PreparedMealActions actions;
-
-  /// Divides the meal anew; the page starts its amount over.
-  final VoidCallback onSplit;
 
   @override
   ConsumerState<EatMealDetailSections> createState() =>
@@ -118,7 +110,6 @@ class _EatMealDetailSectionsState extends ConsumerState<EatMealDetailSections> {
                 )
               : null,
           onChangeWeight: enabled ? () => _changeWeight(meal) : null,
-          onSplit: enabled ? widget.onSplit : null,
           onUnbundle: enabled
               ? () => _run(() => widget.actions.unbundle(meal.id))
               : null,
