@@ -1,5 +1,5 @@
 // LK6: the lines of the last cooking are kept (corrected 2026-12-23: an
-// assigned line is "taken", weighed or not; "zählt nicht mit" is "not
+// assigned line is "taken", weighed or not; "nicht gewogen" is "not
 // weighed"; any other ignored line is "left out").
 import 'dart:convert';
 
@@ -50,6 +50,17 @@ void main() {
               ]),
               weighed: 60,
             ),
+            textLine(
+              'l6',
+              '50 g Sahne',
+              origin: CookLineOrigin.added,
+              amount: 50,
+              unit: _gram,
+              settlement: LineAssigned(const [
+                ItemTake(itemId: 'i-sahne', amount: 70),
+              ]),
+              weighed: 70,
+            ),
           ],
         ),
         notWeighed: const {'l3'},
@@ -61,6 +72,7 @@ void main() {
           Food('i-linsen', 'Rote Linsen', kcal: 800),
           Food('i-zwiebel', 'Zwiebeln', kcal: 30),
           Food('i-karotte', 'Karotten', kcal: 25),
+          Food('i-sahne', 'Sahne', kcal: 100),
         ],
       );
 
@@ -101,11 +113,22 @@ void main() {
           state: 'omitted',
         ),
         (
+          // A weight on a line in pieces or spoons is only a record, not its
+          // amount (`cookWeightIsAmount`), also for an added line.
           text: '1 Karotte',
           index: null,
-          amount: 60,
-          unit: 'gram',
+          amount: null,
+          unit: null,
           food: 'Karotten',
+          state: 'taken',
+        ),
+        (
+          // An added line in grams keeps its weighed amount.
+          text: '50 g Sahne',
+          index: null,
+          amount: 70,
+          unit: 'gram',
+          food: 'Sahne',
           state: 'taken',
         ),
       ]);

@@ -213,6 +213,17 @@ class CookRunLine {
   /// The stored form.
   Map<String, dynamic> toJson() => _$CookRunLineToJson(this);
 
+  /// The cook's own amount at [portions] portions: a recipe line's grows with
+  /// them from [amountPortions], an added line's stays as set. `null` without
+  /// an own amount.
+  double? amountAt(int portions) {
+    final (amount, setFor) = (this.amount, amountPortions);
+    if (amount == null || setFor == null) return null;
+    return origin == CookLineOrigin.recipe
+        ? amount * portions / setFor
+        : amount.toDouble();
+  }
+
   /// A copy with the given fields replaced. A nullable field takes a
   /// function, so it can become `null`.
   CookRunLine copyWith({
@@ -268,3 +279,6 @@ class CookRunLine {
 /// lacks ("200 ml kaufen" when only 300 of 500 ml are there). It waits there
 /// as [CookLineOrigin.added] with `LineShopping`.
 String cookRestLineId(String lineId) => '$lineId-rest';
+
+/// The id of the recipe line at [place] of the recipe a cooking started from.
+String cookRecipeLineId(int place) => 'line-$place';

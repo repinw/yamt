@@ -1,11 +1,13 @@
-/// Whether the recipe line [text] does not count in the nutrition, so a
-/// cooking starts with it left out: its measure is a pinch ("1 Prise Salz",
+/// Whether the recipe line [text] does not count in the nutrition by its text:
+/// its measure is a pinch ("1 Prise Salz",
 /// "Msp. Muskat", "a pinch of nutmeg"), or it names only salt, pepper or
 /// water ("Salz", "500 ml Wasser", "Pfeffer aus der Mühle", "Salz nach
 /// Geschmack", "1/2 TL Schwarzer Pfeffer", whose kind may start with a
 /// capital). "etwas" and "nach Geschmack" alone say nothing: "etwas Öl"
 /// and "Zucker nach Geschmack" carry kcal and are asked like any other line.
-/// A recipe's own mark comes first; this is the rule without one.
+/// A recipe's own mark comes first; this is the rule without one. A cooking
+/// does not start such a line answered; the rule only reads cookings of older
+/// apps (`cookNotWeighed`) and keeps what a picked pinch takes.
 bool cookLineNotCounted(String text) {
   final trimmed = text.trim();
   if (_pinch.hasMatch(trimmed)) return true;

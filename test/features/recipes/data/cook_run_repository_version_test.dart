@@ -17,8 +17,8 @@ import '../cook_run_version_fixtures.dart';
 
 // The two plaintext fields of step 1 of #1028 next to `payload` and
 // `generation`: `version_id` (the Fassung a cooking started with, left out
-// for the Original) and `not_weighed` (the ids of the lines "zählt nicht
-// mit", in the order of the lines).
+// for the Original) and `not_weighed` (the ids of the lines "nicht gewogen",
+// in the order of the lines).
 
 /// A database whose batches wait in [waiting] once [holds] is on, as a posted
 /// commit that a following read overtakes.
@@ -98,7 +98,7 @@ class _SlowBatch extends _ForwardingBatch {
   }
 }
 
-// line-0 Linsen (open), line-1 "Paprikapulver" (zählt nicht mit), line-2
+// line-0 Linsen (open), line-1 "Paprikapulver" (nicht gewogen), line-2
 // "Salz" ("weggelassen": left out, not marked).
 CookRun _versioned() => cookRunWith(
   buildCookRun(
@@ -112,7 +112,8 @@ CookRun _versioned() => cookRunWith(
   notWeighed: {'line-1'},
 );
 
-// An ordinary cooking: "Salz" is "zählt nicht mit" by its text.
+// An old stored cooking (before P43): a left-out "Salz" is read as "nicht
+// gewogen" by its text. A new cooking starts "Salz" open.
 CookRun _ordinary() => buildCookRun(
   lines: [
     textLine('line-0', '200 g Linsen'),
@@ -156,7 +157,7 @@ void main() {
     });
   }
 
-  test('create writes the Fassung and the lines "zählt nicht mit" as '
+  test('create writes the Fassung and the lines "nicht gewogen" as '
       'plaintext fields', () async {
     final repo = repository();
 
@@ -175,8 +176,8 @@ void main() {
     expect(await repo.load('recipe-t1'), _versioned());
   });
 
-  test('create of an ordinary cooking writes exactly the fields of today, '
-      'although "Salz" is "zählt nicht mit"', () async {
+  test('create of an old cooking writes exactly the fields of today, '
+      'although its left-out "Salz" reads "nicht gewogen"', () async {
     final repo = repository();
 
     await repo.create(_ordinary());
@@ -198,7 +199,7 @@ void main() {
     expect((await repo.load('recipe-t1'))!.notWeighed, isEmpty);
   });
 
-  test('create of a Fassung without a line "zählt nicht mit" writes no '
+  test('create of a Fassung without a line "nicht gewogen" writes no '
       '`not_weighed`', () async {
     final repo = repository();
     final run = cookRunWith(buildCookRun(), versionId: 'last-cook');
@@ -300,7 +301,7 @@ void main() {
     },
   );
 
-  test('"Weglassen" of the last line "zählt nicht mit" writes an empty '
+  test('"Weglassen" of the last line "nicht gewogen" writes an empty '
       '`not_weighed`', () async {
     final repo = repository();
     await repo.create(_versioned());
@@ -401,11 +402,11 @@ void main() {
   });
 
   test('a cooking from 3.11.1 without the field, "Salz" left out by the '
-      "user's own tap: it reads as \"zählt nicht mit\" (nothing can tell the "
+      "user's own tap: it reads as \"nicht gewogen\" (nothing can tell the "
       'two apart), and "Weglassen" afterwards writes the field', () async {
     final repo = repository();
     // 3.11.1 knows only "ignored": the tap on "Salz" and the start both
-    // store the same payload, so the new app reads it as "zählt nicht mit".
+    // store the same payload, so the new app reads it as "nicht gewogen".
     await store(_ordinary(), fields: const {'generation': 'g1'});
     expect((await repo.load('recipe-t1'))!.isNotWeighed('line-1'), isTrue);
 

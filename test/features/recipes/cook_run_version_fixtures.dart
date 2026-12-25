@@ -3,9 +3,9 @@ import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 
 /// [run] again, with the Fassung it started with and the lines that are
-/// "zählt nicht mit" (step 1 of #1028). The constructor takes both as named
-/// parameters; a run built without them has no Fassung and none "zählt nicht
-/// mit".
+/// "nicht gewogen" (step 1 of #1028). The constructor takes both as named
+/// parameters; a run built without them has no Fassung and none "nicht
+/// gewogen".
 CookRun cookRunWith(
   CookRun run, {
   String? versionId,

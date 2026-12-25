@@ -143,6 +143,7 @@ double? _quantity(String raw) {
 
 // A letter must not follow a unit: "1 Literflasche" names no liter.
 const _notLetter = '(?![a-zA-ZäöüÄÖÜß])';
+
 /// A number as a recipe line writes it: "1 1/2", "1/2", "1,5" or "2". It has
 /// no group of its own, so wrap it in one.
 const cookTextQuantityPattern = r'\d+\s+\d+/\d+|\d+/\d+|\d+(?:[.,]\d+)?';

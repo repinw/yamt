@@ -43,24 +43,34 @@ extension CookRunChanges on CookRun {
   CookRun toStep(CookRunStep step) => copyWith(step: step);
 
   /// The line [lineId] settled as [settlement]. A line that is settled is no
-  /// longer "zählt nicht mit": left out here, it is "weggelassen".
+  /// longer "nicht gewogen": left out here, it is "weggelassen".
   CookRun settle(String lineId, LineSettlement settlement) => _line(
     lineId,
     (line) => line.copyWith(settlement: settlement),
   ).copyWith(notWeighed: {...notWeighed}..remove(lineId));
 
-  /// The line [lineId] as "Nicht wiegen": ignored and "zählt nicht mit",
-  /// without its weight and its takes.
+  /// "Nicht wiegen" of [lineId]: ignored, "nicht gewogen", no weight or takes.
   CookRun withNotWeighed(String lineId) => _line(
     lineId,
     (line) =>
         line.copyWith(settlement: const LineIgnored(), weighed: () => null),
   ).copyWith(notWeighed: {...notWeighed, lineId});
 
-  /// The line [lineId] taking [takes]; no takes open it again. Throws an
-  /// [ArgumentError] when an item appears twice (see [LineAssigned]).
-  CookRun withTakes(String lineId, List<ItemTake> takes) =>
-      settle(lineId, takes.isEmpty ? const LineOpen() : LineAssigned(takes));
+  /// The line [lineId] taking [takes]; no takes open it again. It stays "nicht
+  /// gewogen" where [keepsEstimate] says so. Throws an [ArgumentError] when an
+  /// item appears twice (see [LineAssigned]).
+  CookRun withTakes(String lineId, List<ItemTake> takes) {
+    final keeps = keepsEstimate(lineId, takes);
+    final settled = settle(
+      lineId,
+      takes.isEmpty ? const LineOpen() : LineAssigned(takes),
+    );
+    return keeps ? settled.withEstimateNotWeighed(lineId) : settled;
+  }
+
+  /// The line [lineId] is "nicht gewogen", if `cookNotWeighed` allows it.
+  CookRun withEstimateNotWeighed(String lineId) =>
+      copyWith(notWeighed: {...notWeighed, lineId});
 
   /// The line [lineId] with the food [name] in place of its own. Its text
   /// stays, because app 3.11.1 reads it.
@@ -108,21 +118,23 @@ extension CookRunChanges on CookRun {
   );
 
   /// The line [lineId] weighed at [grams]; `null` clears the weight. A weight
-  /// opens a line that is "zählt nicht mit", so it counts; without one such a
-  /// line stays as it is.
+  /// makes a "nicht gewogen" line an ordinary one, which keeps its estimated
+  /// food or opens without one; without a weight it stays as it is.
   CookRun weigh(String lineId, int? grams) {
     if (grams != null && grams < 0) {
       throw ArgumentError.value(grams, 'grams', 'must not be negative');
     }
-    final opens = isNotWeighed(lineId);
-    if (opens && grams == null) return this;
+    final unmarks = isNotWeighed(lineId);
+    if (unmarks && grams == null) return this;
     return _line(
       lineId,
       (line) => line.copyWith(
-        settlement: opens ? const LineOpen() : null,
+        settlement: unmarks && line.settlement is LineIgnored
+            ? const LineOpen()
+            : null,
         weighed: () => grams,
       ),
-    );
+    ).copyWith(notWeighed: {...notWeighed}..remove(lineId));
   }
 
   /// The run with [line] at the end. Throws a [StateError] when its id is
@@ -146,10 +158,8 @@ extension CookRunChanges on CookRun {
   }
 
   /// The run with [line] as it was before it was settled again or removed:
-  /// in its old place, or at [index] when [removeLine] took it out. Then the
-  /// items it put into the Vorrat leave [CookRun.droppedItemIds] again. With
-  /// [notWeighed] the line is "zählt nicht mit" again, and [swappedTo] is its
-  /// swap again.
+  /// in place, or at [index] when [removeLine] took it out, its items leaving
+  /// [CookRun.droppedItemIds]; [notWeighed] and [swappedTo] as they were.
   CookRun restoreLine(
     CookRunLine line, {
     required int index,

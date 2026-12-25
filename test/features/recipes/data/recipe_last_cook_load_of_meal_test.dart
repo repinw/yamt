@@ -32,16 +32,17 @@ class _CountingCipher extends PayloadCipher {
   }
 }
 
-RecipeLastCook _last(String recipeId, String mealId) => RecipeLastCook(
-  recipeId: recipeId,
-  versionId: null,
-  cookedAt: DateTime.utc(2026, 12, 20),
-  cookingId: 'cooking-$recipeId',
-  runPortions: 4,
-  meals: [RecipeLastCookMeal(mealId: mealId, portions: 4, inPieces: false)],
-  total: const NutritionFacts(kcal: 700),
-  lines: const [],
-);
+RecipeLastCook _last(String recipeId, String mealId, {String? versionId}) =>
+    RecipeLastCook(
+      recipeId: recipeId,
+      versionId: versionId,
+      cookedAt: DateTime.utc(2026, 12, 20),
+      cookingId: 'cooking-$recipeId',
+      runPortions: 4,
+      meals: [RecipeLastCookMeal(mealId: mealId, portions: 4, inPieces: false)],
+      total: const NutritionFacts(kcal: 700),
+      lines: const [],
+    );
 
 class _Phone {
   new(this.firestore, this.cipher, this.writer, this.reader);
@@ -89,7 +90,7 @@ void main() {
 
       final found = await phone.reader.loadOfMeal('meal-1');
 
-      expect(found, isNull);
+      expect(found, isEmpty);
       expect(phone.cipher.opens, 1, reason: 'one read, the server answered');
     },
   );
@@ -101,7 +102,7 @@ void main() {
 
     final found = await phone.reader.loadOfMeal('meal-k');
 
-    expect(found?.recipeId, 'koshari');
+    expect(found.single.recipeId, 'koshari');
   });
 
   test('offline, the server read fails: the cached match is found', () async {
@@ -111,7 +112,7 @@ void main() {
 
     final found = await phone.reader.loadOfMeal('meal-1');
 
-    expect(found?.recipeId, 'linsen');
+    expect(found.single.recipeId, 'linsen');
   });
 
   test('offline, the server read fails and the cache has no match: no throw, '
@@ -120,6 +121,37 @@ void main() {
     await phone.land(_last('linsen', 'meal-linsen'));
     phone.firestore.failNext = unavailable();
 
-    expect(await phone.reader.loadOfMeal('meal-k'), isNull);
+    expect(await phone.reader.loadOfMeal('meal-k'), isEmpty);
+  });
+
+  test('a meal with two records, the cooking and its kept Fassung: both come '
+      'back from the server', () async {
+    final phone = await _Phone.open();
+    await phone.land(_last('linsen', 'meal-1'));
+    await phone.land(_last('linsen', 'meal-1', versionId: 'v-kept'));
+    await phone.land(_last('koshari', 'meal-k'));
+
+    final found = await phone.reader.loadOfMeal('meal-1');
+
+    expect(
+      found.map((last) => last.versionId),
+      unorderedEquals([null, 'v-kept']),
+    );
+    expect(found.every((last) => last.recipeId == 'linsen'), isTrue);
+  });
+
+  test('a meal with two records, the server read fails: both come back from '
+      'the cache', () async {
+    final phone = await _Phone.open();
+    await phone.land(_last('linsen', 'meal-1'));
+    await phone.land(_last('linsen', 'meal-1', versionId: 'v-kept'));
+    phone.firestore.failNext = unavailable();
+
+    final found = await phone.reader.loadOfMeal('meal-1');
+
+    expect(
+      found.map((last) => last.versionId),
+      unorderedEquals([null, 'v-kept']),
+    );
   });
 }
