@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/domain/eat_portion.dart';
+import 'package:yamt/features/inventory/domain/eat_portions.dart';
+import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/global_food_serving_suggestion.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -155,6 +157,87 @@ void main() {
 
     test('11 of 10 pieces is too much', () {
       expect(counted('11').isOverStock, isTrue);
+    });
+  });
+
+  group('the plain food "Ei" in pieces, Klein 45 g and Groß 65 g (K108)', () {
+    // A plain food names its sizes and the weight of each; a stock of pieces
+    // counts only those that are a piece.
+    final plainEgg = _eier(pieceWeight: null);
+    final egg = plainEgg.copyWith(
+      productSnapshot: plainEgg.productSnapshot.copyWith(
+        genericFood: const SavedGenericFood(
+          id: 'ei',
+          unit: InventoryAmountUnit.gram,
+          portions: [
+            GenericFoodPortion(
+              id: 'small',
+              name: '1 Stück, klein',
+              amount: 45,
+              counted: true,
+            ),
+            GenericFoodPortion(
+              id: 'large',
+              name: '1 Stück, groß',
+              amount: 65,
+              counted: true,
+            ),
+          ],
+        ),
+      ),
+    );
+    final offered = eatPortions(
+      item: egg,
+      learned: const GlobalFoodServingSuggestionSet.empty(),
+      names: _names,
+      packageSize: null,
+      countsPieces: true,
+    );
+
+    InventoryItemEatSheetState counted(String name, String number) {
+      final portion = offered.portions.firstWhere(
+        (portion) => portion.name == name,
+      );
+      return _state(
+        egg,
+        portions: offered.portions,
+        unit: offered.unit,
+        portion: portion,
+        number: number,
+      );
+    }
+
+    test('the list offers "Klein" and "Groß" with their weights', () {
+      expect(offered.portions.map((p) => (p.name, p.amount)), [
+        ('Klein', 45),
+        ('Groß', 65),
+      ]);
+    });
+
+    test('1x "Groß (65 g)" takes one piece', () {
+      final state = counted('Groß', '1');
+      expect(state.pieces, 1);
+      expect(state.stockAmount, 1000);
+      expect(state.isOverStock, isFalse);
+    });
+
+    test('1x "Klein (45 g)" takes one piece', () {
+      final state = counted('Klein', '1');
+      expect(state.pieces, 1);
+      expect(state.stockAmount, 1000);
+      expect(state.isOverStock, isFalse);
+    });
+
+    test('3x "Groß" take three pieces', () {
+      final state = counted('Groß', '3');
+      expect(state.pieces, 3);
+      expect(state.stockAmount, 3000);
+    });
+
+    test('11x "Klein" of 10 pieces is too much', () {
+      final state = counted('Klein', '11');
+      expect(state.isOverStock, isTrue);
+      expect(state.canSubmit, isFalse);
     });
   });
 }

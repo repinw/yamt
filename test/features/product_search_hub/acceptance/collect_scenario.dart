@@ -40,6 +40,7 @@ import '../../scanner/fakes/fake_user_changes_auth.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 import '../support/fake_product_search_sources.dart';
 import '../support/fake_search_vorrat.dart';
+import '../../inventory/acceptance/eat_dock_handles.dart' show eatDockNumberKey;
 import 'search_hub_harness.dart';
 import 'search_hub_scenario.dart';
 
@@ -287,6 +288,16 @@ Future<void> typeInSheet(WidgetTester tester, String text) async {
 Future<void> phoneBack(WidgetTester tester) async {
   await tester.binding.handlePopRoute();
   await settle(tester);
+}
+
+/// Closes the page of a food with the system back, as the phone does: the
+/// number has the focus at once, so the first back closes only the keyboard
+/// and a second one leaves the page (K104, K138).
+Future<void> backOutOfFoodPage(WidgetTester tester) async {
+  await phoneBack(tester);
+  if (find.byKey(eatDockNumberKey).evaluate().isNotEmpty) {
+    await phoneBack(tester);
+  }
 }
 
 /// The two foods of the examples in K24: "Apfel" 58 kcal with a serving of

@@ -115,10 +115,9 @@ void main() {
       final controller = container.read(provider.notifier)
         ..setPotGrossText('2170');
 
-      expect(
-        container.read(provider).portionsHeader(l10n),
-        '1 portion · 330 g',
-      );
+      // Weighing the pot switches the page to grams, and K136 names only
+      // the grams then.
+      expect(container.read(provider).portionsHeader(l10n), '330 g');
 
       controller.pickAll();
       expect(container.read(provider).takesRest, isTrue);

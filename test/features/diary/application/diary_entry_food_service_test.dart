@@ -130,7 +130,7 @@ void main() {
 
   group('readItem', () {
     test('finds the Vorrat item the entry came from', () async {
-      when(() => items.readAll())
+      when(() => items.readAllForChange())
           .thenAnswer((_) async => [_item('other'), _item('hafer')]);
 
       final item = await service.readItem(_entry(sourceItemId: 'hafer'));
@@ -139,7 +139,8 @@ void main() {
     });
 
     test('is null when the item is gone', () async {
-      when(() => items.readAll()).thenAnswer((_) async => [_item('other')]);
+      when(() => items.readAllForChange())
+          .thenAnswer((_) async => [_item('other')]);
 
       expect(await service.readItem(_entry(sourceItemId: 'hafer')), isNull);
     });
@@ -147,11 +148,11 @@ void main() {
     test('is null, and reads nothing, for an entry from no item', () async {
       expect(await service.readItem(_entry()), isNull);
       expect(await service.readItem(_entry(sourceItemId: '  ')), isNull);
-      verifyNever(() => items.readAll());
+      verifyNever(() => items.readAllForChange());
     });
 
     test('a failed read reaches the caller', () async {
-      when(() => items.readAll()).thenThrow(StateError('offline'));
+      when(() => items.readAllForChange()).thenThrow(StateError('offline'));
 
       expect(
         service.readItem(_entry(sourceItemId: 'hafer')),

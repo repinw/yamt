@@ -58,7 +58,22 @@ PreparedMeal _kakao() => PreparedMeal(
   finalNetWeight: 250,
 );
 
-final _rows = find.byKey(const ValueKey<String>('eat_ingredient_row_milch'));
+// An item that occurs twice gets the position of its row as a suffix.
+final _rows = find.byWidgetPredicate(
+  (widget) =>
+      widget.key is ValueKey<String> &&
+      (widget.key! as ValueKey<String>).value.startsWith(
+        'eat_ingredient_row_milch#',
+      ),
+  description: 'the rows of "Milch"',
+);
+
+final _removes = find.byWidgetPredicate(
+  (widget) =>
+      widget.key is Key &&
+      widget.key.toString().contains('eat_ingredient_remove_milch'),
+  description: 'the X of a "Milch" row',
+);
 
 void _expectOwnValues(WidgetTester tester) {
   expect(_rows, findsNWidgets(2), reason: 'one row for each of the two');
@@ -78,6 +93,36 @@ void main() {
     phone(tester);
     await openMealPage(tester, _kakao());
     _expectOwnValues(tester);
+  });
+
+  testWidgets('K135: the second X takes out the second "Milch" (50 ml), not '
+      'the first', (tester) async {
+    phone(tester);
+    final world = await openMealPage(
+      tester,
+      _kakao(),
+      items: [
+        stockFood(
+          'Milch',
+          id: 'milch',
+          left: 750,
+          unit: InventoryAmountUnit.milliliter,
+        ).copyWith(nutrition: _per100),
+      ],
+    );
+    expect(_removes, findsNWidgets(2));
+    await tester.ensureVisible(_removes.at(1));
+    await tester.tap(_removes.at(1));
+    await dockSettle(tester);
+
+    expect(
+      find.text('Zuordnung konnte nicht entfernt werden.'),
+      findsNothing,
+      reason: 'taking the food out works',
+    );
+    // The meal keeps the first "Milch" (200 ml); the 50 ml are out.
+    final left = world.meals.meals.single.components;
+    expect(left.map((component) => component.usedAmount), [200]);
   });
 
   testWidgets('K135: the same meal opened only to eat: each row has its own '

@@ -176,7 +176,7 @@ void main() {
         await collect(tester, 'Vergro');
       }
       await _completeTheHit(tester, photo: true);
-      await phoneBack(tester);
+      await backOutOfFoodPage(tester);
 
       _expectFormWithValues(tester);
       expect(_frontImage(), findsWidgets, reason: 'the front photo is back');
@@ -195,7 +195,7 @@ void main() {
         await collect(tester, 'Vergro');
       }
       await _completeTheHit(tester);
-      await phoneBack(tester);
+      await backOutOfFoodPage(tester);
 
       _expectFormWithValues(tester);
       await _closeAndDiscard(tester);
@@ -209,7 +209,7 @@ void main() {
     await typeSearch(tester, 'Apfel');
     await collect(tester, 'Vergro');
     await _completeTheHit(tester);
-    await phoneBack(tester);
+    await backOutOfFoodPage(tester);
     _expectFormWithValues(tester);
     await tester.tap(
       find.byKey(const Key('receipt_review_manual_save_button')),
@@ -237,7 +237,7 @@ void main() {
       expect(_fieldFocused(tester), open, reason: 'before the action');
 
       await enterOwnFood(tester, 'Hafergrütze');
-      await phoneBack(tester);
+      await backOutOfFoodPage(tester);
       expect(find.byKey(_nameKey), findsOneWidget, reason: 'the form is back');
       await _closeAndDiscard(tester);
 
@@ -257,7 +257,7 @@ void main() {
     await typeSearch(tester, 'Apfel');
     await collect(tester, 'Vergro');
     await _completeTheHit(tester);
-    await phoneBack(tester);
+    await backOutOfFoodPage(tester);
     await tester.tap(find.byKey(_closeKey));
     await settle(tester);
 
@@ -279,7 +279,7 @@ void main() {
     await typeSearch(tester, 'Apfel');
     await collect(tester, 'Vergro');
     await enterOwnFood(tester, 'Hafergrütze');
-    await phoneBack(tester);
+    await backOutOfFoodPage(tester);
     expect(find.byKey(_nameKey), findsOneWidget, reason: 'the form is back');
     await tester.tap(find.byKey(_closeKey));
     await settle(tester);
@@ -326,7 +326,7 @@ void main() {
       expect(_fieldFocused(tester), isTrue, reason: 'before the row tap');
 
       await _completeTheHit(tester, photo: photo);
-      await phoneBack(tester);
+      await backOutOfFoodPage(tester);
       _expectFormWithValues(tester);
       await _closeAndDiscard(tester);
 
@@ -356,7 +356,7 @@ void main() {
 
     await tester.tap(find.byKey(aiActionKey));
     await settle(tester);
-    await phoneBack(tester);
+    await backOutOfFoodPage(tester);
 
     expect(barOf(1), findsWidgets);
     expect(_fieldFocused(tester), isTrue, reason: 'the keyboard is open again');

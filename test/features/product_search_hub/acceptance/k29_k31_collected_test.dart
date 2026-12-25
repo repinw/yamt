@@ -37,7 +37,7 @@ void main() {
     await settle(tester);
 
     expect(routes.pushed.length, greaterThan(before));
-    await phoneBack(tester);
+    await backOutOfFoodPage(tester);
     expect(barOf(1), findsWidgets, reason: 'leaving changes nothing');
     expect(find.text(barText('Vergro', '90 g')), findsOneWidget);
   });

@@ -17,6 +17,9 @@ const Key _amountKey = eatDockNumberKey;
 const Key _eatConfirmKey = eatDockMainButtonKey;
 const _stockConfirmKey = Key('inventory_stock_add_confirm');
 
+/// "200 g" with a space or with the no-break space the pages use.
+final _twoHundredGrams = find.textContaining(RegExp(r'200\s?g'));
+
 String _amount(WidgetTester tester) => tester
     .widget<EditableText>(
       find.descendant(
@@ -170,7 +173,8 @@ void main() {
       await typeSearch(tester, 'skyr 200 g');
       await _tapRow(tester, 'Milbona');
 
-      expect(find.textContaining('200 g'), findsWidgets, reason: 'the page');
+      // The page keeps a number with its unit on one line (no-break space).
+      expect(_twoHundredGrams, findsWidgets, reason: 'the page');
       await tester.tap(find.byKey(_stockConfirmKey));
       await settle(tester);
       expect(app.vorrat.items.single.currentAmount, 200);
@@ -181,7 +185,7 @@ void main() {
       await openCollecting(tester, ways['Vorrat']!, off: _skyr(size: null));
       await typeSearch(tester, 'skyr 200 g');
       await _tapRow(tester, 'Milbona');
-      expect(find.textContaining('200 g'), findsWidgets, reason: 'the page');
+      expect(_twoHundredGrams, findsWidgets, reason: 'the page');
 
       await tester.tap(find.text('Bearbeiten'));
       await settle(tester);

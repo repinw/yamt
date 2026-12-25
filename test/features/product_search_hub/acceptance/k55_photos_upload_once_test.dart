@@ -53,7 +53,7 @@ void main() {
       );
       expect(photos.saved, hasLength(1), reason: 'uploaded once');
 
-      await phoneBack(tester);
+      await backOutOfFoodPage(tester);
       expect(find.byKey(formNameKey), findsOneWidget, reason: 'the form again');
       if (field != null) await fillField(tester, field, value!);
       await tester.tap(find.byKey(formSaveKey));
