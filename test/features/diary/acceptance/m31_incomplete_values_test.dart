@@ -9,6 +9,8 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_nutrient_details.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
 
+import '../../inventory/acceptance/k152_harness.dart'
+    show MealAmount, eatSkyrMitHafer;
 import 'acceptance_harness.dart';
 import 'meal_views_harness.dart';
 import 'tile_edit_harness.dart';
@@ -126,5 +128,80 @@ void main() {
     expect(withPlanned, contains('300 kcal'));
     expect(withPlanned, contains(_atLeast('0,5')));
     expect(withPlanned, contains(_atLeast('0,2')));
+  });
+
+  group('M31, changed 2026-12-25: an entry whose own value is a minimum', () {
+    /// "Skyr mit Hafer", 1 portion, saved by the eat page: Ballaststoffe
+    /// "mind. 5 g". Moved to the meal time of these tests.
+    Future<CalorieEntry> skyrEntry(WidgetTester tester) async {
+      final eaten = (await eatSkyrMitHafer(
+        tester,
+        MealAmount.onePortion,
+      )).entry;
+      await tester.pumpWidget(const SizedBox.shrink());
+      final day = runDay(3);
+      final at = DateTime(day.year, day.month, day.day, 12);
+      return eaten.copyWith(
+        id: 'skyr-hafer-entry',
+        userId: 'user-1',
+        mealType: MealType.lunch,
+        loggedAt: at,
+      );
+    }
+
+    /// An exact entry: [name], [fiber] g of Ballaststoffe, nothing else.
+    CalorieEntry exact(String name, double fiber) {
+      final day = runDay(3);
+      final at = DateTime(day.year, day.month, day.day, 12);
+      return CalorieEntry.create(
+        id: name,
+        userId: 'user-1',
+        name: name,
+        mealType: MealType.lunch,
+        consumedAmount: 100,
+        consumedUnit: ConsumedUnit.grams,
+        per100Kcal: 370,
+        per100Protein: 13,
+        per100Carbs: 59,
+        per100Fat: 7,
+        loggedAt: at,
+        createdAt: at,
+        updatedAt: at,
+        nutrientDetails: CalorieNutrientDetails(per100Fiber: fiber),
+      );
+    }
+
+    testWidgets('M31: the minimum "mind. 5 g" and "Haferflocken" 3 g exact '
+        'sum to "mind. 8 g"', (tester) async {
+      final skyr = await skyrEntry(tester);
+
+      final text = await _table(
+        tester,
+        eaten: [skyr, exact('Haferflocken', 3)],
+      );
+
+      expect(text, contains(_atLeast('8')));
+    });
+
+    testWidgets('M31: "Haferflocken" 3 g and "Apfel" 2,4 g, both exact: '
+        '"5,4 g", no "mind."', (tester) async {
+      final text = await _table(
+        tester,
+        eaten: [exact('Haferflocken', 3), exact('Apfel', 2.4)],
+      );
+
+      expect(text, contains('5,4 g'));
+      expect(text, isNot(contains('mind.')));
+    });
+
+    testWidgets('M31: the minimum "mind. 5 g" alone stays "mind. 5 g"', (
+      tester,
+    ) async {
+      final skyr = await skyrEntry(tester);
+
+      final text = await _table(tester, eaten: [skyr]);
+
+      expect(text, contains(_atLeast('5')));
+    });
   });
 }
