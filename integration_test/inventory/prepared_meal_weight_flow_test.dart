@@ -171,7 +171,12 @@ Finder _inTable(String text) => find.descendant(
   of: find.byKey(_tableKey),
   matching: find.byWidgetPredicate(
     (widget) =>
-        widget is Text && widget.data?.replaceAll('\u00A0', ' ') == text,
+        // A header on two lines has a line break where the dot was (K136).
+        widget is Text &&
+        widget.data
+                ?.replaceAll('\u00A0', ' ')
+                .replaceFirst('\n', ' · ') ==
+            text,
     description: 'a text "$text"',
   ),
 );

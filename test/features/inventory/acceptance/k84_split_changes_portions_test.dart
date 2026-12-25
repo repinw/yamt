@@ -8,6 +8,8 @@ import 'split_harness.dart';
 
 // Source: K84 in lib/features/inventory/CRITERIA.md, section "Anders teilen"
 // (#321, Paket 2). Phone only: the second member's phone.
+// The header of the table breaks at the dot on two lines (K136): the two
+// lines read "1 Portion" and "631 g"; the text of the table joins them.
 
 /// The text of the nutrition table of the eat page.
 String _table() =>
@@ -40,7 +42,7 @@ void main() {
 
     await splitInto(tester, 3);
 
-    expect(_table(), contains('1 Portion · 631 g'));
+    expect(_table(), contains('1 Portion 631 g'));
     expect(_table(), contains('651 kcal'));
   });
 
@@ -54,7 +56,7 @@ void main() {
     await splitInto(tester, 3);
 
     expect(amountFieldText(tester), '1', reason: 'the amount is 1 portion');
-    expect(_table(), contains('1 Portion · 631 g'));
+    expect(_table(), contains('1 Portion 631 g'));
     expect(_table(), isNot(contains('2 Portionen')));
   });
 
@@ -115,7 +117,7 @@ void main() {
     expect(meal.totalPortions, 3);
     expect(meal.remainingNetWeight, 1800, reason: 'the weighing is kept');
     expect(meal.totalKcal, 1952);
-    expect(_table(), contains('1 Portion · 600 g'));
+    expect(_table(), contains('1 Portion 600 g'));
   });
 
   // Today's editor throws a weighing of the eat page away when the number of
@@ -143,7 +145,7 @@ void main() {
     expect(meal.totalPortions, 3);
     expect(meal.remainingNetWeight, 1800, reason: 'not back to 1892 g');
     expect(meal.totalKcal, 1952);
-    expect(_table(), contains('1 Portion · 600 g'));
+    expect(_table(), contains('1 Portion 600 g'));
   });
 
   testWidgets('K84: another member of the household sees the new portions '

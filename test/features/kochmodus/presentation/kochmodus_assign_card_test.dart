@@ -636,7 +636,13 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(KochmodusAssignStep.labelKey),
-          matching: find.text(l10n.kochmodusNutritionPortionEstimated),
+          // On two lines the dot goes and a line break takes its place (K136).
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is Text &&
+                (widget.data ?? '').replaceFirst('\n', ' · ') ==
+                    l10n.kochmodusNutritionPortionEstimated,
+          ),
         ),
         findsOneWidget,
       );

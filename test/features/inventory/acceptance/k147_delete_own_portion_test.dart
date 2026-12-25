@@ -9,7 +9,7 @@ import '../../diary/acceptance/am_harness.dart'
     show haferflocken, openEntry, openPlan, plannedHaferflocken;
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
-import 'eat_head_handles.dart' show raiseKeyboard;
+import 'eat_head_handles.dart' show lowerKeyboard, raiseKeyboard;
 import 'eat_head_pages.dart' show phone;
 
 // Source: K147 in lib/features/inventory/CRITERIA.md (#1062, finding 10; user
@@ -309,6 +309,53 @@ void main() {
         expect(rowRect(tester, 'Schüssel (250 g)').top, closeTo(rowTop, 1));
         expectInSight(tester);
         expect(memory.deletedPortions, isEmpty);
+      });
+    }
+
+    // The phone takes the keyboard away while the dialog is open and brings
+    // it back afterwards: the list must not jump (finding 3 again).
+    for (final (how, close) in <(String, Finder)>[
+      ('"Behalten"', find.byKey(AppConfirmDialog.safeKey)),
+      ('"Löschen"', find.byKey(AppConfirmDialog.deedKey)),
+    ]) {
+      testWidgets('K147: $how: the keyboard drops for the dialog and comes '
+          'back: the list keeps its place', (tester) async {
+        await openScrolled(tester);
+        final before = pixels(tester);
+        final rows = portionRows(tester);
+        final below = rows[rows.indexOf('Schüssel (250 g)') + 1];
+        final rowTop = rowRect(tester, 'Schüssel (250 g)').top;
+        await _tapX(tester);
+        await lowerKeyboard(tester);
+        expect(find.text('„Schüssel (250 g)“ löschen?'), findsOneWidget);
+
+        await tester.tap(close);
+        await dockSettle(tester);
+        await raiseKeyboard(tester);
+
+        expect(find.byKey(eatDockPortionListKey), findsOneWidget);
+        expect(pixels(tester), closeTo(before, 1), reason: 'did not jump');
+        expect(pixels(tester), greaterThan(20), reason: 'not at the top');
+        expect(
+          pixels(tester),
+          lessThan(
+            tester
+                    .state<ScrollableState>(listScrollable())
+                    .position
+                    .maxScrollExtent -
+                20,
+          ),
+          reason: 'not at the bottom',
+        );
+        if (how == '"Behalten"') {
+          expect(rowRect(tester, 'Schüssel (250 g)').top, closeTo(rowTop, 1));
+        } else {
+          expect(
+            rowRect(tester, below).top,
+            closeTo(rowTop, 1),
+            reason: '"$below" moved up by one row',
+          );
+        }
       });
     }
 

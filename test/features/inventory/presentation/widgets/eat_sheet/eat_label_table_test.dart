@@ -14,9 +14,13 @@ const _eatenHeader = '1 Portion · geschätzt';
 
 /// The text [words] of a Text, with every no-break space read as a space:
 /// the table shows its eaten header with a no-break space after a number.
+/// A header on two lines (K136) has a line break where the dot was.
 Finder _text(String words) => find.byWidgetPredicate(
   (widget) =>
-      widget is Text && plainWords(widget.data ?? '') == plainWords(words),
+      widget is Text &&
+      (plainWords(widget.data ?? '') == plainWords(words) ||
+          plainWords((widget.data ?? '').replaceFirst('\n', ' · ')) ==
+              plainWords(words)),
   description: 'a text "$words"',
 );
 
