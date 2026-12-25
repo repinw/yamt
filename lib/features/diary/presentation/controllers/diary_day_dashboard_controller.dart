@@ -28,7 +28,9 @@ part 'diary_day_dashboard_controller.g.dart';
 ///
 /// The live data loads again by itself when one of its inputs changes; this
 /// controller shows what it delivers. When the macro goal settings change, it
-/// shows the day again without loading again.
+/// shows the day again without loading again. During the first load attempt of
+/// the daily TDEE, the saved copy stays instead of the live data, whose budget
+/// is interim then.
 @riverpod
 class DiaryDayDashboardController extends _$DiaryDayDashboardController {
   @override
@@ -162,6 +164,13 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
       _showError(liveData.error!);
       return;
     }
+    // The budget is interim while the daily TDEE loads. The live data loads
+    // again when the daily TDEE has loaded or its first attempt failed.
+    final tdeeLoad = liveData.requireValue.tdeeLoad;
+    if (tdeeLoad == DailyTdeeLoad.firstAttempt && state.isFromCache) {
+      ref.read(burnWeekLiveSyncProvider);
+      return;
+    }
 
     final snapshot = DiaryDayDashboardSnapshot.fromLiveData(
       liveData.requireValue,
@@ -182,10 +191,9 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
       error: null,
     );
 
-    // The budget is interim while the daily TDEE loads, and a day opened
-    // again would show it after the load failed. The live data loads again
-    // when the daily TDEE has loaded.
-    if (!isDailyTdeeLoading(ref)) {
+    // A day opened again would show a saved interim budget after the daily
+    // TDEE failed.
+    if (tdeeLoad == DailyTdeeLoad.done) {
       await cacheRepository.save(
         preferences: preferences,
         userId: userId,
