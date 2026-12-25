@@ -453,9 +453,6 @@ Future<void> annaEats(
   await splitBrief(tester);
 }
 
-/// Waits for the real-time answers of the fake stores.
-Future<void> splitSettle(WidgetTester tester) => splitBrief(tester);
-
 /// The day after the day of all acceptance tests.
 final tomorrow = DateTime(2026, 11, 26, 12);
 

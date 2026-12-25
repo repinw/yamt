@@ -159,20 +159,6 @@ Color? textColor(WidgetTester tester, Finder text) {
       ?.color;
 }
 
-/// The font weight a text finder is painted in.
-FontWeight? textWeight(WidgetTester tester, Finder text) {
-  final paragraph = find.descendant(
-    of: text,
-    matching: find.byType(RichText),
-    matchRoot: true,
-  );
-  return tester
-      .renderObject<RenderParagraph>(paragraph.first)
-      .text
-      .style
-      ?.fontWeight;
-}
-
 /// The theme colours of the test app.
 ColorScheme get scheme => AppTheme.light().colorScheme;
 

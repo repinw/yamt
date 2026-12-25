@@ -220,27 +220,6 @@ Finder tileOf(String id) => find.byKey(ShoppingListPageKeys.tile(id));
 Finder textIn(Finder of, String text) =>
     find.descendant(of: of, matching: find.text(text));
 
-/// The add line: the place where "Artikel hinzufügen" grows into the input.
-///
-/// Assumed key (the builder provides it): the container of the open add line
-/// with its input, its hit rows, the rows of added items and its close
-/// button. "Fertig" stands beside it, not inside; "Import" stands in the
-/// head in place of the sort button (K70).
-const addLineKey = Key('shopping_list_add_line');
-
-/// The open add line.
-Finder get addLine => find.byKey(addLineKey);
-
-/// The input of the open add line; the page has no other text field.
-Finder get addInput => find.byType(TextField);
-
-/// Types [text] into the input of the add line.
-Future<void> typeInAddField(WidgetTester tester, String text) async {
-  expect(addInput, findsOneWidget, reason: 'the add line has its input');
-  await tester.enterText(addInput, text);
-  await settle(tester);
-}
-
 final Finder _closeIcon = find.byWidgetPredicate(
   (widget) =>
       widget is Icon &&
@@ -272,50 +251,6 @@ Finder plusIn(Finder of) => find.descendant(
   ),
 );
 
-/// Types [text] into the add line and presses Enter.
-Future<void> typeAndSubmit(WidgetTester tester, String text) async {
-  await typeInAddField(tester, text);
-  await tester.testTextInput.receiveAction(TextInputAction.done);
-  await settle(tester);
-}
-
-/// The rows of the add line (its hits, its offers, the row that adds the
-/// typed text), top to bottom. Assumed: each row is a [ListTile].
-Finder get addLineRows =>
-    find.descendant(of: addLine, matching: find.byType(ListTile));
-
-/// The row of the add line that shows [name] as its title.
-Finder addLineRow(String name) =>
-    find.descendant(of: addLine, matching: find.widgetWithText(ListTile, name));
-
-/// The titles of the rows of the add line, top to bottom.
-List<String> addLineRowTitles(WidgetTester tester) => [
-  for (final tile in tester.widgetList<ListTile>(addLineRows))
-    ((tile.title as Text?)?.data ?? ''),
-];
-
-/// The label of an item just added: "+ Bananen", above the input.
-Finder addedLabel(String name) => find.text('+ $name');
-
-/// The text in the input of the add line.
-String addInputText(WidgetTester tester) =>
-    tester.widget<TextField>(addInput).controller?.text ?? '';
-
-/// Whether a sheet or a dialog is open.
-bool sheetOrDialogOpen() =>
-    find.byType(BottomSheet).evaluate().isNotEmpty ||
-    find.byType(Dialog).evaluate().isNotEmpty;
-
-/// Opens the tab with the label [label], for example "Vorschläge · 4".
-Future<void> openTab(WidgetTester tester, String label) async {
-  expect(
-    textWords(label).hitTestable(),
-    findsOneWidget,
-    reason: 'a tab "$label" is there',
-  );
-  await tapAndSettle(tester, textWords(label).hitTestable());
-}
-
 /// The vertical position of the first widget of [finder].
 double topOf(WidgetTester tester, Finder finder) =>
     tester.getTopLeft(finder.first).dy;
@@ -335,40 +270,6 @@ void useTallScreen(
   addTearDown(tester.view.reset);
 }
 
-/// A shelf heading with the text [label], whatever its letter case.
-Finder shelfHeading(String label) => find.byWidgetPredicate(
-  (widget) =>
-      widget is Text &&
-      widget.key is ValueKey<String> &&
-      (widget.key! as ValueKey<String>).value.startsWith(
-        'shopping_list_shelf_heading_',
-      ) &&
-      (widget.data ?? '').toLowerCase() == label.toLowerCase(),
-  description: 'shelf heading "$label"',
-);
-
-/// All shelf headings, top to bottom, as their texts in lower case.
-List<String> shelfHeadingsInOrder(WidgetTester tester) {
-  final headings = find
-      .byWidgetPredicate(
-        (widget) =>
-            widget is Text &&
-            widget.key is ValueKey<String> &&
-            (widget.key! as ValueKey<String>).value.startsWith(
-              'shopping_list_shelf_heading_',
-            ),
-      )
-      .evaluate()
-      .map((element) => element.widget as Text)
-      .toList();
-  final tops = {
-    for (final text in headings)
-      text: tester.getTopLeft(find.byWidget(text)).dy,
-  };
-  headings.sort((a, b) => tops[a]!.compareTo(tops[b]!));
-  return [for (final text in headings) (text.data ?? '').toLowerCase()];
-}
-
 /// A text with the words [expected], whatever its letter case: the mocks draw
 /// headings in capitals by styling, which is look and not text.
 Finder textWords(String expected) => find.byWidgetPredicate(
@@ -377,16 +278,6 @@ Finder textWords(String expected) => find.byWidgetPredicate(
       (widget.data ?? '').toLowerCase() == expected.toLowerCase(),
   description: 'text "$expected" (any case)',
 );
-
-/// The top left corners of the tiles with [ids], in reading order (rows from
-/// top to bottom, inside a row from left to right), as the ids.
-List<String> tilesInReadingOrder(WidgetTester tester, List<String> ids) {
-  final corners = {for (final id in ids) id: tester.getTopLeft(tileOf(id))};
-  return ids.toList()..sort((a, b) {
-    final byRow = corners[a]!.dy.compareTo(corners[b]!.dy);
-    return byRow != 0 ? byRow : corners[a]!.dx.compareTo(corners[b]!.dx);
-  });
-}
 
 /// One row of the table of K79: the open entry on the list, the product
 /// asked about, and whether it is already on the list. A null name for the
@@ -471,13 +362,6 @@ const onTheListTable = <OnTheListRow>[
     askBrand: 'Weihenstephan',
     listed: false,
   ),
-];
-
-/// The open entries of a row of [onTheListTable], as stored: none for a row
-/// with nothing on the list.
-List<ShoppingListItem> listOfRow(OnTheListRow row) => [
-  if (row.entryName != null)
-    entry(row.entryName!, id: 'on-list', brand: row.entryBrand),
 ];
 
 /// A name for a failure message.

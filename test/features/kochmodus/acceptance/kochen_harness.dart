@@ -118,14 +118,6 @@ const pan = CookPot(
   imageStoragePath: null,
 );
 
-/// "Großer Topf" as a cooking pot.
-const bigPot = CookPot(
-  id: 'topf',
-  name: 'Großer Topf',
-  emptyWeight: 1586,
-  imageStoragePath: null,
-);
-
 /// The id of every cooking of these tests.
 const kochenRunId = 'recipe-t1';
 
