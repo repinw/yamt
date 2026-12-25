@@ -33,7 +33,7 @@ void main() {
     );
     await typeSearch(tester, 'Skyr');
     await collect(tester, 'Milbona');
-    expect(find.text('1 Packung, 500 g'), findsOneWidget);
+    expect(textWithAnySpace('1 Packung, 500 g'), findsOneWidget);
     expect(find.byType(BottomSheet), findsNothing, reason: 'asks nothing');
   });
 
@@ -47,7 +47,7 @@ void main() {
     );
     await typeSearch(tester, 'Skyr');
     await collect(tester, 'Skyr');
-    expect(find.text('1 Packung, 500 g'), findsOneWidget);
+    expect(textWithAnySpace('1 Packung, 500 g'), findsOneWidget);
   });
 
   searchTest('K36: a product without a package size asks first', (

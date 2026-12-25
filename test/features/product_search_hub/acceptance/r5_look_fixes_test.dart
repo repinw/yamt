@@ -7,6 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/widgets/app_confirm_dialog.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -190,12 +191,12 @@ void main() {
     );
     await typeSearch(tester, 'Eier');
     await collect(tester, 'Bunte Eier');
-    expect(_inBar('1 Stück'), findsOneWidget);
+    expect(_inBar(keepTogether('1 Stück')), findsOneWidget);
     expect(_inBar('50 g'), findsNothing);
     expectTextWhole(tester, _inBar('Bunte Eier'));
 
     await openList(tester, 1);
-    expect(find.text('1 Stück, 50 g'), findsOneWidget);
+    expect(textWithAnySpace('1 Stück, 50 g'), findsOneWidget);
   });
 
   for (final way in ['Essen', 'Vorrat']) {

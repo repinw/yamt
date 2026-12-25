@@ -27,7 +27,11 @@ void main() {
     await typeSearch(tester, 'Eier');
     await collect(tester, 'Gut Ei');
 
-    expect(find.text('1 Packung, 10 Stück'), findsOneWidget, reason: 'bar');
+    expect(
+      textWithAnySpace('1 Packung, 10 Stück'),
+      findsOneWidget,
+      reason: 'bar',
+    );
     expect(find.textContaining('1 Stück'), findsNothing);
   });
 
@@ -66,6 +70,6 @@ void main() {
     );
     await typeSearch(tester, 'Apfel');
     await collect(tester, 'Apfel');
-    expect(find.text('1 Stück, 125 g'), findsOneWidget);
+    expect(textWithAnySpace('1 Stück, 125 g'), findsOneWidget);
   });
 }

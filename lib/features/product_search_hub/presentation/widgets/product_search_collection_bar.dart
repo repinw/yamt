@@ -105,19 +105,17 @@ class ProductSearchCollectionBar extends StatelessWidget {
               )
             : LayoutBuilder(
                 builder: (context, constraints) {
-                  // The amount stays whole: large text, or no room for it
-                  // beside the button, puts the button below.
+                  // No word and no amount breaks inside: large text, or no
+                  // room for them beside the button, puts the button below.
                   final isStacked =
                       isLargeText ||
                       !_fitsBeside(
                         context,
                         width: constraints.maxWidth,
                         label: label,
-                        // The least the lines can say: a name cut to its
-                        // first letter, and the whole amount.
                         summaryWidth: ProductSearchCollectionSummary.widthOf(
                           context,
-                          name: '${name.characters.take(1)}…',
+                          name: name,
                           amount: amount,
                           wholeBelow: isDiary ? '' : below,
                         ),

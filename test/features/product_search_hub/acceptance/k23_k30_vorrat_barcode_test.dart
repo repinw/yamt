@@ -85,7 +85,7 @@ void main() {
         'in the Vorrat (${entry.key}) takes the own pack', (tester) async {
       final (vorrat, line, eaten, remains) = entry.value;
       final app = await _plusOnTheHit(tester, vorrat);
-      expect(find.text(line), findsOneWidget, reason: 'the bar');
+      expect(find.text(barTextOf(line)), findsOneWidget, reason: 'the bar');
 
       await tester.tap(find.text('Ins Tagebuch'));
       await settle(tester);
@@ -131,13 +131,13 @@ void main() {
     await settle(tester);
 
     expect(barOf(1), findsWidgets, reason: 'the scan joined nothing');
-    expect(find.text('Skyr Milbona, 100 g'), findsNothing);
+    expect(find.text(barText('Skyr Milbona', '100 g')), findsNothing);
     final plus = find.bySemanticsLabel(RegExp('Skyr.*dazunehmen'));
     expect(plus, findsOneWidget, reason: 'the own pack shows with its plus');
     await tester.tap(plus);
     await settle(tester);
     expect(barOf(2), findsWidgets, reason: 'the plus joined the own pack');
-    expect(find.text('Skyr Milbona, 100 g'), findsOneWidget);
+    expect(find.text(barText('Skyr Milbona', '100 g')), findsOneWidget);
 
     await tester.tap(find.text('Ins Tagebuch'));
     await settle(tester);
@@ -152,7 +152,7 @@ void main() {
   searchTest('K33: in the Vorrat way in the plus on such a brand hit adds a '
       'new pack', (tester) async {
     final app = await _plusOnTheHit(tester, [_skyr(100)], way: 'Vorrat');
-    expect(find.text('1 Packung, 500 g'), findsOneWidget);
+    expect(textWithAnySpace('1 Packung, 500 g'), findsOneWidget);
     await tester.tap(find.text('In den Vorrat'));
     await settle(tester);
     expect(_left(app, 'Skyr'), 600, reason: 'the old 100 g and a new pack');

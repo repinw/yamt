@@ -1560,10 +1560,21 @@ The bar shows, from left to right: the number of collected foods in a
 circle, the food collected last with its amount, below it the kcal (in the
 Vorrat: the amount), and the button.
 Line 1 in Essen (S89): the food as the row I tapped named it ("Babylove"),
-then a comma and the amount. It is always one line: a long name is cut with
-"…", the amount never ("Gemischter Sa…, 250 g"). A generic food is named by
+then a comma and the amount. A long name wraps to more lines and shows in
+full; the amount never breaks inside ("250 g", "1 Stück" stay on one line
+each); a short name stays on one line (user rule 2026-12-17, "A: ganz
+zeigen": names in full, a number with its unit stays whole; review
+2026-12-25). Superseded: "It is always one line: a long name is cut with
+'…'" (S89, a session proposal the user never confirmed); which name the bar
+shows (S89) stays. Count, kcal and button stay whole. A generic food is named by
 its row ("Reis, gekocht, 160 g"). Line 2 stays as it was ("84 kcal",
 "zusammen 178 kcal").
+A word of the name never breaks inside while a line of its own has room for
+it: when the longest word of the name (with its comma, if it is the last one)
+or the whole amount does not fit beside the button, the button stands below
+the text, as at large text; no hyphenation. The Vorrat bar does the same for
+its name (review 2026-12-25, look of the wrapped name, proposal, user may
+object).
 The kcal in line 2 read with the thousands dot, as the table "Nährwerte" and
 the hit rows do: "1.250 kcal", "zusammen 1.345 kcal"; in English "1,345"
 (phone test 2026-12-24, finding P3).
@@ -1576,7 +1587,7 @@ amount ("1 Stück, 125 g").
 | Essen  | a drink, 100 ml, 45 kcal per 100 ml    | 1     | "<row name>, 100 ml"   | "45 kcal"           | "Ins Tagebuch"  |
 | Essen  | the brand hit "Apfel", Vergro, 90 g (row "Vergro") | 1 | "Vergro, 90 g"   | "52 kcal"           | "Ins Tagebuch"  |
 | Essen  | Birne 145 g, then "Birne", Babylove 100 g (row "Babylove") | 2 | "Babylove, 100 g" | "zusammen 146 kcal" | "Ins Tagebuch" |
-| Essen  | an AI estimate "Gemischter Salat", 250 g, on a 384 dp phone | 1 | "Gemischter Sa…, 250 g" (cut as far as needed, the amount whole) | "170 kcal" | "Ins Tagebuch" |
+| Essen  | an AI estimate "Gemischter Salat", 250 g, on a 384 dp phone | 1 | "Gemischter Salat, 250 g" in full, wrapping where needed, "250 g" never split (review 2026-12-25; was "Gemischter Sa…, 250 g") | "170 kcal" | "Ins Tagebuch" |
 | Vorrat | Apfel, 1 piece                         | 1     | "Apfel"                | "1 Stück, 125 g"    | "In den Vorrat" |
 | Vorrat | Apfel, then a pack "Skyr" of 500 g     | 2     | "Skyr"                 | "1 Packung, 500 g"  | "In den Vorrat" |
 An AI estimate or an own product is named by the name it got, as it has no
@@ -1651,8 +1662,10 @@ selected (K56; "55"); no switch to pieces is added (cautious reading). After
 table "Nährwerte" (K26) keeps "gesamt <grams>". The screen reader reads the
 amount as it shows ("1 Stück, 55 g"); the label of the amount stays "Menge
 Frische Eier ändern" (K40).
-The bar must still fit (S89, K38): line 1 stays one line, the name is cut
-with "…" and "<n> Stück" stays whole ("Frische E…, 1 Stück");
+The bar must still fit (K38): a long name wraps and shows in full, and
+"<n> Stück" stays whole on one line ("Frische Eier, 1 Stück"; review
+2026-12-25, user rule 2026-12-17 "A: ganz zeigen"; was: the name cut with
+"…", "Frische E…, 1 Stück", S89);
 with the keyboard open at text size 2.0 the bar is one line without name and
 amount (S72). In the list the amount and the kcal end on one right edge
 (K59) and show in full (K38); a long name wraps.
@@ -1865,6 +1878,22 @@ Must not: the search page or its keyboard showing for a moment after the
 tap in the list; the bar counting 3, 2, 1.
 With one collected food, the plus and "Ins Tagebuch" are all it takes.
 While an amount in the list is empty or 0, "Ins Tagebuch" cannot be tapped.
+A plus still running is not lost (review 2026-12-25, proposal, user may
+object): while the app still looks up the food of a plus or of a tapped
+row (while collecting), for example whether a brand hit's barcode lies in
+the Vorrat (S37), the save button cannot be tapped, in the bar and in the
+list, also as "Einplanen" and "Planen" (K53), and in the Vorrat as "In den
+Vorrat" (K37). As soon as the food has joined, or the lookup ended without
+a food or failed, the button works again. Nothing new shows for it: no
+spinner, no text.
+| Collected, Essen                 | I do                                                        | Expected |
+| -------------------------------- | ----------------------------------------------------------- | -------- |
+| Apfel 90 g (the bar shows)       | the plus on the brand hit "Skyr" with a barcode; the Vorrat lookup still runs; I tap "Ins Tagebuch" in the bar | the tap does nothing; nothing is saved, the search stays |
+| the same                         | the lookup ends, Skyr joins (count 2); I tap "Ins Tagebuch" | both Apfel and Skyr stand in the diary |
+| the same                         | the lookup fails, Skyr joins as a new food (S58, count 2); I tap "Ins Tagebuch" | the button works again; Apfel and Skyr stand in the diary |
+| Apfel 90 g                       | a plus whose lookup still runs, then at once the list opened; there "Ins Tagebuch" or "Planen" | cannot be tapped until the lookup ended; then the list holds both |
+Must not: a save that starts while a plus still runs and leaves that food
+neither in the diary nor collected, without a word.
 Before "Ins Tagebuch", nothing collected is in the diary.
 A collected own pack is taken off the Vorrat when saving, as when eating
 from the Vorrat today (S19).
@@ -1961,6 +1990,9 @@ message is the one of today.
 | the list  | only the first                    | the list with the two rows left, the message  |
 Must not: the same food twice in the diary or the Vorrat after a retry; a
 failure that looks like a success; raw error text.
+A save cannot start while a plus or a row tap still looks up its food (K30;
+review 2026-12-25, proposal, user may object), so no food is lost between
+the plus and the save.
 Without a network (S36, proposal 2026-12-22, user may object): "Ins
 Tagebuch" and "In den Vorrat" enter everything collected, not only the first
 food, and the search closes as it does today for a single food. A write that
@@ -2174,8 +2206,9 @@ user's phone, Fund F6), in light and dark:
   holds at small widths and at large text is K86 and K87 (changed
   2026-12-24, Zeile K2: was "the values may move below it", mock C-Gross);
 - in the bar the count, the amount and the button stay whole; the name in
-  line 1 is cut with "…" so line 1 stays one line (S89, K24; changed
-  2026-12-23: the name wrapped); with the keyboard open at text size 2.0
+  line 1 wraps and shows in full, the amount never splits (K24; changed
+  2026-12-25, review, user rule 2026-12-17 "A: ganz zeigen"; was: cut with
+  "…" so line 1 stays one line, S89); with the keyboard open at text size 2.0
   the bar is one line (K24, S72);
 - the top row of the diary list (K26, K53) cuts nothing, as inventory K59
   says for the eat page;
@@ -2658,7 +2691,7 @@ saves it (K30, K37), and leaving asks first (K31). The keyboard is open
 again if it was open before (S75, K13).
 | Way in | Collected | Page                                                                  | Buttons                                          | After "Noch etwas"                                                       |
 | ------ | --------- | --------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------ |
-| Essen, "Heute · Mittagessen" | nothing | AI page, estimate "Gemischter Salat", 250 g, 170 kcal | "Noch etwas", "Ins Tagebuch", "Planen" as today | the search with the bar: count 1, "Gemischter Salat, 250 g" (on a narrow phone cut as K24 says, "Gemischter Sa…, 250 g", the amount whole, S89), "170 kcal", "Ins Tagebuch"; the diary has no entry yet |
+| Essen, "Heute · Mittagessen" | nothing | AI page, estimate "Gemischter Salat", 250 g, 170 kcal | "Noch etwas", "Ins Tagebuch", "Planen" as today | the search with the bar: count 1, "Gemischter Salat, 250 g" (in full; on a narrow phone it wraps as K24 says, "250 g" never split; was: cut to "Gemischter Sa…, 250 g"), "170 kcal", "Ins Tagebuch"; the diary has no entry yet |
 | Essen  | nothing   | page of "Testbrot" (pack 500 g) after "Selbst eintragen" and "Erstellen"; the amount starts with the pack, I type 75 | "Noch etwas", "Ins Tagebuch", "Planen" as today  | the bar: count 1, "Testbrot, 75 g"                                       |
 | Essen  | nothing   | typed "energydrink"; the hit "Energydrink", brand Bullo, no values, shows as the row "Bullo" (K17); its page after the values were filled in and "Erstellen" (K55), 250 ml chosen on it | "Noch etwas", "Ins Tagebuch", "Planen" as today | the bar: count 1, "Bullo, 250 ml", named as the tapped row showed it (S89; changed 2026-12-24, was "Energydrink") |
 | Vorrat | nothing   | the AI page, estimate "Gemischter Salat", 400 g chosen on it          | "Noch etwas" and the main button as today        | the bar: count 1, "Gemischter Salat" with 400 g; the Vorrat unchanged yet |
@@ -2738,6 +2771,9 @@ When: I tap "Planen".
 Then: every collected food becomes a plan for the day and meal at the top,
 with its amount, instead of a diary entry; nothing is taken out of the
 Vorrat. Then the search closes, as after "Ins Tagebuch" (K30, S83).
+While a plus or a row tap still looks up its food, "Planen" and "Einplanen"
+cannot be tapped, as K30 says for "Ins Tagebuch" (review 2026-12-25,
+proposal, user may object).
 | Collected (all for "Heute · Snack")                                   | After "Planen"                                                   |
 | --------------------------------------------------------------------- | ---------------------------------------------------------------- |
 | generic "Apfel" 90 g                                                  | plan 2026-12-23, Snack: Apfel 90 g; diary: no entry               |
@@ -3041,6 +3077,26 @@ that the server writes in litres or kilograms reads in ml or g (K18, B2).
 | (D) "33 cl"                  | "330 ml" (K18 (D), G15) |
 | "1 kg"                       | "1 kg"           |
 | "1250 g"                     | "1250 g"         |
+Pieces in English (review 2026-12-25): one piece reads "1 piece", more
+than one "<n> pieces", never "1 Pieces" or "1 pieces". This holds wherever
+the search says an amount in pieces: the right end of a row (K50, K57), the
+bar (K24), the lists (K26, K34), the note in the amount sheet (K35), and
+what the screen reader reads (K40). The unit switch in the sheet (K35)
+keeps its label "Pieces". German stays "Stück" in all cases ("1 Stück",
+"3 Stück").
+| Place                                   | German               | English              |
+| --------------------------------------- | -------------------- | -------------------- |
+| right end of a row (K50)                | "1 Stück"            | "1 piece"            |
+| right end of a row (K50)                | "3 Stück"            | "3 pieces"           |
+| bar, Essen (K24)                        | "Bunte Eier, 1 Stück" | "Bunte Eier, 1 piece" |
+| bar, Vorrat (K24), line 2               | "1 Stück, 125 g"     | "1 piece, 125 g"     |
+| diary list (K26)                        | "2 Stück, 110 g"     | "2 pieces, 110 g"    |
+| Vorrat list (K34)                       | "6 Stück", "je 125 g" | "6 pieces", English of "je 125 g" as today |
+| amount sheet note (K35)                 | "etwa 1 Stück"       | "about 1 piece"      |
+| amount sheet note (K35)                 | "etwa 6 Stück"       | "about 6 pieces"     |
+| screen reader, a row ending "1 Stück" (K40) | "…, 1 Stück"     | "…, 1 piece"         |
+| unit switch in the sheet (K35)          | "Stück"              | "Pieces" (unchanged) |
+Must not: "1 Pieces", "1 pieces".
 Phone only: no.
 
 ### K66 – "Produkt ersetzen" takes everything from the new product, nothing from the old item

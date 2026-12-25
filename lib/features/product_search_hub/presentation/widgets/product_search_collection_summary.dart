@@ -6,12 +6,15 @@ import 'package:yamt/core/constants/app_product_search_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// "[name], [amount]", or the name alone.
+/// "[name], [amount]", or the name alone. The amount never breaks (K24).
 String _barLine(AppLocalizations l10n, String name, String amount) =>
-    amount.isEmpty ? name : l10n.productSearchBarItem(name, amount);
+    amount.isEmpty
+    ? name
+    : l10n.productSearchBarItem(name, keepTogether(amount));
 
 /// The left part of the bar: the count, the food collected last, and below it
 /// a second line. A tap opens the list.
@@ -27,8 +30,8 @@ class ProductSearchCollectionSummary extends StatelessWidget {
     super.key,
   });
 
-  /// The width that shows [name] and [amount] on one line, and [wholeBelow]
-  /// below them on one line too.
+  /// The least width in which no word of [name] and not the [amount] break
+  /// inside, and [wholeBelow] below them stands on one line.
   static double widthOf(
     BuildContext context, {
     required String name,
@@ -43,11 +46,13 @@ class ProductSearchCollectionSummary extends StatelessWidget {
         AppProductSearch.countSize +
         AppSpacing.xs * 2 +
         AppSizes.iconMedium;
+    // The line wraps at its spaces; the amount holds none that break.
     return around +
-        math.max(
-          measureTextWidth(context, line, textTheme.titleSmall),
+        [
+          for (final word in line.split(' '))
+            measureTextWidth(context, word, textTheme.titleSmall),
           measureTextWidth(context, wholeBelow, textTheme.bodySmall),
-        );
+        ].reduce(math.max);
   }
 
   /// Number of collected foods.
@@ -96,9 +101,9 @@ class ProductSearchCollectionSummary extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _FoodLine(
-                      name: name,
-                      amount: amount,
+                    // A long name wraps and shows in full.
+                    Text(
+                      _barLine(l10n, name, amount),
                       style: textTheme.titleSmall,
                     ),
                     if (below.isNotEmpty)
@@ -115,47 +120,6 @@ class ProductSearchCollectionSummary extends StatelessWidget {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// [name] and [amount] on one line. A name too long for it is cut with "…",
-/// the amount never (S89).
-class _FoodLine extends StatelessWidget {
-  const new({required this.name, required this.amount, required this.style});
-
-  final String name;
-  final String amount;
-  final TextStyle? style;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        bool fits(String text) =>
-            measureTextWidth(context, text, style) <= constraints.maxWidth;
-        String cut(int length) => _barLine(
-          l10n,
-          '${name.characters.take(length).toString().trimRight()}…',
-          amount,
-        );
-        var text = _barLine(l10n, name, amount);
-        if (!fits(text)) {
-          // The longest start of the name that fits.
-          var (low, high) = (1, name.characters.length - 1);
-          while (low < high) {
-            final middle = (low + high + 1) ~/ 2;
-            if (fits(cut(middle))) {
-              low = middle;
-            } else {
-              high = middle - 1;
-            }
-          }
-          text = cut(low);
-        }
-        return Text(text, style: style, maxLines: 1, softWrap: false);
-      },
     );
   }
 }

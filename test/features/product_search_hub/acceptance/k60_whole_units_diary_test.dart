@@ -46,7 +46,11 @@ void main() {
         );
       }
       await backToSearchFromList(tester);
-      expect(find.text('$brand, $reads'), findsOneWidget, reason: 'the bar');
+      expect(
+        find.text(barText(brand, reads)),
+        findsOneWidget,
+        reason: 'the bar',
+      );
     });
   }
 }

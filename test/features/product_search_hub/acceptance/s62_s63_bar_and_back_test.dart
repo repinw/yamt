@@ -57,7 +57,11 @@ void main() {
     await collect(tester, 'Apfel');
     await typeSearch(tester, 'Banane');
     await collect(tester, 'Banane');
-    expect(find.text('Banane, 120 g'), findsOneWidget, reason: 'bar');
+    expect(
+      find.text(barText('Banane', '120 g')),
+      findsOneWidget,
+      reason: 'bar',
+    );
 
     await typeSearch(tester, 'Apfel');
     await tester.tap(
@@ -70,8 +74,12 @@ void main() {
     await settle(tester);
 
     expect(barOf(2), findsWidgets);
-    expect(find.text('Apfel, 150 g'), findsOneWidget, reason: 'the bar');
-    expect(find.text('Banane, 120 g'), findsNothing);
+    expect(
+      find.text(barText('Apfel', '150 g')),
+      findsOneWidget,
+      reason: 'the bar',
+    );
+    expect(find.text(barText('Banane', '120 g')), findsNothing);
 
     await openList(tester, 2);
     expect(

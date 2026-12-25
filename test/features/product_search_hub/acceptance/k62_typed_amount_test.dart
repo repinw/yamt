@@ -4,6 +4,7 @@
 // is searched.
 import 'package:flutter/widgets.dart' show EditableText, Key;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_collection_bar.dart';
@@ -58,7 +59,7 @@ void main() {
         reason: 'the right end of the second line: what the plus takes (K50)',
       );
       await collect(tester, 'Apfel');
-      expect(find.text(bar), findsOneWidget, reason: 'the bar');
+      expect(find.text(barTextOf(bar)), findsOneWidget, reason: 'the bar');
     });
   }
 
@@ -121,7 +122,7 @@ void main() {
     expect(kcalOf(tester, rowWith('Skyr')), '120 kcal');
     await collect(tester, 'Skyr');
     expect(
-      find.text('Skyr, 100 g'),
+      find.text(barText('Skyr', '100 g')),
       findsOneWidget,
       reason: 'at most what is left: what the row said',
     );
@@ -153,7 +154,7 @@ void main() {
 
     final bar = find.descendant(
       of: find.byType(ProductSearchCollectionBar),
-      matching: find.textContaining('1 Stück'),
+      matching: find.textContaining(keepTogether('1 Stück')),
     );
     expect(bar, findsWidgets, reason: 'the bar names what the row said');
     expect(
@@ -203,7 +204,11 @@ void main() {
       reason: 'the typed amount at the right end of line 2 (K50)',
     );
     await collect(tester, 'Apfel');
-    expect(find.text('1 Stück, 125 g'), findsNothing, reason: 'not a piece');
+    expect(
+      textWithAnySpace('1 Stück, 125 g'),
+      findsNothing,
+      reason: 'not a piece',
+    );
     await tester.tap(find.text('In den Vorrat'));
     await settle(tester);
     expect(app.vorrat.items.single.currentAmount, 500);
@@ -237,7 +242,7 @@ void main() {
     ], exact: 'Milbona');
     expect(endOf(tester, rowWith('Milbona'), ['Skyr', 'Milbona']), '500 g');
     await collect(tester, 'Milbona');
-    expect(find.text('1 Packung, 500 g'), findsOneWidget);
+    expect(textWithAnySpace('1 Packung, 500 g'), findsOneWidget);
   });
 
   searchTest('K62: Essen, "200g apfel": the field keeps the text as typed, '

@@ -52,7 +52,7 @@ void main() {
       await typeSearch(tester, 'Quark');
       await collect(tester, 'Skyr Milbona');
       expect(
-        find.text('Skyr Milbona, 150 g'),
+        find.text(barText('Skyr Milbona', '150 g')),
         findsOneWidget,
         reason: 'the bar',
       );

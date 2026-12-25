@@ -106,7 +106,7 @@ void main() {
     await scanCode(tester);
     await collect(tester, 'Skyr Milbona');
 
-    expect(find.text('1 Packung, 500 g'), findsOneWidget);
+    expect(textWithAnySpace('1 Packung, 500 g'), findsOneWidget);
     expect(
       find.textContaining('Wie viel'),
       findsNothing,

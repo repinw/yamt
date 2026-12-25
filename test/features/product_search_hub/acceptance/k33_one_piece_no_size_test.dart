@@ -109,7 +109,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel(RegExp('dazunehmen')));
     await settle(tester);
 
-    expect(find.text('1 Packung, 400 g'), findsOneWidget);
+    expect(textWithAnySpace('1 Packung, 400 g'), findsOneWidget);
     expect(find.text('Wie viel Lasagne Bolognese?'), findsNothing);
   });
 
@@ -124,7 +124,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel(RegExp('dazunehmen')));
     await settle(tester);
 
-    expect(find.text('1 Packung, 6 Stück'), findsOneWidget);
+    expect(textWithAnySpace('1 Packung, 6 Stück'), findsOneWidget);
     expect(find.text('Wie viel Lasagne Bolognese?'), findsNothing);
   });
 

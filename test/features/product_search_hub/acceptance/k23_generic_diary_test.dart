@@ -53,7 +53,11 @@ void main() {
         await openEssen(tester);
         await collectTyped(tester, word, row);
 
-        expect(find.text(line1), findsOneWidget, reason: 'bar, line 1');
+        expect(
+          find.text(barTextOf(line1)),
+          findsOneWidget,
+          reason: 'bar, line 1',
+        );
         expect(find.text(kcal), findsOneWidget, reason: 'bar, line 2');
         expect(find.text('Ins Tagebuch'), findsOneWidget);
       });
@@ -68,7 +72,7 @@ void main() {
       await collectTyped(tester, 'Reis', 'Reis, gekocht');
 
       expect(barOf(2), findsWidgets);
-      expect(find.text('Reis, gekocht, 160 g'), findsOneWidget);
+      expect(find.text(barText('Reis, gekocht', '160 g')), findsOneWidget);
       expect(find.text('zusammen 239 kcal'), findsOneWidget);
     });
 

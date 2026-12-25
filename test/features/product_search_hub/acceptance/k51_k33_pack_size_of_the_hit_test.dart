@@ -25,7 +25,7 @@ void main() {
     await scanCode(tester);
     await collect(tester, 'Skyr Milbona');
 
-    expect(find.text('1 Packung, 500 g'), findsOneWidget);
+    expect(textWithAnySpace('1 Packung, 500 g'), findsOneWidget);
     expect(
       find.textContaining('Wie viel'),
       findsNothing,
@@ -60,7 +60,7 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Skyr Milbona dazunehmen').first);
     await settle(tester);
 
-    expect(find.text('1 Packung, 500 g'), findsOneWidget);
+    expect(textWithAnySpace('1 Packung, 500 g'), findsOneWidget);
   });
 
   searchTest('K36/K33: the same own pack found by the typed word "Skyr": the '
@@ -79,7 +79,7 @@ void main() {
     await settle(tester);
 
     expect(find.textContaining('Wie viel'), findsOneWidget);
-    expect(find.text('1 Packung, 500 g'), findsNothing);
+    expect(textWithAnySpace('1 Packung, 500 g'), findsNothing);
     expect(
       barOf(1),
       findsNothing,

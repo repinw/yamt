@@ -3,6 +3,7 @@
 // pieces is taken, else grams. The bar names the pieces alone (round 5, B4).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
@@ -55,15 +56,16 @@ void main() {
       // The name may be cut beside the button (K24 (D)), the amount never.
       final amount = r.$5.substring(r.$2.length + 2);
       // Grams beside pieces show in the list alone.
+      final whole = keepTogether(amount);
       if (amount.endsWith('Stück')) {
-        expect(find.textContaining('$amount,'), findsNothing);
+        expect(find.textContaining('$whole,'), findsNothing);
       }
       expect(
-        find.textContaining(amount),
+        find.textContaining(whole),
         findsWidgets,
         reason: 'bar line 1 holds "$amount"',
       );
-      expectTextWhole(tester, find.textContaining(amount).first);
+      expectTextWhole(tester, find.textContaining(whole).first);
       expect(tester.takeException(), isNull);
       await openList(tester, 1);
       expect(find.text(r.$6), findsOneWidget, reason: 'list row amount');
@@ -94,7 +96,7 @@ void main() {
     );
     await typeSearch(tester, 'Eier');
     await collect(tester, 'Frische Eier');
-    expectTextWhole(tester, find.textContaining('1 Stück'));
+    expectTextWhole(tester, find.textContaining(keepTogether('1 Stück')));
     expect(tester.takeException(), isNull);
   });
 }

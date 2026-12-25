@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/plain_words_layout.dart';
@@ -50,9 +51,9 @@ void main() {
         await typeSearch(tester, 'Hafer');
         await collect(tester, '$_long Kölln');
 
-        // Changed by round 3 (S89, K38): the name in the bar is cut with
-        // "…"; the amount and the button stay whole.
-        expectTextWhole(tester, find.textContaining('90 g'));
+        // Changed 2026-12-25 (K38, review): the name in the bar wraps and
+        // shows in full; the amount and the button stay whole.
+        expectTextWhole(tester, find.textContaining(keepTogether('90 g')));
         expectTextWhole(tester, find.text('Ins Tagebuch'));
         expect(find.textContaining('kcal'), findsWidgets);
         final button = tester.getRect(find.text('Ins Tagebuch'));
@@ -88,7 +89,7 @@ void main() {
         await typeSearch(tester, 'Hafer');
         await collect(tester, '$_long Kölln');
         expectTextWhole(tester, find.text('In den Vorrat'));
-        expectTextWhole(tester, find.text('1 Packung, 500 g'));
+        expectTextWhole(tester, textWithAnySpace('1 Packung, 500 g'));
         await openList(tester, 1);
         expectTextWhole(tester, find.text('1 Packung'));
         await tester.tap(_label(RegExp('^Anzahl .* ändern')).first);

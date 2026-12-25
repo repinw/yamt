@@ -2,6 +2,7 @@
 // reached the others still show their products. Equal hits merge into the
 // first one, and the basis per 100 ml that the search server knows stays.
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/features/inventory/domain/global_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 
@@ -118,7 +119,7 @@ void main() {
     await tester.tap(plus);
     await settle(tester);
     expect(
-      find.textContaining(', 100 ml'),
+      find.textContaining(', ${keepTogether('100 ml')}'),
       findsOneWidget,
       reason:
           'the basis of the search server stays: the plus takes 100 ml '
