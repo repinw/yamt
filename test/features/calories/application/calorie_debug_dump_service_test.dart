@@ -221,13 +221,16 @@ void main() {
     expect(result.table, contains('week_2_summary'));
     expect(result.table, contains('week_3_start'));
     expect(result.table, contains('week_3_summary'));
+    // Flat weight, 2002 kcal eaten, plan 2000: the TDEE holds on day 1, then
+    // follows the smoothed intake 2000 + 2 x (1 - 0.85^k): 2001.36 after 7
+    // days and 2001.79 after 14.
     expect(
       result.table,
-      contains('| 2026-04-15 |  | week | week_2_start | 2001.94 |'),
+      contains('| 2026-04-15 |  | week | week_2_start | 2001.36 |'),
     );
     expect(
       result.table,
-      contains('| 2026-04-22 |  | week | week_3_start | 2002 |'),
+      contains('| 2026-04-22 |  | week | week_3_start | 2001.79 |'),
     );
     expect(result.table, contains('tdee_source=learned_tdee'));
     expect(
@@ -260,8 +263,8 @@ void main() {
       result.table,
       isNot(contains('activity_subtracted_from_total_tdee')),
     );
-    expect(result.table, contains('learned_tdee=2001.94'));
-    expect(result.table, contains('new_target=2001.94'));
+    expect(result.table, contains('learned_tdee=2001.79'));
+    expect(result.table, contains('new_target=2001.79'));
   });
 
   test('buildCalorieDebugDump handles non-ready health gracefully', () async {

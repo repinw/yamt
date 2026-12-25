@@ -167,8 +167,7 @@ class DataExportDay {
   final double? tdeeKcal;
 
   /// TDEE that the day's smoothed intake and weight trend imply, before the
-  /// TDEE's ramp-up and daily cap (Fortschritt's "Tageswert"); null without
-  /// intake.
+  /// TDEE's daily cap (Fortschritt's "Tageswert"); null without intake.
   final double? tdeeDayValueKcal;
 
   /// Whether the day counts its goals; a pause day and a day before the

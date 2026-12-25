@@ -6,6 +6,7 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_calculator.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings_cycling.dart';
+import 'package:yamt/features/calories/domain/calorie_goal_settings_queries.dart';
 import 'package:yamt/features/calories/domain/calorie_weekly_window_resolver.dart';
 import 'package:yamt/features/calories/domain/daily_tdee_estimator.dart';
 import 'package:yamt/features/health/domain/weight_trend_calculator.dart';
@@ -31,7 +32,9 @@ abstract final class DailyTdeeSeries {
   ///
   /// Pause days count as days without intake. Today and later days keep
   /// yesterday's estimate, because today's diary is not complete yet. It
-  /// starts from the calculator TDEE of [startDate].
+  /// starts from [startTdeeKcal] of [startDate] and from the goal saved for
+  /// that day as the planned intake. A weight of the day before [startDate]
+  /// counts too, because a goal saved during the day starts on the next one.
   static Map<String, DailyTdeeEstimate> estimate({
     required DateTime startDate,
     required DateTime endDate,
@@ -44,10 +47,13 @@ abstract final class DailyTdeeSeries {
       startInclusive: startDate,
       endExclusive: nextLocalDay(endDate),
     );
-    final start = _seedAndFloor(settings, startDate);
+    final start = _startValues(settings, startDate);
     final estimates = DailyTdeeEstimator.estimate(
       seedKcal: start.seedKcal,
       floorKcal: start.floorKcal,
+      plannedIntakeKcal: start.plannedIntakeKcal,
+      weightBeforeStartKg:
+          weights.rawByDay[localDayKey(previousLocalDay(startDate))],
       days: [
         for (final day in days.where((day) => day.isBefore(today)))
           (
@@ -76,29 +82,39 @@ abstract final class DailyTdeeSeries {
   }
 
   /// The TDEE the daily estimate starts from on [day]: the calculator TDEE,
-  /// or the goal without a profile, never below the floor.
+  /// or without a profile the saved average goal (without the training-day
+  /// shift), never below the floor.
   static double startTdeeKcal(CalorieGoalSettings settings, DateTime day) {
-    final start = _seedAndFloor(settings, day);
+    final start = _startValues(settings, day);
     return math.max(start.seedKcal, start.floorKcal);
   }
 
-  /// The seed is the calculator TDEE of [day], or the goal without a
-  /// profile; the floor is max(750, 0.85 x BMR).
-  static ({double seedKcal, double floorKcal}) _seedAndFloor(
-    CalorieGoalSettings settings,
-    DateTime day,
-  ) {
+  /// The seed is the calculator TDEE of [day], or the planned intake without a
+  /// profile; the floor is max(750, 0.85 x BMR). The planned intake is the
+  /// average daily goal saved for [day], without the training-day shift and
+  /// without the goal offsets.
+  static ({double seedKcal, double floorKcal, double plannedIntakeKcal})
+  _startValues(CalorieGoalSettings settings, DateTime day) {
+    // Without a goal on that day there is nothing saved to read.
+    final plannedKcal =
+        settings.baseGoalEntryForDay(day)?.dailyKcalGoal ??
+        settings.baseGoalKcalForDay(day);
     final profile = CalorieWeeklyWindowResolver.calculatorProfileForDay(
       settings: settings,
       day: day,
     );
     if (profile == null) {
-      return (seedKcal: settings.goalKcalForDay(day), floorKcal: 750);
+      return (
+        seedKcal: plannedKcal,
+        floorKcal: 750,
+        plannedIntakeKcal: plannedKcal,
+      );
     }
     final calculation = CalorieGoalCalculator.calculate(profile);
     return (
       seedKcal: calculation.tdeeKcal,
       floorKcal: math.max(750, 0.85 * calculation.bmrKcal),
+      plannedIntakeKcal: plannedKcal,
     );
   }
 }

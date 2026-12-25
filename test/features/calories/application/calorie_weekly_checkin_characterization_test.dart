@@ -31,6 +31,15 @@ import '../support/fake_calories_repositories.dart';
 // Pins the whole check-in result of two windows, so a change to the pipeline
 // that moves any number shows up here. Each case also checks that the debug
 // dump shows the same result.
+//
+// The daily TDEE numbers (calculated, previous) follow from the rules, worked
+// out apart from the code: the TDEE starts at the planned goal 2400, holds
+// until two days had a weigh-in, then moves by 150 / 7 = 21.43 kcal a day
+// when the measured value is further away. First window (weighed on day 1, 4,
+// 7): moves on days 4 to 7, 2400 - 4 x 21.43 = 2314.29. Second window (weighed
+// on day 1, 7, 11, 14): moves from day 7, day 7 gives 2421.43, day 14 gives
+// 2571.43. Weighed on day 1 and 3 only: moves from day 3, day 7 gives 2507.14
+// and day 14 gives 2657.14.
 
 class _FakeBurnWeekRunStateRepository implements BurnWeekRunStateRepository {
   const new();
@@ -237,16 +246,16 @@ void main() {
       'missingIntakeDays': [],
       'missingWeightDays': [],
       'lowConfidence': false,
-      'inputHash': 'v3:d0793914',
+      'inputHash': 'v3:770cfbac',
       'macroWeightKg': '81.843735',
       'trendWeightChangePerDay': '-0.011115',
       'averageIntakeKcal': '2100.000000',
       'measuredTdeeKcal': '2185.585500',
-      'calculatedTdeeKcal': '2171.204992',
+      'calculatedTdeeKcal': '2314.285714',
       'previousTdeeKcal': '2400.000000',
       'previousGoalKcal': '2400.000000',
-      'newGoalKcal': '2200.000000',
-      'dynamicGoalTodayKcal': '2200.000000',
+      'newGoalKcal': '2314.285714',
+      'dynamicGoalTodayKcal': '2314.285714',
       'days': [
         '4-8 2100.000000 2100.000000 82.000000 false false',
         '4-9 2100.000000 2100.000000 null false false',
@@ -281,16 +290,16 @@ void main() {
       'missingIntakeDays': ['4-16'],
       'missingWeightDays': [],
       'lowConfidence': false,
-      'inputHash': 'v3:a10fae0b',
+      'inputHash': 'v3:402b6a1a',
       'macroWeightKg': '81.499907',
       'trendWeightChangePerDay': '-0.026658',
       'averageIntakeKcal': '3055.000000',
       'measuredTdeeKcal': '3260.269488',
-      'calculatedTdeeKcal': '3219.519687',
-      'previousTdeeKcal': '2952.642710',
-      'previousGoalKcal': '3122.114149',
-      'newGoalKcal': '3219.519687',
-      'dynamicGoalTodayKcal': '3219.519687',
+      'calculatedTdeeKcal': '2571.428571',
+      'previousTdeeKcal': '2421.428571',
+      'previousGoalKcal': '2550.000000',
+      'newGoalKcal': '2571.428571',
+      'dynamicGoalTodayKcal': '2571.428571',
       'days': [
         '4-15 3005.000000 3005.000000 81.500000 false false',
         '4-16 0.000000 3055.000000 null true false',
@@ -356,16 +365,16 @@ void main() {
       'missingIntakeDays': [],
       'missingWeightDays': [],
       'lowConfidence': true,
-      'inputHash': 'v3:3b3dd682',
+      'inputHash': 'v3:988886ca',
       'macroWeightKg': '81.971000',
       'trendWeightChangePerDay': '-0.003000',
       'averageIntakeKcal': '2900.000000',
       'measuredTdeeKcal': '2923.100000',
-      'calculatedTdeeKcal': '2923.100000',
-      'previousTdeeKcal': '2906.139406',
-      'previousGoalKcal': '2923.073799',
-      'newGoalKcal': '2923.100000',
-      'dynamicGoalTodayKcal': '2923.100000',
+      'calculatedTdeeKcal': '2657.142857',
+      'previousTdeeKcal': '2507.142857',
+      'previousGoalKcal': '2635.714286',
+      'newGoalKcal': '2657.142857',
+      'dynamicGoalTodayKcal': '2657.142857',
       'days': [
         '4-15 2900.000000 2900.000000 null false false',
         '4-16 2900.000000 2900.000000 null false false',
