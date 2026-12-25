@@ -21,6 +21,9 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_value_text.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+/// A text at the right of the name of a row, in `color`.
+typedef ProductSearchRowNote = ({String text, Color color});
+
 /// What a food row shows (K85): the picture with the kcal in a bar below it,
 /// beside it the name with the stock text, and level with the bar F, KH and E
 /// with [end] behind them. A food that lacks a value says so instead (K19).
@@ -34,6 +37,7 @@ class ProductSearchRowContent extends StatelessWidget {
     required this.row,
     required this.end,
     required this.listed,
+    this.note,
     super.key,
   });
 
@@ -46,6 +50,9 @@ class ProductSearchRowContent extends StatelessWidget {
   /// The rows of the page, which share one width of the kcal bars (K85) and
   /// of the columns (K57).
   final List<ProductSearchRow> listed;
+
+  /// The text at the right of the name in place of the stock of [row].
+  final ProductSearchRowNote? note;
 
   @override
   Widget build(BuildContext context) {
@@ -67,11 +74,12 @@ class ProductSearchRowContent extends StatelessWidget {
       null => null,
       final kcal => _kcalText(l10n, kcal),
     };
-    final stock = switch (row.shownStock) {
-      null => null,
-      final stock => l10n.productSearchStock(
+    final stock = switch ((note, row.shownStock)) {
+      (final note?, _) => note.text,
+      (_, final stock?) => l10n.productSearchStock(
         productSearchStockAmountText(l10n, stock.amount, stock.unit),
       ),
+      _ => null,
     };
     final endText = switch (end) {
       null => null,
@@ -134,6 +142,7 @@ class ProductSearchRowContent extends StatelessWidget {
           final nameLine = ProductSearchRowName(
             name: name,
             stock: stock,
+            stockColor: note?.color,
             width: isLargeText ? constraints.maxWidth : width,
             // As high as the picture, so line 2 starts where the bar does.
             minHeight: isLargeText ? 0 : AppProductSearch.kcalPictureHeight,

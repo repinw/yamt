@@ -21,6 +21,8 @@ class ProductSearchRowTile extends StatelessWidget {
     required this.listed,
     required this.onTap,
     this.onPlus,
+    this.onFillIn,
+    this.note,
     this.isCollected = false,
   }) : super(key: ValueKey<String>('search_row_${row.id}'));
 
@@ -38,6 +40,12 @@ class ProductSearchRowTile extends StatelessWidget {
 
   /// Opens the food; the tap area beside the plus, and the pencil.
   final VoidCallback onTap;
+
+  /// What the pencil does in place of [onTap].
+  final VoidCallback? onFillIn;
+
+  /// The text at the right of the name in place of the stock of [row].
+  final ProductSearchRowNote? note;
 
   /// Collects the food. Without it the row has no plus. A food that lacks a
   /// value has the pencil instead (K19).
@@ -60,7 +68,7 @@ class ProductSearchRowTile extends StatelessWidget {
             key: fillInKey(row.id),
             icon: Icons.edit_rounded,
             label: l10n.productSearchLabelFillIn(name),
-            onPressed: onTap,
+            onPressed: onFillIn ?? onTap,
           )
         : onPlus == null
         ? null
@@ -95,6 +103,7 @@ class ProductSearchRowTile extends StatelessWidget {
                       row: row,
                       end: end,
                       listed: listed,
+                      note: note,
                     ),
                   ),
                 ),
