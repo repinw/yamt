@@ -29,8 +29,8 @@ class DayBudget {
 
 /// Resolves the budget of the last day of [week].
 ///
-/// The macro targets take the week's carryover, the same one the kcal budget
-/// of the day includes, so they match it.
+/// The macro targets take the carryover that [dayTargetKcal] adds to the goal
+/// of the day, so they match the kcal target.
 DayBudget resolveDayBudget({
   required CalorieWeekOverview week,
   required DailyNutritionTargetResolver nutrition,
@@ -40,7 +40,7 @@ DayBudget resolveDayBudget({
   final target = nutrition.resolveTarget(
     day: day,
     goalKcal: goalKcal,
-    carryoverKcal: week.carryoverBeforeTodayKcal,
+    carryoverKcal: dayTargetKcal(week) - goalKcal,
   );
   final base = nutrition.resolveBaseTarget(day: day, goalKcal: goalKcal);
   return DayBudget(
@@ -63,6 +63,18 @@ bool isPracticeDay({required CalorieWeekOverview week, required DateTime day}) {
   }
   return normalizeLocalDay(day).isBefore(normalizeLocalDay(startDate));
 }
+
+/// The kcal target of the last day of [week]: the goal with the carryover.
+///
+/// A day that does not count yet takes the goal of the day without carryover:
+/// a practice day, and a day [isBeforeRestart], which only the Burn Week run
+/// knows about.
+double dayTargetKcal(
+  CalorieWeekOverview week, {
+  bool isBeforeRestart = false,
+}) => isBeforeRestart || isPracticeDay(week: week, day: week.days.last.date)
+    ? dayGoalKcal(week)
+    : week.todayFlexibleGoalKcal;
 
 /// The goal the last day of [week] is measured against.
 ///
