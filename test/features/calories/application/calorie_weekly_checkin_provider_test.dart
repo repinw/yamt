@@ -1104,7 +1104,7 @@ void main() {
       windowStartDate: DateTime(2026, 4, 8),
       windowEndDate: DateTime(2026, 4, 14),
       trendWeightChangePerDay: 0,
-      calculatedTdeeKcal: 2580,
+      calculatedTdeeKcal: 2400,
       lowConfidence: false,
     );
     final settingsRepository = FakeCalorieSettingsRepository(
@@ -1115,7 +1115,7 @@ void main() {
             effectiveDate: goalStart,
           ).applyGoalChange(
             changedAt: DateTime(2026, 4, 15),
-            dailyKcalGoal: 2580,
+            dailyKcalGoal: 2400,
             calculatorProfile: null,
             source: CalorieGoalSource.weeklyCheckIn,
             weeklyCheckInSnapshot: weekOneSnapshot,
@@ -1133,9 +1133,11 @@ void main() {
     );
     final manualRepository = FakeManualHealthWeightRepository(
       <ManualHealthWeightEntry>[
-        ManualHealthWeightEntry(day: goalStart, weightKg: 80),
-        ManualHealthWeightEntry(day: DateTime(2026, 4, 14), weightKg: 80),
-        ManualHealthWeightEntry(day: DateTime(2026, 4, 21), weightKg: 80),
+        for (var index = 0; index < 14; index += 1)
+          ManualHealthWeightEntry(
+            day: addLocalDays(goalStart, index),
+            weightKg: 80,
+          ),
       ],
     );
     addTearDown(logRepository.dispose);
@@ -1158,12 +1160,27 @@ void main() {
       DateTime(2026, 4, 15),
     );
     expect(checkInData.isReady, isTrue);
-    // Flat weight and 3000 kcal a day: the ramp-up reaches 3000 on day 13,
-    // the window end. The 200 kcal limit counts from the corrected goal of
-    // the last day, 2580 plus the TDEE rise since the check-in, so the goal
-    // reaches 3000 instead of stopping at 2780.
-    expect(checkInData.calculation?.calculatedTdeeKcal, closeTo(3000, 0.01));
-    expect(checkInData.calculation?.newGoalKcal, closeTo(3000, 0.01));
+    // Flat weight, a weigh-in every day and 3000 kcal a day: the TDEE starts
+    // at the planned 2400, holds on day 1 (one weigh-in day) and then rises
+    // by the daily limit of 150 / 7 on each of the other 13 days, so on the
+    // window end (day 14) it is 2400 + 13 x 150 / 7 = 2678.6.
+    const tdeeAtWindowEnd = 2400 + 13 * 150 / 7;
+    expect(
+      checkInData.calculation?.calculatedTdeeKcal,
+      closeTo(tdeeAtWindowEnd, 0.01),
+    );
+    // The 200 kcal limit counts from the corrected goal of the window end
+    // (stored 2400 plus the TDEE rise since the check-in, 12 x 150 / 7, so
+    // 2657.1), not from the stored goal: from 2400 the goal would stop at
+    // 2600.
+    expect(
+      checkInData.calculation?.previousGoalKcal,
+      closeTo(2400 + 12 * 150 / 7, 0.01),
+    );
+    expect(
+      checkInData.calculation?.newGoalKcal,
+      closeTo(tdeeAtWindowEnd, 0.01),
+    );
   });
 
   test('previous snapshot does not limit next check-in source data', () async {

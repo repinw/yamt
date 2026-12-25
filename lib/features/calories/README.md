@@ -180,14 +180,23 @@ weight level  += 0.25 * (weigh-in - predicted level)    (Holt)
 weight trend  += 0.06 * (level change - trend)
 intake        += 0.15 * (day intake - intake)
 measured TDEE  = intake - trend (kg/day) * 7700
-updates 0-5: +0.33 of the gap, 6-12: +0.66, update 13: all of it,
-then at most 150 kcal per week; never below max(750, 0.85 * BMR)
+TDEE moves to the measured TDEE by at most 150 kcal per week from the first
+day on; never below max(750, 0.85 * BMR)
 ```
 
+- The TDEE starts from the plan of the first goal: the calculator TDEE
+  (without a profile: the saved goal), the smoothed intake at the saved
+  average goal (without training-day shift and goal offsets), and the weight
+  trend at (saved goal - start TDEE) / 7700 kg per day. A user who eats to
+  plan keeps the start TDEE. A later goal does not start it again.
 - A day without intake (or a pause day) counts with yesterday's TDEE plus
   the trend energy. With 4 or more such days in the last 7 the TDEE holds.
+- The TDEE also holds until 2 days had a weigh-in, and from the 14th day in
+  a row without a weigh-in. The weight of the day before the first day counts
+  as a weigh-in, because a goal saved during the day starts the TDEE on the
+  next day; earlier weights do not count.
+- While it holds, level, trend and intake go on.
 - Weights under 25 kg and intake outside 0-50 000 kcal are ignored.
-- An update is a day the TDEE moved; held days do not use up the ramp-up.
 - Today keeps yesterday's value, because today's diary is not complete yet.
 - It is computed on read from entries and weights; nothing is stored.
 

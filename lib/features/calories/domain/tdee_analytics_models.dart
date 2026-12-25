@@ -17,7 +17,7 @@ class TdeeAnalyticsPoint {
   final double? learnedBaseTdeeKcal;
 
   /// The TDEE that this day's smoothed intake and weight trend imply,
-  /// before the ramp-up and the daily cap.
+  /// before the daily cap.
   final double? totalTdeeKcal;
 
   /// Measured scale weight, when the user weighed in on this day.

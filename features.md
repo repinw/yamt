@@ -517,7 +517,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   "Abbrechen" next to "Ziel speichern".
 - Learned TDEE recalculation from tracked data: a daily estimate from the
   first goal on; the weekly check-in takes its value at the end of the week,
-  and the TDEE of past runs shows the daily estimate too.
+  and the TDEE of past runs shows the daily estimate too. It starts from the
+  plan of the first goal and moves at most 150 kcal per week. It stays where
+  it is before the second weigh-in and after two weeks without a weigh-in.
 - The daily calorie goal follows the daily TDEE: each day's goal moves by
   how far the estimate changed since the goal was set, using the estimate
   of the day before so a day's own food never raises its own goal. Days keep

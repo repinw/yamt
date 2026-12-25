@@ -14,6 +14,7 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings_cycling.dart';
 import 'package:yamt/features/health/application/weight_series_provider.dart';
+import 'package:yamt/features/health/domain/manual_health_weight_entry.dart';
 import 'package:yamt/features/health/domain/weight_trend_calculator.dart';
 
 import '../../../helpers/memory_app_preferences.dart';
@@ -88,6 +89,24 @@ List<CalorieEntry> _weekOfEntries({double kcal = 2000}) => [
     ),
 ];
 
+/// One weighing of 80.0 kg on every day of the week: the daily TDEE holds
+/// until two days had a weigh-in, so these tests need weights to say anything
+/// about what an entry does to it.
+DailyWeightSeries _weekOfWeights() => WeightTrendCalculator.fromSources(
+  manualEntries: [
+    for (var index = 0; index < 7; index += 1)
+      ManualHealthWeightEntry(
+        day: addLocalDays(_goalStart, index),
+        weightKg: 80,
+        recordedAt: addLocalDays(
+          _goalStart,
+          index,
+        ).add(const Duration(hours: 8)),
+        id: 'weight-$index',
+      ),
+  ],
+);
+
 ProviderContainer _container({
   required CalorieGoalSettings settings,
   required FakeCalorieLogRepository repository,
@@ -100,9 +119,7 @@ ProviderContainer _container({
       calorieGoalControllerProvider.overrideWith(
         () => _FakeCalorieGoalController(settings),
       ),
-      weightSeriesProvider.overrideWith(
-        (ref) async => WeightTrendCalculator.fromSources(manualEntries: []),
-      ),
+      weightSeriesProvider.overrideWith((ref) async => _weekOfWeights()),
     ],
   );
   addTearDown(container.dispose);
