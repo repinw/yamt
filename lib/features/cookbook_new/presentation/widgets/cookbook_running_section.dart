@@ -88,13 +88,12 @@ class _RunCard extends ConsumerWidget {
       CookRunStep.paused => l10n.cookbookRunStatusPausedShopping(
         run.shoppingCount,
       ),
-      CookRunStep.cook => switch (row.nextTimer) {
-        final timer? => l10n.cookbookRunStatusCookTimer(
+      CookRunStep.cook => switch ((row.nextTimer, cookStepNumber(run))) {
+        (final timer?, _) => l10n.cookbookRunStatusCookTimer(
           CookbookRunningCard.timeOrDay(context, timer.endsAt, now),
         ),
-        null when run.withGuide && run.steps.isNotEmpty =>
-          l10n.cookbookRunStatusCookStep(run.guideStep + 1),
-        null => l10n.cookbookRunStatusCook,
+        (null, final step?) => l10n.cookbookRunStatusCookStep(step),
+        (null, null) => l10n.cookbookRunStatusCook,
       },
       CookRunStep.portion => l10n.cookbookRunStatusPortion,
     };

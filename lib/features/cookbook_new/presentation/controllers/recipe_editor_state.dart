@@ -16,7 +16,7 @@ class RecipeEditorState {
     this.split,
   });
 
-  /// The new recipe, or the changes to a saved one.
+  /// The new recipe.
   final RecipeEditorDraft draft;
 
   /// Whether a scan or paste is taking or reading its pages or text.

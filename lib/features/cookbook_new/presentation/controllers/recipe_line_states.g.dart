@@ -8,28 +8,28 @@ part of 'recipe_line_states.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The state of each ingredient line of the recipe [recipeId] by its index
-/// in the saved ingredients when the cook run started, or `null` without a
-/// cook run. Lines the cook run added itself do not count.
+/// The state of each recipe line of the cook run of the recipe [recipeId] by
+/// the id of the run's line, or `null` without a cook run. Lines the cook run
+/// added itself do not count.
 
 @ProviderFor(recipeLineStates)
 final recipeLineStatesProvider = RecipeLineStatesFamily._();
 
-/// The state of each ingredient line of the recipe [recipeId] by its index
-/// in the saved ingredients when the cook run started, or `null` without a
-/// cook run. Lines the cook run added itself do not count.
+/// The state of each recipe line of the cook run of the recipe [recipeId] by
+/// the id of the run's line, or `null` without a cook run. Lines the cook run
+/// added itself do not count.
 
 final class RecipeLineStatesProvider
     extends
         $FunctionalProvider<
-          Map<int, RecipeLineState>?,
-          Map<int, RecipeLineState>?,
-          Map<int, RecipeLineState>?
+          Map<String, RecipeLineState>?,
+          Map<String, RecipeLineState>?,
+          Map<String, RecipeLineState>?
         >
-    with $Provider<Map<int, RecipeLineState>?> {
-  /// The state of each ingredient line of the recipe [recipeId] by its index
-  /// in the saved ingredients when the cook run started, or `null` without a
-  /// cook run. Lines the cook run added itself do not count.
+    with $Provider<Map<String, RecipeLineState>?> {
+  /// The state of each recipe line of the cook run of the recipe [recipeId] by
+  /// the id of the run's line, or `null` without a cook run. Lines the cook run
+  /// added itself do not count.
   RecipeLineStatesProvider._({
     required RecipeLineStatesFamily super.from,
     required String super.argument,
@@ -53,21 +53,23 @@ final class RecipeLineStatesProvider
 
   @$internal
   @override
-  $ProviderElement<Map<int, RecipeLineState>?> $createElement(
+  $ProviderElement<Map<String, RecipeLineState>?> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  Map<int, RecipeLineState>? create(Ref ref) {
+  Map<String, RecipeLineState>? create(Ref ref) {
     final argument = this.argument as String;
     return recipeLineStates(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(Map<int, RecipeLineState>? value) {
+  Override overrideWithValue(Map<String, RecipeLineState>? value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<Map<int, RecipeLineState>?>(value),
+      providerOverride: $SyncValueProvider<Map<String, RecipeLineState>?>(
+        value,
+      ),
     );
   }
 
@@ -82,14 +84,14 @@ final class RecipeLineStatesProvider
   }
 }
 
-String _$recipeLineStatesHash() => r'a117ed9b5578e16ea50a2d4f8c851ca02ebfa042';
+String _$recipeLineStatesHash() => r'bf8d96f1ac59eab6231f47499859b7086cc96e73';
 
-/// The state of each ingredient line of the recipe [recipeId] by its index
-/// in the saved ingredients when the cook run started, or `null` without a
-/// cook run. Lines the cook run added itself do not count.
+/// The state of each recipe line of the cook run of the recipe [recipeId] by
+/// the id of the run's line, or `null` without a cook run. Lines the cook run
+/// added itself do not count.
 
 final class RecipeLineStatesFamily extends $Family
-    with $FunctionalFamilyOverride<Map<int, RecipeLineState>?, String> {
+    with $FunctionalFamilyOverride<Map<String, RecipeLineState>?, String> {
   RecipeLineStatesFamily._()
     : super(
         retry: null,
@@ -99,13 +101,116 @@ final class RecipeLineStatesFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The state of each ingredient line of the recipe [recipeId] by its index
-  /// in the saved ingredients when the cook run started, or `null` without a
-  /// cook run. Lines the cook run added itself do not count.
+  /// The state of each recipe line of the cook run of the recipe [recipeId] by
+  /// the id of the run's line, or `null` without a cook run. Lines the cook run
+  /// added itself do not count.
 
   RecipeLineStatesProvider call(String recipeId) =>
       RecipeLineStatesProvider._(argument: recipeId, from: this);
 
   @override
   String toString() => r'recipeLineStatesProvider';
+}
+
+/// The state of each line the cooking of the recipe [recipeId] added itself,
+/// in its order; a line's rest on the shopping list is not one of them. Empty
+/// without a cook run.
+
+@ProviderFor(recipeAddedLineStates)
+final recipeAddedLineStatesProvider = RecipeAddedLineStatesFamily._();
+
+/// The state of each line the cooking of the recipe [recipeId] added itself,
+/// in its order; a line's rest on the shopping list is not one of them. Empty
+/// without a cook run.
+
+final class RecipeAddedLineStatesProvider
+    extends
+        $FunctionalProvider<
+          List<RecipeLineState>,
+          List<RecipeLineState>,
+          List<RecipeLineState>
+        >
+    with $Provider<List<RecipeLineState>> {
+  /// The state of each line the cooking of the recipe [recipeId] added itself,
+  /// in its order; a line's rest on the shopping list is not one of them. Empty
+  /// without a cook run.
+  RecipeAddedLineStatesProvider._({
+    required RecipeAddedLineStatesFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'recipeAddedLineStatesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$recipeAddedLineStatesHash();
+
+  @override
+  String toString() {
+    return r'recipeAddedLineStatesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<List<RecipeLineState>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  List<RecipeLineState> create(Ref ref) {
+    final argument = this.argument as String;
+    return recipeAddedLineStates(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(List<RecipeLineState> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<List<RecipeLineState>>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is RecipeAddedLineStatesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$recipeAddedLineStatesHash() =>
+    r'c9515aaa49086d31ceacca4f97fbf87c64edd1ab';
+
+/// The state of each line the cooking of the recipe [recipeId] added itself,
+/// in its order; a line's rest on the shopping list is not one of them. Empty
+/// without a cook run.
+
+final class RecipeAddedLineStatesFamily extends $Family
+    with $FunctionalFamilyOverride<List<RecipeLineState>, String> {
+  RecipeAddedLineStatesFamily._()
+    : super(
+        retry: null,
+        name: r'recipeAddedLineStatesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The state of each line the cooking of the recipe [recipeId] added itself,
+  /// in its order; a line's rest on the shopping list is not one of them. Empty
+  /// without a cook run.
+
+  RecipeAddedLineStatesProvider call(String recipeId) =>
+      RecipeAddedLineStatesProvider._(argument: recipeId, from: this);
+
+  @override
+  String toString() => r'recipeAddedLineStatesProvider';
 }

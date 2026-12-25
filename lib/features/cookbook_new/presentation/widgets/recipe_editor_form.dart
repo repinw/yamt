@@ -30,16 +30,15 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_split_note.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The loaded recipe editor on one page, for a saved recipe and for a new
-/// one that a scan, a pasted text, or an unreadable link starts: the
+/// The editor on one page of a new recipe that a scan, a pasted text, or an
+/// unreadable link starts: the
 /// questions with their fields in view, the lines and steps added so far,
 /// and the scan, paste, and save actions.
 class RecipeEditorForm extends ConsumerStatefulWidget {
-  /// Creates the form for the editor [editorId] of [recipeId], which starts
-  /// as [args] say.
+  /// Creates the form for the editor [editorId], which starts as [args]
+  /// say.
   const new({
     required this.editorId,
-    required this.recipeId,
     required this.args,
     required this.onPendingChanged,
     super.key,
@@ -54,10 +53,7 @@ class RecipeEditorForm extends ConsumerStatefulWidget {
   /// The id of the open editor (see [RecipeEditorController]).
   final String editorId;
 
-  /// The saved recipe to change; `null` for a new one.
-  final String? recipeId;
-
-  /// How a new recipe's editor starts. With the link of a page that could
+  /// How the editor starts. With the link of a page that could
   /// not be read, a card offers to read it again.
   final RecipeEditorRouteArgs args;
 
@@ -73,17 +69,14 @@ class _RecipeEditorFormState extends ConsumerState<RecipeEditorForm> {
   final _ingredient = TextEditingController();
   final _step = TextEditingController();
 
-  RecipeEditorController get _controller => ref.read(
-    recipeEditorControllerProvider(widget.editorId, widget.recipeId).notifier,
-  );
+  RecipeEditorController get _controller =>
+      ref.read(recipeEditorControllerProvider(widget.editorId).notifier);
 
   @override
   void initState() {
     super.initState();
-    final editor = ref.read(
-      recipeEditorControllerProvider(widget.editorId, widget.recipeId),
-    );
-    _name = TextEditingController(text: editor.value?.draft.name ?? '');
+    final editor = ref.read(recipeEditorControllerProvider(widget.editorId));
+    _name = TextEditingController(text: editor.draft.name);
     _ingredient.addListener(_reportPending);
     _step.addListener(_reportPending);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -135,29 +128,19 @@ class _RecipeEditorFormState extends ConsumerState<RecipeEditorForm> {
       _controller.addLine(.steps, _step.text);
       _step.clear();
     }
-    await RecipeEditorFlow.save(
-      context,
-      _controller,
-      isNew: widget.recipeId == null,
-    );
+    await RecipeEditorFlow.save(context, _controller);
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final provider = recipeEditorControllerProvider(
-      widget.editorId,
-      widget.recipeId,
-    );
+    final provider = recipeEditorControllerProvider(widget.editorId);
     // A scan or paste names the recipe while it has no name; the field shows
     // it.
-    ref.listen(provider.select((editor) => editor.value?.draft.name), (
-      _,
-      name,
-    ) {
-      if (name != null && _name.text != name) _name.text = name;
+    ref.listen(provider.select((editor) => editor.draft.name), (_, name) {
+      if (_name.text != name) _name.text = name;
     });
-    final editor = ref.watch(provider).requireValue!;
+    final editor = ref.watch(provider);
     final draft = editor.draft;
     final failedLink = widget.args.recipeUrl;
     final pending = Listenable.merge([_ingredient, _step]);
@@ -181,7 +164,6 @@ class _RecipeEditorFormState extends ConsumerState<RecipeEditorForm> {
                     onPortionsChanged: _controller.setPortions,
                     namePhoto: RecipePhotoButton(
                       photo: draft.photo,
-                      original: draft.original,
                       onPressed: () => unawaited(
                         RecipeEditorFlow.pickPhoto(context, _controller),
                       ),
@@ -268,6 +250,7 @@ class _RecipeEditorFormState extends ConsumerState<RecipeEditorForm> {
                         : l10n.cookbookStepHintNext,
                     addTooltip: l10n.cookbookGuidedAddStep,
                     onAdd: (text) => _controller.addLine(.steps, text),
+                    maxLines: RecipeLineAddField.stepMaxLines,
                   ),
                 ],
               ),

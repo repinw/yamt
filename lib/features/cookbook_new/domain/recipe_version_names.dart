@@ -1,3 +1,15 @@
+/// What saving a new version from a sheet that stays open came to.
+enum RecipeVersionSaveResult {
+  /// The version is saved.
+  saved,
+
+  /// Another version took the name meanwhile.
+  nameTaken,
+
+  /// The save was refused.
+  failed,
+}
+
 /// The name a new version starts with: [label] of the smallest number above
 /// the count of [names], the recipe's own versions, that none of them has.
 String nextRecipeVersionName(

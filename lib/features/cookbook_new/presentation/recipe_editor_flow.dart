@@ -54,7 +54,10 @@ abstract final class RecipeEditorFlow {
     if (!context.mounted) return;
     if (await pasteText(context, controller, clipboard?.text ?? '') ==
         RecipePasteResult.empty) {
-      messenger.showAppSnackBar(l10n.recipeEditorPasteEmpty);
+      messenger.showAppSnackBar(
+        l10n.recipeEditorPasteEmpty,
+        tone: AppSnackBarTone.info,
+      );
     }
   }
 
@@ -69,26 +72,39 @@ abstract final class RecipeEditorFlow {
     final messenger = ScaffoldMessenger.of(context);
     final result = await controller.paste(text);
     if (result == RecipePasteResult.tooLong) {
-      messenger.showAppSnackBar(l10n.recipeEditorPasteTooLong);
+      messenger.showAppSnackBar(
+        l10n.recipeEditorPasteTooLong,
+        tone: AppSnackBarTone.error,
+      );
     }
     return result;
   }
 
-  /// Asks where the photo comes from and takes it.
+  /// Asks where the photo of a new recipe comes from and takes it.
   static Future<void> pickPhoto(
     BuildContext context,
     RecipeEditorController controller,
-  ) async {
+  ) => choosePhoto(
+    context,
+    canUseCamera: controller.canUseCamera(),
+    pick: controller.pickPhoto,
+  );
+
+  /// Asks where the photo comes from and has [pick] take it, which answers
+  /// `false` when that failed.
+  static Future<void> choosePhoto(
+    BuildContext context, {
+    required bool canUseCamera,
+    required Future<bool> Function({required bool camera}) pick,
+  }) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     final source = await _choosePhotoSource(
       context,
-      canUseCamera: controller.canUseCamera(),
+      canUseCamera: canUseCamera,
     );
     if (source == null || !context.mounted) return;
-    final picked = await controller.pickPhoto(
-      camera: source == RecipePhotoSource.camera,
-    );
+    final picked = await pick(camera: source == RecipePhotoSource.camera);
     if (picked) return;
     messenger.showAppSnackBar(
       l10n.preparedMealImagePickFailed,
@@ -134,13 +150,12 @@ abstract final class RecipeEditorFlow {
     );
   }
 
-  /// Saves the recipe and leaves for its page, or goes back for a saved
-  /// one; says so when saving failed.
+  /// Saves the new recipe and leaves for its page; says so when saving
+  /// failed.
   static Future<void> save(
     BuildContext context,
-    RecipeEditorController controller, {
-    required bool isNew,
-  }) async {
+    RecipeEditorController controller,
+  ) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
     // Leaving a field keeps its text before the draft is saved.
@@ -153,10 +168,8 @@ abstract final class RecipeEditorFlow {
         l10n.recipeFromListSaveFailed,
         tone: AppSnackBarTone.error,
       );
-    } else if (isNew) {
-      context.pushReplacement(AppRoutes.homeRecipePath(recipeId));
     } else {
-      context.pop();
+      context.pushReplacement(AppRoutes.homeRecipePath(recipeId));
     }
   }
 

@@ -80,7 +80,7 @@ class RecipeEstimateService {
     if (!recipe.needsRecipeEstimate) {
       return true;
     }
-    final key = [?versionId, recipe.recipeEstimateKey].join('|');
+    final key = recipe.estimateKeyOf(versionId);
     return await _runs.join(key, () => _askAndSave(recipe, versionId, key));
   }
 

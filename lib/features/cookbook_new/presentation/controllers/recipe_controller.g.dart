@@ -8,18 +8,18 @@ part of 'recipe_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Holds the portions of the recipe [recipeId], cooks a Vorlage, and plans
-/// it.
+/// Holds the chosen Fassung and portions of the recipe [recipeId], cooks a
+/// Vorlage, and plans it.
 
 @ProviderFor(RecipeController)
 final recipeControllerProvider = RecipeControllerFamily._();
 
-/// Holds the portions of the recipe [recipeId], cooks a Vorlage, and plans
-/// it.
+/// Holds the chosen Fassung and portions of the recipe [recipeId], cooks a
+/// Vorlage, and plans it.
 final class RecipeControllerProvider
     extends $NotifierProvider<RecipeController, RecipeDraft> {
-  /// Holds the portions of the recipe [recipeId], cooks a Vorlage, and plans
-  /// it.
+  /// Holds the chosen Fassung and portions of the recipe [recipeId], cooks a
+  /// Vorlage, and plans it.
   RecipeControllerProvider._({
     required RecipeControllerFamily super.from,
     required String super.argument,
@@ -64,10 +64,10 @@ final class RecipeControllerProvider
   }
 }
 
-String _$recipeControllerHash() => r'bc43057be99bf8cda9d1c224107143b2b0fccc30';
+String _$recipeControllerHash() => r'a7c44de9e702d88e62bf398aaef6fbcaa920e751';
 
-/// Holds the portions of the recipe [recipeId], cooks a Vorlage, and plans
-/// it.
+/// Holds the chosen Fassung and portions of the recipe [recipeId], cooks a
+/// Vorlage, and plans it.
 
 final class RecipeControllerFamily extends $Family
     with
@@ -87,8 +87,8 @@ final class RecipeControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Holds the portions of the recipe [recipeId], cooks a Vorlage, and plans
-  /// it.
+  /// Holds the chosen Fassung and portions of the recipe [recipeId], cooks a
+  /// Vorlage, and plans it.
 
   RecipeControllerProvider call(String recipeId) =>
       RecipeControllerProvider._(argument: recipeId, from: this);
@@ -97,8 +97,8 @@ final class RecipeControllerFamily extends $Family
   String toString() => r'recipeControllerProvider';
 }
 
-/// Holds the portions of the recipe [recipeId], cooks a Vorlage, and plans
-/// it.
+/// Holds the chosen Fassung and portions of the recipe [recipeId], cooks a
+/// Vorlage, and plans it.
 
 abstract class _$RecipeController extends $Notifier<RecipeDraft> {
   late final _$args = ref.$arg as String;
@@ -121,16 +121,18 @@ abstract class _$RecipeController extends $Notifier<RecipeDraft> {
   }
 }
 
-/// The recipe [recipeId] with its ingredients for the chosen portions and
-/// their Vorrat items, or `null` when the recipe is gone; see
-/// [buildRecipeView].
+/// The shown recipe [recipeId] ([shownRecipeProvider]) with its ingredients
+/// for the chosen portions and their Vorrat items, or `null` when the recipe is
+/// gone; see [buildRecipeView]. Until the cook runs are known, it is the stored
+/// recipe.
 
 @ProviderFor(recipeView)
 final recipeViewProvider = RecipeViewFamily._();
 
-/// The recipe [recipeId] with its ingredients for the chosen portions and
-/// their Vorrat items, or `null` when the recipe is gone; see
-/// [buildRecipeView].
+/// The shown recipe [recipeId] ([shownRecipeProvider]) with its ingredients
+/// for the chosen portions and their Vorrat items, or `null` when the recipe is
+/// gone; see [buildRecipeView]. Until the cook runs are known, it is the stored
+/// recipe.
 
 final class RecipeViewProvider
     extends
@@ -140,9 +142,10 @@ final class RecipeViewProvider
           AsyncValue<RecipeView?>
         >
     with $Provider<AsyncValue<RecipeView?>> {
-  /// The recipe [recipeId] with its ingredients for the chosen portions and
-  /// their Vorrat items, or `null` when the recipe is gone; see
-  /// [buildRecipeView].
+  /// The shown recipe [recipeId] ([shownRecipeProvider]) with its ingredients
+  /// for the chosen portions and their Vorrat items, or `null` when the recipe is
+  /// gone; see [buildRecipeView]. Until the cook runs are known, it is the stored
+  /// recipe.
   RecipeViewProvider._({
     required RecipeViewFamily super.from,
     required (String, String) super.argument,
@@ -195,11 +198,12 @@ final class RecipeViewProvider
   }
 }
 
-String _$recipeViewHash() => r'e7e8e46201fb7510eb5d3634ced5bd87e41a92ce';
+String _$recipeViewHash() => r'acee53c123b736e4570abc6f9649b6227d5cf0e0';
 
-/// The recipe [recipeId] with its ingredients for the chosen portions and
-/// their Vorrat items, or `null` when the recipe is gone; see
-/// [buildRecipeView].
+/// The shown recipe [recipeId] ([shownRecipeProvider]) with its ingredients
+/// for the chosen portions and their Vorrat items, or `null` when the recipe is
+/// gone; see [buildRecipeView]. Until the cook runs are known, it is the stored
+/// recipe.
 
 final class RecipeViewFamily extends $Family
     with $FunctionalFamilyOverride<AsyncValue<RecipeView?>, (String, String)> {
@@ -212,9 +216,10 @@ final class RecipeViewFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// The recipe [recipeId] with its ingredients for the chosen portions and
-  /// their Vorrat items, or `null` when the recipe is gone; see
-  /// [buildRecipeView].
+  /// The shown recipe [recipeId] ([shownRecipeProvider]) with its ingredients
+  /// for the chosen portions and their Vorrat items, or `null` when the recipe is
+  /// gone; see [buildRecipeView]. Until the cook runs are known, it is the stored
+  /// recipe.
 
   RecipeViewProvider call(String recipeId, String localeCode) =>
       RecipeViewProvider._(argument: (recipeId, localeCode), from: this);

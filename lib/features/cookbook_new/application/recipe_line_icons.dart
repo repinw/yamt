@@ -4,7 +4,9 @@ import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/core/provider/item_icon_sweep.dart';
 import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_assignment_service.dart';
+import 'package:yamt/features/cookbook_new/application/recipe_versions.dart';
 import 'package:yamt/features/cookbook_new/application/vorlage_as_recipe.dart';
+import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_template_repository.dart';
@@ -24,6 +26,17 @@ part 'recipe_line_icons.g.dart';
 @riverpod
 void recipeLineIcons(Ref ref, String recipeId) {
   final templates = ref.watch(preparedMealTemplateRepositoryProvider);
+  // A food that only a Fassung names gets its icon onto the recipe too.
+  final ofVersions = [
+    for (final version
+        in ref.watch(recipeVersionsProvider(recipeId)).value ??
+            const <RecipeVersion>[])
+      ...version.ingredients,
+  ];
+  List<String> linesOf(PreparedMeal recipe) => [
+    ...recipe.assignmentLines,
+    ...ofVersions,
+  ];
   PreparedMeal? recipe() => ref
       .read(preparedMealTemplatesProvider)
       .value
@@ -32,25 +45,33 @@ void recipeLineIcons(Ref ref, String recipeId) {
     ref,
     items: preparedMealTemplatesProvider,
     candidates: () => switch (recipe()) {
-      final found? => _candidates(found, ref.read(itemIconsProvider)),
+      final found? => _candidates(
+        found,
+        linesOf(found),
+        ref.read(itemIconsProvider),
+      ),
       null => const [],
     },
     // A choice is for the whole food, which may hold a number.
     shownAs: () => {
-      for (final line in recipe()?.assignmentLines ?? const <String>[])
+      for (final line in [if (recipe() case final found?) ...linesOf(found)])
         recipeLineIconKey(line): cookLineShownFood(line),
     },
     store: (icons) async {
       await templates.update(
         recipeId,
-        (latest) => recipeWithLineIcons(latest, latest.assignmentLines, icons),
+        (latest) => recipeWithLineIcons(latest, linesOf(latest), icons),
       );
     },
   );
 }
 
-/// One candidate per food the lines of [recipe] name.
-List<ItemIconCandidate> _candidates(PreparedMeal recipe, KnownItemIcons known) {
+/// One candidate per food the [lines] of [recipe] name.
+List<ItemIconCandidate> _candidates(
+  PreparedMeal recipe,
+  List<String> lines,
+  KnownItemIcons known,
+) {
   // A line of a Vorlage stands for Vorrat items. Its food never goes to the
   // server when the name of one of them may not.
   final heldBack = {
@@ -67,7 +88,7 @@ List<ItemIconCandidate> _candidates(PreparedMeal recipe, KnownItemIcons known) {
           recipeLineIconKey(line),
   };
   return {
-    for (final line in recipe.assignmentLines)
+    for (final line in lines)
       recipeLineIconKey(line): (
         id: recipeLineIconKey(line),
         // A same-named item is found by the whole food; the server is only

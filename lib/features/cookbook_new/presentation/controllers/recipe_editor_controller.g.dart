@@ -8,33 +8,24 @@ part of 'recipe_editor_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Holds the state of the open editor [editorId]: a new recipe when
-/// [recipeId] is `null`, else the saved recipe [recipeId]. The state is
-/// `null` when that recipe is gone.
+/// Holds the state of the open editor [editorId] of a new recipe.
 ///
-/// Every editor of a new recipe has its own [editorId], so two of them never
-/// share a draft; the editor of a saved recipe uses the recipe's id.
+/// Every editor has its own [editorId], so two of them never share a draft.
 
 @ProviderFor(RecipeEditorController)
 final recipeEditorControllerProvider = RecipeEditorControllerFamily._();
 
-/// Holds the state of the open editor [editorId]: a new recipe when
-/// [recipeId] is `null`, else the saved recipe [recipeId]. The state is
-/// `null` when that recipe is gone.
+/// Holds the state of the open editor [editorId] of a new recipe.
 ///
-/// Every editor of a new recipe has its own [editorId], so two of them never
-/// share a draft; the editor of a saved recipe uses the recipe's id.
+/// Every editor has its own [editorId], so two of them never share a draft.
 final class RecipeEditorControllerProvider
-    extends $AsyncNotifierProvider<RecipeEditorController, RecipeEditorState?> {
-  /// Holds the state of the open editor [editorId]: a new recipe when
-  /// [recipeId] is `null`, else the saved recipe [recipeId]. The state is
-  /// `null` when that recipe is gone.
+    extends $NotifierProvider<RecipeEditorController, RecipeEditorState> {
+  /// Holds the state of the open editor [editorId] of a new recipe.
   ///
-  /// Every editor of a new recipe has its own [editorId], so two of them never
-  /// share a draft; the editor of a saved recipe uses the recipe's id.
+  /// Every editor has its own [editorId], so two of them never share a draft.
   RecipeEditorControllerProvider._({
     required RecipeEditorControllerFamily super.from,
-    required (String, String?) super.argument,
+    required String super.argument,
   }) : super(
          retry: null,
          name: r'recipeEditorControllerProvider',
@@ -50,12 +41,20 @@ final class RecipeEditorControllerProvider
   String toString() {
     return r'recipeEditorControllerProvider'
         ''
-        '$argument';
+        '($argument)';
   }
 
   @$internal
   @override
   RecipeEditorController create() => RecipeEditorController();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(RecipeEditorState value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<RecipeEditorState>(value),
+    );
+  }
 
   @override
   bool operator ==(Object other) {
@@ -70,23 +69,20 @@ final class RecipeEditorControllerProvider
 }
 
 String _$recipeEditorControllerHash() =>
-    r'bf734f8ab82a1a92e56626b34d9829c8db429314';
+    r'e03115de3e223204977a12bab158d8802955ac69';
 
-/// Holds the state of the open editor [editorId]: a new recipe when
-/// [recipeId] is `null`, else the saved recipe [recipeId]. The state is
-/// `null` when that recipe is gone.
+/// Holds the state of the open editor [editorId] of a new recipe.
 ///
-/// Every editor of a new recipe has its own [editorId], so two of them never
-/// share a draft; the editor of a saved recipe uses the recipe's id.
+/// Every editor has its own [editorId], so two of them never share a draft.
 
 final class RecipeEditorControllerFamily extends $Family
     with
         $ClassFamilyOverride<
           RecipeEditorController,
-          AsyncValue<RecipeEditorState?>,
-          RecipeEditorState?,
-          FutureOr<RecipeEditorState?>,
-          (String, String?)
+          RecipeEditorState,
+          RecipeEditorState,
+          RecipeEditorState,
+          String
         > {
   RecipeEditorControllerFamily._()
     : super(
@@ -97,50 +93,38 @@ final class RecipeEditorControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Holds the state of the open editor [editorId]: a new recipe when
-  /// [recipeId] is `null`, else the saved recipe [recipeId]. The state is
-  /// `null` when that recipe is gone.
+  /// Holds the state of the open editor [editorId] of a new recipe.
   ///
-  /// Every editor of a new recipe has its own [editorId], so two of them never
-  /// share a draft; the editor of a saved recipe uses the recipe's id.
+  /// Every editor has its own [editorId], so two of them never share a draft.
 
-  RecipeEditorControllerProvider call(String editorId, String? recipeId) =>
-      RecipeEditorControllerProvider._(
-        argument: (editorId, recipeId),
-        from: this,
-      );
+  RecipeEditorControllerProvider call(String editorId) =>
+      RecipeEditorControllerProvider._(argument: editorId, from: this);
 
   @override
   String toString() => r'recipeEditorControllerProvider';
 }
 
-/// Holds the state of the open editor [editorId]: a new recipe when
-/// [recipeId] is `null`, else the saved recipe [recipeId]. The state is
-/// `null` when that recipe is gone.
+/// Holds the state of the open editor [editorId] of a new recipe.
 ///
-/// Every editor of a new recipe has its own [editorId], so two of them never
-/// share a draft; the editor of a saved recipe uses the recipe's id.
+/// Every editor has its own [editorId], so two of them never share a draft.
 
-abstract class _$RecipeEditorController
-    extends $AsyncNotifier<RecipeEditorState?> {
-  late final _$args = ref.$arg as (String, String?);
-  String get editorId => _$args.$1;
-  String? get recipeId => _$args.$2;
+abstract class _$RecipeEditorController extends $Notifier<RecipeEditorState> {
+  late final _$args = ref.$arg as String;
+  String get editorId => _$args;
 
-  FutureOr<RecipeEditorState?> build(String editorId, String? recipeId);
+  RecipeEditorState build(String editorId);
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
-    final ref =
-        this.ref as $Ref<AsyncValue<RecipeEditorState?>, RecipeEditorState?>;
+    final ref = this.ref as $Ref<RecipeEditorState, RecipeEditorState>;
     final element =
         ref.element
             as $ClassProviderElement<
-              AnyNotifier<AsyncValue<RecipeEditorState?>, RecipeEditorState?>,
-              AsyncValue<RecipeEditorState?>,
+              AnyNotifier<RecipeEditorState, RecipeEditorState>,
+              RecipeEditorState,
               Object?,
               Object?
             >;
-    return element.handleCreate(ref, () => build(_$args.$1, _$args.$2));
+    return element.handleCreate(ref, () => build(_$args));
   }
 }

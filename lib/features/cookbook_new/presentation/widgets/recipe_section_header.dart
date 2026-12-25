@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/widgets/app_section_header.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_label_title.dart';
 
 /// A section title of the recipe page.
 class RecipeSectionHeader extends StatelessWidget {
@@ -17,7 +18,8 @@ class RecipeSectionHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       child: Align(
         alignment: AlignmentDirectional.centerStart,
-        child: AppSectionHeader(title: title),
+        // The same heading as "Nährwerte", the title of the nutrition table.
+        child: Text(title, style: EatLabelTitle.styleOf(context)),
       ),
     ),
   );

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:developer' show log;
 
-import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_draft_service.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_estimate_service.dart';
@@ -15,8 +14,6 @@ import 'package:yamt/features/cookbook_new/presentation/controllers/'
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_editor_state.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_image_picker.dart';
-import 'package:yamt/features/inventory/data/'
-    'prepared_meal_template_repository.dart';
 
 part 'recipe_editor_controller.g.dart';
 
@@ -32,30 +29,14 @@ enum RecipePasteResult {
   tooLong,
 }
 
-/// Holds the state of the open editor [editorId]: a new recipe when
-/// [recipeId] is `null`, else the saved recipe [recipeId]. The state is
-/// `null` when that recipe is gone.
+/// Holds the state of the open editor [editorId] of a new recipe.
 ///
-/// Every editor of a new recipe has its own [editorId], so two of them never
-/// share a draft; the editor of a saved recipe uses the recipe's id.
+/// Every editor has its own [editorId], so two of them never share a draft.
 @riverpod
 class RecipeEditorController extends _$RecipeEditorController {
   @override
-  FutureOr<RecipeEditorState?> build(String editorId, String? recipeId) {
-    // A new recipe starts at once, so the page can scan or paste right away.
-    if (recipeId == null) {
-      return const RecipeEditorState(draft: RecipeEditorDraft());
-    }
-    // Read once: a later change of the saved recipe must not reset the
-    // cook's edits.
-    final templates = ref.watch(preparedMealTemplateRepositoryProvider);
-    return templates.readAll().then((all) {
-      final recipe = all.firstWhereOrNull((t) => t.id == recipeId);
-      return recipe == null
-          ? null
-          : RecipeEditorState(draft: RecipeEditorDraft.fromRecipe(recipe));
-    });
-  }
+  RecipeEditorState build(String editorId) =>
+      const RecipeEditorState(draft: RecipeEditorDraft());
 
   /// Whether the device can take the photo with its camera.
   bool canUseCamera() =>
@@ -84,20 +65,17 @@ class RecipeEditorController extends _$RecipeEditorController {
   /// splits it into several lines (see [splitIngredientInput]); then
   /// [RecipeEditorState.split] lets [mergeSplit] take that back.
   void addIngredients(String text) {
-    final editor = state.value;
     final lines = splitIngredientInput(text);
-    if (editor == null || lines.isEmpty) return;
-    final draft = editor.draft.withAddedLines(.ingredients, lines);
-    state = AsyncData(
-      lines.length > 1
-          ? editor.withSplit(draft, (text: text.trim(), count: lines.length))
-          : editor.copyWith(draft: draft),
-    );
+    if (lines.isEmpty) return;
+    final draft = state.draft.withAddedLines(.ingredients, lines);
+    state = lines.length > 1
+        ? state.withSplit(draft, (text: text.trim(), count: lines.length))
+        : state.copyWith(draft: draft);
   }
 
   /// Puts the lines of the last split back as the one line that was typed.
   void mergeSplit() {
-    if (state.value?.split case final split?) {
+    if (state.split case final split?) {
       _change(
         (draft) => draft.withLastIngredientsMerged(split.count, split.text),
       );
@@ -219,8 +197,8 @@ class RecipeEditorController extends _$RecipeEditorController {
   /// assigns the saved recipe in the background. Returns the recipe's id, or
   /// `null` when the draft cannot be saved or saving failed.
   Future<String?> save() async {
-    final editor = state.value;
-    if (editor == null || !editor.canSave) {
+    final editor = state;
+    if (!editor.canSave) {
       return null;
     }
     final link = ref.keepAlive();
@@ -256,19 +234,9 @@ class RecipeEditorController extends _$RecipeEditorController {
     }
   }
 
-  void _change(RecipeEditorDraft Function(RecipeEditorDraft draft) change) {
-    final editor = state.value;
-    if (editor != null) {
-      state = AsyncData(editor.copyWith(draft: change(editor.draft)));
-    }
-  }
+  void _change(RecipeEditorDraft Function(RecipeEditorDraft draft) change) =>
+      state = state.copyWith(draft: change(state.draft));
 
-  void _setProgress({bool? isScanning, bool? isSaving}) {
-    final editor = state.value;
-    if (editor != null) {
-      state = AsyncData(
-        editor.copyWith(isScanning: isScanning, isSaving: isSaving),
-      );
-    }
-  }
+  void _setProgress({bool? isScanning, bool? isSaving}) =>
+      state = state.copyWith(isScanning: isScanning, isSaving: isSaving);
 }

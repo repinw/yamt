@@ -13,6 +13,7 @@ class PortionStepper extends StatelessWidget {
     required this.lessTooltip,
     required this.moreTooltip,
     this.countKey,
+    this.lessKey,
     this.moreKey,
     super.key,
   });
@@ -32,6 +33,9 @@ class PortionStepper extends StatelessWidget {
   /// Key of the count text.
   final Key? countKey;
 
+  /// Key of the minus button.
+  final Key? lessKey;
+
   /// Key of the plus button.
   final Key? moreKey;
 
@@ -44,6 +48,7 @@ class PortionStepper extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton.filledTonal(
+          key: lessKey,
           tooltip: lessTooltip,
           onPressed: onChanged != null && count > 1
               ? () => onChanged(count - 1)

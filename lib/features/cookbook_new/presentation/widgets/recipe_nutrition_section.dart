@@ -9,20 +9,13 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_nutr
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// "Nährwerte im Detail" under a recipe's ingredients: a closed row that
+/// "Nährwerte im Detail" under the ingredients of a recipe idea: a row that
 /// opens the food label of one estimated portion, whatever portions the cook
 /// chooses, and under it "Nährwerte je Zutat" when the estimate has values
-/// per line. The row stands from the first frame, also while the estimate is
-/// being made ([isEstimating]), so the page below it does not move when the
-/// estimate comes; without an estimate and none on the way there is no row.
+/// per line. Without an estimate there is no row.
 class RecipeNutritionSection extends StatefulWidget {
   /// Creates the section of [view].
-  const new({
-    required this.view,
-    this.isEstimating = false,
-    this.initiallyOpen = false,
-    super.key,
-  });
+  const new({required this.view, this.initiallyOpen = false, super.key});
 
   /// Key of the row that opens and closes the detail.
   static const toggleKey = ValueKey<String>('recipe-nutrition-detail');
@@ -32,9 +25,6 @@ class RecipeNutritionSection extends StatefulWidget {
 
   /// The recipe.
   final RecipeView view;
-
-  /// Whether the estimate is being made.
-  final bool isEstimating;
 
   /// Whether the detail is open when the section first builds.
   final bool initiallyOpen;
@@ -50,7 +40,7 @@ class _RecipeNutritionSectionState extends State<RecipeNutritionSection> {
   Widget build(BuildContext context) {
     final view = widget.view;
     final facts = view.portionFacts;
-    if (facts == null && !widget.isEstimating) {
+    if (facts == null) {
       return const SizedBox.shrink();
     }
     final l10n = AppLocalizations.of(context)!;
@@ -103,24 +93,15 @@ class _RecipeNutritionSectionState extends State<RecipeNutritionSection> {
                 ),
               ),
             ),
-            if (_open)
-              if (facts == null)
-                Text(
-                  l10n.recipeEstimating,
-                  style: textTheme.bodyMedium?.copyWith(color: colors.muted),
-                )
-              else ...[
-                EatLabelTable(
-                  key: RecipeNutritionSection.labelKey,
-                  rows: nutritionFactsRows(context, eaten: facts),
-                  eatenHeader: l10n.recipeNutritionPortionEstimated,
-                ),
-                if (view.lineNutrition case final rows?)
-                  RecipeLineNutritionSection(
-                    rows: rows,
-                    portions: view.portions,
-                  ),
-              ],
+            if (_open) ...[
+              EatLabelTable(
+                key: RecipeNutritionSection.labelKey,
+                rows: nutritionFactsRows(context, eaten: facts),
+                eatenHeader: l10n.recipeNutritionPortionEstimated,
+              ),
+              if (view.lineNutrition case final rows?)
+                RecipeLineNutritionSection(rows: rows, portions: view.portions),
+            ],
           ],
         ),
       ),

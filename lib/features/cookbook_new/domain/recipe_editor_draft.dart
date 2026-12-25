@@ -15,13 +15,11 @@ enum RecipeEditorSection {
   steps,
 }
 
-/// A new recipe, or the changes to a saved one, as the recipe editor holds
-/// them.
+/// A new recipe as the recipe editor holds it.
 @immutable
 class RecipeEditorDraft {
   /// Creates an empty draft for two portions.
   const new({
-    this.original,
     this.recipeUrl,
     this.name = '',
     this.portions = 2,
@@ -29,28 +27,6 @@ class RecipeEditorDraft {
     this.steps = const [],
     this.photo,
   });
-
-  /// The draft of the saved [recipe], with its lines.
-  factory fromRecipe(PreparedMeal recipe) => RecipeEditorDraft(
-    original: recipe,
-    name: recipe.name,
-    portions: recipe.totalPortions < 1 ? 1 : recipe.totalPortions,
-    ingredients: [
-      for (final line in recipe.recipeIngredients)
-        RecipeEditorLine(
-          text: line,
-          saved: line,
-          weight: recipe.recipeLineWeights[line],
-        ),
-    ],
-    steps: [
-      for (final step in recipe.recipeInstructions)
-        RecipeEditorLine(text: step),
-    ],
-  );
-
-  /// The saved recipe; `null` for a new one.
-  final PreparedMeal? original;
 
   /// The link of the page a new recipe comes from.
   final String? recipeUrl;
@@ -67,7 +43,7 @@ class RecipeEditorDraft {
   /// The preparation steps.
   final List<RecipeEditorLine> steps;
 
-  /// The photo picked in the editor, which replaces the saved one.
+  /// The photo picked in the editor.
   final Uint8List? photo;
 
   /// The lines of [section].
@@ -83,21 +59,14 @@ class RecipeEditorDraft {
   /// Whether the draft has a name and an ingredient.
   bool get canSave => name.trim().isNotEmpty && ingredients.isNotEmpty;
 
-  /// Whether closing the editor would lose something: the name, portions,
-  /// lines with their weights, or a picked photo differ from where the draft
-  /// started, an empty draft or the saved recipe. The link a new recipe keeps
-  /// does not count, since no one typed it.
-  bool get hasChanges {
-    final start = switch (original) {
-      final recipe? => RecipeEditorDraft.fromRecipe(recipe),
-      null => const RecipeEditorDraft(),
-    };
-    return photo != null ||
-        name.trim() != start.name.trim() ||
-        portions != start.portions ||
-        !_sameLines(ingredients, start.ingredients) ||
-        !_sameLines(steps, start.steps);
-  }
+  /// Whether closing the editor would lose something: a typed name, changed
+  /// portions, a line, or a picked photo. The link the new recipe keeps does
+  /// not count, since no one typed it.
+  bool get hasChanges =>
+      photo != null ||
+      name.trim().isNotEmpty ||
+      portions != const RecipeEditorDraft().portions ||
+      !isEmpty;
 
   /// The count the cook set in an editor that opened with [start] portions;
   /// `null` when it opened without a count and still stands at the default,
@@ -129,7 +98,7 @@ class RecipeEditorDraft {
       return withoutLine(section, index);
     }
     final lines = [...linesOf(section)];
-    lines[index] = lines[index].withText(text.trim());
+    lines[index] = RecipeEditorLine(text: text.trim());
     return _withLines(section, lines);
   }
 
@@ -189,7 +158,6 @@ class RecipeEditorDraft {
         recipeUrl: recipeUrl,
         recipeIngredients: [for (final line in ingredients) line.text],
         recipeInstructions: [for (final step in steps) step.text],
-        recipeLineWeights: recipeLineWeightsOf(ingredients),
         totalPortions: portions,
         remainingPortions: portions,
         totalKcal: 0,
@@ -201,43 +169,6 @@ class RecipeEditorDraft {
         components: const [],
       );
 
-  /// The [latest] saved recipe with the draft's changes, changed at [now],
-  /// so that what arrived since the editor opened (an estimate, Vorrat
-  /// items, ignored lines) stays. The draft's name, portions, ingredient
-  /// lines and steps win. A line weight the editor left as it was on
-  /// [original] takes the latest weight of its line. A new photo
-  /// [imageAssetId] replaces the photo and image link, a new [recipeUrl]
-  /// the link.
-  PreparedMeal editedRecipe(
-    PreparedMeal latest, {
-    required DateTime now,
-    String? imageAssetId,
-  }) {
-    final openedWeights = original?.recipeLineWeights ?? const {};
-    final edited = latest
-        .withIngredientLines([
-          for (final line in ingredients)
-            switch (line.saved) {
-              final saved? when line.weight == openedWeights[saved] =>
-                line.withWeight(latest.recipeLineWeights[saved]),
-              _ => line,
-            },
-        ])
-        .copyWith(
-          name: name.trim(),
-          recipeUrl: recipeUrl ?? latest.recipeUrl,
-          recipeInstructions: [for (final step in steps) step.text],
-          // Without steps there is nothing the AI could have assigned.
-          recipeAiAssignment: steps.isEmpty ? null : latest.recipeAiAssignment,
-          totalPortions: portions,
-          remainingPortions: portions,
-          updatedAt: now,
-        );
-    return imageAssetId == null
-        ? edited
-        : edited.copyWith(imageAssetId: imageAssetId, imageUrl: null);
-  }
-
   /// Copy with.
   RecipeEditorDraft copyWith({
     String? recipeUrl,
@@ -245,7 +176,6 @@ class RecipeEditorDraft {
     int? portions,
     Uint8List? photo,
   }) => RecipeEditorDraft(
-    original: original,
     recipeUrl: recipeUrl ?? this.recipeUrl,
     name: name ?? this.name,
     portions: portions ?? this.portions,
@@ -258,7 +188,6 @@ class RecipeEditorDraft {
     RecipeEditorSection section,
     List<RecipeEditorLine> lines,
   ) => RecipeEditorDraft(
-    original: original,
     recipeUrl: recipeUrl,
     name: name,
     portions: portions,
@@ -266,17 +195,4 @@ class RecipeEditorDraft {
     steps: section == .steps ? lines : steps,
     photo: photo,
   );
-}
-
-bool _sameLines(List<RecipeEditorLine> lines, List<RecipeEditorLine> others) {
-  if (lines.length != others.length) {
-    return false;
-  }
-  for (final (index, line) in lines.indexed) {
-    final other = others[index];
-    if (line.text != other.text || line.weight != other.weight) {
-      return false;
-    }
-  }
-  return true;
 }

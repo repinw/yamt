@@ -44,6 +44,7 @@ class RecipeGuidedStepsStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final listKey = GlobalObjectKey(addController);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.md,
@@ -61,8 +62,11 @@ class RecipeGuidedStepsStep extends StatelessWidget {
           addTooltip: l10n.cookbookGuidedAddStep,
           onAdd: onAdd,
           autofocus: true,
+          maxLines: RecipeLineAddField.stepMaxLines,
+          listBelowKey: listKey,
         ),
         RecipeLineList(
+          key: listKey,
           numbered: true,
           section: 'step',
           lines: steps,
