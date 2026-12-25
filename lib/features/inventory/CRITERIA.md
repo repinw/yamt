@@ -3613,3 +3613,17 @@ Rows without an X: "Gramm", "Milliliter", "Stück" and package rows,
 of a food, and the rows of a cooked meal ("Portion", "Topf", "Anders
 teilen").
 Must not: a delete without the question; an X on a portion I did not make.
+
+### K148 (Look): The number in the dock shows whole
+Source: render 2026-12-25 (at text size 2.0, 360 wide, "150" showed as
+"L50"); K116 ("the number its whole value"); proposal, user may object.
+Applies to: the number in the dock (K104) on every page that has it.
+Then: a number of up to 5 characters ("150", "1200", "12,5", "133,3") shows
+whole at text sizes 1.0, 1.3 and 2.0, on a phone 320 or 360 wide. Its digits
+get smaller only as far as needed; at text size 1.0 a number that fits
+looks as before. Only "133,3" on 320 wide did not fit there and gets a
+little smaller.
+And: the field keeps its height and width, and the portion field beside it
+stays as it is; typing, the cursor and "a tap selects all" work as before.
+Must not: a digit cut at an edge of the field; a field that gets lower when
+its digits get smaller.
