@@ -25,7 +25,20 @@ requirements that other features can use for matching, cooking, and labels.
 - Cook runs: one encrypted document per run in `households/{id}/cook_runs`
   plus a plaintext `generation`, with lines, settlements, pots, timers and
   meal drafts, the pure changes to a run, and what running runs reserve from
-  the Vorrat.
+  the Vorrat. A run also knows the Fassung it started with (`versionId`; the
+  id `last-cook` means "Wie letztes Mal"), the lines, steps, and base portions
+  it started with, the lines that are not weighed (`notWeighed`), the swapped
+  foods (`swaps`), and the Original's line of each line (`originals`); a recipe
+  line's own amount at other portions (`CookRunLine.amountAt`).
+- The last cooking of a recipe (`RecipeLastCook`, `RecipeLastCookRepository`,
+  `recipeLastCooksProvider`): one encrypted document per recipe and Fassung in
+  `households/{id}/recipe_last_cooks`, with the cooked meals, the values, the
+  lines with what became of each, the steps, the base portions, and the cooking
+  it comes from (`cookingId`). The cooking's own Fassung, or the Original,
+  holds it; a Fassung kept from that cooking gets the same record as its own
+  (`keptAs`), so two records can share a time. The newest one of a recipe
+  (`newestLastCookPerRecipe`) is the Original's, else "Wie letztes Mal"'s, else
+  that of the lowest Fassung id.
 
 ## Does Not Own
 
@@ -35,6 +48,8 @@ requirements that other features can use for matching, cooking, and labels.
 - Recipe scraping and prepared meal recipe import persistence.
 - The cooking UI, and starting, pausing, finishing or discarding a run
   (`kochmodus`).
+- The Fassungen (`cookbook_new`) and what writes the last cooking
+  (`inventory`, `RecipeLastCookService`).
 
 ## Public Edge
 
@@ -56,12 +71,26 @@ Other features may consume these public Recipes entry points:
   or a read shows the run: a read of no document before that builds a write on
   the run it created. Only after that does no document mean the run is gone
   (`CookRunGoneException`). A change that changes nothing writes nothing.
-- A run can hold swaps of a line for another food (`CookRun.withSwap`); nothing
-  in the app sets one until #1028 brings "Austauschen".
+- A run can hold swaps of a line for another food (`CookRun.withSwap`); the
+  "Austauschen" of `kochmodus` sets them.
+- `CookRun.notWeighed` holds the lines answered "Nicht wiegen" (`cookNotWeighed`):
+  an ignored line, or an assigned line that takes only foods it put into the
+  Vorrat itself (its estimate). Taking the same items again keeps it
+  (`keepsEstimate`); a weight or another pick ends it. A cooking never starts
+  with such a line. `cookLineNotCounted` is only the rule for cookings of
+  older apps that stored no ids.
 - A run has one id per recipe, so every create stores a random plaintext
   `generation` and every change keeps the one it read; the rules refuse an
   update with another one, so a change of an ended cooking never lands on the
   next. A change to the document shape must keep the field.
+- `versionId`, `notWeighed`, `swaps`, and `originals` stay out of the payload
+  of a run: app 3.11.1 refuses a payload with a key it does not know, so they
+  are stored beside it (`cook_run_dto.dart`): `version_id` and `not_weighed`
+  in plaintext, `swaps` and `originals`, which name foods, encrypted in
+  `details`. Keep them there until `min_version` is past 3.11.1.
+- A last cooking record is rewritten whole, in place of the one of its recipe
+  and Fassung. A record that does not open or parse is left out, so its
+  Fassung counts as never cooked.
 - Finished or discarded runs are deleted.
 - Line ids stay fixed, and a line takes from each item at most once. The line
   that holds what a line lacks on the shopping list has the id

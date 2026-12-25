@@ -1,8 +1,8 @@
 # Kochmodus Feature
 
 Kochmodus is the cooking mode: one cook run from a recipe or free cooking.
-A recipe run first asks "Was hast du da?" on its own page, one ingredient at
-a time; the cooking page then has one bar of places: "Utensilien",
+A recipe run first goes through "Vorbereiten" on its own page, one ingredient
+at a time; the cooking page then has one bar of places: "Utensilien",
 "Bereitlegen", the steps, and "Portionen". It is the only way to cook a recipe
 or a meal without a recipe.
 
@@ -19,14 +19,16 @@ or a meal without a recipe.
 - Application: the one reader of a line (`parseKochmodusLine`) and its text
   (`cookLineLabel`), line amounts and the part of a Vorrat item a line needs,
   takes from the Vorrat, what is left of a food for a line (`cookLineStockLeft`),
-  what the food pick gets for a line (`cookPickNeed`, `cookSpoonWeight`, `cookSpoonGuessed`), the weight of a line (`cookLineWeightOf`), the recipe's rough weight of a line without an
+  what the food pick gets for a line (`cookPickNeed`, `cookSpoonWeight`, `cookSpoonGuessed`), the weight of a line (`cookLineWeightOf`), what a "Nicht wiegen" line takes of its estimated food (`cookTakeIsEstimate`, `cookEstimateTake`), the recipe's rough weight of a line without an
   amount, the recipe source (the Kochbuch recipe a run cooks),
   the finish checks, the start, pause, finish, and discard services, and the
   timer alarm reconcile.
-- Presentation: "Was hast du da?" (`KochmodusAssignPage`): the card of the
-  line to answer with its answers, the list "Alle Zutaten" with a
-  state badge per row, the line under the card that says what "Hab ich"
-  entered, and the finished card. The change sheet (`KochmodusChangeSheet`)
+- Presentation: "Vorbereiten" (`KochmodusAssignPage`): the top bar with the
+  recipe's name and "Pause", the card of the line to answer with its answers,
+  the list "Alle Zutaten" with a state badge per row and "Zutat hinzufügen" as
+  its last row, the sheet of an answered row (`KochmodusRowSheet`,
+  `KochmodusRowFlow`), the line under the card that says what "Hab ich"
+  entered, and the finished card "Alles bereit". The change sheet (`KochmodusChangeSheet`)
   of the Portion rows. The cooking page (`KochmodusPage`, its body
   `KochmodusCookingBody`) with the bar of places (`KochmodusPlaceBar`,
   `kochmodusPlaces`) and the place the cook is on: "Utensilien" ("Worin
@@ -111,14 +113,14 @@ or a meal without a recipe.
   weight and state small: "wiegen" and "≈" while the weight is a guess, in the
   colour of the other small text and not as a warning, "statt 2 EL" when the
   cook said another amount than the recipe's, "weggelassen" for a line the
-  cook left out, "zählt nicht mit" for a line that does not count. A weight
+  cook left out, "nicht gewogen" for a line answered "Nicht wiegen". A weight
   that repeats the amount is left out. A tile widens so that no word on it is
   cut, "weggelassen" included. A line without any weight
   shows the recipe's estimate scaled with the portions (`recipeLineWeights`);
   "Gewicht fehlt" shows only when the recipe has none. A tap opens the
-  "Wiegen" sheet of that line, also for a left-out line and one that does not
-  count. The tile of a left-out line is struck through, as on "Fertig gekocht"
-  (not one that "zählt nicht mit"). A step with no assigned line, or a recipe without its
+  "Wiegen" sheet of that line, also for a left-out line and a "nicht gewogen"
+  one. The tile of a left-out line is struck through, as on "Fertig gekocht"
+  (not a "nicht gewogen" one). A step with no assigned line, or a recipe without its
   assignment, shows no tile. The view "Zutaten" (`KochmodusStepLines`) lists
   every line of the cooking with its state and the steps that use it
   ("Schritt 2, 4"), "Wiegen" where weighing can help, "Doch dazugeben" on a
@@ -136,11 +138,12 @@ or a meal without a recipe.
   `KochmodusActionFlow.weigh`) names the estimate in the unit of the tile, or
   asks what the cook took where there is none. The keypad (`KochmodusKeypad`,
   keys 0-9 and the delete key) also takes the minutes of "Andere Zeit" of a free
-  timer (`KochmodusWeighSheet.showMinutes`). Beside the keypad the sheet offers
+  timer (`KochmodusWeighSheet.showMinutes`). Both sheets share one layout (`KochmodusPadSheet`). Beside the keypad the sheet offers
   "Weglassen" (for a left-out line "Doch dazugeben") and "Nicht wiegen" (not
-  where the line "zählt nicht mit" already). Both hold for this cooking only
-  and never change the recipe. Grams typed on a left-out line or one that does
-  not count make it count again. The storage of "Nicht wiegen" belongs to
+  where the line is "nicht gewogen" already; it starts the estimate, see
+  "Nicht wiegen" below). Both hold for this cooking only
+  and never change the recipe. Grams typed on a left-out line or a "nicht
+  gewogen" one make it count with them. The storage of "Nicht wiegen" belongs to
   `recipes` (`CookRun.notWeighed`).
 - What the page remembers of a left-out line (`KochmodusSaidController`):
   "Weglassen" and "Nicht wiegen" keep the line as it was while it counted,
@@ -155,19 +158,24 @@ or a meal without a recipe.
   else the drawn icon stored for the line's food in `PreparedMeal.recipeLineIcons`,
   else the letter. It shows on the cards, the lists, and the Portion rows.
   The picture does not grow with the text size.
-- The amount sheet of a line (typed amount, "Vorhandenes" and "Rezept"
-  presets), the question "Wie viel nimmst du?" (`KochmodusTakeFlow`,
-  `KochmodusTakeSheet`, also by weight), and the Vorrat picker "Welches nimmst du?": the
-  whole Vorrat, name matches on top, search, and the order and receipt groups
-  of the Vorrat's saved sort preferences, which `inventory` owns.
+- The amount sheet of a line ("Menge für dieses Kochen": between − and +, with
+  the keys and layout of "Wiegen" (`KochmodusPadSheet`,
+  `widgets/kochmodus_pad_sheet.dart`; the first digit replaces the number),
+  "Vorhandenes" and "Rezept" presets), the question "Wie viel nimmst du?" (`KochmodusTakeFlow`,
+  `KochmodusTakeSheet`, also by weight), and the window "Welches nimmst du?"
+  (`KochmodusPickSheet`, `KochmodusPickFlow`, `KochmodusPickInputFlow`,
+  `KochmodusEstimateFlow`): the food search for one line, see Rules. Its sort
+  of "Alles im Vorrat" ("Neu dazu" or "A–Z", `KochmodusPickSortController`) is
+  saved on the device, apart from the Vorrat page's sorting.
 
 ## Does Not Own
 
 - The cook run document, its repository, and its changes. `recipes` owns them.
 - Stock writes and the cooked meal batch. `inventory` owns them.
 - The recipe page and its buttons that lead here (`cookbook_new`).
-- The food screens "Welches ... hast du?" (`product_search_hub`) and the
-  amount page that asks how much is at home (`inventory`).
+- The food search itself (`product_search_hub`): its rows, scan, brand
+  hits, plain foods, editor, and the AI page. The window only calls them. Nor
+  the amount page that asks how much is at home (`inventory`).
 
 ## Rules
 
@@ -198,9 +206,9 @@ or a meal without a recipe.
 - g and ml count 1:1 on the cooking page only.
 - A line in spoons (EL, TL) takes a standard spoon (`cookSpoonWeight`): the
   line's own conversion from the recipe, else 15 g per EL and 5 g per TL.
-  `cookTakeFor` and the picker's offers apply it when takes are counted, and
+  `cookTakeFor` and the window's offers apply it when takes are counted, and
   `cookPickNeed` hands the food pick the need by weight (also for "Ändern" on a
-  new food). So "Egal, irgendeins" and the picker serve a spoon
+  new food). So the window "Welches nimmst du?" serves a spoon
   line from any food kept in g or ml. The weight is never stored on the run and
   never written into a recipe. A scoop without a weight ("2 Tassen Reis",
   "ein Löffel Öl", "eine Handvoll Nüsse") still waits.
@@ -214,7 +222,7 @@ or a meal without a recipe.
 - A guessed weight (`cookTakeGuessed`: a level spoon, `cookSpoonGuessed`, or a
   line in pieces, a measure, or without an amount that counts and takes from a
   food kept by weight) takes at most what is there. Its line is short only
-  when the food has nothing left (`shortBy`); the picker's offer needs no more
+  when the food has nothing left (`shortBy`); the window's offer needs no more
   than is left (`kochmodusPickerOffers`). A guessed spoon with a part ("1/2 TL
   Zimt") and nothing left reads as short, not as waiting for a weight. A
   guessed weight whose stored take is above what is left (another cooking took
@@ -264,50 +272,84 @@ or a meal without a recipe.
   name whether the Vorrat has a food: the cook picks. The open card of a line
   that counts has no hint about the Vorrat, and a guessed weight is never shown
   as a fact.
-- "Hab ich" (`KochmodusLineAssignFlow.have`) opens the Vorrat picker
-  ("Welches nimmst du?") whenever the Vorrat holds a food, and never takes one
-  by itself. Only an empty Vorrat opens the product search, which starts with
-  the line's whole food name (`cookLineFoodName`: no amount, measure, bracket
-  addition, or small word before a capitalized one) and gets the line's need by
-  `cookPickNeed` (`PreparedMealPendingFoodFlow.fill(need:, onTake:,
-  heldItemIds:)`). The held foods (`kochmodusHeldItemIds`: nothing is left for
-  the line) go to the search as `heldItemIds`; it neither offers nor takes
-  them, so their product goes in as a new pack. A Vorrat food taken there is
-  assigned with `assignItems`, the line's other takes after it. The picker's
-  "Etwas anderes suchen" opens the search too.
-- The picker shows the whole Vorrat at once: the foods whose name matches the
-  line under "Passt vielleicht", then every other food under "Alles im Vorrat".
-  Without a suggestion only the second group shows, without its title. The
-  search filters both groups. Only a suggestion says what it lacks. Every food
-  with nothing left for the line, suggestion or not, reads "verplant", or "für
-  {cooking} verplant" when another cooking with a name holds it
-  (`KochmodusPickerItemRow`). A line without an amount holds no item
-  (`KochmodusOffer.held`): every food can be chosen, also one that another
-  cooking planned completely. "Etwas anderes suchen" stays in sight under the
-  list, also while the cook searches; only the head and the list scroll.
-- A tap in the picker takes the food. The sheet closes when the picks cover
-  the need (`kochmodusPickerStillMissing`); else it stays with "Es fehlen noch
-  {amount}." and "So lassen". One food covers a line that is weighed while
-  cooking (`KochmodusView.toWeigh`, such as "1 Zwiebel" on a food kept in g)
-  as soon as it has something left; its offer takes at most what is there.
-- "Anderes nehmen" (the "Hab ich" of an assigned line) opens the picker with
+- "Hab ich" and "Austauschen" (`KochmodusLineAssignFlow.have`) open the
+  window "Welches nimmst du?" (`KochmodusPickSheet`) and never take a food by
+  themselves. The window is the food search for one line: a tall sheet that a
+  pull down closes, with "Für 400 g Hack" on top, the search field with the
+  scan button, the foods, and "Mit KI schätzen" and "Selbst eintragen"
+  (`KochmodusPickFrame`). It uses the rows, the search, the scan, the brand
+  and plain-food picks, the editor, and the AI page of `product_search_hub`
+  (`ProductSearchRow`, `ProductSearchRowTile`, `ProductSearchRowContent`,
+  `ProductSearchTopCard`, `ProductSearchHubTopBar`, `ProductSearchHubRouteArgs`,
+  `pickProductSearchHubRecipeFood`, `pickProductSearchHubRecipeGenericFood`,
+  `estimateProductSearchHubRecipeFood`, `pushProductSearchHubAiPage`,
+  `scanProductSearchHubBarcode`) and `inventory`'s
+  `PreparedMealPendingFoodFlow` (a new food goes into the Vorrat at once and
+  leaves it again when the cook backs out), `RecipeFoodPick`,
+  `InventorySearchService`, `GenericFoodRepository`, the Vorrat items and
+  their repository, and the Open Food Facts search repository. Besides
+  those, it uses the hub's source and order helpers, section headings,
+  `ProductSearchHubSearchActions`, `productSearchStockAmountText`, and the
+  flows after a pick (`editAndSaveProductSearchHubProduct`,
+  `editAndSaveProductSearchHubRecentItem`, `openProductSearchHubCustomEntry`,
+  `completeProductSearchHubCreatedEntry`, `buildProductSearchHubDraftItem`;
+  the hub README lists them). The line's
+  need goes in by `cookPickNeed` (`KochmodusPickFlow.args`), the held foods
+  (`kochmodusHeldItemIds`: nothing is left for the line) as `heldItemIds`: the
+  window neither offers nor takes them, so their product goes in as a new
+  pack.
+- Before typing the window lists the Vorrat: the foods whose name resembles
+  the food the line names (`cookLineFood`) under "Passt vielleicht", then the
+  line's plain food as a card (`plain`), then every other food under "Alles
+  im Vorrat" with its sort "Neu dazu" or "A–Z". Without a suggestion only the
+  last group shows, without its title. "Passt vielleicht" goes by the food's
+  name alone: no other word of the line counts, not its amount, its measure,
+  or how the food is cut; a brand counts only when the line names its food in
+  one or two words; a food the line names elsewhere ("Zitronen" in "Saft
+  einer Zitrone") counts by its own name; a food only inside a word never
+  does (`kochmodusPickerOffers`). While the cook types, the window lists the
+  Vorrat foods that hold the words, the plain foods, and the brands. A food
+  with nothing left for the line reads "verplant", or "für {cooking}
+  verplant" when another cooking with a name holds it; a line without an
+  amount holds no item, so every food can be chosen
+  (`KochmodusOffer.held`). A Vorrat food is offered by its name like any
+  other; the app stores no cooked form for it, so only the plain-food card
+  shows the raw form (P22 is open for the Vorrat rows). A food of the Vorrat that lacks a value has a
+  pencil that opens the editor, and the filled food is the pick. Only a
+  suggestion says what it lacks. A food that never was stock
+  (`InventoryItem.neverStocked`) is never offered, whoever holds it. The
+  search field's hint is "Suchen". The app picks nothing: a tap says which food
+  the cook means.
+- A pick by hand: a Vorrat food, a plain food (in the amount the line takes),
+  a brand hit, a scan (its Vorrat packs are the pick; any other product goes
+  on as in the recipe search), "Selbst eintragen" (with a scanned barcode
+  carried into the form), and "Mit KI schätzen" (`KochmodusPickInputFlow`:
+  for "Hab ich" the line's food, for "Austauschen" the typed word, or the AI
+  page without one; not while the phone is offline). A line that needs one
+  more pack goes by "Zweite Packung".
+- "Anderes nehmen" (the "Hab ich" of an assigned line) opens the window with
   nothing tapped, and the food the cook taps replaces the line's foods. A pack
   found in the search, or a Vorrat food taken there, replaces them too
   (`assignFound(alone:)`). "Zweite Packung" (`KochmodusLineAssignFlow.pickMore`)
-  opens the picker with the line's foods tapped, so a new one adds to them,
-  and is the only way that keeps them on the search path
-  (`KochmodusFoodSearchFlow.find(keep:)`). The search flow asks "Wie viel
-  nimmst du?" with the cooking as it is after the search; when the page is gone
-  meanwhile, the flow stores the pick with the recipe's amount.
-- After one picked food, and after "Aus dem Vorrat nehmen", the cook is asked
+  opens the window with the line's foods tapped and without them in the list, so a
+  new one adds to them. The window asks "Wie viel nimmst du?" with the
+  cooking as it is after the pick; when the page is gone meanwhile, the flow
+  stores the pick with the recipe's amount.
+- "Austauschen" calls the line like the food the cook picked, for this cooking
+  only (`CookRun.swaps`, `kochmodusSwapped`): "800 g Chinakohl" for "800 g
+  Spitzkohl". The pick's amount is the line's amount of the new food, without
+  a question, where the unit can say it. The line says "statt Spitzkohl" (see "A swapped
+  line" below); a swap back to the line's own food name takes the swap away. "Anderes nehmen" on a swapped line takes the new food's name too.
+- After one picked food, the cook is asked
   "Wie viel nimmst du?" (`cookTakeAsk`, `KochmodusTakeFlow`,
   `KochmodusTakeSheet`) when the line's amount counts in the unit the food is
   kept in (`cookNeedInItemUnit`), the food holds more than the line needs, and
   at most as much would be left as the line takes (400 g of 500 g asks; 200 g
-  of 1 kg and 3 of 10 eggs do not). The answers: "{n} · wie im Rezept", "Alles ·
-  {there}" (the line's own amount for this cooking is all that is there), and
-  "Andere Menge" (the amount sheet). Closing the question keeps the line's
-  amount. After an own amount the question offers the recipe's amount again:
+  of 1 kg and 3 of 10 eggs do not). The answers: "{n} · wie im Rezept", "{there} ·
+  alles" (the line's own amount for this cooking is all that is there), and
+  "Andere Menge" (the amount sheet). Closing the question stores nothing: no
+  food assigned, held, or added to the Vorrat, and the line stays as it was
+  before the pick; a new pack from the search leaves the Vorrat again. After an own amount the question offers the recipe's amount again:
   "… · wie im Rezept" puts the line back on it (`KochmodusTakeAmount` with no
   amount); a line whose text names no amount offers its own amount without
   that suffix. A weighed line, a rough need, and several picked foods ask
@@ -315,11 +357,15 @@ or a meal without a recipe.
   and the answer are one change (`assignItems(own:)`, `assignFound(own:)`), so
   a failed write never leaves the food with the old amount. A pack from the
   search or a scan asks the same question under the same rule, when the line
-  takes that one food alone.
+  takes that one food alone. A food made only for this cooking
+  (`InventoryItem.neverStocked`, an estimate) goes into its line without the
+  question (`cookTakeUnasked`): it takes the line's amount of it, else all
+  of it (P19).
 - A food kept by weight on a line with no amount or one in pieces, spoons or
-  cans, not weighed yet, asks by weight (`cookTakeAsksWeight`): "Alles · 500 g"
-  weighs the line at all the food has, "Andere Menge" opens "Wiegen", and
-  "Beim Kochen wiegen" or closing leaves it unweighed. Lines in g or ml and
+  cans, not weighed yet, asks by weight (`cookTakeAsksWeight`): "500 g · alles"
+  weighs the line at all the food has, "Andere Menge" opens "Wiegen" (closing it
+  asks again), and "Beim Kochen wiegen", the main button, leaves it unweighed;
+  closing the question stores nothing. Lines in g or ml and
   lines with only a rough weight are not asked. Food and weight are one change
   (`kochmodusWithOwn`, `assignItems(weighed:)`, `assignFound(weighed:)`).
 - A said amount in the measure of a line ("3 EL Mayo" for "2 EL Mayonnaise",
@@ -330,8 +376,8 @@ or a meal without a recipe.
   adds up.
 - A said weight lands by `cookNameIsFood` (head word of a compound or a part of
   the same food), kept in Kochmodus; the shared inventory matcher stays as it
-  is for other callers. The picker scores the line's name too, so a name match
-  stays on top where the shared rule has no amount to fit.
+  is for other callers. The window's "Passt vielleicht" goes by the food's name
+  (see above).
 - Every read of a line goes through `parseKochmodusLine`, so row, takes,
   booking, and shopping list agree. It never changes what is stored. The
   shared parser (`parseIngredientExactly`, `recipes`) normalises the text
@@ -345,14 +391,12 @@ or a meal without a recipe.
   Eier") gets one piece's weight from the recipe's estimated weight of the
   line divided by its count. A rough weight is accepted only in g or ml
   (`CookRoughWeight`, `recipes`).
-- A line that does not count in the nutrition (`cookLineNotCounted`: a recipe
-  mark, a pinch measure such as "Prise" or "Msp.", or only salt, pepper or
-  water, also with a kind word such as "Schwarzer Pfeffer", "Grobes
-  Meersalz", or "Warmes Wasser"; "Schwarzer Tee" counts) starts left out: the start service sets it to `LineIgnored` before
-  the cook is asked. "etwas Öl" and "nach Geschmack" are asked like any line.
-  Every page says such a line "zählt nicht mit", without a strike-through,
-  also when the cook left it out. Only another line the cook left out reads
-  "weggelassen" and is struck through.
+- No line starts answered. A recipe line that does not count in the nutrition
+  by its text (`cookLineNotCounted`, `recipes`: a pinch measure such as
+  "Prise" or "Msp.", or only salt, pepper or water) is asked like any other;
+  the cook can answer "Nicht wiegen" or "Weglassen". Only a recipe's own
+  "left out" mark starts a line left out. A cooking stored by an older app
+  may hold such a line as "nicht gewogen".
 - Only a line with the origin recipe scales with the portions. A typed or said
   line reads at 1/1.
 - A piece line keeps its exact quantity (`exactQuantity`): a kept-in-pieces item
@@ -370,8 +414,8 @@ or a meal without a recipe.
   are in the pot (`cookLineTakesNothing`): it is told to pick another food, and
   "Wiegen" still opens on it to take the weight back
   (`KochmodusLineView.needsOtherFood`, `opensWeighSheet`).
-- A swapped line (`CookRun.swaps`, owned by `recipes`; nothing in the app sets
-  a swap until #1028 brings "Austauschen") shows its new food
+- A swapped line (`CookRun.swaps`, owned by `recipes`, set by "Austauschen")
+  shows its new food
   wherever the cooking names the line: tiles, rows, the title of "Wiegen",
   "Portionen", messages and the shopping list (`cookRunLineLabel`,
   `cookRunLineText`, `cookRunLineName` in `inventory`). A tile and a row say
@@ -384,7 +428,7 @@ or a meal without a recipe.
   exactly that name (`cookLineNamed`, `cookLineForSaid`): its food name without
   amount and measure is the same words, not case sensitive ("Salz" for "1 Prise
   Salz", not "Meersalz" or "Salz, Pfeffer"), at any step. A line that counts
-  takes it as before. A line left out or "zählt nicht mit" is weighed as if the
+  takes it as before. A line left out or "nicht gewogen" is weighed as if the
   cook typed the grams in "Wiegen" (`CookSaidTarget.askGrams`,
   `KochmodusSaidFlow.take`): the item the page knows, else "Welches nimmst
   du?", and closed without a pick nothing changes and no new line comes. With no
@@ -396,15 +440,68 @@ or a meal without a recipe.
   offers the shopping list. A row keeps the measure word of its line ("5 Zehen
   Knoblauch") and drops a second line that only repeats the food's name
   (`kochmodusNamesItsFood`).
-- "Was hast du da?" asks one line at a time on a card: the first line of
+- "Vorbereiten" asks one line at a time on a card: the first line of
   `KochmodusView.toAnswer` (the open lines, then the short ones and those that
-  take nothing and that a weight cannot help). A recipe line answers one of
-  "Hab ich", "Kaufen", and "Weglassen"; the answer is stored at once. After
-  an answer the next line takes the card, unless the answered line still needs
-  one. A tap on a row of "Alle Zutaten" puts that line on the card until the
-  cook answers or closes it. The "+" in the top bar adds a line
-  (`KochmodusAssignPage.addLineKey`). A line without an amount and without a
-  rough weight shows "Menge eintragen".
+  take nothing and that a weight cannot help). An open line has "Hab ich" as
+  the main answer and four quieter ones under it: "Austauschen" (opens the same
+  window as "Hab ich" and calls the line like the pick), "Kaufen", "Nicht
+  wiegen" (see below), and "Weglassen"; the answer is stored at once. An answered line has
+  "Anderes nehmen", "Kaufen", and "Weglassen" without the answer it has
+  (`KochmodusCardAnswers`). After an answer the next line takes the card,
+  unless the answered line still needs one. A tap on an open row of "Alle
+  Zutaten" puts that line on the card until the cook answers or closes it; a
+  tap on an answered row opens its sheet (see below). The top bar has "Pause"
+  and no "+". A line without an amount and without a rough weight shows "Menge
+  eintragen".
+- "Nicht wiegen" (`KochmodusEstimateFlow.notWeigh`,
+  `KochmodusController.notWeigh`) answers the line at once: it goes into the
+  pot, nothing is held or taken from the Vorrat, and it counts with the
+  line's estimate, shown with "≈". The estimate comes behind the answer, as
+  "Mit KI schätzen" gives it: the plain food of the line, else the AI's
+  estimate, with what the line needs (for a line without an amount of its own the
+  amount the page suggests, "≈ 3 g": the recipe's estimated weight for this
+  cooking; it follows the portions, computed from the recipe's base portions:
+  `cookSuggestedNeed`, `cookNeedOfEstimate` in `cook_estimate.dart`), new in
+  the Vorrat and used up by this cooking (`KochmodusController.assignEstimate`, `cookTakeIsEstimate`,
+  `cookEstimateTake`; the call is `estimateProductSearchHubRecipeFood`).
+  Until it comes, offline, or when it fails, the line says only "nicht
+  gewogen" and its value is unknown; nothing asks again. Missing values are
+  named per food ("Salz: Nährwerte fehlen", `kochmodusUnknownNote`; with two pots or more "Fertig gekocht" names a
+  missing value only at the pot whose lines include that food,
+  `widgets/kochmodus_meal_nutrition.dart`) beside the
+  energy of the other lines; only without any values the note says that we
+  could not estimate them yet. Once it is there, the
+  row says "nicht gewogen · ≈ 5 g" (in ml for a food kept in ml,
+  `kochmodusNotWeighedText`). The line stays in the existing list
+  `CookRun.notWeighed` (`recipes`), and stays "nicht gewogen" while it takes
+  only its estimated food (`cookNotWeighed`, `keepsEstimate`); an own pick,
+  a weight, or "Auswahl zurücknehmen" ends it. No line starts answered:
+  salt, pepper, water, and a pinch are asked like any other line, and
+  `cookLineNotCounted` only reads cookings of older apps. The card says
+  "Kommt rein, wir schätzen die Menge".
+- "Pause" (top bar of "Vorbereiten", `KochmodusReadyCard.laterKey`) only closes
+  the page and says "Pausiert. Der Vorrat bleibt verplant." (with takes) or
+  "Pausiert."; the run keeps its takes. "Erst einkaufen" is the other way to
+  pause.
+- "Zutat hinzufügen" is the last row under "Alle Zutaten"
+  (`KochmodusAssignPage.addLineKey`, `KochmodusRowFlow.addLines`): the type
+  sheet takes one or more lines, split at a semicolon or comma outside
+  brackets as in the recipe editor (`splitIngredientInput`; a comma between
+  digits and a comma that adds how a food is ("300 g Paprika, rote") do not
+  split, see `cookbook_new`), each added to the cooking as an
+  open line from the cook (`CookLineOrigin.added`); the snack bar "Aus deiner
+  Zeile haben wir N Zutaten gemacht." offers "Als eine Zeile"
+  (`mergeLines`). It never changes the Original or a Fassung.
+- The sheet of an answered row (`KochmodusRowSheet`, `KochmodusRowFlow`; the
+  rows of "Alles bereit" open it too) shows the line and its second line and
+  offers what fits its state: "Menge ändern" (with "wie im Rezept" back to the
+  recipe's amount), "Austauschen", "Auswahl zurücknehmen" (the line is open
+  again, with the recipe's food and amount and without its weight; what it
+  held is released and its rest leaves the shopping list,
+  `KochmodusController.unpick`), "Kaufen" (not for a line that came in while
+  cooking or one already on the list), "Nicht wiegen", and "Weglassen". Each
+  holds for this cooking only. A new pick or amount on a line decides it
+  anew: its rest on the shopping list leaves it (`withoutRest`).
 - The line `KochmodusEnteredCard` under the card says what "Hab ich" entered,
   until the next answer. It shows when the line takes something of the food
   or, for a new food, holds it without being able to take from it yet
@@ -428,8 +525,8 @@ or a meal without a recipe.
   items hold less than it needs in its unit. A line that follows a weight, needs
   only a rough weight or a part of a unit, or misses an item is never short. A
   short line counts as open: it keeps the main button waiting (`openCount`).
-  It offers "N kaufen", "Zweite Packung" (the picker with the line's items
-  picked), and "Nur N nehmen" (only while something is there).
+  It offers "N kaufen", "Zweite Packung" (the window with the line's items
+  tapped), and "Nur N nehmen" (only while something is there).
 - `buyRest` sets the line's own amount to what is there and adds an extra
   shopping line (`cookRestLineId`, in `recipes`) with the rest, in place of an earlier one. With
   nothing there, the whole line goes shopping.
@@ -448,9 +545,9 @@ or a meal without a recipe.
   geschätzt" while a line is only estimated (`KochmodusView.estimated` is not
   empty), "Mit Anleitung" when the recipe has instructions, and "Kochen",
   which stores the pots step and replaces the page with the cooking page, on
-  "Bereitlegen".
-  "Später" beside the progress and under the card only closes the page; the
-  run keeps its takes.
+  "Bereitlegen". The rows under "Alles bereit" have a second line and an arrow,
+  and a tap opens the sheet of the row. "Pause" in the top bar only closes the
+  page; the run keeps its takes.
 - Back from the shopping, the shopping lines, the rest lines too, are open
   again and the page says so while a line is open.
 - A line in spoons, pieces, a measure ("Zehe", "Bund") or without an amount
@@ -537,8 +634,49 @@ or a meal without a recipe.
   recipe's last cooking (`RecipeLastCookService.record`, `recipes` holds the
   document). Nothing waits for it, and a failure of it never fails the finish.
 - `KochmodusSources` (`kochmodus_sources.dart`) holds what the page reads
-  besides its own run: the household's runs, the Vorrat, the utensils and the
-  recipe it cooks.
+  besides its own run: the household's runs, the Vorrat, the utensils, and the
+  recipe it cooks as its Fassung has it (the Original when the cooking names
+  none or the Fassung is gone, and then without estimate and step tiles). It
+  serves the cooking page, "Vorbereiten", and "Für dieses Kochen ändern" alike.
+- The Fassung a cooking takes over: the recipe page passes the shown one as the
+  route parameter `version` of `AppRoutes.homeCook`
+  (`KochmodusRecipeTarget.versionId`), and the Original without one. The run
+  stores it (`CookRun.versionId`) and the lines, steps, and base portions it
+  started with, and keeps them when the Fassung changes or is deleted
+  meanwhile. "Wie letztes Mal" is the id `last-cook` (`lastCookVersionId`):
+  the lines come from the newest last cooking of the recipe for the portions
+  asked for, with the answers the cook gave on the recipe page
+  (`LastTimeAnswersState`). Step assignment is asked once for a Fassung that
+  lacks one, never for "Wie letztes Mal". The text portions of the steps
+  (`stepTextPortions`) stay those of the Fassung or the cooking.
+- "Für dieses Kochen ändern" (`KochmodusCookingEditPage`,
+  `KochmodusCookingEditController`, `AppRoutes.homeCookRunEdit`): the recipe
+  page's "Bearbeiten" while a cooking runs. It changes the amounts, the
+  portions, and the lines of this cooking only; the recipe and its Fassungen
+  stay as they are. Nothing is written before "Für dieses Kochen übernehmen",
+  which applies all changes in one write onto the freshest stored run
+  (`CookingEditChange`: an amount, a removed line, an added line, other
+  portions); a cooking that ended meanwhile stays ended. A line that was not
+  weighed takes again from its foods at other portions, and one that then
+  needs more than is free is open again. It reuses `cookbook_new`'s
+  `PortionStepper`, `RecipeFlowTopBar`, `RecipeLineAddField`, and
+  `RecipeSplitNote`, and a hint says that the cook can keep it as a Fassung
+  after cooking.
+- The card "Als Fassung merken?" on the end screen (`KochmodusVersionCard`,
+  `KochmodusKeepController`, `cookingKeep`, `cookingParts(cookingLines(run))`): when the
+  finished recipe cooking changed something against what it started with
+  (portions, swaps, own amounts, lines left out, added lines; an amount less
+  than 10 % off counts as unchanged), it says what changed and offers "Merken"
+  and "Nur dieses Mal". "Merken" opens `cookbook_new`'s save sheet; the new
+  Fassung holds the cooking's values, so the AI is not asked for them, and the
+  cooking's last-cooking record becomes the Fassung's own
+  (`RecipeLastCookService.keepAs`) only when a portion of the cooking still
+  fits what was cooked (see `cookbook_new`); else the Fassung is estimated
+  like any new one. A weight on a line in pieces or spoons is only a record,
+  not its amount (`cookWeightIsAmount`, `recipes`). The card is read before the run is
+  finished, because finishing records the cooking over the one "Wie letztes
+  Mal" started from. No card appears when nothing changed, or when the Fassung
+  would equal the Original; "Nur dieses Mal" or leaving saves nothing.
 - A line the cook weighed that takes nothing from the Vorrat keeps "In den
   Vorrat legen" waiting, as does a line weighed on an item counted in packs
   without a size; the reason says "anderes Lebensmittel wählen oder entfernen",
@@ -564,8 +702,9 @@ or a meal without a recipe.
   until the cook declines once (its own marker, independent of the
   notification ask).
 - `KochmodusAssignPage` is reached by the route `AppRoutes.homeCook` (a
-  recipe, optionally with its portions and, as the `line` parameter, the
-  index of the recipe line whose card opens first; the recipe page's row tap
-  uses it). `KochmodusAssignPage(line:)` asks that line first.
+  recipe, optionally with its portions, the `version` of the Fassung to cook,
+  and, as the `line` parameter, the index of the recipe line whose card opens
+  first; the recipe page's row tap uses it). `KochmodusAssignPage(line:)` asks that line first.
 - `KochmodusPage` is reached by the routes `AppRoutes.homeCookRun` (a run) and
-  `homeFreeCooking` (no recipe).
+  `homeFreeCooking` (no recipe). `KochmodusCookingEditPage` is reached by
+  `AppRoutes.homeCookRunEdit` (a run).

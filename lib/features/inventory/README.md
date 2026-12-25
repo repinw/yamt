@@ -255,8 +255,18 @@ Other features may consume these public Inventory entry points:
   `PreparedMealMutationService.splitPreparedMeal` stores "Anders teilen": the
   cooked meal divided into another number of portions
   (`PreparedMeal.withPortionsSplit`). After the save it also updates the
-  portions of the recipe's last cooking (`RecipeLastCookService.changePortions`);
-  the split does not wait for that and does not fail with it.
+  portions of the recipe's last cooking (`RecipeLastCookService.changePortions`)
+  in every record that holds the meal (the cooking's own and those of the
+  Fassungen kept from it); the split does not wait for that and does not fail
+  with it.
+- `RecipeLastCookService` (`application/`) writes the last cooking of a recipe
+  into the documents that `recipes` owns: `record` stores what a finished run
+  made (the meals, the values, and the lines with what became of each,
+  `recipeLastCookLines`; a line's amount is the cook's own at the run's
+  portions) under the Fassung the run started with, and `keepAs` gives the
+  Fassung kept from that cooking the same record as its own, unless that
+  Fassung's record is of another cooking by now. Free cooking without "Ins
+  Kochbuch" records nothing. A failure never reaches the caller.
 - `data/cooked_meal_repository.dart`: `addCookedMeals` ends a cook run in one
   batch: each item's stock once with the event `<cookingId>-<itemId>`, the
   meals under the given ids, the deletion of unused added items, and the
@@ -302,6 +312,10 @@ already documented as a reusable presentation surface.
   shows the nutrition label of a Vorrat meal per portion; the item hub and
   the meal editor use it. The product search uses it for the list of the
   collected foods.
+- `presentation/widgets/eat_sheet/eat_label_table.dart` (`EatLabelTable`)
+  draws a nutrition table like a food label. The food pages, the diary, and
+  the recipe page ("Nährwerte" of `cookbook_new`) use it, so the app has one
+  table.
 - `presentation/widgets/prepared_meals/prepared_meal_pending_fill_sheet.dart`
   (`PreparedMealPendingFillSheet.show`) offers the ways to fill an open row
   and returns a `PreparedMealPendingFillChoice`. The detail page of a meal uses
@@ -316,7 +330,7 @@ already documented as a reusable presentation surface.
 - `presentation/widgets/inventory_list/inventory_entry_row.dart`
   (`InventoryEntryRow`, shown for an `InventoryFoodEntry` from
   `presentation/models/inventory_list_entry.dart`): one Vorrat row as the
-  list shows it. The Kochmodus picker uses it; an optional `status` text
+  list shows it. An optional `status` text
   replaces the amount on the right.
 - `presentation/widgets/inventory_list/inventory_sort_sheet.dart`
   (`showInventorySortSheet`, `InventoryListPreferencesBuilder`),
@@ -437,7 +451,10 @@ already documented as a reusable presentation surface.
   does not offer them, and their product goes in as a new pack.
   When `onFill` fails, the added food is removed again; `remove` does the same
   for a caller that decides later. `recount` reopens the amount page for a
-  food `fill` just added ("Ändern") and saves the new stock.
+  food `fill` just added ("Ändern") and saves the new stock. `add` is the
+  first half of `fill` for a caller with a pick of its own (the window
+  "Welches nimmst du?" of `kochmodus`): it adds the picked food with exactly
+  its entered amount and says whether the cook canceled or the save failed.
 - `presentation/inventory_stock_amount_page.dart` (`InventoryStockAmountPage`),
   opened by `countInventoryStockForRecipe`: asks how much of a food is at home
   for a recipe line, one big number, and returns an `InventoryStockCount`.
@@ -625,6 +642,11 @@ owned by `calories` and is not exposed through the activity timeline.
 - A food that was only made to eat it at once into the diary
   (`InventoryItem.neverStocked`) is never suggested and never asks about the
   Vorrat running low.
+- A food made only for a cooking (`InventoryItem.neverStocked`, kept in the
+  component snapshot) never takes from and never gives to the Vorrat from a
+  meal, whatever is changed: "Auflösen", discard, taking it out, editing amounts
+  or portions, and undoing an edit (`prepared_meal_inventory_math.dart`,
+  `prepared_meal_edit.dart`, `prepared_meal_edit_components.dart`).
 - `application/inventory_shopping_suggestions.dart` owns the live repository
   input and adapts these facts to shoppinglist's public suggestion model. It
   also provides `inventoryShoppingImagesProvider`, the image of each Vorrat
