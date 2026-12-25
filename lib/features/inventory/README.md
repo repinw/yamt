@@ -45,8 +45,11 @@ and inventory-backed calorie handoff context.
   readable.
 - Inventory pages, widgets, controllers, and presentation-only helpers.
 - Global food item matching and serving suggestion persistence used by
-  inventory flows. It also keeps, per user, the portions the user named and
-  the amount eaten last (see Rules).
+  inventory flows. It also keeps, per user, the amount eaten last (see Rules).
+  The portions the user named have their own repository,
+  `OwnServingPortionRepository`; `InventoryServingSuggestionService` joins
+  them with the learned amounts, and the diary's `DiaryEntryFoodService` uses
+  the repository directly.
 - The receipt candidate order: own exact alias, others' exact alias, server
   hits in server order, then own and catalog hits with enough name overlap.
   A fit score only ranks inside the last group. The receipt search sends the
@@ -377,8 +380,10 @@ already documented as a reusable presentation surface.
   pack, both for one of several foods collected in the product search (#940).
   They ask nothing and show no message; they return the saved plans (empty
   for a diary entry, null on failure), so the search can keep the rest.
-- `presentation/widgets/eat_sheet/eat_sheet.dart`:
-  `showInventoryItemEatSheet` opens the eat sheet for an item and returns the
+- `presentation/widgets/eat_sheet/eat_sheet.dart`: `pushEatPage` pushes the
+  eat page route of an item on the root navigator, after it has read the
+  food's learned servings, so the page starts right from its first frame;
+  `product_search_hub` uses it. `showInventoryItemEatSheet` opens the eat sheet for an item and returns the
   entered `InventoryItemEatRequest`, with the day and meal and a
   `plansOnly` mode. The product search uses it for the page of one collected
   food.
@@ -484,6 +489,9 @@ already documented as a reusable presentation surface.
   it names the food and the day, or the day count; `product_search_hub` uses
   it) and `formatQuickChipAmount`
   (the amount with a quarter glyph such as "½"; `eat_sheet_l10n.dart`),
+  `eatPortionNames` (the names the portion list gives what the food data does
+  not name: portion, piece, package and its halves; `eat_sheet_l10n.dart`; the
+  diary uses it),
   `EatHead` (eat_head.dart, what the head of an eat page shows: name, nutrition
   rows, picture; the diary's entry and plan pages build it), `EatIngredient`
   and `EatIngredientList` (eat_ingredient.dart, eat_ingredient_list.dart, the
@@ -502,7 +510,8 @@ already documented as a reusable presentation surface.
   name of the portion it was counted in; the eat page starts with it and
   lists it as "Zuletzt". A portion the user names with "+ Neue Portion" is a
   document of its own (item key `portion_…`, amount, unit, label), one per
-  food and name, read back by the food's fingerprint. It belongs to the user,
+  food and name, read back by the food's fingerprint through
+  `OwnServingPortionRepository`. It belongs to the user,
   not to a pack or the household. The shared serving votes are separate.
 - After an eat that takes from the Vorrat and leaves the food at or below the
   "Fast leer" mark, the app asks "Vorrat ist bald leer, auf Einkaufsliste
