@@ -1,6 +1,9 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_when_menu.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_pot_weighing_section.dart';
 
@@ -33,6 +36,30 @@ final Finder _pot = find.byKey(EatPotWeighingSection.grossKey);
 Future<void> _potKeys(WidgetTester tester, List<String> keys) async {
   await pressKeysInto(tester, _pot, keys);
   await dockSettle(tester);
+}
+
+/// Opens the day and meal menu (and, with [picker], the date picker of
+/// "Anderer Tag…"), lets the keyboard go down as it does under a menu or a
+/// dialog, cancels, and lets the keyboard come back with the focus.
+Future<void> _openAndCancelMenu(
+  WidgetTester tester, {
+  bool picker = false,
+}) async {
+  await tester.tap(find.byKey(EatWhenMenu.buttonKey));
+  await dockSettle(tester);
+  await lowerKeyboard(tester);
+  if (picker) {
+    await tester.tap(find.byKey(EatWhenMenu.pickDayKey));
+    await dockSettle(tester);
+    expect(find.byType(DatePickerDialog), findsOneWidget);
+  } else {
+    expect(find.byKey(EatWhenMenu.pickDayKey), findsOneWidget);
+  }
+  await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+  await dockSettle(tester);
+  expect(find.byKey(EatWhenMenu.pickDayKey), findsNothing);
+  expect(find.byType(DatePickerDialog), findsNothing);
+  await raiseKeyboard(tester);
 }
 
 void main() {
@@ -250,6 +277,60 @@ void main() {
         closeTo(scrolled, 1),
         reason: 'the page did not scroll by itself',
       );
+    });
+
+    for (final picker in [false, true]) {
+      final what = picker ? 'the date picker of "Anderer Tag…"' : 'the menu';
+      testWidgets('K151: "Banane Apfel + Banane": I scrolled down to the '
+          'table by hand, opened $what and closed it again while the '
+          'keyboard went down and came back: the page jumps '
+          'nowhere', (tester) async {
+        phone(tester);
+        await openMealPage(tester, _banane());
+        await raiseKeyboard(tester);
+        await scrollPart(tester, 200);
+        final scrolled = pageScrolled(tester);
+        expect(scrolled, greaterThan(20), reason: 'by hand');
+        await _openAndCancelMenu(tester, picker: picker);
+        expect(
+          pageScrolled(tester),
+          closeTo(scrolled, 1),
+          reason: 'the page stays where I read the table',
+        );
+      });
+    }
+
+    for (final picker in [false, true]) {
+      final what = picker ? 'the date picker of "Anderer Tag…"' : 'the menu';
+      testWidgets('K151: not scrolled by hand, $what opened and closed '
+          'while the keyboard went down and came back: the kcal and the '
+          'macros stand in sight', (tester) async {
+        phone(tester, scale: 1.5);
+        await openMealPage(tester, _banane());
+        await raiseKeyboard(tester);
+        await _openAndCancelMenu(tester, picker: picker);
+        expectKcalAndMacrosInSight(tester, reason: 'after $what');
+      });
+    }
+
+    testWidgets('K151: I scrolled by hand, the keyboard closed by a tap on '
+        'the page, then a tap on the number: the page moves to the head '
+        'again', (tester) async {
+      phone(tester);
+      await openItemPage(tester, speisequark());
+      await raiseKeyboard(tester);
+      await scrollPart(tester, 200);
+      expect(pageScrolled(tester), greaterThan(20), reason: 'by hand');
+      await tester.tapAt(
+        Offset(2, tester.getRect(find.byKey(eatPageScrollKey)).center.dy),
+      );
+      await dockSettle(tester);
+      await lowerKeyboard(tester);
+      expect(keyboardOpen(tester), isFalse);
+      await tapAndRaise(tester, find.byKey(eatDockNumberKey));
+      expect(keyboardOpen(tester), isTrue);
+      expect(expectKcalAndMacrosInSight(tester), KcalBranch.headFits);
+      expect(pageScrolled(tester), 0);
     });
 
     testWidgets('K151: a food, opened ready, not scrolled: I open the list '

@@ -24,6 +24,16 @@ void main() {
       expect(loaded.per100Sugar, 4.5);
     });
 
+    test('throws on an unknown key in at_least (strict parsing)', () {
+      expect(
+        () => converter.fromJson(<String, dynamic>{
+          'per_100_sugar': 4.0,
+          'at_least': ['per_100_sugar', 'per_100_unknown'],
+        }),
+        throwsA(isA<Object>()),
+      );
+    });
+
     test('writes no at_least key when no value is a minimum', () {
       const details = CalorieNutrientDetails(per100Sugar: 4.5);
 
