@@ -61,6 +61,43 @@ void main() {
     expect(meal.incomplete, {Nutrient.sugar, Nutrient.salt});
   });
 
+  test('a food whose own value is a minimum makes the sum a minimum', () {
+    final meal = EatMealNutrition.combine(
+      const [
+        (
+          eaten: NutritionFacts(kcal: 200, fiber: 5, salt: 0.5),
+          amount: 100,
+          unit: ConsumedUnit.grams,
+        ),
+        (
+          eaten: NutritionFacts(kcal: 100, fiber: 1, salt: 0.1),
+          amount: 100,
+          unit: ConsumedUnit.grams,
+        ),
+      ],
+      atLeast: {Nutrient.fiber},
+    );
+
+    expect(meal.total.fiber, 6);
+    expect(meal.incomplete, {Nutrient.fiber});
+  });
+
+  test('a minimum of a nutrient that no food lists adds no minimum', () {
+    final meal = EatMealNutrition.combine(
+      const [
+        (
+          eaten: NutritionFacts(kcal: 200),
+          amount: 100,
+          unit: ConsumedUnit.grams,
+        ),
+      ],
+      atLeast: {Nutrient.fiber},
+    );
+
+    expect(meal.total.fiber, isNull);
+    expect(meal.incomplete, isEmpty);
+  });
+
   test('a total is complete when every food lists the nutrient', () {
     final meal = EatMealNutrition.combine(const [
       (

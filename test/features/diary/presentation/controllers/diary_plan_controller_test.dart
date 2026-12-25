@@ -1,11 +1,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/features/calories/application/calorie_overview_revision_provider.dart';
 import 'package:yamt/features/calories/application/last_planned_day_provider.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
+import 'package:yamt/features/calories/domain/calorie_nutrient_details.dart';
 import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_controller.dart';
 import 'package:yamt/features/inventory/application/'
@@ -198,6 +200,40 @@ void main() {
     ]);
     expect(copies.map((copy) => copy.loggedAt.day), everyElement(8));
     expect(repository.plans, copies);
+  });
+
+  test('copies of a cooked meal keep its values and minimums, on every day '
+      'and in "Mahlzeit kopieren"', () async {
+    final repository = FakePlannedEntryRepository();
+    final (container, _) = setUpContainer(repository);
+    final controller = container.read(diaryPlanControllerProvider.notifier);
+    final cooked = plan.copyWith(
+      nutrientDetails: const CalorieNutrientDetails(
+        per100Sugar: 4.5,
+        per100Fiber: 5,
+        atLeast: {Nutrient.fiber},
+      ),
+    );
+
+    final copies = (await controller.copyToDays(
+      [cooked],
+      days: [DateTime(2026, 10, 8), DateTime(2026, 10, 9)],
+    ))!;
+    final mealCopies = (await controller.copyToDays(
+      [cooked],
+      days: [DateTime(2026, 10, 12)],
+      mealType: MealType.lunch,
+    ))!;
+
+    for (final copy in [...copies, ...mealCopies]) {
+      expect(copy.nutrientDetails?.per100Sugar, 4.5);
+      expect(copy.nutrientDetails?.per100Fiber, 5);
+      expect(copy.nutrientDetails?.atLeast, {Nutrient.fiber});
+    }
+    expect(
+      repository.plans.map((saved) => saved.nutrientDetails?.atLeast),
+      everyElement({Nutrient.fiber}),
+    );
   });
 
   test('a copy of a combined entry keeps no stock of its foods', () async {

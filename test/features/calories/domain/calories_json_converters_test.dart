@@ -1,7 +1,39 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/nutrition_facts.dart';
+import 'package:yamt/features/calories/domain/calorie_nutrient_details.dart';
 import 'package:yamt/features/calories/domain/calories_json_converters.dart';
 
 void main() {
+  group('NullableCalorieNutrientDetailsConverter', () {
+    const converter = NullableCalorieNutrientDetailsConverter();
+
+    test('keeps the values that are only a minimum through a round trip', () {
+      const details = CalorieNutrientDetails(
+        per100SaturatedFat: 0.7,
+        per100Sugar: 4.5,
+        per100Fiber: 5,
+        per100Salt: 0.1,
+        atLeast: {Nutrient.fiber, Nutrient.salt},
+      );
+
+      final loaded = converter.fromJson(converter.toJson(details))!;
+
+      expect(loaded.atLeast, {Nutrient.fiber, Nutrient.salt});
+      expect(loaded.per100Fiber, 5);
+      expect(loaded.per100SaturatedFat, 0.7);
+      expect(loaded.per100Sugar, 4.5);
+    });
+
+    test('writes no at_least key when no value is a minimum', () {
+      const details = CalorieNutrientDetails(per100Sugar: 4.5);
+
+      final json = converter.toJson(details)! as Map<String, Object?>;
+
+      expect(json.containsKey('at_least'), isFalse);
+      expect(converter.fromJson(json)!.atLeast, isEmpty);
+    });
+  });
+
   group('FlexibleDoubleConverter', () {
     const converter = FlexibleDoubleConverter();
 

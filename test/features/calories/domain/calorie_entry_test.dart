@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/calorie_nutrient_details.dart';
 
 void main() {
   test('create calculates totals from per100 and consumed amount', () {
@@ -94,5 +96,42 @@ void main() {
     expect(decoded.consumedAmount, original.consumedAmount);
     expect(decoded.consumedUnit, original.consumedUnit);
     expect(decoded.totalKcal, closeTo(original.totalKcal, 0.0001));
+  });
+
+  group('copyWith nutrientDetails', () {
+    final withDetails = CalorieEntry.create(
+      id: 'entry-3',
+      userId: 'user-1',
+      name: 'Skyr mit Hafer',
+      mealType: MealType.lunch,
+      consumedAmount: 100,
+      consumedUnit: ConsumedUnit.grams,
+      per100Kcal: 248,
+      per100Protein: 17.5,
+      per100Carbs: 33.5,
+      per100Fat: 3.7,
+      nutrientDetails: const CalorieNutrientDetails(
+        per100Sugar: 4.5,
+        per100Fiber: 5,
+        atLeast: {Nutrient.fiber},
+      ),
+      loggedAt: DateTime(2026, 2, 25, 12),
+      createdAt: DateTime(2026, 2, 25, 12),
+      updatedAt: DateTime(2026, 2, 25, 12),
+    );
+
+    test('keeps the details and their minimums when not named', () {
+      final renamed = withDetails.copyWith(name: 'Mittagessen');
+
+      expect(renamed.nutrientDetails?.per100Sugar, 4.5);
+      expect(renamed.nutrientDetails?.atLeast, {Nutrient.fiber});
+    });
+
+    test('clears the details when set to null', () {
+      expect(
+        withDetails.copyWith(nutrientDetails: null).nutrientDetails,
+        isNull,
+      );
+    });
   });
 }

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/application/template_plan_entry.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
@@ -8,6 +9,9 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
+
+import '../../../support/prepared_meal_test_data.dart'
+    show riceLabelTestData, sauceLabelTestData;
 
 final _now = DateTime(2026, 10, 18, 9);
 
@@ -304,6 +308,79 @@ void main() {
         expect(plan.totalKcal, closeTo(350, 0.01));
       },
     );
+
+    test('a plan with Vorrat items carries the values of the foods that list '
+        'them, a minimum where another food lacks them', () {
+      const recipe = ['200 g Mehl', '100 g Tomaten'];
+      final plan = _planOf(
+        _template(ingredients: recipe),
+        items: [
+          _item(
+            'flour',
+            currentAmount: 500,
+          ).copyWith(name: 'Mehl', nutrition: riceLabelTestData),
+          _item(
+            'tomato',
+            currentAmount: 500,
+          ).copyWith(name: 'Tomaten', nutrition: sauceLabelTestData),
+        ],
+        assignments: const {
+          '200 g Mehl': ['flour'],
+          '100 g Tomaten': ['tomato'],
+        },
+      )!;
+
+      // One of two portions: half of 200 g Mehl (0.5 g saturated fat, 1 g
+      // sugar, 2 g fibre, 0.25 g salt per 100 g).
+      final details = plan.nutrientDetails!;
+      expect(plan.nutritionEstimated, isFalse);
+      expect(details.per100SaturatedFat, closeTo(0.5, 1e-9));
+      expect(details.per100Sugar, closeTo(1, 1e-9));
+      expect(details.per100Fiber, closeTo(2, 1e-9));
+      expect(details.per100Salt, closeTo(0.25, 1e-9));
+      expect(details.atLeast, {
+        Nutrient.saturatedFat,
+        Nutrient.sugar,
+        Nutrient.fiber,
+        Nutrient.salt,
+      });
+    });
+
+    test('a plan with only the AI estimate has no other values', () {
+      const recipe = ['200 g Mehl', '100 g Tomaten'];
+      final plan = _planOf(
+        _template(ingredients: recipe, estimate: _estimate(recipe)),
+      )!;
+
+      expect(plan.nutritionEstimated, isTrue);
+      expect(plan.nutrientDetails, isNull);
+    });
+
+    test('an estimate that replaces counted values drops their details', () {
+      const recipe = ['200 g Mehl'];
+      // The item lists sugar but no energy, so the plan counts 0 kcal and
+      // the estimate takes over.
+      final plan = _planOf(
+        _template(ingredients: recipe, estimate: _estimate(recipe)),
+        items: [
+          _item('flour', currentAmount: 500).copyWith(
+            name: 'Mehl',
+            nutrition: const GlobalFoodNutrition(
+              qualityStatus: GlobalFoodNutritionQualityStatus.verified,
+              per100Kcal: 0,
+              per100Sugar: 2,
+            ),
+          ),
+        ],
+        assignments: const {
+          '200 g Mehl': ['flour'],
+        },
+      )!;
+
+      expect(plan.nutritionEstimated, isTrue);
+      expect(plan.totalKcal, 450);
+      expect(plan.nutrientDetails, isNull);
+    });
 
     test('a Vorlage keeps its own values, whatever estimate it holds', () {
       final plan = _planOf(_template(estimate: _estimate(const [])))!;
