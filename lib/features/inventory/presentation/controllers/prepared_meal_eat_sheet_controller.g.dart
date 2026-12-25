@@ -86,7 +86,7 @@ final class PreparedMealEatSheetControllerProvider
 }
 
 String _$preparedMealEatSheetControllerHash() =>
-    r'385f79f96966c15704a49d849934bcca10bb173c';
+    r'a5285aaedf2f864e32e06f69666f624a33cda5b9';
 
 /// Holds the input of the eat sheet for one prepared meal.
 ///

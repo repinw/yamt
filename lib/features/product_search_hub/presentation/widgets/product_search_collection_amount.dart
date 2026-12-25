@@ -3,6 +3,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
@@ -79,6 +80,13 @@ class ProductSearchCollectionAmount extends StatelessWidget {
         return (l10n.productSearchListPackages(count), '$count');
       case CollectedPieces(:final count):
         return (l10n.productSearchListPieces(count), '$count');
+      case CollectedUnweighedPieces(:final count):
+        final parts = productSearchAmountParts(
+          l10n,
+          count,
+          InventoryAmountUnit.piece,
+        );
+        return (parts.text, parts.number);
       case CollectedMeasure(:final value, :final unit) && final measure:
         if (measure.isEmpty) {
           return (productSearchUnitText(l10n, unit), null);

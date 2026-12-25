@@ -41,7 +41,7 @@ Future<bool> showProductSearchReplaceQuestion(
       // "1 kg" and "1 l" read as one too.
       isOne: value == 1 || value == 1000,
     ),
-    CollectedPacks() || null => null,
+    CollectedPacks() || CollectedUnweighedPieces() || null => null,
   };
   // The keyboard closes, and stays closed after "Abbrechen".
   FocusManager.instance.primaryFocus?.unfocus();

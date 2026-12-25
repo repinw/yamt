@@ -42,7 +42,7 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
     this.onStore,
     this.onEatInstead,
     this.mealHead,
-    this.onSecondary,
+    this.onCollectMore,
     this.headerBrand,
     this.headerCaption,
     this.headerImageBytes,
@@ -190,6 +190,7 @@ class _InventoryItemEatSheetBodyState
     });
     final state = ref.watch(_provider);
     final addMoreText = widget.addMoreActionText;
+    final more = widget.onCollectMore;
     final plansOnly = widget.plansOnly && !state.isPastDay;
     final l10n = AppLocalizations.of(context)!;
     return EatPageScaffold(
@@ -239,12 +240,10 @@ class _InventoryItemEatSheetBodyState
           ? null
           : () => _submit(widget.confirmIntent, to: widget.onEatInstead),
       cancelButtonKey: const Key('inventory_item_amount_dialog_cancel_button'),
-      secondaryLabel: addMoreText,
-      secondaryButtonKey: _addMoreKey,
-      onSecondary: addMoreText == null
-          ? null
-          : widget.onSecondary ??
-                () => _submit(InventoryItemEatSheetIntent.logOnly),
+      secondaryLabel: more == null ? addMoreText : l10n.productSearchMoreRow,
+      secondaryButtonKey: more == null ? _addMoreKey : _moreKey,
+      // Without a label the frame has no second button.
+      onSecondary: () => _submit(InventoryItemEatSheetIntent.logOnly, to: more),
       children: inventoryItemEatSheetContent(
         l10n: l10n,
         state: state,

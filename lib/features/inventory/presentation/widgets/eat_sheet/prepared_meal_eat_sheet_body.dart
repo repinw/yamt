@@ -11,7 +11,6 @@ import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/inventory/presentation/controllers/prepared_meal_eat_sheet_controller.dart';
-import 'package:yamt/features/inventory/presentation/controllers/prepared_meal_eat_sheet_state.dart';
 import 'package:yamt/features/inventory/presentation/models/prepared_meal_actions.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_gone_flow.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_head.dart';
@@ -93,7 +92,7 @@ class _PreparedMealEatSheetBodyState
   @override
   void initState() {
     super.initState();
-    _syncText(ref.read(_provider));
+    _amount.sync(ref.read(_provider).amountText);
   }
 
   @override
@@ -105,7 +104,7 @@ class _PreparedMealEatSheetBodyState
   @override
   Widget build(BuildContext context) {
     ref.listen(_provider, (_, next) {
-      _syncText(next);
+      _amount.sync(next.amountText);
       if (!next.isPotTooLight) _isPotTooLightShown = false;
     });
     PreparedMealGoneFlow.closeWhenGone(ref, context, widget.meal.id);
@@ -262,10 +261,6 @@ class _PreparedMealEatSheetBodyState
   Future<void> _split(PreparedMeal meal) async {
     final portions = await showPreparedMealSplitSheet(context, meal: meal);
     if (portions != null && mounted) _controller.resetAmount();
-  }
-
-  void _syncText(PreparedMealEatSheetState state) {
-    _amount.sync(state.amountText);
   }
 
   void _judgePotWeight() {
