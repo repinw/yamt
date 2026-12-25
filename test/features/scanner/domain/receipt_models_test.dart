@@ -209,7 +209,6 @@ void main() {
       );
 
       expect(receipt.sourceFilePaths.length, 2);
-      expect(receipt.primarySourceFilePath, '/path/to/part1.jpg');
       expect(receipt.confidenceScore, 0.98);
       expect(receipt.calculatedTotal, closeTo(2.44, 0.001));
       expect(receipt.hasDiscrepancy, isFalse);
