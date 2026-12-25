@@ -1110,7 +1110,8 @@ Must not: the name cut after two lines; the page overflowing.
 Not covered: a single word longer than the line may still break inside the word; that goes to the later tile and word-break rework (User 2026-12-19, "Zum Kachel-Umbau").
 Note for building: the look baseline count of the eat page header for "look-name-ellipsis" goes down from 2 to 1 (only the brand keeps its "…").
 Changed 2026-12-23 (K115): the name no longer stands beside the image; it stands large on the left, under the top row, and the photo sits in the top right corner. The brand no longer has a line above the name; it moves into the small line under the name, "Milbona · 320 g im Vorrat". In that line the brand may still end with "…"; the stock part ("320 g im Vorrat") stays whole. The rule "every word of the name, no '…'" holds unchanged for every row of the table above (on the diary page see diary AM5).
-Changed 2026-12-24 (K115, "wir nehmen kopf 1."): the picture stands left of the name again, 112 wide; the name stands to its right, the small line "Milbona · 320 g im Vorrat" under the name. The brand stays in that small line, not above the name; the brand may still end with "…", the stock part stays whole. "Every word of the name, no '…'" still holds for every row of the table above; what gives way when the head gets too tall is K129, not the name.
+Changed 2026-12-24 (K115, "wir nehmen kopf 1."): the picture stands left of the name again, 112 wide; the name stands to its right, the small line "Milbona · 320 g im Vorrat" under the name. The brand stays in that small line, not above the name; the brand may still end with "…", the stock part stays whole. "Every word of the name, no '…'" still holds for every row of the table above.
+Changed 2026-12-25 (user, second phone test, finding 7): K129 is retired; a tall head scrolls with the page like the rest (K128), and the name still shows every word. Retired: "what gives way when the head gets too tall is K129, not the name".
 
 ### K59 (Look): The day and meal pill at the top shows its whole text
 Source: phone test 2026-12-19 (text size 2.0, diary entry details page: "Heute · Mittagessen" showed as "Heute · Mit…"); User 2026-12-17, "A: ganz zeigen" (dates never split); User 2026-12-19, "mach mal".
@@ -2228,9 +2229,10 @@ it.
 The eat page loses its ruler. A tap on a food opens the amount at once: a
 number and a portion list sit directly above the keyboard, with the main
 button. The photo moves into the top right corner.
-(Changed 2026-12-24: the picture stands left of the name in a head that
-stays in place, section "Kopf, Tabelle und Zutatenliste nach dem Handytest",
-K115 and K125–K138.)
+(Changed 2026-12-24: the picture stands left of the name in a head,
+section "Kopf, Tabelle und Zutatenliste nach dem Handytest", K115 and
+K125–K138. Changed 2026-12-25, user: the head scrolls with the page; only
+the top row stays, K128, K150, K151.)
 
 Sources used below:
 
@@ -2420,8 +2422,10 @@ in; this section changes neither:
 And: the nutrition table and the card "Artikel" (or "Zutaten" and
 "Mahlzeit" for a meal) stand in the part above the dock, which scrolls; they
 may lie behind the keyboard.
-(Changed 2026-12-24: the scrolling part lies between the head and the dock;
-the head itself stays in place, K128.)
+(Changed 2026-12-24: the scrolling part lies between the head and the dock.
+Changed 2026-12-25, user, finding 7: the head scrolls too; the scrolling
+part lies between the top row and the dock, K128. When the keyboard opens,
+the page shows the kcal and the macros above the dock, K150.)
 When: I close the keyboard (its done key, system back, or a tap on the page
 outside the fields, K124).
 Then: the page stays open; the dock moves to the bottom of the page; the
@@ -2475,6 +2479,23 @@ rows; it is older than the Answers 2026-12-23, which win (session decision
 
 "Zuletzt" shows only when the page remembers a last amount (K110); "Alles" only on a page
 from the Vorrat (proposal 2026-12-23, user may object).
+
+A KI estimate has no pack (changed 2026-12-25, second phone test, finding
+15: "Butterbrot" offered "¼ Packung (15 g)", "½ Packung (30 g)", "Packung
+(60 g)", shot l2-163; orchestrator 2026-12-25; the rows with own portions
+and with "Alles": session proposal 2026-12-25, user may object, as K105 and
+diary AM2): the weight of an estimate is no pack size, so its list has no
+package rows.
+
+| KI estimate                                                     | List from the top                                              |
+| --------------------------------------------------------------- | -------------------------------------------------------------- |
+| "Butterbrot", 60 g, from the search, never eaten                | Gramm · + Neue Portion; no "¼ Packung", "½ Packung", "Packung" |
+| "Butterbrot", 60 g, from the search, eaten 50 g last time       | Gramm · Zuletzt (50 g) · + Neue Portion; no package rows       |
+| "Butterbrot", 60 g, with my own portion "Scheibe (30 g)"        | Gramm · Scheibe (30 g) · + Neue Portion; no package rows       |
+| an estimate kept in the Vorrat, 60 g left                       | Gramm · Alles (60 g) · + Neue Portion, with "Zuletzt" and own portions as above; no package rows |
+
+Must not: a package row on the page of a KI estimate (search, Vorrat, or
+the diary entry of one, diary AM2).
 When: on "Eier" without a weight I save 2 without entering one.
 Then: the diary gets "2 Stück Eier" without kcal, and the Vorrat loses 2
 Stück, as an egg without a weight is eaten today (proposal 2026-12-23, user
@@ -2753,6 +2774,13 @@ A meal whose pot must be weighed today: the field for the pot weight stands
 directly above the number in the dock and has the keyboard first; after it,
 the number gets it. A meal that need not be weighed today opens ready with
 the number (proposal).
+(Changed 2026-12-25, second phone test, finding 8: the keyboard closed by
+itself while I typed the pot weight; session proposal 2026-12-25, user may
+object:) the number gets the keyboard only when I press the keyboard's
+next or done key in the pot field, or tap the number. While I type the
+pot weight, the keyboard stays open and stays with the pot field, also
+when the weight becomes valid and also after the error line of K142 showed
+(K142).
 While I type the pot weight, the portions I entered stay: 4 portions, empty
 pot 155 g, typing 1640 gives "Portion (371 g)" (session decision 2026-12-24,
 user may object).
@@ -2809,8 +2837,23 @@ added, as search K52 places it.)
 | Page                                                          | In the dock besides number, list and main button          |
 | ------------------------------------------------------------- | --------------------------------------------------------- |
 | a food from the search that offers "In den Vorrat" (#940)     | the icon "In den Vorrat" left of the main button          |
-| a plan in the diary for a later day ("Ab dem geplanten Tag")  | the grey line "Ab dem geplanten Tag" above the main button |
+| a plan in the diary for a later day, e.g. 26 December         | the grey line "Geht erst am 26. Dez." above the locked main button "Wie geplant gegessen" |
 | Vorrat item "Skyr Natur"                                      | the bin only (K113)                                       |
+
+The line over a plan for a later day (changed 2026-12-25, second phone
+test, finding 14, user: "wa heißt ab dem geplanten tag"; the words: session
+proposal 2026-12-25, user may object; always the date, never "morgen":
+coordinator brief 2026-12-25): it names the plan's date in the short form
+the day control of the diary shows (day and short month).
+Retired 2026-12-25: "Ab dem geplanten Tag" (English "From the planned day
+on").
+
+| Plan's date, seen on 25 December | German                  | English                  |
+| -------------------------------- | ----------------------- | ------------------------ |
+| 26 December (tomorrow)           | "Geht erst am 26. Dez." | "Possible from Dec 26"   |
+| 2 January                        | "Geht erst am 2. Jan."  | "Possible from Jan 2"    |
+
+Must not: "Geht erst morgen", a weekday alone, or "Ab dem geplanten Tag".
 
 ### K115 – The top: X, day and meal, "Planen"; the picture left of the name
 Source: User 2026-12-23 ("Heute - snack wandert nach oben links neben x";
@@ -2858,9 +2901,10 @@ words when it must; the main button its text; nothing overflows.
 (Changed 2026-12-24, K139: was "its text and kcal"; the button has no kcal.)
 And: a word of the name is never split; a long word makes the name smaller
 or moves it below the photo (session decision 2026-12-24, user may object).
-Changed 2026-12-24 (head 1, K129): a word too long for the space right of
+Changed 2026-12-24 (head 1): a word too long for the space right of
 the picture makes the name smaller; the name never moves below the picture.
-Retired: "or moves it below the photo".
+Retired: "or moves it below the photo". (Changed 2026-12-25: K129, named
+here before, is retired; the rule stays.)
 And: the dock with the number, the portion list and the main button stays
 fully visible above the open keyboard.
 Phone only: whether the dock still leaves enough of the page visible at
@@ -3038,16 +3082,22 @@ Then: the keyboard closes; the dock stays on "Neue Portion" with "Schüssel"
 and 250 (proposal).
 Must not: the tap that closes the keyboard also changes the number, saves,
 or closes the page.
-Not covered: whether scrolling the page closes the keyboard.
+Scrolling the page does not close the keyboard (changed 2026-12-25 from
+"Not covered": K128 scrolls the page with the keyboard open, and K151
+counts on it; session proposal 2026-12-25, user may object).
 Phone only: how it feels to tap the page away.
 
 ## Kopf, Tabelle und Zutatenliste nach dem Handytest (2026-12-24)
 
 One head for every page that shows one food or one meal: the picture on the
 left, the name right of it, and under both the three macros, which follow
-the amount. The head stays in place; the nutrition table is always open
-below it. A meal of several foods shows their pictures together. The cooked
-meal's page and Kombinieren share one ingredient list ("A").
+the amount. The nutrition table is always open below it. A meal of several
+foods shows their pictures together. The cooked meal's page and Kombinieren
+share one ingredient list ("A").
+(Changed 2026-12-25, user, second phone test, finding 7: the head no longer
+stays in place; it scrolls with the page, only the top row stays (K128).
+When the keyboard opens, the page shows the kcal and the macros (K150,
+K151). Retired: "The head stays in place".)
 
 Sources used below:
 
@@ -3127,8 +3177,8 @@ what the head gives it: 112 wide, picture 88 + strip 28, corners 16
 (changed 2026-12-24, orchestrator).
 The name is large: 26 at text size 1.0 (boards P1-foto, P1-icon); a long
 name may be a little smaller, not below 22 at text size 1.0 (board P1-lang);
-it shows every word (K58, K129), and a word too long for its line makes it
-smaller (K116).
+it shows every word (K58), and a word too long for its line makes it
+smaller (K116). (Changed 2026-12-25: K129, named here before, is retired.)
 
 | Page                                         | Name                           | Picture (K115, K133)                        |
 | -------------------------------------------- | ------------------------------ | ------------------------------------------- |
@@ -3260,57 +3310,138 @@ row "Brennwert 170 kcal" above "Fett" (proposal); the picture is 112 × 116
 decision 2026-12-24, user may object). L5 of `lib/core/widgets` (the bar
 grows with the text) applies to the list rows (K134) only.
 
-### K128 – The head stays; the rest scrolls below it
-Source: User 2026-12-24 (finding 11: "einen header … der immer zu sehen
-ist"; "lass die nährwerttabelle aufgeklappt": the table scrolls); finding 23
-(the table ran behind the clock and the status icons); the fade and the
-height rule: proposal.
+### K128 – Only the top row stays; the head scrolls with the page
+Source: user 2026-12-25 (second phone test, finding 7, verbatim: "ich meinte
+er ist zu sehen wenn man ein prudkt wählt und die tastatur aufgeht, dass man
+nicht zuerst die nährwerte in der tabelle suchen soll. aber er bleibt nicht
+fixiert. nur planen und heute - abendessen bleibt fixiert"); User 2026-12-24
+("lass die nährwerttabelle aufgeklappt": the table scrolls); finding 23 of
+2026-12-24 (the table ran behind the clock and the status icons); the fade
+and the height rule: proposal 2026-12-24; the fade and the macros: session
+proposal 2026-12-25, user may object.
+Changed 2026-12-25 (user, finding 7; it reads finding 11 of 2026-12-24,
+"einen header … der immer zu sehen ist", anew: seen when the keyboard
+opens, not fixed): the head no longer stays in place. Retired: "the head
+(top row, picture with its kcal strip, name, line, macros) does not move;
+the table and the cards move under its lower edge"; "Must not: the head
+scrolling away on a page where it fits (K129)". K129 is retired; what the
+page does when the keyboard opens is K150 and K151.
 Given: the eat page of "Speisequark Magerstufe", opened ready, the keyboard
 open.
-When: I scroll the part between the head and the dock up and down.
-Then: the head (top row, picture with its kcal strip, name, line, macros)
-does not move; the
-table and the cards move under its lower edge and are not seen above it.
+When: I scroll the page up and down.
+Then: the picture with its kcal strip, the name, the line under it, the
+macros, the table and the cards move together, as one page; only the top
+row (X, the pill with day and meal, "Planen") stays in place. What scrolls
+up goes under the top row and is not seen above it or through it.
 And: nothing of the page scrolls into the status bar; clock and status icons
 stay on the page colour, readable.
 And: above the dock the scrolling part fades out softly over about 24 dp, as
-board P1-foto draws it and as the diary meal page does (diary M60).
-And: while I type or pick a portion, the head keeps its height, so the table
-below does not jump; values up to "999,9 g" count (proposal, as K62 for the
+board P1-foto draws it and as the diary meal page does (diary M60). Where
+the page itself brings the kcal and the macros into sight (K150, K151), they
+stand above this fade, not dimmed by it.
+And: while I type or pick a portion, the head keeps its height, so nothing
+below it jumps; values up to "999,9 g" count (proposal, as K62 for the
 table).
-The same holds with the keyboard closed and on every head page.
-Must not: the head scrolling away on a page where it fits (K129); a hard
-edge that cuts the content above the dock; content behind the status bar.
+The same holds with the keyboard closed and on every head page (K125).
+Must not: the head or a part of it standing still while the table scrolls;
+a hard edge that cuts the content above the dock; content behind the status
+bar or over the top row; picture, name, kcal or macros cut or shrunk to keep
+them in place (findings 4, 10, 12 and 18 of the second phone test, shots
+l2-54, l2-79, l2-90, l2-175).
 Phone only: how the fade looks; that nothing shows behind the status bar on
 a real phone with a notch.
 
 ### K129 – A head too tall lets picture and name scroll away
-Source: K58 (every word of the name) together with K128 (the head stays);
-proposal 2026-12-24 for what gives way, user may object (question to the
-user).
-To test now, as written; if the user answers otherwise, this criterion
-changes.
-Rule: when the head would take more than 45 % of the page height (the page
-without keyboard), only the top row and the three macros stay in place; the
-macros stand right under the top row, and picture, name and line become the
-first part of what scrolls, above the table. The name still shows every word
-(K58). Otherwise the whole head stays (K128).
-Changed 2026-12-24 (kcal in the head, K127): when the picture scrolls away,
-its kcal strip goes with it, and the kcal stay in place as the first row
-"Brennwert 170 kcal" above the macros, as at large text (K131) (proposal).
+Retired 2026-12-25: the user's finding 7 of the second phone test ("aber er
+bleibt nicht fixiert. nur planen und heute - abendessen bleibt fixiert")
+lets the whole head scroll (K128), so no part of it gives way to keep the
+rest in place. The 45 % rule, the "Brennwert" row that stayed in place and
+"Must not: the macros or the kcal scrolling away" go. That the name shows
+every word, never "…" and never a word broken inside, stays (K58, K116).
+What the page shows when the keyboard opens: K150, K151.
 
-| Phone, text size | Name                                                              | Head                                   |
-| ---------------- | ----------------------------------------------------------------- | -------------------------------------- |
-| 360 × 800, 1.0   | "Speisequark Magerstufe"                                          | stays whole                            |
-| 360 × 800, 1.0   | "Bio Haferdrink ungesüßt mit Calcium"                             | stays whole                            |
-| 360 × 800, 2.0   | "Test Eiweissbrot Proteinkorn mit Leinsamen und Sonnenblumenkernen" | top row, "Brennwert" and macros stay; picture and name scroll |
-| 411 × 891, 1.6   | "Speisequark Magerstufe" (board P1-gross)                         | stays whole                            |
-| 360 × 800, 1.0   | Kombinieren of five foods, name "Gouda + Brot + Butter + Tomate + Gurke" | stays whole; every word of the name shows |
+### K150 – When the keyboard opens, the page shows the kcal and the macros
+Source: user 2026-12-25 (finding 7: "er ist zu sehen wenn man ein prudkt
+wählt und die tastatur aufgeht, dass man nicht zuerst die nährwerte in der
+tabelle suchen soll"); the how: session proposal 2026-12-25, user may
+object; findings 4, 10, 12 and 18 of the second phone test and its note on
+"Anders teilen" (shots named per row).
+Words: **the kcal** are the kcal strip under the picture, or at large text
+the row "Brennwert … kcal" (K127, K131); **the macros** are "Fett",
+"Kohlenhydrate" and "Eiweiß" with their values, side by side or in rows
+(K131). Where a page has no kcal strip (K127), the rule takes the macros
+alone.
+Rule: when the keyboard opens for a field of the dock (the number, "Topf
+auf der Waage", "Menge" or "Name" of "Neue Portion"), the page scrolls by
+itself so that the kcal and the macros stand whole between the top row and
+the dock:
+- when the whole head (picture with its strip, name, line, macros) fits
+  between the top row and the dock, the page stands at its very top;
+- when it does not fit, the lower edge of the macros stands just above the
+  dock (above the fade, K128); the upper part of picture and name lies
+  under the top row;
+- when even the kcal and the macros together do not fit, the upper edge of
+  the kcal stands right under the top row, and below it as many macro rows
+  as fit, from the kcal down; the rest lies behind the dock.
+Nothing of the head is cut or made smaller for this; the page only scrolls
+(K128).
+This happens each time the keyboard opens for such a field: when a page
+opens ready (K102), when I tap the number, the pot field or a field of
+"Neue Portion" while the keyboard is closed, and when the eat page selects
+the number again after a split with "Anders teilen" (K112); also after I
+scrolled the page before.
+Fields in the scrolling part do not move the page to the head: when the
+keyboard opens for "Nicht essbaren Anteil abziehen" (K118) or a row of
+Kombinieren (K135), that field stays in sight above the dock (session
+proposal 2026-12-25, user may object).
+When the keyboard closes, the page does not scroll by itself; it stays
+where it is, and the dock moves to the bottom (K104) (session proposal
+2026-12-25, user may object).
 
-Must not: "…" in the name; a word of the name broken inside (K116); the
-macros or the kcal scrolling away.
-Phone only: at text size 2.0 with a long name and the keyboard open, how
-much of the table is left to see.
+| Page, text size                                                                 | Dock when the keyboard is open                  | The page then                                                                                  | Source |
+| ------------------------------------------------------------------------------- | ----------------------------------------------- | ---------------------------------------------------------------------------------------------- | ------ |
+| "Speisequark Magerstufe" from the Vorrat, 1.0, opened ready                     | number, portion list, main button               | at its very top: the whole head, the kcal strip and "Fett", "Kohlenhydrate", "Eiweiß" with their words | finding 7 |
+| the cooked meal "Banane Apfel + Banane", 1.0, pot to weigh, pot field empty     | the pot field above the number                  | the kcal strip and the three macros whole above the dock, each word readable; the top of picture and name may lie under the top row | finding 4, l2-54 |
+| the same, 716 typed into the pot field; the dock shows "– leerer Topf 646 g = 70 g im Topf" and the line below it | the pot field, the two lines, the number        | as the row above; the kcal strip and the macros stay whole (K151)                              | finding 10, l2-79 |
+| the same meal, "Rest" picked; the note "Rest nimmt alles, was im Topf ist. So stimmt die Summe auch ohne Waage." in the dock | the note above the number                       | as the row above                                                                               | finding 12, l2-90 |
+| a food, 1.0, "+ Neue Portion" open, without a connection (the offline bar shows) | "Neue Portion" with "Menge" and "Name", the offline bar | the kcal strip and the macros whole above the dock; never the heading "Nährwerte" of the table in their place | S15 notes, l2-155, l2-156 |
+| a food, 1.5, macros in rows as K131 gives them on this phone (shot l2-175)      | number, portion list, main button               | the rows "Brennwert", "Fett", "Kohlenhydrate", "Eiweiß" whole above the dock                     | finding 18, l2-175 |
+| a food, 1.5, "+ Neue Portion" open                                              | "Neue Portion"                                  | the same; when they do not all fit, "Brennwert" right under the top row and below it as many rows as fit | finding 18, l2-177 |
+| the cooked meal with its pot field, 1.5                                         | the pot field above the number                  | the same                                                                                       | finding 18, l2-181 |
+| the cooked meal, 1.0, page scrolled down by hand to the ingredients; I split it with "Anders teilen" and the eat page shows "1", selected, with the keyboard (K112) | number, portion list, main button | as K150 says for an opening keyboard: at its very top when the whole head fits; no content stands over the head | note on "Anders teilen", l2-100 |
+
+Must not: the keyboard opens and the macros lie behind the dock or under the
+top row while they would fit; a macro shown only as a strip of a few dp
+(finding 18: "bis auf einen Strich abgeschnitten"); the head shrinks or is
+cut instead of the page scrolling.
+Phone only: how the scroll feels when the keyboard comes up.
+
+### K151 – When the dock grows while I type, the page follows; not after I scrolled
+Source: findings 10, 12 and 18 of the second phone test (the dock grew and
+the kcal and the macros went out of sight); K150; session proposal
+2026-12-25, user may object.
+Rule: while the keyboard is open and I have not scrolled the page by hand
+since it opened, the page keeps to K150 each time the dock changes its
+height: the pot weight lines come or go (K111, K142), the note "Rest nimmt
+alles, was im Topf ist. …" comes or goes, the dock goes to "Neue Portion"
+or back (K108), "Nur noch 97 g da" comes or goes (K109), the offline bar
+comes or goes. When the dock gets lower again, the page goes back as K150
+says, to its very top when the whole head fits again.
+After I scrolled the page by hand, it does not scroll by itself any more
+until the keyboard opens again (K150).
+
+| Before                                                    | I do                                     | The page                                                     |
+| --------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------------ |
+| cooked meal, pot field empty, keyboard open, not scrolled | type 716; the two result lines come      | scrolls so the kcal and the macros stay whole above the dock |
+| the same, 716 typed                                       | delete the digits; the lines go          | scrolls back; at its very top when the whole head fits       |
+| the same, but I scrolled down to the table by hand        | type 716                                 | does not scroll by itself                                    |
+| a food, opened ready, not scrolled                        | open the list and tap "+ Neue Portion"   | scrolls so the kcal and the macros stand above the higher dock |
+| "Skyr Natur", 97 g left, opened ready, not scrolled       | type 1000; "Nur noch 97 g da" comes      | keeps the kcal and the macros above the dock                 |
+| the same, I scrolled by hand, closed the keyboard and tapped the number | type 1000                  | keeps the kcal and the macros above the dock (the keyboard opened again) |
+
+Must not: the page jumps back to the head while I read the table after
+scrolling it myself; the kcal or the macros go behind the dock because the
+dock grew by a line.
 
 ### K130 – The small line under the name
 Source: K58 and K115 (brand and stock in one line); finding 23 ("2 Port. im
@@ -3581,6 +3712,19 @@ Given: "Chili sin Carne" from the Vorrat, 3 portions of 380 g (K111).
 Must not: "1,316 Portionen · 500 g" or any part of a portion with "Gramm"
 picked.
 
+A header that needs two lines (changed 2026-12-25, second phone test,
+finding 5: "1 Portion ·" / "70 g", the dot hung at the line end, shot
+l2-55; orchestrator 2026-12-25): it breaks at the dot, and the dot goes
+away; each line stays whole.
+
+| Header on one line    | On two lines            |
+| --------------------- | ----------------------- |
+| "1 Portion · 70 g"    | "1 Portion" / "70 g"    |
+| "2 Portionen · 760 g" | "2 Portionen" / "760 g" |
+
+Must not: a line that ends or starts with "·"; "1" and "Portion" or "70"
+and "g" on different lines.
+
 ### K137 (Look): A locked "Planen" is grey in all its parts
 Source: finding 18 (the divider between "Planen" and the arrow stayed bright
 green while both were locked); K41, K107, K109.
@@ -3684,6 +3828,23 @@ text shows, or it fades out, and the list scrolls to the rest.
 Must not: a last row of which only a strip of a few dp shows; a list that
 ends exactly at a row edge while more rows follow.
 And: a list that fits shows all rows whole, without fade.
+Where the open list ends (changed 2026-12-25, second phone test, finding 2:
+six rows covered "Planen" and "Heute · Abendessen" half, and reached over
+the phone's status bar, shots l2-32, l2-207; session proposal 2026-12-25,
+user may object): the open list never covers the top row (X, pill,
+"Planen") or the status bar. A list with more rows than fit between the
+lower edge of the top row and the dock ends below the top row and scrolls,
+with its last visible row cut as above.
+
+| Rows in the list, text size  | The open list                                                   |
+| ---------------------------- | --------------------------------------------------------------- |
+| 4, 1.0                       | all rows whole, the top row free                                |
+| 6, 1.0 (shot l2-32)          | ends below the top row; the last visible row half cut; scrolls  |
+| 6, 1.0, page scrolled down   | the same                                                        |
+| 6, 2.0                       | the same; fewer rows show                                       |
+
+Must not: a row of the list over "Planen", the pill, the X or the status
+bar.
 Phone only: whether one sees at once that the list goes on.
 
 ### K142 – The pot weight is checked when I am done typing
@@ -3700,25 +3861,64 @@ field "Topf auf der Waage" is open.
 | type 7, 9, 1 (791)                           | none       | stay, can be tapped      |
 | type 5, 0, 0 and press the keyboard's done key | "Nicht schwerer als der leere Topf" (K143) | stay, locked |
 | type 5, 0, 0 and leave the field (tap the number) | the same | the same               |
-| type 5, 0, 0 and wait one second             | the same   | the same                 |
+| type 5, 0, 0 and wait one second             | none (changed 2026-12-25, finding 9) | locked     |
+| type 5, 0, 0 and wait three seconds          | "Nicht schwerer als der leere Topf" | locked     |
+| type 7, 1, wait two seconds, type 6 (716)    | none       | can be tapped            |
 | after the error, delete the digits and type 8, 0, 0 | stays until the weight is heavier than 646 g; at 800 it is gone | locked until then; at 800 both can be tapped |
 | after the error, empty the field                | gone; the page is as before weighing (code review 2026-12-24, correction) | can be tapped, as with an empty field today |
 
 Rule: while I type, no error line shows; it shows only after the done key,
-after leaving the field, or after one second without a key. A weight not
+after leaving the field, or after three seconds without a key. A weight not
 heavier than the empty pot can never be saved: the main button and the
 arrow of "Planen" are locked meanwhile, as in K109, also before the error
 shows.
+(Changed 2026-12-25, second phone test, finding 9: one second was too short
+for slow typing, red came between the digits, shot l2-72; session proposal
+2026-12-25, user may object. Retired: "after one second without a key".)
 And: "Planen" never vanishes while I type; it stays in its place, locked
 or not.
-And: the dock keeps its height while I type; it may change only when the
-error line comes or goes, not with each key.
+And: the dock does not change its height with each key; it changes only
+when a line comes or goes: the error line, or the lines with the result of
+a valid weight ("– leerer Topf 646 g = 70 g im Topf" and the line below
+it). (Changed 2026-12-25, finding 10: with a valid weight the dock grows by
+these lines, shot l2-79; retired: "it may change only when the error line
+comes or goes".) When it changes, the page keeps the kcal and the macros
+in sight (K151).
 And: while the error line shows, it takes the place of the reminder above
 the field ("Seit dem letzten Wiegen kann Wasser verdunstet sein. …"), so
-the dock does not grow and the head stays whole: with the keyboard open at
-text size 1.0 the words "Fett", "Kohlenhydrate" and "Eiweiß" under the
-numbers stay readable (orchestrator, render of 2026-12-24; proposal).
-Must not: the table covers the names of the macros.
+the dock does not grow by it (orchestrator, render of 2026-12-24; proposal).
+(Changed 2026-12-25: the head scrolls with the page now, K128; that the
+words "Fett", "Kohlenhydrate" and "Eiweiß" stay readable with the keyboard
+open is K150 and K151. Retired: "and the head stays whole".)
+
+The keyboard while I type the pot weight (changed 2026-12-25, second phone
+test, finding 8, a bug seen twice: with the red line shown I typed on until
+the weight was valid, 71, a pause, 6, and the keyboard closed by itself in
+the middle of typing, shots l2-82, l2-83):
+
+| I do                                                                  | The keyboard                                   |
+| --------------------------------------------------------------------- | ---------------------------------------------- |
+| type 7, 1, 6 (716), the weight becomes valid                          | stays open, with the pot field                 |
+| type 5, 0, 0, wait until the error line shows, then delete and type 7, 1, wait, 6 | stays open, with the pot field, also when the error line goes |
+| the error line comes or goes while I type                             | stays open, with the pot field                 |
+| press the keyboard's next or done key                                 | moves to the number (K111)                     |
+
+Must not: the keyboard closes or leaves the pot field by itself while I
+type, with or without an error line shown before.
+
+A tap into the filled pot field (changed 2026-12-25, second phone test,
+finding 11: the number was not selected, new digits landed in the middle,
+"71616", shots l2-75, l2-76; the amount field selects all, K103):
+
+| Pot field before I tap it | Keys I press | Pot field after |
+| ------------------------- | ------------ | --------------- |
+| "716"                     | 8, 0, 0      | 800             |
+| "716"                     | delete       | empty           |
+| empty                     | 7, 1, 6      | 716             |
+
+Then: a tap into the filled field selects its whole number, as K103 does
+for the number in the dock; typing replaces it.
+Must not: "71616" or "716800" after typing into a tapped pot field.
 
 ### K143 (Look): "Topf auf der Waage" is a filled field with "g"
 Source: finding 27 (empty, the field was only a line without "g" and did
@@ -3734,6 +3934,13 @@ schwerer als der leere Topf" (English: "Not heavier than the empty pot").
 The cookbook keeps "Behälter" where it says it today.
 Must not: a field drawn only as a line; "g" only after the first digit;
 "Topf" and "Behälter" on the same page.
+And (changed 2026-12-25, second phone test, finding 6: in the empty field
+the "g" sat a little below the middle, shot l2-54; orchestrator
+2026-12-25): the "g" stands at the same height in the
+empty and in the filled field, centred in the field as in the filled one,
+at text size 1.0 and 2.0.
+Must not: the "g" moves up or down when the first digit is typed or the
+last one deleted.
 
 ### K144 – A cancelled dialog leaves the keyboard as it was
 Source: finding 24 (after "Abbrechen" in "Gewicht ändern" the keyboard
@@ -3808,6 +4015,20 @@ Then: the row is gone, the list stays open, and "Schüssel" no longer shows
 for this food on any page.
 When: I tap "Behalten" instead.
 Then: nothing changes; the list stays open (K144).
+Where the list stands afterwards (changed 2026-12-25, second phone test,
+finding 3: after "Behalten" the list stood at its very bottom and the own
+portion was scrolled out of sight, shot l2-29; orchestrator 2026-12-25;
+system back and the row moving up: session proposal 2026-12-25, user may
+object):
+
+| I tap      | The open list afterwards                                                    |
+| ---------- | --------------------------------------------------------------------------- |
+| "Behalten" | stands where it stood before the X; the row "Schüssel (250 g)" in sight     |
+| "Löschen"  | keeps its place; the rows that stood below "Schüssel" move up by one row     |
+| system back or a tap beside the dialog | as "Behalten"                                   |
+
+Must not: the list jumps to its top or its bottom after the dialog
+closes.
 When: the delete fails for another reason than a missing connection
 (proposal).
 Then: the row comes back and the message "Portion konnte nicht gelöscht
@@ -3848,3 +4069,90 @@ And: the field keeps its height and width, and the portion field beside it
 stays as it is; typing, the cursor and "a tap selects all" work as before.
 Must not: a digit cut at an edge of the field; a field that gets lower when
 its digits get smaller.
+
+## Alle Nährwerte eines Gerichts im Tagebuch (2026-12-25)
+
+Source for this section: the second phone test of #1062, finding 13 (user:
+"wieso werden nicht alle nährwerte angezeigt"; the entry of a cooked meal
+showed only Brennwert, Fett, Kohlenhydrate and Eiweiß), and the user rule of
+2026-12-25, verbatim: "in der gesamten app sollen immer alle nährwerte
+mitwandern von scan/suche bis zum essen is tagebuch"; the check of the ways
+in `essen-seite-mocks/naehrwerte-wege.md` (2026-12-25: scan, search, Vorrat,
+own product, collected foods, plan of one food, "Nochmal", "Mahlzeit
+kopieren", amount changed, receipt and "Produkt ersetzen" already carry all
+values; the meal from the Vorrat and Kombinieren straight into the diary do
+not); orchestrator 2026-12-25 (what a meal entry carries, "mind.", old
+entries, the AI chef's meal, a reminder). Rows marked "proposal" are session
+proposals of 2026-12-25; the user may object.
+Words: **all values** are the rows of the nutrition table of the eat page
+(K62, K97): Brennwert, Fett, davon gesättigte Fettsäuren, davon mehrfach
+ungesättigte Fettsäuren, Kohlenhydrate, davon Zucker, Ballaststoffe,
+Eiweiß, Salz. A **minimum** is a value that some ingredient of the meal
+lacks: the table adds up the ingredients that list it and shows "mind."
+before it (diary M31, features.md).
+The diary side (the entry page, the plan page, copies, totals) is in
+`lib/features/diary/CRITERIA.md`, AM8 and M31.
+
+### K152 – The diary entry of a meal carries every value the eat page showed
+Source: finding 13 and the user rule of 2026-12-25 (above); orchestrator
+2026-12-25.
+Given: the cooked meal "Banane Apfel + Banane" in the Vorrat, 2 portions of
+70 g; one ingredient lists no Ballaststoffe, none lists mehrfach ungesättigte
+Fettsäuren. Its eat page shows for "Portion (70 g)", 1 (shot l2-55):
+Brennwert 54 kcal, Fett 0,3 g, davon gesättigte Fettsäuren 0,1 g,
+Kohlenhydrate 10,8 g, davon Zucker 9,5 g, Ballaststoffe "mind. 0,2 g",
+Eiweiß 0,8 g, Salz 0 g.
+When: I tap "Ins Tagebuch".
+Then: the diary entry keeps all these values; its table shows the same rows
+with the same numbers, Ballaststoffe as "mind. 0,2 g".
+
+A meal to build in a test (session proposal 2026-12-25, user may object):
+"Skyr mit Hafer", 2 portions of 150 g, from these two ingredients (values
+per 100 g; "–" = the food does not list it):
+
+| Ingredient          | Amount | kcal | Fett  | ges. Fetts. | mehrf. unges. | KH   | Zucker | Ballaststoffe | Eiweiß | Salz  |
+| ------------------- | ------ | ---- | ----- | ----------- | ------------- | ---- | ------ | ------------- | ------ | ----- |
+| Skyr Natur          | 200 g  | 63   | 0,2 g | 0,1 g       | –             | 4 g  | 4 g    | –             | 11 g   | 0,1 g |
+| Haferflocken        | 100 g  | 370  | 7 g   | 1,2 g       | –             | 59 g | 1 g    | 10 g          | 13 g   | 0 g   |
+
+| Eaten                 | kcal | Fett  | ges. Fetts. | KH     | Zucker | Ballaststoffe  | Eiweiß | Salz  | mehrf. unges.  |
+| --------------------- | ---- | ----- | ----------- | ------ | ------ | -------------- | ------ | ----- | -------------- |
+| 1 "Portion (150 g)"   | 248  | 3,7 g | 0,7 g       | 33,5 g | 4,5 g  | "mind. 5 g"    | 17,5 g | 0,1 g | no row         |
+| 2 "Portion (150 g)"   | 496  | 7,4 g | 1,4 g       | 67 g   | 9 g    | "mind. 10 g"   | 35 g   | 0,2 g | no row         |
+| "Gramm", 60           | 99   | 1,5 g | 0,3 g       | 13,4 g | 1,8 g  | "mind. 2 g"    | 7 g    | 0 g   | no row         |
+
+The entry shows the same as the eat page for that amount; the numbers are
+rounded as K97 says.
+Must not: a value that the eat page showed is missing on the entry; a
+minimum shows on the entry as an exact value.
+And: a value that no ingredient lists (here mehrfach ungesättigte
+Fettsäuren) shows on the entry as the eat page shows it, which today is no
+row (session proposal 2026-12-25, user may object, from shot l2-55).
+
+One row per way the entry or plan of a meal comes to exist:
+
+| Way                                                                                   | The entry or plan carries                                                    | Source |
+| ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | ------ |
+| a cooked meal eaten from its eat page: from the Vorrat, the cookbook, or diary "Essen" → from the Vorrat | all values of the eaten amount, minimums with "mind.", as the eat page showed | orchestrator 2026-12-25 |
+| the same meal, made with the cooking mode, "Gericht fertigstellen", Kombinieren and "In Vorrat", or the selection and the check mark (K12) | the same (it lies in the Vorrat as a cooked meal, the row above) | user rule 2026-12-25 |
+| the same page, "Planen" for one day, or the arrow for several days (K35)              | the same, on each plan                                                       | orchestrator 2026-12-25 |
+| Kombinieren, "Mahlzeit ins Tagebuch" (the meal goes straight into the diary)          | all values of the meal as its table shows them, minimums with "mind."; a value one food lacks no longer vanishes | orchestrator 2026-12-25; `naehrwerte-wege.md` gap 2 |
+| the plan page of a meal plan: portions changed, "Plan speichern" (diary AM4)          | all values of the new portions, minimums with "mind."                         | proposal |
+| a meal plan eaten with "Wie geplant gegessen" or "Alle essen", the meal still there   | all values of the meal as it is then, minimums with "mind." (it is eaten as on its eat page) | proposal |
+| a meal plan eaten as planned when its meal can no longer give the portions, or a plan made before "Anders teilen" (K86) | the plan's own values, all of them, "mind." included          | proposal; K86 (a plan keeps its values) |
+| a plan of a meal with open recipe rows ("1 Zeile offen")                              | no values: it stays a reminder without kcal (K111)                            | orchestrator 2026-12-25 |
+| the same plan once every recipe row is filled                                         | all values of the meal, minimums with "mind."                                 | proposal |
+| a recipe planned from the cookbook whose ingredients have Vorrat items                | all values of those items, minimums with "mind."                              | proposal |
+| a recipe planned from the cookbook with only the recipe's AI estimate                 | kcal, Fett, Kohlenhydrate and Eiweiß only; the estimate has no other values  | `naehrwerte-wege.md` (values missing at the source) |
+| a meal from the AI chef without ingredients                                           | kcal, Fett, Kohlenhydrate and Eiweiß only, as today                           | orchestrator 2026-12-25 |
+
+And: entries and plans saved before this change stay as they are: no
+values are added to them, and they show no "mind." (orchestrator
+2026-12-25).
+Not covered: an ingredient that lacks kcal or a macro. How such a meal
+counts its kcal and macros is not decided here (the check in
+`naehrwerte-wege.md` left it open: a missing value may be counted as 0);
+the eat page shows "–" for it (K127, diary M31).
+Not covered: foods whose values are missing at the source (quick entry, AI
+recipe, the AI estimate without mehrfach ungesättigte Fettsäuren); they keep
+what they have (`naehrwerte-wege.md`, a step of its own).

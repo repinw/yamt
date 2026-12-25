@@ -3226,7 +3226,13 @@ Given: the meal page of "Mittagessen" with "Putenbrust" (sugar 0,5 g, all values
 Given: an entry that lacks energy or a macro.
 Then: that row shows "–", as the meal table does.
 And: with the switch on "Mit Geplantem" (M22) the planned entries count by the same rule.
-Not: a sum shown as exact when one entry lacks the value.
+And (changed 2026-12-25, second phone test, finding 13; orchestrator 2026-12-25; inventory K152, diary AM8): an entry whose own value is a minimum ("mind. 0,2 g" Ballaststoffe on the entry of a cooked meal) counts as a minimum in the sum, as an entry that lacks the value does.
+| Entries of the meal time                                                   | Ballaststoffe in the table |
+| -------------------------------------------------------------------------- | -------------------------- |
+| "Banane Apfel + Banane", Ballaststoffe "mind. 0,2 g", and "Haferflocken" 3 g | "mind. 3,2 g"            |
+| "Haferflocken" 3 g and "Apfel" 2,4 g, both exact                           | "5,4 g"                    |
+| "Banane Apfel + Banane", "mind. 0,2 g", alone                              | "mind. 0,2 g"              |
+Not: a sum shown as exact when one entry lacks the value or holds only a minimum of it.
 
 #### M32 – Large text: the bar's number and "+N" stay readable
 Given: view "Balken"; system text size at the largest the app allows; a meal time "1.208 / 274" over its target, and a meal time "300 / 730" with a planned part "+200" ("Nach Plan" on).
@@ -3684,8 +3690,11 @@ shared rules, the words "dock" and "portion list", and all sources are in
 `lib/features/inventory/CRITERIA.md`, section "Essen-Seite: Menge sofort
 offen, ohne Regler" (K102–K119, K149). This section holds only what differs on
 the two diary pages. Since 2026-12-24 the head of both pages (picture left,
-name, macros, fixed in place, table always open) is in the same file,
-section "Kopf, Tabelle und Zutatenliste nach dem Handytest" (K125–K138).
+name, macros, table always open) is in the same file, section "Kopf,
+Tabelle und Zutatenliste nach dem Handytest" (K125–K138). (Changed
+2026-12-25, user, second phone test, finding 7: the head is no longer fixed
+in place; it scrolls with the page, only the top row stays, inventory K128,
+K150, K151. Retired: "fixed in place".)
 
 Sources: **User 2026-12-23** ("oder doch besser nein, also bei nur ansehen
 wie aus dem tagebuch nicht": from the diary the keyboard stays closed until
@@ -3838,8 +3847,12 @@ inventory K139).
 (Changed 2026-12-24, user "auch oben, da fehlt kcal": the kcal strip under
 the photo is new; at large text it is the row "Brennwert … kcal" above
 "Fett", inventory K131.)
-And: the head stays in place while the table scrolls below it, and the table
-is always open (inventory K128, K132).
+And: the table is always open (inventory K132); the head scrolls with the
+page and only the top row stays (inventory K128); when I tap the number and
+the keyboard opens, the page shows the kcal and the macros above the dock
+(inventory K150, K151).
+(Changed 2026-12-25, user, second phone test, finding 7. Retired: "the head
+stays in place while the table scrolls below it".)
 
 | Entry                                              | Picture (inventory K115, K133)          | Macros (inventory K127)   |
 | -------------------------------------------------- | --------------------------------------- | ------------------------- |
@@ -3927,3 +3940,40 @@ Then: the keyboard closes; the number stays 80; the main button still reads
 "Speichern"; nothing is saved and the page stays open.
 And: the plan page does the same. The rest of inventory K124 (buttons, rows
 and other fields do their own thing) holds on both pages.
+
+#### AM8 – The entry of a meal shows all its values, also later copies
+Source: second phone test of #1062, finding 13 (user 2026-12-25: "wieso
+werden nicht alle nährwerte angezeigt"); user rule 2026-12-25, verbatim:
+"in der gesamten app sollen immer alle nährwerte mitwandern von scan/suche
+bis zum essen is tagebuch"; orchestrator 2026-12-25; inventory K152 (which
+ways save which values). Rows marked "proposal": session proposal
+2026-12-25, user may object.
+Given: the entry of the cooked meal "Banane Apfel + Banane", 1 of 2
+portions, saved by inventory K152 with Brennwert 54 kcal, Fett 0,3 g, davon
+gesättigte Fettsäuren 0,1 g, Kohlenhydrate 10,8 g, davon Zucker 9,5 g,
+Ballaststoffe "mind. 0,2 g", Eiweiß 0,8 g, Salz 0 g.
+When: I open it from the diary.
+Then: its table "Nährwerte" shows every one of these rows; Ballaststoffe
+reads "mind. 0,2 g" for the entry's amount, and where the table has a
+second value column, "mind." stands before the value there too, as on the
+eat page (shot l2-55: "mind. 0,3 g" per 100 g; inventory K97); the head
+shows kcal and macros as inventory K127 says.
+And: the plan page of a meal plan shows its values the same way.
+
+| What I do with the entry                                        | The new or changed entry                                  | Source   |
+| --------------------------------------------------------------- | --------------------------------------------------------- | -------- |
+| "Nochmal"                                                       | the same values, Ballaststoffe "mind. 0,2 g"              | orchestrator 2026-12-25 |
+| "Mahlzeit kopieren" to another day                              | the same values and "mind."                               | orchestrator 2026-12-25 |
+| move it to another day or meal                                  | keeps its values and "mind."                              | orchestrator 2026-12-25 |
+| "Planen" from the entry page, or "Auch planen für…" from its plan | the plans carry the same values and "mind."             | orchestrator 2026-12-25 |
+| remove it, then "Rückgängig"                                    | back with the same values and "mind."                     | proposal |
+| a combined meal eaten straight into the diary (Kombinieren, "Mahlzeit ins Tagebuch") | its table shows all values its Kombinieren table showed, with "mind." | orchestrator 2026-12-25 |
+| an entry of a meal saved before 2026-12-25                      | as it is: only the values it has, no "mind." added        | orchestrator 2026-12-25 |
+| a meal from the AI chef without ingredients                     | Brennwert, Fett, Kohlenhydrate, Eiweiß only, as today     | orchestrator 2026-12-25 |
+
+And: in the meal time's table the minimum counts as a minimum (M31).
+Not covered: a sum of these values for the whole day; no diary page shows
+one today (only the meal time's table, M31, sums them). When one comes, the
+rule of M31 applies to it.
+Must not: a row that the eat page showed missing on the entry, a copy or a
+plan of it; "mind." dropped from a value by copying, moving or planning.
