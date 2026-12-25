@@ -290,7 +290,7 @@ void main() {
         (tester) => tester.tap(find.byKey(AppConfirmDialog.safeKey)),
       ),
       ('a tap beside the dialog', (tester) => tester.tapAt(const Offset(4, 4))),
-      ('system back', (tester) async => tester.binding.handlePopRoute()),
+      ('system back', (tester) => tester.binding.handlePopRoute()),
     ]) {
       testWidgets('K147: $how: the list stands where it stood before the X, '
           'the row "Schüssel (250 g)" in sight', (tester) async {

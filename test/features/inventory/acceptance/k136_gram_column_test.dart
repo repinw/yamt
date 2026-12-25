@@ -93,7 +93,7 @@ List<String> _headerLines(WidgetTester tester) {
   );
   for (var i = 0; i < texts.evaluate().length; i++) {
     final text = tester.widget<Text>(texts.at(i));
-    final plain = (text.data ?? text.textSpan?.toPlainText() ?? '');
+    final plain = text.data ?? text.textSpan?.toPlainText() ?? '';
     if (!RegExp(r'^\d+ Portion(en)?[\s·\u00A0\u202F]').hasMatch(norm(plain))) {
       continue;
     }
