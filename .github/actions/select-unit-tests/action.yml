@@ -14,9 +14,6 @@ outputs:
   analyze:
     description: true when analyze, the changed-file lints and the hash check must run
     value: ${{ steps.select.outputs.analyze }}
-  flutter:
-    description: true when a later step needs Flutter
-    value: ${{ steps.select.outputs.flutter }}
 
 runs:
   using: composite
@@ -43,15 +40,10 @@ runs:
             ;;
         esac
         [ "$analyze" = false ] || analyze=true
-        flutter=true
-        if [ "$mode" = none ] && [ "$analyze" = false ]; then
-          flutter=false
-        fi
         echo "Tests: $mode; analyze: $analyze"
         [ "$mode" != list ] || cat "$tests"
         {
           echo "mode=$mode"
           echo "tests=$tests"
           echo "analyze=$analyze"
-          echo "flutter=$flutter"
         } >>"$GITHUB_OUTPUT"

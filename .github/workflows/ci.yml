@@ -4,7 +4,8 @@ name: CI
 # and widget tests whose imports reach a changed file (also in parallel across
 # a clock change), and analyze and the provider hash check when Dart code or
 # packages changed (tool/ci_unit_targets.py). A change that no test can see
-# runs no Flutter step. Every run after the merge runs the full unit suite.
+# runs no Flutter step. The unit tests are split over several runners
+# (tool/ci_unit_tests.sh). Every run after the merge runs the full unit suite.
 # The emulator tests run after the merge too: a push to master runs the
 # integration tests that the pushed commits affect, and the nightly run, a
 # release tag and a manual run run all of them. A failed unit or integration
@@ -33,13 +34,10 @@ env:
   FLUTTER_VERSION: 3.50.0
 
 jobs:
-  unit:
-    name: Analyze and unit tests
+  analyze:
+    name: Analyze
     runs-on: ubuntu-latest
-    # The full suite takes 25 to 36 minutes on the 4 cores of the runner
-    # (dart_test.yaml already runs 4 files at once), and analyze, the
-    # changed-file lints and the hash check add 6 more.
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
@@ -60,20 +58,21 @@ jobs:
 
       # A pull request runs the tests that its change affects
       # (tool/ci_unit_targets.py); every other event runs all of them. The
-      # ruleset requires this job, so it always runs and skips steps instead.
+      # required check below needs this job, so it always runs and skips
+      # steps instead. The same holds for the test jobs.
       - name: Select tests
         id: select
         uses: ./.github/actions/select-unit-tests
 
       - uses: subosito/flutter-action@v2
-        if: steps.select.outputs.flutter != 'false'
+        if: steps.select.outputs.analyze != 'false'
         with:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
 
       - name: Get packages
-        if: steps.select.outputs.flutter != 'false'
+        if: steps.select.outputs.analyze != 'false'
         run: |
           flutter pub get
           (cd tools/architecture_lints && dart pub get)
@@ -90,19 +89,6 @@ jobs:
         if: steps.select.outputs.analyze != 'false'
         run: tool/ci_changed_file_lints.sh origin/${{ github.base_ref || 'master' }}
 
-      - name: Unit and widget tests
-        if: steps.select.outputs.mode != 'none'
-        env:
-          MODE: ${{ steps.select.outputs.mode }}
-          TESTS: ${{ steps.select.outputs.tests }}
-        run: |
-          if [ "$MODE" = list ]; then
-            mapfile -t paths <"$TESTS"
-            flutter test "${paths[@]}"
-          else
-            flutter test
-          fi
-
       # A stale provider hash compiles and passes every test, so only this
       # step catches it. It runs last because it regenerates the code, and
       # the steps above must check the generated code that the commits hold.
@@ -111,16 +97,73 @@ jobs:
         if: ${{ !cancelled() && steps.select.outputs.analyze != 'false' }}
         run: tool/check_provider_hashes.sh
 
+  # In December 2026 the full suite took up to 55 minutes on the 4 cores of
+  # one runner (dart_test.yaml already runs 4 files at once). To change the
+  # number of parts, change every entry here and in clock-change-tests. With
+  # 3 parts one run uses 16 runners at once; GitHub gives a free account 20.
+  unit-tests:
+    name: Unit tests (part ${{ matrix.part }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: ['1/3', '2/3', '3/3']
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Select tests
+        id: select
+        uses: ./.github/actions/select-unit-tests
+
+      - uses: subosito/flutter-action@v2
+        if: steps.select.outputs.mode != 'none'
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Get packages
+        if: steps.select.outputs.mode != 'none'
+        run: flutter pub get
+
+      - name: Unit and widget tests
+        if: steps.select.outputs.mode != 'none'
+        env:
+          MODE: ${{ steps.select.outputs.mode }}
+          TESTS: ${{ steps.select.outputs.tests }}
+          PART: ${{ matrix.part }}
+        run: tool/ci_unit_tests.sh "$PART"
+
+  # The ruleset of master requires this check by its name, and the release
+  # jobs need it. A skipped check counts as passed there, so this job always
+  # runs, and it fails unless every job it needs succeeded.
+  unit:
+    name: Analyze and unit tests
+    needs: [analyze, unit-tests]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check that analyze and every part of the tests passed
+        env:
+          ANALYZE: ${{ needs.analyze.result }}
+          TESTS: ${{ needs.unit-tests.result }}
+        run: |
+          echo "Analyze: $ANALYZE; unit tests: $TESTS"
+          [ "$ANALYZE" = success ] && [ "$TESTS" = success ]
+
   # The runner is in UTC, which has no clock change, so a test that steps
   # days by 24 hours passes there and fails on a machine in Europe/Berlin.
-  # This job runs the tests of the job above in a time zone like
+  # This job runs the tests of unit-tests in a time zone like
   # Europe/Berlin whose clock change falls next to the day of the run
-  # (tool/clock_change_tz.sh). It selects them the same way.
-  clock-change:
-    name: Unit tests across a clock change (${{ matrix.change }})
+  # (tool/clock_change_tz.sh). It selects and splits them the same way.
+  clock-change-tests:
+    name: Clock change tests (${{ matrix.change }}, part ${{ matrix.part }})
     runs-on: ubuntu-latest
-    # The full suite takes 20 to 41 minutes here.
-    timeout-minutes: 60
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -129,6 +172,7 @@ jobs:
           - fall 0
           - fall 1
           - spring -1
+        part: ['1/3', '2/3', '3/3']
     steps:
       - uses: actions/checkout@v7
         with:
@@ -155,21 +199,18 @@ jobs:
           MODE: ${{ steps.select.outputs.mode }}
           TESTS: ${{ steps.select.outputs.tests }}
           CHANGE: ${{ matrix.change }}
+          PART: ${{ matrix.part }}
         run: |
           read -r season offset <<<"$CHANGE"
           tz=$(tool/clock_change_tz.sh "$season" "$offset")
           echo "TZ=$tz"
-          paths=()
-          if [ "$MODE" = list ]; then
-            mapfile -t paths <"$TESTS"
-          fi
-          TZ="$tz" flutter test "${paths[@]}"
+          TZ="$tz" tool/ci_unit_tests.sh "$PART"
 
       # These tests pin the 2026 clock changes of Europe/Berlin and skip in
-      # the zones above, so one entry also runs them in Europe/Berlin: all of
+      # the zones above, so one job also runs them in Europe/Berlin: all of
       # them, or those under the selected paths.
       - name: Clock change tests in Europe/Berlin
-        if: matrix.change == 'fall 0' && steps.select.outputs.mode != 'none'
+        if: matrix.change == 'fall 0' && matrix.part == '1/3' && steps.select.outputs.mode != 'none'
         env:
           TZ: Europe/Berlin
           MODE: ${{ steps.select.outputs.mode }}
@@ -199,12 +240,37 @@ jobs:
           fi
           flutter test "${paths[@]}"
 
+  # The four required checks of the ruleset, like the job unit above. GitHub
+  # gives one result for the whole matrix, so one failed part fails all four.
+  clock-change:
+    name: Unit tests across a clock change (${{ matrix.change }})
+    needs: clock-change-tests
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        change:
+          - fall -1
+          - fall 0
+          - fall 1
+          - spring -1
+    steps:
+      - name: Check that every part of the clock change tests passed
+        env:
+          TESTS: ${{ needs.clock-change-tests.result }}
+        run: |
+          echo "Clock change tests: $TESTS"
+          [ "$TESTS" = success ]
+
   # A pull request runs only the affected unit tests, so the full run after
   # the merge must not fail unnoticed. One open issue collects all failures
-  # until it is closed; a cancelled run reports nothing.
+  # until it is closed; a cancelled run reports nothing. So this job needs the
+  # test jobs themselves: unit and clock-change fail for a cancelled run too.
   unit-result:
     name: Unit tests after the merge
-    needs: [unit, clock-change]
+    needs: [analyze, unit-tests, clock-change-tests]
     if: always() && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
