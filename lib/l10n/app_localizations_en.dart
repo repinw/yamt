@@ -120,9 +120,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiChefSaveError => 'Failed to save recipe.';
 
   @override
-  String get homeQuickActionTooltip => 'Quick action';
-
-  @override
   String get productSearchHubAiAction => 'AI';
 
   @override
@@ -883,65 +880,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventorySharedReceiptConfirmAction => 'Scan';
 
   @override
-  String get inventoryReceiptSelectionFailed =>
-      'Could not select a receipt. Please try again.';
-
-  @override
-  String get inventoryReceiptAnalysisFailed =>
-      'Receipt analysis failed. Please try again.';
-
-  @override
-  String get inventoryReceiptBatchTitle => 'Processing receipts';
-
-  @override
-  String inventoryReceiptBatchProgress(int processed, int total) {
-    return '$processed/$total';
-  }
-
-  @override
-  String get inventoryReceiptBatchQueued => 'Queued';
-
-  @override
-  String get inventoryReceiptBatchProcessing => 'Processing';
-
-  @override
-  String get inventoryReceiptBatchSucceeded => 'Done';
-
-  @override
-  String get inventoryReceiptBatchFailed => 'Failed';
-
-  @override
-  String get inventoryReceiptBatchReviewAction => 'Review';
-
-  @override
-  String get inventoryReceiptBatchReviewed => 'Reviewed';
-
-  @override
-  String get inventoryReceiptBatchCloseAction => 'Close';
-
-  @override
-  String get inventoryReceiptReviewTitle => 'Review receipt';
-
-  @override
-  String get inventoryReceiptReviewPriceTitle => 'Total amount';
-
-  @override
-  String get inventoryReceiptReviewPriceTotal =>
-      'According to detected receipt';
-
-  @override
-  String get inventoryReceiptReviewPriceSavable => 'Saved to inventory';
-
-  @override
-  String get inventoryReceiptReviewPriceExcluded => 'Excluded lines';
-
-  @override
-  String get inventoryReceiptReviewEmpty => 'No items found on this receipt.';
-
-  @override
-  String get inventoryReceiptReviewExcludedTag => 'Review only';
-
-  @override
   String get inventoryReceiptReviewEditAction => 'Edit';
 
   @override
@@ -969,38 +907,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventoryReceiptReviewFieldBrand => 'Brand';
 
   @override
-  String get inventoryReceiptReviewNoDate => 'No date';
-
-  @override
   String get inventoryReceiptReviewInvalidNumber =>
       'Please enter valid numbers.';
-
-  @override
-  String get inventoryReceiptReviewConfirmItemAction => 'Confirm item';
-
-  @override
-  String get inventoryReceiptReviewUndoConfirmAction => 'Undo confirmation';
-
-  @override
-  String get inventoryReceiptReviewDetectedItems => 'Detected items';
-
-  @override
-  String get inventoryReceiptReviewOriginalReceiptAction =>
-      'View original receipt';
-
-  @override
-  String get inventoryReceiptReviewOriginalReceiptTitle =>
-      'Original receipt preview';
-
-  @override
-  String get inventoryReceiptReviewOriginalReceiptUnavailable =>
-      '(The receipt photo would appear here)';
-
-  @override
-  String get inventoryReceiptReviewCandidatesAction => 'Candidates';
-
-  @override
-  String get inventoryReceiptReviewRecentProductsTitle => 'Recently added';
 
   @override
   String get inventoryReceiptReviewManualDataSaveAction => 'Apply';
@@ -1010,20 +918,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Please select a product, scan a barcode, or add nutrition.';
 
   @override
-  String get inventoryReceiptReviewSwitchAction => 'Switch';
-
-  @override
   String get inventoryReceiptReviewCancelAction => 'Cancel';
 
   @override
   String get inventoryReceiptReviewSaveAction => 'Save';
-
-  @override
-  String get inventoryReceiptSaveSucceeded => 'Items added to inventory.';
-
-  @override
-  String get inventoryReceiptSaveFailed =>
-      'Could not save receipt items. Please try again.';
 
   @override
   String get inventoryListModeByReceipt => 'By receipt';
@@ -1148,12 +1046,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventorySortDirectionAlphaDescending => 'Z to A';
-
-  @override
-  String get inventoryNutritionCaloriesShortLabel => 'Kcal';
-
-  @override
-  String get inventoryNutritionCarbsShortLabel => 'Carbs';
 
   @override
   String get inventoryHideConsumedFilterTitle => 'Hide consumed';
@@ -1505,11 +1397,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String inventoryEatSheetAmountCompact(String amount, String unit) {
-    return '$amount$unit';
-  }
-
-  @override
   String inventoryEatSheetAmountWithUnit(String amount, String unit) {
     return '$amount $unit';
   }
@@ -1731,16 +1618,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Voice search could not be started. Please try again.';
 
   @override
-  String get inventoryManualAddAiSearchPer100CardTitle => 'PER 100 G';
-
-  @override
   String get inventoryManualAddStoreName => 'Added manually';
-
-  @override
-  String get inventoryBarcodePortionDialogTitle => 'Enter consumed amount';
-
-  @override
-  String get inventoryBarcodePortionDialogConfirmAction => 'Continue';
 
   @override
   String get inventoryEmptyState =>
@@ -1770,16 +1648,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get preparedMealNameLabel => 'Meal name';
 
   @override
-  String get preparedMealClearNameAction => 'Clear name';
-
-  @override
-  String get preparedMealInvalidName => 'Please enter a meal name.';
-
-  @override
-  String get preparedMealFixFormErrorsMessage =>
-      'Please check the highlighted fields.';
-
-  @override
   String get preparedMealInvalidPortionsRange =>
       'Please enter a valid portion count within the available range.';
 
@@ -1794,10 +1662,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preparedMealRemoveImageAction => 'Remove image';
-
-  @override
-  String get preparedMealImageHint =>
-      'Add a photo for this meal or use the default cover.';
 
   @override
   String get preparedMealImageCameraAction => 'Take photo';
@@ -2006,9 +1870,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get preparedMealTemplateSavedMessage => 'Template saved.';
-
-  @override
-  String get preparedMealTemplateDeletedMessage => 'Template deleted.';
 
   @override
   String get preparedMealTemplateCreateFromRecipeAction => 'Create from recipe';
@@ -2995,9 +2856,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get caloriesGoalLabel => 'Goal';
-
-  @override
   String get caloriesDebugActionsTooltip => 'Calorie debug actions';
 
   @override
@@ -3045,11 +2903,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String burnWeekPracticeDayBadge(Object date) {
     return 'Practice day · counts from $date';
-  }
-
-  @override
-  String burnWeekWeekDayLabel(int week, int day) {
-    return 'Week $week day $day';
   }
 
   @override
@@ -3135,9 +2988,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get caloriesEntryUpdatedMessage => 'Entry updated';
-
-  @override
-  String get caloriesNutritionTableNutrient => 'Nutrient';
 
   @override
   String get caloriesNutritionTableEnergy => 'Energy';
@@ -4120,11 +3970,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String diaryBalanceRealLeftLabel(Object kcal) {
-    return 'Real $kcal';
-  }
-
-  @override
   String get diaryBalancePauseDayValue => 'Pause day';
 
   @override
@@ -4153,13 +3998,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diaryBudgetDetailsBaseGoalLabel => 'Base daily goal';
-
-  @override
-  String get diaryBudgetDetailsBaseGoalWithoutActivityLabel =>
-      'Base daily goal (without activity)';
-
-  @override
-  String get diaryBudgetDetailsExpectedActivityLabel => 'Expected activity';
 
   @override
   String get diaryBudgetDetailsCarryoverLabel => 'Carryover from previous days';
@@ -4222,18 +4060,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is the first day of your active run. There is no carryover yet.';
 
   @override
-  String get diaryActivityTitle => 'Activity';
-
-  @override
   String get diaryWeightTitle => 'Weight';
-
-  @override
-  String get diarySevenDaysLabel => '7 days';
-
-  @override
-  String diaryProfileWeightLabel(String weight) {
-    return 'Profile: $weight kg';
-  }
 
   @override
   String get diaryWeightMissingPrompt =>
@@ -4249,21 +4076,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryOkAction => 'OK';
 
   @override
-  String diaryCounterLabel(int count) {
-    return 'x $count';
-  }
-
-  @override
-  String get diaryStepsTitle => 'Steps';
-
-  @override
   String get diaryStepsLoadFailed => 'Steps could not be read';
-
-  @override
-  String get diaryStepDetailsTitle => 'Step details';
-
-  @override
-  String get diaryStepsDuringOtherActivityLabel => 'Other active steps';
 
   @override
   String caloriesCombinedFoodCount(int count) {
@@ -4293,10 +4106,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String caloriesBundlePortions(String consumed, int total) {
     return '$consumed/$total portions';
   }
-
-  @override
-  String get homeSettingsActionContextPlaceholder =>
-      'Settings action coming soon.';
 
   @override
   String get settingsProfileGuestSubtitle => 'Guest mode';
@@ -4569,9 +4378,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsHealthConnectPlatformTitle => 'Health Connect';
 
   @override
-  String get settingsHealthConnectTitle => 'Connect health';
-
-  @override
   String get settingsHealthConnectSubtitle =>
       'Allow YAMT to read and save your weight in Health Connect.';
 
@@ -4657,12 +4463,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountPageLinkEmailPasswordConfirmAction => 'Link account';
-
-  @override
-  String get healthInstallAction => 'Install Health Connect';
-
-  @override
-  String get healthHistoryAction => 'Allow older history';
 
   @override
   String get healthUnsupportedHint =>
@@ -5902,15 +5702,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get receiptReviewManualInputTooltip => 'Enter manually';
 
   @override
-  String get receiptReviewSearchProductDialogTitle => 'Search item';
-
-  @override
-  String get receiptReviewSearchProductHint => 'Enter product name…';
-
-  @override
-  String get receiptReviewNoProductsFound => 'No items found';
-
-  @override
   String get receiptReviewNutritionPer100g => 'Nutrition per 100 g/ml';
 
   @override
@@ -6374,11 +6165,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String profileStartWeightRange(String min, String max) {
     return 'Between $min and $max kg';
-  }
-
-  @override
-  String profileBirthDateRange(String min, String max) {
-    return 'Age between $min and $max years';
   }
 
   @override

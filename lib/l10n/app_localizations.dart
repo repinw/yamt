@@ -290,12 +290,6 @@ abstract class AppLocalizations {
   /// **'Failed to save recipe.'**
   String get aiChefSaveError;
 
-  /// No description provided for @homeQuickActionTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Quick action'**
-  String get homeQuickActionTooltip;
-
   /// No description provided for @productSearchHubAiAction.
   ///
   /// In en, this message translates to:
@@ -1370,114 +1364,6 @@ abstract class AppLocalizations {
   /// **'Scan'**
   String get inventorySharedReceiptConfirmAction;
 
-  /// No description provided for @inventoryReceiptSelectionFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not select a receipt. Please try again.'**
-  String get inventoryReceiptSelectionFailed;
-
-  /// No description provided for @inventoryReceiptAnalysisFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Receipt analysis failed. Please try again.'**
-  String get inventoryReceiptAnalysisFailed;
-
-  /// No description provided for @inventoryReceiptBatchTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Processing receipts'**
-  String get inventoryReceiptBatchTitle;
-
-  /// No description provided for @inventoryReceiptBatchProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{processed}/{total}'**
-  String inventoryReceiptBatchProgress(int processed, int total);
-
-  /// No description provided for @inventoryReceiptBatchQueued.
-  ///
-  /// In en, this message translates to:
-  /// **'Queued'**
-  String get inventoryReceiptBatchQueued;
-
-  /// No description provided for @inventoryReceiptBatchProcessing.
-  ///
-  /// In en, this message translates to:
-  /// **'Processing'**
-  String get inventoryReceiptBatchProcessing;
-
-  /// No description provided for @inventoryReceiptBatchSucceeded.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get inventoryReceiptBatchSucceeded;
-
-  /// No description provided for @inventoryReceiptBatchFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Failed'**
-  String get inventoryReceiptBatchFailed;
-
-  /// No description provided for @inventoryReceiptBatchReviewAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Review'**
-  String get inventoryReceiptBatchReviewAction;
-
-  /// No description provided for @inventoryReceiptBatchReviewed.
-  ///
-  /// In en, this message translates to:
-  /// **'Reviewed'**
-  String get inventoryReceiptBatchReviewed;
-
-  /// No description provided for @inventoryReceiptBatchCloseAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Close'**
-  String get inventoryReceiptBatchCloseAction;
-
-  /// No description provided for @inventoryReceiptReviewTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Review receipt'**
-  String get inventoryReceiptReviewTitle;
-
-  /// No description provided for @inventoryReceiptReviewPriceTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Total amount'**
-  String get inventoryReceiptReviewPriceTitle;
-
-  /// No description provided for @inventoryReceiptReviewPriceTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'According to detected receipt'**
-  String get inventoryReceiptReviewPriceTotal;
-
-  /// No description provided for @inventoryReceiptReviewPriceSavable.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved to inventory'**
-  String get inventoryReceiptReviewPriceSavable;
-
-  /// No description provided for @inventoryReceiptReviewPriceExcluded.
-  ///
-  /// In en, this message translates to:
-  /// **'Excluded lines'**
-  String get inventoryReceiptReviewPriceExcluded;
-
-  /// No description provided for @inventoryReceiptReviewEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No items found on this receipt.'**
-  String get inventoryReceiptReviewEmpty;
-
-  /// No description provided for @inventoryReceiptReviewExcludedTag.
-  ///
-  /// In en, this message translates to:
-  /// **'Review only'**
-  String get inventoryReceiptReviewExcludedTag;
-
   /// No description provided for @inventoryReceiptReviewEditAction.
   ///
   /// In en, this message translates to:
@@ -1532,65 +1418,11 @@ abstract class AppLocalizations {
   /// **'Brand'**
   String get inventoryReceiptReviewFieldBrand;
 
-  /// No description provided for @inventoryReceiptReviewNoDate.
-  ///
-  /// In en, this message translates to:
-  /// **'No date'**
-  String get inventoryReceiptReviewNoDate;
-
   /// No description provided for @inventoryReceiptReviewInvalidNumber.
   ///
   /// In en, this message translates to:
   /// **'Please enter valid numbers.'**
   String get inventoryReceiptReviewInvalidNumber;
-
-  /// No description provided for @inventoryReceiptReviewConfirmItemAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm item'**
-  String get inventoryReceiptReviewConfirmItemAction;
-
-  /// No description provided for @inventoryReceiptReviewUndoConfirmAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Undo confirmation'**
-  String get inventoryReceiptReviewUndoConfirmAction;
-
-  /// No description provided for @inventoryReceiptReviewDetectedItems.
-  ///
-  /// In en, this message translates to:
-  /// **'Detected items'**
-  String get inventoryReceiptReviewDetectedItems;
-
-  /// No description provided for @inventoryReceiptReviewOriginalReceiptAction.
-  ///
-  /// In en, this message translates to:
-  /// **'View original receipt'**
-  String get inventoryReceiptReviewOriginalReceiptAction;
-
-  /// No description provided for @inventoryReceiptReviewOriginalReceiptTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Original receipt preview'**
-  String get inventoryReceiptReviewOriginalReceiptTitle;
-
-  /// No description provided for @inventoryReceiptReviewOriginalReceiptUnavailable.
-  ///
-  /// In en, this message translates to:
-  /// **'(The receipt photo would appear here)'**
-  String get inventoryReceiptReviewOriginalReceiptUnavailable;
-
-  /// No description provided for @inventoryReceiptReviewCandidatesAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Candidates'**
-  String get inventoryReceiptReviewCandidatesAction;
-
-  /// No description provided for @inventoryReceiptReviewRecentProductsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Recently added'**
-  String get inventoryReceiptReviewRecentProductsTitle;
 
   /// No description provided for @inventoryReceiptReviewManualDataSaveAction.
   ///
@@ -1604,12 +1436,6 @@ abstract class AppLocalizations {
   /// **'Please select a product, scan a barcode, or add nutrition.'**
   String get inventoryReceiptReviewManualDataRequired;
 
-  /// No description provided for @inventoryReceiptReviewSwitchAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Switch'**
-  String get inventoryReceiptReviewSwitchAction;
-
   /// No description provided for @inventoryReceiptReviewCancelAction.
   ///
   /// In en, this message translates to:
@@ -1621,18 +1447,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Save'**
   String get inventoryReceiptReviewSaveAction;
-
-  /// No description provided for @inventoryReceiptSaveSucceeded.
-  ///
-  /// In en, this message translates to:
-  /// **'Items added to inventory.'**
-  String get inventoryReceiptSaveSucceeded;
-
-  /// No description provided for @inventoryReceiptSaveFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Could not save receipt items. Please try again.'**
-  String get inventoryReceiptSaveFailed;
 
   /// No description provided for @inventoryListModeByReceipt.
   ///
@@ -1809,18 +1623,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Z to A'**
   String get inventorySortDirectionAlphaDescending;
-
-  /// No description provided for @inventoryNutritionCaloriesShortLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Kcal'**
-  String get inventoryNutritionCaloriesShortLabel;
-
-  /// No description provided for @inventoryNutritionCarbsShortLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Carbs'**
-  String get inventoryNutritionCarbsShortLabel;
 
   /// No description provided for @inventoryHideConsumedFilterTitle.
   ///
@@ -2380,12 +2182,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{{amount} portion} other{{amount} portions}}'**
   String inventoryEatSheetPortionsHeader(num count, String amount);
 
-  /// No description provided for @inventoryEatSheetAmountCompact.
-  ///
-  /// In en, this message translates to:
-  /// **'{amount}{unit}'**
-  String inventoryEatSheetAmountCompact(String amount, String unit);
-
   /// No description provided for @inventoryEatSheetAmountWithUnit.
   ///
   /// In en, this message translates to:
@@ -2722,29 +2518,11 @@ abstract class AppLocalizations {
   /// **'Voice search could not be started. Please try again.'**
   String get inventoryManualAddVoiceSearchFailed;
 
-  /// No description provided for @inventoryManualAddAiSearchPer100CardTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'PER 100 G'**
-  String get inventoryManualAddAiSearchPer100CardTitle;
-
   /// No description provided for @inventoryManualAddStoreName.
   ///
   /// In en, this message translates to:
   /// **'Added manually'**
   String get inventoryManualAddStoreName;
-
-  /// No description provided for @inventoryBarcodePortionDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter consumed amount'**
-  String get inventoryBarcodePortionDialogTitle;
-
-  /// No description provided for @inventoryBarcodePortionDialogConfirmAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Continue'**
-  String get inventoryBarcodePortionDialogConfirmAction;
 
   /// No description provided for @inventoryEmptyState.
   ///
@@ -2794,24 +2572,6 @@ abstract class AppLocalizations {
   /// **'Meal name'**
   String get preparedMealNameLabel;
 
-  /// No description provided for @preparedMealClearNameAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Clear name'**
-  String get preparedMealClearNameAction;
-
-  /// No description provided for @preparedMealInvalidName.
-  ///
-  /// In en, this message translates to:
-  /// **'Please enter a meal name.'**
-  String get preparedMealInvalidName;
-
-  /// No description provided for @preparedMealFixFormErrorsMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Please check the highlighted fields.'**
-  String get preparedMealFixFormErrorsMessage;
-
   /// No description provided for @preparedMealInvalidPortionsRange.
   ///
   /// In en, this message translates to:
@@ -2841,12 +2601,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove image'**
   String get preparedMealRemoveImageAction;
-
-  /// No description provided for @preparedMealImageHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a photo for this meal or use the default cover.'**
-  String get preparedMealImageHint;
 
   /// No description provided for @preparedMealImageCameraAction.
   ///
@@ -3149,12 +2903,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Template saved.'**
   String get preparedMealTemplateSavedMessage;
-
-  /// No description provided for @preparedMealTemplateDeletedMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Template deleted.'**
-  String get preparedMealTemplateDeletedMessage;
 
   /// No description provided for @preparedMealTemplateCreateFromRecipeAction.
   ///
@@ -4770,12 +4518,6 @@ abstract class AppLocalizations {
   /// **'Add weights for these dates to continue: {dates}.'**
   String caloriesWeeklyCheckInBlockedMissingWeightDates(Object dates);
 
-  /// No description provided for @caloriesGoalLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Goal'**
-  String get caloriesGoalLabel;
-
   /// No description provided for @caloriesDebugActionsTooltip.
   ///
   /// In en, this message translates to:
@@ -4853,12 +4595,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Practice day · counts from {date}'**
   String burnWeekPracticeDayBadge(Object date);
-
-  /// No description provided for @burnWeekWeekDayLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Week {week} day {day}'**
-  String burnWeekWeekDayLabel(int week, int day);
 
   /// No description provided for @caloriesProteinLabel.
   ///
@@ -5003,12 +4739,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Entry updated'**
   String get caloriesEntryUpdatedMessage;
-
-  /// No description provided for @caloriesNutritionTableNutrient.
-  ///
-  /// In en, this message translates to:
-  /// **'Nutrient'**
-  String get caloriesNutritionTableNutrient;
 
   /// No description provided for @caloriesNutritionTableEnergy.
   ///
@@ -6570,12 +6300,6 @@ abstract class AppLocalizations {
   /// **'Reopen {weekday}'**
   String diaryPreviousDayReopenAction(String weekday);
 
-  /// No description provided for @diaryBalanceRealLeftLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Real {kcal}'**
-  String diaryBalanceRealLeftLabel(Object kcal);
-
   /// No description provided for @diaryBalancePauseDayValue.
   ///
   /// In en, this message translates to:
@@ -6629,18 +6353,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Base daily goal'**
   String get diaryBudgetDetailsBaseGoalLabel;
-
-  /// No description provided for @diaryBudgetDetailsBaseGoalWithoutActivityLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Base daily goal (without activity)'**
-  String get diaryBudgetDetailsBaseGoalWithoutActivityLabel;
-
-  /// No description provided for @diaryBudgetDetailsExpectedActivityLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Expected activity'**
-  String get diaryBudgetDetailsExpectedActivityLabel;
 
   /// No description provided for @diaryBudgetDetailsCarryoverLabel.
   ///
@@ -6742,29 +6454,11 @@ abstract class AppLocalizations {
   /// **'This is the first day of your active run. There is no carryover yet.'**
   String get diaryBudgetDetailsNoPreviousDays;
 
-  /// No description provided for @diaryActivityTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Activity'**
-  String get diaryActivityTitle;
-
   /// No description provided for @diaryWeightTitle.
   ///
   /// In en, this message translates to:
   /// **'Weight'**
   String get diaryWeightTitle;
-
-  /// No description provided for @diarySevenDaysLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'7 days'**
-  String get diarySevenDaysLabel;
-
-  /// No description provided for @diaryProfileWeightLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Profile: {weight} kg'**
-  String diaryProfileWeightLabel(String weight);
 
   /// No description provided for @diaryWeightMissingPrompt.
   ///
@@ -6790,35 +6484,11 @@ abstract class AppLocalizations {
   /// **'OK'**
   String get diaryOkAction;
 
-  /// No description provided for @diaryCounterLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'x {count}'**
-  String diaryCounterLabel(int count);
-
-  /// No description provided for @diaryStepsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Steps'**
-  String get diaryStepsTitle;
-
   /// Screen reader label of the diary's steps card when Health could not be read.
   ///
   /// In en, this message translates to:
   /// **'Steps could not be read'**
   String get diaryStepsLoadFailed;
-
-  /// No description provided for @diaryStepDetailsTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Step details'**
-  String get diaryStepDetailsTitle;
-
-  /// No description provided for @diaryStepsDuringOtherActivityLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Other active steps'**
-  String get diaryStepsDuringOtherActivityLabel;
 
   /// No description provided for @caloriesCombinedFoodCount.
   ///
@@ -6848,12 +6518,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{consumed}/{total} portions'**
   String caloriesBundlePortions(String consumed, int total);
-
-  /// No description provided for @homeSettingsActionContextPlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings action coming soon.'**
-  String get homeSettingsActionContextPlaceholder;
 
   /// No description provided for @settingsProfileGuestSubtitle.
   ///
@@ -7329,12 +6993,6 @@ abstract class AppLocalizations {
   /// **'Health Connect'**
   String get settingsHealthConnectPlatformTitle;
 
-  /// No description provided for @settingsHealthConnectTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Connect health'**
-  String get settingsHealthConnectTitle;
-
   /// No description provided for @settingsHealthConnectSubtitle.
   ///
   /// In en, this message translates to:
@@ -7478,18 +7136,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Link account'**
   String get accountPageLinkEmailPasswordConfirmAction;
-
-  /// No description provided for @healthInstallAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Install Health Connect'**
-  String get healthInstallAction;
-
-  /// No description provided for @healthHistoryAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Allow older history'**
-  String get healthHistoryAction;
 
   /// No description provided for @healthUnsupportedHint.
   ///
@@ -9561,24 +9207,6 @@ abstract class AppLocalizations {
   /// **'Enter manually'**
   String get receiptReviewManualInputTooltip;
 
-  /// No description provided for @receiptReviewSearchProductDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Search item'**
-  String get receiptReviewSearchProductDialogTitle;
-
-  /// No description provided for @receiptReviewSearchProductHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter product name…'**
-  String get receiptReviewSearchProductHint;
-
-  /// No description provided for @receiptReviewNoProductsFound.
-  ///
-  /// In en, this message translates to:
-  /// **'No items found'**
-  String get receiptReviewNoProductsFound;
-
   /// No description provided for @receiptReviewNutritionPer100g.
   ///
   /// In en, this message translates to:
@@ -10316,12 +9944,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Between {min} and {max} kg'**
   String profileStartWeightRange(String min, String max);
-
-  /// No description provided for @profileBirthDateRange.
-  ///
-  /// In en, this message translates to:
-  /// **'Age between {min} and {max} years'**
-  String profileBirthDateRange(String min, String max);
 
   /// No description provided for @profileEditCancel.
   ///

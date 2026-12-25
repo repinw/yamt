@@ -122,9 +122,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiChefSaveError => 'Rezept konnte nicht gespeichert werden.';
 
   @override
-  String get homeQuickActionTooltip => 'Schnellaktion';
-
-  @override
   String get productSearchHubAiAction => 'Mit KI schätzen';
 
   @override
@@ -877,66 +874,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get inventorySharedReceiptConfirmAction => 'Scannen';
 
   @override
-  String get inventoryReceiptSelectionFailed =>
-      'Beleg konnte nicht ausgewählt werden. Bitte erneut versuchen.';
-
-  @override
-  String get inventoryReceiptAnalysisFailed =>
-      'Beleganalyse fehlgeschlagen. Bitte erneut versuchen.';
-
-  @override
-  String get inventoryReceiptBatchTitle => 'Belege werden verarbeitet';
-
-  @override
-  String inventoryReceiptBatchProgress(int processed, int total) {
-    return '$processed/$total';
-  }
-
-  @override
-  String get inventoryReceiptBatchQueued => 'Wartend';
-
-  @override
-  String get inventoryReceiptBatchProcessing => 'Verarbeitung';
-
-  @override
-  String get inventoryReceiptBatchSucceeded => 'Fertig';
-
-  @override
-  String get inventoryReceiptBatchFailed => 'Fehlgeschlagen';
-
-  @override
-  String get inventoryReceiptBatchReviewAction => 'Prüfen';
-
-  @override
-  String get inventoryReceiptBatchReviewed => 'Geprüft';
-
-  @override
-  String get inventoryReceiptBatchCloseAction => 'Schließen';
-
-  @override
-  String get inventoryReceiptReviewTitle => 'Beleg prüfen';
-
-  @override
-  String get inventoryReceiptReviewPriceTitle => 'Gesamtsumme';
-
-  @override
-  String get inventoryReceiptReviewPriceTotal => 'Gemäß erkanntem Beleg';
-
-  @override
-  String get inventoryReceiptReviewPriceSavable => 'Im Vorrat gespeichert';
-
-  @override
-  String get inventoryReceiptReviewPriceExcluded =>
-      'Ausgeschlossene Positionen';
-
-  @override
-  String get inventoryReceiptReviewEmpty =>
-      'Keine Positionen im Beleg gefunden.';
-
-  @override
-  String get inventoryReceiptReviewExcludedTag => 'Nur prüfen';
-
-  @override
   String get inventoryReceiptReviewEditAction => 'Bearbeiten';
 
   @override
@@ -964,38 +901,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get inventoryReceiptReviewFieldBrand => 'Marke';
 
   @override
-  String get inventoryReceiptReviewNoDate => 'Kein Datum';
-
-  @override
   String get inventoryReceiptReviewInvalidNumber =>
       'Bitte gültige Zahlen eingeben.';
-
-  @override
-  String get inventoryReceiptReviewConfirmItemAction => 'Artikel bestätigen';
-
-  @override
-  String get inventoryReceiptReviewUndoConfirmAction => 'Bestätigung aufheben';
-
-  @override
-  String get inventoryReceiptReviewDetectedItems => 'Erkannte Artikel';
-
-  @override
-  String get inventoryReceiptReviewOriginalReceiptAction =>
-      'Original-Beleg ansehen';
-
-  @override
-  String get inventoryReceiptReviewOriginalReceiptTitle =>
-      'Original-Beleg Vorschau';
-
-  @override
-  String get inventoryReceiptReviewOriginalReceiptUnavailable =>
-      '(Hier würde das Foto angezeigt werden)';
-
-  @override
-  String get inventoryReceiptReviewCandidatesAction => 'Kandidaten';
-
-  @override
-  String get inventoryReceiptReviewRecentProductsTitle => 'Zuletzt hinzugefügt';
 
   @override
   String get inventoryReceiptReviewManualDataSaveAction => 'Übernehmen';
@@ -1005,21 +912,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Bitte Produkt wählen, Barcode scannen oder Nährwerte angeben.';
 
   @override
-  String get inventoryReceiptReviewSwitchAction => 'Wechseln';
-
-  @override
   String get inventoryReceiptReviewCancelAction => 'Abbrechen';
 
   @override
   String get inventoryReceiptReviewSaveAction => 'Speichern';
-
-  @override
-  String get inventoryReceiptSaveSucceeded =>
-      'Positionen zum Vorrat hinzugefügt.';
-
-  @override
-  String get inventoryReceiptSaveFailed =>
-      'Positionen konnten nicht gespeichert werden.';
 
   @override
   String get inventoryListModeByReceipt => 'Nach Beleg';
@@ -1145,12 +1041,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get inventorySortDirectionAlphaDescending => 'Z bis A';
-
-  @override
-  String get inventoryNutritionCaloriesShortLabel => 'Kcal';
-
-  @override
-  String get inventoryNutritionCarbsShortLabel => 'KH';
 
   @override
   String get inventoryHideConsumedFilterTitle => 'Verbrauchte ausblenden';
@@ -1504,11 +1394,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String inventoryEatSheetAmountCompact(String amount, String unit) {
-    return '$amount$unit';
-  }
-
-  @override
   String inventoryEatSheetAmountWithUnit(String amount, String unit) {
     return '$amount $unit';
   }
@@ -1735,16 +1620,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Sprachsuche konnte nicht gestartet werden. Bitte versuche es erneut.';
 
   @override
-  String get inventoryManualAddAiSearchPer100CardTitle => 'PRO 100 G';
-
-  @override
   String get inventoryManualAddStoreName => 'Manuell hinzugefügt';
-
-  @override
-  String get inventoryBarcodePortionDialogTitle => 'Verzehrte Menge eingeben';
-
-  @override
-  String get inventoryBarcodePortionDialogConfirmAction => 'Weiter';
 
   @override
   String get inventoryEmptyState =>
@@ -1776,16 +1652,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get preparedMealNameLabel => 'Mahlzeitname';
 
   @override
-  String get preparedMealClearNameAction => 'Namen leeren';
-
-  @override
-  String get preparedMealInvalidName => 'Bitte gib einen Mahlzeitnamen ein.';
-
-  @override
-  String get preparedMealFixFormErrorsMessage =>
-      'Bitte prüfe die markierten Felder.';
-
-  @override
   String get preparedMealInvalidPortionsRange =>
       'Bitte gib eine gültige Portionsanzahl im verfügbaren Bereich ein.';
 
@@ -1800,10 +1666,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get preparedMealRemoveImageAction => 'Bild entfernen';
-
-  @override
-  String get preparedMealImageHint =>
-      'Füge ein Foto für diese Mahlzeit hinzu oder nutze das Standard-Cover.';
 
   @override
   String get preparedMealImageCameraAction => 'Foto aufnehmen';
@@ -2019,9 +1881,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get preparedMealTemplateSavedMessage => 'Rezept gespeichert.';
-
-  @override
-  String get preparedMealTemplateDeletedMessage => 'Rezept gelöscht.';
 
   @override
   String get preparedMealTemplateCreateFromRecipeAction => 'Aus Rezept anlegen';
@@ -3029,9 +2888,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get caloriesGoalLabel => 'Ziel';
-
-  @override
   String get caloriesDebugActionsTooltip => 'Kalorien-Debug-Aktionen';
 
   @override
@@ -3081,11 +2937,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String burnWeekPracticeDayBadge(Object date) {
     return 'Übungstag · zählt ab $date';
-  }
-
-  @override
-  String burnWeekWeekDayLabel(int week, int day) {
-    return 'Woche $week Tag $day';
   }
 
   @override
@@ -3172,9 +3023,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get caloriesEntryUpdatedMessage => 'Eintrag aktualisiert';
-
-  @override
-  String get caloriesNutritionTableNutrient => 'Nährwert';
 
   @override
   String get caloriesNutritionTableEnergy => 'Brennwert';
@@ -4165,11 +4013,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String diaryBalanceRealLeftLabel(Object kcal) {
-    return 'Echt $kcal';
-  }
-
-  @override
   String get diaryBalancePauseDayValue => 'Pausentag';
 
   @override
@@ -4198,13 +4041,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryBudgetDetailsBaseGoalLabel => 'Basis-Tagesziel';
-
-  @override
-  String get diaryBudgetDetailsBaseGoalWithoutActivityLabel =>
-      'Basis-Tagesziel (ohne Aktivität)';
-
-  @override
-  String get diaryBudgetDetailsExpectedActivityLabel => 'Vermutete Aktivität';
 
   @override
   String get diaryBudgetDetailsCarryoverLabel => 'Übertrag aus Vortagen';
@@ -4267,18 +4103,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dies ist der erste Tag deines aktuellen Abschnitts. Es gibt noch keinen Übertrag.';
 
   @override
-  String get diaryActivityTitle => 'Aktivität';
-
-  @override
   String get diaryWeightTitle => 'Gewicht';
-
-  @override
-  String get diarySevenDaysLabel => '7 Tage';
-
-  @override
-  String diaryProfileWeightLabel(String weight) {
-    return 'Profil: $weight kg';
-  }
 
   @override
   String get diaryWeightMissingPrompt =>
@@ -4294,21 +4119,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryOkAction => 'OK';
 
   @override
-  String diaryCounterLabel(int count) {
-    return 'x $count';
-  }
-
-  @override
-  String get diaryStepsTitle => 'Schritte';
-
-  @override
   String get diaryStepsLoadFailed => 'Schritte konnten nicht gelesen werden';
-
-  @override
-  String get diaryStepDetailsTitle => 'Schritte Details';
-
-  @override
-  String get diaryStepsDuringOtherActivityLabel => 'Sonstige aktive Schritte';
 
   @override
   String caloriesCombinedFoodCount(int count) {
@@ -4338,10 +4149,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String caloriesBundlePortions(String consumed, int total) {
     return '$consumed/$total Portionen';
   }
-
-  @override
-  String get homeSettingsActionContextPlaceholder =>
-      'Einstellungsaktion folgt bald.';
 
   @override
   String get settingsProfileGuestSubtitle => 'Gastmodus';
@@ -4615,9 +4422,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsHealthConnectPlatformTitle => 'Health Connect';
 
   @override
-  String get settingsHealthConnectTitle => 'Health verbinden';
-
-  @override
   String get settingsHealthConnectSubtitle =>
       'Erlaube YAMT, dein Gewicht in Health Connect zu lesen und zu speichern.';
 
@@ -4703,12 +4507,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get accountPageLinkEmailPasswordConfirmAction => 'Konto verknüpfen';
-
-  @override
-  String get healthInstallAction => 'Health Connect installieren';
-
-  @override
-  String get healthHistoryAction => 'Ältere Historie erlauben';
 
   @override
   String get healthUnsupportedHint =>
@@ -5953,15 +5751,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get receiptReviewManualInputTooltip => 'Manuell eingeben';
 
   @override
-  String get receiptReviewSearchProductDialogTitle => 'Artikel suchen';
-
-  @override
-  String get receiptReviewSearchProductHint => 'Produktname eingeben…';
-
-  @override
-  String get receiptReviewNoProductsFound => 'Keine Artikel gefunden';
-
-  @override
   String get receiptReviewNutritionPer100g => 'Nährwerte je 100 g/ml';
 
   @override
@@ -6431,11 +6220,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String profileStartWeightRange(String min, String max) {
     return 'Zwischen $min und $max kg';
-  }
-
-  @override
-  String profileBirthDateRange(String min, String max) {
-    return 'Alter zwischen $min und $max Jahren';
   }
 
   @override
