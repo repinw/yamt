@@ -62,11 +62,15 @@ abstract final class AppRoutes {
   static const homeInventoryItemEdit = '/home/inventory/items/:itemId/edit';
 
   /// "Zuweisen" of one recipe before its cooking, with recipe id parameter
-  /// and the optional [homeCookPortionsParam] and [homeCookLineParam].
+  /// and the optional [homeCookPortionsParam], [homeCookLineParam], and
+  /// [homeCookVersionParam].
   static const homeCook = '/home/cook/:recipeId';
 
   /// Query parameter of [homeCook] with the portions to cook.
   static const homeCookPortionsParam = 'portions';
+
+  /// Query parameter of [homeCook] with the id of the Fassung to cook.
+  static const homeCookVersionParam = 'version';
 
   /// Query parameter of [homeCook] with the index of the recipe line that
   /// "Zuweisen" asks first.
@@ -74,6 +78,9 @@ abstract final class AppRoutes {
 
   /// A cook run of the household, with run id parameter.
   static const homeCookRun = '/home/cook-run/:runId';
+
+  /// "Für dieses Kochen ändern" of a cook run, with run id parameter.
+  static const homeCookRunEdit = '/home/cook-run/:runId/edit';
 
   /// Free cooking: a cook run without a recipe.
   static const homeFreeCooking = '/home/free-cooking';
@@ -210,11 +217,18 @@ abstract final class AppRoutes {
 
   /// Builds the path of "Zuweisen" of the recipe [recipeId] for [portions]
   /// portions, the recipe's own when `null`, asking the recipe line at the
-  /// index [line] first when given.
-  static String homeCookPath(String recipeId, {int? portions, int? line}) {
+  /// index [line] first when given. A new cooking starts with the Fassung
+  /// [versionId], with the Original for `null`.
+  static String homeCookPath(
+    String recipeId, {
+    int? portions,
+    int? line,
+    String? versionId,
+  }) {
     final query = {
       if (portions != null) homeCookPortionsParam: '$portions',
       if (line != null) homeCookLineParam: '$line',
+      homeCookVersionParam: ?versionId,
     };
     return Uri(
       path: '/home/cook/$recipeId',
@@ -225,15 +239,20 @@ abstract final class AppRoutes {
   /// Builds the path of the cook run [runId].
   static String homeCookRunPath(String runId) => '/home/cook-run/$runId';
 
+  /// Builds the path of "Für dieses Kochen ändern" of the cook run [runId].
+  static String homeCookRunEditPath(String runId) =>
+      '/home/cook-run/$runId/edit';
+
   /// Builds the path that the recipe page of [recipeId] opens: its cook run
   /// [runId] when one runs and is assigned, else "Zuweisen" for [portions]
-  /// portions.
+  /// portions of the Fassung [versionId].
   static String homeCookRecipePath(
     String recipeId, {
     required String? runId,
     int? portions,
+    String? versionId,
   }) => runId == null
-      ? homeCookPath(recipeId, portions: portions)
+      ? homeCookPath(recipeId, portions: portions, versionId: versionId)
       : homeCookRunPath(runId);
 
   /// Builds the editor path for the saved recipe [recipeId].

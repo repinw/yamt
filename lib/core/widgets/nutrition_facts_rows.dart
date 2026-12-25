@@ -39,7 +39,9 @@ class NutritionFactsRow {
 /// [unknownEaten] is given: then a nutrient with a per-100 value, or with a
 /// value in [listed], shows [unknownEaten] for each missing value. The
 /// values of the nutrients in [atLeast] are a minimum and are marked as one,
-/// such as "mind. 2 g".
+/// such as "mind. 2 g". With [isApproximate] the eaten values are estimates
+/// and start with "≈", in the energy row before the kcal, and with
+/// [approximateKilojoules] before the kJ too.
 List<NutritionFactsRow> nutritionFactsRows(
   BuildContext context, {
   required NutritionFacts eaten,
@@ -47,6 +49,8 @@ List<NutritionFactsRow> nutritionFactsRows(
   String? unknownEaten,
   NutritionFacts? listed,
   Set<Nutrient> atLeast = const {},
+  bool isApproximate = false,
+  bool approximateKilojoules = false,
 }) {
   final l10n = AppLocalizations.of(context)!;
   final locale = Localizations.localeOf(context).toLanguageTag();
@@ -54,22 +58,34 @@ List<NutritionFactsRow> nutritionFactsRows(
   final whole = NumberFormat.decimalPattern(locale);
   final macroColors = MetricAccentColors.of(context);
 
-  String gramValue(double value) =>
-      '${grams.format(value)} ${l10n.caloriesUnitGram}';
-  String energyValue(double kcal) =>
-      '${whole.format((kcal * _kilojoulesPerKilocalorie).round())} '
-      '${l10n.caloriesUnitKilojoule}\n'
-      '${whole.format(kcal.round())} ${l10n.caloriesUnitKcal}';
+  String marked(String text, {required bool isEstimate}) =>
+      isEstimate ? keepTogether(l10n.eatPageApprox(text)) : text;
+  String gramValue(double value, {required bool isEstimate}) => marked(
+    '${grams.format(value)} ${l10n.caloriesUnitGram}',
+    isEstimate: isEstimate,
+  );
+  String energyValue(double kcal, {required bool isEstimate}) {
+    final joules = whole.format((kcal * _kilojoulesPerKilocalorie).round());
+    final kilojoules = marked(
+      '$joules ${l10n.caloriesUnitKilojoule}',
+      isEstimate: isEstimate && approximateKilojoules,
+    );
+    final calories = marked(
+      '${whole.format(kcal.round())} ${l10n.caloriesUnitKcal}',
+      isEstimate: isEstimate,
+    );
+    return '$kilojoules\n$calories';
+  }
 
   NutritionFactsRow? row(
     String label,
     Nutrient nutrient, {
-    String Function(double value)? format,
+    String Function(double value, {required bool isEstimate})? format,
     Color? accent,
     bool isPart = false,
   }) {
-    String formatValue(double value) {
-      final text = (format ?? gramValue)(value);
+    String formatValue(double value, {bool isEstimate = false}) {
+      final text = (format ?? gramValue)(value, isEstimate: isEstimate);
       if (!atLeast.contains(nutrient)) {
         return text;
       }
@@ -83,7 +99,7 @@ List<NutritionFactsRow> nutritionFactsRows(
     final isListed = listed != null && nutrient.of(listed) != null;
     final eatenText = eatenValue == null
         ? (per100Value == null && !isListed ? null : unknownEaten)
-        : formatValue(eatenValue);
+        : formatValue(eatenValue, isEstimate: isApproximate);
     if (eatenText == null) {
       return null;
     }

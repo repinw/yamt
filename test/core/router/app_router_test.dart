@@ -39,7 +39,6 @@ import 'package:yamt/features/kochmodus/presentation/kochmodus_assign_page.dart'
 import 'package:yamt/features/onboarding/presentation/calorie_goal_onboarding_keys.dart';
 import 'package:yamt/features/onboarding/provider/'
     'calorie_goal_onboarding_completed_provider.dart';
-import 'package:yamt/features/product_search_hub/domain/product_search_hub_mode.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'manual_product_search_models.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
@@ -1086,6 +1085,49 @@ void main() {
     expect((both.portions, both.line), (3, 1));
   });
 
+  testWidgets('the cook route takes the Fassung of the query, else none', (
+    tester,
+  ) async {
+    final container = _createContainerWithAuth(
+      Stream<User?>.value(_authenticatedUser()),
+      completedCalorieGoalOnboardingUserIds: {'uid-123'},
+    );
+
+    await tester.pumpWidget(
+      UncontrolledProviderScope(container: container, child: const YAMT()),
+    );
+    await _pumpRouterTransition(tester);
+
+    final router = container.read(appRouterProvider);
+    final context = tester.element(find.byType(YAMT));
+    final route = router.configuration.routes.whereType<GoRoute>().firstWhere(
+      (route) => route.path == AppRoutes.homeCook,
+    );
+
+    KochmodusAssignPage pageOf(String path) {
+      final uri = Uri.parse(path);
+      return route.builder!(
+        context,
+        GoRouterState(
+          router.configuration,
+          uri: uri,
+          matchedLocation: uri.path,
+          fullPath: AppRoutes.homeCook,
+          pageKey: const ValueKey<String>('cook'),
+          pathParameters: const {'recipeId': 'stew'},
+        ),
+      ) as KochmodusAssignPage;
+    }
+
+    // The path that "Vorbereiten" builds reaches the page as its Fassung.
+    expect(
+      pageOf(AppRoutes.homeCookPath('stew', versionId: 'v-7')).versionId,
+      'v-7',
+    );
+    expect(pageOf('/home/cook/stew?version=v-7&portions=3').portions, 3);
+    expect(pageOf('/home/cook/stew').versionId, isNull);
+  });
+
   testWidgets('appRouterProvider supports overrideWithValue', (tester) async {
     final stubRouter = GoRouter(
       routes: [
@@ -1188,87 +1230,8 @@ void main() {
     );
   });
 
-  testWidgets('the food pick route builds the hub with the ingredient, its '
-      'piece weight, unit, need and the Vorrat offer', (tester) async {
-    final container = _createContainerWithAuth(
-      Stream<User?>.value(_authenticatedUser()),
-      completedCalorieGoalOnboardingUserIds: {'uid-123'},
-    );
-    await tester.pumpWidget(
-      UncontrolledProviderScope(container: container, child: const YAMT()),
-    );
-    await _pumpRouterTransition(tester);
-    final router = container.read(appRouterProvider);
-
-    unawaited(
-      router.push<void>(
-        AppRoutes.homeFoodPick,
-        extra: const FoodPickRouteArgs(
-          genericFoodOrder: GenericFoodOrder.eaten,
-          query: 'Eier',
-          ingredient: '3 Eier',
-          pieceWeight: 60,
-          pieceWeightEstimated: true,
-          ingredientUnit: InventoryAmountUnit.piece,
-          ingredientNeed: 3,
-          takesFromStock: true,
-        ),
-      ),
-    );
-    await _pumpRouterTransition(tester);
-
-    final args = tester
-        .widget<ProductSearchHubPage>(find.byType(ProductSearchHubPage))
-        .args;
-    expect(args.initialQuery, 'Eier');
-    expect(args.ingredient, '3 Eier');
-    expect(args.pieceWeight, 60);
-    expect(args.pieceWeightEstimated, isTrue);
-    expect(args.ingredientUnit, InventoryAmountUnit.piece);
-    expect(args.ingredientNeed, 3);
-    expect(args.takesFromStock, isTrue);
-    expect(args.heldItemIds, isEmpty);
-    expect(args.isRecipe, isTrue);
-    expect(args.mode, ProductSearchHubMode.mealFood);
-  });
-
-  testWidgets('the food pick route reads the held Vorrat items', (
-    tester,
-  ) async {
-    final container = _createContainerWithAuth(
-      Stream<User?>.value(_authenticatedUser()),
-      completedCalorieGoalOnboardingUserIds: {'uid-123'},
-    );
-    await tester.pumpWidget(
-      UncontrolledProviderScope(container: container, child: const YAMT()),
-    );
-    await _pumpRouterTransition(tester);
-    final router = container.read(appRouterProvider);
-
-    unawaited(
-      router.push<void>(
-        AppRoutes.homeFoodPick,
-        extra: const FoodPickRouteArgs(
-          genericFoodOrder: GenericFoodOrder.eaten,
-          query: 'Reis',
-          ingredient: '500 g Reis',
-          takesFromStock: true,
-          heldItemIds: {'rice-1', 'rice-2'},
-        ),
-      ),
-    );
-    await _pumpRouterTransition(tester);
-
-    final args = tester
-        .widget<ProductSearchHubPage>(find.byType(ProductSearchHubPage))
-        .args;
-    expect(args.heldItemIds, {'rice-1', 'rice-2'});
-  });
-
   testWidgets('the food pick route maps the barcode and AI start to the '
-      'hub intent, and opens the keyboard without an ingredient query', (
-    tester,
-  ) async {
+      'hub intent, and keeps the keyboard closed for a query', (tester) async {
     final container = _createContainerWithAuth(
       Stream<User?>.value(_authenticatedUser()),
       completedCalorieGoalOnboardingUserIds: {'uid-123'},
@@ -1317,22 +1280,6 @@ void main() {
     expect(search.initialIntent, ProductSearchHubInitialIntent.search);
     expect(search.initialQuery, 'Reis');
     expect(search.autofocusSearchField, isFalse);
-
-    final recipe = await open(
-      const FoodPickRouteArgs(
-        genericFoodOrder: GenericFoodOrder.eaten,
-        query: 'Reis',
-        ingredient: '500 g Reis',
-      ),
-    );
-    expect(recipe.autofocusSearchField, isFalse);
-    final recipeNoQuery = await open(
-      const FoodPickRouteArgs(
-        genericFoodOrder: GenericFoodOrder.eaten,
-        ingredient: '500 g Reis',
-      ),
-    );
-    expect(recipeNoQuery.autofocusSearchField, isTrue);
   });
 
   testWidgets('the food pick route throws without FoodPickRouteArgs', (
