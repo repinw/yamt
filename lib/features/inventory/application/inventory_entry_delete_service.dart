@@ -82,7 +82,8 @@ class InventoryEntryDeleteService {
       return false;
     }
     try {
-      return inventoryStockInVorrat(named, await _items.readAll()).isNotEmpty;
+      final items = await _items.readAllForChange();
+      return inventoryStockInVorrat(named, items).isNotEmpty;
     } on Object catch (error, stackTrace) {
       log(
         'Could not check whether entry ${entry.id} took stock.',

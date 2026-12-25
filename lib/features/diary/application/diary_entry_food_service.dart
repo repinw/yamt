@@ -48,7 +48,7 @@ class DiaryEntryFoodService {
     if (itemId == null || itemId.isEmpty) {
       return null;
     }
-    return (await _items.readAll())
+    return (await _items.readAllForChange())
         .where((item) => item.id == itemId)
         .firstOrNull;
   }
