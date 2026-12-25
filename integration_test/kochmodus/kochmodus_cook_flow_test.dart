@@ -96,6 +96,8 @@ void main() {
     await tester.tap(find.byKey(KochmodusVoiceBar.typeKey));
     await harness.idle(tester);
     await tester.enterText(find.byKey(KochmodusTypeSheet.fieldKey), 'Salz');
+    // The button is on from the frame after the typing (K75).
+    await tester.pump();
     await tester.tap(find.byKey(KochmodusTypeSheet.addKey));
     await harness.idle(tester);
     expect(find.text('Salz'), findsOneWidget);
@@ -187,6 +189,8 @@ void main() {
       find.byKey(KochmodusTypeSheet.fieldKey),
       '180 g Zwiebel',
     );
+    // The button is on from the frame after the typing (K75).
+    await tester.pump();
     await tester.tap(find.byKey(KochmodusTypeSheet.addKey));
     await harness.idle(tester);
 

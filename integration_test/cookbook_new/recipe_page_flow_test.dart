@@ -6,12 +6,14 @@ import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/closed_day_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart';
+import 'package:yamt/features/cookbook_new/data/recipe_version_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/'
     'cookbook_remove_flow.dart';
@@ -26,19 +28,11 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_template_tile.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'ingredient_stock_text.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_estimate_line.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_hero.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_ingredient_tile.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_line_nutrition_section.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_line_status_card.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_nutrition_section.dart';
+    'recipe_version_summary.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -50,20 +44,27 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository_contract.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
+import 'package:yamt/features/recipes/data/recipe_last_cook_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
+import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_plan_needs_dialog.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
+import '../../test/features/cookbook_new/acceptance/recipe_page_harness.dart'
+    show textOf;
+import '../../test/features/cookbook_new/acceptance/version_store.dart';
 import '../../test/features/kochmodus/kochmodus_fixtures.dart';
 import '../../test/features/recipes/cook_run_fixtures.dart';
 import '../../test/features/shoppinglist/support/fake_shopping_list_repository.dart';
@@ -78,6 +79,19 @@ import '../../test/helpers/rueckfrage_confirm_dialog_utils.dart';
 
 const _cookPageKey = ValueKey<String>('cook-page');
 const _runPageKey = ValueKey<String>('run-page');
+
+/// The menu "⋯" in the head of the recipe page (R8) and its entries: the
+/// keys of "Bearbeiten" and "Entfernen" are the ones the page has always had.
+const _menuKey = ValueKey<String>('recipe-menu');
+const _removeKey = ValueKey<String>('recipe-remove');
+
+/// Opens the menu "⋯" and taps the entry with [entry].
+Future<void> _tapMenuEntry(WidgetTester tester, Key entry) async {
+  await tester.tap(find.byKey(_menuKey));
+  await tester.pumpAndSettle();
+  await tester.tap(find.byKey(entry));
+  await tester.pumpAndSettle();
+}
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -103,7 +117,10 @@ void main() {
     // Two portions in the recipe, three to cook.
     await tester.tap(find.byKey(RecipePage.morePortionsKey));
     await tester.pumpAndSettle();
-    expect(tester.widget<Text>(find.byKey(RecipePage.portionsKey)).data, '3');
+    expect(
+      tester.widget<Text>(find.byKey(RecipePage.portionsKey)).data,
+      '3 portions',
+    );
 
     await tester.tap(find.byKey(RecipePage.cookKey));
     await tester.pumpAndSettle();
@@ -117,9 +134,8 @@ void main() {
     expect(meals.saved, isEmpty);
   });
 
-  testWidgets('a tap on an ingredient opens "Vorbereiten" at that line', (
-    tester,
-  ) async {
+  testWidgets('while a cooking runs, a tap on an ingredient opens '
+      '"Vorbereiten" at that line', (tester) async {
     final meals = _FakeMealRepository();
     await tester.pumpWidget(
       _app(
@@ -128,6 +144,18 @@ void main() {
           _item('mince', 'Hackfleisch'),
           _item('carrots', 'Karotten'),
         ]),
+        runs: [
+          buildCookRun(
+            id: 'recipe-stew',
+            recipeId: 'stew',
+            portions: 2,
+            lines: [
+              textLine('line-0', '500 g Hackfleisch'),
+              textLine('line-1', '200 g Karotten'),
+              textLine('line-2', 'Salz'),
+            ],
+          ),
+        ],
       ),
     );
     await tester.pumpAndSettle();
@@ -239,20 +267,12 @@ void main() {
     await tester.pumpAndSettle();
     await _openRecipe(tester);
 
-    // One open line of three.
-    expect(find.byKey(RecipeLineStatusCard.cardKey), findsOneWidget);
-    expect(find.text('1 still open'), findsOneWidget);
+    // The portions are the run's and cannot be changed (F1).
     expect(
-      find.textContaining('1 ready · 1 left out · 1 open'),
-      findsOneWidget,
+      tester.widget<Text>(find.byKey(RecipePage.portionsKey)).data,
+      '3 portions',
     );
-    expect(find.byKey(RecipePage.openHintKey), findsOneWidget);
-
-    // The portions are the run's and cannot be changed.
-    expect(tester.widget<Text>(find.byKey(RecipePage.portionsKey)).data, '3');
-    await tester.tap(find.byKey(RecipePage.morePortionsKey));
-    await tester.pumpAndSettle();
-    expect(tester.widget<Text>(find.byKey(RecipePage.portionsKey)).data, '3');
+    expect(find.byKey(RecipePage.morePortionsKey), findsNothing);
 
     // Ready: what the Vorrat food holds; left out; open.
     await tester.scrollUntilVisible(
@@ -263,13 +283,7 @@ void main() {
       of: find.byKey(RecipeIngredientTile.tileKey(index)),
       matching: find.text(text),
     );
-    expect(
-      find.descendant(
-        of: find.byKey(RecipeIngredientTile.tileKey(0)),
-        matching: find.byType(IngredientStockText),
-      ),
-      findsOneWidget,
-    );
+    expect(inTile(0, 'ready'), findsOneWidget);
     expect(inTile(1, 'left out'), findsOneWidget);
     expect(inTile(2, 'open'), findsOneWidget);
 
@@ -277,7 +291,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(RecipePage.cookKey),
-        matching: find.text('Continue'),
+        matching: find.text('Continue preparing'),
       ),
       findsOneWidget,
     );
@@ -290,14 +304,30 @@ void main() {
       _app(
         meals: _FakeMealRepository(),
         inventory: _FakeInventoryRepository([_item('mince', 'Hackfleisch')]),
-        runs: [buildCookRun(id: 'recipe-stew', recipeId: 'stew', portions: 6)],
+        runs: [
+          buildCookRun(
+            id: 'recipe-stew',
+            recipeId: 'stew',
+            portions: 6,
+            lines: [
+              // The run was made for 4 portions: 1 kg become 1.5 kg for 6.
+              textLine('line-0', '1 kg Hackfleisch'),
+              textLine('line-1', '200 g Karotten'),
+              textLine('line-2', 'Salz'),
+            ],
+          ),
+        ],
       ),
     );
     await tester.pumpAndSettle();
     await _openRecipe(tester);
 
-    // Two portions in the recipe, six in the run: 500 g become 1.5 kg.
-    expect(tester.widget<Text>(find.byKey(RecipePage.portionsKey)).data, '6');
+    // Two portions in the recipe, six in the run: the row shows what this
+    // cooking takes (R1).
+    expect(
+      tester.widget<Text>(find.byKey(RecipePage.portionsKey)).data,
+      '6 portions',
+    );
     await tester.scrollUntilVisible(
       find.byKey(RecipeIngredientTile.tileKey(0)),
       100,
@@ -305,7 +335,7 @@ void main() {
     expect(
       find.descendant(
         of: find.byKey(RecipeIngredientTile.tileKey(0)),
-        matching: find.textContaining('1.5 kg'),
+        matching: find.textContaining('1.5 kg', findRichText: true),
       ),
       findsOneWidget,
     );
@@ -377,8 +407,12 @@ void main() {
     await _openRecipe(tester, vorlage: true);
 
     expect(find.byKey(RecipeIngredientTile.tileKey(0)), findsOneWidget);
-    // A Vorlage is combined from Vorrat foods, so the editor has no entry.
+    // A Vorlage is combined from Vorrat foods, so the menu has no entry.
+    await tester.tap(find.byKey(_menuKey));
+    await tester.pumpAndSettle();
     expect(find.byKey(RecipePage.editKey), findsNothing);
+    await tester.tapAt(const Offset(1, 1));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(RecipePage.cookKey));
     await tester.pumpAndSettle();
 
@@ -401,9 +435,7 @@ void main() {
     await tester.pumpAndSettle();
     await _openRecipe(tester);
 
-    await tester.scrollUntilVisible(find.byKey(RecipePage.editKey), 100);
-    await tester.tap(find.byKey(RecipePage.editKey));
-    await tester.pumpAndSettle();
+    await _tapMenuEntry(tester, RecipePage.editKey);
 
     expect(find.byType(RecipeEditorPage), findsOneWidget);
   });
@@ -423,8 +455,7 @@ void main() {
     await tester.pumpAndSettle();
     await _openRecipe(tester);
 
-    await tester.tap(find.byKey(RecipeHero.removeKey));
-    await tester.pumpAndSettle();
+    await _tapMenuEntry(tester, _removeKey);
     await tapDeed(tester);
     await tester.pumpAndSettle();
 
@@ -614,7 +645,7 @@ void main() {
     expect(shopping.savedItems, isEmpty);
   });
 
-  testWidgets('"Bearbeiten" is gone while the recipe has a cook run', (
+  testWidgets('"Bearbeiten" stays on while the recipe has a cook run (F16)', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -628,12 +659,10 @@ void main() {
     await _openRecipe(tester);
 
     expect(find.byType(RecipePage), findsOneWidget);
-    // The ingredients are on screen, but not their "Bearbeiten".
-    await tester.scrollUntilVisible(
-      find.byKey(RecipeIngredientTile.tileKey(0)),
-      100,
-    );
-    expect(find.byKey(RecipePage.editKey), findsNothing);
+    // The menu "⋯" holds "Bearbeiten"; it opens "Für dieses Kochen ändern"
+    // then, a page of its own.
+    await _tapMenuEntry(tester, RecipePage.editKey);
+    expect(find.byType(RecipePage), findsNothing);
   });
 
   testWidgets('a recipe without a fitting estimate costs one AI call across '
@@ -696,30 +725,22 @@ void main() {
 
     expect(find.byType(RecipePage), findsOneWidget);
     expect(client.calls, 1);
-    // The header keeps the place of the values while the AI works.
-    expect(find.byKey(RecipeEstimateLine.waitKey), findsOneWidget);
-    expect(find.byKey(RecipeEstimateLine.lineKey), findsNothing);
+    // The values line keeps its place with a waiting text while the AI works
+    // (F17).
+    expect(find.text('Nutrition is being estimated …'), findsOneWidget);
+    expect(find.byKey(RecipeVersionSummary.valuesKey), findsNothing);
 
     client.release();
     await _pumpWhileEstimating(tester);
     await tester.pumpAndSettle();
     expect(client.calls, 1);
     expect(templates.templates.single.recipeEstimate?.kcal, 420);
-    // The values replace the place, and the food label comes with them.
-    expect(find.byKey(RecipeEstimateLine.waitKey), findsNothing);
-    expect(find.byKey(RecipeEstimateLine.lineKey), findsOneWidget);
-    // The food label stands behind "Nährwerte im Detail", closed at first.
-    expect(find.byKey(RecipeNutritionSection.labelKey), findsNothing);
-    await tester.scrollUntilVisible(
-      find.byKey(RecipeNutritionSection.toggleKey),
-      200,
-    );
-    // Clear of the lower edge, so the tap hits it.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(RecipeNutritionSection.toggleKey));
-    await tester.pumpAndSettle();
-    expect(find.byKey(RecipeNutritionSection.labelKey), findsOneWidget);
+    // The values replace the waiting text, and the table below the steps
+    // stands open with them (R3, R4).
+    expect(find.text('Nutrition is being estimated …'), findsNothing);
+    expect(find.byKey(RecipeVersionSummary.valuesKey), findsOneWidget);
+    await tester.scrollUntilVisible(find.byType(EatLabelTable), 200);
+    expect(find.byType(EatLabelTable), findsOneWidget);
   });
 
   testWidgets('opening a recipe whose estimate fits, or a Vorlage, starts no '
@@ -818,15 +839,9 @@ void main() {
     await tester.pumpAndSettle();
     await _openRecipe(tester);
 
-    // The food label of one portion stands above the nutrition per
-    // ingredient.
-    final detail = find.byKey(RecipeNutritionSection.toggleKey);
-    await tester.scrollUntilVisible(detail, 200);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
-    await tester.pumpAndSettle();
-    await tester.tap(detail);
-    await tester.pumpAndSettle();
-    final label = find.byKey(RecipeNutritionSection.labelKey);
+    // The table of one portion stands open above the nutrition per
+    // ingredient (R4).
+    final label = find.byType(EatLabelTable);
     await tester.scrollUntilVisible(label, 200);
     expect(label, findsOneWidget);
     final toggle = find.byKey(RecipeLineNutritionSection.toggleKey);
@@ -872,14 +887,104 @@ void main() {
 
     expect(find.byType(RecipePage), findsOneWidget);
     expect(find.byKey(RecipeLineNutritionSection.toggleKey), findsNothing);
-    // The label stands alone then, behind "Nährwerte im Detail".
-    await tester.scrollUntilVisible(detail, 200);
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
-    await tester.pumpAndSettle();
-    await tester.tap(detail);
-    await tester.pumpAndSettle();
+    // The table stands alone then, open.
     await tester.scrollUntilVisible(label, 200);
     expect(label, findsOneWidget);
+  });
+
+  testWidgets('a cooking that changed a line stands under "Wie letztes Mal", '
+      '"Als Fassung merken" keeps it, and the Fassung shows its values', (
+    tester,
+  ) async {
+    final store = await tester.runAsync(VersionStore.open);
+    await tester.runAsync(
+      () => RecipeLastCookRepository(scope: store!.scope).save(
+        RecipeLastCook(
+          recipeId: 'stew',
+          versionId: null,
+          cookedAt: DateTime.utc(2026, 12, 22, 12),
+          cookingId: 'cook-1',
+          runPortions: 2,
+          meals: [
+            RecipeLastCookMeal(
+              mealId: 'cook-1-pan',
+              portions: 2,
+              inPieces: false,
+            ),
+          ],
+          total: const NutritionFacts(
+            kcal: 1200,
+            fat: 40,
+            carbs: 100,
+            protein: 90,
+          ),
+          lines: const [
+            RecipeLastCookLine(
+              text: '500 g Hackfleisch',
+              index: 1,
+              amount: 400,
+              unit: TemplateIngredientUnit.gram,
+              state: RecipeLastCookLineState.taken,
+            ),
+            RecipeLastCookLine(
+              text: '200 g Karotten',
+              index: 2,
+              state: RecipeLastCookLineState.taken,
+            ),
+            RecipeLastCookLine(
+              text: 'Salz',
+              index: 3,
+              state: RecipeLastCookLineState.notWeighed,
+            ),
+          ],
+          steps: const ['Anbraten.', 'Köcheln lassen.'],
+          basePortions: 2,
+        ),
+      ),
+    );
+    await tester.pumpWidget(
+      _app(
+        meals: _FakeMealRepository(),
+        inventory: _FakeInventoryRepository(const []),
+        store: store,
+        locale: const Locale('de'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await _openRecipe(tester);
+    const key = ValueKey<String>.new;
+    expect(find.byKey(key('recipe-keep-version')), findsNothing);
+
+    await tester.tap(find.byKey(key('recipe-version')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(key('recipe-version-last-cook')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(key('recipe-keep-version')), findsOneWidget);
+
+    await tester.tap(find.byKey(key('recipe-keep-version')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(key('recipe-save-sheet')), findsOneWidget);
+    // The sheet's buttons carry no key yet (reported for the builder).
+    await tester.tap(find.text('Als neue Fassung'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byKey(key('recipe-version')),
+        matching: find.textContaining('Fassung 1', findRichText: true),
+      ),
+      findsOneWidget,
+    );
+    final values = find.byKey(key('recipe-values'));
+    expect(textOf(values), startsWith('600 kcal'));
+    expect(
+      find.descendant(
+        of: values,
+        matching: find.textContaining('≈', findRichText: true),
+      ),
+      findsNothing,
+    );
+    expect(find.byKey(key('recipe-keep-version')), findsNothing);
   });
 
   testWidgets('a recipe that is gone says so', (tester) async {
@@ -991,6 +1096,8 @@ Widget _app({
   String? openRecipeId,
   FakeRecipeEstimateClient? estimates,
   List<CookRun> runs = const [],
+  VersionStore? store,
+  Locale locale = const Locale('en'),
 }) {
   final router = GoRouter(
     initialLocation: openRecipeId == null
@@ -1032,6 +1139,14 @@ Widget _app({
 
   final container = ProviderContainer(
     overrides: [
+      if (store != null) ...[
+        recipeVersionRepositoryProvider.overrideWithValue(
+          RecipeVersionRepository(scope: store.scope),
+        ),
+        recipeLastCookRepositoryProvider.overrideWithValue(
+          RecipeLastCookRepository(scope: store.scope),
+        ),
+      ],
       authStateChangesProvider.overrideWith(
         (ref) => Stream.value(FakeSignedInUser('uid-1')),
       ),
@@ -1074,7 +1189,7 @@ Widget _app({
   return UncontrolledProviderScope(
     container: container,
     child: MaterialApp.router(
-      locale: const Locale('en'),
+      locale: locale,
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       routerConfig: router,
