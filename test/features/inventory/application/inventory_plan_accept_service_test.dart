@@ -3,10 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/features/calories/application/calorie_entry_saver.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_delete_result.dart';
+import 'package:yamt/features/calories/domain/calorie_nutrient_details.dart';
 import 'package:yamt/features/inventory/application/inventory_calorie_bridge_flow.dart';
 import 'package:yamt/features/inventory/application/inventory_eat_service.dart';
 import 'package:yamt/features/inventory/application/'
@@ -340,6 +342,60 @@ void main() {
 
     expect(result.missedStock, isTrue);
     expect(saved.single.bundleSourcePreparedMealId, isNull);
+  });
+
+  group('the values of a cooked meal plan', () {
+    const details = CalorieNutrientDetails(
+      per100SaturatedFat: 0.7,
+      per100Sugar: 4.5,
+      per100Fiber: 5,
+      per100Salt: 0.1,
+      atLeast: {Nutrient.fiber},
+    );
+    final valued = _mealPlan().copyWith(nutrientDetails: details);
+
+    void expectKept(CalorieEntry entry) {
+      final kept = entry.nutrientDetails!;
+      expect(kept.per100SaturatedFat, 0.7);
+      expect(kept.per100Sugar, 4.5);
+      expect(kept.per100Fiber, 5);
+      expect(kept.per100Salt, 0.1);
+      expect(kept.atLeast, {Nutrient.fiber});
+    }
+
+    test('stay with the entry when the meal is gone', () async {
+      final result = await service.accept(
+        valued,
+        items: const [],
+        meals: const [],
+      );
+
+      expectKept(result.entry);
+      expectKept(saved.single);
+    });
+
+    test('stay with the entry when the meal has no portions left', () async {
+      final result = await service.accept(
+        valued,
+        items: const [],
+        meals: [_meal(remaining: 0)],
+      );
+
+      expectKept(result.entry);
+    });
+
+    test('undo brings the plan back with them', () async {
+      final entry = valued.copyWith(id: 'entry-1');
+      when(() => deleter.delete(entry, restoreToInventory: true)).thenAnswer(
+        (_) async =>
+            const CalorieEntryDeleteResult.success(restoredToInventory: true),
+      );
+      await plans.deletePlannedEntry('plan-2');
+
+      await service.undo(entry, valued);
+
+      expectKept(plans.plans.singleWhere((plan) => plan.id == 'plan-2'));
+    });
   });
 
   test('a meal with open rows logs the plan without portions', () async {

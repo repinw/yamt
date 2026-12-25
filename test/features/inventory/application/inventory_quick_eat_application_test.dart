@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/features/calories/application/calorie_day_log_service.dart';
 import 'package:yamt/features/calories/application/calorie_overview_revision_provider.dart';
 import 'package:yamt/features/calories/application/last_planned_day_provider.dart';
@@ -19,6 +20,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_pot_weighing.dart';
 
 import '../../../helpers/memory_app_preferences.dart';
+import '../../../support/prepared_meal_test_data.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 
@@ -292,6 +294,80 @@ void main() {
     expect(saved, isNull);
     expect(plans.plans, isEmpty);
     expect(commitStore.committed, isEmpty);
+  });
+
+  group('the values of a cooked meal', () {
+    // Reis 200 g lists every label value, Tomatensauce 300 g none of them.
+    final rice = labeledIngredientTestData(
+      labeledFoodTestData(
+        id: 'rice',
+        name: 'Reis',
+        grams: 1000,
+        label: riceLabelTestData,
+      ),
+      200,
+    );
+    final sauce = labeledIngredientTestData(
+      labeledFoodTestData(
+        id: 'sauce',
+        name: 'Tomatensauce',
+        grams: 500,
+        label: sauceLabelTestData,
+      ),
+      300,
+    );
+    final pan = labeledMealTestData(
+      ingredients: [rice, sauce],
+      totalPortions: 2,
+    );
+
+    void expectHalfOfThePan(CalorieEntry entry) {
+      final details = entry.nutrientDetails!;
+      // Half of 200 g Reis: 0.5 g saturated fat, 1 g sugar, 2 g fibre,
+      // 0.25 g salt; the sauce lists none of them, so they are minimums.
+      expect(details.per100SaturatedFat, closeTo(0.5, 1e-9));
+      expect(details.per100Sugar, closeTo(1, 1e-9));
+      expect(details.per100Fiber, closeTo(2, 1e-9));
+      expect(details.per100Salt, closeTo(0.25, 1e-9));
+      expect(details.atLeast, {
+        Nutrient.saturatedFat,
+        Nutrient.sugar,
+        Nutrient.fiber,
+        Nutrient.salt,
+      });
+    }
+
+    test('reach the entry that eating a portion saves', () async {
+      final commitStore = _FakeCommitStore();
+      final application = _application(commitStore: commitStore);
+
+      await application.consumePreparedMeal(
+        meal: pan,
+        consumedPortions: 1,
+        mealType: MealType.lunch,
+        loggedDay: DateTime(2026, 9, 19),
+      );
+
+      expectHalfOfThePan(commitStore.committed.single);
+    });
+
+    test('reach every plan of a meal planned for several days', () async {
+      final plans = FakePlannedEntryRepository();
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final application = _application(plans: plans, container: container);
+
+      final saved = await application.planPreparedMealOnDays(
+        meal: pan,
+        consumedPortions: 1,
+        mealType: MealType.dinner,
+        days: [DateTime(2026, 9, 20), DateTime(2026, 9, 22)],
+      );
+
+      expect(saved, hasLength(2));
+      saved!.forEach(expectHalfOfThePan);
+      plans.plans.forEach(expectHalfOfThePan);
+    });
   });
 
   group('planPreparedMealOnDays', () {
