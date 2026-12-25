@@ -810,9 +810,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   found by search again, also when the step is opened again later from
   "Offen". Until the step is saved the meal is open like a
   pot from a Vorlage. The grey "Mahlzeit ins Tagebuch"
-  saves one combined diary entry named "A + B" instead. The entry keeps a
-  value such as sugar only when every food lists it, since the diary cannot
-  mark a minimum. The entry and every stock change are written together. A
+  saves one combined diary entry named "A + B" instead. The entry keeps
+  saturated and polyunsaturated fat, sugar, fiber and salt; a value that some
+  food does not list stays, marked as a minimum. The entry and every stock change are written together. A
   combined entry cannot change its amount or be eaten again; deleting it
   can return the stock of every food.
   While other foods are picked, the Item card hides "Bearbeiten". A food found by search skips the

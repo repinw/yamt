@@ -634,7 +634,9 @@ Inventory currently has explicit dependencies on:
 - `calories` for meal type, calorie entry handoff, and prepared meal calorie
   logging. `application/inventory_calorie_nutrient_details.dart` maps an
   item's label nutrients into the calories `CalorieNutrientDetails` so logged
-  entries keep them.
+  entries keep them. `calorieNutrientDetailsOfMeal` does the same for the
+  entry or plan of a cooked or combined meal, with the values some food does
+  not list marked as minimums (`atLeast`).
 - `shoppinglist` for add-to-shopping-list actions from inventory rows.
 - `recipes` for template ingredient parsing.
 
