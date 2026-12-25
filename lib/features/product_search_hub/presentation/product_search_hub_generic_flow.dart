@@ -34,6 +34,7 @@ Future<void> collectProductSearchGenericRow({
   required ProductSearchHubRouteArgs args,
   required ProductSearchRow row,
   required GenericFood food,
+  required String rowName,
 }) async {
   final collection = ProviderScope.containerOf(
     context,
@@ -61,6 +62,7 @@ Future<void> collectProductSearchGenericRow({
       ),
       amount,
     ),
+    rowName: rowName,
   );
 }
 

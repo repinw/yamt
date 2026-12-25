@@ -12,6 +12,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_same_food_service.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/'
+    'product_search_collection_bar.dart';
 
 import 'collect_scenario.dart';
 import 'r3_rows_helpers.dart';
@@ -163,5 +165,83 @@ void main() {
     expect(find.text('Apfel'), findsWidgets, reason: 'and Apfel');
     _expectButtons(_save, enabled: true);
     _expectButtons(find.text('Planen'), enabled: true);
+  });
+
+  // K24 (review 2026-12-25): the bar names the food taken last as ITS row
+  // showed it. A tapped row whose lookup still runs takes nothing yet.
+  Future<_HeldVorrat> openWhileRowLooksUp(WidgetTester tester) async {
+    final vorrat = _HeldVorrat();
+    await openCollecting(
+      tester,
+      essen,
+      hits: [
+        foodHit(
+          'Birne',
+          brand: 'Pomona',
+          serving: 145,
+          nutrition: fullLabel(55),
+        ),
+        foodHit(
+          'Skyr',
+          brand: 'Vergro',
+          code: _heldCode,
+          serving: 150,
+          nutrition: fullLabel(63),
+        ),
+        foodHit(
+          'Apfel',
+          brand: 'Gutfried',
+          serving: 90,
+          nutrition: fullLabel(58),
+        ),
+      ],
+      moreOverrides: <Override>[
+        inventorySameFoodServiceProvider.overrideWithValue(vorrat),
+      ],
+    );
+    await typeSearch(tester, 'Birne');
+    await collect(tester, 'Pomona');
+    await typeSearch(tester, 'Skyr');
+    await tester.tap(rowOf('Vergro'));
+    await tester.pump(const Duration(milliseconds: 300));
+    await typeSearch(tester, 'Apfel');
+    await tester.tap(plusOf('Gutfried'));
+    await settle(tester);
+    expect(barOf(2), findsWidgets, reason: 'Apfel joined at once');
+    expect(
+      find.text(barText('Gutfried', '90 g')),
+      findsOneWidget,
+      reason: 'the bar names Gutfried, the food taken last',
+    );
+    vorrat.held.complete(const []);
+    await settle(tester);
+    expect(find.text('Hinzufügen'), findsOneWidget, reason: 'the page opened');
+    return vorrat;
+  }
+
+  final inTheBar = find.descendant(
+    of: find.byType(ProductSearchCollectionBar),
+    matching: find.textContaining('Vergro'),
+  );
+
+  searchTest('K24: the page of a row tap closed with back: the bar still names '
+      'Gutfried, never Vergro', (tester) async {
+    await openWhileRowLooksUp(tester);
+    await phoneBack(tester);
+
+    expect(barOf(2), findsWidgets, reason: 'nothing came from the page');
+    expect(find.text(barText('Gutfried', '90 g')), findsOneWidget);
+    expect(inTheBar, findsNothing, reason: 'Vergro stands nowhere in the bar');
+  });
+
+  searchTest('K24: the page of the row tap confirmed with "Hinzufügen": count '
+      '3, the bar names Vergro', (tester) async {
+    await openWhileRowLooksUp(tester);
+    await tester.tap(find.text('Hinzufügen'));
+    await settle(tester);
+
+    expect(barOf(3), findsWidgets, reason: 'Vergro joined');
+    expect(inTheBar, findsOneWidget, reason: 'the bar names Vergro');
+    expect(find.textContaining('Gutfried, '), findsNothing);
   });
 }

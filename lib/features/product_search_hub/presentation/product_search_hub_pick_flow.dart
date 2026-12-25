@@ -37,6 +37,7 @@ Future<InventoryReceiptManualProductResult?> completeProductSearchHubPick({
   required void Function([Object? result]) close,
   CollectedMeasure? typed,
   String? newKey,
+  String? rowName,
   bool offersMore = false,
 }) async {
   if (args.mode == ProductSearchHubMode.selection) {
@@ -77,6 +78,7 @@ Future<InventoryReceiptManualProductResult?> completeProductSearchHubPick({
       args: args,
       result: reviewed.result,
       newKey: newKey,
+      rowName: rowName,
       typed: typed,
     );
   }
