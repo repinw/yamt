@@ -11,7 +11,8 @@ part of 'diary_day_dashboard_controller.dart';
 /// Shows and caches the render-ready diary dashboard for one day.
 ///
 /// The live data loads again by itself when one of its inputs changes; this
-/// controller shows what it delivers.
+/// controller shows what it delivers. When the macro goal settings change, it
+/// shows the day again without loading again.
 
 @ProviderFor(DiaryDayDashboardController)
 final diaryDayDashboardControllerProvider =
@@ -20,14 +21,16 @@ final diaryDayDashboardControllerProvider =
 /// Shows and caches the render-ready diary dashboard for one day.
 ///
 /// The live data loads again by itself when one of its inputs changes; this
-/// controller shows what it delivers.
+/// controller shows what it delivers. When the macro goal settings change, it
+/// shows the day again without loading again.
 final class DiaryDayDashboardControllerProvider
     extends
         $NotifierProvider<DiaryDayDashboardController, DiaryDayDashboardState> {
   /// Shows and caches the render-ready diary dashboard for one day.
   ///
   /// The live data loads again by itself when one of its inputs changes; this
-  /// controller shows what it delivers.
+  /// controller shows what it delivers. When the macro goal settings change, it
+  /// shows the day again without loading again.
   DiaryDayDashboardControllerProvider._({
     required DiaryDayDashboardControllerFamily super.from,
     required DateTime super.argument,
@@ -74,12 +77,13 @@ final class DiaryDayDashboardControllerProvider
 }
 
 String _$diaryDayDashboardControllerHash() =>
-    r'f83c9848f5aa445d20c99aa6e75d3237f9c28c09';
+    r'0860e4cb6e5891f22dabd5b03075fdef720483e1';
 
 /// Shows and caches the render-ready diary dashboard for one day.
 ///
 /// The live data loads again by itself when one of its inputs changes; this
-/// controller shows what it delivers.
+/// controller shows what it delivers. When the macro goal settings change, it
+/// shows the day again without loading again.
 
 final class DiaryDayDashboardControllerFamily extends $Family
     with
@@ -102,7 +106,8 @@ final class DiaryDayDashboardControllerFamily extends $Family
   /// Shows and caches the render-ready diary dashboard for one day.
   ///
   /// The live data loads again by itself when one of its inputs changes; this
-  /// controller shows what it delivers.
+  /// controller shows what it delivers. When the macro goal settings change, it
+  /// shows the day again without loading again.
 
   DiaryDayDashboardControllerProvider call(DateTime selectedDay) =>
       DiaryDayDashboardControllerProvider._(argument: selectedDay, from: this);
@@ -114,7 +119,8 @@ final class DiaryDayDashboardControllerFamily extends $Family
 /// Shows and caches the render-ready diary dashboard for one day.
 ///
 /// The live data loads again by itself when one of its inputs changes; this
-/// controller shows what it delivers.
+/// controller shows what it delivers. When the macro goal settings change, it
+/// shows the day again without loading again.
 
 abstract class _$DiaryDayDashboardController
     extends $Notifier<DiaryDayDashboardState> {

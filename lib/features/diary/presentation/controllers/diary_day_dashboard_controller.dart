@@ -11,6 +11,7 @@ import 'package:yamt/features/calories/application/calorie_week_overview_provide
 import 'package:yamt/features/calories/application/daily_nutrition_target_resolver_service.dart';
 import 'package:yamt/features/calories/application/day_budget.dart';
 import 'package:yamt/features/calories/application/diary_today_provider.dart';
+import 'package:yamt/features/calories/application/macro_goal_settings_controller.dart';
 import 'package:yamt/features/diary/application/diary_day_dashboard_data.dart';
 import 'package:yamt/features/diary/application/'
     'diary_day_dashboard_live_data_provider.dart';
@@ -26,7 +27,8 @@ part 'diary_day_dashboard_controller.g.dart';
 /// Shows and caches the render-ready diary dashboard for one day.
 ///
 /// The live data loads again by itself when one of its inputs changes; this
-/// controller shows what it delivers.
+/// controller shows what it delivers. When the macro goal settings change, it
+/// shows the day again without loading again.
 @riverpod
 class DiaryDayDashboardController extends _$DiaryDayDashboardController {
   @override
@@ -65,6 +67,18 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
 
     if (userId != null) {
       final liveData = diaryDayDashboardLiveDataProvider(normalizedDay);
+      // A widget that resumes can flush a provider in its build.
+      void show(AsyncValue<DiaryDayDashboardLiveData> next) => unawaited(
+        Future<void>.microtask(
+          () => _show(
+            next,
+            day: normalizedDay,
+            userId: userId,
+            preferences: preferences,
+            cacheRepository: cacheRepository,
+          ),
+        ),
+      );
       // Started after the build in progress: a day that opens loads its week
       // overview from the server once, for edits from another device. The
       // listener also hears the value that is there already.
@@ -73,21 +87,12 @@ class DiaryDayDashboardController extends _$DiaryDayDashboardController {
           if (!ref.mounted) return;
           ref
             ..invalidate(calorieWeekOverviewForWindowProvider(normalizedDay))
+            ..listen(liveData, (_, next) => show(next), fireImmediately: true)
+            // The macro targets follow these settings, which load nothing
+            // else again.
             ..listen(
-              liveData,
-              // A widget that resumes can flush the live data in its build.
-              (_, next) => unawaited(
-                Future<void>.microtask(
-                  () => _show(
-                    next,
-                    day: normalizedDay,
-                    userId: userId,
-                    preferences: preferences,
-                    cacheRepository: cacheRepository,
-                  ),
-                ),
-              ),
-              fireImmediately: true,
+              macroGoalSettingsControllerProvider,
+              (_, _) => show(ref.read(liveData)),
             );
         }),
       );

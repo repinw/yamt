@@ -39,6 +39,10 @@ class DiaryBalanceCardData {
 
   /// Practice day data, when shown before a future goal starts.
   final DiaryBalanceNotCountingDayData? practiceDay;
+
+  /// The daily numbers the card shows, whether or not the day counts.
+  DiaryDailyBalanceMetrics get daily =>
+      loadedMetrics?.daily ?? practiceDay?.daily ?? scheduledRestart!.daily;
 }
 
 /// A day that can be tracked but does not count yet: a practice day before

@@ -77,4 +77,4 @@ final class DiaryHomeWidgetSummaryProvider
 }
 
 String _$diaryHomeWidgetSummaryHash() =>
-    r'e1d2bf31567cc5c4d53a4588e63ac77b99a3eea0';
+    r'2e1ff78189c702b7deb873896197c553d0caaf93';
