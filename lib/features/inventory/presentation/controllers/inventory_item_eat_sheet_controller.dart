@@ -161,8 +161,8 @@ class InventoryItemEatSheetController
     return true;
   }
 
-  /// Deletes the user's own portion [name]. When the number counted it, the
-  /// amount stays and counts the unit. Returns false when deleting failed.
+  /// Deletes the user's own portion [name] and keeps the amount. Returns
+  /// false when deleting failed.
   Future<bool> deletePortion(String name) async {
     final service = ref.read(inventoryServingSuggestionServiceProvider);
     try {
@@ -180,20 +180,7 @@ class InventoryItemEatSheetController
       return false;
     }
     if (!ref.mounted) return true;
-    final kept = state.portion?.name == name ? withUnit(state) : state;
-    final learned = kept.learned;
-    state = withLearned(
-      kept.copyWith(didEditAmount: true),
-      GlobalFoodServingSuggestionSet(
-        personalSuggestion: learned.personalSuggestion,
-        globalSuggestions: learned.globalSuggestions,
-        ownPortions: [
-          for (final portion in learned.ownPortions)
-            if (portion.label?.trim().toLowerCase() != name.toLowerCase())
-              portion,
-        ],
-      ),
-    );
+    state = withoutOwnPortion(state, name);
     return true;
   }
 

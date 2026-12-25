@@ -1816,6 +1816,12 @@ abstract class AppLocalizations {
   /// **'Delete “{name}”?'**
   String eatDockDeletePortionQuestion(String name);
 
+  /// Sentence under the title of the dialog that deletes a remembered portion from the eat dock; the diary entries stay.
+  ///
+  /// In en, this message translates to:
+  /// **'We take the portion off your list. Your diary stays as it is.'**
+  String get eatDockDeletePortionConsequence;
+
   /// Confirm button that deletes a remembered portion from the eat dock.
   ///
   /// In en, this message translates to:

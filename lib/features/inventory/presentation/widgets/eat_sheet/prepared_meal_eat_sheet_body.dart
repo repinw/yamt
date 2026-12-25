@@ -84,7 +84,7 @@ class _PreparedMealEatSheetBodyState
   final _amount = EatSheetTextField();
 
   /// Whether the pot was judged too light, once its weight was typed. It
-  /// stays until a weight heavier than the empty pot.
+  /// stays until a weight heavier than the empty pot, or an empty field.
   var _isPotTooLightShown = false;
 
   PreparedMealEatSheetController get _controller =>
@@ -106,7 +106,7 @@ class _PreparedMealEatSheetBodyState
   Widget build(BuildContext context) {
     ref.listen(_provider, (_, next) {
       _syncText(next);
-      if (next.freshPotNetWeight != null) _isPotTooLightShown = false;
+      if (!next.isPotTooLight) _isPotTooLightShown = false;
     });
     PreparedMealGoneFlow.closeWhenGone(ref, context, widget.meal.id);
     final l10n = AppLocalizations.of(context)!;
@@ -252,10 +252,7 @@ class _PreparedMealEatSheetBodyState
           )
         else if (state.components.isNotEmpty)
           EatIngredientList(
-            ingredients: [
-              for (final (:component, :amount) in state.components)
-                eatMealIngredient(l10n, icons, component, amount: amount),
-            ],
+            ingredients: eatMealIngredients(l10n, icons, state.components),
           ),
       ],
     );

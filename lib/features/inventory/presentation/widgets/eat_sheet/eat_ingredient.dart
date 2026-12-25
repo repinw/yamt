@@ -18,6 +18,7 @@ class EatIngredient {
     this.onTap,
     this.onAmountTap,
     this.onRemove,
+    this.removeKey,
     this.removeTooltip,
     this.isOpen = false,
     this.editor,
@@ -59,6 +60,9 @@ class EatIngredient {
 
   /// Takes the food out.
   final VoidCallback? onRemove;
+
+  /// Key of the button of [onRemove]; without one it is named after [id].
+  final Key? removeKey;
 
   /// Tooltip of the button of [onRemove].
   final String? removeTooltip;

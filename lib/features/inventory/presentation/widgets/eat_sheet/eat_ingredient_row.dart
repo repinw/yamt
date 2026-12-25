@@ -263,7 +263,9 @@ class EatIngredientRow extends StatelessWidget {
     return onRemove == null
         ? null
         : IconButton(
-            key: Key('eat_ingredient_remove_${ingredient.id}'),
+            key:
+                ingredient.removeKey ??
+                Key('eat_ingredient_remove_${ingredient.id}'),
             tooltip: ingredient.removeTooltip,
             onPressed: onRemove,
             icon: Icon(

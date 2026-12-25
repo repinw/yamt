@@ -91,6 +91,33 @@ InventoryItemEatSheetState withUnit(InventoryItemEatSheetState state) {
   );
 }
 
+/// [state] without the user's portion [name]. When the number counted it,
+/// the amount stays and counts the unit. When the last weight of a piece goes
+/// with it, the number counts the pieces again.
+InventoryItemEatSheetState withoutOwnPortion(
+  InventoryItemEatSheetState state,
+  String name,
+) {
+  final kept = state.portion?.name == name ? withUnit(state) : state;
+  final learned = kept.learned;
+  final next = withLearned(
+    kept.copyWith(didEditAmount: true),
+    GlobalFoodServingSuggestionSet(
+      personalSuggestion: learned.personalSuggestion,
+      globalSuggestions: learned.globalSuggestions,
+      ownPortions: [
+        for (final portion in learned.ownPortions)
+          if (portion.label?.trim().toLowerCase() != name.toLowerCase())
+            portion,
+      ],
+    ),
+  );
+  final pieces = state.pieces;
+  return state.unit != null && next.unit == null && pieces != null
+      ? next.copyWith(numberText: next.formatNumber(pieces))
+      : next;
+}
+
 /// [state] with [amount] of the unit, such as all that is left. Pieces of a
 /// known weight that are given as pieces are counted in that weight.
 InventoryItemEatSheetState withAmount(

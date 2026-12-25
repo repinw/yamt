@@ -75,15 +75,10 @@ class EatMealIngredientsBox extends ConsumerWidget {
     final onUnassign = this.onUnassign;
     return EatIngredientList(
       key: const Key('eat_meal_ingredients_box'),
-      ingredients: [
+      ingredients: eatMealIngredients(l10n, icons, [
         for (final component in meal.components)
-          eatMealIngredient(
-            l10n,
-            icons,
-            component,
-            onRemove: onUnassign == null ? null : () => onUnassign(component),
-          ),
-      ],
+          (component: component, amount: null),
+      ], onRemove: onUnassign),
       footer: [
         for (final ingredient in meal.pendingRecipeIngredients)
           EatMealMissingRow(
@@ -113,12 +108,38 @@ class EatMealIngredientsBox extends ConsumerWidget {
       action == null ? null : () => action(row);
 }
 
+/// The rows of list A for [parts] of a meal, each as [eatMealIngredient]
+/// makes it. A Vorrat item that is several foods of the meal gives each of
+/// its rows an id of its own. [onRemove] takes a food out again.
+List<EatIngredient> eatMealIngredients(
+  AppLocalizations l10n,
+  KnownItemIcons icons,
+  List<({PreparedMealComponent component, double? amount})> parts, {
+  ValueChanged<PreparedMealComponent>? onRemove,
+}) {
+  final ids = eatRowIds([
+    for (final part in parts) part.component.inventoryItemId,
+  ]);
+  return [
+    for (final (index, (:component, :amount)) in parts.indexed)
+      eatMealIngredient(
+        l10n,
+        icons,
+        component,
+        rowId: ids[index],
+        amount: amount,
+        onRemove: onRemove == null ? null : () => onRemove(component),
+      ),
+  ];
+}
+
 /// The row of list A for [component] of a meal, with [amount] of it in place
 /// of its whole amount. An ingredient whose label lacks values says so.
 EatIngredient eatMealIngredient(
   AppLocalizations l10n,
   KnownItemIcons icons,
   PreparedMealComponent component, {
+  String? rowId,
   double? amount,
   VoidCallback? onRemove,
 }) {
@@ -132,7 +153,7 @@ EatIngredient eatMealIngredient(
         null => null,
       };
   return EatIngredient(
-    id: itemId,
+    id: rowId ?? itemId,
     food: eatFoodPicture(
       component.name,
       imageUrl: component.imageUrl,
@@ -151,6 +172,7 @@ EatIngredient eatMealIngredient(
         : null,
     noteKey: EatMealIngredientsBox.incompleteKey(itemId),
     onRemove: onRemove,
+    removeKey: EatMealIngredientsBox.unassignKey(itemId),
     removeTooltip: l10n.preparedMealUnassignAction,
   );
 }

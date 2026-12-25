@@ -69,7 +69,7 @@ String? _brandLine(AppLocalizations l10n, CalorieEntry entry) {
   if (entry.isCombined) {
     return l10n.caloriesCombinedEntryLabel;
   }
-  return entry.isBundle ? l10n.preparedMealSectionTitle : null;
+  return entry.isBundle ? l10n.eatPageMealTitle : null;
 }
 
 /// The nutrition label of a diary entry or plan, for the eaten amount.

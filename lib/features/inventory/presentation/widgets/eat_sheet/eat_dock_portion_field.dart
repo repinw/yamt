@@ -4,8 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/widgets/app_confirm_dialog.dart';
-import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_amount.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_portion_list.dart';
@@ -39,8 +38,12 @@ class EatDockPortionField extends StatefulWidget {
 class _EatDockPortionFieldState extends State<EatDockPortionField> {
   final _list = OverlayPortalController();
   final _link = LayerLink();
+  var _hasDeleteFailed = false;
 
-  void _toggle() => setState(_list.toggle);
+  void _toggle() => setState(() {
+    _hasDeleteFailed = false;
+    _list.toggle();
+  });
 
   void _pick(VoidCallback pick) {
     setState(_list.hide);
@@ -48,24 +51,23 @@ class _EatDockPortionFieldState extends State<EatDockPortionField> {
   }
 
   /// Asks, then deletes the portion of [row]. The list stays open (K147).
+  /// A failed delete says so in the list, which opens again for it.
   Future<void> _askThenDelete(EatDockRow row) async {
     final delete = row.delete!;
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showAppConfirmDialog(
+    final confirmed = await askConfirmation(
       context,
       title: l10n.eatDockDeletePortionQuestion(row.label),
       deed: l10n.eatDockDeletePortionAction,
-      safe: l10n.inventoryReceiptReviewCancelAction,
+      consequence: l10n.eatDockDeletePortionConsequence,
     );
     if (!confirmed || !mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    if (await delete.run()) return;
-    if (messenger.mounted) {
-      messenger.showAppSnackBar(
-        l10n.eatDockDeleteFailed,
-        tone: AppSnackBarTone.error,
-      );
-    }
+    setState(() => _hasDeleteFailed = false);
+    if (await delete.run() || !mounted) return;
+    setState(() {
+      _hasDeleteFailed = true;
+      _list.show();
+    });
   }
 
   @override
@@ -149,6 +151,9 @@ class _EatDockPortionFieldState extends State<EatDockPortionField> {
           child: TextFieldTapRegion(
             child: EatDockPortionList(
               rows: widget.rows,
+              errorText: _hasDeleteFailed
+                  ? AppLocalizations.of(context)!.eatDockDeleteFailed
+                  : null,
               width: field.size.width,
               maxWidth: math.max(field.size.width, end.dx - AppSpacing.md),
               // Room for one portion above "+ Neue Portion".

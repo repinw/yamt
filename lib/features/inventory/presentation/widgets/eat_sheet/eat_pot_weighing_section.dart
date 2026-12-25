@@ -47,7 +47,8 @@ class EatPotWeighingSection extends StatefulWidget {
   /// Grams of food in the pot after the weighing, or null without one.
   final int? netWeight;
 
-  /// Whether the line that the weight is not above the empty pot shows.
+  /// Whether the line that the weight is not above the empty pot shows, in
+  /// the place of the reminder.
   final bool showsError;
 
   /// Whether the last weighing is too old to trust.
@@ -115,7 +116,14 @@ class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.xs,
       children: [
-        if (widget.showsReminder && net == null)
+        // The line that the weight is too light takes the place of the
+        // reminder, so the dock does not grow over the head.
+        if (net == null && widget.showsError)
+          Text(
+            l10n.eatPotTooLight,
+            style: textTheme.bodySmall?.copyWith(color: colors.low),
+          )
+        else if (net == null && widget.showsReminder)
           Text(
             l10n.eatPotWeighReminder,
             key: EatPotWeighingSection.reminderKey,
@@ -167,11 +175,7 @@ class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
         if (net != null) ...[
           Text(l10n.eatPotNetWeight(widget.tareWeight, net), style: muted),
           Text(l10n.eatPotTakeOutHint, style: muted),
-        ] else if (widget.showsError)
-          Text(
-            l10n.eatPotTooLight,
-            style: textTheme.bodySmall?.copyWith(color: colors.low),
-          ),
+        ],
       ],
     );
   }

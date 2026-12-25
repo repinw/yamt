@@ -690,6 +690,10 @@
       }
     }
   },
+  "eatDockDeletePortionConsequence": "Wir nehmen die Portion aus deiner Liste. Dein Tagebuch bleibt, wie es ist.",
+  "@eatDockDeletePortionConsequence": {
+    "description": "Sentence under the title of the dialog that deletes a remembered portion from the eat dock; the diary entries stay."
+  },
   "eatDockDeletePortionAction": "Löschen",
   "@eatDockDeletePortionAction": {
     "description": "Confirm button that deletes a remembered portion from the eat dock."
