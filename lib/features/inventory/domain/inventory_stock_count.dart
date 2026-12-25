@@ -125,3 +125,14 @@ bool isOnePieceOf(InventoryItem item, double amount) =>
           (portion) => portion.counted && portion.amount == amount,
         ) ??
         false);
+
+/// The pieces that one portion of [amount] of [item] takes from a stock of
+/// pieces whose piece weighs [pieceWeight]: one when the portion is a piece
+/// itself or no weight is known, else as many as it weighs.
+double piecesOfPortion(
+  InventoryItem item,
+  double amount,
+  double? pieceWeight,
+) => pieceWeight == null || isOnePieceOf(item, amount)
+    ? 1
+    : amount / pieceWeight;

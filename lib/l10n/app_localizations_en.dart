@@ -1159,6 +1159,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get eatDockDeletePortionConsequence =>
+      'We take the portion off your list. Your diary stays as it is.';
+
+  @override
   String get eatDockDeletePortionAction => 'Delete';
 
   @override

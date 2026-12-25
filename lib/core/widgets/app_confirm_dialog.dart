@@ -4,8 +4,8 @@ import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 
 /// Asks a yes-no question in a dialog in the middle of the screen: [title] is
-/// the question, [consequence] an optional sentence of what happens, [deed] the
-/// name of the deed and [safe] the name of the safe choice.
+/// the question, [consequence] one sentence of what happens, [deed] the name of
+/// the deed and [safe] the name of the safe choice.
 ///
 /// Returns true when the deed button was tapped, and false on every other way
 /// out: the safe button, the scrim and system back. Nothing happens then, so
@@ -17,8 +17,8 @@ Future<bool> showAppConfirmDialog(
   BuildContext context, {
   required String title,
   required String deed,
+  required String consequence,
   required String safe,
-  String? consequence,
   bool destructive = true,
   Widget? header,
   bool isDeedMain = false,
@@ -52,8 +52,8 @@ class AppConfirmDialog extends StatelessWidget {
   const new({
     required this.title,
     required this.deed,
+    required this.consequence,
     required this.safe,
-    this.consequence,
     this.destructive = true,
     this.header,
     this.isDeedMain = false,
@@ -72,9 +72,8 @@ class AppConfirmDialog extends StatelessWidget {
   /// The name of the deed.
   final String deed;
 
-  /// One sentence of what happens when the deed is done, or null when the
-  /// question says it all.
-  final String? consequence;
+  /// One sentence of what happens when the deed is done.
+  final String consequence;
 
   /// The name of the safe choice.
   final String safe;
@@ -122,15 +121,13 @@ class AppConfirmDialog extends StatelessWidget {
                         const SizedBox(height: AppSpacing.md),
                       ],
                       Text(title, style: theme.textTheme.titleLarge),
-                      if (consequence case final consequence?) ...[
-                        const SizedBox(height: AppSpacing.xs),
-                        Text(
-                          consequence,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
+                      const SizedBox(height: AppSpacing.xs),
+                      Text(
+                        consequence,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: colors.onSurfaceVariant,
                         ),
-                      ],
+                      ),
                     ],
                   ),
                 ),

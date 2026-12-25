@@ -13,6 +13,9 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// The largest value the columns of the head must hold, in g.
 const _widestValue = 999.9;
 
+/// The largest energy the row of the head must hold, in kcal.
+const _widestKcal = 9999;
+
 /// The share of a column beside the carbs column, as a flex factor.
 const _columnFlex = 100;
 
@@ -45,6 +48,36 @@ bool eatHeadUsesRows(BuildContext context) {
   return !(fits(l10n.caloriesFatLabel, column) &&
       fits(l10n.caloriesProteinLabel, column) &&
       fits(l10n.caloriesCarbsLabel, column * AppFoodLabel.headCarbsColumn));
+}
+
+/// Whether in rows each value stands below its word, because a word and the
+/// largest value do not fit on one line. Side by side a longer value would
+/// break the word and make the head higher while the amount is typed.
+bool _stacksValues(BuildContext context, {required bool showsEnergy}) {
+  final l10n = AppLocalizations.of(context)!;
+  final number = NumberFormat.decimalPattern(l10n.localeName);
+  final inner =
+      MediaQuery.sizeOf(context).width - 2 * AppSpacing.xxl - AppSpacing.xs;
+  final style = _wordStyle(context);
+  bool tooWide(String word, String value) =>
+      measureTextWidth(context, word, style) +
+          measureTextWidth(
+            context,
+            value,
+            context.graphitRegularNumberOn(style)!,
+          ) >
+      inner;
+  final grams = '${number.format(_widestValue)} ${l10n.caloriesUnitGram}';
+  return [
+        l10n.caloriesFatLabel,
+        l10n.caloriesCarbsLabel,
+        l10n.caloriesProteinLabel,
+      ].any((word) => tooWide(word, grams)) ||
+      showsEnergy &&
+          tooWide(
+            l10n.caloriesNutritionTableEnergy,
+            '${number.format(_widestKcal)} ${l10n.caloriesUnitKcal}',
+          );
 }
 
 TextStyle _valueStyle(BuildContext context) => context
@@ -82,13 +115,14 @@ class EatHeadMacros extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final accents = MetricAccentColors.of(context);
+    final stacks = asRows && _stacksValues(context, showsEnergy: showsEnergy);
     final cells = [
       for (final (id, label, color) in [
         ('fat', l10n.caloriesFatLabel, accents.fat),
         ('carbs', l10n.caloriesCarbsLabel, accents.carbs),
         ('protein', l10n.caloriesProteinLabel, accents.protein),
       ])
-        _cell(context, id: id, label: label, color: color),
+        _cell(context, id: id, label: label, color: color, stacks: stacks),
     ];
     // Rows stand closer together, so a head at large text stays whole.
     final top = asRows ? AppSpacing.xs : AppFoodLabel.headMacrosTop;
@@ -112,6 +146,7 @@ class EatHeadMacros extends StatelessWidget {
             child: KeyedSubtree(
               key: const Key('eat_head_brennwert'),
               child: _row(
+                stacks: stacks,
                 word: Text(l10n.caloriesNutritionTableEnergy, style: energy),
                 value: Text(
                   eatHeadKcal(l10n, facts) ?? l10n.eatPageAmountUnknown,
@@ -154,6 +189,7 @@ class EatHeadMacros extends StatelessWidget {
     required String id,
     required String label,
     required Color color,
+    required bool stacks,
   }) {
     final row = facts.firstWhereOrNull((row) => row.label == label);
     final shown = row?.accent ?? color;
@@ -173,7 +209,7 @@ class EatHeadMacros extends StatelessWidget {
     return KeyedSubtree(
       key: Key('eat_head_macro_$id'),
       child: asRows
-          ? _row(word: word, value: number)
+          ? _row(word: word, value: number, stacks: stacks)
           : Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               spacing: AppSpacing.xxs,
@@ -182,12 +218,25 @@ class EatHeadMacros extends StatelessWidget {
     );
   }
 
-  static Widget _row({required Widget word, required Widget value}) => Row(
-    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-    spacing: AppSpacing.xs,
-    children: [
-      Flexible(child: word),
-      value,
-    ],
-  );
+  /// The word left and the value right, on one line or the value below.
+  static Widget _row({
+    required Widget word,
+    required Widget value,
+    required bool stacks,
+  }) => stacks
+      ? Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            word,
+            Align(alignment: Alignment.centerRight, child: value),
+          ],
+        )
+      : Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          spacing: AppSpacing.xs,
+          children: [
+            Flexible(child: word),
+            value,
+          ],
+        );
 }

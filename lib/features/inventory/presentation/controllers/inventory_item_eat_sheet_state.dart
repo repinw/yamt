@@ -129,14 +129,18 @@ class InventoryItemEatSheetState {
       portions.firstWhereOrNull((known) => known.name == names.piece) ??
       portions.firstWhereOrNull((known) => !known.isPackage);
 
-  /// The pieces the amount takes, in a piece stock. Every portion is a
-  /// piece.
+  /// The pieces the amount takes, in a piece stock.
   double? get pieces {
     final typed = number;
-    if (typed == null || unit == null || portion != null) return typed;
+    if (typed == null || unit == null) return typed;
+    if (portion case final counted?) return typed * _piecesOf(counted);
     final weight = piecePortion?.amount;
     return weight == null ? null : typed / weight;
   }
+
+  /// The pieces that one [counted] portion takes from a stock of pieces.
+  double _piecesOf(EatPortion counted) =>
+      piecesOfPortion(calculator.item, counted.amount, piecePortion?.amount);
 
   /// What the amount takes from the stock, in stock units; null when the
   /// stock cannot take it.
@@ -182,14 +186,17 @@ class InventoryItemEatSheetState {
   bool get canSubmit => (stockAmount ?? 0) >= 1 && !isOverStock;
 
   /// The portions the list offers: those that are left, without a package
-  /// that is all of it.
+  /// that is all of it. A stock of pieces counts what is left in pieces.
   List<EatPortion> get offeredPortions {
-    final max = left;
-    if (max == null) return portions;
+    final inUnit = left;
+    if (inUnit == null) return portions;
+    final inPieces = isPieceStock && unit != null;
+    final max = inPieces ? _stockLeft : inUnit;
     return [
       for (final known in portions)
-        if (known.amount <= max + _tolerance &&
-            !(known.isPackage && (known.amount - max).abs() <= _tolerance))
+        if ((inPieces ? _piecesOf(known) : known.amount) case final taken
+            when taken <= max + _tolerance &&
+                !(known.isPackage && (taken - max).abs() <= _tolerance))
           known,
     ];
   }

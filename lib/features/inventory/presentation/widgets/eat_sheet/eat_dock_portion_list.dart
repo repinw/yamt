@@ -15,6 +15,7 @@ class EatDockPortionList extends StatefulWidget {
   /// Creates the list.
   const new({
     required this.rows,
+    required this.errorText,
     required this.width,
     required this.maxWidth,
     required this.maxHeight,
@@ -26,6 +27,9 @@ class EatDockPortionList extends StatefulWidget {
 
   /// Rows from the top.
   final List<EatDockRow> rows;
+
+  /// Why the last deed of the list failed, shown below the rows, or null.
+  final String? errorText;
 
   /// Smallest width, that of the closed field.
   final double width;
@@ -63,9 +67,21 @@ class _EatDockPortionListState extends State<EatDockPortionList> {
     final colors = FoodLabelColors.of(context);
     final newPortion = widget.onNewPortion;
     final newPortionLabel = AppLocalizations.of(context)!.eatDockNewPortionRow;
-    final footer = newPortion == null
+    final errorText = widget.errorText;
+    final errorStyle = Theme.of(context).textTheme.bodySmall!
+        .copyWith(color: Theme.of(context).colorScheme.error);
+    var footer = newPortion == null
         ? 0.0
         : _rowHeight(context, newPortionLabel, hasDelete: false);
+    if (errorText != null) {
+      footer += measureWrappedTextHeight(
+        context,
+        errorText,
+        errorStyle,
+        maxWidth: widget.maxWidth - 2 * AppSpacing.md,
+      );
+      footer += 2 * AppSpacing.xs;
+    }
     final heights = [
       for (final row in widget.rows)
         _rowHeight(context, row.label, hasDelete: row.delete != null),
@@ -117,6 +133,14 @@ class _EatDockPortionListState extends State<EatDockPortionList> {
                   ),
                 ),
               ),
+              if (errorText != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.md,
+                    vertical: AppSpacing.xs,
+                  ),
+                  child: Text(errorText, style: errorStyle),
+                ),
               // Stays in place below the scrolling rows.
               if (newPortion != null)
                 DecoratedBox(
