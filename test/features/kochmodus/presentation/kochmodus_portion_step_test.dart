@@ -10,7 +10,6 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_te
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_change_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_done_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_estimates_sheet.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_meal_box.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portion_line.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portion_lines.dart';
@@ -26,6 +25,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
+import '../pick_window_keys.dart';
 import 'kochmodus_cooking_harness.dart';
 
 const _potA = 'pot-a';
@@ -842,7 +842,7 @@ void main() {
       );
       // The Vorrat food of that name is taken once the cook taps its row.
       expect(find.text(l10n.kochmodusNewLines(1)), findsOneWidget);
-      await tapVisible(tester, KochmodusItemPickerSheet.rowKey('rice'));
+      await tapVisible(tester, pickRowKey('rice'));
       // K18: rice is kept by weight on a line without an amount, so the sheet
       // asks how much; the answer leaves the weight to the cooking.
       await tapVisible(
@@ -951,7 +951,16 @@ void main() {
 
       await tester.tap(find.byKey(KochmodusPortionStep.reviewKey));
       await harness.idle(tester);
-      expect(find.text(l10n.kochmodusEstimateRow(120)), findsOneWidget);
+      // The row writes the weight with a no-break space.
+      expect(
+        find.byWidgetPredicate(
+          (widget) =>
+              widget is Text &&
+              widget.data?.replaceAll('\u00A0', ' ') ==
+                  l10n.kochmodusEstimateRow('120 g').replaceAll('\u00A0', ' '),
+        ),
+        findsOneWidget,
+      );
       expect(find.text(l10n.kochmodusEstimatesNote), findsOneWidget);
 
       await tester.tap(find.byKey(KochmodusEstimatesSheet.changeKey('l-eggs')));

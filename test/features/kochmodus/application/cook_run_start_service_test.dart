@@ -106,8 +106,8 @@ void main() {
       ]);
     });
 
-    test('a line that does not count starts ignored without a recipe mark, '
-        'a line with kcal stays open', () {
+    test('no line starts answered without a recipe mark: Salz, Pfeffer, '
+        'Wasser and a Prise start open like any line (P43)', () {
       final run = service().recipeDraft(
         _template().copyWith(
           recipeIngredients: [
@@ -123,12 +123,13 @@ void main() {
       );
 
       expect(run.lines.map((line) => line.settlement), [
-        const LineIgnored(),
-        const LineIgnored(),
-        const LineIgnored(),
+        const LineOpen(),
+        const LineOpen(),
+        const LineOpen(),
         const LineOpen(),
         const LineOpen(),
       ]);
+      expect(run.notWeighed, isEmpty);
     });
 
     test('copies the conversion onto its line, only there', () {

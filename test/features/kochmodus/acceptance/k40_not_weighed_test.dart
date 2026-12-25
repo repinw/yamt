@@ -3,16 +3,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_cook_row.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
 import '../kochmodus_fixtures.dart';
+import '../pick_window_keys.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart';
 import 'kochen_lines_harness.dart';
+import 'p13_pick_harness.dart' show PickSeams, pickOwn, pickSearchOverrides;
 import 'recipe_step_acceptance_harness.dart';
 
 // K40, K41 (Nicht wiegen), K37 and K42 (Doch dazugeben): the lines are
@@ -25,7 +26,13 @@ void main() {
   late KochmodusCookingHarness harness;
 
   setUp(() async {
-    harness = await KochmodusCookingHarness.open();
+    // The window "Welches nimmst du?" needs the fakes of the search. The
+    // estimate of "Nicht wiegen" fails here (P43), so such a line stays as
+    // stored before the estimate: left out and marked.
+    harness = await KochmodusCookingHarness.open()
+      ..extraOverrides = pickSearchOverrides(
+        const PickSeams(estimateFails: true),
+      );
   });
 
   Future<void> open(
@@ -83,14 +90,14 @@ void main() {
   void expectNotCountedTile(WidgetTester tester) {
     final text = joined(tester, tile(0));
     expect(text, contains('Paprikapulver'));
-    expect(text, contains('zählt nicht mit'));
+    expect(text, contains('nicht gewogen'));
     expect(text, isNot(contains('wiegen')));
     expect(text, isNot(contains('≈')));
   }
 
   group('K41: "Nicht wiegen" in the sheet', () {
     testWidgets('K41: at a step: "Nicht wiegen" closes the sheet and the tile '
-        'says "zählt nicht mit"', (tester) async {
+        'says "nicht gewogen"', (tester) async {
       await open(tester);
       await tester.tap(tile(0));
       await harness.idle(tester);
@@ -117,7 +124,7 @@ void main() {
       await expectNotWeighed(tester);
     });
 
-    testWidgets('K41: from "Zutaten": "Nicht wiegen" says "zählt nicht mit · '
+    testWidgets('K41: from "Zutaten": "Nicht wiegen" says "nicht gewogen · '
         'Schritt 1" and takes the button "Wiegen" away', (tester) async {
       await open(tester);
       await tapText(tester, harness, 'Zutaten');
@@ -130,7 +137,7 @@ void main() {
       expect(
         find.descendant(
           of: row,
-          matching: textExactly('zählt nicht mit · Schritt 1'),
+          matching: textExactly('nicht gewogen · Schritt 1'),
         ),
         findsOneWidget,
       );
@@ -141,19 +148,21 @@ void main() {
       await expectNotWeighed(tester);
     });
 
-    testWidgets('K41: on the cooking list: "Nicht wiegen" says "zählt nicht '
-        'mit"', (tester) async {
-      await open(tester, withGuide: false);
-      await tester.tap(find.byKey(KochmodusCookRow.weighKey('line-0')));
-      await harness.idle(tester);
+    testWidgets(
+      'K41: on the cooking list: "Nicht wiegen" says "nicht gewogen"',
+      (tester) async {
+        await open(tester, withGuide: false);
+        await tester.tap(find.byKey(KochmodusCookRow.weighKey('line-0')));
+        await harness.idle(tester);
 
-      await tapInSheet(tester, 'Nicht wiegen');
+        await tapInSheet(tester, 'Nicht wiegen');
 
-      expect(sheet, findsNothing);
-      expect(find.textContaining('zählt nicht mit'), findsWidgets);
-      expect(find.byKey(KochmodusCookRow.weighKey('line-0')), findsNothing);
-      await expectNotWeighed(tester);
-    });
+        expect(sheet, findsNothing);
+        expect(find.textContaining('nicht gewogen'), findsWidgets);
+        expect(find.byKey(KochmodusCookRow.weighKey('line-0')), findsNothing);
+        await expectNotWeighed(tester);
+      },
+    );
 
     testWidgets('K41: the sheet of a line set to "Nicht wiegen" asks "Wie '
         'viel hast du genommen?" and has no "Nicht wiegen"', (tester) async {
@@ -202,7 +211,7 @@ void main() {
       expect(run.lineOf('line-0')!.weighed, 5);
       final text = joined(tester, tile(0));
       expect(text, contains('5'));
-      expect(text, isNot(contains('zählt nicht mit')));
+      expect(text, isNot(contains('nicht gewogen')));
     });
 
     testWidgets('K41: the recipe stays as it was after "Nicht wiegen"', (
@@ -219,7 +228,7 @@ void main() {
   });
 
   group('K40: a line set to "Nicht wiegen"', () {
-    testWidgets('K40: its row in "Zutaten" reads "zählt nicht mit · Schritt 1" '
+    testWidgets('K40: its row in "Zutaten" reads "nicht gewogen · Schritt 1" '
         'with no "Wiegen"', (tester) async {
       await open(tester, notWeighed: {'line-0'});
       await tapText(tester, harness, 'Zutaten');
@@ -228,7 +237,7 @@ void main() {
       expect(
         find.descendant(
           of: row,
-          matching: textExactly('zählt nicht mit · Schritt 1'),
+          matching: textExactly('nicht gewogen · Schritt 1'),
         ),
         findsOneWidget,
       );
@@ -250,8 +259,10 @@ void main() {
       );
     });
 
-    testWidgets('K40: at the end nothing of it goes from the Vorrat, and it '
-        'does not count in the meal', (tester) async {
+    testWidgets('K40: at the end, without an estimate (P43), nothing of it '
+        'goes from the Vorrat and it counts nothing in the meal', (
+      tester,
+    ) async {
       harness.utensils.utensils = [];
       await openLines(
         tester,
@@ -388,7 +399,7 @@ void main() {
       await tester.tap(find.text('Doch dazugeben').first);
       await harness.idle(tester);
 
-      expect(find.text('Welches nimmst du?'), findsOneWidget);
+      expect(find.byKey(pickWindowKey), findsOneWidget);
       expect(
         (await stored(tester, harness)).lineOf('line-1')!.settlement,
         isA<LineIgnored>(),
@@ -411,8 +422,8 @@ void main() {
       await open(tester);
 
       await typeFive(tester, 2);
-      expect(find.text('Welches nimmst du?'), findsOneWidget);
-      await tester.tap(find.byKey(KochmodusItemPickerSheet.rowKey('salt')));
+      expect(find.byKey(pickWindowKey), findsOneWidget);
+      await tester.tap(pickOwn('salt'));
       await harness.idle(tester);
 
       final line = (await stored(tester, harness)).lineOf('line-2')!;
@@ -421,16 +432,16 @@ void main() {
       expect(take.itemId, 'salt');
       expect(take.amount, 5);
       expect(line.weighed, 5);
-      expect(joined(tester, tile(2)), isNot(contains('zählt nicht mit')));
+      expect(joined(tester, tile(2)), isNot(contains('nicht gewogen')));
     });
 
-    testWidgets('K41: closed without a pick, "Salz" stays "zählt nicht mit"', (
+    testWidgets('K41: closed without a pick, "Salz" stays "nicht gewogen"', (
       tester,
     ) async {
       await open(tester);
 
       await typeFive(tester, 2);
-      expect(find.text('Welches nimmst du?'), findsOneWidget);
+      expect(find.byKey(pickWindowKey), findsOneWidget);
       await tester.tapAt(const Offset(5, 5));
       await harness.idle(tester);
 
@@ -438,11 +449,11 @@ void main() {
         (await stored(tester, harness)).lineOf('line-2')!.settlement,
         isA<LineIgnored>(),
       );
-      expect(joined(tester, tile(2)), contains('zählt nicht mit'));
+      expect(joined(tester, tile(2)), contains('nicht gewogen'));
     });
 
     testWidgets('K41: "In den Vorrat legen" does not wait for a line that '
-        'stays "zählt nicht mit"', (tester) async {
+        'stays "nicht gewogen"', (tester) async {
       await open(
         tester,
         meals: const [
@@ -476,8 +487,8 @@ void main() {
       await open(tester, notWeighed: {'line-0'});
 
       await typeFive(tester, 0);
-      expect(find.text('Welches nimmst du?'), findsOneWidget);
-      await tester.tap(find.byKey(KochmodusItemPickerSheet.rowKey('paprika')));
+      expect(find.byKey(pickWindowKey), findsOneWidget);
+      await tester.tap(pickOwn('paprika'));
       await harness.idle(tester);
 
       final run = await stored(tester, harness);
@@ -499,7 +510,7 @@ void main() {
 
       await typeFive(tester, 0);
 
-      expect(find.text('Welches nimmst du?'), findsNothing);
+      expect(find.byKey(pickWindowKey), findsNothing);
       final run = await stored(tester, harness);
       expect(run.isNotWeighed('line-0'), isFalse);
       final take =
@@ -537,7 +548,7 @@ void main() {
       await harness.idle(tester);
       await tapInSheet(tester, 'Doch dazugeben');
 
-      expect(find.text('Welches nimmst du?'), findsOneWidget);
+      expect(find.byKey(pickWindowKey), findsOneWidget);
       expect(
         (await stored(tester, harness)).lineOf('line-1')!.settlement,
         isA<LineIgnored>(),
@@ -562,7 +573,7 @@ void main() {
       await harness.idle(tester);
       await tapInSheet(tester, 'Doch dazugeben');
 
-      expect(find.text('Welches nimmst du?'), findsOneWidget);
+      expect(find.byKey(pickWindowKey), findsOneWidget);
     });
   });
 }

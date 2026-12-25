@@ -109,7 +109,7 @@ void main() {
     );
 
     final text = joined(tester, tile('line-3'));
-    expect(text, anyOf(contains('weggelassen'), contains('zählt nicht mit')));
+    expect(text, anyOf(contains('weggelassen'), contains('nicht gewogen')));
     expect(text, isNot(contains('wiegen')));
 
     await tester.tap(tile('line-3'));

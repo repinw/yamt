@@ -1,10 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_routes.dart';
-import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portion_line.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
@@ -13,29 +10,31 @@ import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
+import '../pick_window_keys.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
-import '../presentation/kochmodus_held_support.dart';
 import '../presentation/kochmodus_page_harness.dart';
 import 'kochen_harness.dart';
+import 'p13_pick_harness.dart';
 import 'recipe_step_acceptance_harness.dart';
 
 // K41: 5 g typed on "Salz" with an empty Vorrat: the product search opens
 // instead of the picker, and the typed grams arrive with the found food.
-const _pickKey = Key('pick-food');
 
 void main() {
   late KochmodusCookingHarness harness;
-  RecipeFoodPick Function()? answer;
+  // The food the search of the window finds: a brand hit.
+  BrandHit? found;
 
   setUp(() async {
     harness = await KochmodusCookingHarness.open();
-    answer = null;
+    found = null;
   });
 
   Future<void> open(
     WidgetTester tester, {
     List<CookMealDraft> meals = const [],
     String food = 'Salz',
+    List<InventoryItem> inVorrat = const [],
   }) async {
     final recipe = assignedRecipe(
       ingredients: [food],
@@ -46,7 +45,15 @@ void main() {
       lineWeights: const {},
     );
     addRecipe(harness, recipe);
-    await harness.stock(tester, const []);
+    harness.extraOverrides = pickSearchOverrides(
+      PickSeams(brandHits: [if (found != null) found!]),
+    );
+    await harness.stock(tester, inVorrat);
+    if (inVorrat.isNotEmpty) {
+      await tester.runAsync(
+        () => harness.cook.inventory.replaceItems(harness.cook.inventory.items),
+      );
+    }
     final run = buildCookRun(
       step: CookRunStep.cook,
       pots: CookPotsChosen(pots: const [pan], inCans: false),
@@ -60,18 +67,6 @@ void main() {
       harness,
       const KochmodusPage.run(runId: kochenRunId),
       locale: const Locale('de'),
-      routes: [
-        GoRoute(
-          path: AppRoutes.homeFoodPick,
-          builder: (context, state) => Scaffold(
-            body: TextButton(
-              key: _pickKey,
-              onPressed: () => context.pop<RecipeFoodPick>(answer!()),
-              child: const Text('pick'),
-            ),
-          ),
-        ),
-      ],
     );
   }
 
@@ -87,27 +82,32 @@ void main() {
     await harness.idle(tester);
   }
 
-  testWidgets('K41: the product search opens instead of the picker', (
-    tester,
+  Future<void> chooseFound(
+    WidgetTester tester,
+    String word,
+    String code,
   ) async {
+    await tester.enterText(find.byKey(pickSearchFieldKey), word);
+    await harness.idle(tester);
+    await tester.tap(pickBrand(code).first);
+    await harness.idle(tester);
+  }
+
+  testWidgets('K41: the window opens, with the search in it', (tester) async {
     await open(tester);
 
     await typeFive(tester);
 
-    expect(find.byKey(_pickKey), findsOneWidget);
-    expect(find.text('Welches nimmst du?'), findsNothing);
+    expect(find.byKey(pickWindowKey), findsOneWidget);
+    expect(find.byKey(pickWindowKey), findsWidgets);
   });
 
   testWidgets('K41: the typed 5 g arrive with the found food', (tester) async {
-    answer = () => newPackFood(
-      namedStock('salt', 'Salz', 500).copyWith(weight: '500 g'),
-      amount: 500,
-    );
+    found = const BrandHit('salt', 'Salz', size: '500 g', brand: 'Marke');
     await open(tester);
 
     await typeFive(tester);
-    await tester.tap(find.byKey(_pickKey));
-    await harness.idle(tester);
+    await chooseFound(tester, 'Salz', 'salt');
 
     final line = (await stored(tester, harness)).lineOf('line-0')!;
     expect(line.settlement, isA<LineAssigned>());
@@ -124,10 +124,14 @@ void main() {
     WidgetTester tester, {
     required String food,
   }) async {
-    answer = () => newPackFood(namedStock('pack', food, 500), amount: 500);
+    // A pack without a size in my Vorrat (a brand hit without a size asks
+    // "Wie schwer ist eine Packung?" before anything is stored, so the pick
+    // is a food of the Vorrat).
+    final pack = packItem('pack', 1).copyWith(name: food);
     await open(
       tester,
       food: food,
+      inVorrat: [pack],
       meals: const [
         CookMealDraft(
           potId: 'pan',
@@ -139,11 +143,11 @@ void main() {
       ],
     );
     await typeFive(tester);
-    await tester.tap(find.byKey(_pickKey));
+    await tester.tap(find.byKey(pickRowKey('pack')));
     await harness.idle(tester);
-    // The pot holds another food (it came in after the search), so the pot is
-    // not empty and the page can name the line that holds the end.
-    await harness.stock(tester, [stockItem('flour', 1000)]);
+    // The pot holds another food, so the pot is not empty and the page can
+    // name the line that holds the end.
+    await harness.stock(tester, [pack, stockItem('flour', 1000)]);
     await tester.runAsync(
       () => harness.cook.inventory.replaceItems(harness.cook.inventory.items),
     );
@@ -228,6 +232,8 @@ void main() {
         'the cooking finish and the 5 g stay', (tester) async {
       await foundWithoutSize(tester, food: food);
       await harness.stock(tester, [
+        packItem('pack', 1).copyWith(name: food),
+        stockItem('flour', 1000),
         stockItem('sized', 1000).copyWith(name: food),
       ]);
       await tester.runAsync(
@@ -244,8 +250,8 @@ void main() {
       expect(find.text('Was hast du da?'), findsNothing, reason: 'no keypad');
       await tester.tap(find.text('Hab ich'));
       await harness.idle(tester);
-      expect(find.text('Welches nimmst du?'), findsOneWidget);
-      await tester.tap(find.byKey(KochmodusItemPickerSheet.rowKey('sized')));
+      expect(find.byKey(pickWindowKey), findsOneWidget);
+      await tester.tap(find.byKey(pickRowKey('sized')));
       await harness.idle(tester);
 
       final line = (await stored(tester, harness)).lineOf('line-0')!;

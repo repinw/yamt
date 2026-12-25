@@ -85,7 +85,7 @@ void main() {
   });
 
   test('P29: after 3.11.1 changed the cooking, the new app reads it: an '
-      'untouched line is still "zählt nicht mit", a line that 3.11.1 '
+      'untouched line is still "nicht gewogen", a line that 3.11.1 '
       'assigned counts', () async {
     final run = versionedRun().withNotWeighed('line-0');
     await household.runs.create(run);
@@ -133,7 +133,7 @@ void main() {
   });
 
   test('P29: a change by the new app after 3.11.1 changed the cooking keeps '
-      'the Fassung and what is still "zählt nicht mit"', () async {
+      'the Fassung and what is still "nicht gewogen"', () async {
     final run = versionedRun().withNotWeighed('line-0');
     await household.runs.create(run);
     await household.runs.pending;

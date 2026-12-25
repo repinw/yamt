@@ -241,12 +241,14 @@ void main() {
   });
 
   testWidgets('"Kochen" of a draft creates the run first', (tester) async {
-    // "Salz" does not count, so the draft starts with it left out and the
-    // card is the ready one.
+    // No line starts answered (P43), also "Salz": I leave it out first, then
+    // the card is the ready one.
     addRecipe(harness, kochmodusRecipe(ingredients: const ['Salz']));
     await open(tester);
     expect(await stored(tester), isNull);
 
+    await tester.tap(find.byKey(KochmodusCardAnswers.ignoreKey));
+    await harness.idle(tester);
     await tester.tap(find.byKey(KochmodusReadyCard.mainKey));
     await harness.idle(tester);
     await tester.pumpAndSettle();

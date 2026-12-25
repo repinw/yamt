@@ -1,24 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_routes.dart';
-import 'package:yamt/core/domain/meal_type.dart';
-import 'package:yamt/features/inventory/domain/food_estimate.dart';
-import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
-import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/inventory/presentation/inventory_stock_amount_page.dart';
-import 'package:yamt/features/inventory/presentation/models/food_pick_route_args.dart';
-import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
 import 'package:yamt/features/inventory/presentation/widgets/stock_amount/stock_amount_parts.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_assign_page.dart';
-import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_entered_card.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_take_sheet.dart';
-import 'package:yamt/features/product_search_hub/domain/recipe_guess_item.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
@@ -26,23 +14,18 @@ import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
 import '../../recipes/cook_run_fixtures.dart';
+import '../acceptance/p13_pick_fixtures.dart'
+    show PickQueries, PickSeams, PlainFood;
+import '../acceptance/p13_pick_harness.dart' show pickPlain;
 import '../kochmodus_fixtures.dart';
+import '../pick_window_keys.dart';
 import 'kochmodus_cooking_harness.dart';
 import 'kochmodus_page_harness.dart';
+import 'kochmodus_pick_support.dart';
 
-const _pickKey = Key('spoon-pick-food');
-
-const _estimate = FoodEstimate(
-  name: 'Olivenöl',
-  portionGrams: 10,
-  kcalLean: 880,
-  kcalRich: 900,
-  per100: GlobalFoodNutrition(
-    qualityStatus: GlobalFoodNutritionQualityStatus.unverified,
-    per100Kcal: 884,
-  ),
-  ingredients: [],
-);
+// P13 to P19, K18: a line in spoons or pieces asks the window "Welches nimmst
+// du?" for the food by weight, and the window searches by the whole name of
+// the food.
 
 const _tenMl = CookLineConversion(
   amountPerPiece: 10,
@@ -57,46 +40,25 @@ CookRun _run(List<CookRunLine> lines) => buildCookRun(
 
 void main() {
   late KochmodusCookingHarness harness;
-  RecipeFoodPick Function()? answer;
-  FoodPickRouteArgs? pickArgs;
 
   setUp(() async {
     harness = await KochmodusCookingHarness.open();
-    answer = null;
-    pickArgs = null;
   });
 
   Future<void> open(
     WidgetTester tester,
     CookRun run, {
     List<InventoryItem> items = const [],
+    PickSeams seams = const PickSeams(),
   }) async {
+    usePickSeams(harness, seams);
     await harness.stock(tester, items);
     await harness.store(tester, run);
     await openPage(
       tester,
       harness,
       const KochmodusAssignPage(recipeId: 't1'),
-      routes: [
-        GoRoute(
-          path: AppRoutes.homeCookRun,
-          builder: (context, state) =>
-              KochmodusPage.run(runId: state.pathParameters['runId']!),
-        ),
-        GoRoute(
-          path: AppRoutes.homeFoodPick,
-          builder: (context, state) {
-            pickArgs = state.extra as FoodPickRouteArgs?;
-            return Scaffold(
-              body: TextButton(
-                key: _pickKey,
-                onPressed: () => context.pop<RecipeFoodPick>(answer!()),
-                child: const Text('pick'),
-              ),
-            );
-          },
-        ),
-      ],
+      locale: const Locale('de'),
     );
   }
 
@@ -105,22 +67,12 @@ void main() {
     await harness.idle(tester);
   }
 
-  FoodPickRouteArgs pick() => pickArgs!;
-
-  RecipeFoodNew newFood(InventoryItem item, {required int amount}) =>
-      RecipeFoodNew((
-        result: InventoryReceiptManualProductResult(
-          item: item,
-          action: InventoryReceiptManualProductAction.addToInventory,
-          requiresGlobalPersistence: false,
-          skipMissingBarcodePrompt: true,
-        ),
-        request: InventoryItemEatRequest(
-          inventoryAmount: amount,
-          loggedAt: DateTime(2026, 11, 12),
-          mealType: MealType.lunch,
-        ),
-      ));
+  // K18: a food kept by weight on a line in spoons asks how much; the answer
+  // leaves the weight to the cooking.
+  Future<void> weighWhileCooking(WidgetTester tester) async {
+    expect(find.byType(KochmodusTakeSheet), findsOneWidget);
+    await tap(tester, KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later));
+  }
 
   Future<Map<String, int>> takesOf(WidgetTester tester, String lineId) async {
     final run = await harness.storedRun(tester, 'recipe-t1');
@@ -132,9 +84,8 @@ void main() {
   }
 
   group('"Hab ich" on a line in spoons asks the food pick by weight', () {
-    testWidgets("with the recipe's weight of a spoon, in its unit", (
-      tester,
-    ) async {
+    testWidgets('"Mit KI schätzen" gives a food that the line takes 50 ml '
+        'of, in the weight of a spoon the recipe gives', (tester) async {
       await open(
         tester,
         _run([
@@ -142,47 +93,34 @@ void main() {
           textLine('b', 'Milch'),
         ]),
       );
-
       await tap(tester, KochmodusCardAnswers.haveKey);
+      await pickByEstimate(tester, harness);
 
-      expect(pick().ingredientUnit, InventoryAmountUnit.milliliter);
-      expect(pick().ingredientNeed, 50);
-      expect(pick().query, 'Olivenöl');
-      expect(pick().ingredient, '5 EL Olivenöl');
-      expect(pick().pieceWeight, isNull);
+      // Changed 2026-12-25 (P19): the whole estimated food at once, "Wie viel
+      // nimmst du?" never opens after a one-tap "Mit KI schätzen".
+      expect(find.byType(KochmodusTakeSheet), findsNothing);
+      expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
+      expect((await takesOf(tester, 'a')).values.single, 50);
     });
 
-    testWidgets('with a standard spoon without a weight from the recipe', (
-      tester,
-    ) async {
+    testWidgets('a plain food on "2 EL Honig" is taken by a standard '
+        'spoon: 30 g', (tester) async {
       await open(
         tester,
         _run([textLine('a', '2 EL Honig'), textLine('b', 'Milch')]),
+        seams: const PickSeams(plainFoods: [PlainFood('honig', 'Honig')]),
       );
-
       await tap(tester, KochmodusCardAnswers.haveKey);
 
-      expect(pick().ingredientUnit, InventoryAmountUnit.gram);
-      expect(pick().ingredientNeed, 30);
-      expect(pick().pieceWeight, isNull);
+      await tester.tap(pickPlain('honig').first);
+      await harness.idle(tester);
+      await weighWhileCooking(tester);
+
+      expect((await takesOf(tester, 'a')).values.single, 30);
     });
 
-    testWidgets('and keeps a scoop without a weight in pieces', (tester) async {
-      await open(
-        tester,
-        _run([textLine('a', '2 Tassen Reis'), textLine('b', 'Milch')]),
-      );
-
-      await tap(tester, KochmodusCardAnswers.haveKey);
-
-      expect(pick().ingredientUnit, InventoryAmountUnit.piece);
-      expect(pick().ingredientNeed, 2);
-      expect(pick().pieceWeight, isNull);
-    });
-
-    testWidgets('and gives the piece weight of a line in pieces', (
-      tester,
-    ) async {
+    testWidgets('"3 Eier" with 60 g a piece take 3 pieces of a plain food, '
+        'each of 60 g', (tester) async {
       await open(
         tester,
         _run([
@@ -196,13 +134,19 @@ void main() {
           ),
           textLine('b', 'Milch'),
         ]),
+        seams: const PickSeams(plainFoods: [PlainFood('ei', 'Ei')]),
       );
-
       await tap(tester, KochmodusCardAnswers.haveKey);
 
-      expect(pick().ingredientUnit, InventoryAmountUnit.piece);
-      expect(pick().ingredientNeed, 3);
-      expect(pick().pieceWeight, 60);
+      await tester.tap(pickPlain('ei').first);
+      await harness.idle(tester);
+
+      // Pieces are counted in thousandths.
+      expect((await takesOf(tester, 'a')).values.single, 3000);
+      final egg = harness.cook.inventory.items.singleWhere(
+        (item) => item.name == 'Ei',
+      );
+      expect(egg.servingQuantity, 60);
     });
   });
 
@@ -210,35 +154,43 @@ void main() {
     testWidgets('"1/2 TL Schwarzer Pfeffer" searches "Schwarzer Pfeffer"', (
       tester,
     ) async {
+      final queries = PickQueries();
       await open(
         tester,
         _run([
           textLine('a', '1/2 TL Schwarzer Pfeffer'),
           textLine('b', 'Milch'),
         ]),
+        seams: PickSeams(queries: queries),
       );
 
       await tap(tester, KochmodusCardAnswers.haveKey);
 
-      expect(pick().query, 'Schwarzer Pfeffer');
-      expect(pick().ingredient, '1/2 TL Schwarzer Pfeffer');
+      expect(queries.names, contains('Schwarzer Pfeffer'));
+      expect(queries.names, isNot(contains('Pfeffer')));
+      expect(textRead('Für 1/2 TL Schwarzer Pfeffer'), findsOneWidget);
     });
 
-    testWidgets('a bracket addition stays out of the search, in the line', (
-      tester,
-    ) async {
+    testWidgets('a bracket addition is a reading of the plain food (GF14): '
+        'the whole text and the main noun go to the server, the line keeps '
+        'its text', (tester) async {
+      final queries = PickQueries();
       await open(
         tester,
         _run([
           textLine('a', '100 g Frischkäse (Doppelrahmstufe)'),
           textLine('b', 'Milch'),
         ]),
+        seams: PickSeams(queries: queries),
       );
 
       await tap(tester, KochmodusCardAnswers.haveKey);
 
-      expect(pick().query, 'Frischkäse');
-      expect(pick().ingredient, '100 g Frischkäse (Doppelrahmstufe)');
+      expect(
+        queries.names,
+        containsAll(['Frischkäse (Doppelrahmstufe)', 'Frischkäse']),
+      );
+      expect(textRead('Für 100 g Frischkäse (Doppelrahmstufe)'), findsOne);
     });
   });
 
@@ -253,9 +205,9 @@ void main() {
       );
 
       await tap(tester, KochmodusCardAnswers.haveKey);
-      // Not by itself: the picker waits for the cook.
+      // Not by itself: the window waits for the cook.
       expect(find.byKey(KochmodusEnteredCard.cardKey), findsNothing);
-      await tap(tester, KochmodusItemPickerSheet.rowKey('jar'));
+      await tap(tester, pickRowKey('jar'));
       // K18: the jar is kept by weight on a line in spoons, so the sheet asks
       // how much; the answer leaves the weight to the cooking.
       expect(find.byType(KochmodusTakeSheet), findsOneWidget);
@@ -264,43 +216,9 @@ void main() {
         KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later),
       );
 
-      expect(pickArgs, isNull);
+      expect(find.byKey(pickWindowKey), findsNothing);
       expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
       expect(await takesOf(tester, 'a'), {'jar': 30});
-    });
-
-    testWidgets('an estimated food from the pick gives the line its weight', (
-      tester,
-    ) async {
-      await open(
-        tester,
-        _run([
-          textLine('a', '5 EL Olivenöl', conversion: _tenMl),
-          textLine('b', 'Milch'),
-        ]),
-      );
-      await tap(tester, KochmodusCardAnswers.haveKey);
-      // What "Egal, irgendeins" makes from the pick's need.
-      final guessed = recipeGuessItem(
-        baseItem: stockItem('guess', 1),
-        estimate: _estimate,
-        description: 'Olivenöl',
-        unit: InventoryAmountUnit.milliliter,
-        need: pick().ingredientNeed!,
-      );
-      answer = () => newFood(guessed, amount: guessed.initialAmount);
-
-      await tap(tester, _pickKey);
-      // K18: the jar is kept by weight on a line in spoons, so the sheet asks
-      // how much; the answer leaves the weight to the cooking.
-      expect(find.byType(KochmodusTakeSheet), findsOneWidget);
-      await tap(
-        tester,
-        KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later),
-      );
-
-      expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
-      expect((await takesOf(tester, 'a')).values.single, 50);
     });
 
     testWidgets('"Ändern" of a new food shows the need by weight', (
@@ -314,22 +232,9 @@ void main() {
         ]),
       );
       await tap(tester, KochmodusCardAnswers.haveKey);
-      final guessed = recipeGuessItem(
-        baseItem: stockItem('guess', 1),
-        estimate: _estimate,
-        description: 'Olivenöl',
-        unit: InventoryAmountUnit.milliliter,
-        need: 50,
-      );
-      answer = () => newFood(guessed, amount: guessed.initialAmount);
-      await tap(tester, _pickKey);
-      // K18: the jar is kept by weight on a line in spoons, so the sheet asks
-      // how much; the answer leaves the weight to the cooking.
-      expect(find.byType(KochmodusTakeSheet), findsOneWidget);
-      await tap(
-        tester,
-        KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.later),
-      );
+      await pickByEstimate(tester, harness);
+      // Changed 2026-12-25 (P19): no "Wie viel nimmst du?" after the one-tap.
+      expect(find.byType(KochmodusTakeSheet), findsNothing);
 
       await tap(tester, KochmodusEnteredCard.changeKey);
 

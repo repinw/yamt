@@ -1,4 +1,4 @@
-// K62 (Look): "zählt nicht mit" and "≈ 160 g" never break in the middle, and
+// K62 (Look): "nicht gewogen" and "≈ 160 g" never break in the middle, and
 // the locked button wraps before "Ohne Topf" and is not cut. The real font
 // (Geist) is loaded, as the lines of a phone depend on it.
 import 'package:flutter_test/flutter_test.dart';
@@ -28,7 +28,7 @@ void main() {
 
   for (final width in [360.0, 411.0]) {
     for (final scale in [1.0, 1.5]) {
-      testWidgets('K62: "zählt nicht mit" stands on one line of a tile at '
+      testWidgets('K62: "nicht gewogen" stands on one line of a tile at '
           'width $width, text scale $scale', (tester) async {
         await openTextStep(
           tester,
@@ -45,10 +45,10 @@ void main() {
         );
 
         final paragraph = paragraphOf(
-          'zählt nicht mit',
+          'nicht gewogen',
           within: find.byKey(tileKey('line-0')),
         );
-        expect(expectPartsOnOneLine(tester, paragraph, ['zählt nicht mit']), 1);
+        expect(expectPartsOnOneLine(tester, paragraph, ['nicht gewogen']), 1);
         await closePage(tester);
       });
     }

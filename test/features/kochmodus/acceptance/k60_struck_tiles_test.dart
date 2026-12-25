@@ -1,5 +1,6 @@
 // K60 (Look): on a tile an ingredient that is left out is struck through, as
-// on "Fertig gekocht"; a line that only "zählt nicht mit" is not.
+// on "Fertig gekocht"; a line that only says "nicht gewogen" is not (here a
+// line of an old stored cooking: ignored, without the list of the field).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/theme/app_theme.dart';
@@ -20,7 +21,13 @@ void main() {
 
   for (final (line, mention, ignored, struck, name) in [
     ('1 TL Kümmel', 'Kümmel', true, true, 'left out: struck'),
-    ('200 ml Wasser', 'Wasser', true, false, '"zählt nicht mit": not struck'),
+    (
+      '200 ml Wasser',
+      'Wasser',
+      true,
+      false,
+      '"nicht gewogen" (old cooking): not struck',
+    ),
     ('1 TL Kümmel', 'Kümmel', false, false, 'counted: not struck'),
   ]) {
     testWidgets('K60: the tile of "$line", $name', (tester) async {

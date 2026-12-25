@@ -13,12 +13,14 @@ import 'package:yamt/features/kochmodus/presentation/kochmodus_assign_page.dart'
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_assign_step.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ingredient_row.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 
 import '../../../helpers/fake_item_icon_server.dart';
 import '../../../helpers/item_icon_finders.dart';
 import '../kochmodus_fixtures.dart';
+import '../pick_window_keys.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
+import 'p13_pick_fixtures.dart' show PickSeams;
+import 'p13_pick_harness.dart' show pickSearchOverrides;
 import 'recipe_step_acceptance_harness.dart';
 
 // The lines of V1.
@@ -46,7 +48,11 @@ void main() {
   setUp(() async {
     harness = await KochmodusCookingHarness.open();
     server = FakeItemIconServer(answers: _answers);
-    harness.extraOverrides = [iconServerOverride(server)];
+    // The pick window asks the connectivity: the seams of the search fake it.
+    harness.extraOverrides = [
+      iconServerOverride(server),
+      ...pickSearchOverrides(const PickSeams()),
+    ];
   });
 
   final recipe = assignedRecipe(
@@ -162,7 +168,7 @@ void main() {
     // Nudeln: "Hab ich", then the Vorrat item "Nudeln".
     await tester.tap(find.byKey(KochmodusCardAnswers.haveKey));
     await harness.idle(tester);
-    await tester.tap(find.byKey(KochmodusItemPickerSheet.rowKey('noodles')));
+    await tester.tap(find.byKey(pickRowKey('noodles')));
     await harness.idle(tester);
     // Mais: "Kaufen".
     await tester.tap(row(2));
@@ -213,7 +219,7 @@ void main() {
     await harness.idle(tester);
     await tester.tap(find.byKey(KochmodusCardAnswers.haveKey));
     await harness.idle(tester);
-    await tester.tap(find.byKey(KochmodusItemPickerSheet.rowKey('red-onions')));
+    await tester.tap(find.byKey(pickRowKey('red-onions')));
     await harness.idle(tester);
 
     expect(iconIn(row(3), 'zwiebel'), findsOneWidget);

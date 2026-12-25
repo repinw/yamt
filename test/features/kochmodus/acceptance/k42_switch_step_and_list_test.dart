@@ -124,9 +124,10 @@ void main() {
           if (named.hasMatch(text.data ?? '')) text.data,
       ];
       expect(texts, hasLength(10));
-      // "1 Prise Muskat" counts not by its text (K40): its state says so.
-      expect(find.textContaining('zählt nicht mit'), findsOneWidget);
-      expect(find.textContaining('zählt nicht mit · Schritt'), findsNothing);
+      // "1 Prise Muskat" is left out in an old stored cooking and read by its
+      // text (K40, P43): its state says "nicht gewogen".
+      expect(find.textContaining('nicht gewogen'), findsOneWidget);
+      expect(find.textContaining('nicht gewogen · Schritt'), findsNothing);
     });
 
     testWidgets('K42: "Schritt" shows step 4 again, the bar marks "4" all '

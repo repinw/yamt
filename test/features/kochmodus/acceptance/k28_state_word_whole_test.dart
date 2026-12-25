@@ -1,7 +1,8 @@
 // K28 (Look) of the kochmodus criteria (phone test 2026-12-22, seen
 // "weggelass / en"): on the tile of a step the state of a line never breaks
-// inside a word, at any text size. "weggelassen" stands whole; "zählt nicht
-// mit" may wrap between words only. Nothing is cut off or overflows.
+// inside a word, at any text size. "weggelassen" stands whole; "nicht gewogen"
+// (was "zählt nicht mit" until 2026-12-25, P43) may wrap between words only.
+// Nothing is cut off or overflows.
 //
 // Every word of the state must stand on one line, even when the tile is
 // narrow: the tile has to give the word room, not break it. The real font
@@ -52,10 +53,12 @@ void main() {
     harness = await KochmodusCookingHarness.open();
   });
 
-  // [line] is left out; its tile says [state], made of [words].
+  // [line] is left out, or "nicht gewogen" as an old stored cooking stores
+  // it (ignored without the field, by its text); its tile says [state], made
+  // of [words].
   for (final (line, mention, state, words) in [
     ('1 TL Kümmel', 'Kümmel', 'weggelassen', ['weggelassen']),
-    ('200 ml Wasser', 'Wasser', 'zählt nicht mit', ['zählt', 'nicht', 'mit']),
+    ('200 ml Wasser', 'Wasser', 'nicht gewogen', ['nicht', 'gewogen']),
   ]) {
     for (final scale in [1.0, 1.3, 2.0]) {
       for (final width in [320.0, 360.0, 411.0]) {

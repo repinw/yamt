@@ -59,14 +59,11 @@ void main() {
       expect(kochmodusThereText(_de, line), '350${_nbsp}ml');
     });
 
-    test('is the same in the row word and on the card', () {
+    test('the row says "ready", the card says what is there', () {
       final view = _view('5 EL Olivenöl');
       final line = view.lines.single;
 
-      expect(
-        kochmodusRowWord(_en, line, onCard: false),
-        _en.kochmodusRowThere('350${_nbsp}ml'),
-      );
+      expect(kochmodusRowWord(_en, line), _en.recipeRowReady);
       final hints = kochmodusCardHints(_en, line);
       expect(
         hints.map((hint) => hint.text),
@@ -83,7 +80,7 @@ void main() {
       final view = _view('5 EL Olivenöl');
       final line = view.lines.single;
       final texts = [
-        kochmodusRowWord(_de, line, onCard: false),
+        kochmodusRowWord(_de, line),
         for (final hint in kochmodusCardHints(_de, line)) hint.text,
       ];
 
