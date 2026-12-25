@@ -146,7 +146,7 @@ class EatPageScaffold extends StatefulWidget {
 
 class _EatPageScaffoldState extends State<EatPageScaffold> {
   // The portion list of the dock ends below the top row.
-  final _topRowKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _topRowKey = GlobalKey();
   var _startsOver = 0;
 
   @override

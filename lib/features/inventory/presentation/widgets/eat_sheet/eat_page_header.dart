@@ -66,8 +66,8 @@ class EatPageHeader extends StatefulWidget {
 
 class _EatPageHeaderState extends State<EatPageHeader> {
   final _scroll = ScrollController();
-  final _kcalKey = GlobalKey();
-  final _macrosKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _kcalKey = GlobalKey();
+  final GlobalKey<State<StatefulWidget>> _macrosKey = GlobalKey();
   // Has the focus while a field of this part has it; it takes none itself.
   final _fields = FocusNode();
   var _follows = true;

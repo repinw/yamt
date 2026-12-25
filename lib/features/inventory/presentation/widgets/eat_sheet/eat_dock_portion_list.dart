@@ -58,7 +58,7 @@ class _EatDockPortionListState extends State<EatDockPortionList> {
   // How high the rows stand. It never grows while the list is open: a dialog
   // takes the keyboard for a moment, and a list that grew then would lose its
   // place.
-  var _height = double.infinity;
+  double _height = double.infinity;
 
   @override
   void dispose() {
