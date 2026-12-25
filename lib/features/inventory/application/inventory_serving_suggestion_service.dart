@@ -39,10 +39,16 @@ class InventoryServingSuggestionService {
     );
   }
 
+  /// The portions the user named for a food that need not be in the Vorrat.
+  Future<List<ServingSizeSuggestion>> readOwnPortions({
+    required String foodFingerprint,
+  }) => _repository.readOwnPortions(foodFingerprint: foodFingerprint);
+
   /// Records a background learned serving selection without surfacing failures.
   Future<void> recordSelection({
     required String foodFingerprint,
     required double amount,
+    required double totalAmount,
     required ConsumedUnit unit,
     required DateTime selectedAt,
     String? globalFoodItemId,
@@ -54,6 +60,7 @@ class InventoryServingSuggestionService {
         foodFingerprint: foodFingerprint,
         globalFoodItemId: globalFoodItemId,
         amount: amount,
+        totalAmount: totalAmount,
         unit: unit,
         label: label,
         selectedAt: selectedAt,
@@ -67,6 +74,26 @@ class InventoryServingSuggestionService {
         stackTrace: stackTrace,
       );
     }
+  }
+
+  /// Saves a portion the user named. A failure reaches the caller, so that
+  /// the page can tell the user.
+  Future<void> saveOwnPortion({
+    required String foodFingerprint,
+    required double amount,
+    required ConsumedUnit unit,
+    required String label,
+    required DateTime savedAt,
+    String? globalFoodItemId,
+  }) {
+    return _repository.saveOwnPortion(
+      foodFingerprint: foodFingerprint,
+      globalFoodItemId: globalFoodItemId,
+      amount: amount,
+      unit: unit,
+      label: label,
+      savedAt: savedAt,
+    );
   }
 }
 

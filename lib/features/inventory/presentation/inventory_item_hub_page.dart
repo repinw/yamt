@@ -18,6 +18,7 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_combi
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_food_estimate_section.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_table.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_sheet_body.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_hub_actions_card.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_used_up_hub_body.dart';
@@ -75,7 +76,10 @@ class _InventoryItemHubPageState extends ConsumerState<InventoryItemHubPage> {
   var _hubRemoved = false;
 
   InventoryItemEatSheetControllerProvider get _sheet =>
-      inventoryItemEatSheetControllerProvider(item: _item);
+      inventoryItemEatSheetControllerProvider(
+        item: _item,
+        names: eatPortionNames(AppLocalizations.of(context)!),
+      );
 
   @override
   void initState() {
@@ -239,8 +243,14 @@ class _InventoryItemHubPageState extends ConsumerState<InventoryItemHubPage> {
       return;
     }
     final hubContext = _cardKey.currentContext;
-    if (includesHub &&
-        !canDirectlySaveInventoryItemEatRequest(_item, request)) {
+    // A combined entry adds up values, which pieces of an unknown weight
+    // have none of.
+    final countsUnweighed =
+        (includesHub && countsUnweighedPieces(_item, request)) ||
+        picks.any((pick) => countsUnweighedPieces(pick.item, pick.request));
+    if (countsUnweighed ||
+        (includesHub &&
+            !canDirectlySaveInventoryItemEatRequest(_item, request))) {
       if (hubContext != null) {
         ScaffoldMessenger.of(hubContext).showAppSnackBar(
           AppLocalizations.of(context)!.inventoryItemActionFailed,

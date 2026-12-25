@@ -3,9 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
-import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/app_leave_guard.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_edits.dart';
@@ -13,21 +12,22 @@ import 'package:yamt/features/diary/presentation/controllers/diary_entry_details
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_state.dart';
 import 'package:yamt/features/diary/presentation/diary_entry_delete_flow.dart';
 import 'package:yamt/features/diary/presentation/diary_entry_details_flow.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_entry_dock_amount.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_label_section.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_amount_ruler.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_entry_status_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_components_list.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Details of a logged diary entry, in the food label look of the eat page.
 ///
-/// The label shows the nutrients of the eaten amount. The main button logs
-/// the food again ("Nochmal"); once the amount on the ruler changed, it
-/// saves that amount instead ("Speichern") and closes the page. Icons beside
-/// it remove the entry and plan the food again for a later day. Moving the
+/// The label shows the nutrients of the eaten amount; the dock holds the
+/// number, its portion list and the main button, which logs the food again
+/// ("Nochmal"). Once the amount or portion changed, it saves instead
+/// ("Speichern") and closes the page. The bin beside it removes the entry,
+/// and "Planen" at the top plans the food again for a later day. Moving the
 /// entry to another meal or day saves at once. Every change offers an undo,
 /// and an entry logged from the inventory moves or returns its stock with it.
 class DiaryEntryDetailsPage extends ConsumerStatefulWidget {
@@ -35,7 +35,7 @@ class DiaryEntryDetailsPage extends ConsumerStatefulWidget {
   const new({required this.entryId, super.key});
 
   /// Key of the main button: "Nochmal", or "Speichern" for a changed amount.
-  static const saveButtonKey = Key('diary_entry_details_save_button');
+  static const saveButtonKey = Key('eat_dock_main_button');
 
   /// Key of the close button.
   static const closeButtonKey = Key('diary_entry_details_close_button');
@@ -51,43 +51,45 @@ class DiaryEntryDetailsPage extends ConsumerStatefulWidget {
 class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
   late final DiaryEntryDetailsControllerProvider _provider =
       diaryEntryDetailsControllerProvider(widget.entryId);
-  final _amount = EatSheetTextField();
+  final _number = EatSheetTextField();
   var _isSaving = false;
 
   DiaryEntryDetailsController get _controller => ref.read(_provider.notifier);
 
+  // The number shows the decimal separator of the app's language.
   @override
-  void initState() {
-    super.initState();
-    _syncAmount(ref.read(_provider).value);
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncNumber(ref.read(_provider).value);
   }
 
   @override
   void dispose() {
-    _amount.dispose();
+    _number.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    ref.listen(_provider, (_, next) => _syncAmount(next.value));
+    ref.listen(_provider, (_, next) => _syncNumber(next.value));
     return ref
         .watch(_provider)
         .when(
           data: (state) => state == null
-              ? _StatusScaffold(message: l10n.caloriesEntryNotFound)
+              ? DiaryEntryStatusScaffold(message: l10n.caloriesEntryNotFound)
               : PopScope<void>(canPop: !_isSaving, child: _content(state)),
-          loading: () => const _StatusScaffold(),
-          error: (_, _) => _StatusScaffold(message: l10n.caloriesLoadFailed),
+          loading: () => const DiaryEntryStatusScaffold(),
+          error: (_, _) =>
+              DiaryEntryStatusScaffold(message: l10n.caloriesLoadFailed),
         );
   }
 
   Widget _content(DiaryEntryDetailsState state) {
     final l10n = AppLocalizations.of(context)!;
     final entry = state.entry;
-    // An invalid amount counts as changed, so nothing repeats the stored one.
-    final isChanged = state.changedAmount != null || state.hasAmountError;
+    // An invalid number counts as changed, so nothing repeats the stored one.
+    final isChanged = state.isChanged;
     final canRepeat = canRepeatCalorieEntry(entry);
     return AppLeaveGuard(
       isDirty: isChanged && !_isSaving,
@@ -105,6 +107,19 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
     final l10n = AppLocalizations.of(context)!;
     final entry = state.entry;
     return EatPageScaffold(
+      head: diaryEntryHead(ref: ref, l10n: l10n, entry: state.preview),
+      isDocked: true,
+      dockAmount: state.canEditAmount
+          ? diaryEntryDockAmount(
+              l10n: l10n,
+              state: state,
+              number: _number,
+              onChanged: (text) => _controller.setAmountText(text),
+              onPickPortion: (portion) => _controller.pickPortion(portion),
+              onSavePortion: (name, amount) =>
+                  _controller.addPortion(name, amount),
+            )
+          : null,
       // The snack bars of the changes use the app's messenger, so they
       // stay on the diary after the page closes.
       whenControl: EatWhenMenu(
@@ -122,7 +137,7 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
           ? l10n.caloriesSaveEntryAction
           : l10n.diaryEntryAgainAction,
       confirmButtonKey: DiaryEntryDetailsPage.saveButtonKey,
-      onConfirm: _isSaving || state.hasAmountError
+      onConfirm: _isSaving || !state.canSave
           ? null
           : () => unawaited(
               isChanged || !canRepeat ? _save(state) : _eatAgain(entry),
@@ -139,22 +154,6 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
       cancelButtonKey: DiaryEntryDetailsPage.closeButtonKey,
       children: [
         DiaryEntryLabelSection(entry: state.preview),
-        if (state.canEditAmount)
-          EatAmountRuler(
-            controller: _amount.controller,
-            focusNode: _amount.focusNode,
-            unitLabel: consumedUnitSymbol(l10n, entry.consumedUnit),
-            value: state.rulerValue,
-            max: state.rulerMax,
-            step: state.rulerStep,
-            marks: const [],
-            allowFractionalInput: true,
-            errorText: state.hasAmountError
-                ? l10n.caloriesPositiveNumberValidation
-                : null,
-            onTextChanged: (text) => _controller.setAmountText(text),
-            onSliderChanged: (amount) => _controller.pickAmount(amount),
-          ),
         if (entry.isBundle)
           EatComponentsList(
             initiallyExpanded: true,
@@ -171,9 +170,13 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
     );
   }
 
-  void _syncAmount(DiaryEntryDetailsState? state) {
+  void _syncNumber(DiaryEntryDetailsState? state) {
     if (state != null) {
-      _amount.sync(state.amountText);
+      syncDiaryDockNumber(
+        _number,
+        AppLocalizations.of(context)!,
+        state.amountText,
+      );
     }
   }
 
@@ -197,21 +200,32 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
     });
   }
 
-  /// Saves the changed amount and closes the page. Without a changed
-  /// amount the page only closes.
+  /// Saves the changed amount or portion and closes the page. Without a
+  /// change the page only closes.
   Future<void> _save(DiaryEntryDetailsState state) {
     return _run(() async {
       final amount = state.changedAmount;
-      if (amount == null) {
+      if (amount == null && !state.isPortionChanged) {
         context.pop();
         return;
       }
-      final saved = await DiaryEntryDetailsFlow.changeAmount(
-        context,
-        entry: state.entry,
-        amount: amount,
-        onUndone: _reloadAfterUndo(),
-      );
+      final saved = amount == null
+          // Only the portion changed, so the stock stays as it is.
+          ? await DiaryEntryDetailsFlow.saveChange(
+              context,
+              previous: state.entry,
+              updated: state.counted.copyWith(
+                updatedAt: ref.read(clockProvider)(),
+              ),
+              onUndone: _reloadAfterUndo(),
+            )
+          : await DiaryEntryDetailsFlow.changeAmount(
+              context,
+              entry: state.entry,
+              counted: state.counted,
+              amount: amount,
+              onUndone: _reloadAfterUndo(),
+            );
       if (saved && mounted) {
         context.pop();
       }
@@ -260,38 +274,5 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
         setState(() => _isSaving = false);
       }
     }
-  }
-}
-
-/// Page shown while the entry loads, or with [message] when it cannot show
-/// the entry.
-class _StatusScaffold extends StatelessWidget {
-  const new({this.message});
-
-  final String? message;
-
-  @override
-  Widget build(BuildContext context) {
-    final message = this.message;
-    return Scaffold(
-      backgroundColor: FoodLabelColors.of(context).paper,
-      appBar: message == null
-          ? null
-          : AppBar(
-              title: Text(
-                AppLocalizations.of(context)!.caloriesEntryDetailsTitle,
-              ),
-            ),
-      body: Center(
-        child: message == null
-            ? const SizedBox.square(
-                dimension: AppSizes.inlineProgressIndicator,
-                child: CircularProgressIndicator(
-                  strokeWidth: AppSizes.progressStrokeWidth,
-                ),
-              )
-            : Text(message),
-      ),
-    );
   }
 }

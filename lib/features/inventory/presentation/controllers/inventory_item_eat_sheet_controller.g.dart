@@ -8,24 +8,25 @@ part of 'inventory_item_eat_sheet_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Holds the input of the eat sheet for one inventory item.
+/// Holds the input of the eat page for one inventory item.
 
 @ProviderFor(InventoryItemEatSheetController)
 final inventoryItemEatSheetControllerProvider =
     InventoryItemEatSheetControllerFamily._();
 
-/// Holds the input of the eat sheet for one inventory item.
+/// Holds the input of the eat page for one inventory item.
 final class InventoryItemEatSheetControllerProvider
     extends
         $NotifierProvider<
           InventoryItemEatSheetController,
           InventoryItemEatSheetState
         > {
-  /// Holds the input of the eat sheet for one inventory item.
+  /// Holds the input of the eat page for one inventory item.
   InventoryItemEatSheetControllerProvider._({
     required InventoryItemEatSheetControllerFamily super.from,
     required ({
       InventoryItem item,
+      EatPortionNames names,
       num? initialInventoryAmount,
       DateTime? initialLoggedAt,
       MealType? initialMealType,
@@ -75,9 +76,9 @@ final class InventoryItemEatSheetControllerProvider
 }
 
 String _$inventoryItemEatSheetControllerHash() =>
-    r'e4a1bd5ba6b547668abf07631d1ff1b4e8409648';
+    r'8a7bf85e6e78427b17e19c286f2fd6eaf5cce22c';
 
-/// Holds the input of the eat sheet for one inventory item.
+/// Holds the input of the eat page for one inventory item.
 
 final class InventoryItemEatSheetControllerFamily extends $Family
     with
@@ -88,6 +89,7 @@ final class InventoryItemEatSheetControllerFamily extends $Family
           InventoryItemEatSheetState,
           ({
             InventoryItem item,
+            EatPortionNames names,
             num? initialInventoryAmount,
             DateTime? initialLoggedAt,
             MealType? initialMealType,
@@ -103,10 +105,11 @@ final class InventoryItemEatSheetControllerFamily extends $Family
         isAutoDispose: true,
       );
 
-  /// Holds the input of the eat sheet for one inventory item.
+  /// Holds the input of the eat page for one inventory item.
 
   InventoryItemEatSheetControllerProvider call({
     required InventoryItem item,
+    required EatPortionNames names,
     num? initialInventoryAmount,
     DateTime? initialLoggedAt,
     MealType? initialMealType,
@@ -114,6 +117,7 @@ final class InventoryItemEatSheetControllerFamily extends $Family
   }) => InventoryItemEatSheetControllerProvider._(
     argument: (
       item: item,
+      names: names,
       initialInventoryAmount: initialInventoryAmount,
       initialLoggedAt: initialLoggedAt,
       initialMealType: initialMealType,
@@ -126,7 +130,7 @@ final class InventoryItemEatSheetControllerFamily extends $Family
   String toString() => r'inventoryItemEatSheetControllerProvider';
 }
 
-/// Holds the input of the eat sheet for one inventory item.
+/// Holds the input of the eat page for one inventory item.
 
 abstract class _$InventoryItemEatSheetController
     extends $Notifier<InventoryItemEatSheetState> {
@@ -134,12 +138,14 @@ abstract class _$InventoryItemEatSheetController
       ref.$arg
           as ({
             InventoryItem item,
+            EatPortionNames names,
             num? initialInventoryAmount,
             DateTime? initialLoggedAt,
             MealType? initialMealType,
             bool hasOpenStock,
           });
   InventoryItem get item => _$args.item;
+  EatPortionNames get names => _$args.names;
   num? get initialInventoryAmount => _$args.initialInventoryAmount;
   DateTime? get initialLoggedAt => _$args.initialLoggedAt;
   MealType? get initialMealType => _$args.initialMealType;
@@ -147,6 +153,7 @@ abstract class _$InventoryItemEatSheetController
 
   InventoryItemEatSheetState build({
     required InventoryItem item,
+    required EatPortionNames names,
     num? initialInventoryAmount,
     DateTime? initialLoggedAt,
     MealType? initialMealType,
@@ -173,6 +180,7 @@ abstract class _$InventoryItemEatSheetController
       ref,
       () => build(
         item: _$args.item,
+        names: _$args.names,
         initialInventoryAmount: _$args.initialInventoryAmount,
         initialLoggedAt: _$args.initialLoggedAt,
         initialMealType: _$args.initialMealType,

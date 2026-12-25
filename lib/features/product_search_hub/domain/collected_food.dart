@@ -5,6 +5,7 @@ import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 import 'package:yamt/features/inventory/domain/eat_nutrition.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
@@ -166,17 +167,25 @@ class CollectedFood {
     return per100 == null || value == null ? null : per100 * value / 100;
   }
 
-  /// The most the Vorrat gives of this food, in g or ml; null without a
-  /// limit.
+  /// The most the Vorrat gives of this food, in g or ml, or in pieces of an
+  /// unknown weight; null without a limit.
   double? get stockLimit => switch (source) {
+    CollectedStockFood(:final packs) when amount is CollectedUnweighedPieces =>
+      _piecesLeft(packs.first),
     CollectedStockFood(:final packs) => collectedStockLimit(packs),
     CollectedNewFood() => null,
   };
 
+  static double _piecesLeft(InventoryItem pack) =>
+      pack.availableAmount / (pack.usesAmountProgress ? pack.amountScale : 1);
+
   /// Whether the amount is more than the Vorrat holds (S21).
   bool get isOverStock {
     final limit = stockLimit;
-    final value = measure;
+    final value = switch (amount) {
+      CollectedUnweighedPieces(:final count) => count,
+      _ => measure,
+    };
     return limit != null && value != null && value > limit;
   }
 

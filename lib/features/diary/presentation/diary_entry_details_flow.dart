@@ -66,21 +66,22 @@ abstract final class DiaryEntryDetailsFlow {
     return saved;
   }
 
-  /// Changes the consumed amount of [entry] to [amount]. Returns whether it
-  /// saved.
+  /// Changes the consumed amount of [entry] to [amount], counted in the
+  /// portion of [counted]. Returns whether it saved.
   ///
   /// The snackbar reports how far the Vorrat stock could follow, and the
   /// undo puts both the entry and the stock back.
   static Future<bool> changeAmount(
     BuildContext context, {
     required CalorieEntry entry,
+    required CalorieEntry counted,
     required double amount,
     required VoidCallback onUndone,
   }) async {
     final container = ProviderScope.containerOf(context, listen: false);
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    final result = await _controller(container).changeAmount(entry, amount);
+    final result = await _controller(container).changeAmount(counted, amount);
     if (!context.mounted) {
       return result.saved;
     }
@@ -90,8 +91,13 @@ abstract final class DiaryEntryDetailsFlow {
       successMessage: _amountChangeMessage(l10n, result.stock),
       failureMessage: l10n.caloriesSaveFailed,
       onUndo: () async {
-        final undo = await _controller(container)
-            .changeAmount(result.entry, entry.consumedAmount);
+        final undo = await _controller(container).changeAmount(
+          result.entry.copyWith(
+            portionAmount: entry.portionAmount,
+            portionLabel: entry.portionLabel,
+          ),
+          entry.consumedAmount,
+        );
         if (undo.saved) {
           onUndone();
         }
@@ -139,7 +145,7 @@ abstract final class DiaryEntryDetailsFlow {
       ),
       InventoryPackSkipped() =>
         _controller(container)
-            .save(repeated)
+            .eatAgainWithoutStock(repeated)
             .then(
               (saved) => saved ? (entry: repeated, missedStock: false) : null,
             ),

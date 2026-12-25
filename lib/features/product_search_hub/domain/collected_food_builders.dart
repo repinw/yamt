@@ -1,5 +1,6 @@
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_eat_policy.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
@@ -45,18 +46,20 @@ List<double> collectedPortions(InventoryItem item) => [
   if (item.amountUnit != InventoryAmountUnit.piece) ?item.servingQuantity,
 ];
 
-/// What [request] eats of [item], in g or ml.
-CollectedMeasure collectedRequestedMeasure(
+/// What [request] eats of [item]: g or ml, or pieces of an unknown weight.
+CollectedAmount collectedRequestedAmount(
   InventoryItemEatRequest request,
   InventoryItem item,
-) => CollectedMeasure(
-  request.calorieAmount ?? request.inventoryAmount.toDouble(),
-  switch (request.calorieUnit) {
-    ConsumedUnit.milliliters => InventoryAmountUnit.milliliter,
-    ConsumedUnit.grams => InventoryAmountUnit.gram,
-    null =>
-      item.amountUnit == InventoryAmountUnit.milliliter
-          ? InventoryAmountUnit.milliliter
-          : InventoryAmountUnit.gram,
-  },
-);
+) => countsUnweighedPieces(item, request)
+    ? CollectedUnweighedPieces(request.portionCount!)
+    : CollectedMeasure(
+        request.calorieAmount ?? request.inventoryAmount.toDouble(),
+        switch (request.calorieUnit) {
+          ConsumedUnit.milliliters => InventoryAmountUnit.milliliter,
+          ConsumedUnit.grams => InventoryAmountUnit.gram,
+          null =>
+            item.amountUnit == InventoryAmountUnit.milliliter
+                ? InventoryAmountUnit.milliliter
+                : InventoryAmountUnit.gram,
+        },
+      );

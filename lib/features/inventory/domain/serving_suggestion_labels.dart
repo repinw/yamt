@@ -1,4 +1,3 @@
-import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_unit_aliases.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -20,20 +19,6 @@ String formatServingAmountLabel(InventoryBaseAmount serving) {
         )
       : formatServingValue(serving.amount);
   return code.isEmpty ? value : '$value $code';
-}
-
-/// Label for a learned serving, for example "slice - 30 grams".
-String formatLearnedServingLabel({
-  required double amount,
-  required ConsumedUnit unit,
-  String? portionLabel,
-}) {
-  final amountLabel = '${formatServingValue(amount)} ${unit.jsonValue}';
-  final normalizedLabel = portionLabel?.trim();
-  if (normalizedLabel == null || normalizedLabel.isEmpty) {
-    return amountLabel;
-  }
-  return '$normalizedLabel - $amountLabel';
 }
 
 /// The portion name inside a serving size text, for example "slice" in

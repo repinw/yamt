@@ -30,6 +30,16 @@ abstract final class AppFoodLabel {
   /// Step of the amount ruler of a food in a meal.
   static const double mealRulerStep = 5;
 
+  /// Edge length of the picture in the top right corner of the eat page, as
+  /// a share of the page width.
+  static const double cornerPictureShare = 0.42;
+
+  /// Largest edge length of that picture.
+  static const double cornerPicture = 172;
+
+  /// Opacity of the flat veil over that picture, behind the status bar.
+  static const double cornerScrimAlpha = 0.6;
+
   /// Width of the thick outlines.
   static const double outline = 2;
 
@@ -68,10 +78,6 @@ abstract final class AppFoodLabel {
 
   /// Width of the amount field.
   static const double amountField = 128;
-
-  /// Widest the note beside the amount field gets before it wraps, so the
-  /// field keeps the rest of the row.
-  static const double amountHint = 112;
 
   /// Width of a small number field inside a line of text.
   static const double inlineAmountField = 72;

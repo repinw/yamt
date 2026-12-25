@@ -9,20 +9,20 @@ part of 'diary_plan_details_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Controller of the details page of the plan [planId] on [planDay]: holds
-/// the day, meal, amount and portions the user picks until they save. Null
+/// the day, meal, amount and portions the user enters until they save. Null
 /// once the plan is gone from its day, for example eaten.
 
 @ProviderFor(DiaryPlanDetailsController)
 final diaryPlanDetailsControllerProvider = DiaryPlanDetailsControllerFamily._();
 
 /// Controller of the details page of the plan [planId] on [planDay]: holds
-/// the day, meal, amount and portions the user picks until they save. Null
+/// the day, meal, amount and portions the user enters until they save. Null
 /// once the plan is gone from its day, for example eaten.
 final class DiaryPlanDetailsControllerProvider
     extends
         $NotifierProvider<DiaryPlanDetailsController, DiaryPlanDetailsState?> {
   /// Controller of the details page of the plan [planId] on [planDay]: holds
-  /// the day, meal, amount and portions the user picks until they save. Null
+  /// the day, meal, amount and portions the user enters until they save. Null
   /// once the plan is gone from its day, for example eaten.
   DiaryPlanDetailsControllerProvider._({
     required DiaryPlanDetailsControllerFamily super.from,
@@ -70,10 +70,10 @@ final class DiaryPlanDetailsControllerProvider
 }
 
 String _$diaryPlanDetailsControllerHash() =>
-    r'038317a1e38a1851a7eedd9501a475480df23330';
+    r'1f72717d68908e2fce994819e2e0bd97c797de7b';
 
 /// Controller of the details page of the plan [planId] on [planDay]: holds
-/// the day, meal, amount and portions the user picks until they save. Null
+/// the day, meal, amount and portions the user enters until they save. Null
 /// once the plan is gone from its day, for example eaten.
 
 final class DiaryPlanDetailsControllerFamily extends $Family
@@ -95,7 +95,7 @@ final class DiaryPlanDetailsControllerFamily extends $Family
       );
 
   /// Controller of the details page of the plan [planId] on [planDay]: holds
-  /// the day, meal, amount and portions the user picks until they save. Null
+  /// the day, meal, amount and portions the user enters until they save. Null
   /// once the plan is gone from its day, for example eaten.
 
   DiaryPlanDetailsControllerProvider call(
@@ -112,7 +112,7 @@ final class DiaryPlanDetailsControllerFamily extends $Family
 }
 
 /// Controller of the details page of the plan [planId] on [planDay]: holds
-/// the day, meal, amount and portions the user picks until they save. Null
+/// the day, meal, amount and portions the user enters until they save. Null
 /// once the plan is gone from its day, for example eaten.
 
 abstract class _$DiaryPlanDetailsController

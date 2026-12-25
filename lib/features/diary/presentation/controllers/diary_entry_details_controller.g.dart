@@ -10,7 +10,7 @@ part of 'diary_entry_details_controller.dart';
 // ignore_for_file: type=lint, type=warning
 /// Controller of the details page of one logged diary entry.
 ///
-/// Holds the entry and the amount typed on the ruler. The page saves
+/// Holds the entry and the number typed in the dock. The page saves
 /// changes through the Calories details flow and hands the result back
 /// here. The state is null when the entry does not exist.
 ///
@@ -23,7 +23,7 @@ final diaryEntryDetailsControllerProvider =
 
 /// Controller of the details page of one logged diary entry.
 ///
-/// Holds the entry and the amount typed on the ruler. The page saves
+/// Holds the entry and the number typed in the dock. The page saves
 /// changes through the Calories details flow and hands the result back
 /// here. The state is null when the entry does not exist.
 ///
@@ -37,7 +37,7 @@ final class DiaryEntryDetailsControllerProvider
         > {
   /// Controller of the details page of one logged diary entry.
   ///
-  /// Holds the entry and the amount typed on the ruler. The page saves
+  /// Holds the entry and the number typed in the dock. The page saves
   /// changes through the Calories details flow and hands the result back
   /// here. The state is null when the entry does not exist.
   ///
@@ -81,11 +81,11 @@ final class DiaryEntryDetailsControllerProvider
 }
 
 String _$diaryEntryDetailsControllerHash() =>
-    r'6e107f666555d68b87e1a574be210d36d8926fe4';
+    r'fe78b9f836f841745a2de4537b98f6e177846ca7';
 
 /// Controller of the details page of one logged diary entry.
 ///
-/// Holds the entry and the amount typed on the ruler. The page saves
+/// Holds the entry and the number typed in the dock. The page saves
 /// changes through the Calories details flow and hands the result back
 /// here. The state is null when the entry does not exist.
 ///
@@ -112,7 +112,7 @@ final class DiaryEntryDetailsControllerFamily extends $Family
 
   /// Controller of the details page of one logged diary entry.
   ///
-  /// Holds the entry and the amount typed on the ruler. The page saves
+  /// Holds the entry and the number typed in the dock. The page saves
   /// changes through the Calories details flow and hands the result back
   /// here. The state is null when the entry does not exist.
   ///
@@ -128,7 +128,7 @@ final class DiaryEntryDetailsControllerFamily extends $Family
 
 /// Controller of the details page of one logged diary entry.
 ///
-/// Holds the entry and the amount typed on the ruler. The page saves
+/// Holds the entry and the number typed in the dock. The page saves
 /// changes through the Calories details flow and hands the result back
 /// here. The state is null when the entry does not exist.
 ///

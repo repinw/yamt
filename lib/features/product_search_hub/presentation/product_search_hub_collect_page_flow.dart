@@ -125,7 +125,7 @@ Future<InventoryReceiptManualProductResult?> collectProductSearchResult({
       collectedNewFood(
         key,
         current,
-        collectedRequestedMeasure(request, current.item),
+        collectedRequestedAmount(request, current.item),
         request: request,
       ),
       rowName: rowName,
@@ -175,7 +175,7 @@ Future<void> collectProductSearchStockPage({
           for (final other in packs)
             if (other.id != pack.id) other,
         ],
-        collectedRequestedMeasure(request, pack),
+        collectedRequestedAmount(request, pack),
         request: request,
       ),
       rowName: rowName,

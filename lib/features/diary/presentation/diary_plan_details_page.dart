@@ -6,16 +6,15 @@ import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
-import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_state.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_details_controller.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_plan_details_state.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_entry_dock_amount.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_label_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_portion_formatter.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_action_card.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_amount_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_components_list.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_portions_row.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_amount.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -65,7 +64,8 @@ Future<bool> askRemoveDiaryPlan(BuildContext context, CalorieEntry plan) {
 
 /// Details of a plan, in the food label look of the entry details.
 ///
-/// The day and meal can change; the main button then saves the plan.
+/// The day, meal, and the amount or portions in the dock can change; the main
+/// button then saves the plan.
 /// Pops with the chosen [DiaryPlanDetailsAction], or null on close. The
 /// caller runs it, so its snack bar shows on the diary.
 class DiaryPlanDetailsPage extends ConsumerStatefulWidget {
@@ -78,16 +78,13 @@ class DiaryPlanDetailsPage extends ConsumerStatefulWidget {
   });
 
   /// Key of the button that eats or saves the plan.
-  static const acceptButtonKey = Key('diary_plan_details_accept_button');
+  static const acceptButtonKey = Key('eat_dock_main_button');
 
   /// Key of the line that removes the plan.
   static const removeKey = Key('diary_plan_details_remove');
 
   /// Key of the line that plans the food on more days.
   static const copyKey = Key('diary_plan_details_copy');
-
-  /// Key of the amount ruler.
-  static const amountKey = Key('diary_plan_details_amount');
 
   /// Key of the close button.
   static const closeButtonKey = Key('diary_plan_details_close_button');
@@ -107,7 +104,7 @@ class DiaryPlanDetailsPage extends ConsumerStatefulWidget {
 }
 
 class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
-  final _amount = EatSheetTextField();
+  final _number = EatSheetTextField();
 
   late final DiaryPlanDetailsControllerProvider _provider =
       diaryPlanDetailsControllerProvider(
@@ -116,16 +113,59 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
         widget.today,
       );
 
+  // The number shows the decimal separator of the app's language.
   @override
-  void initState() {
-    super.initState();
-    _amount.sync(diaryEntryAmountText(widget.plan.consumedAmount));
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncNumber(ref.read(_provider));
   }
 
   @override
   void dispose() {
-    _amount.dispose();
+    _number.dispose();
     super.dispose();
+  }
+
+  void _syncNumber(DiaryPlanDetailsState? state) {
+    if (state == null) {
+      return;
+    }
+    syncDiaryDockNumber(
+      _number,
+      AppLocalizations.of(context)!,
+      state.plannedPortions == null
+          ? state.amount.amountText
+          : state.portionsNumberText,
+    );
+  }
+
+  /// The number and portion list of the dock, or null when the plan's amount
+  /// cannot change.
+  EatDockAmount? _dockAmount(DiaryPlanDetailsState state) {
+    final l10n = AppLocalizations.of(context)!;
+    final controller = ref.read(_provider.notifier);
+    final meal = state.meal;
+    final max = state.maxPortions;
+    if (meal != null && max != null) {
+      return diaryPlanPortionsDockAmount(
+        l10n: l10n,
+        meal: meal,
+        max: max,
+        isOverMax: state.isOverPortions,
+        number: _number,
+        onChanged: controller.setPortionsText,
+      );
+    }
+    return state.amount.canEditAmount
+        ? diaryEntryDockAmount(
+            l10n: l10n,
+            state: state.amount,
+            number: _number,
+            onChanged: controller.setAmountText,
+            onPickPortion: controller.pickPortion,
+            onSavePortion: controller.addPortion,
+          )
+        : null;
   }
 
   /// Asks whether to remove the plan, then closes the page with the removal.
@@ -142,11 +182,8 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
     final l10n = AppLocalizations.of(context)!;
     // A plan eaten or removed elsewhere closes its page.
     ref.listen(_provider, (previous, next) {
-      // An amount that follows the plan shows in the field too.
-      final text = next?.amount.amountText;
-      if (text != null && text != _amount.controller.text) {
-        _amount.sync(text);
-      }
+      // A number that follows the plan shows in the field too.
+      _syncNumber(next);
       // The page may be closing already, after its own action removed it.
       if (previous != null &&
           next == null &&
@@ -160,12 +197,14 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
       return Scaffold(appBar: AppBar());
     }
     final controller = ref.read(_provider.notifier);
-    final amountState = state.amount;
     final preview = state.preview;
     final isChanged = state.isChanged;
     void pop(DiaryPlanDetailsAction action) =>
         Navigator.of(context).pop(action);
     return EatPageScaffold(
+      head: diaryEntryHead(ref: ref, l10n: l10n, entry: preview),
+      isDocked: true,
+      dockAmount: _dockAmount(state),
       whenControl: EatWhenMenu(
         loggedAt: state.loggedAt,
         today: widget.today,
@@ -180,7 +219,7 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
           ? l10n.diaryPlanSaveAction
           : l10n.diaryPlanAcceptAction,
       confirmButtonKey: DiaryPlanDetailsPage.acceptButtonKey,
-      onConfirm: amountState.hasAmountError
+      onConfirm: !state.canSave
           ? null
           : isChanged
           ? () => pop(DiaryPlanChange(state.changed))
@@ -196,33 +235,6 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
           DiaryEntryLabelSection(
             entry: preview,
             eatenHeader: diaryPlanPortionText(l10n, preview, state.meal),
-          ),
-        if (amountState.canEditAmount)
-          EatAmountRuler(
-            key: DiaryPlanDetailsPage.amountKey,
-            controller: _amount.controller,
-            focusNode: _amount.focusNode,
-            unitLabel: consumedUnitSymbol(l10n, widget.plan.consumedUnit),
-            value: amountState.rulerValue,
-            max: amountState.rulerMax,
-            step: amountState.rulerStep,
-            marks: const [],
-            allowFractionalInput: true,
-            errorText: amountState.hasAmountError
-                ? l10n.caloriesPositiveNumberValidation
-                : null,
-            onTextChanged: controller.setAmountText,
-            onSliderChanged: (amount) {
-              final text = diaryEntryAmountText(amount);
-              _amount.sync(text);
-              controller.setAmountText(text);
-            },
-          ),
-        if (state.portions case final portions?)
-          EatMealPortionsRow(
-            portions: portions,
-            max: state.maxPortions,
-            onChanged: controller.setPortions,
           ),
         if (preview.isBundle)
           EatComponentsList(

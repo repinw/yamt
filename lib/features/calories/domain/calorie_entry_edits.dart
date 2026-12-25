@@ -4,12 +4,13 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 
 /// Whether the consumed amount of [entry] can change after logging.
 ///
-/// Bundles count portions of a prepared meal, so their amount follows the
-/// portions instead of a weight; so does a Kochbuch recipe, also without a
-/// Vorrat food. A quick entry has no real amount. Entries logged from the
-/// inventory can change: the stock follows the new amount.
+/// Bundles and entries of a prepared meal count portions, so their amount
+/// follows the portions instead of a weight; so does a Kochbuch recipe, also
+/// without a Vorrat food. A quick entry has no real amount. Entries logged from
+/// the inventory can change: the stock follows the new amount.
 bool canEditCalorieEntryAmount(CalorieEntry entry) =>
     !entry.isBundle &&
+    entry.bundleConsumedPortions == null &&
     entry.bundleSourceTemplateId == null &&
     !entry.isQuickEntry;
 

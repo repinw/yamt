@@ -11,6 +11,7 @@ import 'package:yamt/features/inventory/presentation/controllers/inventory_item_
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_chip.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_components_list.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_label_section.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -94,7 +95,12 @@ class _EatFoodEstimateHeaderState extends ConsumerState<EatFoodEstimateHeader> {
     return InventoryItemEatLabelSection(
       canChangeIcon: true,
       item: item,
-      state: ref.watch(inventoryItemEatSheetControllerProvider(item: item)),
+      state: ref.watch(
+        inventoryItemEatSheetControllerProvider(
+          item: item,
+          names: eatPortionNames(l10n),
+        ),
+      ),
       brand: l10n.foodEstimateOverline,
       belowHeader: Wrap(
         spacing: AppSpacing.xs,
@@ -155,8 +161,10 @@ class EatFoodEstimateIngredients extends ConsumerWidget {
     final saved = item.productSnapshot.aiEstimate!;
     // The eaten amount, without an inedible part.
     final grams = ref.watch(
-      inventoryItemEatSheetControllerProvider(item: item)
-          .select((state) => state.nutrition?.amount),
+      inventoryItemEatSheetControllerProvider(
+        item: item,
+        names: eatPortionNames(AppLocalizations.of(context)!),
+      ).select((state) => state.nutrition?.amount),
     );
     return EatComponentsList(
       components: foodEstimateComponents(

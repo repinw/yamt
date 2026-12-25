@@ -2,11 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/application/inventory_combined_eat_service.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_amounts.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_combine_pick_flow.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_action.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_item_actions_card.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 /// Item card of the item hub. Besides the item's actions it holds the
 /// rarer actions of the eat page: the inedible part, until the page shows
@@ -40,14 +41,17 @@ class InventoryItemHubActionsCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final sheet = inventoryItemEatSheetControllerProvider(item: item);
+    final sheet = inventoryItemEatSheetControllerProvider(
+      item: item,
+      names: eatPortionNames(AppLocalizations.of(context)!),
+    );
     final offersInedible =
         offersEatActions &&
         ref.watch(
           sheet.select(
             (state) =>
                 state.calculator.supportsInedibleAmountAdjustment &&
-                !hasInedibleInput(state),
+                !state.hasInedibleInput,
           ),
         );
     return EatItemActionsCard(

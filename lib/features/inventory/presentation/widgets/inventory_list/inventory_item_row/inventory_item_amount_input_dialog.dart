@@ -105,7 +105,6 @@ class _InventoryItemAmountInputDialogState
           key: const Key('inventory_item_amount_dialog_field'),
           controller: _controller,
           focusNode: _focusNode,
-          autofocus: true,
           keyboardType: TextInputType.numberWithOptions(
             decimal:
                 widget.amountUnit != null &&

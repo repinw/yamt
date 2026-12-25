@@ -1,20 +1,24 @@
+import 'dart:math' as math;
+
+import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/diary_day_status.dart';
-import 'package:yamt/features/inventory/domain/eat_amount_step.dart';
 import 'package:yamt/features/inventory/domain/eat_nutrition.dart';
+import 'package:yamt/features/inventory/domain/eat_portion.dart';
+import 'package:yamt/features/inventory/domain/eat_portions.dart';
 import 'package:yamt/features/inventory/domain/global_food_serving_suggestion.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
-import 'package:yamt/features/inventory/domain/inventory_item_eat_amounts.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_calculator.dart';
-import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_options.dart';
+import 'package:yamt/features/inventory/domain/inventory_stock_count.dart';
 
-const _fractionalPieceStep = 0.25;
+/// Room for the rounding of amounts that are compared with what is left.
+const _tolerance = 0.001;
 
-/// Input errors the item eat sheet shows next to its fields.
+/// Input errors the item eat page shows next to its fields.
 enum InventoryItemEatSheetError {
-  /// The inventory amount is missing or larger than the stock.
+  /// The amount is missing or larger than the stock.
   invalidInventoryAmount,
 
   /// The inedible amount is not a number.
@@ -22,88 +26,54 @@ enum InventoryItemEatSheetError {
 
   /// The inedible amount is not smaller than the eaten amount.
   inedibleTooLarge,
-
-  /// The portion count is not a positive number.
-  invalidPortionCount,
-
-  /// The portion amount is not a positive number.
-  invalidPortionAmount,
 }
 
-/// A named amount of a fixed-unit item, for example "Slice = 30 g".
-@immutable
-final class InventoryItemEatPortion {
-  /// Creates a portion of [amount] [unit].
-  const new({required this.amount, required this.unit, this.label});
-
-  /// Amount in one portion.
-  final double amount;
-
-  /// Unit of [amount].
-  final ConsumedUnit unit;
-
-  /// Optional portion name, for example "Slice".
-  final String? label;
-
-  String get _labelKey => label?.trim().toLowerCase() ?? '';
-
-  @override
-  bool operator ==(Object other) {
-    return other is InventoryItemEatPortion &&
-        other.unit == unit &&
-        buildServingSuggestionAmountKey(other.amount) ==
-            buildServingSuggestionAmountKey(amount) &&
-        other._labelKey == _labelKey;
-  }
-
-  @override
-  int get hashCode =>
-      Object.hash(unit, buildServingSuggestionAmountKey(amount), _labelKey);
-}
-
-/// State of the inventory item eat sheet.
+/// State of the inventory item eat page: one number, counted in one portion
+/// or in the unit of the food.
 @immutable
 class InventoryItemEatSheetState {
-  /// Creates the sheet state.
+  /// Creates the state.
   const new({
     required this.calculator,
-    required this.inventoryAmountText,
-    required this.portionCountText,
-    required this.portionAmountText,
-    required this.portionUnit,
-    required this.portionLabel,
+    required this.names,
+    required this.learned,
+    required this.portions,
+    required this.unit,
+    required this.portion,
+    required this.numberText,
+    required this.didEditAmount,
     required this.inedibleAmountText,
     required this.isInedibleExpanded,
     required this.loggedAt,
     required this.today,
     required this.mealType,
-    required this.markers,
-    required this.rememberedPortions,
-    required this.pieceSizes,
-    required this.nutrition,
     required this.errors,
-    required this.didEditInventoryAmount,
-    required this.didEditPortion,
-    this.countedPortion,
   });
 
   /// Amount rules of the item.
   final InventoryItemEatCalculator calculator;
 
-  /// Text of the inventory amount field.
-  final String inventoryAmountText;
+  /// Names of the portions the food data does not name.
+  final EatPortionNames names;
 
-  /// Text of the portion count field.
-  final String portionCountText;
+  /// What the user ate of the food before, and known portions.
+  final GlobalFoodServingSuggestionSet learned;
 
-  /// Amount in one portion, as entered.
-  final String portionAmountText;
+  /// Every known portion of the food, smallest first.
+  final List<EatPortion> portions;
 
-  /// Unit of the portion amount.
-  final ConsumedUnit portionUnit;
+  /// Unit of the amount, or null for pieces of an unknown weight.
+  final ConsumedUnit? unit;
 
-  /// Name of the current portion, or null for the default name.
-  final String? portionLabel;
+  /// The portion the number counts, or null when it counts [unit].
+  final EatPortion? portion;
+
+  /// Text of the number field.
+  final String numberText;
+
+  /// Whether the user or the caller chose the amount, which nothing learned
+  /// later replaces.
+  final bool didEditAmount;
 
   /// Text of the inedible amount field.
   final String inedibleAmountText;
@@ -117,179 +87,188 @@ class InventoryItemEatSheetState {
   /// The current day.
   final DateTime today;
 
+  /// Meal the food is logged to.
+  final MealType mealType;
+
+  /// Errors to show.
+  final Set<InventoryItemEatSheetError> errors;
+
   /// Whether the food is saved as a plan: its day lies after [today].
   bool get isPlan => DiaryDayStatus.of(day: loggedAt, today: today).isFuture;
 
   /// Whether the food is logged on a day before [today].
   bool get isPastDay => DiaryDayStatus.of(day: loggedAt, today: today).isPast;
 
-  /// Meal the food is logged to.
-  final MealType mealType;
+  /// Whether the stock counts pieces.
+  bool get isPieceStock => calculator.countsPieces;
 
-  /// Marks on the amount ruler, in the unit of the amount field.
-  final List<InventoryItemEatMarker> markers;
+  /// The typed number, or null when it is empty or zero.
+  double? get number => parsePositiveDecimalInput(numberText);
 
-  /// Portions named in this sheet, or piece sizes in portion mode; saved.
-  final List<InventoryItemEatPortion> rememberedPortions;
-
-  /// Known weights of one piece in portion mode, such as egg sizes.
-  final List<InventoryItemEatPortion> pieceSizes;
-
-  /// Nutrition of the entered amount, or null when it is unknown.
-  final EatNutrition? nutrition;
-
-  /// Errors to show.
-  final Set<InventoryItemEatSheetError> errors;
-
-  /// Whether the user changed the inventory amount.
-  final bool didEditInventoryAmount;
-
-  /// Whether the user changed the portion.
-  final bool didEditPortion;
-
-  /// Portion mark the user picked under the ruler, counted with the portion
-  /// count until the amount is typed or dragged.
-  final InventoryItemEatMarker? countedPortion;
-
-  /// Whether the amount field holds a piece count. Items without a weight
-  /// unit need the weight of one piece to be logged.
-  bool get usesPortionMode => calculator.requiresManualCaloriePortion;
-
-  /// Unit the nutrition is calculated in.
-  ConsumedUnit get nutritionConsumedUnit => usesPortionMode
-      ? portionUnit
-      : calculator.fixedCalorieUnit ?? portionUnit;
-
-  /// Current portion input, or null outside portion mode.
-  InventoryItemEatPortionInput? get portionInput {
-    return calculator.parsePortionInput(
-      usesPortionMode: usesPortionMode,
-      countText: portionCountText,
-      amountText: portionAmountText,
-      unit: portionUnit,
-    );
+  /// The amount in [unit] as a field for that unit shows it: what was typed
+  /// into it, else what the counted portion adds up to.
+  String get amountText {
+    final amount = total;
+    return portion == null || amount == null
+        ? numberText
+        : formatNumber(amount);
   }
 
-  /// Largest value of the amount ruler: the stock (pieces in portion mode).
-  double get amountMax {
-    final max = calculator.rulerMax.toDouble();
-    return usesPortionMode ? max / calculator.inventoryAmountScale : max;
+  /// The amount in [unit], or in pieces without one.
+  double? get total {
+    final typed = number;
+    return typed == null ? null : typed * (portion?.amount ?? 1);
   }
 
-  /// Picked portions in the entered amount to a tenth, as the diary shows
-  /// them, such as 1.5, or null when no portion mark is counted.
-  double? get portionCount {
-    final size = countedPortion?.value;
-    if (size == null || size < 1 || usesPortionMode) {
-      return null;
+  /// What one piece of the stock weighs: the portion of the item's piece
+  /// weight, else the one named "Stück", else the smallest.
+  EatPortion? get piecePortion =>
+      portions.firstWhereOrNull(
+        (known) => known.amount == calculator.item.servingQuantity,
+      ) ??
+      portions.firstWhereOrNull((known) => known.name == names.piece) ??
+      portions.firstWhereOrNull((known) => !known.isPackage);
+
+  /// The pieces the amount takes, in a piece stock. Every portion is a
+  /// piece.
+  double? get pieces {
+    final typed = number;
+    if (typed == null || unit == null || portion != null) return typed;
+    final weight = piecePortion?.amount;
+    return weight == null ? null : typed / weight;
+  }
+
+  /// What the amount takes from the stock, in stock units; null when the
+  /// stock cannot take it.
+  int? get stockAmount {
+    // A new food without a unit takes whole packs, one for an amount in
+    // grams; its stock is set to what was eaten anyway.
+    if (!isPieceStock && calculator.fixedCalorieUnit == null) {
+      final count = portion == null ? 1 : number;
+      return number == null ? null : count?.ceil();
     }
-    return (enteredAmount / size * 10).round() / 10;
-  }
-
-  /// Whether [marker] is the counted portion or matches the entered amount.
-  bool isMarkerSelected(InventoryItemEatMarker marker) {
-    final counted = countedPortion;
-    if (counted != null) {
-      return counted.value == marker.value && counted.label == marker.label;
+    final amount = isPieceStock ? pieces : total;
+    if (amount == null) return null;
+    // A stock of whole pieces takes a started one as a whole one.
+    if (isPieceStock && calculator.inventoryAmountScale == 1) {
+      return amount <= 0 ? null : pieceStockAmount(calculator.item, amount);
     }
-    return amountValue == marker.value;
+    return calculator.parseInventoryAmount(formatEatNumber(amount, '.'));
   }
 
-  /// Number of whole packages in the entered amount, or null when the item
-  /// has no package to count.
-  int? get packageCount =>
-      usesPortionMode ? null : calculator.packageCountOf(enteredAmount);
+  /// What is left, in pieces or in grams or milliliters.
+  double get _stockLeft =>
+      calculator.maxAmount / calculator.inventoryAmountScale;
 
-  /// Value of the amount field on the ruler, or 0 when it cannot be parsed.
-  double get amountValue => usesPortionMode
-      ? parsePositiveDecimalInput(portionCountText) ?? 0
-      : enteredAmount;
-
-  /// Eaten amount parsed from the field outside portion mode, or 0.
-  double get enteredAmount =>
-      calculator.parseEatenAmount(inventoryAmountText) ?? 0;
-
-  /// Step the amount ruler snaps to.
-  double get amountStep {
-    if (usesPortionMode) {
-      return calculator.allowsFractionalInventoryAmount
-          ? _fractionalPieceStep
-          : 1;
-    }
-    return eatAmountStep(calculator.rulerMax).toDouble();
+  /// What is left, in [unit] or in pieces without one; null when the stock
+  /// sets no limit.
+  double? get left {
+    if (calculator.hasOpenStock) return null;
+    if (!isPieceStock || unit == null) return _stockLeft;
+    final weight = piecePortion?.amount;
+    return weight == null ? null : _stockLeft * weight;
   }
 
-  /// Piece size that matches the entered weight and name, if any.
-  InventoryItemEatPortion? get selectedPieceSize {
-    final weight = parsePositiveDecimalInput(portionAmountText);
-    if (!usesPortionMode || weight == null) {
-      return null;
-    }
-    return pieceSizes
-        .where(
-          (size) =>
-              size ==
-              InventoryItemEatPortion(
-                amount: weight,
-                unit: portionUnit,
-                label: portionLabel,
-              ),
-        )
-        .firstOrNull;
+  /// Whether more is entered than is left.
+  bool get isOverStock {
+    final max = left;
+    if (max == null) return false;
+    final amount = isPieceStock && portion != null ? pieces : total;
+    final limit = isPieceStock && portion != null ? _stockLeft : max;
+    return amount != null && amount > limit + _tolerance;
   }
 
-  /// Inventory amount parsed from the field, in inventory mode.
-  int? get enteredInventoryAmount =>
-      calculator.parseInventoryAmount(inventoryAmountText);
+  /// Whether the amount can be saved.
+  bool get canSubmit => (stockAmount ?? 0) >= 1 && !isOverStock;
+
+  /// The portions the list offers: those that are left, without a package
+  /// that is all of it.
+  List<EatPortion> get offeredPortions {
+    final max = left;
+    if (max == null) return portions;
+    return [
+      for (final known in portions)
+        if (known.amount <= max + _tolerance &&
+            !(known.isPackage && (known.amount - max).abs() <= _tolerance))
+          known,
+    ];
+  }
+
+  /// What was eaten last time, in [unit], when it is still left.
+  double? get lastAmount {
+    final last = learned.personalSuggestion;
+    final max = left ?? double.infinity;
+    return last == null || last.unit != unit || last.amount > max + _tolerance
+        ? null
+        : last.amount;
+  }
 
   /// Inedible amount parsed from the field.
-  double? get inedibleAmount {
-    return parseNonNegativeDecimalInput(inedibleAmountText.trim());
+  double? get inedibleAmount =>
+      parseNonNegativeDecimalInput(inedibleAmountText.trim());
+
+  /// Whether the inedible part is opened or has input.
+  bool get hasInedibleInput =>
+      isInedibleExpanded || inedibleAmountText.trim().isNotEmpty;
+
+  /// What is eaten, without the inedible part, or null without an amount or
+  /// for pieces of an unknown weight.
+  double? get consumedAmount {
+    final amount = total;
+    if (amount == null || unit == null) return null;
+    final inedible = calculator.supportsInedibleAmountAdjustment
+        ? inedibleAmount ?? 0
+        : 0;
+    final consumed = ((amount - inedible) * 10).round() / 10;
+    return consumed <= 0 ? null : consumed;
   }
+
+  /// Unit the nutrition is calculated in.
+  ConsumedUnit get nutritionConsumedUnit => unit ?? ConsumedUnit.grams;
+
+  /// Nutrition of the amount, or null when the food has none.
+  EatNutrition? get nutrition {
+    final values = calculator.item.nutrition;
+    if (values == null || !values.hasAnyNutritionValue) return null;
+    final amount = consumedAmount;
+    return amount == null
+        ? EatNutrition.per100Only(values)
+        : EatNutrition.fromPer100(values, amount);
+  }
+
+  /// The number with [amount] in it.
+  String formatNumber(double amount) =>
+      formatEatNumber(math.max(0, amount), names.decimalSeparator);
 
   /// Creates a copy with the given fields replaced.
   InventoryItemEatSheetState copyWith({
-    String? inventoryAmountText,
-    String? portionCountText,
-    String? portionAmountText,
-    ConsumedUnit? portionUnit,
-    String? Function()? portionLabel,
+    GlobalFoodServingSuggestionSet? learned,
+    List<EatPortion>? portions,
+    ConsumedUnit? Function()? unit,
+    EatPortion? Function()? portion,
+    String? numberText,
+    bool? didEditAmount,
     String? inedibleAmountText,
     bool? isInedibleExpanded,
     DateTime? loggedAt,
     MealType? mealType,
-    List<InventoryItemEatMarker>? markers,
-    List<InventoryItemEatPortion>? rememberedPortions,
-    List<InventoryItemEatPortion>? pieceSizes,
-    EatNutrition? Function()? nutrition,
     Set<InventoryItemEatSheetError>? errors,
-    bool? didEditInventoryAmount,
-    bool? didEditPortion,
-    InventoryItemEatMarker? Function()? countedPortion,
   }) {
     return InventoryItemEatSheetState(
       calculator: calculator,
-      inventoryAmountText: inventoryAmountText ?? this.inventoryAmountText,
-      portionCountText: portionCountText ?? this.portionCountText,
-      portionAmountText: portionAmountText ?? this.portionAmountText,
-      portionUnit: portionUnit ?? this.portionUnit,
-      portionLabel: portionLabel == null ? this.portionLabel : portionLabel(),
+      names: names,
+      learned: learned ?? this.learned,
+      portions: portions ?? this.portions,
+      unit: unit == null ? this.unit : unit(),
+      portion: portion == null ? this.portion : portion(),
+      numberText: numberText ?? this.numberText,
+      didEditAmount: didEditAmount ?? this.didEditAmount,
       inedibleAmountText: inedibleAmountText ?? this.inedibleAmountText,
       isInedibleExpanded: isInedibleExpanded ?? this.isInedibleExpanded,
       loggedAt: loggedAt ?? this.loggedAt,
       today: today,
       mealType: mealType ?? this.mealType,
-      markers: markers ?? this.markers,
-      rememberedPortions: rememberedPortions ?? this.rememberedPortions,
-      pieceSizes: pieceSizes ?? this.pieceSizes,
-      nutrition: nutrition == null ? this.nutrition : nutrition(),
       errors: errors ?? this.errors,
-      didEditInventoryAmount:
-          didEditInventoryAmount ?? this.didEditInventoryAmount,
-      didEditPortion: didEditPortion ?? this.didEditPortion,
-      countedPortion: countedPortion == null
-          ? this.countedPortion
-          : countedPortion(),
     );
   }
 }

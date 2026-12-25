@@ -100,7 +100,9 @@ class _AmountFormState extends State<_AmountForm> {
           weight: pieceWeight,
           unit: unit,
         ),
-        CollectedMeasure() || CollectedPacks() => null,
+        CollectedMeasure() ||
+        CollectedPacks() ||
+        CollectedUnweighedPieces() => null,
       };
 
   bool get _countsWhole => _inPieces || widget.amount is CollectedPacks;
@@ -117,6 +119,10 @@ class _AmountFormState extends State<_AmountForm> {
     final text = switch (widget.amount) {
       CollectedPacks(:final count) => '$count',
       CollectedPieces(:final count) => '$count',
+      CollectedUnweighedPieces(:final count) => productSearchNumber(
+        l10n,
+        count,
+      ),
       CollectedMeasure(:final value) =>
         widget.amount.isEmpty ? '' : productSearchNumber(l10n, value),
     };
@@ -176,6 +182,7 @@ class _AmountFormState extends State<_AmountForm> {
         size: size,
         pieces: pieces,
       ),
+      CollectedUnweighedPieces() => CollectedUnweighedPieces(value),
       _ when _inPieces => CollectedPieces(
         value.round(),
         piece!.weight,
@@ -227,6 +234,10 @@ class _AmountFormState extends State<_AmountForm> {
           suffixText: switch (widget.amount) {
             CollectedPacks() => null,
             _ when _inPieces => null,
+            CollectedUnweighedPieces() => productSearchUnitText(
+              l10n,
+              InventoryAmountUnit.piece,
+            ),
             CollectedMeasure(:final unit) ||
             CollectedPieces(:final unit) => productSearchUnitText(l10n, unit),
           },

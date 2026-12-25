@@ -182,24 +182,24 @@ class GlobalFoodServingSuggestionSet {
   const new({
     this.personalSuggestion,
     this.globalSuggestions = const <GlobalFoodServingSuggestion>[],
+    this.ownPortions = const <ServingSizeSuggestion>[],
   });
 
   /// Creates a [GlobalFoodServingSuggestionSet] for empty.
   const new empty()
     : personalSuggestion = null,
-      globalSuggestions = const <GlobalFoodServingSuggestion>[];
+      globalSuggestions = const <GlobalFoodServingSuggestion>[],
+      ownPortions = const <ServingSizeSuggestion>[];
 
-  /// The personal suggestion.
+  /// What the user ate last time: the total, with the name of the portion it
+  /// was counted in, or without a name for a plain amount.
   final ServingSizeSuggestion? personalSuggestion;
+
+  /// The portions the user named, the smallest first.
+  final List<ServingSizeSuggestion> ownPortions;
 
   /// The global suggestions.
   final List<GlobalFoodServingSuggestion> globalSuggestions;
-
-  /// The default suggestion.
-  ServingSizeSuggestion? get defaultSuggestion {
-    return personalSuggestion ??
-        (globalSuggestions.isEmpty ? null : globalSuggestions.first);
-  }
 }
 
 /// Build global serving item key.

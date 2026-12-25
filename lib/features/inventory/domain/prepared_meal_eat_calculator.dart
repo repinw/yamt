@@ -9,8 +9,6 @@ const _wholeNumberTolerance = 0.000001;
 /// The amount field keeps three decimals, so a rest such as 1.3939…
 /// portions reads back as 1.394.
 const _restTolerance = 0.001;
-const _portionQuickValues = <num>[0.5, 1.0, 2.0, 3.0];
-const _gramQuickValues = <num>[100, 250, 500];
 
 /// How long a pot weighing stays fresh enough to eat from without weighing
 /// again.
@@ -139,25 +137,6 @@ class PreparedMealEatCalculator {
       PreparedMealEatAmountMode.portions => meal.remainingPortions,
       PreparedMealEatAmountMode.grams => currentNetWeight ?? 0,
     };
-  }
-
-  /// Quick amounts in [mode]: everything left first, then fixed steps.
-  List<num> quickValues(PreparedMealEatAmountMode mode) {
-    final limit = remainingAmount(mode);
-    if (limit <= 0) {
-      return const <num>[];
-    }
-    final steps = switch (mode) {
-      PreparedMealEatAmountMode.portions => _portionQuickValues,
-      PreparedMealEatAmountMode.grams => _gramQuickValues,
-    };
-    final values = <num>[];
-    for (final value in [limit, ...steps]) {
-      if (value > 0 && value <= limit && !values.contains(value)) {
-        values.add(value);
-      }
-    }
-    return values;
   }
 
   /// Bound ingredients with the amounts that [portions] contain, ready to

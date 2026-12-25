@@ -630,6 +630,75 @@
   "inventoryItemEatSheetConfirmAction": "Ins Tagebuch",
   "eatPagePlanIconTooltip": "Planen",
   "eatPageStoreIconTooltip": "In den Vorrat",
+  "eatDockGrams": "Gramm",
+  "@eatDockGrams": {
+    "description": "Unit of the eat dock's gram row, the amount is entered in grams."
+  },
+  "eatDockMilliliters": "Milliliter",
+  "@eatDockMilliliters": {
+    "description": "Unit of the eat dock's volume row, the amount is entered in milliliters."
+  },
+  "eatDockPackage": "Packung",
+  "@eatDockPackage": {
+    "description": "Quick amount chip on the eat dock: one whole package of the food."
+  },
+  "eatDockHalfPackage": "½ Packung",
+  "@eatDockHalfPackage": {
+    "description": "Quick amount chip on the eat dock: half a package."
+  },
+  "eatDockQuarterPackage": "¼ Packung",
+  "@eatDockQuarterPackage": {
+    "description": "Quick amount chip on the eat dock: a quarter of a package."
+  },
+  "eatDockPickedPortion": "{name} ({amount})",
+  "@eatDockPickedPortion": {
+    "description": "Chip on the eat dock for a remembered portion; {name} is the portion name, {amount} its amount.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "eatDockNewPortionRow": "+ Neue Portion",
+  "@eatDockNewPortionRow": {
+    "description": "Last row of the portion chips on the eat dock; opens the sheet to remember a new portion."
+  },
+  "eatDockNewPortionTitle": "Neue Portion",
+  "@eatDockNewPortionTitle": {
+    "description": "Title of the sheet where the cook remembers a new portion."
+  },
+  "eatDockPortionName": "Name",
+  "@eatDockPortionName": {
+    "description": "Label of the name field when the cook remembers a new portion."
+  },
+  "eatDockSaveFailed": "Wir konnten die Portion nicht speichern.",
+  "@eatDockSaveFailed": {
+    "description": "Error shown when a remembered portion could not be saved."
+  },
+  "eatDockOnlyLeft": "Nur noch {amount} da",
+  "@eatDockOnlyLeft": {
+    "description": "Hint on the eat dock that the stock holds only this amount; no full stop on purpose.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "eatPageHeadLine": "{brand} · {details}",
+  "@eatPageHeadLine": {
+    "description": "Head line of the eat page for a food: brand, then details such as the package size; {brand} and {details} are already formatted.",
+    "placeholders": {
+      "brand": {
+        "type": "String"
+      },
+      "details": {
+        "type": "String"
+      }
+    }
+  },
   "eatPotWeighTitle": "Topf auf der Waage",
   "eatPotWeighReminder": "Seit dem letzten Wiegen kann Wasser verdunstet sein. Wieg den Topf nochmal, dann stimmt es für alle.",
   "eatPotNetWeight": "− leerer Topf {tare} g = {net} g im Topf",
@@ -656,8 +725,6 @@
   "eatPageCombineAddFood": "Hinzufügen",
   "eatPageCombineStore": "In Vorrat",
   "eatPageMealTotal": "gesamt {amount}",
-  "eatPageRemovePortion": "Eine Portion weniger",
-  "eatPageAddPortion": "Eine Portion mehr",
   "inventoryStockAddConfirm": "{count, plural, =1{In Vorrat (1 Packung)} other{In Vorrat ({count} Packungen)}}",
   "eatPagePackages": "Packungen",
   "eatPageRemovePackage": "Eine Packung weniger",
@@ -687,27 +754,10 @@
     }
   },
   "eatPagePickDay": "Anderer Tag…",
-  "eatPageRememberPortion": "+ diese Menge als Portion merken",
-  "eatPagePortionNameLabel": "Name für {amount}",
-  "@eatPagePortionNameLabel": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
   "eatPagePortionNameHint": "z. B. Scheibe",
   "eatPageSavePortion": "Speichern",
   "eatPageInStock": "{amount} im Vorrat",
   "@eatPageInStock": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "eatPageTotal": "= {amount}",
-  "@eatPageTotal": {
     "placeholders": {
       "amount": {
         "type": "String"
@@ -722,36 +772,10 @@
       }
     }
   },
-  "eatPageRememberPieceSize": "+ als Stückgröße merken",
-  "eatPagePieceSizeNameHint": "z. B. L",
   "eatPageAll": "Alles",
   "eatPageRecentMark": "Zuletzt",
   "@eatPageRecentMark": {
     "description": "Ruler chip name for the amount eaten last time, e.g. Zuletzt 80 g."
-  },
-  "eatPageServingMark": "Portion",
-  "@eatPageServingMark": {
-    "description": "Ruler chip name for the product's own serving when it has no name, e.g. Portion 25 g."
-  },
-  "eatPageQuarterMark": "¼",
-  "@eatPageQuarterMark": {
-    "description": "Ruler chip name for a quarter package, e.g. ¼ 125 g."
-  },
-  "eatPageHalfMark": "½",
-  "@eatPageHalfMark": {
-    "description": "Ruler chip name for half a package, e.g. ½ 250 g."
-  },
-  "eatPageCountLabel": "Anzahl Portionen",
-  "@eatPageCountLabel": {
-    "description": "Name of the portion count wheel on the eat page and title of the field that types a count."
-  },
-  "eatPagePieceCountLabel": "Anzahl Stück",
-  "@eatPagePieceCountLabel": {
-    "description": "Name of the count wheel on the eat page of a food counted in pieces, and title of the field that types a count."
-  },
-  "eatPageTimes": "×",
-  "@eatPageTimes": {
-    "description": "Sign between the portion count wheel and the weight of one portion on the eat page."
   },
   "eatPageMark": "{label} {amount}",
   "@eatPageMark": {
@@ -760,17 +784,6 @@
         "type": "String"
       },
       "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "eatPagePortionMultiple": "= {count} × {label}",
-  "@eatPagePortionMultiple": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      },
-      "label": {
         "type": "String"
       }
     }
@@ -2279,6 +2292,18 @@
   "diaryStepsLoadFailed": "Schritte konnten nicht geladen werden",
   "caloriesCombinedFoodCount": "{count, plural, =1{1 Lebensmittel} other{{count} Lebensmittel}}",
   "caloriesCombinedEntryLabel": "Kombiniert",
+  "caloriesCountedPieces": "{count} {name}",
+  "@caloriesCountedPieces": {
+    "description": "Diary amount of an entry eaten in pieces, e.g. 2 Stück (count and name of the piece).",
+    "placeholders": {
+      "count": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "caloriesCountedPortion": "{count}× {amount} {unit} {label}",
   "@caloriesCountedPortion": {
     "description": "Diary amount of an entry eaten as a named portion, e.g. 2× 40 g Brotscheibe.",

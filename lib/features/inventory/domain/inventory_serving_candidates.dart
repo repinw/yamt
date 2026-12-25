@@ -1,5 +1,4 @@
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
-import 'package:yamt/features/inventory/domain/global_food_serving_suggestion.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_unit_aliases.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -7,7 +6,7 @@ import 'package:yamt/features/inventory/domain/serving_suggestion_labels.dart';
 
 const _servingAmountParser = InventoryAmountParser();
 
-/// A serving in the stock unit of an item, before it becomes a quick option.
+/// A serving of a product in its own unit.
 class InventoryServingCandidate {
   /// The inventory serving candidate.
   const new({
@@ -30,17 +29,6 @@ class InventoryServingCandidate {
   final String? portionLabel;
 }
 
-/// Whether [value] has no fraction.
-bool isWholeServingAmount(double value) => value == value.roundToDouble();
-
-/// The stock unit that matches a consumed unit.
-InventoryAmountUnit? inventoryUnitForConsumedUnit(ConsumedUnit unit) {
-  return switch (unit) {
-    ConsumedUnit.grams => InventoryAmountUnit.gram,
-    ConsumedUnit.milliliters => InventoryAmountUnit.milliliter,
-  };
-}
-
 /// The consumed unit that matches a stock unit, null for pieces.
 ConsumedUnit? consumedUnitForInventoryUnit(InventoryAmountUnit unit) {
   return switch (unit) {
@@ -48,101 +36,6 @@ ConsumedUnit? consumedUnitForInventoryUnit(InventoryAmountUnit unit) {
     InventoryAmountUnit.milliliter => ConsumedUnit.milliliters,
     InventoryAmountUnit.piece => null,
   };
-}
-
-/// Whether a portion in [unit] fits the stock of [item].
-bool canUsePortionSuggestionForItem(InventoryItem item, ConsumedUnit unit) {
-  if (!item.usesAmountProgress) {
-    return true;
-  }
-  final inventoryUnit = inventoryUnitForConsumedUnit(unit);
-  return inventoryUnit == item.amountUnit ||
-      item.amountUnit == InventoryAmountUnit.piece;
-}
-
-/// The servings that fit the stock of [item] as whole amounts within
-/// [maxAmount]: learned from the user first, then from others, then the
-/// product's own serving, without repeated amounts.
-List<InventoryServingCandidate> inventoryServingCandidates({
-  required InventoryItem item,
-  required GlobalFoodServingSuggestionSet learned,
-  required int maxAmount,
-}) {
-  if (!item.usesAmountProgress || item.amountUnit == null) {
-    return const <InventoryServingCandidate>[];
-  }
-
-  final candidates = <InventoryServingCandidate>[];
-  final seenValues = <int>{};
-
-  for (final suggestion in _learnedCandidates(learned)) {
-    if (suggestion.unit != item.amountUnit ||
-        !isWholeServingAmount(suggestion.amount)) {
-      continue;
-    }
-
-    final value = suggestion.amount.round();
-    if (value < 1 || value > maxAmount || !seenValues.add(value)) {
-      continue;
-    }
-    candidates.add(suggestion);
-  }
-
-  final structured = resolvedServingCandidate(item);
-  if (structured != null &&
-      structured.unit == item.amountUnit &&
-      isWholeServingAmount(structured.amount)) {
-    final value = structured.amount.round();
-    if (value >= 1 && value <= maxAmount && seenValues.add(value)) {
-      candidates.add(structured);
-    }
-  }
-
-  return candidates;
-}
-
-List<InventoryServingCandidate> _learnedCandidates(
-  GlobalFoodServingSuggestionSet learned,
-) {
-  final suggestions = <InventoryServingCandidate>[];
-  final personal = learned.personalSuggestion;
-  if (personal != null) {
-    final inventoryUnit = inventoryUnitForConsumedUnit(personal.unit);
-    if (inventoryUnit != null) {
-      suggestions.add(
-        InventoryServingCandidate(
-          label: formatLearnedServingLabel(
-            amount: personal.amount,
-            unit: personal.unit,
-            portionLabel: personal.label,
-          ),
-          amount: personal.amount,
-          unit: inventoryUnit,
-          portionLabel: personal.label,
-        ),
-      );
-    }
-  }
-
-  for (final suggestion in learned.globalSuggestions) {
-    final inventoryUnit = inventoryUnitForConsumedUnit(suggestion.unit);
-    if (inventoryUnit == null) {
-      continue;
-    }
-    suggestions.add(
-      InventoryServingCandidate(
-        label: formatLearnedServingLabel(
-          amount: suggestion.amount,
-          unit: suggestion.unit,
-          portionLabel: suggestion.label,
-        ),
-        amount: suggestion.amount,
-        unit: inventoryUnit,
-        portionLabel: suggestion.label,
-      ),
-    );
-  }
-  return suggestions;
 }
 
 /// The serving the product data of [item] names, unless it only repeats the

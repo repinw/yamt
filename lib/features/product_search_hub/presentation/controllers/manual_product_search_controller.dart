@@ -551,6 +551,10 @@ class InventoryReceiptManualProductController
           weight: inventoryWeight,
           parsedAmount: weightInput.parsedAmount,
           quantity: config.item.quantity,
+        )
+        // A drink without a package size is eaten in ml.
+        .withWeightUnitWithoutPackage(
+          product.per100Ml ? InventoryAmountUnit.milliliter : null,
         );
     return _payload(
       item: updatedItem,

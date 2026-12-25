@@ -37,6 +37,12 @@ class DiaryEntryChangeController extends _$DiaryEntryChangeController {
         return saved;
       });
 
+  /// Saves [repeated], a food eaten again without taking stock.
+  Future<bool> eatAgainWithoutStock(CalorieEntry repeated) => ref.whileAlive(
+    inventorySameFoodServiceProvider,
+    (service) => service.eatAgainWithoutStock(repeated),
+  );
+
   /// The Vorrat packs that [entry]'s food can be eaten again from, in
   /// eating order.
   Future<List<InventoryPack>> loadPacksToRepeat(CalorieEntry entry) =>

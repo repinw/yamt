@@ -44,13 +44,31 @@ class _UnavailableGlobalFoodServingSuggestionRepository
   }
 
   @override
+  Future<List<ServingSizeSuggestion>> readOwnPortions({
+    required String foodFingerprint,
+  }) async => const [];
+
+  @override
   Future<void> recordSelection({
     required String foodFingerprint,
     required double amount,
+    required double totalAmount,
     required ConsumedUnit unit,
     required DateTime selectedAt,
     String? globalFoodItemId,
     String? label,
     bool share = true,
   }) async {}
+
+  @override
+  Future<void> saveOwnPortion({
+    required String foodFingerprint,
+    required double amount,
+    required ConsumedUnit unit,
+    required String label,
+    required DateTime savedAt,
+    String? globalFoodItemId,
+  }) async {
+    throw StateError('Firestore is unavailable.');
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
+import 'package:yamt/features/inventory/domain/eat_amount_step.dart';
 import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_policy.dart';
@@ -75,7 +76,10 @@ class _EatCombineSectionState extends ConsumerState<EatCombineSection> {
   InventoryItem get hubItem => widget.hubItem;
 
   InventoryItemEatSheetControllerProvider get _hubProvider =>
-      inventoryItemEatSheetControllerProvider(item: hubItem);
+      inventoryItemEatSheetControllerProvider(
+        item: hubItem,
+        names: eatPortionNames(AppLocalizations.of(context)!),
+      );
 
   InventoryItemCombineControllerProvider get _combineProvider =>
       inventoryItemCombineControllerProvider(hubItem.id);
@@ -96,7 +100,7 @@ class _EatCombineSectionState extends ConsumerState<EatCombineSection> {
     // The open field follows its amount, also when the ruler moves it.
     ref
       ..listen(_hubProvider, (_, next) {
-        if (_isHubOpen) _amount.sync(next.inventoryAmountText);
+        if (_isHubOpen) _amount.sync(next.amountText);
       })
       ..listen(_combineProvider, (_, next) => _syncPickAmount(next));
 
@@ -122,7 +126,6 @@ class _EatCombineSectionState extends ConsumerState<EatCombineSection> {
     InventoryItemEatSheetState hubState,
     AppLocalizations l10n,
   ) {
-    final id = hubItem.id;
     final kcal = hubState.nutrition?.eaten.kcal;
     final hasRuler = inventoryItemUsesFixedCalorieUnit(hubItem);
     return EatCombineFoodRow(
@@ -130,28 +133,27 @@ class _EatCombineSectionState extends ConsumerState<EatCombineSection> {
       amount: hubState.enteredAmountLabel(l10n),
       kcal: kcal == null ? null : l10n.eatPageKcal(kcal.round()),
       isOpen: _isHubOpen,
-      onTap: () => _toggle(id),
+      onTap: () => _toggle(hubItem.id),
       removeKey: EatCombineSection.removeHubItemKey,
       onRemove: widget.onRemoveHubItem,
       // The page's own ruler is hidden in a meal, so its error shows here.
       errorText: hubState.amountError(l10n),
-      amountKey: EatCombineSection.amountKey(id),
-      onAmountTap: hasRuler ? () => _typeAmount(id) : null,
+      amountKey: EatCombineSection.amountKey(hubItem.id),
+      onAmountTap: hasRuler ? () => _typeAmount(hubItem.id) : null,
       amountField: hasRuler
           ? _amountField(
-              id,
-              hubState.amountUnit(l10n),
+              hubItem.id,
+              hubState.stockUnit(l10n),
               (text) => ref.read(_hubProvider.notifier).setAmountText(text),
             )
           : null,
       ruler: hasRuler
           ? EatRuler(
-              value: hubState.amountValue,
-              max: hubState.amountMax,
-              step: hubState.amountStep,
+              value: hubState.total ?? 0,
+              max: hubState.calculator.rulerMax.toDouble(),
+              step: eatAmountStep(hubState.calculator.rulerMax).toDouble(),
               marks: const <EatRulerMark>[],
-              onChanged: (value) =>
-                  ref.read(_hubProvider.notifier).pickAmount(value),
+              onChanged: ref.read(_hubProvider.notifier).pickRulerAmount,
             )
           : null,
     );
@@ -243,7 +245,7 @@ class _EatCombineSectionState extends ConsumerState<EatCombineSection> {
       _isTypedAmountInvalid = false;
     });
     if (_isHubOpen) {
-      _amount.sync(ref.read(_hubProvider).inventoryAmountText);
+      _amount.sync(ref.read(_hubProvider).amountText);
       return;
     }
     for (final pick in ref.read(_combineProvider)) {

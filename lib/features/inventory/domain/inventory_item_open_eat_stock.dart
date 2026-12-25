@@ -14,10 +14,6 @@ const _weightRulerRange = 1000;
 /// Ruler range for pieces without a package size.
 const _pieceRulerRange = 10;
 
-/// Amount the eat page starts with for grams and milliliters without a
-/// package size.
-const _weightDefaultAmount = 100;
-
 /// Calculator for eating a newly picked [item] without a stock limit.
 ///
 /// A gram or milliliter unit is kept even when the product has no package
@@ -59,16 +55,6 @@ InventoryItemEatCalculator openStockEatCalculator(InventoryItem item) {
     maxAmount: _openStockLimit,
     rulerMaxAmount: math.max(stock, _pieceRulerRange),
   );
-}
-
-/// Amount to start with when [calculator] has an open gram or milliliter
-/// stock and the product has no package size to start from.
-int? openStockDefaultAmount(InventoryItemEatCalculator calculator) {
-  if (calculator.fixedCalorieUnit == null) {
-    return null;
-  }
-  return calculator.packageAmount ??
-      _weightDefaultAmount * calculator.inventoryAmountScale;
 }
 
 /// The count of pieces a page that counts the stock of [item] for a recipe

@@ -13,11 +13,6 @@ bool inventoryItemUsesFixedCalorieUnit(InventoryItem item) {
       item.amountUnit == InventoryAmountUnit.milliliter;
 }
 
-/// Inventory item requires manual calorie portion.
-bool inventoryItemRequiresManualCaloriePortion(InventoryItem item) {
-  return !inventoryItemUsesFixedCalorieUnit(item);
-}
-
 /// Inventory item consumed unit.
 ConsumedUnit? inventoryItemConsumedUnit(InventoryItem item) {
   return switch (item.amountUnit) {
@@ -27,11 +22,26 @@ ConsumedUnit? inventoryItemConsumedUnit(InventoryItem item) {
   };
 }
 
+/// Whether [request] counts pieces of [item] whose weight nobody knows: it
+/// names the count, but no weight to count calories from.
+bool countsUnweighedPieces(
+  InventoryItem item,
+  InventoryItemEatRequest request,
+) =>
+    inventoryItemConsumedUnit(item) == null &&
+    !request.hasManualCaloriePortion &&
+    request.hasPortionLearning;
+
 /// Can directly save inventory item eat request.
 bool canDirectlySaveInventoryItemEatRequest(
   InventoryItem item,
   InventoryItemEatRequest request,
 ) {
+  // Such an entry takes no values, so it needs none.
+  if (countsUnweighedPieces(item, request)) {
+    return true;
+  }
+
   if (item.nutrition?.hasAnyNutritionValue != true) {
     return false;
   }

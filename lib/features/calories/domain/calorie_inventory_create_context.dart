@@ -17,7 +17,12 @@ class CalorieInventoryCreateContext {
     this.portionCount,
     this.portionLabel,
     this.isPrivateFood = false,
+    this.countsUnweighedPieces = false,
   });
+
+  /// Whether the entry only counts pieces of an unknown weight, so it takes
+  /// no values.
+  final bool countsUnweighedPieces;
 
   /// Whether the food stays the user's own, so its serving is not shared
   /// with other users (#701).

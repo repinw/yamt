@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_confirm_button.dart';
+import 'package:yamt/core/widgets/measure_only.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_amount.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_buttons.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_plan_button.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_top_row_layout.dart';
-import 'package:yamt/l10n/app_localizations.dart';
 
 /// Full-screen frame of the eat page: a top bar with close, time, and plan,
 /// the scrolling content, and the confirm button at the bottom.
@@ -31,8 +34,22 @@ class EatPageScaffold extends StatelessWidget {
     this.onDelete,
     this.deleteTooltip,
     this.isPlan = false,
+    this.isDocked = false,
+    this.dockAmount,
+    this.head,
     super.key,
   });
+
+  /// Builds the head of a page with its picture in the corner, around the top
+  /// row. It scrolls with the content. Without it, the top row stays at the
+  /// top of the page.
+  final EatPageHeader Function(EatPageTopRow topRow)? head;
+
+  /// Whether the buttons stand in the dock, which sits on the keyboard.
+  final bool isDocked;
+
+  /// The amount in the dock, above the buttons.
+  final EatDockAmount? dockAmount;
 
   /// Control for the day and meal, shown top right.
   final Widget whenControl;
@@ -102,14 +119,14 @@ class EatPageScaffold extends StatelessWidget {
   final VoidCallback? onStore;
 
   /// Key of the "In den Vorrat" button.
-  static const storeButtonKey = Key('eat_page_store_button');
+  static const Key storeButtonKey = EatPageButtons.storeKey;
 
   /// Called by the "Ins Tagebuch" button left of the confirm button, which eats
   /// the food instead. Without it, the button is hidden.
   final VoidCallback? onDiary;
 
   /// Key of the "Ins Tagebuch" button.
-  static const diaryButtonKey = Key('eat_page_diary_button');
+  static const Key diaryButtonKey = EatPageButtons.diaryKey;
 
   /// Called by the delete button, left of all others. Without it, the
   /// button is hidden.
@@ -119,165 +136,135 @@ class EatPageScaffold extends StatelessWidget {
   final String? deleteTooltip;
 
   /// Key of the delete button.
-  static const deleteButtonKey = Key('eat_page_delete_button');
+  static const Key deleteButtonKey = EatPageButtons.deleteKey;
 
   @override
   Widget build(BuildContext context) {
     final colors = FoodLabelColors.of(context);
-    final l10n = AppLocalizations.of(context)!;
-    final secondary = secondaryLabel;
-    // Beside three buttons the calories give their room to the label; the
-    // page's table shows them.
-    final showsKcal =
-        secondary == null || (onDiary ?? onStore ?? onDelete) == null;
-    final kcalValue = showsKcal ? kcal : null;
     final plan = onPlan;
     final planButton = plan == null && !planHidden
         ? null
         : EatPagePlanButton(
-            onPlan: planEnabled ? plan : null,
+            onPlan: plan,
             onPlanDays: onPlanDays,
+            enabled: planEnabled,
+            // Over the picture in the corner there is less room.
+            showsIcon: head == null,
           );
+
+    final buttons = EatPageButtons(
+      kcal: kcal,
+      confirmButtonKey: confirmButtonKey,
+      onConfirm: onConfirm,
+      confirmLabel: confirmLabel,
+      isPlan: isPlan,
+      secondaryLabel: secondaryLabel,
+      secondaryButtonKey: secondaryButtonKey,
+      onSecondary: onSecondary,
+      confirmHint: confirmHint,
+      onStore: onStore,
+      onDiary: onDiary,
+      onDelete: onDelete,
+      deleteTooltip: deleteTooltip,
+      isDocked: isDocked,
+    );
+
+    final close = IconButton(
+      key: cancelButtonKey,
+      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+      // maybePop lets a PopScope of the page, such as one that holds the page
+      // while it saves, keep it open.
+      onPressed: () => Navigator.of(context).maybePop(),
+      icon: Icon(Icons.close_rounded, color: colors.ink),
+    );
+    final content = Padding(
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.xxl,
+        AppSpacing.xs,
+        AppSpacing.xxl,
+        AppSpacing.xl,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xxl,
+        children: children,
+      ),
+    );
+    const scrollKey = Key('eat_page_scroll_part');
 
     return Scaffold(
       backgroundColor: colors.paper,
-      body: SafeArea(
-        bottom: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xs,
-                AppSpacing.xs,
-                AppSpacing.md,
-                0,
-              ),
-              child: EatTopRowLayout(
-                close: IconButton(
-                  key: cancelButtonKey,
-                  tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-                  // maybePop lets a PopScope of the page, such as one
-                  // that holds the page while it saves, keep it open.
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  icon: Icon(Icons.close_rounded, color: colors.ink),
-                ),
-                when: whenControl,
-                plan: planButton,
-                planHidden: plan == null,
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.xxl,
-                  AppSpacing.xs,
-                  AppSpacing.xxl,
-                  AppSpacing.xl,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  spacing: AppSpacing.xxl,
-                  children: children,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      // Snack bars of this page float above the buttons instead of
-      // covering them.
-      bottomNavigationBar: SafeArea(
-        top: false,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(top: BorderSide(color: colors.rule)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSpacing.xl,
-              AppSpacing.md,
-              AppSpacing.xl,
-              AppSpacing.xl,
-            ),
+      body: switch (head) {
+        // The picture reaches the top edge, so the head pads the status bar
+        // itself.
+        final head? => SafeArea(
+          top: false,
+          bottom: false,
+          child: SingleChildScrollView(
+            key: scrollKey,
             child: Column(
-              mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.xs,
+              spacing: AppSpacing.md,
               children: [
-                if (confirmHint case final hint?)
-                  Text(
-                    hint,
-                    key: const Key('eat_page_confirm_hint'),
-                    textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodySmall
-                        ?.copyWith(color: colors.muted),
-                  ),
-                LayoutBuilder(
-                  builder: (context, constraints) => Row(
-                    spacing: AppSpacing.xs,
-                    children: [
-                      if (onDelete case final delete?)
-                        IconButton.filledTonal(
-                          key: deleteButtonKey,
-                          tooltip:
-                              deleteTooltip ?? l10n.caloriesRemoveEntryAction,
-                          onPressed: delete,
-                          icon: const Icon(Icons.delete_outline_rounded),
-                        ),
-                      if (onDiary case final diary?)
-                        IconButton.filledTonal(
-                          key: diaryButtonKey,
-                          tooltip: l10n.inventoryItemEatSheetConfirmAction,
-                          onPressed: diary,
-                          icon: const Icon(Icons.restaurant_rounded),
-                        ),
-                      if (onStore case final store?)
-                        IconButton.filledTonal(
-                          key: storeButtonKey,
-                          tooltip: l10n.eatPageStoreIconTooltip,
-                          onPressed: store,
-                          icon: const Icon(Icons.inventory_2_rounded),
-                        ),
-                      // At large text the second button takes at most half
-                      // the bar and shrinks its label, so the row never runs
-                      // past the screen edge.
-                      if (secondary != null)
-                        ConstrainedBox(
-                          constraints: BoxConstraints(
-                            maxWidth: constraints.maxWidth / 2,
-                          ),
-                          child: FilledButton.tonal(
-                            key: secondaryButtonKey,
-                            onPressed: onSecondary,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(secondary, maxLines: 1),
-                            ),
-                          ),
-                        ),
-                      Expanded(
-                        child: EatPageConfirmButton(
-                          buttonKey: confirmButtonKey,
-                          label:
-                              confirmLabel ??
-                              (isPlan
-                                  ? l10n.eatPagePlanAction
-                                  : l10n.inventoryItemEatSheetConfirmAction),
-                          trailing: kcalValue == null
-                              ? null
-                              : l10n.eatPageKcal(kcalValue.round()),
-                          onPressed: onConfirm,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                head((
+                  close: close,
+                  when: whenControl,
+                  plan: plan == null && planButton != null
+                      ? MeasureOnly(child: planButton)
+                      : planButton,
+                )),
+                content,
               ],
             ),
           ),
         ),
-      ),
+        null => SafeArea(
+          bottom: false,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xs,
+                  AppSpacing.xs,
+                  AppSpacing.md,
+                  0,
+                ),
+                child: EatTopRowLayout(
+                  close: close,
+                  when: whenControl,
+                  plan: planButton,
+                  planHidden: plan == null,
+                ),
+              ),
+              Expanded(
+                child: SingleChildScrollView(key: scrollKey, child: content),
+              ),
+            ],
+          ),
+        ),
+      },
+      // Snack bars of this page float above the buttons instead of
+      // covering them.
+      bottomNavigationBar: isDocked
+          ? EatDock(amount: dockAmount, buttons: buttons)
+          : SafeArea(
+              top: false,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: colors.rule)),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    AppSpacing.md,
+                    AppSpacing.xl,
+                    AppSpacing.xl,
+                  ),
+                  child: buttons,
+                ),
+              ),
+            ),
     );
   }
 }

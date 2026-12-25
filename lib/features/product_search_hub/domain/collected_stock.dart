@@ -176,4 +176,9 @@ InventoryItem collectedVorratItem(InventoryItem item, CollectedAmount amount) =>
         max(1, value.round()),
         unit,
       ),
+      CollectedUnweighedPieces() => throw ArgumentError.value(
+        amount,
+        'amount',
+        'Only the diary counts pieces without a weight.',
+      ),
     };

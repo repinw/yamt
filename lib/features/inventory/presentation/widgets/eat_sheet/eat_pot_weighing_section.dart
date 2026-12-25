@@ -18,8 +18,16 @@ class EatPotWeighingSection extends StatefulWidget {
     required this.isTooLight,
     required this.showsReminder,
     required this.onChanged,
+    required this.autofocus,
+    required this.onDone,
     super.key,
   });
+
+  /// Whether the field has the keyboard when the page opens.
+  final bool autofocus;
+
+  /// Called when the weight is entered.
+  final VoidCallback onDone;
 
   /// Key of the weight field.
   static const grossKey = Key('eat_pot_gross');
@@ -87,7 +95,10 @@ class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
               child: TextField(
                 key: EatPotWeighingSection.grossKey,
                 controller: _controller,
+                autofocus: widget.autofocus,
                 keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.next,
+                onEditingComplete: widget.onDone,
                 inputFormatters: [
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(_maxWeightDigits),
