@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/features/calories/domain/calorie_nutrient_details.dart';
 
 /// Parses numeric JSON values from `num` or locale-like `String` input.
@@ -65,18 +66,33 @@ class NullableCalorieNutrientDetailsConverter
   static const _fiber = 'per_100_fiber';
   static const _salt = 'per_100_salt';
 
+  /// Lists the keys of the values that are a minimum; no key without one.
+  static const _atLeast = 'at_least';
+  static const _keys = {
+    Nutrient.saturatedFat: _saturatedFat,
+    Nutrient.polyunsaturatedFat: _polyunsaturatedFat,
+    Nutrient.sugar: _sugar,
+    Nutrient.fiber: _fiber,
+    Nutrient.salt: _salt,
+  };
+
   @override
   CalorieNutrientDetails? fromJson(Object? json) {
     if (json == null) {
       return null;
     }
     final map = json as Map<String, dynamic>;
+    final atLeast = map[_atLeast] as List<dynamic>?;
     return CalorieNutrientDetails(
       per100SaturatedFat: (map[_saturatedFat] as num?)?.toDouble(),
       per100PolyunsaturatedFat: (map[_polyunsaturatedFat] as num?)?.toDouble(),
       per100Sugar: (map[_sugar] as num?)?.toDouble(),
       per100Fiber: (map[_fiber] as num?)?.toDouble(),
       per100Salt: (map[_salt] as num?)?.toDouble(),
+      atLeast: {
+        for (final MapEntry(key: nutrient, value: key) in _keys.entries)
+          if (atLeast?.contains(key) ?? false) nutrient,
+      },
     );
   }
 
@@ -91,6 +107,8 @@ class NullableCalorieNutrientDetailsConverter
       _sugar: object.per100Sugar,
       _fiber: object.per100Fiber,
       _salt: object.per100Salt,
+      if (object.atLeast.isNotEmpty)
+        _atLeast: [for (final nutrient in object.atLeast) _keys[nutrient]],
     };
   }
 }

@@ -447,6 +447,7 @@ class CalorieEntry {
     Object? bundleSourceTemplateId = _keepValue,
     Object? bundleConsumedPortions = _keepValue,
     Object? bundleTotalPortions = _keepValue,
+    Object? nutrientDetails = _keepValue,
     Object? portionAmount = _keepValue,
     Object? portionLabel = _keepValue,
     bool? nutritionPending,
@@ -513,7 +514,9 @@ class CalorieEntry {
       loggedAt: loggedAt ?? this.loggedAt,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
-      nutrientDetails: nutrientDetails,
+      nutrientDetails: nutrientDetails == _keepValue
+          ? this.nutrientDetails
+          : nutrientDetails as CalorieNutrientDetails?,
       portionAmount: portionAmount != _keepValue
           ? portionAmount as double?
           : (keepsPortion ? this.portionAmount : null),

@@ -34,9 +34,11 @@ class EatMealNutrition {
   /// Energy and the three macros are unknown when one food does not list
   /// them, since a Vorrat meal needs them from every food. Any other
   /// nutrient adds up the foods that list it, and [incomplete] notes that a
-  /// food lacks it. The per-100 values exist only when all foods share one
-  /// unit, since grams and milliliters do not add up.
-  factory combine(List<EatMealFood> foods) {
+  /// food lacks it. A food whose own value is a minimum, such as the diary
+  /// entry of a cooked meal, names it in [atLeast]; the sum is a minimum
+  /// then too. The per-100 values exist only when all foods share one unit,
+  /// since grams and milliliters do not add up.
+  factory combine(List<EatMealFood> foods, {Set<Nutrient> atLeast = const {}}) {
     NutritionFacts facts(double? Function(Nutrient nutrient) valueOf) {
       return NutritionFacts(
         kcal: valueOf(Nutrient.kcal),
@@ -83,7 +85,9 @@ class EatMealNutrition {
       listed: listed,
       incomplete: Set.unmodifiable({
         for (final nutrient in Nutrient.values)
-          if (nutrient.of(total) != null && someFoodLacks(nutrient)) nutrient,
+          if (nutrient.of(total) != null &&
+              (someFoodLacks(nutrient) || atLeast.contains(nutrient)))
+            nutrient,
       }),
       per100: amount > 0 ? total.scaled(100 / amount) : null,
       amounts: Map.unmodifiable(amounts),

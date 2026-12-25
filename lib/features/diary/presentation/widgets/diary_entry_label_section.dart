@@ -53,6 +53,7 @@ List<NutritionFactsRow> _rows(BuildContext context, CalorieEntry entry) =>
       context,
       eaten: calorieEntryEatenFacts(entry),
       per100: calorieEntryPer100Facts(entry),
+      atLeast: entry.nutrientDetails?.atLeast ?? const {},
     );
 
 /// The first brand, that the values are estimated, or what kind of
