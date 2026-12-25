@@ -16,6 +16,8 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_ingredient_list.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_text_link.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'inventory_item_eat_sheet_body.dart';
 import 'package:yamt/features/product_search_hub/domain/food_estimate_item.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/'

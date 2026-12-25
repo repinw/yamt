@@ -140,7 +140,7 @@ ProductSearchRowEnd? productSearchPackEnd(ProductSearchRow row) {
           count.toDouble(),
           InventoryAmountUnit.piece,
         ),
-        CollectedMeasure() || null => null,
+        CollectedMeasure() || CollectedUnweighedPieces() || null => null,
       };
     case ProductSearchGenericSource():
       return null;

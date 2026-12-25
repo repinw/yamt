@@ -76,7 +76,7 @@ final class InventoryItemEatSheetControllerProvider
 }
 
 String _$inventoryItemEatSheetControllerHash() =>
-    r'ca0afeb4adb761407d0c5810a0869ad064522bb2';
+    r'17ade7ae0a573c611e9559bba61f42996811f77c';
 
 /// Holds the input of the eat page for one inventory item.
 

@@ -156,7 +156,6 @@ class _ManualProductAiSearchPageState
       consequence: l10n.foodEstimateDiscardConsequence,
       child: EatPageScaffold(
         whenControl: const SizedBox.shrink(),
-        kcal: null,
         confirmLabel: isLoading
             ? l10n.foodEstimateAnalyzing
             : l10n.foodEstimateAnalyze,

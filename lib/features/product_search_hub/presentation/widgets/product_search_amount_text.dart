@@ -140,8 +140,14 @@ String productSearchBarAmountText(
       count,
       productSearchAmountText(l10n, pieceWeight, unit),
     ),
-  CollectedMeasure(:final value, :final unit) =>
-    amount.isEmpty ? '' : productSearchAmountText(l10n, value, unit),
+  CollectedMeasure() when amount.isEmpty => '',
+  CollectedMeasure(:final value, :final unit) => switch (pieces) {
+    null => productSearchAmountText(l10n, value, unit),
+    final count => l10n.productSearchBarPieces(
+      count,
+      productSearchAmountText(l10n, value, unit),
+    ),
+  },
   CollectedUnweighedPieces(:final count) => productSearchAmountText(
     l10n,
     count,

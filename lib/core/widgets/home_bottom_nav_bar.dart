@@ -10,7 +10,6 @@ import 'package:yamt/core/widgets/home_nav_action.dart';
 import 'package:yamt/core/widgets/home_nav_entry.dart';
 import 'package:yamt/core/widgets/home_nav_item.dart';
 import 'package:yamt/core/widgets/home_nav_label_sizes.dart';
-import 'package:yamt/core/widgets/home_nav_word.dart';
 
 /// Bottom navigation bar used by the home shell pages.
 ///
@@ -123,6 +122,7 @@ class HomeBarBackdrop extends StatelessWidget {
   const new({
     required this.child,
     this.fadeHeight = AppGraphit.navBarFade,
+    this.fadesBelow = false,
     this.fadeKey,
     super.key,
   });
@@ -130,8 +130,12 @@ class HomeBarBackdrop extends StatelessWidget {
   /// The bar, usually a [SafeArea] with its margins.
   final Widget child;
 
-  /// Height of the fade above the bar.
+  /// How far above the bar the page fades out.
   final double fadeHeight;
+
+  /// Whether the fade lies below the box instead, for a page that scrolls
+  /// away under an edge at its top.
+  final bool fadesBelow;
 
   /// Key of the fade.
   final Key? fadeKey;
@@ -146,7 +150,8 @@ class HomeBarBackdrop extends StatelessWidget {
         Positioned(
           left: 0,
           right: 0,
-          top: -fadeHeight,
+          top: fadesBelow ? null : -fadeHeight,
+          bottom: fadesBelow ? -fadeHeight : null,
           height: fadeHeight,
           child: IgnorePointer(
             child: DecoratedBox(
