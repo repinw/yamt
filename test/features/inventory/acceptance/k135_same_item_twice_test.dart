@@ -123,6 +123,8 @@ void main() {
     // The meal keeps the first "Milch" (200 ml); the 50 ml are out.
     final left = world.meals.meals.single.components;
     expect(left.map((component) => component.usedAmount), [200]);
+    // Only the 50 ml go back to the Vorrat item.
+    expect(world.vorrat.items.single.currentAmount, 800);
   });
 
   testWidgets('K135: the same meal opened only to eat: each row has its own '
