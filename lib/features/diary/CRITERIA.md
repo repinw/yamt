@@ -284,6 +284,23 @@ Given: today is a practice day, before the new goal starts to count (K49); I ate
 Then: the home screen widget shows the same kcal target and the same kcal left as the budget card of today.
 Phone only: the home screen widget and the timed message.
 
+### K151 – At app start the budget card goes straight from the saved numbers to the final ones
+Source: user, phone test 2026-12-25 ("die 50 ist kurz auf 71 und dann wieder runter. das macht die app oft beim start aber ich weiß nicht wieso"); issue #826, point 3 ("the goal and the budget can change visibly a second time"); proposal 2026-12-25, user may object (the rows marked "proposal" below).
+Example: today's kcal target is 1.800 with the daily TDEE; the stored goals of the run's start would give 1.850; I ate 1.500 today. The phone has a saved copy of today from the last app run, made with the same data.
+Given: I close the app and open it again; the diary shows today.
+Then: the card's states during the start are, in this order:
+| Step                                           | Big number            | kcal target | Macro targets         |
+| ---------------------------------------------- | --------------------- | ----------- | --------------------- |
+| saved copy of today shows                      | "300" "kcal übrig"    | 1.800       | those of a 1.800 day  |
+| live day has loaded, daily TDEE still loading  | "300" "kcal übrig"    | 1.800       | those of a 1.800 day  |
+| daily TDEE has loaded                          | "300" "kcal übrig"    | 1.800       | those of a 1.800 day  |
+Must not: when the first load attempt of the daily TDEE succeeds, "350" "kcal übrig", the target 1.850, or the macro targets of a 1.850 day at any moment of the start.
+And: when the data changed since the saved copy (e.g. 200 kcal logged on another phone), the card goes from the saved numbers straight to the final ones ("100" "kcal übrig"), with no budget from the stored goals in between.
+And (proposal 2026-12-25): without a saved copy of the open day (e.g. the first open of a new day), the card shows the budget from the stored goals while the daily TDEE loads, as E2 says, and then the final budget.
+And (proposal 2026-12-25): when I log 200 kcal during the first load attempt of the daily TDEE, the entry is not lost: at the latest once that attempt has loaded, the card shows "100" "kcal übrig", and never "150".
+And (proposal 2026-12-25): the saved numbers hold only during the first load attempt of the daily TDEE. As soon as that attempt fails, the card and the meal list show the live day with the budget from the stored goals while the app tries again ("350" "kcal übrig" in the example), and a food logged then shows at once (200 kcal: "150" "kcal übrig"). When the last attempt fails too, the card shows "Balance konnte nicht geladen werden" with "Erneut versuchen", as E3, and "Erneut versuchen" works as E4.
+Phone only: that nothing flickers on a real cold start (timing of the server and the cache).
+
 ### K13 – The mode never changes the learned TDEE
 Source: issue #911 ("Das TDEE-Lernen ist nicht betroffen").
 Given: a learned TDEE from past weeks.
@@ -1266,18 +1283,18 @@ werden" with the button "Erneut versuchen".
 Must not: a budget computed from the stored goals in place of the error.
 And: while the daily TDEE is still loading, the card shows the budget from
 the stored goals, as today.
-Known limit, not a criterion: when the dashboard shows a day from the
-phone's saved copy of an earlier app run (the cache read at app start), it
-keeps those numbers without a message; this is the dashboard's existing
-behaviour and out of scope here. It does not cover a budget computed in this
-run from the stored goals while the daily TDEE was loading; E3 holds for
-that.
+With a saved copy of the day from an earlier app run (the cache read at app
+start), the card keeps the saved numbers only during the first load attempt
+of the daily TDEE (K151, added 2026-12-25, proposal, user may object). When
+that attempt fails, the card shows the budget from the stored goals while the
+app tries again, and E3 holds from there: the end is the same load error.
 
 #### E3 – A late TDEE failure replaces the interim budget with the error
 Source: errors.md; Backlog B; Session decision 2026-12-10, after review
 (first entry).
 Given: the budget card already shows a budget from the stored goals, because
-the daily TDEE was still loading.
+the daily TDEE was still loading, or because its first load attempt failed
+and the app tries again (K151).
 When: that load then fails.
 Then: the card shows "Balance konnte nicht geladen werden" with the button
 "Erneut versuchen".
