@@ -2,21 +2,18 @@
 // whole grams, and the bar and the diary show the same kcal. The Vorrat
 // keeps whole units, as today. A portion chosen on the page of a food
 // ("2 Stück") keeps its count and its label on the diary entry.
-import 'package:flutter/widgets.dart' show ValueKey;
+import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_count_wheel.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import 'collect_scenario.dart';
 import 'search_hub_scenario.dart';
 
-const ValueKey<String> _confirmKey = ValueKey(
-  'inventory_item_amount_dialog_confirm_button',
-);
+const Key _confirmKey = eatDockMainButtonKey;
 
 Future<CollectApp> _skyrHit(WidgetTester tester) async {
   final app = await openCollecting(
@@ -147,12 +144,10 @@ void main() {
       find.descendant(of: rowOf('Corny'), matching: find.text('Corny')).first,
     );
     await settle(tester);
-    final wheel = find.byKey(EatCountWheel.wheelKey);
-    await tester.ensureVisible(wheel);
-    await tester.tap(wheel);
-    await settle(tester);
-    await tester.enterText(find.byKey(EatCountWheel.fieldKey), '2');
-    await tester.tap(find.byKey(EatCountWheel.doneKey));
+    // 2 Stück: the portion "Stück 25 g" picked, then the number 2.
+    final rows = await listOf(tester);
+    await pickPortion(tester, rows.firstWhere((r) => r.startsWith('Stück')));
+    await dockEnterNumber(tester, '2');
     await settle(tester);
     await tester.tap(find.byKey(_confirmKey));
     await settle(tester);

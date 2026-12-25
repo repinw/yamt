@@ -39,6 +39,7 @@ import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_list_controller.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../test/features/inventory/acceptance/eat_dock_handles.dart';
 import '../../test/features/shoppinglist/support/fake_shopping_list_repository.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
 import '../../test/support/prepared_meal_test_data.dart';
@@ -443,7 +444,7 @@ void main() {
       findsOneWidget,
     );
     final confirm = tester.widget<FilledButton>(
-      find.byKey(const Key('prepared_meal_eat_confirm_button')),
+      find.byKey(eatDockMainButtonKey),
     );
     expect(confirm.onPressed, isNull);
     // Its rows are filled, so it plans with kcal, measured in pots.
@@ -467,11 +468,7 @@ void main() {
     await _settle(tester);
 
     expect(
-      tester
-          .widget<FilledButton>(
-            find.byKey(const Key('prepared_meal_eat_confirm_button')),
-          )
-          .onPressed,
+      tester.widget<FilledButton>(find.byKey(eatDockMainButtonKey)).onPressed,
       isNull,
     );
     expect(

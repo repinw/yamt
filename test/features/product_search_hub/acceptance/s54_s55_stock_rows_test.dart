@@ -5,13 +5,13 @@ import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import 'collect_scenario.dart';
 import 'generic_pick_scenario.dart';
 import 'generic_scenario.dart';
 import 'search_hub_scenario.dart';
 
-const _amountKey = Key('eat_page_amount_field');
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _confirmKey = eatDockMainButtonKey;
 
 Finder _namedApfel() =>
     find.descendant(of: searchRows, matching: find.text('Apfel'));
@@ -67,7 +67,7 @@ void main() {
     await typeSearch(tester, '');
     expect(rowText(tester, rowOf('Magerquark')), contains('250 g da'));
     await tapName(tester, 'Magerquark');
-    await tester.enterText(find.byKey(_amountKey), '100');
+    await dockEnterAmount(tester, '100');
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.byKey(_confirmKey));
     await settle(tester);

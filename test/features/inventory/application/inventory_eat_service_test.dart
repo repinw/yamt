@@ -101,6 +101,12 @@ class _RecordingServings implements GlobalFoodServingSuggestionRepository {
   /// Whether each recorded serving was shared with other users.
   final shares = <bool>[];
 
+  /// Only the portions the user named.
+  @override
+  Future<List<ServingSizeSuggestion>> readOwnPortions({
+    required String foodFingerprint,
+  }) async => const <ServingSizeSuggestion>[];
+
   @override
   Future<GlobalFoodServingSuggestionSet> readSuggestions({
     required String foodFingerprint,
@@ -112,6 +118,7 @@ class _RecordingServings implements GlobalFoodServingSuggestionRepository {
   Future<void> recordSelection({
     required String foodFingerprint,
     required double amount,
+    required double totalAmount,
     required ConsumedUnit unit,
     required DateTime selectedAt,
     String? globalFoodItemId,
@@ -122,6 +129,16 @@ class _RecordingServings implements GlobalFoodServingSuggestionRepository {
     calls.add((amount: amount, unit: unit, label: label));
     shares.add(share);
   }
+
+  @override
+  Future<void> saveOwnPortion({
+    required String foodFingerprint,
+    required double amount,
+    required ConsumedUnit unit,
+    required String label,
+    required DateTime savedAt,
+    String? globalFoodItemId,
+  }) async {}
 }
 
 final DateTime _now = DateTime.parse('2026-10-05T12:00:00Z');

@@ -2,18 +2,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_amount_ruler.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_when_menu.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import '../acceptance/collect_scenario.dart';
 import '../acceptance/search_hub_harness.dart';
 import '../acceptance/search_hub_scenario.dart';
 
 /// The main button of the page for one own pack.
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _confirmKey = eatDockMainButtonKey;
 
 Future<void> _pickMeal(WidgetTester tester, MealType meal) async {
   await tester.tap(find.byKey(EatWhenMenu.buttonKey));
@@ -142,8 +141,8 @@ void main() {
         find.descendant(of: rowOf('Skyr'), matching: find.text('Skyr')),
       );
       await settle(tester);
-      expect(find.byKey(EatAmountRuler.fieldKey), findsOneWidget);
-      await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '80');
+      expect(find.byKey(eatDockNumberKey), findsOneWidget);
+      await dockEnterAmount(tester, '80');
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.byKey(_confirmKey));
       await settle(tester);
@@ -168,7 +167,7 @@ void main() {
         find.descendant(of: rowOf('Skyr'), matching: find.text('Skyr')),
       );
       await settle(tester);
-      await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '80');
+      await dockEnterAmount(tester, '80');
       await tester.pump(const Duration(milliseconds: 300));
       await tester.tap(find.byKey(_confirmKey));
       await settle(tester);

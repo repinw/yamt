@@ -30,8 +30,10 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'manual_product_search_route_args.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../test/features/inventory/acceptance/eat_dock_handles.dart';
+
 const _openKey = Key('open_ai_page');
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _confirmKey = eatDockMainButtonKey;
 
 class _Voice implements VoiceSearchService {
   @override

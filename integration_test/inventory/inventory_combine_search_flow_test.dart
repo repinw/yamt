@@ -21,7 +21,6 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/inventory_stock_add_page.dart';
 import 'package:yamt/features/inventory/presentation/models/food_pick_route_args.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_meal_food_pick.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/features/product_search_hub/domain/product_search_hub_mode.dart';
 import 'package:yamt/features/product_search_hub/domain/product_search_hub_search_lookup_result.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
@@ -35,12 +34,13 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
+import '../../test/features/inventory/acceptance/eat_dock_handles.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
 import '../../test/helpers/soft_keyboard_test_utils.dart';
 
 const _openKey = Key('open_combine_pick');
-const _amountFieldKey = Key('eat_page_amount_field');
-const _addKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _amountFieldKey = eatDockNumberKey;
+const Key _addKey = eatDockMainButtonKey;
 const _resultKey = Key('search_row_hit_4006381333931');
 
 const _milk = OffProductSearchResult(
@@ -219,7 +219,7 @@ void main() {
     await _openMilkEatPage(tester);
     await _editAndComeBack(tester);
 
-    await tester.enterText(find.byKey(_amountFieldKey), '250');
+    await dockEnterAmount(tester, '250');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await _waitForKeyboardClosed(tester);
     await tester.tap(find.byKey(_addKey));
@@ -288,7 +288,7 @@ void main() {
     await tester.tap(find.byKey(_openKey));
     await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
     await _openMilkEatPage(tester);
-    await tester.enterText(find.byKey(_amountFieldKey), '250');
+    await dockEnterAmount(tester, '250');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await _waitForKeyboardClosed(tester);
     await tester.tap(find.byKey(_addKey));
@@ -339,7 +339,7 @@ void main() {
     await tester.tap(find.byKey(_openKey));
     await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
     await _openMilkEatPage(tester);
-    await tester.tap(find.byKey(EatPageScaffold.storeButtonKey));
+    await tester.tap(find.byKey(eatDockToVorratKey));
     await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
 
     // The Vorrat page takes over, as from the Vorrat search.

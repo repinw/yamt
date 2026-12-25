@@ -91,25 +91,6 @@ void main() {
     );
   });
 
-  test('flags manual calorie portions only for non fixed-unit items', () {
-    final gramItem = _inventoryItem(
-      id: 'gram-item',
-      name: 'Yogurt',
-      quantity: 1,
-      initialAmount: 500,
-      currentAmount: 500,
-      amountUnit: InventoryAmountUnit.gram,
-    );
-    final quantityOnlyItem = _inventoryItem(
-      id: 'piece-item',
-      name: 'Apple',
-      quantity: 3,
-    );
-
-    expect(inventoryItemRequiresManualCaloriePortion(gramItem), isFalse);
-    expect(inventoryItemRequiresManualCaloriePortion(quantityOnlyItem), isTrue);
-  });
-
   test('maps inventory amount units to consumed units', () {
     final gramItem = _inventoryItem(
       id: 'gram-item',

@@ -3,11 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
 
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_amount_ruler.dart';
-
 import '../../../support/prepared_meal_test_data.dart';
 import 'acceptance_harness.dart';
+import 'eat_dock_handles.dart';
 import 'plan_days_support.dart';
 
 // Source: K35, K37 and K40 in lib/features/inventory/CRITERIA.md (#942).
@@ -148,7 +146,7 @@ void main() {
       openMealId: meal.id,
     );
     await openMealEatPage(tester);
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '2');
+    await dockEnterNumber(tester, '2');
     await settle(tester);
     await openDaysSheet(tester);
     await pickDays(tester, threeDays);
@@ -177,10 +175,7 @@ void main() {
     final app = await planHafer(tester);
 
     expect(planSheetTitle, findsNothing);
-    expect(
-      find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
-      findsNothing,
-    );
+    expect(find.byKey(eatDockMainButtonKey), findsNothing);
     expect(find.text('Haferflocken für 3 Tage geplant'), findsOneWidget);
     expect(find.text('Rückgängig'), findsOneWidget);
     expect(app.plans.plans, hasLength(3));

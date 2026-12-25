@@ -52,6 +52,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/inventory_item_whole_list_writes.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import '../../inventory/acceptance/plan_days_support.dart';
 import '../support/fake_product_search_sources.dart';
 
@@ -306,7 +307,7 @@ void main() {
         find.byKey(const Key('inventory_manual_add_eat_amount_field')),
         findsNothing,
       );
-      expect(find.byKey(const Key('eat_page_amount_field')), findsOneWidget);
+      expect(find.byKey(eatDockNumberKey), findsOneWidget);
       expect(inventoryController.addedItems, isEmpty);
     },
   );
@@ -569,10 +570,7 @@ void main() {
         );
         await tester.tap(find.text('run'));
         await tester.pumpAndSettle();
-        await tester.enterText(
-          find.byKey(const Key('eat_page_amount_field')),
-          '200',
-        );
+        await dockEnterAmount(tester, '200');
         await tester.pumpAndSettle();
         await tester.tap(planArrow);
         await tester.pumpAndSettle();

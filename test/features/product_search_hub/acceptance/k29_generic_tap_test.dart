@@ -7,14 +7,15 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/'
     'inventory_stock_add_page.dart';
 
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import 'collect_scenario.dart';
 import 'generic_scenario.dart';
 import 'search_hub_harness.dart';
 import 'search_hub_scenario.dart';
 
-const _amountFieldKey = Key('eat_page_amount_field');
+const Key _amountFieldKey = eatDockNumberKey;
 const _diaryButtonKey = Key('eat_page_diary_button');
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _confirmKey = eatDockMainButtonKey;
 
 /// Taps the button of the eat page that eats.
 Future<void> confirmEatPage(WidgetTester tester) async {
@@ -35,18 +36,16 @@ Future<void> tapRow(WidgetTester tester, String name) async {
   await settle(tester);
 }
 
-/// The number the amount field of the eat page holds.
+/// The grams the eat page takes: its number, times the weight of the portion
+/// that the field names ("Klein (90 g)"), or as typed for "Gramm".
 double eatPageAmount(WidgetTester tester) {
   expect(find.byKey(_amountFieldKey), findsOneWidget, reason: 'the eat page');
-  final inside = find.descendant(
-    of: find.byKey(_amountFieldKey),
-    matching: find.byType(EditableText),
-  );
-  final field = inside.evaluate().isNotEmpty
-      ? inside.first
-      : find.byKey(_amountFieldKey);
-  final text = tester.widget<EditableText>(field).controller.text;
-  return double.parse(text.replaceAll(',', '.'));
+  final number = double.parse(numberText(tester).replaceAll(',', '.'));
+  final weight = RegExp(r'\((\d+(?:,\d+)?) g\)')
+      .firstMatch(portionFieldText(tester));
+  return weight == null
+      ? number
+      : number * double.parse(weight.group(1)!.replaceAll(',', '.'));
 }
 
 Future<CollectApp> _openEssen(WidgetTester tester) async =>

@@ -9,13 +9,12 @@ import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dar
 import 'package:yamt/features/calories/domain/calorie_nutrient_details.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_amount_ruler.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_label_table.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/look_text_checks.dart';
 import 'acceptance_harness.dart';
+import 'eat_dock_handles.dart';
 import 'k58_k59_support.dart';
 
 // Source: K62 in lib/features/inventory/CRITERIA.md (#1100).
@@ -270,8 +269,8 @@ void _expectTableWhole(
   }
 }
 
-/// Height, arrangement and the place of the amount ruler at one amount.
-({double height, _Arrangement arrangement, double rulerTop}) _shapeOf(
+/// Height, arrangement and the place of the number in the dock at one amount.
+({double height, _Arrangement arrangement, double numberTop}) _shapeOf(
   WidgetTester tester,
 ) {
   expect(_table, findsOneWidget, reason: 'the nutrition table is on screen');
@@ -280,7 +279,7 @@ void _expectTableWhole(
   return (
     height: tester.getSize(_table).height,
     arrangement: _arrangementOf(title, header, 'the column header'),
-    rulerTop: tester.getTopLeft(find.byKey(EatAmountRuler.fieldKey)).dy,
+    numberTop: tester.getTopLeft(find.byKey(eatDockNumberKey)).dy,
   );
 }
 
@@ -371,7 +370,7 @@ Future<void> _openChangedDetails(
     theme: AppTheme.light(),
     entryOverride: _entry(grams: 200),
   );
-  await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '1000');
+  await dockEnterAmount(tester, '1000');
   await settle(tester);
 }
 
@@ -477,10 +476,10 @@ void main() {
         final shapes =
             <
               int,
-              ({double height, _Arrangement arrangement, double rulerTop})
+              ({double height, _Arrangement arrangement, double numberTop})
             >{};
         for (final grams in [5, 99, 1000]) {
-          await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '$grams');
+          await dockEnterAmount(tester, '$grams');
           await settle(tester);
           expect(tester.takeException(), isNull, reason: 'no overflow');
           shapes[grams] = _shapeOf(tester);
@@ -499,8 +498,8 @@ void main() {
             reason: 'the table at $grams g is as high as at 5 g',
           );
           expect(
-            shape.rulerTop,
-            closeTo(small.rulerTop, 0.5),
+            shape.numberTop,
+            closeTo(small.numberTop, 0.5),
             reason: 'the ruler does not jump when the amount is $grams g',
           );
         }

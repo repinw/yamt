@@ -4,8 +4,6 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_amount_ruler.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_pot_weighing_section.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_top_row_layout.dart';
@@ -17,6 +15,7 @@ import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/look_text_checks.dart';
 import '../../../support/prepared_meal_test_data.dart';
 import 'acceptance_harness.dart' show openMealEatPage, pack, pumpVorrat, settle;
+import 'eat_dock_handles.dart';
 import 'k58_k59_support.dart';
 import 'k59_when_pill_whole_test.dart' show expectPillWhole;
 import 'plan_days_support.dart';
@@ -39,19 +38,18 @@ void main() {
       greaterThanOrEqualTo(tester.getBottomLeft(whenPill).dy - 0.5),
       reason: 'precondition: Plan wrapped under the pill',
     );
-    // The scrolling content starts under the top row; typing may scroll the
-    // content itself, so the top of its viewport is measured.
-    final content = find.byType(SingleChildScrollView).first;
-    final before = tester.getTopLeft(content).dy;
+    // The name stands under the top row: it must not jump when Plan hides.
+    final name = find.text(k57Name).first;
+    final before = tester.getTopLeft(name).dy;
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '150');
+    await dockEnterAmount(tester, '150');
     await settle(tester);
 
     expect(planPart, findsNothing, reason: 'a change hides Plan');
     expect(
-      tester.getTopLeft(content).dy,
+      tester.getTopLeft(name).dy,
       closeTo(before, 0.5),
-      reason: 'the content under the top row keeps its y position',
+      reason: 'the name under the top row keeps its y position',
     );
   });
 
@@ -79,20 +77,22 @@ void main() {
       greaterThanOrEqualTo(tester.getBottomLeft(whenPill).dy - 0.5),
       reason: 'precondition: Plan wrapped under the pill',
     );
-    final content = find.byType(SingleChildScrollView).first;
-    final before = tester.getTopLeft(content).dy;
-
     final gross = find.byKey(EatPotWeighingSection.grossKey);
     await tester.ensureVisible(gross);
+    await settle(tester);
+    // Measured after the scroll to the field, so only a jump of the head
+    // moves the name.
+    final name = find.text('Linsencurry').first;
+    final before = tester.getTopLeft(name).dy;
     // The empty pot weighs 1180 g, so 1000 g on the scale is too light.
     await tester.enterText(gross, '1000');
     await settle(tester);
 
     expect(planPart, findsNothing, reason: 'a too light pot hides Plan');
     expect(
-      tester.getTopLeft(content).dy,
+      tester.getTopLeft(name).dy,
       closeTo(before, 0.5),
-      reason: 'the content under the top row keeps its y position',
+      reason: 'the name under the top row keeps its y position',
     );
   });
 
@@ -100,11 +100,11 @@ void main() {
       'one row, no blank band', (tester) async {
     await openDetailsPage(tester, 1, theme: AppTheme.light());
     expect(planPart, findsOneWidget, reason: 'Plan shows before a change');
-    final content = find.byType(SingleChildScrollView).first;
-    final before = tester.getTopLeft(content).dy;
+    final name = find.text(k57Name).first;
+    final before = tester.getTopLeft(name).dy;
     final row = find.byType(EatTopRowLayout);
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '150');
+    await dockEnterAmount(tester, '150');
     await settle(tester);
 
     expect(planPart, findsNothing, reason: 'a change hides Plan');
@@ -114,9 +114,9 @@ void main() {
       reason: 'the top row is still one row (the close button is 48 high)',
     );
     expect(
-      tester.getTopLeft(content).dy,
+      tester.getTopLeft(name).dy,
       closeTo(before, 0.5),
-      reason: 'the content under the top row keeps its y position',
+      reason: 'the name under the top row keeps its y position',
     );
   });
 

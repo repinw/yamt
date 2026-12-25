@@ -7,8 +7,6 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_amount_ruler.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_components_list.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_label_table.dart';
@@ -27,6 +25,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../../../helpers/root_navigator_test_utils.dart';
 import '../../../../../support/prepared_meal_test_data.dart';
+import '../../../acceptance/eat_dock_handles.dart';
 
 PreparedMeal _meal() => preparedMealTestData();
 
@@ -92,7 +91,7 @@ class _ActionDialogsHarnessState extends State<_ActionDialogsHarness> {
   }
 }
 
-const _confirmKey = Key('prepared_meal_eat_confirm_button');
+const Key _confirmKey = eatDockMainButtonKey;
 
 Future<void> _openEat(
   WidgetTester tester,
@@ -119,12 +118,7 @@ Future<void> _openEat(
   await tester.pumpAndSettle();
 }
 
-String? _amountText(WidgetTester tester) {
-  return tester
-      .widget<TextField>(find.byKey(EatAmountRuler.fieldKey))
-      .controller
-      ?.text;
-}
+String? _amountText(WidgetTester tester) => numberText(tester);
 
 Future<void> _tap(WidgetTester tester, Finder finder) async {
   await tester.ensureVisible(finder);
@@ -193,40 +187,20 @@ void main() {
       rootObserver: rootObserver,
       nestedObserver: nestedObserver,
     );
-    expect(find.byKey(EatAmountRuler.fieldKey), findsOneWidget);
+    expect(find.byKey(eatDockNumberKey), findsOneWidget);
   });
 
-  testWidgets('shows the portions left and validates the amount', (
+  testWidgets('shows the portions left and locks the button above them', (
     tester,
   ) async {
     await _openEat(tester, _meal());
 
     expect(find.text('2 port. in stock'), findsOneWidget);
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '99');
-    await _tap(tester, find.byKey(_confirmKey));
+    await dockEnterNumber(tester, '99');
 
-    expect(
-      find.text(
-        'Please enter a valid portion count within the available range.',
-      ),
-      findsOneWidget,
-    );
-    expect(find.byKey(EatAmountRuler.fieldKey), findsOneWidget);
-  });
-
-  testWidgets('marks set the portions and the calories follow', (tester) async {
-    await _openEat(tester, _meal());
-
-    expect(find.text('133 kcal'), findsOneWidget);
-
-    await _tap(tester, find.text('All'));
-    expect(_amountText(tester), '2');
-    expect(find.text('267 kcal'), findsOneWidget);
-
-    await _tap(tester, find.text('½'));
-    expect(_amountText(tester), '0.5');
-    expect(find.text('67 kcal'), findsOneWidget);
+    expect(mainEnabled(tester), isFalse, reason: 'more than is there');
+    expect(find.byKey(eatDockNumberKey), findsOneWidget);
   });
 
   testWidgets('returns the portions and today on confirm', (tester) async {
@@ -235,7 +209,9 @@ void main() {
         .substring(0, 10);
     await _openEat(tester, _meal());
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '0.5');
+    expect(mainText(tester), contains('133 kcal'));
+    await dockEnterNumber(tester, '0.5');
+    expect(mainText(tester), contains('67 kcal'));
     await _tap(tester, find.byKey(_confirmKey));
 
     expect(find.textContaining('eat:0.5:'), findsOneWidget);
@@ -252,15 +228,13 @@ void main() {
         remainingPortions: 4,
         finalNetWeight: 3000,
       ),
+      locale: const Locale('de'),
     );
 
-    expect(find.text('≈ 750 g'), findsOneWidget);
-    await _tap(tester, find.byKey(EatAmountRuler.unitKey));
-    expect(_amountText(tester), '750');
+    expect(await listOf(tester), contains('Portion 750 g'));
+    await pickPortion(tester, 'Gramm');
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '1500');
-    await tester.pump();
-    expect(find.text('≈ 2 port.'), findsOneWidget);
+    await dockEnterNumber(tester, '1500');
     await _tap(tester, find.byKey(_confirmKey));
 
     expect(find.textContaining('eat:2.0:'), findsOneWidget);
@@ -281,10 +255,13 @@ void main() {
             .toJson(),
         'remaining_net_weight': 2253,
       }),
+      locale: const Locale('de'),
     );
 
-    await _tap(tester, find.byKey(EatAmountRuler.unitKey));
-    await _tap(tester, find.text('All'));
+    expect(await listOf(tester), contains('Alles 3 g'));
+    await pickPortion(tester, 'Gramm');
+    await openPortionList(tester);
+    await pickPortion(tester, 'Alles 3 g');
     expect(_amountText(tester), '3');
     await _tap(tester, find.byKey(_confirmKey));
 
@@ -333,7 +310,7 @@ void main() {
     ]);
 
     // More portions change only the portion column.
-    await _tap(tester, find.text('2'));
+    await dockEnterNumber(tester, '2');
     expect(_tableValues(tester).first, ('209 kJ\n50 kcal', '837 kJ\n200 kcal'));
   });
 
@@ -404,7 +381,7 @@ void main() {
     expect(find.text('Rice'), findsOneWidget);
     expect(find.text('33.3 g'), findsOneWidget);
 
-    await _tap(tester, find.text('All'));
+    await dockEnterNumber(tester, '2');
 
     expect(find.text('66.7 g'), findsOneWidget);
   });
@@ -415,10 +392,7 @@ void main() {
 
     expect(find.text('In the pot'), findsOneWidget);
     expect(find.text('pot'), findsOneWidget);
-    expect(
-      tester.widget<FilledButton>(find.byKey(_confirmKey)).onPressed,
-      isNull,
-    );
+    expect(mainEnabled(tester), isFalse);
     expect(find.byKey(EatPageScaffold.planButtonKey), findsOneWidget);
   });
 
@@ -446,10 +420,7 @@ void main() {
       _meal().copyWith(pendingRecipeIngredients: const ['Salz']),
     );
 
-    expect(
-      tester.widget<FilledButton>(find.byKey(_confirmKey)).onPressed,
-      isNull,
-    );
+    expect(mainEnabled(tester), isFalse);
     expect(find.byKey(EatPageScaffold.planButtonKey), findsOneWidget);
     expect(
       find.byKey(PreparedMealEatSheetBody.reminderHintKey),

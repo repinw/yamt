@@ -30,6 +30,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../../support/prepared_meal_test_data.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
+import '../acceptance/eat_dock_handles.dart';
 
 class _FakeQuickEatActions implements InventoryQuickEatApplication {
   new({this.fail = false, this.plan = false});
@@ -206,7 +207,7 @@ Future<void> _pumpHarness(
   );
   await tester.tap(find.text('eat'));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(const Key('prepared_meal_eat_confirm_button')));
+  await tester.tap(find.byKey(eatDockMainButtonKey));
   await tester.pumpAndSettle();
 }
 
@@ -277,7 +278,7 @@ void main() {
     await tester.tap(find.text('eat'));
     await tester.pumpAndSettle();
     expect(
-      find.byKey(const Key('prepared_meal_eat_confirm_button')),
+      find.byKey(eatDockMainButtonKey),
       findsOneWidget,
     );
 
@@ -285,7 +286,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.byKey(const Key('prepared_meal_eat_confirm_button')),
+      find.byKey(eatDockMainButtonKey),
       findsNothing,
     );
     expect(find.text('Meal is no longer in stock'), findsOneWidget);
@@ -301,7 +302,7 @@ void main() {
     final repository = _FakePreparedMealRepository([opened]);
     addTearDown(repository.dispose);
     final actions = _FakeQuickEatActions();
-    const confirm = Key('prepared_meal_eat_confirm_button');
+    const confirm = eatDockMainButtonKey;
 
     await tester.pumpWidget(
       ProviderScope(
@@ -330,7 +331,7 @@ void main() {
     );
     await tester.tap(find.text('eat'));
     await tester.pumpAndSettle();
-    expect(tester.widget<FilledButton>(find.byKey(confirm)).onPressed, isNull);
+    expect(mainEnabled(tester), isFalse);
 
     repository.emit([filled]);
     await tester.pumpAndSettle();
@@ -384,7 +385,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('eat'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('prepared_meal_eat_confirm_button')));
+    await tester.tap(find.byKey(eatDockMainButtonKey));
     await tester.pumpAndSettle();
 
     expect(actions.consumedMeal, filled);

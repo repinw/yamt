@@ -26,6 +26,12 @@ class _FakeGlobalFoodServingSuggestionRepository
       <({String foodFingerprint, String? globalFoodItemId, int limit})>[];
   final recordCalls = <_RecordCall>[];
 
+  /// Only the portions the user named.
+  @override
+  Future<List<ServingSizeSuggestion>> readOwnPortions({
+    required String foodFingerprint,
+  }) async => const <ServingSizeSuggestion>[];
+
   @override
   Future<GlobalFoodServingSuggestionSet> readSuggestions({
     required String foodFingerprint,
@@ -44,6 +50,7 @@ class _FakeGlobalFoodServingSuggestionRepository
   Future<void> recordSelection({
     required String foodFingerprint,
     required double amount,
+    required double totalAmount,
     required ConsumedUnit unit,
     required DateTime selectedAt,
     String? globalFoodItemId,
@@ -63,6 +70,16 @@ class _FakeGlobalFoodServingSuggestionRepository
       label: label,
     ));
   }
+
+  @override
+  Future<void> saveOwnPortion({
+    required String foodFingerprint,
+    required double amount,
+    required ConsumedUnit unit,
+    required String label,
+    required DateTime savedAt,
+    String? globalFoodItemId,
+  }) async {}
 }
 
 InventoryItem _item() {
@@ -109,6 +126,7 @@ void main() {
         foodFingerprint: 'cheese__acme',
         globalFoodItemId: 'off-cheese',
         amount: 25,
+        totalAmount: 25,
         unit: ConsumedUnit.grams,
         label: 'Slice',
         selectedAt: selectedAt,
@@ -153,6 +171,7 @@ void main() {
       foodFingerprint: 'cheese__acme',
       globalFoodItemId: 'off-cheese',
       amount: 25,
+      totalAmount: 25,
       unit: ConsumedUnit.grams,
       selectedAt: DateTime.parse('2026-04-10T10:00:00.000Z'),
     );

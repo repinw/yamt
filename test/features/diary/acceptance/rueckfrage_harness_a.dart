@@ -22,13 +22,12 @@ import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/diary_entry_details_page.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_amount_ruler.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/inventory_item_whole_list_writes.dart';
 import '../../calories/support/fake_calories_repositories.dart';
+import '../../inventory/acceptance/eat_dock_handles.dart';
 
 class _MockUser extends Mock implements User;
 
@@ -302,7 +301,7 @@ bool detailsPageIsOpen() =>
 
 /// Taps the trash "Eintrag entfernen" of the open details page.
 Future<void> tapRemoveEntry(WidgetTester tester) async {
-  final trash = find.byKey(EatPageScaffold.deleteButtonKey);
+  final trash = find.byKey(eatDockBinKey);
   await tester.ensureVisible(trash);
   await tester.pumpAndSettle();
   await tester.tap(trash);
@@ -311,15 +310,11 @@ Future<void> tapRemoveEntry(WidgetTester tester) async {
 
 /// Types [text] into the amount field of the details page.
 Future<void> typeAmount(WidgetTester tester, String text) async {
-  await tester.enterText(find.byKey(EatAmountRuler.fieldKey), text);
-  await tester.pump();
+  await dockEnterAmount(tester, text);
 }
 
 /// The text of the amount field.
-String amountText(WidgetTester tester) => tester
-    .widget<TextField>(find.byKey(EatAmountRuler.fieldKey))
-    .controller!
-    .text;
+String amountText(WidgetTester tester) => numberText(tester);
 
 /// Moves the open entry to [meal] with the meal menu (it saves at once).
 Future<void> pickMeal(WidgetTester tester, String meal) async {

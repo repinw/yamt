@@ -13,11 +13,12 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import 'collect_scenario.dart';
 import 'generic_scenario.dart';
 import 'search_hub_scenario.dart';
 
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _confirmKey = eatDockMainButtonKey;
 
 Future<CollectApp> _threeApples(WidgetTester tester) async {
   final app = await openCollecting(

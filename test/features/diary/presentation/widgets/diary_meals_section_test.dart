@@ -34,7 +34,6 @@ import 'package:yamt/features/inventory/application/prepared_meal_diary_entry.da
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_demand.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_portions_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -43,6 +42,7 @@ import '../../../../helpers/look_text_checks.dart' show paragraphOf, plainWords;
 import '../../../../helpers/memory_app_preferences.dart';
 import '../../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../../calories/support/fake_planned_entry_repository.dart';
+import '../../../inventory/acceptance/eat_dock_handles.dart';
 import '../../support/diary_dashboard_test_support.dart';
 
 void main() {
@@ -413,13 +413,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.enterText(
-      find.descendant(
-        of: find.byKey(DiaryPlanDetailsPage.amountKey),
-        matching: find.byType(TextField),
-      ),
-      '300',
-    );
+    await dockEnterAmount(tester, '300');
     await tester.pump();
     expect(find.text('Save plan'), findsOneWidget);
     await tester.tap(find.byKey(DiaryPlanDetailsPage.acceptButtonKey));
@@ -492,13 +486,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.ensureVisible(find.byKey(EatMealPortionsRow.increaseKey));
-    await tester.pumpAndSettle();
-    // Three portions are left, so a third tap adds nothing.
-    for (var tap = 0; tap < 3; tap++) {
-      await tester.tap(find.byKey(EatMealPortionsRow.increaseKey));
-      await tester.pump();
-    }
+    // Three portions are left, so four cannot be saved.
+    await dockEnterNumber(tester, '4');
+    expect(mainEnabled(tester), isFalse);
+    await dockEnterNumber(tester, '3');
     expect(find.text('Save plan'), findsOneWidget);
     await tester.tap(find.byKey(DiaryPlanDetailsPage.acceptButtonKey));
     await tester.pumpAndSettle();

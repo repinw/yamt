@@ -98,7 +98,10 @@ Finder amountInRow(int index, String text) =>
 /// Vorrat ("Zutat ergänzen", then "Übernehmen" on "Zeile füllen").
 Future<void> fillOpenRow(WidgetTester tester, String row) async {
   final fill = find.byKey(EatMealIngredientsBox.fillKey(row));
-  await tester.ensureVisible(fill);
+  // In the middle of the page: at its edge the button lies under the top bar
+  // or the dock.
+  await Scrollable.ensureVisible(tester.element(fill), alignment: 0.5);
+  await tester.pump();
   await tester.tap(fill);
   await settle(tester);
   final take = find.byKey(PreparedMealPendingFillSheet.takeKey);

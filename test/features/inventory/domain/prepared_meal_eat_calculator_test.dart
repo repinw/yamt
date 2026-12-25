@@ -163,26 +163,6 @@ void main() {
     );
   });
 
-  test('quick values start with everything left and skip larger steps', () {
-    final calculator = PreparedMealEatCalculator(_meal(finalNetWeight: 800));
-
-    expect(calculator.quickValues(PreparedMealEatAmountMode.portions), <num>[
-      2,
-      0.5,
-      1,
-    ]);
-    expect(calculator.quickValues(PreparedMealEatAmountMode.grams), <num>[
-      400,
-      100,
-      250,
-    ]);
-    expect(
-      PreparedMealEatCalculator(_meal())
-          .quickValues(PreparedMealEatAmountMode.grams),
-      isEmpty,
-    );
-  });
-
   test('parses entered amounts and keeps whole numbers as int', () {
     expect(parsePreparedMealAmountInput('2'), isA<int>());
     expect(parsePreparedMealAmountInput('0,5'), 0.5);

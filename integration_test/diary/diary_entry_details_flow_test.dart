@@ -29,8 +29,6 @@ import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_amount_ruler.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_label_table.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_scaffold.dart';
@@ -40,6 +38,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_calories_repositories.dart';
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
+import '../../test/features/inventory/acceptance/eat_dock_handles.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
 
 class _MockUser extends Mock implements User;
@@ -287,9 +286,9 @@ void main() {
     addTearDown(logRepository.dispose);
     await _openDetails(tester, logRepository);
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '150');
+    await dockEnterAmount(tester, '150');
     await tester.pump();
-    await tester.tap(find.byKey(DiaryEntryDetailsPage.saveButtonKey));
+    await tester.tap(find.byKey(eatDockMainButtonKey));
     await _pumpUntilClosed(tester);
 
     expect(find.byType(DiaryEntryDetailsPage), findsNothing);
@@ -304,7 +303,7 @@ void main() {
 
     // An unchanged amount leaves "Nochmal" as the main button.
     expect(find.text('Nochmal'), findsOneWidget);
-    await tester.tap(find.byKey(DiaryEntryDetailsPage.saveButtonKey));
+    await tester.tap(find.byKey(eatDockMainButtonKey));
     await _pumpUntilClosed(tester);
 
     expect(find.byType(DiaryEntryDetailsPage), findsNothing);
@@ -330,7 +329,7 @@ void main() {
       ],
     );
 
-    await tester.tap(find.byKey(DiaryEntryDetailsPage.saveButtonKey));
+    await tester.tap(find.byKey(eatDockMainButtonKey));
     await _pumpUntilFound(
       tester,
       find.byKey(inventoryPackChoiceRowKey('skyr')),
@@ -370,7 +369,7 @@ void main() {
     expect(label.per100Header, isNull);
     expect(label.eatenHeader, '1/4 Portionen');
 
-    await tester.tap(find.byKey(DiaryEntryDetailsPage.saveButtonKey));
+    await tester.tap(find.byKey(eatDockMainButtonKey));
     await _pumpUntilClosed(tester);
 
     expect(find.byKey(inventoryPackChoiceSkipKey), findsNothing);
@@ -412,9 +411,9 @@ void main() {
     logRepository.saveGate = saveGate.future;
     await _openDetails(tester, logRepository);
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '150');
+    await dockEnterAmount(tester, '150');
     await tester.pump();
-    await tester.tap(find.byKey(DiaryEntryDetailsPage.saveButtonKey));
+    await tester.tap(find.byKey(eatDockMainButtonKey));
     await tester.pump();
     await tester.tap(find.byKey(DiaryEntryDetailsPage.closeButtonKey));
     await tester.pump(const Duration(milliseconds: 500));
@@ -445,7 +444,7 @@ void main() {
       ],
     );
 
-    final remove = find.byKey(EatPageScaffold.deleteButtonKey);
+    final remove = find.byKey(eatDockBinKey);
     await tester.ensureVisible(remove);
     await tester.pumpAndSettle();
     await tester.tap(remove);
@@ -478,9 +477,9 @@ void main() {
       ],
     );
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '150');
+    await dockEnterAmount(tester, '150');
     await tester.pump();
-    await tester.tap(find.byKey(DiaryEntryDetailsPage.saveButtonKey));
+    await tester.tap(find.byKey(eatDockMainButtonKey));
     await _pumpUntilClosed(tester);
 
     expect(logRepository.entries.single.consumedAmount, 150);

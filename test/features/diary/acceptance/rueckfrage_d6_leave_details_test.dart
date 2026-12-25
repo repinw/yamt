@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
-import 'package:yamt/features/diary/presentation/diary_entry_details_page.dart';
 
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import 'rueckfrage_harness_a.dart';
 
 // Source: D6, RA2 and RA4 in lib/features/diary/CRITERIA.md (Rückfrage vor
@@ -128,7 +128,7 @@ void main() {
       final log = await openEntryDetails(tester, [oatsEntry()]);
       await typeAmount(tester, '80');
 
-      await tester.tap(find.byKey(DiaryEntryDetailsPage.saveButtonKey));
+      await tester.tap(find.byKey(eatDockMainButtonKey));
       await tester.pumpAndSettle();
 
       expect(questionIsOpen(), isFalse);

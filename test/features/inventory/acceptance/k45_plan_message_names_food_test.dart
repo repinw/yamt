@@ -4,6 +4,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 
 import '../../../support/prepared_meal_test_data.dart';
 import 'acceptance_harness.dart';
+import 'eat_dock_handles.dart';
 import 'plan_days_support.dart';
 import 'search_plan_support.dart';
 
@@ -147,9 +148,7 @@ void main() {
     await settle(tester);
     await tester.tap(find.text('OK').last);
     await settle(tester);
-    await tester.tap(
-      find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
-    );
+    await tester.tap(find.byKey(eatDockMainButtonKey));
     await settle(tester);
 
     expect(app.plans.plans, hasLength(1));

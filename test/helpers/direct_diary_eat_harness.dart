@@ -37,7 +37,6 @@ import 'package:yamt/features/inventory/presentation/controllers/'
 import 'package:yamt/features/inventory/presentation/inventory_combined_eat_flow.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_flow.dart';
 import 'package:yamt/features/inventory/presentation/inventory_shopping_list_page.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_amount_ruler.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -51,6 +50,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../features/calories/support/fake_calories_repositories.dart';
 import '../features/calories/support/fake_planned_entry_repository.dart';
+import '../features/inventory/acceptance/eat_dock_handles.dart';
 import '../features/product_search_hub/support/fake_product_search_sources.dart';
 import '../features/shoppinglist/support/fake_shopping_list_repository.dart';
 import 'fake_barcode_sources.dart';
@@ -425,11 +425,9 @@ Future<void> eatFromVorrat(
   };
   await tester.tap(find.byKey(const Key('direct_eat_run')));
   await settleDirectEat(tester);
-  await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '$grams');
+  await dockEnterAmount(tester, '$grams');
   await settleDirectEat(tester);
-  final confirm = find.byKey(
-    const Key('inventory_item_amount_dialog_confirm_button'),
-  );
+  final confirm = find.byKey(eatDockMainButtonKey);
   await tester.ensureVisible(confirm);
   await tester.tap(confirm);
   await settleDirectEat(tester);

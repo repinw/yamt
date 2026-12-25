@@ -1,12 +1,12 @@
 // K55: the photos of a form that is opened again are uploaded once. Saved
 // again without a change they are not uploaded a second time; with a changed
 // name or barcode they are, because they belong to another product then.
-import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/product_search_hub/data/product_photo_repository.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'manual_product_search_form/manual_product_photo_section.dart';
 
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import 'collect_scenario.dart';
 import 'k55_support.dart';
 import 'search_hub_scenario.dart';
@@ -47,7 +47,7 @@ void main() {
       await tester.tap(find.byKey(formSaveKey));
       await settle(tester);
       expect(
-        find.byKey(const Key('eat_page_amount_field')),
+        find.byKey(eatDockNumberKey),
         findsOneWidget,
         reason: 'the page of the food opens',
       );
@@ -59,7 +59,7 @@ void main() {
       await tester.tap(find.byKey(formSaveKey));
       await settle(tester);
       expect(
-        find.byKey(const Key('eat_page_amount_field')),
+        find.byKey(eatDockNumberKey),
         findsOneWidget,
         reason: 'the page of the food opens again',
       );

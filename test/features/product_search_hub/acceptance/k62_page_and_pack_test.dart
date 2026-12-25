@@ -4,6 +4,7 @@
 import 'package:flutter/widgets.dart' show EditableText, Key;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import '../support/fake_product_search_sources.dart';
 import 'a2_support.dart';
 import 'collect_scenario.dart';
@@ -12,8 +13,8 @@ import 'k62_a1_support.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
-const _amountKey = Key('eat_page_amount_field');
-const _eatConfirmKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _amountKey = eatDockNumberKey;
+const Key _eatConfirmKey = eatDockMainButtonKey;
 const _stockConfirmKey = Key('inventory_stock_add_confirm');
 
 String _amount(WidgetTester tester) => tester

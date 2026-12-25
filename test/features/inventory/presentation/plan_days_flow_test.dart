@@ -34,6 +34,7 @@ import '../../../support/prepared_meal_test_data.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 import '../acceptance/acceptance_harness.dart';
+import '../acceptance/eat_dock_handles.dart';
 import '../acceptance/plan_days_support.dart';
 
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;
@@ -46,7 +47,7 @@ class _UnusedCommitStore implements InventoryCalorieEntryCommitStore {
   Object? noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _confirmKey = eatDockMainButtonKey;
 const _openFlowKey = Key('plan_days_flow_open');
 
 /// Opens a page with one button that runs [open], with only the data layer

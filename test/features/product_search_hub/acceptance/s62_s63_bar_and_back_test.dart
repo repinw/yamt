@@ -9,13 +9,13 @@ import 'package:material_ui/material_ui.dart' show AlertDialog, BottomSheet;
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import 'collect_scenario.dart';
 import 'generic_scenario.dart';
 import 'search_hub_harness.dart';
 import 'search_hub_scenario.dart';
 
-const _amountKey = Key('eat_page_amount_field');
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _confirmKey = eatDockMainButtonKey;
 
 /// A diary whose save waits until [release] is completed.
 class _SlowDiary extends FlakyDiary {
@@ -68,7 +68,7 @@ void main() {
       find.descendant(of: rowOf('Apfel'), matching: find.text('Apfel')).first,
     );
     await settle(tester);
-    await tester.enterText(find.byKey(_amountKey), '150');
+    await dockEnterAmount(tester, '150');
     await tester.pump(const Duration(milliseconds: 200));
     await tester.tap(find.byKey(_confirmKey));
     await settle(tester);

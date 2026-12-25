@@ -38,6 +38,7 @@ import '../../../helpers/household_members_overrides.dart';
 import '../../../helpers/memory_app_preferences.dart';
 import '../../../helpers/prepared_meal_service_fakes.dart';
 import 'acceptance_harness.dart' show acceptanceNow, pack, settle;
+import 'eat_dock_handles.dart';
 
 export 'acceptance_harness.dart' show pack, settle;
 export 'discard_free_steps.dart';
@@ -48,8 +49,13 @@ const openItemKey = Key('discard_free_open_item');
 /// Key of the button that opens the page of the meal.
 const openMealKey = Key('discard_free_open_meal');
 
-/// Key of the trash button on the page of a Vorrat item.
-const trashKey = Key('eat_page_delete_button');
+/// Key of the trash button on the page of a Vorrat item with stock: the bin
+/// of the dock.
+const Key trashKey = eatDockBinKey;
+
+/// Key of the trash button on the page of a used-up Vorrat item, which has no
+/// dock.
+const usedUpTrashKey = Key('eat_page_delete_button');
 
 /// Key of the "Wegwerfen" action in the card "Mahlzeit".
 const throwAwayKey = Key('eat_meal_action_throw_away');

@@ -2,13 +2,14 @@
 // name is not searched: only the name is. The plus and the page start with
 // that amount, and the row shows it. In Beleg and Kombinieren the whole text
 // is searched.
-import 'package:flutter/widgets.dart' show EditableText, Key;
+import 'package:flutter/widgets.dart' show EditableText;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_collection_bar.dart';
 
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import '../support/fake_product_search_sources.dart';
 import 'a2_support.dart';
 import 'collect_scenario.dart';
@@ -262,7 +263,7 @@ void main() {
       find.descendant(of: rowOf('Apfel'), matching: find.text('Apfel')).first,
     );
     await settle(tester);
-    final amount = find.byKey(const Key('eat_page_amount_field'));
+    final amount = find.byKey(eatDockNumberKey);
     expect(amount, findsOneWidget, reason: 'the page of the food');
     expect(
       tester

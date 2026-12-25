@@ -12,16 +12,16 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_page.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_result.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_amount_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_combine_section.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_inedible_line.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_item_actions_card.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/auth_user_data_key_session.dart';
+import '../acceptance/eat_dock_handles.dart';
 
 const _openKey = Key('open_item_hub');
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _confirmKey = eatDockMainButtonKey;
 const _usedUpButtonKey = Key('inventory_item_hub_shopping_list_button');
 
 /// Chicken legs in grams: their bones are an inedible part.
@@ -157,7 +157,7 @@ void main() {
     expect(find.byKey(EatInedibleLine.fieldKey), findsNothing);
     expect(find.byKey(EatItemActionsCard.inedibleKey), findsOneWidget);
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '120');
+    await dockEnterAmount(tester, '120');
     await _tapKey(tester, EatItemActionsCard.inedibleKey);
 
     // The page shows the open field, ready to type.

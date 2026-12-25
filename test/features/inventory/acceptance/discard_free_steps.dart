@@ -4,7 +4,7 @@ import 'package:yamt/core/widgets/app_confirm_dialog.dart';
 
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'discard_free_harness.dart'
-    show openItemKey, openMealKey, throwAwayKey, trashKey;
+    show openItemKey, openMealKey, throwAwayKey, trashKey, usedUpTrashKey;
 
 /// Lets a tap, a dialog, a page and the writes behind them finish, but not
 /// the snack bar that follows.
@@ -26,7 +26,10 @@ Future<void> tapAndBrief(WidgetTester tester, Finder target) async {
 }
 
 /// The open page of a Vorrat item, as the trash button marks it.
-Finder get itemPage => find.byKey(trashKey);
+Finder get itemPage => find.byWidgetPredicate(
+  (widget) => widget.key == trashKey || widget.key == usedUpTrashKey,
+  description: 'the trash button of the item page',
+);
 
 /// The open page of a meal, as its "Wegwerfen" action marks it.
 Finder get mealPage => find.byKey(throwAwayKey);
