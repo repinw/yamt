@@ -181,16 +181,6 @@ String genericRowText(WidgetTester tester, String name, String icon) {
   return rowText(tester, rowOf(name));
 }
 
-/// The package sizes and stock texts that a row text holds, after the
-/// "je 100 g" or "je 100 ml" basis is taken away.
-List<String> sizesIn(String rowText) =>
-    RegExp(r'\d[\d.,]*\s?(g|kg|ml|l|Stück)\b')
-        .allMatches(rowText.replaceAll(RegExp('je 100 (g|ml)'), ''))
-        .map((m) {
-          return m.group(0)!;
-        })
-        .toList();
-
 /// A generic food that was eaten before, as the Vorrat keeps it for
 /// "Zuletzt": nothing left, picked by hand. [grams] is the amount eaten.
 Future<InventoryItem> eatenBefore(

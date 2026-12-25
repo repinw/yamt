@@ -30,11 +30,6 @@ import 'tile_edit_harness.dart';
 
 export '../../../helpers/app_font_test_utils.dart' show loadRealFonts;
 
-/// The kcal target of "Mittagessen" in these tests: a day goal of 1.460 kcal
-/// split 20 / 50 / 20 / 10 over the meal times gives 730 for lunch, as the
-/// criteria's examples say.
-const lunchTarget = 730;
-
 /// The saved split of the day over the meal times (`DiaryMealShares`).
 const _sharesKey = 'diary_meal_shares_v1';
 
@@ -77,11 +72,11 @@ CalorieEntry food(
   );
 }
 
-/// A harness for Thursday 10:00 with the day goal that gives [lunchTarget],
-/// the meal targets on, the given eaten entries and open plans of the day,
-/// and, when [view] (or the raw [storedMode]) is given, a saved layout that
-/// shows "Essensliste" in that view (a user who chose it, M3). Without both
-/// no layout is saved: a new install.
+/// A harness for Thursday 10:00 with the day goal that gives 730 kcal for
+/// lunch, the meal targets on, the given eaten entries and open plans of the
+/// day, and, when [view] (or the raw [storedMode]) is given, a saved layout
+/// that shows "Essensliste" in that view (a user who chose it, M3). Without
+/// both no layout is saved: a new install.
 ///
 /// "Soll-Strich" (the pace marker) is on unless stored otherwise: nothing
 /// stored is a new install (M36). [markerOff] stores that the user turned it

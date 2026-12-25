@@ -30,10 +30,6 @@ final Finder planConfirm = find.byKey(const Key('eat_plan_days_confirm'));
 Finder dayCell(int year, int month, int day) =>
     find.byKey(Key('eat_plan_days_$year-$month-$day'));
 
-/// The dot of a day in the grid of the sheet.
-Finder dayDot(int year, int month, int day) =>
-    find.byKey(ValueKey('diary-calendar-dot-$year-$month-$day'));
-
 /// 500 g "Haferflocken", 362 kcal per 100 g: 60 g are 217 kcal (K31).
 InventoryItem haferflocken() =>
     pack('hafer-1', 500, name: 'Haferflocken').copyWith(

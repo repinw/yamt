@@ -146,7 +146,3 @@ class _MemoryImageStore implements LocalImageStore {
     if (bytes != null) _bytes[targetRef] = bytes;
   }
 }
-
-/// Lets the AI call of a save and its write land.
-Future<void> letAssignmentLand(WidgetTester tester, CookbookAcceptance app) =>
-    app.settle(tester);

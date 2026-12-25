@@ -138,11 +138,6 @@ List<TileMenuAction> menuActions(WidgetTester tester) {
 /// Whether a tile menu is open (any action word is on the screen).
 bool menuOpen(WidgetTester tester) => menuActions(tester).isNotEmpty;
 
-/// The action words in the menu, as text, in order.
-List<String> menuActionLabels(WidgetTester tester) => [
-  for (final action in menuActions(tester)) action.label,
-];
-
 /// The rectangle of the menu: its card when it has the key, else the box
 /// around its words.
 Rect menuRect(WidgetTester tester) {
@@ -290,29 +285,6 @@ int dotCount(WidgetTester tester, String id) {
     count += 1;
   }
   return count;
-}
-
-/// Makes a stack of [bottom] and [onTop] through the menu (D20), leaving
-/// edit mode on with [bottom] selected.
-Future<void> makeStack(
-  WidgetTester tester, {
-  required String bottom,
-  required String onTop,
-}) async {
-  if (!inEditMode()) {
-    await holdTile(tester, bottom);
-  } else {
-    await tapTile(tester, bottom);
-  }
-  if (tileMenu.evaluate().isEmpty) {
-    await tapTile(tester, bottom);
-  }
-  final action = menuActions(tester).contains(TileMenuAction.addToStack)
-      ? TileMenuAction.addToStack
-      : TileMenuAction.createStack;
-  await tapMenuAction(tester, action);
-  await tester.tap(find.text(tileNames[onTop]!).last);
-  await settle(tester);
 }
 
 /// The key under which the harness's account saves its layout.
