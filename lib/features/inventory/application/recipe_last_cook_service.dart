@@ -57,6 +57,24 @@ class RecipeLastCookService {
     );
   }
 
+  /// Gives the version [versionId], kept from the cooking [cookingId] of the
+  /// version [cookedVersionId] of the recipe [recipeId], that cooking's record
+  /// as its own: with the same meals, values, and time. Does nothing when
+  /// that version's record is of another cooking by now.
+  Future<void> keepAs({
+    required String recipeId,
+    required String? cookedVersionId,
+    required String cookingId,
+    required String versionId,
+  }) => _guarded(() async {
+    final last = await _repository.own(
+      recipeId: recipeId,
+      versionId: cookedVersionId,
+    );
+    if (last?.cookingId != cookingId) return;
+    await _repository.save(last!.keptAs(versionId));
+  });
+
   /// Records [meal] as the last cooking of the [recipe] that was saved from
   /// it without a cook run ("Gekocht" with "Ins Kochbuch").
   Future<void> recordSavedMeal({
@@ -75,16 +93,19 @@ class RecipeLastCookService {
     ),
   );
 
-  /// Takes over that the meal [mealId] is shared anew into [portions]. Does
-  /// nothing unless it is the only meal of a last cooking. Call it only while
+  /// Takes over that the meal [mealId] is shared anew into [portions], in
+  /// every record of the cooking that made it. Does nothing unless it is the
+  /// only meal of that cooking. Call it only while
   /// nothing of the meal was eaten: the rest shared anew keeps the values.
   Future<void> changePortions({
     required String mealId,
     required int portions,
   }) => _guarded(() async {
-    final last = await _repository.loadOfMeal(mealId);
-    final changed = last?.sharedInto(mealId: mealId, portions: portions);
-    if (changed != null) await _repository.save(changed);
+    final changed = [
+      for (final last in await _repository.loadOfMeal(mealId))
+        ?last.sharedInto(mealId: mealId, portions: portions),
+    ];
+    await _repository.restore(changed);
   });
 
   Future<void> _save({
