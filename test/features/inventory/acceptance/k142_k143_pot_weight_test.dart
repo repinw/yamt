@@ -17,8 +17,8 @@ import 'eat_head_pages.dart' show phone;
 // Source: K142 and K143 in lib/features/inventory/CRITERIA.md (#1062,
 // findings 26 and 27): "Chili sin Carne" weighed in its pot, empty pot 646 g,
 // the field "Topf auf der Waage" open. While I type no error shows; it shows
-// after the done key, after leaving the field or after one second without a
-// key. A weight not heavier than the pot is locked (main button and "Planen")
+// after the done key, after leaving the field or after three seconds without
+// a key (changed 2026-12-25, finding 9: one second was too short). A weight not heavier than the pot is locked (main button and "Planen")
 // before the error shows. "Planen" never vanishes while I type; the dock keeps
 // its height. The field is a filled field with "g", the word is "Topf".
 
@@ -96,18 +96,36 @@ void main() {
     expect(mainEnabled(tester), isFalse);
   });
 
-  testWidgets('K142: 500 and one second without a key: the error shows', (
+  testWidgets('K142: 500 and one second without a key: no error yet (changed '
+      '2026-12-25); both stay locked; after three seconds the error shows', (
     tester,
   ) async {
     phone(tester);
     await openMealPage(tester, _pot());
     await _type(tester, '500');
-    expect(find.text(_error), findsNothing);
     await tester.pump(const Duration(milliseconds: 1100));
-    await tester.pump(const Duration(milliseconds: 100));
-    expect(find.text(_error), findsOneWidget);
+    expect(find.text(_error), findsNothing, reason: 'one second: not yet');
     expect(mainEnabled(tester), isFalse);
     _expectPlan(tester);
+    await tester.pump(const Duration(milliseconds: 2100));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text(_error), findsOneWidget, reason: 'three seconds');
+    expect(mainEnabled(tester), isFalse);
+    _expectPlan(tester);
+  });
+
+  testWidgets('K142: 7, 1, two seconds, then 6 (716): no error shows between '
+      'the digits, then the main button can be tapped', (tester) async {
+    phone(tester);
+    await openMealPage(tester, _pot());
+    await pressKeysInto(tester, _pot646, ['7', '1']);
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.text(_error), findsNothing, reason: 'two seconds at 71');
+    await pressKeysInto(tester, _pot646, ['6']);
+    await dockSettle(tester);
+    expect(fieldText(tester, _pot646), '716', reason: 'the keys arrived');
+    expect(find.text(_error), findsNothing);
+    expect(mainEnabled(tester), isTrue);
   });
 
   testWidgets('K142: after the error: 8, 0, 0 stay red until the weight is '
@@ -188,24 +206,21 @@ void main() {
     );
   });
 
-  testWidgets('K142: 384 x 832, keyboard open, the error shows: "Fett", '
-      '"Kohlenhydrate" and "Eiweiß" under the numbers stay readable, the '
-      'table does not cover them', (tester) async {
+  testWidgets('K142: 384 x 832, keyboard open, the error shows: the kcal and '
+      '"Fett", "Kohlenhydrate", "Eiweiß" stay in sight above the dock, the '
+      'table does not cover them (K150, K151)', (tester) async {
     phone(tester, width: 384);
     tester.view.physicalSize = const Size(384, 832);
-    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
-    addTearDown(tester.view.resetViewInsets);
     await openMealPage(tester, _pot());
+    await raiseKeyboard(tester);
     await _type(tester, '500');
     await tester.testTextInput.receiveAction(TextInputAction.done);
-    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     await dockSettle(tester);
+    await raiseKeyboard(tester);
     expect(find.text(_error), findsOneWidget);
-    final dock = tester.getRect(find.byKey(eatDockKey));
+    expectKcalAndMacrosInSight(tester, reason: 'with the error line');
     for (final macro in macroWords.keys) {
-      final word = find.byKey(eatHeadMacroWordKey(macro));
-      expect(word, findsOneWidget, reason: macro);
-      final rect = tester.getRect(word);
+      final rect = tester.getRect(find.byKey(eatHeadMacroWordKey(macro)));
       for (final table in find.byType(EatLabelTable).evaluate()) {
         final tableRect = tester.getRect(find.byWidget(table.widget));
         expect(
@@ -214,12 +229,6 @@ void main() {
           reason: 'the table $tableRect does not cover the word of $macro',
         );
       }
-      expect(
-        rect.bottom,
-        lessThanOrEqualTo(dock.top + 1),
-        reason: 'the dock does not cover the word of $macro',
-      );
-      expect(rect.top, greaterThanOrEqualTo(0));
     }
   });
 
@@ -255,4 +264,117 @@ void main() {
     expect(planEnabled(), planBefore, reason: '"Planen" as before');
     expect(_dockHeight(tester), heightBefore, reason: 'as before weighing');
   });
+
+  group('K142/K111: the keyboard while I type the pot weight (changed '
+      '2026-12-25, finding 8)', () {
+    for (final raised in [false, true]) {
+      final withInsets = raised ? ', keyboard insets raised' : '';
+      void expectPotKeeps(WidgetTester tester, String when) {
+        expect(keyboardOpen(tester), isTrue, reason: 'keyboard open $when');
+        expect(
+          fieldHasFocus(tester, _pot646),
+          isTrue,
+          reason: 'the pot field keeps the focus $when',
+        );
+        expect(numberHasFocus(tester), isFalse, reason: 'not the number $when');
+      }
+
+      testWidgets('K142: 7, 1, 6 (716), the weight becomes valid: the keyboard '
+          'stays open with the pot field$withInsets', (tester) async {
+        phone(tester);
+        await openMealPage(tester, _pot());
+        if (raised) await raiseKeyboard(tester);
+        expectPotKeeps(tester, 'at the start');
+        await pressKeysInto(tester, _pot646, [
+          '7',
+          '1',
+          '6',
+        ], after: (key) => expectPotKeeps(tester, 'after $key'));
+        expect(fieldText(tester, _pot646), '716', reason: 'all keys arrived');
+        await dockSettle(tester);
+        expectPotKeeps(tester, 'after the weight is valid');
+        expect(fieldText(tester, _pot646), '716');
+      });
+
+      testWidgets('K142: 5, 0, 0, the error line shows, I delete and type 7, '
+          '1, wait, 6: the keyboard stays open with the pot field the whole '
+          'time, also when the error line goes$withInsets', (tester) async {
+        phone(tester);
+        await openMealPage(tester, _pot());
+        if (raised) await raiseKeyboard(tester);
+        await pressKeysInto(tester, _pot646, ['5', '0', '0']);
+        await tester.pump(const Duration(milliseconds: 3200));
+        expect(find.text(_error), findsOneWidget, reason: 'the error shows');
+        expectPotKeeps(tester, 'with the error line');
+        await pressKeysInto(tester, _pot646, [
+          'delete',
+          'delete',
+          'delete',
+          '7',
+          '1',
+        ], after: (key) => expectPotKeeps(tester, 'after $key'));
+        await tester.pump(const Duration(seconds: 2));
+        expectPotKeeps(tester, 'in the pause');
+        await pressKeysInto(tester, _pot646, [
+          '6',
+        ], after: (key) => expectPotKeeps(tester, 'after $key'));
+        await dockSettle(tester);
+        expect(find.text(_error), findsNothing, reason: 'the error went');
+        expect(fieldText(tester, _pot646), '716', reason: 'all keys arrived');
+        expectPotKeeps(tester, 'after the error went');
+      });
+    }
+
+    for (final action in [TextInputAction.next, TextInputAction.done]) {
+      testWidgets('K111: the keyboard\'s ${action.name} key in the pot field '
+          'moves the keyboard to the number', (tester) async {
+        phone(tester);
+        await openMealPage(tester, _pot());
+        await _type(tester, '800');
+        await tester.testTextInput.receiveAction(action);
+        await dockSettle(tester);
+        expect(numberHasFocus(tester), isTrue, reason: 'the number has it');
+        expect(keyboardOpen(tester), isTrue);
+      });
+    }
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets('K143: the "g" stands at the same height in the empty and the '
+        'filled field, centred in it, at text size $scale', (tester) async {
+      phone(tester, scale: scale);
+      await openMealPage(tester, _pot());
+      Rect gRect() => tester.getRect(
+        find.descendant(of: _pot646, matching: find.text('g')),
+      );
+      final empty = gRect();
+      final emptyField = tester.getRect(_pot646);
+      final emptyDigits = tester.getRect(
+        find.descendant(of: _pot646, matching: find.byType(EditableText)),
+      );
+      await pressKeysInto(tester, _pot646, ['7', '1', '6']);
+      await dockSettle(tester);
+      final filled = gRect();
+      final filledField = tester.getRect(_pot646);
+      expect(
+        (empty.center.dy - emptyDigits.center.dy).abs(),
+        lessThan(3),
+        reason: 'the empty field: the "g" on the line of the (empty) digits',
+      );
+      expect(
+        filled.center.dy - filledField.top,
+        closeTo(empty.center.dy - emptyField.top, 0.5),
+        reason: 'the "g" does not move when the first digit is typed',
+      );
+      final digits = find.descendant(
+        of: _pot646,
+        matching: find.byType(EditableText),
+      );
+      expect(
+        (filled.center.dy - tester.getRect(digits).center.dy).abs(),
+        lessThan(3),
+        reason: 'the "g" stands on the line of the digits',
+      );
+    });
+  }
 }

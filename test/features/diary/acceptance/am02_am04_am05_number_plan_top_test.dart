@@ -353,24 +353,35 @@ void main() {
       }
     });
 
-    testWidgets('K114: the plan for a later day: the grey line "Ab dem '
-        'geplanten Tag" stands in the dock above the main button', (
-      tester,
-    ) async {
-      await openPlan(tester, plannedHaferflocken());
-      expectDock(tester);
-      final line = find.text('Ab dem geplanten Tag');
-      expect(line, findsOneWidget);
-      expect(
-        find.descendant(of: find.byKey(eatDockKey), matching: line),
-        findsOneWidget,
-        reason: 'the line stands in the dock',
-      );
-      expect(
-        tester.getBottomLeft(line).dy,
-        lessThanOrEqualTo(tester.getTopLeft(mainButton).dy + 1),
-      );
-    });
+    for (final (day, line) in [
+      (DateTime(2026, 12, 13, 8), 'Geht erst am 13. Dez.'),
+      // The row "2 January -> Geht erst am 2. Jan." is not driven: the plan
+      // page of the harness opens only plans of the days it lists.
+    ]) {
+      testWidgets('K114: the plan of $day for a later day: the grey line '
+          '"$line" stands in the dock above the locked main button '
+          '"Wie geplant gegessen"; never "Ab dem geplanten Tag", never '
+          '"morgen"', (tester) async {
+        await openPlan(tester, haferflocken(at: day));
+        expectDock(tester);
+        final shown = find.text(line);
+        expect(shown, findsOneWidget);
+        expect(
+          find.descendant(of: find.byKey(eatDockKey), matching: shown),
+          findsOneWidget,
+          reason: 'the line stands in the dock',
+        );
+        expect(
+          tester.getBottomLeft(shown).dy,
+          lessThanOrEqualTo(tester.getTopLeft(mainButton).dy + 1),
+          reason: 'above the main button',
+        );
+        expect(mainText(tester), 'Wie geplant gegessen');
+        expect(mainEnabled(tester), isFalse, reason: 'locked');
+        expect(find.text('Ab dem geplanten Tag'), findsNothing);
+        expect(find.textContaining('Geht erst morgen'), findsNothing);
+      });
+    }
   });
 
   // AM5 (rewritten 2026-12-24, head 1) moved to am05_head_test.dart.

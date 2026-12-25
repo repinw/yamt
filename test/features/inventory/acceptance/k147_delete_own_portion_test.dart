@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart'
+    show Offset, Rect, Scrollable, ScrollableState;
 import 'package:yamt/core/widgets/app_confirm_dialog.dart';
 import 'package:yamt/features/inventory/domain/food_fingerprint.dart';
 
@@ -7,6 +9,7 @@ import '../../diary/acceptance/am_harness.dart'
     show haferflocken, openEntry, openPlan, plannedHaferflocken;
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
+import 'eat_head_handles.dart' show raiseKeyboard;
 import 'eat_head_pages.dart' show phone;
 
 // Source: K147 in lib/features/inventory/CRITERIA.md (#1062, finding 10; user
@@ -217,4 +220,117 @@ void main() {
       expect(memory.deletedPortions, isEmpty);
     });
   }
+
+  // Where the open list stands afterwards (changed 2026-12-25, second phone
+  // test, finding 3: after "Behalten" the list stood at its very bottom and
+  // the own portion was scrolled out of sight, shot l2-29).
+  group('K147: the list keeps its place after the dialog', () {
+    EatMemory longList() {
+      final memory = _memory();
+      for (var i = 1; i <= 8; i++) {
+        memory
+          ..seedOwn(_food, label: 'Mein $i', weight: 10.0 * i)
+          ..seedOwn(_food, label: 'Gross $i', weight: 300.0 + 10 * i);
+      }
+      return memory;
+    }
+
+    Finder listScrollable() => find
+        .descendant(
+          of: find.byKey(eatDockPortionListKey),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+
+    double pixels(WidgetTester tester) =>
+        tester.state<ScrollableState>(listScrollable()).position.pixels;
+
+    /// Opens the long list with the keyboard up and scrolls the list until
+    /// "Schüssel (250 g)" shows, then a little back, so the list is neither
+    /// at its top nor at its bottom.
+    Future<EatMemory> openScrolled(WidgetTester tester) async {
+      final memory = longList();
+      // No pack size, so no package rows: no row takes the place of the
+      // deleted one.
+      phone(tester);
+      await openItemPage(
+        tester,
+        stockFood(_food, id: 'hafer', serving: 40),
+        memory: memory,
+      );
+      await openPortionList(tester);
+      await raiseKeyboard(tester);
+      await tester.scrollUntilVisible(
+        find.text('Schüssel (250 g)'),
+        40,
+        scrollable: listScrollable(),
+      );
+      await dockSettle(tester);
+      expect(pixels(tester), greaterThan(20), reason: 'the list was scrolled');
+      return memory;
+    }
+
+    Rect rowRect(WidgetTester tester, String text) => tester.getRect(
+      find.descendant(
+        of: find.byKey(eatDockPortionListKey),
+        matching: find.text(text),
+      ),
+    );
+
+    void expectInSight(WidgetTester tester) {
+      final list = tester.getRect(find.byKey(eatDockPortionListKey));
+      final row = rowRect(tester, 'Schüssel (250 g)');
+      expect(row.top, greaterThanOrEqualTo(list.top - 1), reason: 'in sight');
+      expect(row.bottom, lessThanOrEqualTo(list.bottom + 1));
+    }
+
+    for (final (how, close) in <(String, Future<void> Function(WidgetTester))>[
+      (
+        '"Behalten"',
+        (tester) => tester.tap(find.byKey(AppConfirmDialog.safeKey)),
+      ),
+      ('a tap beside the dialog', (tester) => tester.tapAt(const Offset(4, 4))),
+      ('system back', (tester) async => tester.binding.handlePopRoute()),
+    ]) {
+      testWidgets('K147: $how: the list stands where it stood before the X, '
+          'the row "Schüssel (250 g)" in sight', (tester) async {
+        final memory = await openScrolled(tester);
+        final before = pixels(tester);
+        final rowTop = rowRect(tester, 'Schüssel (250 g)').top;
+        await _tapX(tester);
+        expect(find.text('„Schüssel (250 g)“ löschen?'), findsOneWidget);
+
+        await close(tester);
+        await dockSettle(tester);
+
+        expect(find.text('„Schüssel (250 g)“ löschen?'), findsNothing);
+        expect(find.byKey(eatDockPortionListKey), findsOneWidget);
+        expect(pixels(tester), closeTo(before, 1), reason: 'did not jump');
+        expect(rowRect(tester, 'Schüssel (250 g)').top, closeTo(rowTop, 1));
+        expectInSight(tester);
+        expect(memory.deletedPortions, isEmpty);
+      });
+    }
+
+    testWidgets('K147: "Löschen": the list keeps its place; the row that '
+        'stood below "Schüssel" moves up into its place', (tester) async {
+      await openScrolled(tester);
+      final before = pixels(tester);
+      final rows = portionRows(tester);
+      final below = rows[rows.indexOf('Schüssel (250 g)') + 1];
+      final rowTop = rowRect(tester, 'Schüssel (250 g)').top;
+      await _tapX(tester);
+      await tester.tap(find.byKey(AppConfirmDialog.deedKey));
+      await dockSettle(tester);
+
+      expect(find.byKey(eatDockPortionListKey), findsOneWidget);
+      expect(pixels(tester), closeTo(before, 1), reason: 'did not jump');
+      expect(
+        rowRect(tester, below).top,
+        closeTo(rowTop, 1),
+        reason: '"$below" moved up by one row',
+      );
+      expect(portionRows(tester), isNot(contains('Schüssel (250 g)')));
+    });
+  });
 }

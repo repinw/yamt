@@ -16,11 +16,12 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 
 import 'eat_dock_handles.dart';
 
-/// The whole head: the top row, the picture, the name, the small line and
-/// the three macros (K125, K128). It stays in place while the part below it
-/// scrolls. On a page whose head is too tall (K129) picture, name and line
-/// scroll away inside the scrolling part; [eatHeadTopRowKey] and
-/// [eatHeadMacrosKey] stay in place always.
+/// The head that scrolls with the page: the picture with its strip, the
+/// name, the small line and the three macros (K125, K128). Changed
+/// 2026-12-25: it no longer stays in place. The top row is NOT inside it;
+/// [eatHeadTopRowKey] stands outside [eatPageScrollKey] and is the only part
+/// that stays; everything else of the head lies inside [eatPageScrollKey]
+/// and moves with the table (K128). K129 is retired.
 const eatHeadKey = Key('eat_head');
 
 /// The top row: close button, pill, "Planen" (K126).
@@ -421,3 +422,189 @@ Color? spanColor(Text text, String part) {
   });
   return found;
 }
+
+// ---- K150, K151: the page follows the keyboard (changed 2026-12-25) --------
+
+/// How high the keyboard of the tests is.
+const keyboardHeight = 300.0;
+
+/// Lets the keyboard rise: the view insets go up. Tests set the focus first
+/// (the page is open ready, or a field was tapped) and call this next, as a
+/// phone does.
+Future<void> raiseKeyboard(WidgetTester tester) async {
+  tester.view.viewInsets = FakeViewPadding(
+    bottom: keyboardHeight * tester.view.devicePixelRatio,
+  );
+  addTearDown(tester.view.resetViewInsets);
+  await dockSettle(tester);
+}
+
+/// Lets the keyboard go down: the view insets go to 0.
+Future<void> lowerKeyboard(WidgetTester tester) async {
+  tester.view.resetViewInsets();
+  await dockSettle(tester);
+}
+
+/// Taps [field] while the keyboard is down and raises the keyboard.
+Future<void> tapAndRaise(WidgetTester tester, Finder field) async {
+  await tester.tap(field);
+  await dockSettle(tester);
+  await raiseKeyboard(tester);
+}
+
+/// Closes the keyboard with its done key and lets the insets go down too.
+Future<void> closeAndLowerKeyboard(WidgetTester tester) async {
+  await closeKeyboard(tester);
+  await lowerKeyboard(tester);
+}
+
+/// How far the page (the part in [eatPageScrollKey]) is scrolled.
+double pageScrolled(WidgetTester tester) {
+  final scrollable = find
+      .descendant(
+        of: find.byKey(eatPageScrollKey),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+  return tester.state<ScrollableState>(scrollable).position.pixels;
+}
+
+/// How far the page can still be scrolled.
+double pageScrollMax(WidgetTester tester) {
+  final scrollable = find
+      .descendant(
+        of: find.byKey(eatPageScrollKey),
+        matching: find.byType(Scrollable),
+      )
+      .first;
+  return tester.state<ScrollableState>(scrollable).position.maxScrollExtent;
+}
+
+/// The three branches of the rule of K150.
+enum KcalBranch { headFits, macrosAboveDock, kcalAtTop }
+
+/// The rectangle of the kcal: the strip under the picture, or the row
+/// "Brennwert" at large text; null where the page has neither (K127).
+Rect? kcalRect(WidgetTester tester) {
+  if (eatHeadStrip.evaluate().isNotEmpty) return tester.getRect(eatHeadStrip);
+  final row = find.byKey(eatHeadBrennwertKey);
+  return row.evaluate().isEmpty ? null : tester.getRect(row);
+}
+
+/// K150, K151: with the keyboard open the page shows the kcal and the macros
+/// whole between the top row and the fade above the dock, by the rule of
+/// K150: the whole head at the very top when it fits; else the lower edge of
+/// the macros just above the dock; else the upper edge of the kcal right
+/// under the top row. The branch is measured, not assumed; it is returned so
+/// that a test can say which one it meant.
+KcalBranch expectKcalAndMacrosInSight(
+  WidgetTester tester, {
+  String reason = '',
+}) {
+  expect(tester.takeException(), isNull, reason: 'no exception $reason');
+  final topRow = tester.getRect(find.byKey(eatHeadTopRowKey));
+  final viewport = tester.getRect(find.byKey(eatPageScrollKey));
+  final top = topRow.bottom;
+  final fade = tester.getRect(find.byKey(eatPageScrollFadeKey));
+  final dock = tester.getRect(find.byKey(eatDockKey));
+  expect(fade.top, lessThanOrEqualTo(dock.top + 1), reason: 'fade above dock');
+  final limit = fade.top;
+  final macros = tester.getRect(find.byKey(eatHeadMacrosKey));
+  final kcal = kcalRect(tester);
+  final kcalTop = kcal?.top ?? macros.top;
+  final contentTop = viewport.top - pageScrolled(tester);
+  final room = limit - top;
+  if (macros.bottom - contentTop <= room - 1) {
+    expect(
+      pageScrolled(tester),
+      0,
+      reason: 'the whole head fits: at the top $reason',
+    );
+    expect(macros.bottom, lessThanOrEqualTo(limit + 1), reason: reason);
+    return KcalBranch.headFits;
+  }
+  if (macros.bottom - kcalTop <= room) {
+    expect(
+      kcalTop,
+      greaterThanOrEqualTo(top - 1),
+      reason: 'kcal under the top row $reason',
+    );
+    expect(
+      macros.bottom,
+      lessThanOrEqualTo(limit + 1),
+      reason: 'macros above the dock $reason',
+    );
+    expect(
+      macros.bottom,
+      greaterThanOrEqualTo(limit - 40),
+      reason: 'just above the dock $reason',
+    );
+    for (final macro in macroWords.keys) {
+      final cell = tester.getRect(find.byKey(eatHeadMacroKey(macro)));
+      expect(cell.top, greaterThanOrEqualTo(top - 1), reason: '$macro $reason');
+      expect(
+        cell.bottom,
+        lessThanOrEqualTo(limit + 1),
+        reason: '$macro $reason',
+      );
+    }
+    return KcalBranch.macrosAboveDock;
+  }
+  expect(kcalTop, greaterThanOrEqualTo(top - 1), reason: reason);
+  expect(
+    kcalTop,
+    lessThanOrEqualTo(top + 24),
+    reason: 'right under the top row $reason',
+  );
+  return KcalBranch.kcalAtTop;
+}
+
+/// Presses [keys] ("delete" removes the last character) one by one into the
+/// field [field], through the open keyboard connection, as a keyboard does.
+/// Unlike `enterText` it never gives the field the focus again, so a page that
+/// moves the focus away or closes the keyboard shows it (K142). It does not
+/// settle at the end: the tests of the timing rows call `tester.pump` with the
+/// time they mean. [pause] passes between two keys. [after] runs after every
+/// key.
+Future<void> pressKeysInto(
+  WidgetTester tester,
+  Finder field,
+  List<String> keys, {
+  Duration pause = const Duration(milliseconds: 50),
+  void Function(String key)? after,
+}) async {
+  final editable = find.descendant(
+    of: field,
+    matching: find.byType(EditableText),
+  );
+  for (final key in keys) {
+    final value = tester.widget<EditableText>(editable).controller.text;
+    final text = key == 'delete'
+        ? value.substring(0, value.isEmpty ? 0 : value.length - 1)
+        : value + key;
+    tester.testTextInput.updateEditingValue(
+      TextEditingValue(
+        text: text,
+        selection: TextSelection.collapsed(offset: text.length),
+      ),
+    );
+    await tester.pump(pause);
+    after?.call(key);
+  }
+}
+
+/// Whether the field [field] holds the focus.
+bool fieldHasFocus(WidgetTester tester, Finder field) => tester
+    .widget<EditableText>(
+      find.descendant(of: field, matching: find.byType(EditableText)),
+    )
+    .focusNode
+    .hasFocus;
+
+/// What the field [field] holds.
+String fieldText(WidgetTester tester, Finder field) => tester
+    .widget<EditableText>(
+      find.descendant(of: field, matching: find.byType(EditableText)),
+    )
+    .controller
+    .text;

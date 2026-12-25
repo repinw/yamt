@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../helpers/app_font_test_utils.dart';
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
+import 'eat_head_handles.dart';
 import 'eat_head_pages.dart' show phone;
 
 // Source: K141 in lib/features/inventory/CRITERIA.md (#1062, finding 13): a
@@ -85,4 +86,50 @@ void main() {
     );
     expect(find.byKey(eatDockPortionListFadeKey), findsNothing);
   });
+
+  // Where the open list ends (changed 2026-12-25, second phone test, finding
+  // 2, shots l2-32, l2-207): it never covers the top row (X, pill, "Planen")
+  // or the status bar; a list with more rows than fit between the top row and
+  // the dock ends below the top row and scrolls, its last visible row cut.
+  for (final (scale, scrolled) in [(1.0, false), (1.0, true), (2.0, false)]) {
+    testWidgets('K141: 14 own portions, text size $scale, keyboard open, '
+        '${scrolled ? 'page scrolled down' : 'page at the top'}, status bar '
+        '28 dp: the open list ends below the top row and the status bar and '
+        'goes on', (tester) async {
+      phone(tester, scale: scale);
+      tester.view
+        ..padding = FakeViewPadding(top: 28 * tester.view.devicePixelRatio)
+        ..viewPadding = FakeViewPadding(top: 28 * tester.view.devicePixelRatio);
+      addTearDown(tester.view.resetPadding);
+      addTearDown(tester.view.resetViewPadding);
+      await openItemPage(tester, magerquark(), memory: _memoryWith(14));
+      await raiseKeyboard(tester);
+      if (scrolled) {
+        await scrollPart(tester, 200);
+        expect(pageScrolled(tester), greaterThan(20), reason: 'scrolled');
+      }
+      await openPortionList(tester);
+
+      final list = tester.getRect(find.byKey(eatDockPortionListKey));
+      final topRow = tester.getRect(find.byKey(eatHeadTopRowKey));
+      expect(
+        list.top,
+        greaterThanOrEqualTo(topRow.bottom - 1),
+        reason: 'no row of the list over the top row ($list over $topRow)',
+      );
+      expect(list.top, greaterThanOrEqualTo(28), reason: 'status bar');
+      final shares = _visibleShares(tester);
+      final cut = shares.where((s) => s > 0 && s < 1).toList();
+      expect(
+        cut.isNotEmpty ||
+            find.byKey(eatDockPortionListFadeKey).evaluate().isNotEmpty,
+        isTrue,
+        reason: 'the list goes on, shares: $shares',
+      );
+      for (final share in cut) {
+        expect(share, inInclusiveRange(0.25, 0.75), reason: 'cut mid-row');
+      }
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

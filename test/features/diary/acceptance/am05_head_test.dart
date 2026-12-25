@@ -97,14 +97,44 @@ void main() {
       expectMacrosFollowTable(tester);
     });
 
-    testWidgets('AM5: the head stays in place while the table scrolls below '
-        'it, and the table is always open', (tester) async {
+    testWidgets('AM5: the table is always open; the head scrolls with the '
+        'page, only the top row stays (inventory K128)', (tester) async {
       phone(tester);
       await openEntry(tester, _hafer());
       expect(find.text('Nährwerte'), findsOneWidget);
-      final head = tester.getRect(find.byKey(eatHeadKey));
+      await raiseKeyboard(tester);
+      final topRow = tester.getRect(find.byKey(eatHeadTopRowKey));
+      final picture = headPictureRect(tester);
+      final macros = tester.getRect(find.byKey(eatHeadMacrosKey));
+      final table = tester.getTopLeft(find.text('Nährwerte')).dy;
       await scrollPart(tester, 120);
-      expect(tester.getRect(find.byKey(eatHeadKey)), head);
+      expect(pageScrolled(tester), greaterThan(20), reason: 'it moved');
+      final moved = table - tester.getTopLeft(find.text('Nährwerte')).dy;
+      expect(
+        picture.top - headPictureRect(tester).top,
+        closeTo(moved, 1),
+        reason: 'the picture moves with the table',
+      );
+      expect(
+        macros.top - tester.getRect(find.byKey(eatHeadMacrosKey)).top,
+        closeTo(moved, 1),
+        reason: 'the macros move with the table',
+      );
+      expect(tester.getRect(find.byKey(eatHeadTopRowKey)), topRow);
+    });
+
+    testWidgets('AM5: I tap the number and the keyboard opens: the page '
+        'shows the kcal and the macros above the dock (inventory K150)', (
+      tester,
+    ) async {
+      phone(tester);
+      await openEntry(tester, _hafer());
+      expect(find.text('Haferflocken'), findsWidgets);
+      await closeAndLowerKeyboard(tester);
+      await scrollPart(tester, 120);
+      await tapAndRaise(tester, find.byKey(eatDockNumberKey));
+      expect(keyboardOpen(tester), isTrue);
+      expectKcalAndMacrosInSight(tester, reason: 'on the entry page');
     });
 
     testWidgets('AM5: the same holds on the plan page', (tester) async {
