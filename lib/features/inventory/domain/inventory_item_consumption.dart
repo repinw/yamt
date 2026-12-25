@@ -11,6 +11,13 @@ extension InventoryItemConsumptionExtension on InventoryItem {
     return current;
   }
 
+  /// This item as a hand edit of [before] stores it: an amount the cook set
+  /// is stock, also for a food that never was (`neverStocked`).
+  InventoryItem editedByHand(InventoryItem before) =>
+      availableAmount == before.availableAmount
+      ? this
+      : copyWith(neverStocked: false);
+
   /// The stock that can be taken, in the stored amount unit, never below 0.
   ///
   /// Items tracked by amount count their current amount. Other items count

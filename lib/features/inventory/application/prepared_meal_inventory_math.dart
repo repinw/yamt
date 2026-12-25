@@ -159,13 +159,18 @@ List<PreparedMeal> applyPreparedMealPortionReduction({
   return nextMeals;
 }
 
-/// Restores inventory items represented by a prepared meal's components.
+/// Restores inventory items represented by a prepared meal's components. A
+/// food made only for a cooking (`InventoryItem.neverStocked`) was never
+/// stock, so nothing of it comes back.
 List<InventoryItem> restoreItemsFromPreparedMeal({
   required List<InventoryItem> currentItems,
   required PreparedMeal meal,
 }) {
   final nextItems = List<InventoryItem>.from(currentItems);
   for (final component in meal.components) {
+    if (component.sourceItemSnapshot.neverStocked) {
+      continue;
+    }
     final amountToRestore = _restoreAmountForComponent(
       component: component,
       meal: meal,

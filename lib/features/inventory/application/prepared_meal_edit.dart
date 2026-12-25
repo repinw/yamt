@@ -88,8 +88,10 @@ PreparedMealBuildResult buildPreparedMealEditResult({
 
 /// The meal back as [previous] was before an edit, with the stock its foods
 /// took then: the foods of [currentMeal] go back to the Vorrat and those of
-/// [previous] are taken again. Portions eaten since stay eaten, the pot
-/// stays as it is now, and the foods stay once a portion is gone.
+/// [previous] are taken again. A food made only for a cooking
+/// (`InventoryItem.neverStocked`) neither goes back nor is taken. Portions
+/// eaten since stay eaten, the pot stays as it is now, and the foods stay
+/// once a portion is gone.
 PreparedMealBuildResult buildPreparedMealRestoreResult({
   required PreparedMeal currentMeal,
   required PreparedMeal previous,
@@ -132,6 +134,9 @@ PreparedMealBuildResult buildPreparedMealRestoreResult({
     meal: currentMeal,
   );
   for (final component in previous.components) {
+    if (component.sourceItemSnapshot.neverStocked) {
+      continue;
+    }
     reserveInventoryAmount(
       nextItems: nextItems,
       item: findInventoryItem(nextItems, component.inventoryItemId),

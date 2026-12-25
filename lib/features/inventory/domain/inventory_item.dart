@@ -328,9 +328,9 @@ class InventoryItem {
   final bool aiEstimated;
 
   /// Whether the item never was stock: it was made only to eat it at once
-  /// into the diary, and its zero row stays. A plaster so that such a row is
-  /// neither a used-up food to suggest nor a reason to ask about the Vorrat
-  /// running low (K77, inventory K6); `inventoryReplenishment` skips it.
+  /// into the diary, or by "Nicht wiegen" for a cooking that uses it up
+  /// (P43). Its zero row is neither a used-up food to suggest nor a reason to
+  /// ask about the Vorrat running low (K77, K6; `inventoryReplenishment`).
   final bool neverStocked;
 
   /// Whether the food is the user's own and never reaches anything that
