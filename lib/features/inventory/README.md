@@ -415,7 +415,7 @@ already documented as a reusable presentation surface.
   `PreparedMealAction.split`: the number of new portions, what one holds, and
   the button that saves them through
   `PreparedMealsController.splitPreparedMeal`. It returns the number once it is
-  saved. The row stands in the card "Mahlzeit" of the meal's page; when the meal
+  saved. It is the last row of the meal's portion list in the dock; when the meal
   is gone or used up while the sheet is open, the sheet closes with that page.
 - `presentation/prepared_meal_pending_food_flow.dart`:
   `PreparedMealPendingFoodFlow.fill` finds a food through the food pick
@@ -456,7 +456,7 @@ already documented as a reusable presentation surface.
   beside it. A page builds it and passes it to
   `EatPageScaffold(dockAmount:)`, which puts `EatDock` directly above the
   keyboard (at the bottom of the page while the keyboard is closed): number,
-  portion list (`EatDockPortionField`, last row "+ Neue Portion" with
+  portion list (`EatDockPortionField`, last row "+ Neue Portion" or, for a cooked meal, "Anders teilen", with
   `EatDockNewPortion`), the optional bin, and the main button. The diary's
   entry and plan pages build their own and take their portions from
   `domain/eat_portion.dart` (`EatPortion`). The eat page has no amount ruler; `EatRuler` with `EatRulerMark` stays only for the
