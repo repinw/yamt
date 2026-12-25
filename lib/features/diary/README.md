@@ -49,8 +49,8 @@ diary-facing Burn Week and weekly check-in composition.
   that took stock gives it back to the Vorrat. Both use
   `DiaryEntryChangeController`. Bundles (prepared meals and combined foods)
   show their foods and have no dock. The plan page (`DiaryPlanDetailsPage`)
-  uses the same dock without the bin. Both pages put the picture in the top
-  right corner, as the eat page does.
+  uses the same dock without the bin. Both pages show the head of the eat
+  page (`EatHead`).
 - `presentation/widgets/diary_meal_group/` and
   `presentation/widgets/diary_meals_section.dart` draw the food list tile in
   its views (#1015): "Liste" (meal headings and rows) and "Balken" (the
