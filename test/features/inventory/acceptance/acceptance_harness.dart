@@ -27,6 +27,8 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_items_controller.dart';
+import 'package:yamt/features/inventory/presentation/controllers/'
+    'prepared_meals_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_flow.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_detail_flow.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_eat_flow.dart';
@@ -249,7 +251,9 @@ Future<VorratAcceptance> pumpVorrat(
   addTearDown(shelves.dispose);
   addTearDown(shopping.dispose);
   // The app keeps the Vorrat warm, so its writes outlive a tap.
-  container.listen(inventoryItemsControllerProvider, (_, _) {});
+  container
+    ..listen(inventoryItemsControllerProvider, (_, _) {})
+    ..listen(preparedMealsControllerProvider, (_, _) {});
   final home = Consumer(
     builder: (context, ref, _) => Scaffold(
       body: Center(
