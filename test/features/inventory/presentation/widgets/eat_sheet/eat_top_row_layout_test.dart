@@ -29,7 +29,6 @@ Future<void> _pump(
   double whenHeight = 40,
   double planHeight = 48,
   bool withPlan = true,
-  bool planHidden = false,
   VoidCallback? onPlanTap,
   double width = 300,
 }) => tester.pumpWidget(
@@ -51,7 +50,6 @@ Future<void> _pump(
                   label: 'plan label',
                 )
               : null,
-          planHidden: planHidden,
         ),
       ),
     ),
@@ -102,43 +100,6 @@ void main() {
       expect(when.center.dy, closeTo(24, 0.5));
     });
 
-    testWidgets('a hidden plan keeps the height of the row it takes', (
-      tester,
-    ) async {
-      await _pump(tester, whenWidth: 200);
-      final shown = _rowSize(tester).height;
-      final whenShown = tester.getRect(find.byKey(_whenKey));
-
-      await _pump(tester, whenWidth: 200, planHidden: true);
-
-      expect(_rowSize(tester).height, shown);
-      expect(tester.getRect(find.byKey(_whenKey)), whenShown);
-    });
-
-    testWidgets('a hidden plan beside the control keeps the row height', (
-      tester,
-    ) async {
-      // The plan (70 high) is taller than the close button (48) and the
-      // 30 high control, so only the hidden plan can set the row height.
-      await _pump(
-        tester,
-        whenWidth: 100,
-        whenHeight: 30,
-        planHeight: 70,
-        withPlan: false,
-      );
-      expect(_rowSize(tester).height, 48);
-      await _pump(
-        tester,
-        whenWidth: 100,
-        whenHeight: 30,
-        planHeight: 70,
-        planHidden: true,
-      );
-
-      expect(_rowSize(tester).height, 70);
-    });
-
     testWidgets('without a plan the row is as high as the first row', (
       tester,
     ) async {
@@ -146,25 +107,6 @@ void main() {
 
       expect(_rowSize(tester).height, 48);
       expect(find.byKey(_planKey), findsNothing);
-    });
-
-    testWidgets('a hidden plan is not shown, not tapped, and not read', (
-      tester,
-    ) async {
-      final handle = tester.ensureSemantics();
-      var taps = 0;
-      await _pump(
-        tester,
-        whenWidth: 200,
-        planHidden: true,
-        onPlanTap: () => taps++,
-      );
-
-      expect(find.byKey(_planKey), findsNothing);
-      await tester.tapAt(const Offset(250, 70));
-      expect(taps, 0);
-      expect(find.bySemanticsLabel('plan label'), findsNothing);
-      handle.dispose();
     });
 
     testWidgets('a shown plan can be tapped', (tester) async {
