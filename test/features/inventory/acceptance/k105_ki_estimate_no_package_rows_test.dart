@@ -129,4 +129,30 @@ void main() {
     _noPackageRows(rows);
     expect(rows, ['Gramm', 'Scheibe (30 g)', 'Alles (60 g)', _new]);
   });
+
+  // K110/K105: without a pack the page of an estimate still starts with the
+  // whole weight of the estimate, counted in grams.
+  testWidgets('K110: "Butterbrot", 60 g, from the search, never eaten: the '
+      'page starts with 60, "Gramm"', (tester) async {
+    phone(tester);
+    await openSearchFoodEatPage(
+      tester,
+      now: DateTime(2026, 12, 12, 9),
+      name: _name,
+      aiEstimated: true,
+      grams: 60,
+    );
+    expectDock(tester);
+    expect(numberText(tester), '60');
+    expect(portionFieldText(tester), 'Gramm');
+  });
+
+  testWidgets('K110: "Butterbrot", an estimate kept in the Vorrat, 60 g '
+      'left, never eaten: the page starts with 60, "Gramm"', (tester) async {
+    phone(tester);
+    await openItemPage(tester, _butterbrot());
+    expectDock(tester);
+    expect(numberText(tester), '60');
+    expect(portionFieldText(tester), 'Gramm');
+  });
 }

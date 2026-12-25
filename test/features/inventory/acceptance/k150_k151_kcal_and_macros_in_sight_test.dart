@@ -182,7 +182,13 @@ void main() {
             'the page scrolled by itself to keep the kcal and macros in sight',
       );
 
-      await closeAndLowerKeyboard(tester);
+      // K111/K142: "done" in the pot field keeps the keyboard; a tap on the
+      // page outside the fields closes it (K124).
+      await tester.tapAt(
+        Offset(2, tester.getRect(find.byKey(eatPageScrollKey)).center.dy),
+      );
+      await dockSettle(tester);
+      await lowerKeyboard(tester);
 
       final dockAfter = tester.getRect(find.byKey(eatDockKey)).bottom;
       expect(dockAfter, greaterThan(dockBefore), reason: 'dock goes down');

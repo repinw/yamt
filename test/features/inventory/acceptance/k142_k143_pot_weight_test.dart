@@ -377,4 +377,60 @@ void main() {
       );
     });
   }
+
+  // A tap into the filled pot field selects its whole number (K142, finding
+  // 11: new digits landed in the middle, "71616"); the table of K142:
+  // "716" then 8, 0, 0 gives 800; "716" then delete gives an empty field.
+  for (final (keys, after) in <(List<String>, String)>[
+    (['8', '0', '0'], '800'),
+    (['delete'], ''),
+  ]) {
+    testWidgets('K142: "716" in the pot field, I leave it and tap into it: '
+        'the whole number is selected; keys $keys give "$after"', (
+      tester,
+    ) async {
+      phone(tester);
+      await openMealPage(tester, _pot());
+      await _type(tester, '716');
+      await tapNumber(tester);
+      await tester.tap(_pot646);
+      await dockSettle(tester);
+
+      final editable = tester.widget<EditableText>(
+        find.descendant(of: _pot646, matching: find.byType(EditableText)),
+      );
+      expect(editable.focusNode.hasFocus, isTrue, reason: 'the field has it');
+      expect(editable.controller.text, '716');
+      expect(
+        editable.controller.selection,
+        const TextSelection(baseOffset: 0, extentOffset: 3),
+        reason: 'the whole number is selected',
+      );
+
+      // A key replaces the selection, as a keyboard does.
+      var text = '716';
+      var selection = editable.controller.selection;
+      for (final key in keys) {
+        if (key == 'delete') {
+          text = selection.isCollapsed
+              ? text.substring(0, text.isEmpty ? 0 : text.length - 1)
+              : selection.textBefore(text) + selection.textAfter(text);
+          selection = TextSelection.collapsed(
+            offset: selection.isCollapsed ? text.length : selection.start,
+          );
+        } else {
+          text = selection.textBefore(text) + key + selection.textAfter(text);
+          selection = TextSelection.collapsed(
+            offset: selection.start + key.length,
+          );
+        }
+        tester.testTextInput.updateEditingValue(
+          TextEditingValue(text: text, selection: selection),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await dockSettle(tester);
+      expect(fieldText(tester, _pot646), after);
+    });
+  }
 }
