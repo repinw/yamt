@@ -9,8 +9,8 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ruler
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// How the amount of an open row of Kombinieren is set: typed into [field],
-/// whose key is [fieldKey], or dragged on a ruler.
+/// How the amount of an open row of Kombinieren is set: typed into `field`,
+/// whose key is `fieldKey`, or dragged on a ruler.
 typedef EatCombineAmount = ({
   Key fieldKey,
   EatSheetTextField field,

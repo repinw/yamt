@@ -63,7 +63,7 @@ bool _stacksValues(BuildContext context, {required bool showsEnergy}) {
           measureTextWidth(
             context,
             value,
-            context.graphitRegularNumberOn(style)!,
+            context.graphitRegularNumberOn(style),
           ) >
       inner;
   final grams = '${number.format(_widestValue)} ${l10n.caloriesUnitGram}';

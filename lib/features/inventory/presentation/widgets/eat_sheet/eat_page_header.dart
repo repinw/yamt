@@ -48,9 +48,9 @@ class EatPageHeader extends StatefulWidget {
 class _EatPageHeaderState extends State<EatPageHeader> {
   // Global, so the sizes can be read and the picture keeps its state when it
   // moves into the scrolling part.
-  final _topRowKey = GlobalKey();
-  final _titleKey = GlobalKey();
-  final _macrosKey = GlobalKey();
+  final GlobalKey _topRowKey = GlobalKey();
+  final GlobalKey _titleKey = GlobalKey();
+  final GlobalKey _macrosKey = GlobalKey();
   var _isTooTall = false;
 
   @override
@@ -138,8 +138,8 @@ class _EatPageHeaderState extends State<EatPageHeader> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final parts = [_topRowKey, _titleKey, _macrosKey];
-      final tall = parts.fold(
-        0.0,
+      final tall = parts.fold<double>(
+        0,
         (sum, key) => sum + (key.currentContext?.size?.height ?? 0),
       );
       final isTooTall = tall > height * AppFoodLabel.headShare;

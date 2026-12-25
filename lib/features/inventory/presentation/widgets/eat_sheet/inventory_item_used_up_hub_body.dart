@@ -6,8 +6,8 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_action.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_side_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_side_header.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Item hub of a used-up item: the header and the item card. The main
