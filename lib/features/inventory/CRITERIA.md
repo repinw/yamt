@@ -1179,6 +1179,26 @@ Mahlzeit.", the deed button "Auflösen" and the safe button "Behalten".
 | tap "Auflösen"                     | the meal is gone, its remaining ingredients are back in the Vorrat, as today  |
 | tap "Behalten", the scrim, or back | "Linsensuppe" stays with 4 portions; "Linsen" and "Karotten" stay as they were; the meal's page stays open |
 And: no "Rückgängig" shows after "Auflösen", as today (diary RA3).
+And: only foods that were real stock go back. A food made only for the
+cooking ("Nicht wiegen", a one-tap "Mit KI schätzen", kochmodus P19's
+table; the existing never-stocked mark) vanishes with the meal. Source:
+phone test 2026-12-25 ("Auflösen" put back Hackfleisch 400 g, Margarine
+30 g and Paprikapulver 3 g that never were there); coordinator
+2026-12-25, user may object, for the rows other than "Auflösen".
+| Meal "Gulasch" made of                                                   | I do                                                     | Vorrat afterwards |
+| ------------------------------------------------------------------------ | -------------------------------------------------------- | ----------------- |
+| Zwiebeln 200 g (real stock), Hackfleisch 400 g and Paprikapulver 3 g (made for the cooking) | "Auflösen"                         | Zwiebeln back with their rest; no Hackfleisch, no Paprikapulver |
+| the same                                                                 | take Hackfleisch out of the meal (its x in the ingredient list) | no Hackfleisch; its row opens again |
+| the same                                                                 | take Zwiebeln out of the meal                            | Zwiebeln back, as today |
+| the same                                                                 | "Bearbeiten", Paprikapulver set lower or removed, saved   | nothing of Paprikapulver comes into the Vorrat |
+| 4 portions, 2 eaten, with Paprikapulver 6 g (made for the cooking)       | "Bearbeiten", portions 4 → 6, saved                      | saved; nothing is looked for in or taken from the Vorrat for Paprikapulver |
+| the same                                                                 | "Bearbeiten", Paprikapulver 6 g → 10 g, saved            | saved with 10 g and the values of 10 g; nothing taken from the Vorrat, whether or not a pack of Paprikapulver is there |
+| the same                                                                 | "Bearbeiten", saved, then "Rückgängig" (K25)              | the meal is as before the edit; no food made for the cooking stands in the Vorrat |
+And: a food of a meal made only for the cooking never takes from and never
+gives to the Vorrat, whatever is changed; real stock keeps today's rules.
+Source: review 2026-12-25 (saving failed in both rows); coordinator, user
+may object.
+Must not: a food made only for a cooking comes into the Vorrat from a meal.
 Must not: the meal is gone before the deed button is tapped; an X; a
 button "OK", "Ja" or "Abbrechen".
 

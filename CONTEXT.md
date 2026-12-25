@@ -41,3 +41,20 @@ names are in parentheses.
   items that are used up or nearly empty. A tap puts one back on the list.
 - **Geht aus**: what the planned meals need and the Vorrat cannot cover, then
   Vorrat items that run out.
+- **Rezept** (recipe, `PreparedMeal` in the Kochbuch): what a dish needs and
+  how it is cooked. Its name and photo hold for all its Fassungen.
+- **Original**: the recipe as it was imported or first written. A change to
+  ingredients, amounts, portions, or steps never alters it.
+- **Fassung** (recipe version): a copy of a recipe with its own changes, kept
+  under its own name beside the Original. It has its own nutrition.
+- **Wie letztes Mal** (last cooking): what the last cooking of a recipe put
+  into the pot, with its portions. It replaces itself with every cooking and
+  is no Fassung until the user keeps it as one.
+- **Kochvorgang** (cooking, `CookRun`): one cooking from "Vorbereiten" to the
+  end. What the cook changes in it holds for this cooking only.
+- **Austauschen** (swap): another food takes the place of an ingredient, which
+  then carries the new name ("Chinakohl", "statt Spitzkohl").
+- **Nicht wiegen** (not weighed): the ingredient goes into the pot without
+  being weighed and counts with an estimate ("≈"). It takes nothing from the
+  Vorrat, unless the line already has a food from there. Not the same as
+  **Weglassen**, where it does not go into the pot.
