@@ -137,7 +137,22 @@ class EatIngredientRow extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: AppSpacing.tight,
                       children: [
-                        Row(children: [piece, const Spacer(), ...end]),
+                        // An amount too wide to stand beside the picture
+                        // goes under it.
+                        SizedBox(
+                          width: double.infinity,
+                          child: Wrap(
+                            alignment: WrapAlignment.spaceBetween,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              piece,
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: end,
+                              ),
+                            ],
+                          ),
+                        ),
                         _texts(context),
                       ],
                     )
