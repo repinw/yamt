@@ -168,7 +168,8 @@ class DiaryDayDashboardData {
   /// The nutrients of what the day holds at [meal]: its eaten entries, and
   /// with [withPlans] its plans too. A reminder without values never counts.
   /// Energy and the macros are unknown when one entry lacks them, any other
-  /// nutrient adds up the entries that list it and is a minimum then.
+  /// nutrient adds up the entries that list it and is a minimum then, or
+  /// when one entry holds only a minimum of it.
   EatMealNutrition mealNutrition(MealType meal, {required bool withPlans}) {
     final section = sectionOf(meal);
     final eaten = {for (final entry in section.entries) entry.id};
@@ -177,15 +178,23 @@ class DiaryDayDashboardData {
         for (final plan in section.plannedEntries)
           if (!plan.nutritionPending) plan.id,
     };
-    return EatMealNutrition.combine([
+    final counted = [
       for (final entry in [...selectedDayEntries, ...plannedEntries])
-        if (eaten.contains(entry.id) || planned.contains(entry.id))
+        if (eaten.contains(entry.id) || planned.contains(entry.id)) entry,
+    ];
+    return EatMealNutrition.combine(
+      [
+        for (final entry in counted)
           (
             eaten: calorieEntryEatenFacts(entry),
             amount: entry.consumedAmount,
             unit: entry.consumedUnit,
           ),
-    ]);
+      ],
+      atLeast: {
+        for (final entry in counted) ...?entry.nutrientDetails?.atLeast,
+      },
+    );
   }
 
   /// Selected diary day.

@@ -84,6 +84,8 @@ CalorieEntry? buildTemplatePlanEntry({
     nutritionPending: false,
     nutritionEstimated: true,
     bundleComponents: const [],
+    // The estimate has no other values.
+    nutrientDetails: null,
   );
 }
 

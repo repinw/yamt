@@ -6,12 +6,13 @@ import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/application/calorie_entry_saver.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
-import 'package:yamt/features/calories/domain/calorie_nutrient_details.dart';
 import 'package:yamt/features/calories/domain/combined_calorie_entry.dart';
 import 'package:yamt/features/inventory/application/inventory_calorie_bridge_flow.dart';
+import 'package:yamt/features/inventory/application/inventory_calorie_nutrient_details.dart';
 import 'package:yamt/features/inventory/application/inventory_eat_service.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_pending_consumption_store.dart';
+import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
@@ -90,21 +91,22 @@ class InventoryCombinedEatService {
         }
         reserved.add(pending);
       }
-      final parts = [
-        for (final (index, (item, request, _)) in foods.indexed)
-          _component(item, request, reserved[index].amount),
-      ];
+      final meal = EatMealNutrition.combine([
+        for (final (item, request, _) in foods)
+          ?eatMealFoodOfRequest(item, request),
+      ]);
       final entry = buildCombinedCalorieEntry(
         id: _uuid.v4(),
         userId: userId,
         mealType: mealType,
         loggedAt: loggedAt,
         now: _clock(),
-        components: [for (final part in parts) part.component],
+        components: [
+          for (final (index, (item, request, _)) in foods.indexed)
+            _component(item, request, reserved[index].amount),
+        ],
         imageUrl: foods.first.$1.imageUrl,
-        nutrientDetails: combineCalorieNutrientDetails(
-          parts.map((part) => (details: part.details, amount: part.amount)),
-        ),
+        nutrientDetails: calorieNutrientDetailsOfMeal(meal),
       );
       final saved = await _saver(
         entry,
@@ -139,15 +141,10 @@ class InventoryCombinedEatService {
     InventoryItem item,
     InventoryItemEatRequest request,
   ) {
-    return _component(item, request, request.inventoryAmount).component;
+    return _component(item, request, request.inventoryAmount);
   }
 
-  static ({
-    CalorieEntryBundleComponent component,
-    CalorieNutrientDetails? details,
-    double amount,
-  })
-  _component(
+  static CalorieEntryBundleComponent _component(
     InventoryItem item,
     InventoryItemEatRequest request,
     int takenAmount,
@@ -168,25 +165,20 @@ class InventoryCombinedEatService {
     );
     final amount = context.consumedAmount;
     final factor = amount / 100;
-    return (
-      component: CalorieEntryBundleComponent(
-        name: item.name,
-        brand: item.brand,
-        imageUrl: item.imageUrl,
-        icon: item.icon,
-        amountLabel:
-            '${_formatAmount(amount)} ${context.consumedUnit.jsonValue}',
-        totalKcal: profile.per100Kcal * factor,
-        totalProtein: profile.per100Protein * factor,
-        totalCarbs: profile.per100Carbs * factor,
-        totalFat: profile.per100Fat * factor,
-        sourceInventoryItemId: item.id,
-        // The commit takes the reserved amount, which the stock may have
-        // capped.
-        sourceInventoryAmountToRestore: takenAmount,
-      ),
-      details: profile.nutrientDetails,
-      amount: amount,
+    return CalorieEntryBundleComponent(
+      name: item.name,
+      brand: item.brand,
+      imageUrl: item.imageUrl,
+      icon: item.icon,
+      amountLabel: '${_formatAmount(amount)} ${context.consumedUnit.jsonValue}',
+      totalKcal: profile.per100Kcal * factor,
+      totalProtein: profile.per100Protein * factor,
+      totalCarbs: profile.per100Carbs * factor,
+      totalFat: profile.per100Fat * factor,
+      sourceInventoryItemId: item.id,
+      // The commit takes the reserved amount, which the stock may have
+      // capped.
+      sourceInventoryAmountToRestore: takenAmount,
     );
   }
 
