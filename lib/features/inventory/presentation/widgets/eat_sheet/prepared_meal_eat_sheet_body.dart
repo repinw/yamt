@@ -213,6 +213,9 @@ class _PreparedMealEatSheetBodyState
         number: _amount,
         isInPot: isInPot,
         autofocus: !weighsFirst,
+        onSplit: meal.allows(PreparedMealAction.split)
+            ? () => _split(meal)
+            : null,
         above: notes.isEmpty
             ? null
             : Column(
@@ -244,11 +247,7 @@ class _PreparedMealEatSheetBodyState
             eatenHeader: state.portionsHeader(l10n),
           ),
         if (widget.actions case final actions?)
-          EatMealDetailSections(
-            meal: meal,
-            actions: actions,
-            onSplit: () => _split(meal),
-          )
+          EatMealDetailSections(meal: meal, actions: actions)
         else if (state.components.isNotEmpty)
           EatIngredientList(
             ingredients: eatMealIngredients(l10n, icons, state.components),
@@ -258,9 +257,11 @@ class _PreparedMealEatSheetBodyState
   }
 
   /// Opens "Anders teilen"; after a split the amount is one portion again.
-  Future<void> _split(PreparedMeal meal) async {
+  Future<bool> _split(PreparedMeal meal) async {
     final portions = await showPreparedMealSplitSheet(context, meal: meal);
-    if (portions != null && mounted) _controller.resetAmount();
+    if (portions == null || !mounted) return false;
+    _controller.resetAmount();
+    return true;
   }
 
   void _judgePotWeight() {

@@ -9,8 +9,8 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The open list of portions: the rows, which scroll when they do not fit, and
-/// "+ Neue Portion", which stays below them. A list that goes on cuts its last
-/// visible row through the middle (K141).
+/// the row of an action, which stays below them. A list that goes on cuts its
+/// last visible row through the middle (K141).
 class EatDockPortionList extends StatefulWidget {
   /// Creates the list.
   const new({
@@ -21,7 +21,7 @@ class EatDockPortionList extends StatefulWidget {
     required this.maxHeight,
     required this.onPick,
     required this.onDelete,
-    required this.onNewPortion,
+    required this.action,
     super.key,
   });
 
@@ -46,8 +46,8 @@ class EatDockPortionList extends StatefulWidget {
   /// Called by the X of a row of the user's own portion.
   final ValueChanged<EatDockRow> onDelete;
 
-  /// Called by "+ Neue Portion"; without it there is no such row.
-  final VoidCallback? onNewPortion;
+  /// The last row, such as "+ Neue Portion"; without it there is no such row.
+  final EatDockAction? action;
 
   @override
   State<EatDockPortionList> createState() => _EatDockPortionListState();
@@ -65,14 +65,13 @@ class _EatDockPortionListState extends State<EatDockPortionList> {
   @override
   Widget build(BuildContext context) {
     final colors = FoodLabelColors.of(context);
-    final newPortion = widget.onNewPortion;
-    final newPortionLabel = AppLocalizations.of(context)!.eatDockNewPortionRow;
+    final action = widget.action;
     final errorText = widget.errorText;
     final errorStyle = Theme.of(context).textTheme.bodySmall!
         .copyWith(color: Theme.of(context).colorScheme.error);
-    var footer = newPortion == null
+    var footer = action == null
         ? 0.0
-        : _rowHeight(context, newPortionLabel, hasDelete: false);
+        : _rowHeight(context, action.label, hasDelete: false);
     if (errorText != null) {
       footer += measureWrappedTextHeight(
         context,
@@ -142,15 +141,15 @@ class _EatDockPortionListState extends State<EatDockPortionList> {
                   child: Text(errorText, style: errorStyle),
                 ),
               // Stays in place below the scrolling rows.
-              if (newPortion != null)
+              if (action != null)
                 DecoratedBox(
                   decoration: BoxDecoration(
                     border: Border(top: BorderSide(color: colors.rule)),
                   ),
                   child: _row(
-                    label: newPortionLabel,
+                    label: action.label,
                     color: colors.accentText,
-                    onTap: newPortion,
+                    onTap: action.onTap,
                   ),
                 ),
             ],

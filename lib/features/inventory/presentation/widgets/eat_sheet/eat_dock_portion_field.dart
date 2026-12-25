@@ -17,7 +17,7 @@ class EatDockPortionField extends StatefulWidget {
   const new({
     required this.label,
     required this.rows,
-    required this.onNewPortion,
+    required this.action,
     super.key,
   });
 
@@ -27,9 +27,9 @@ class EatDockPortionField extends StatefulWidget {
   /// Rows of the list from the top.
   final List<EatDockRow> rows;
 
-  /// Called by "+ Neue Portion", the last row; without it there is no such
-  /// row.
-  final VoidCallback? onNewPortion;
+  /// The last row, such as "+ Neue Portion", which closes the list; without
+  /// it there is no such row.
+  final EatDockAction? action;
 
   @override
   State<EatDockPortionField> createState() => _EatDockPortionFieldState();
@@ -132,7 +132,7 @@ class _EatDockPortionFieldState extends State<EatDockPortionField> {
     final end = field.localToGlobal(Offset(field.size.width, 0));
     final room =
         end.dy - MediaQuery.viewPaddingOf(overlayContext).top - AppSpacing.md;
-    final onNewPortion = widget.onNewPortion;
+    final action = widget.action;
 
     return Stack(
       children: [
@@ -156,13 +156,13 @@ class _EatDockPortionFieldState extends State<EatDockPortionField> {
                   : null,
               width: field.size.width,
               maxWidth: math.max(field.size.width, end.dx - AppSpacing.md),
-              // Room for one portion above "+ Neue Portion".
+              // Room for one portion above the row of the action.
               maxHeight: math.max(2 * kMinInteractiveDimension, room),
               onPick: (row) => _pick(row.onPick),
               onDelete: (row) => unawaited(_askThenDelete(row)),
-              onNewPortion: onNewPortion == null
+              action: action == null
                   ? null
-                  : () => _pick(onNewPortion),
+                  : (label: action.label, onTap: () => _pick(action.onTap)),
             ),
           ),
         ),

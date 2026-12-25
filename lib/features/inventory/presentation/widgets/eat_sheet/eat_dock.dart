@@ -8,6 +8,7 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_new_portion.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_number.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_portion_field.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 /// The dock of an eat page: the amount, and below it the buttons. It sits
 /// directly on the keyboard, and at the bottom of the page without it.
@@ -125,9 +126,7 @@ class _EatDockState extends State<EatDock> {
                         delete: row.delete,
                       ),
                   ],
-                  onNewPortion: amount.onSavePortion == null
-                      ? null
-                      : () => setState(() => _isAddingPortion = true),
+                  action: _action(amount),
                 ),
               ),
             ],
@@ -135,6 +134,30 @@ class _EatDockState extends State<EatDock> {
         ),
       ),
     ];
+  }
+
+  /// The last row of the portion list: "+ Neue Portion" of a food, or
+  /// "Anders teilen" of a cooked meal.
+  EatDockAction? _action(EatDockAmount amount) {
+    final l10n = AppLocalizations.of(context)!;
+    if (amount.onSavePortion != null) {
+      return (
+        label: l10n.eatDockNewPortionRow,
+        onTap: () => setState(() => _isAddingPortion = true),
+      );
+    }
+    final split = amount.onSplit;
+    return split == null
+        ? null
+        : (
+            label: l10n.inventorySplitTitle,
+            onTap: () => unawaited(_split(split)),
+          );
+  }
+
+  /// A divided meal starts its amount over, ready to type.
+  Future<void> _split(Future<bool> Function() split) async {
+    if (await split()) _readyNumber();
   }
 
   void _showNumber() {
