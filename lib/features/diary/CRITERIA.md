@@ -3682,7 +3682,7 @@ The diary entry page and the plan page get the new amount of the eat page:
 no ruler, a number with a portion list, docked above the keyboard. The
 shared rules, the words "dock" and "portion list", and all sources are in
 `lib/features/inventory/CRITERIA.md`, section "Essen-Seite: Menge sofort
-offen, ohne Regler" (K101–K119). This section holds only what differs on
+offen, ohne Regler" (K102–K119, K149). This section holds only what differs on
 the two diary pages. Since 2026-12-24 the head of both pages (picture left,
 name, macros, fixed in place, table always open) is in the same file,
 section "Kopf, Tabelle und Zutatenliste nach dem Handytest" (K125–K138).
@@ -3796,7 +3796,7 @@ with its X since 2026-12-24, D2).
 And: the same holds with the keyboard closed.
 
 #### AM4 – The plan page: number and portion list, no bin
-Source: User 2026-12-23 (from the diary: keyboard closed); inventory K101
+Source: User 2026-12-23 (from the diary: keyboard closed); inventory K149
 (no −/+ row), K111; proposal 2026-12-23, user may object, for the meal row
 and the card.
 Given: a plan of "Haferflocken", 60 g, for tomorrow.
