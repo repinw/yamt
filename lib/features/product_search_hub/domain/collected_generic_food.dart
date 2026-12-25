@@ -106,7 +106,7 @@ InventoryReceiptManualProductResult collectedGenericResult({
     ),
     // The stock takes whole units, at least one (S64).
     CollectedMeasure(:final value) => GenericFoodMeasure(max(1, value)),
-    CollectedPacks() => throw ArgumentError.value(
+    CollectedPacks() || CollectedUnweighedPieces() => throw ArgumentError.value(
       amount,
       'amount',
       'A plain food has no packs',

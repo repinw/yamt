@@ -171,7 +171,149 @@ class ProductSearchCollectionRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [head, amountColumn],
             )
-          : head;
+          : head,
+    );
+  }
+}
+
+class _Names extends StatelessWidget {
+  const new({required this.food, required this.isDiary, required this.listed});
+
+  final CollectedFood food;
+  final bool isDiary;
+  final List<ProductSearchMacroGrams> listed;
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+    final colors = FoodLabelColors.of(context);
+    final brand = food.brand?.trim() ?? '';
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.tight,
+      children: [
+        Text(
+          food.name,
+          style: textTheme.titleSmall?.copyWith(color: colors.ink),
+        ),
+        if (brand.isNotEmpty)
+          Text(
+            brand,
+            style: textTheme.bodySmall?.copyWith(color: colors.muted),
+          ),
+        if (isDiary)
+          ProductSearchMacros(
+            fat: food.fat,
+            carbs: food.carbs,
+            protein: food.protein,
+            listed: listed,
+          ),
+      ],
+    );
+  }
+}
+
+/// The amount with its unit, underlined as a value to change, and below it
+/// what it means.
+class _Amount extends StatelessWidget {
+  const new({
+    required this.food,
+    required this.isDiary,
+    required this.onPressed,
+  });
+
+  final CollectedFood food;
+  final bool isDiary;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final theme = Theme.of(context);
+    final colors = FoodLabelColors.of(context);
+    final muted = theme.textTheme.bodySmall?.copyWith(color: colors.muted);
+    final (text, value) = _amountText(l10n);
+    final below = _below(l10n);
+    final limit = food.stockLimit;
+    final unit = switch (food.amount) {
+      CollectedMeasure(:final unit) || CollectedPieces(:final unit) => unit,
+      CollectedUnweighedPieces() => InventoryAmountUnit.piece,
+      CollectedPacks() => null,
+    };
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        TextButton(
+          key: ProductSearchCollectionRow.amountKey(food.key),
+          style: TextButton.styleFrom(
+            foregroundColor: colors.ink,
+            minimumSize: const Size.square(AppSizes.minTapTarget),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.tight),
+            alignment: Alignment.centerRight,
+          ),
+          onPressed: onPressed,
+          child: Semantics(
+            label: isDiary
+                ? l10n.productSearchLabelChangeAmount(food.name)
+                : l10n.productSearchLabelChangeCount(food.name),
+            excludeSemantics: true,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(bottom: BorderSide(color: colors.ink)),
+              ),
+              child: ProductSearchValueText(
+                text: text,
+                value: value,
+                style: muted,
+                valueStyle: context
+                    .graphitNumberOn(theme.textTheme.titleMedium)
+                    ?.copyWith(color: colors.ink),
+              ),
+            ),
+          ),
+        ),
+        if (below != null) _underAmount(Text(below, style: muted)),
+        if (food.isOverStock && limit != null)
+          _underAmount(
+            Text(
+              l10n.productSearchOnlyLeft(
+                productSearchAmountText(l10n, limit, unit),
+              ),
+              style: muted?.copyWith(color: theme.colorScheme.error),
+            ),
+          ),
+      ],
+    );
+  }
+
+  /// [child] ending on the right edge of the amount above it (K59).
+  Widget _underAmount(Widget child) => Padding(
+    padding: const EdgeInsets.only(right: AppSpacing.tight),
+    child: child,
+  );
+
+  /// "90 g", "6 Stück", "1 Packung", and the number in it.
+  (String, String?) _amountText(AppLocalizations l10n) {
+    switch (food.amount) {
+      case CollectedPacks(:final count):
+        return (l10n.productSearchListPackages(count), '$count');
+      case CollectedPieces(:final count):
+        return (l10n.productSearchListPieces(count), '$count');
+      case CollectedUnweighedPieces(:final count):
+        final parts = productSearchAmountParts(
+          l10n,
+          count,
+          InventoryAmountUnit.piece,
+        );
+        return (parts.text, parts.number);
+      case CollectedMeasure(:final value, :final unit) && final measure:
+        if (measure.isEmpty) {
+          return (productSearchUnitText(l10n, unit), null);
+        }
+        final parts = productSearchAmountParts(l10n, value, unit);
+        return (parts.text, parts.number);
     }
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
@@ -220,7 +362,9 @@ class ProductSearchCollectionRow extends StatelessWidget {
         l10n.productSearchListPerAmount(
           productSearchAmountText(l10n, pieceWeight, unit),
         ),
-      CollectedPacks() || CollectedMeasure() => null,
+      CollectedPacks() ||
+      CollectedMeasure() ||
+      CollectedUnweighedPieces() => null,
     };
   }
 

@@ -103,3 +103,25 @@ InventoryItem stockItemWithPieces(
 /// same unit: `rest` when there is enough, else `missing`.
 ({int rest, int missing}) stockRestOf(int amount, int need) =>
     (rest: math.max(0, amount - need), missing: math.max(0, need - amount));
+
+/// What a division may add to a whole number of pieces.
+const _pieceTolerance = 0.000001;
+
+/// The stock that [count] pieces take from [item], a stock of pieces. A
+/// stock of whole pieces takes a started one as a whole one.
+int pieceStockAmount(InventoryItem item, double count) {
+  final scale = item.usesAmountProgress ? item.amountScale : 1;
+  return scale == 1
+      ? (count - _pieceTolerance).ceil()
+      : (count * scale).round();
+}
+
+/// Whether a portion of [amount] of [item] is one piece of it: its own piece
+/// weight, or a counted portion of a plain food. Only such a weight tells
+/// other users something about the food.
+bool isOnePieceOf(InventoryItem item, double amount) =>
+    (hasPieceWeight(item) && item.servingQuantity == amount) ||
+    (item.genericFood?.portions.any(
+          (portion) => portion.counted && portion.amount == amount,
+        ) ??
+        false);

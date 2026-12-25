@@ -58,6 +58,18 @@ final class CollectedPacks extends CollectedAmount {
   bool get isEmpty => count <= 0;
 }
 
+/// Pieces of an unknown weight, for the diary: a count, and no values.
+final class CollectedUnweighedPieces extends CollectedAmount {
+  /// Creates [count] pieces.
+  const new(this.count);
+
+  /// Number of pieces.
+  final double count;
+
+  @override
+  bool get isEmpty => count <= 0;
+}
+
 /// Loose pieces of a known weight for the Vorrat.
 final class CollectedPieces extends CollectedAmount {
   /// Creates [count] pieces of [pieceWeight] [unit] each.

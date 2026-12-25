@@ -1,16 +1,21 @@
+import 'dart:async';
+
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/diary/application/diary_entry_food_service.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_state.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_entry_food_loading.dart';
+import 'package:yamt/features/inventory/domain/eat_portion.dart';
 
 part 'diary_entry_details_controller.g.dart';
 
 /// Controller of the details page of one logged diary entry.
 ///
-/// Holds the entry and the amount typed on the ruler. The page saves
+/// Holds the entry and the number typed in the dock. The page saves
 /// changes through the Calories details flow and hands the result back
 /// here. The state is null when the entry does not exist.
 ///
@@ -33,16 +38,34 @@ class DiaryEntryDetailsController extends _$DiaryEntryDetailsController {
         .then((entry) => entry == null ? null : _initialState(entry, today));
   }
 
-  /// Takes a typed amount.
+  /// Takes a typed number; the portion it counts stays.
   void setAmountText(String text) {
     _update((current) => current.copyWith(amountText: text));
   }
 
-  /// Takes an amount picked on the ruler.
-  void pickAmount(double amount) {
-    _update(
-      (current) => current.copyWith(amountText: diaryEntryAmountText(amount)),
+  /// Counts [portion] once, or with null the unit, for the same amount.
+  void pickPortion(EatPortion? portion) {
+    _update((current) => current.pick(portion));
+  }
+
+  /// Saves the portion [label] of [amount] with the food and counts it once.
+  /// Returns false when saving failed.
+  Future<bool> addPortion(String label, double amount) async {
+    final before = state.value;
+    if (before == null) {
+      return false;
+    }
+    final saved = await saveDiaryEntryPortion(
+      ref.read(diaryEntryFoodServiceProvider),
+      entry: before.entry,
+      item: before.food?.item,
+      label: label,
+      amount: amount,
     );
+    if (saved && ref.mounted) {
+      _update((current) => current.withOwnPortion(label, amount));
+    }
+    return saved;
   }
 
   /// Shows the entry in [mealType] while the move saves. Returns the move to
@@ -100,15 +123,31 @@ class DiaryEntryDetailsController extends _$DiaryEntryDetailsController {
     state = AsyncData(change(current));
   }
 
-  static DiaryEntryDetailsState _initialState(
-    CalorieEntry entry,
-    DateTime today,
-  ) {
-    return DiaryEntryDetailsState(
-      entry: entry,
-      amountText: diaryEntryAmountText(entry.consumedAmount),
-      today: today,
+  DiaryEntryDetailsState _initialState(CalorieEntry entry, DateTime today) {
+    final initial = DiaryEntryDetailsState.stored(entry, today);
+    if (initial.canEditAmount) {
+      unawaited(Future.microtask(() => _loadFood(entry)));
+    }
+    return initial;
+  }
+
+  Future<void> _loadFood(CalorieEntry entry) async {
+    if (!ref.mounted) {
+      return;
+    }
+    final food = await loadDiaryEntryFood(
+      ref.read(diaryEntryFoodServiceProvider),
+      entry,
     );
+    // A food the page learns nothing about changes nothing on it.
+    if (!ref.mounted || (food.item == null && food.ownPortions.isEmpty)) {
+      return;
+    }
+    // An entry read from the server is there once its future is.
+    await future;
+    if (ref.mounted) {
+      _update((current) => current.copyWith(food: food));
+    }
   }
 }
 

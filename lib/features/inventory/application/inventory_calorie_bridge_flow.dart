@@ -67,16 +67,23 @@ class InventoryCalorieBridgeFlow {
     int? stagedAmount,
   }) {
     final fixedUnit = inventoryItemConsumedUnit(item);
-    if (!request.hasManualCaloriePortion && fixedUnit == null) {
+    final isUnweighed = countsUnweighedPieces(item, request);
+    if (!request.hasManualCaloriePortion && fixedUnit == null && !isUnweighed) {
       throw StateError(
         'Manual calorie portion is required for inventory item ${item.id}.',
       );
     }
 
-    final consumedAmount = request.hasManualCaloriePortion
+    // Pieces of an unknown weight count 1 each, so the diary shows their
+    // number; such an entry has no values.
+    final consumedAmount = isUnweighed
+        ? request.portionCount!
+        : request.hasManualCaloriePortion
         ? request.calorieAmount!
         : request.inventoryAmount.toDouble();
-    final consumedUnit = request.hasManualCaloriePortion
+    final consumedUnit = isUnweighed
+        ? request.portionBaseUnit!
+        : request.hasManualCaloriePortion
         ? request.calorieUnit!
         : fixedUnit!;
 
@@ -94,6 +101,7 @@ class InventoryCalorieBridgeFlow {
       portionCount: request.portionCount,
       portionLabel: request.portionLabel,
       isPrivateFood: item.staysPrivate,
+      countsUnweighedPieces: isUnweighed,
     );
   }
 
@@ -114,6 +122,7 @@ class InventoryCalorieBridgeFlow {
     bool inVorrat = true,
     ItemIcon? icon,
   }) {
+    final hasValues = !inventoryContext.countsUnweighedPieces;
     final entry = CalorieEntry.create(
       id: id,
       userId: userId,
@@ -123,15 +132,15 @@ class InventoryCalorieBridgeFlow {
       mealType: request.mealType,
       consumedAmount: inventoryContext.consumedAmount,
       consumedUnit: inventoryContext.consumedUnit,
-      per100Kcal: profile.per100Kcal,
-      per100Protein: profile.per100Protein,
-      per100Carbs: profile.per100Carbs,
-      per100Fat: profile.per100Fat,
+      per100Kcal: hasValues ? profile.per100Kcal : 0,
+      per100Protein: hasValues ? profile.per100Protein : 0,
+      per100Carbs: hasValues ? profile.per100Carbs : 0,
+      per100Fat: hasValues ? profile.per100Fat : 0,
       sourceInventoryItemId: inVorrat ? inventoryContext.inventoryItemId : null,
       sourceInventoryAmountToRestore: inVorrat
           ? inventoryContext.inventoryAmountToRestore
           : null,
-      nutrientDetails: profile.nutrientDetails,
+      nutrientDetails: hasValues ? profile.nutrientDetails : null,
       loggedAt: request.loggedAt,
       createdAt: now,
       updatedAt: now,

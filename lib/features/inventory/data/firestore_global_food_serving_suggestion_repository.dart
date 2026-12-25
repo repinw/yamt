@@ -1,8 +1,10 @@
 import 'dart:developer' show log;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:yamt/core/data/firestore_offline_writes.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/data/global_catalog_created_by_field.dart';
+import 'package:yamt/features/inventory/data/own_serving_portion_document.dart';
 import 'package:yamt/features/inventory/domain/'
     'global_food_serving_suggestion.dart';
 import 'package:yamt/features/inventory/domain/'
@@ -51,14 +53,17 @@ class FirestoreGlobalFoodServingSuggestionRepository
         globalKey: globalKey,
         limit: safeLimit,
       );
+      final ownFuture = readOwnPortions(foodFingerprint: foodFingerprint);
       final results = await Future.wait<Object?>(<Future<Object?>>[
         personalFuture,
         globalFuture,
+        ownFuture,
       ]);
 
       return GlobalFoodServingSuggestionSet(
         personalSuggestion: results[0] as ServingSizeSuggestion?,
         globalSuggestions: results[1]! as List<GlobalFoodServingSuggestion>,
+        ownPortions: results[2]! as List<ServingSizeSuggestion>,
       );
     } on Object catch (error, stackTrace) {
       log(
@@ -75,6 +80,7 @@ class FirestoreGlobalFoodServingSuggestionRepository
   Future<void> recordSelection({
     required String foodFingerprint,
     required double amount,
+    required double totalAmount,
     required ConsumedUnit unit,
     required DateTime selectedAt,
     String? globalFoodItemId,
@@ -82,12 +88,13 @@ class FirestoreGlobalFoodServingSuggestionRepository
     bool share = true,
   }) async {
     final currentUserId = _currentUserId?.trim();
-    if (currentUserId == null || currentUserId.isEmpty || amount <= 0) {
+    if (currentUserId == null || currentUserId.isEmpty) {
       return;
     }
 
     final normalizedAmount = normalizeServingSuggestionAmount(amount);
-    if (normalizedAmount <= 0) {
+    final normalizedTotal = normalizeServingSuggestionAmount(totalAmount);
+    if (normalizedAmount <= 0 || normalizedTotal <= 0) {
       return;
     }
     final normalizedLabel = _readOptionalString(label);
@@ -99,43 +106,34 @@ class FirestoreGlobalFoodServingSuggestionRepository
     }
 
     final nowText = selectedAt.toIso8601String();
-    final preferenceTargets = <_PreferenceWriteTarget>[
-      if (fingerprintKey != null)
-        _PreferenceWriteTarget(
+    final preferences = [
+      for (final itemKey in <String>{?fingerprintKey, ?globalKey})
+        (
           document: _userDocument(
             userId: currentUserId,
             collectionName: _prefsCollection,
-            documentId: fingerprintKey,
+            documentId: itemKey,
           ),
-          itemKey: fingerprintKey,
-          globalFoodItemId: globalKey == null ? null : globalFoodItemId,
-          foodFingerprint: foodFingerprint,
-        ),
-      if (globalKey != null)
-        _PreferenceWriteTarget(
-          document: _userDocument(
-            userId: currentUserId,
-            collectionName: _prefsCollection,
-            documentId: globalKey,
+          data: _buildPreferenceData(
+            itemKey: itemKey,
+            globalFoodItemId: globalKey == null ? null : globalFoodItemId,
+            foodFingerprint: foodFingerprint,
+            amount: normalizedTotal,
+            unit: unit,
+            label: normalizedLabel,
+            updatedAtText: nowText,
           ),
-          itemKey: globalKey,
-          globalFoodItemId: globalFoodItemId,
-          foodFingerprint: foodFingerprint,
         ),
     ];
 
     final sharedKey = globalKey ?? fingerprintKey;
+    // Plain writes, so the food is remembered offline too, where a
+    // transaction fails. They reach the cache at once.
+    await Future.wait([
+      for (final (:document, :data) in preferences) document.set(data),
+    ]);
     // A private food remembers the serving for its user only (#701).
-    if (sharedKey == null || !share) {
-      await _writePreferenceTargets(
-        targets: preferenceTargets,
-        amount: normalizedAmount,
-        unit: unit,
-        label: normalizedLabel,
-        updatedAtText: nowText,
-      );
-      return;
-    }
+    if (sharedKey == null || !share) return;
 
     final suggestionId = buildServingSuggestionDocumentId(
       itemKey: sharedKey,
@@ -155,28 +153,6 @@ class FirestoreGlobalFoodServingSuggestionRepository
         final voteSnapshot = await transaction.get(voteRef);
         final currentData =
             suggestionSnapshot.data() ?? const <String, dynamic>{};
-        final preferenceDataByDocument =
-            <DocumentReference<Map<String, dynamic>>, Map<String, dynamic>>{};
-        for (final target in preferenceTargets) {
-          final preferenceSnapshot = normalizedLabel == null
-              ? await transaction.get(target.document)
-              : null;
-          final label = _resolvePreferenceLabelFromData(
-            data: preferenceSnapshot?.data(),
-            amount: normalizedAmount,
-            unit: unit,
-            newLabel: normalizedLabel,
-          );
-          preferenceDataByDocument[target.document] = _buildPreferenceData(
-            itemKey: target.itemKey,
-            globalFoodItemId: target.globalFoodItemId,
-            foodFingerprint: target.foodFingerprint,
-            amount: normalizedAmount,
-            unit: unit,
-            label: label,
-            updatedAtText: nowText,
-          );
-        }
         final selectionCount = _readPositiveInt(currentData['selection_count']);
         final uniqueUserCount = _readPositiveInt(
           currentData['unique_user_count'],
@@ -185,15 +161,6 @@ class FirestoreGlobalFoodServingSuggestionRepository
         final nextUniqueUserCount =
             (uniqueUserCount ?? 0) + (voteSnapshot.exists ? 0 : 1);
         final globalId = globalKey == null ? null : globalFoodItemId?.trim();
-        final sharedLabel = _resolveSharedLabelFromData(
-          data: currentData,
-          newLabel: normalizedLabel,
-        );
-
-        for (final entry in preferenceDataByDocument.entries) {
-          transaction.set(entry.key, entry.value);
-        }
-
         transaction
           ..set(suggestionRef, <String, dynamic>{
             'id': suggestionId,
@@ -202,7 +169,9 @@ class FirestoreGlobalFoodServingSuggestionRepository
             'food_fingerprint': foodFingerprint.trim(),
             'amount': normalizedAmount,
             'unit': unit.jsonValue,
-            'label': sharedLabel,
+            // A name the user sees may be their own or one of the app, so it
+            // is never shared; a name already stored stays.
+            'label': _readOptionalString(currentData['label']),
             'selection_count': nextSelectionCount,
             'unique_user_count': nextUniqueUserCount,
             'created_at': currentData['created_at'] ?? nowText,
@@ -225,16 +194,6 @@ class FirestoreGlobalFoodServingSuggestionRepository
           });
       });
     } on FirebaseException catch (error, stackTrace) {
-      if (_isPermissionDenied(error)) {
-        await _writePreferenceTargets(
-          targets: preferenceTargets,
-          amount: normalizedAmount,
-          unit: unit,
-          label: normalizedLabel,
-          updatedAtText: nowText,
-        );
-        Error.throwWithStackTrace(error, stackTrace);
-      }
       log(
         'Failed to record serving suggestion.',
         name: _repositoryLogName,
@@ -245,33 +204,105 @@ class FirestoreGlobalFoodServingSuggestionRepository
     }
   }
 
-  Future<void> _writePreferenceTargets({
-    required List<_PreferenceWriteTarget> targets,
+  @override
+  Future<void> saveOwnPortion({
+    required String foodFingerprint,
     required double amount,
     required ConsumedUnit unit,
-    required String? label,
-    required String updatedAtText,
+    required String label,
+    required DateTime savedAt,
+    String? globalFoodItemId,
   }) async {
-    for (final target in targets) {
-      final resolvedLabel = await _resolvePreferenceLabel(
-        document: target.document,
-        amount: amount,
-        unit: unit,
-        newLabel: label,
-      );
-      await target.document.set(
-        _buildPreferenceData(
-          itemKey: target.itemKey,
-          globalFoodItemId: target.globalFoodItemId,
-          foodFingerprint: target.foodFingerprint,
-          amount: amount,
-          unit: unit,
-          label: resolvedLabel,
-          updatedAtText: updatedAtText,
-        ),
-      );
+    final currentUserId = _currentUserId?.trim();
+    if (currentUserId == null || currentUserId.isEmpty) {
+      throw StateError('No user is signed in.');
     }
+    final fingerprintKey = buildFingerprintServingItemKey(foodFingerprint);
+    final normalizedAmount = normalizeServingSuggestionAmount(amount);
+    final normalizedLabel = label.trim();
+    if (fingerprintKey == null ||
+        normalizedAmount <= 0 ||
+        normalizedLabel.isEmpty) {
+      throw ArgumentError('A portion needs a food, a weight, and a name.');
+    }
+
+    final itemKey = buildOwnServingPortionKey(
+      fingerprintKey: fingerprintKey,
+      amount: normalizedAmount,
+      unit: unit,
+      label: normalizedLabel,
+    );
+    final batch = _firestore.batch();
+    // The page read these portions when it opened, so the cache holds them
+    // and the save also works offline.
+    final saved = await readQueryLocalFirst(
+      _ownPortionQuery(currentUserId, foodFingerprint.trim()),
+    );
+    for (final portion in saved.docs) {
+      // The new portion may sit under the key of the old one; then the write
+      // below replaces it.
+      final label = portion.data()['label'] as String?;
+      if (isOwnServingPortionKey(portion.id) &&
+          label?.trim().toLowerCase() == normalizedLabel.toLowerCase() &&
+          portion.id != itemKey) {
+        batch.delete(portion.reference);
+      }
+    }
+    batch.set(
+      _userDocument(
+        userId: currentUserId,
+        collectionName: _prefsCollection,
+        documentId: itemKey,
+      ),
+      _buildPreferenceData(
+        itemKey: itemKey,
+        globalFoodItemId: buildGlobalServingItemKey(globalFoodItemId) == null
+            ? null
+            : globalFoodItemId,
+        foodFingerprint: foodFingerprint,
+        amount: normalizedAmount,
+        unit: unit,
+        label: normalizedLabel,
+        updatedAtText: savedAt.toIso8601String(),
+      ),
+    );
+    // Offline the server only answers later, so the page does not wait.
+    commitBatchInBackground(
+      batch,
+      failureMessage: 'Failed to save the portion $itemKey.',
+      logName: _repositoryLogName,
+    );
   }
+
+  @override
+  Future<List<ServingSizeSuggestion>> readOwnPortions({
+    required String foodFingerprint,
+  }) async {
+    final currentUserId = _currentUserId?.trim();
+    final fingerprint = foodFingerprint.trim();
+    if (currentUserId == null || currentUserId.isEmpty || fingerprint.isEmpty) {
+      return const <ServingSizeSuggestion>[];
+    }
+
+    final snapshot = await _ownPortionQuery(currentUserId, fingerprint).get();
+    final portions = [
+      for (final document in snapshot.docs)
+        if (isOwnServingPortionKey(document.id))
+          ownServingPortionFromData(document.data()),
+    ];
+    return portions..sort((a, b) => a.amount.compareTo(b.amount));
+  }
+
+  /// The portions the user named for the food. The same collection holds
+  /// what was eaten last time, told apart by its item key.
+  Query<Map<String, dynamic>> _ownPortionQuery(
+    String userId,
+    String foodFingerprint,
+  ) => _firestore
+      .collection('users')
+      .doc(userId)
+      .collection(_prefsCollection)
+      .where('food_fingerprint', isEqualTo: foodFingerprint);
 
   Future<ServingSizeSuggestion?> _readPersonalSuggestion({
     required String? fingerprintKey,
@@ -327,10 +358,6 @@ class FirestoreGlobalFoodServingSuggestionRepository
       unit: ConsumedUnit.fromJsonValue(newestData['unit'] as String?),
       label: _readOptionalString(newestData['label']),
     );
-  }
-
-  bool _isPermissionDenied(FirebaseException error) {
-    return error.code == 'permission-denied';
   }
 
   Future<List<GlobalFoodServingSuggestion>> _readSharedSuggestions({
@@ -461,38 +488,6 @@ class FirestoreGlobalFoodServingSuggestionRepository
       'updated_at': updatedAtText,
     };
   }
-
-  Future<String?> _resolvePreferenceLabel({
-    required DocumentReference<Map<String, dynamic>> document,
-    required double amount,
-    required ConsumedUnit unit,
-    required String? newLabel,
-  }) async {
-    if (newLabel != null) {
-      return newLabel;
-    }
-    final snapshot = await document.get();
-    return _resolvePreferenceLabelFromData(
-      data: snapshot.data(),
-      amount: amount,
-      unit: unit,
-      newLabel: newLabel,
-    );
-  }
-}
-
-class _PreferenceWriteTarget {
-  const new({
-    required this.document,
-    required this.itemKey,
-    required this.foodFingerprint,
-    required this.globalFoodItemId,
-  });
-
-  final DocumentReference<Map<String, dynamic>> document;
-  final String itemKey;
-  final String foodFingerprint;
-  final String? globalFoodItemId;
 }
 
 int? _readPositiveInt(Object? value) {
@@ -520,34 +515,4 @@ String? _readOptionalString(Object? value) {
     return null;
   }
   return trimmed;
-}
-
-String? _resolvePreferenceLabelFromData({
-  required Map<String, dynamic>? data,
-  required double amount,
-  required ConsumedUnit unit,
-  required String? newLabel,
-}) {
-  if (newLabel != null) {
-    return newLabel;
-  }
-  if (data == null) {
-    return null;
-  }
-  final existingAmount = _readPositiveDouble(data['amount']);
-  if (existingAmount == null || existingAmount != amount) {
-    return null;
-  }
-  final existingUnit = ConsumedUnit.fromJsonValue(data['unit'] as String?);
-  if (existingUnit != unit) {
-    return null;
-  }
-  return _readOptionalString(data['label']);
-}
-
-String? _resolveSharedLabelFromData({
-  required Map<String, dynamic>? data,
-  required String? newLabel,
-}) {
-  return newLabel ?? _readOptionalString(data?['label']);
 }

@@ -24,7 +24,8 @@ class AppItemPicture extends StatelessWidget {
     this.imageUrl,
     this.imageBytes,
     this.iconRadius = AppRadius.md,
-    this.fillsFrame = false,
+    this.framed = true,
+    this.placeholder,
     super.key,
   });
 
@@ -44,10 +45,13 @@ class AppItemPicture extends StatelessWidget {
   /// needs a smaller one, or the surface turns into a circle.
   final double iconRadius;
 
-  /// Whether the picture stands in a frame that already has the corners, such
-  /// as AppKcalPicture: then the photo, the icon and the letter have no round
-  /// corners of their own and no hairline.
-  final bool fillsFrame;
+  /// Whether the drawn icon sits on a surface of its own, with a margin.
+  /// Off, the drawing fills the space, for a parent that brings the surface.
+  final bool framed;
+
+  /// What stands without a drawing; by default the first letter of [name] on
+  /// its surface.
+  final Widget? placeholder;
 
   /// The key of the drawing of [icon], which is there once it shows.
   static Key iconKey(String icon) => ValueKey('item-icon-$icon');
@@ -58,7 +62,8 @@ class AppItemPicture extends StatelessWidget {
       name: name,
       icon: icon,
       radius: iconRadius,
-      fillsFrame: fillsFrame,
+      framed: framed,
+      placeholder: placeholder,
     );
     final url = normalizeProductImageUrl(imageUrl);
     return ExcludeSemantics(
@@ -132,7 +137,8 @@ class _Drawing extends ConsumerWidget {
     required this.name,
     required this.icon,
     required this.radius,
-    required this.fillsFrame,
+    required this.framed,
+    required this.placeholder,
   });
 
   /// A drawing of 34 in a space of 44, as in the mock.
@@ -141,11 +147,12 @@ class _Drawing extends ConsumerWidget {
   final String name;
   final String? icon;
   final double radius;
-  final bool fillsFrame;
+  final bool framed;
+  final Widget? placeholder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final letter = AppImagePlaceholder(name: name, fillsFrame: fillsFrame);
+    final letter = placeholder ?? AppImagePlaceholder(name: name);
     final icon = this.icon;
     if (icon == null) return letter;
     final svg = ref.watch(itemIconDrawingsProvider).value?[icon];
@@ -155,21 +162,24 @@ class _Drawing extends ConsumerWidget {
       excludeFromSemantics: true,
       placeholderBuilder: (_) => letter,
       errorBuilder: (_, _, _) => letter,
-      imageBuilder: (_, drawing) => AppImageSurface(
-        radius: radius,
-        fillsFrame: fillsFrame,
-        child: FractionallySizedBox(
-          widthFactor: _share,
-          heightFactor: _share,
-          child: Center(
-            child: AspectRatio(
-              key: AppItemPicture.iconKey(icon),
-              aspectRatio: 1,
-              child: drawing,
-            ),
+      imageBuilder: (_, drawing) {
+        final picture = Center(
+          child: AspectRatio(
+            key: AppItemPicture.iconKey(icon),
+            aspectRatio: 1,
+            child: drawing,
           ),
-        ),
-      ),
+        );
+        if (!framed) return picture;
+        return AppImageSurface(
+          radius: radius,
+          child: FractionallySizedBox(
+            widthFactor: _share,
+            heightFactor: _share,
+            child: picture,
+          ),
+        );
+      },
     );
   }
 }

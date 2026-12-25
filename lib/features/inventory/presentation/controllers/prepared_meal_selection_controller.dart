@@ -126,6 +126,7 @@ class PreparedMealSelectionController
   bool addCatalogFood(InventoryMealFoodPick food) {
     final item = food.result.item;
     if (!InventoryCombinedEatService.canCombine(item) ||
+        countsUnweighedPieces(item, food.request) ||
         !canDirectlySaveInventoryItemEatRequest(item, food.request)) {
       return false;
     }

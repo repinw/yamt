@@ -19,6 +19,7 @@ import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_pack.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
+import 'package:yamt/features/inventory/domain/unweighed_piece_entry.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
 part 'inventory_plan_accept_service.g.dart';
@@ -168,14 +169,22 @@ class InventoryPlanAcceptService {
     if (pack == null) {
       return await _saveWithoutStock(plan);
     }
+    // The plan's counted portion stays, such as "2× Klein".
+    final portion = plan.portionAmount;
+    // Pieces of an unknown weight name no amount to count calories from.
+    final isUnweighed = isUnweighedPieceEntry(plan);
     final outcome = await _eatService.eat(
       item: pack.item,
       request: InventoryItemEatRequest(
         inventoryAmount: pack.amount,
         loggedAt: plan.loggedAt,
         mealType: plan.mealType,
-        calorieAmount: plan.consumedAmount,
-        calorieUnit: plan.consumedUnit,
+        calorieAmount: isUnweighed ? null : plan.consumedAmount,
+        calorieUnit: isUnweighed ? null : plan.consumedUnit,
+        portionBaseAmount: portion,
+        portionBaseUnit: portion == null ? null : plan.consumedUnit,
+        portionCount: portion == null ? null : plan.consumedAmount / portion,
+        portionLabel: portion == null ? null : plan.portionLabel,
       ),
     );
     switch (outcome) {
@@ -243,6 +252,7 @@ class InventoryPlanAcceptService {
     if (!await _saver(entry)) {
       throw PlanAcceptFailedException('The plan ${plan.id} was not saved.');
     }
+    _eatService.recordEaten(entry);
     return (entry: entry, missedStock: missedStock);
   }
 }

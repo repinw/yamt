@@ -4,21 +4,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/product_missing_values.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_controller.dart';
-import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_submission.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_eat_sheet_result.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_missing_values_hint.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_plan_days_sheet.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_amount_section.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_label_section.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_dock_amount.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_selection.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_sheet_content.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_sheet_fields.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
+const _confirmKey = Key('eat_dock_main_button');
 const _addMoreKey = Key('inventory_item_amount_dialog_add_more_button');
 const Key _moreKey = EatPageScaffold.moreButtonKey;
 
@@ -54,6 +51,7 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
     this.onCompleteValues,
     this.onRemove,
     this.canChangeIcon = false,
+    this.autofocusAmount = true,
     super.key,
   });
 
@@ -130,8 +128,12 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
   /// Whether the item's picture opens "Icon ändern", as on the Vorrat page.
   final bool canChangeIcon;
 
-  /// Whether the page shows its amount ruler.
+  /// Whether the dock enters the amount; off where the page enters it
+  /// elsewhere.
   final bool showAmount;
+
+  /// Whether the keyboard is open on the amount when the page opens.
+  final bool autofocusAmount;
 
   /// Whether the inedible link shows while unused; off where a menu has it.
   final bool showsInedibleLink;
@@ -150,22 +152,24 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
 
 class _InventoryItemEatSheetBodyState
     extends ConsumerState<InventoryItemEatSheetBody> {
-  late final InventoryItemEatSheetControllerProvider _provider =
-      inventoryItemEatSheetControllerProvider(
-        item: widget.item,
-        initialInventoryAmount: widget.initialInventoryAmount,
-        initialLoggedAt: widget.initialLoggedAt,
-        initialMealType: widget.initialMealType,
-        hasOpenStock: widget.hasOpenStock,
-      );
+  late InventoryItemEatSheetControllerProvider _provider;
   final _fields = InventoryItemEatSheetFields();
 
   InventoryItemEatSheetController get _controller =>
       ref.read(_provider.notifier);
 
+  // The portion names depend on the language of the app.
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _provider = inventoryItemEatSheetControllerProvider(
+      item: widget.item,
+      names: eatPortionNames(AppLocalizations.of(context)!),
+      initialInventoryAmount: widget.initialInventoryAmount,
+      initialLoggedAt: widget.initialLoggedAt,
+      initialMealType: widget.initialMealType,
+      hasOpenStock: widget.hasOpenStock,
+    );
     _fields.sync(ref.read(_provider));
   }
 
@@ -178,38 +182,53 @@ class _InventoryItemEatSheetBodyState
   @override
   Widget build(BuildContext context) {
     ref.listen(_provider, (previous, next) {
-      _fields.follow(previous, next, isMounted: () => mounted);
+      _fields.follow(previous, next);
       widget.onSelectionChanged?.call((
-        inventoryAmount: next.enteredInventoryAmount,
+        inventoryAmount: next.stockAmount,
         loggedAt: next.loggedAt,
         mealType: next.mealType,
       ));
     });
     final state = ref.watch(_provider);
     final addMoreText = widget.addMoreActionText;
-    final more = widget.onCollectMore;
-    final amountField = state.usesPortionMode
-        ? _fields.pieceWeight
-        : _fields.inventoryAmount;
     final plansOnly = widget.plansOnly && !state.isPastDay;
     final l10n = AppLocalizations.of(context)!;
-
     return EatPageScaffold(
-      whenControl: EatWhenMenu(
-        loggedAt: state.loggedAt,
-        today: state.today,
-        mealType: state.mealType,
-        onDayPicked: _controller.setLoggedDay,
-        onMealTypeChanged: _controller.setMealType,
-        allowsPlanDays: _canPlan,
-      ),
+      head: widget.header != null
+          ? null
+          : inventoryItemEatSheetHead(
+              ref: ref,
+              l10n: l10n,
+              state: state,
+              item: widget.item,
+              brand: widget.headerBrand,
+              caption: widget.headerCaption,
+              imageBytes: widget.headerImageBytes,
+              canChangeIcon: widget.canChangeIcon,
+            ),
+      whenControl: inventoryItemEatWhenMenu(state, _controller, _canPlan),
       isPlan: state.isPlan || plansOnly,
       kcal: (widget.mealKcal ?? (kcal: state.nutrition?.eaten.kcal)).kcal,
       confirmLabel: widget.collects
           ? l10n.productSearchCollectAddAction
           : widget.confirmLabel,
       confirmButtonKey: _confirmKey,
-      onConfirm: () => _submit(widget.confirmIntent, asPlan: plansOnly),
+      isDocked: true,
+      dockAmount: widget.showAmount
+          ? inventoryItemEatDockAmount(
+              l10n: l10n,
+              state: state,
+              controller: _controller,
+              number: _fields.number,
+              autofocus: widget.autofocusAmount,
+            )
+          : null,
+      // A number that cannot be saved locks the button; a meal, which enters
+      // its amounts in the page, checks them on the tap.
+      onConfirm: widget.showAmount && !state.canSubmit
+          ? null
+          : () => _submit(widget.confirmIntent, asPlan: plansOnly),
+      planEnabled: !widget.showAmount || state.canSubmit,
       // On a later day the confirm button plans already.
       onPlan: _canPlan && !widget.collects && !widget.plansOnly && !state.isPlan
           ? _plan
@@ -222,54 +241,42 @@ class _InventoryItemEatSheetBodyState
           ? null
           : () => _submit(widget.confirmIntent, to: widget.onEatInstead),
       cancelButtonKey: const Key('inventory_item_amount_dialog_cancel_button'),
-      secondaryLabel: more == null ? addMoreText : l10n.productSearchMoreRow,
-      secondaryButtonKey: more == null ? _addMoreKey : _moreKey,
-      // Without a label the frame has no second button.
-      onSecondary: () => _submit(InventoryItemEatSheetIntent.logOnly, to: more),
-      children: [
-        widget.header ??
-            InventoryItemEatLabelSection(
-              item: widget.item,
-              state: state,
-              brand: widget.headerBrand,
-              caption: widget.headerCaption,
-              imageBytes: widget.headerImageBytes,
-              canChangeIcon: widget.canChangeIcon,
-            ),
-        if (_missingValues.isNotEmpty)
-          EatMissingValuesHint(
-            missing: _missingValues,
-            onPressed: widget.onCompleteValues!,
-          ),
-        if (widget.showAmount)
-          InventoryItemEatAmountSection(
-            state: state,
-            controller: _controller,
-            amountField: amountField,
-            inedibleAmount: _fields.inedibleAmount,
-            showsInedibleLink: widget.showsInedibleLink,
-          ),
-        ?widget.footer,
-      ],
+      secondaryLabel: addMoreText,
+      secondaryButtonKey: _addMoreKey,
+      onSecondary: addMoreText == null
+          ? null
+          : widget.onSecondary ??
+                () => _submit(InventoryItemEatSheetIntent.logOnly),
+      children: inventoryItemEatSheetContent(
+        l10n: l10n,
+        state: state,
+        controller: _controller,
+        inedible: _fields.inedible,
+        item: widget.item,
+        header: widget.header,
+        footer: widget.footer,
+        showsInedible:
+            widget.showAmount &&
+            state.calculator.supportsInedibleAmountAdjustment &&
+            (widget.showsInedibleLink || state.hasInedibleInput),
+        checksPackageSize: !widget.hasOpenStock,
+        onCompleteValues: widget.onCompleteValues,
+      ),
     );
   }
 
   bool get _canPlan => widget.canPlan ?? widget.confirmLabel == null;
-  List<ProductMissingValue> get _missingValues =>
-      widget.onCompleteValues == null
-      ? const []
-      : missingItemValues(widget.item, checkPackageSize: !widget.hasOpenStock);
 
   /// Plans the food at once for the day at the top. The page closes as it
   /// is; showing the day first would rename the main button to "Einplanen".
   void _plan() => _submit(widget.confirmIntent, asPlan: true);
 
   Future<void> _planDays() async {
-    final state = ref.read(_provider);
+    final today = ref.read(_provider).today;
     final days = await showEatPlanDaysSheet(
       context,
       name: widget.item.name,
-      today: state.today,
+      today: today,
     );
     if (days != null && mounted) {
       _submit(widget.confirmIntent, asPlan: true, planDays: days);
@@ -281,19 +288,9 @@ class _InventoryItemEatSheetBodyState
     bool asPlan = false,
     List<DateTime> planDays = const [],
     ValueChanged<InventoryItemEatSheetResult>? to,
-  }) {
-    final outcome = _controller.submit(
-      intent,
-      asPlan: asPlan,
-      planDays: planDays,
-    );
-    if (outcome is! InventoryItemEatSubmitted) return;
-    FocusManager.instance.primaryFocus?.unfocus();
-    final onSubmitted = to ?? widget.onSubmitted;
-    if (onSubmitted == null) {
-      Navigator.of(context).pop(outcome.result);
-    } else {
-      onSubmitted(outcome.result);
-    }
-  }
+  }) => closeInventoryItemEatSheet(
+    context,
+    _controller.submit(intent, asPlan: asPlan, planDays: planDays),
+    to ?? widget.onSubmitted,
+  );
 }

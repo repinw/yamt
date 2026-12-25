@@ -2,11 +2,8 @@ import 'package:intl/intl.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
-import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
-import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_amounts.dart';
-import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_options.dart';
+import 'package:yamt/features/inventory/domain/eat_portion.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_state.dart';
-import 'package:yamt/features/inventory/presentation/formatters/inventory_nutrition_format.dart';
 import 'package:yamt/features/inventory/presentation/inventory_amount_unit_l10n.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -78,19 +75,22 @@ String plansSavedMessage(
       : l10n.eatPlanDaysSaved(name, days.length);
 }
 
+/// The names the portion list gives what the food data does not name.
+EatPortionNames eatPortionNames(AppLocalizations l10n) => (
+  portion: l10n.inventoryItemEatSheetDefaultPortionLabel,
+  piece: l10n.inventoryItemEatSheetUnitPiece,
+  package: l10n.eatDockPackage,
+  halfPackage: l10n.eatDockHalfPackage,
+  quarterPackage: l10n.eatDockQuarterPackage,
+  decimalSeparator: NumberFormat.decimalPattern(l10n.localeName)
+      .symbols
+      .DECIMAL_SEP,
+);
+
 /// Texts of the inventory item eat page.
 extension InventoryItemEatSheetTexts on InventoryItemEatSheetState {
-  /// Name of a portion without its own name.
-  String defaultPortionLabel(AppLocalizations l10n) {
-    if (calculator.requiresManualCaloriePortion &&
-        calculator.inventoryAmountUnit == InventoryAmountUnit.piece) {
-      return l10n.inventoryItemEatSheetUnitPiece;
-    }
-    return l10n.inventoryItemEatSheetDefaultPortionLabel;
-  }
-
-  /// Unit after the amount: the inventory unit, such as "g" or "pc".
-  String amountUnit(AppLocalizations l10n) {
+  /// Unit symbol of the stock, such as "g" or "Stk".
+  String stockUnit(AppLocalizations l10n) {
     return calculator.inventoryAmountUnit.localizedName(l10n);
   }
 
@@ -98,102 +98,22 @@ extension InventoryItemEatSheetTexts on InventoryItemEatSheetState {
   String stockLabel(AppLocalizations l10n) {
     return l10n.inventoryEatSheetAmountWithUnit(
       calculator.formatInventoryAmount(calculator.maxAmount),
-      amountUnit(l10n),
+      stockUnit(l10n),
+    );
+  }
+
+  /// [amount] with the unit of the amount, such as "60 g", or "2 Stück" for
+  /// pieces of an unknown weight.
+  String amountLabel(AppLocalizations l10n, double amount) {
+    return l10n.inventoryEatSheetAmountWithUnit(
+      formatNumber(amount),
+      unit == null ? names.piece : consumedUnitSymbol(l10n, unit!),
     );
   }
 
   /// Entered amount with its unit, such as "60 g".
   String enteredAmountLabel(AppLocalizations l10n) {
-    return l10n.inventoryEatSheetAmountWithUnit(
-      formatEatenAmount(this, enteredAmount),
-      amountUnit(l10n),
-    );
-  }
-
-  /// Text of a ruler mark.
-  String markLabel(AppLocalizations l10n, InventoryItemEatMarker marker) {
-    final amount = l10n.inventoryEatSheetAmountWithUnit(
-      formatMarkerAmount(this, marker),
-      amountUnit(l10n),
-    );
-    final label = marker.isAll ? l10n.eatPageAll : _markName(l10n, marker);
-    return label == null ? amount : l10n.eatPageMark(label, amount);
-  }
-
-  String? _markName(AppLocalizations l10n, InventoryItemEatMarker marker) {
-    return marker.label ??
-        switch (marker.kind) {
-          EatMarkKind.amount => null,
-          EatMarkKind.recent => l10n.eatPageRecentMark,
-          EatMarkKind.serving => l10n.eatPageServingMark,
-          EatMarkKind.quarter => l10n.eatPageQuarterMark,
-          EatMarkKind.half => l10n.eatPageHalfMark,
-        };
-  }
-
-  /// Text of a piece size chip, such as "L 68 g".
-  String pieceSizeLabel(AppLocalizations l10n, InventoryItemEatPortion size) {
-    final weight = l10n.inventoryEatSheetAmountWithUnit(
-      formatInventoryNutritionValue(size.amount),
-      consumedUnitSymbol(l10n, size.unit),
-    );
-    final label = size.label;
-    return label == null ? weight : l10n.eatPageMark(label, weight);
-  }
-
-  /// Entered weight of one piece, such as "68 g", or null without one.
-  String? pieceWeightLabel(AppLocalizations l10n) {
-    final weight = parsePositiveDecimalInput(portionAmountText);
-    if (weight == null) {
-      return null;
-    }
-    return l10n.inventoryEatSheetAmountWithUnit(
-      formatInventoryNutritionValue(weight),
-      consumedUnitSymbol(l10n, portionUnit),
-    );
-  }
-
-  /// Note beside the amount: the portions it makes up, or the total weight
-  /// of the pieces.
-  String? amountHint(AppLocalizations l10n) {
-    if (usesPortionMode) {
-      final portion = portionInput;
-      if (portion == null) {
-        return null;
-      }
-      return l10n.eatPageTotal(
-        l10n.inventoryEatSheetAmountWithUnit(
-          formatInventoryNutritionValue(portion.totalAmount),
-          consumedUnitSymbol(l10n, portion.unit),
-        ),
-      );
-    }
-    final amount = enteredAmount;
-    if (amount < 1) {
-      return null;
-    }
-    if ((countedPortion?.label, portionCount) case (final label?, final count?)
-        when countedPortion!.counts) {
-      return l10n.eatPagePortionMultiple(formatEatCount(l10n, count), label);
-    }
-    // A portion counted without a name is logged as the plain amount, else
-    // as one of the named portions.
-    if (countedPortion != null) {
-      return null;
-    }
-    for (final marker in [
-      ...markers.where((marker) => marker.label != null),
-      ...markers.where((marker) => marker.label == null),
-    ]) {
-      final label = _markName(l10n, marker);
-      final count = (amount / marker.value).round();
-      if (label != null &&
-          marker.counts &&
-          (amount - count * marker.value).abs() < 0.001) {
-        return l10n.eatPagePortionMultiple('$count', label);
-      }
-    }
-    return null;
+    return amountLabel(l10n, total ?? 0);
   }
 
   /// Unit the nutrition table is calculated in.
@@ -208,30 +128,16 @@ extension InventoryItemEatSheetTexts on InventoryItemEatSheetState {
     }
     return l10n.inventoryItemEatSheetInedibleAmountSummary(
       l10n.inventoryEatSheetAmountWithUnit(
-        formatInventoryNutritionValue(inedibleAmount ?? 0),
-        amountUnit(l10n),
+        formatNumber(inedibleAmount ?? 0),
+        stockUnit(l10n),
       ),
     );
   }
 
   /// Error text of the amount field.
   String? amountError(AppLocalizations l10n) {
-    if (usesPortionMode &&
-        errors.contains(InventoryItemEatSheetError.invalidPortionCount)) {
-      return l10n.caloriesPositiveNumberValidation;
-    }
-    final countsFromPortion = !usesPortionMode || portionInput != null;
-    if (countsFromPortion &&
-        errors.contains(InventoryItemEatSheetError.invalidInventoryAmount)) {
+    if (errors.contains(InventoryItemEatSheetError.invalidInventoryAmount)) {
       return l10n.inventoryReceiptReviewInvalidNumber;
-    }
-    return null;
-  }
-
-  /// Error text of the piece weight field.
-  String? portionAmountError(AppLocalizations l10n) {
-    if (errors.contains(InventoryItemEatSheetError.invalidPortionAmount)) {
-      return l10n.caloriesPositiveNumberValidation;
     }
     return null;
   }

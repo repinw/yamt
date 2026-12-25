@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/hero_tags.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
@@ -13,7 +14,6 @@ import 'package:yamt/features/inventory/presentation/controllers/prepared_meal_e
 import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/models/prepared_meal_actions.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_gone_flow.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_amount_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_components_list.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_detail_sections.dart';
@@ -21,9 +21,9 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_plan_days_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_pot_weighing_section.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_meal_eat_dock_amount.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_meal_eat_sheet_texts.dart';
 import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/prepared_meal_split_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -133,7 +133,59 @@ class _PreparedMealEatSheetBodyState
         ? null
         : ref.watch(localImageBytesProvider(imageRef)).asData?.value;
 
+    final isValid =
+        state.calculator.validPortions(state.amount, state.mode) != null &&
+        !state.isPotTooLight;
+    final muted = Theme.of(context).textTheme.bodySmall
+        ?.copyWith(color: FoodLabelColors.of(context).muted);
+    final tare = canEat ? meal.potTareWeight : null;
+    // A pot that must be weighed is asked for first.
+    final weighsFirst =
+        tare != null && state.calculator.needsPotWeighing(state.today);
+    final notes = <Widget>[
+      if (state.offersRest && state.takesRest)
+        Text(
+          l10n.eatPageRestHint,
+          key: PreparedMealEatSheetBody.restHintKey,
+          style: muted,
+        ),
+      if (canPlan && meal.hasPendingRecipeIngredients)
+        Text(
+          l10n.eatPagePlanReminderHint,
+          key: PreparedMealEatSheetBody.reminderHintKey,
+          style: muted,
+        ),
+      if (tare != null)
+        EatPotWeighingSection(
+          key: const ValueKey('pot'),
+          tareWeight: tare,
+          netWeight: state.freshPotNetWeight,
+          isTooLight: state.isPotTooLight,
+          showsReminder: weighsFirst,
+          autofocus: weighsFirst,
+          onDone: _amount.focusNode.requestFocus,
+          onChanged: _controller.setPotGrossText,
+        ),
+    ];
+
     return EatPageScaffold(
+      head: (topRow) => EatPageHeader(
+        topRow: topRow,
+        title: meal.name,
+        caption: isInPot
+            ? l10n.inventoryMealInPot
+            : meal.hasPendingRecipeIngredients
+            ? l10n.cookedOpenRows(meal.pendingRecipeIngredients.length)
+            : l10n.eatPageInStock(state.stockLabel(l10n)),
+        imageUrl: meal.imageUrl,
+        imageBytes: imageBytes,
+        collageImageUrls: [
+          for (final component in meal.components) component.imageUrl,
+        ],
+        imageKey: const Key('prepared_meal_eat_sheet_hero_cover'),
+        heroTag: HeroTags.preparedMealImage(meal.id),
+        fallbackLetter: inventoryPictureLetter(meal.name),
+      ),
       whenControl: EatWhenMenu(
         loggedAt: state.loggedAt,
         today: state.today,
@@ -144,36 +196,40 @@ class _PreparedMealEatSheetBodyState
       ),
       isPlan: state.isPlan,
       // A reminder of a meal with open rows saves no kcal.
-      kcal: meal.hasPendingRecipeIngredients ? null : nutrition?.total.kcal,
-      confirmButtonKey: const Key('prepared_meal_eat_confirm_button'),
+      kcal: meal.hasPendingRecipeIngredients || state.amount == null
+          ? null
+          : nutrition?.total.kcal,
+      confirmButtonKey: const Key('eat_dock_main_button'),
+      isDocked: true,
+      dockAmount: preparedMealEatDockAmount(
+        l10n: l10n,
+        state: state,
+        controller: _controller,
+        number: _amount,
+        isInPot: isInPot,
+        autofocus: !weighsFirst,
+        above: notes.isEmpty
+            ? null
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: AppSpacing.xs,
+                children: notes,
+              ),
+      ),
       // A meal in the pot can only be planned, a share of the pot.
-      onConfirm: !state.isPotTooLight && (canEat || (canPlan && state.isPlan))
+      onConfirm: isValid && (canEat || (canPlan && state.isPlan))
           ? _submit
           : null,
       // On a later day the confirm button plans already.
       onPlan: canPlan && !state.isPotTooLight && !state.isPlan ? _plan : null,
+      planEnabled: isValid,
       onPlanDays: _planDays,
       // A pot too light hides Plan; its place stays so the top row keeps its
       // height.
       planHidden: canPlan && state.isPotTooLight && !state.isPlan,
       cancelButtonKey: const Key('prepared_meal_eat_cancel_button'),
       children: [
-        EatPageHeader(
-          title: meal.name,
-          caption: isInPot
-              ? l10n.inventoryMealInPot
-              : meal.hasPendingRecipeIngredients
-              ? l10n.cookedOpenRows(meal.pendingRecipeIngredients.length)
-              : l10n.eatPageInStock(state.stockLabel(l10n)),
-          imageUrl: meal.imageUrl,
-          imageBytes: imageBytes,
-          collageImageUrls: [
-            for (final component in meal.components) component.imageUrl,
-          ],
-          imageKey: const Key('prepared_meal_eat_sheet_hero_cover'),
-          heroTag: HeroTags.preparedMealImage(meal.id),
-          fallbackLetter: inventoryPictureLetter(meal.name),
-        ),
         if (nutrition != null)
           EatLabelTable(
             key: PreparedMealEatSheetBody.nutritionTableKey,
@@ -184,59 +240,6 @@ class _PreparedMealEatSheetBodyState
                 ? null
                 : l10n.caloriesEntryPer100Label(l10n.caloriesUnitGram),
             eatenHeader: state.portionsHeader(l10n),
-          ),
-        if (meal.potTareWeight case final tare? when canEat)
-          EatPotWeighingSection(
-            tareWeight: tare,
-            netWeight: state.freshPotNetWeight,
-            isTooLight: state.isPotTooLight,
-            showsReminder: state.calculator.needsPotWeighing(state.today),
-            onChanged: _controller.setPotGrossText,
-          ),
-        EatAmountRuler(
-          controller: _amount.controller,
-          focusNode: _amount.focusNode,
-          unitLabel: state.amountUnit(l10n),
-          value: state.amountValue,
-          max: state.amountMax,
-          step: state.amountStep,
-          marks: [
-            for (final (index, value) in state.sortedQuickValues)
-              EatRulerMark(
-                label: state.markLabel(l10n, index, value),
-                value: value.toDouble(),
-                // Everything left reads back rounded from the field.
-                isSelected: index == 0
-                    ? state.takesRest
-                    : state.amount == value,
-                isAccent: index == 0 && state.offersRest,
-                onPressed: () => _controller.pickAmount(value),
-              ),
-          ],
-          allowFractionalInput: true,
-          hint: state.amountHint(l10n),
-          errorText: state.hasAmountError
-              ? l10n.preparedMealInvalidPortionsRange
-              : null,
-          onTextChanged: (text) => _controller.setAmountText(text),
-          onSliderChanged: (value) => _controller.pickAmount(value),
-          onUnitPressed: state.calculator.canUseGrams
-              ? () => _controller.switchMode()
-              : null,
-        ),
-        if (state.offersRest && state.takesRest)
-          Text(
-            l10n.eatPageRestHint,
-            key: PreparedMealEatSheetBody.restHintKey,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: FoodLabelColors.of(context).muted),
-          ),
-        if (canPlan && meal.hasPendingRecipeIngredients)
-          Text(
-            l10n.eatPagePlanReminderHint,
-            key: PreparedMealEatSheetBody.reminderHintKey,
-            style: Theme.of(context).textTheme.bodySmall
-                ?.copyWith(color: FoodLabelColors.of(context).muted),
           ),
         if (widget.actions case final actions?)
           EatMealDetailSections(

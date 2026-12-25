@@ -17,6 +17,7 @@ class EatPagePlanButton extends StatelessWidget {
     required this.onPlan,
     this.onPlanDays,
     this.enabled = true,
+    this.showsIcon = true,
     super.key,
   });
 
@@ -35,6 +36,9 @@ class EatPagePlanButton extends StatelessWidget {
   /// Whether the parts can be tapped; else both show disabled.
   final bool enabled;
 
+  /// Whether a calendar stands before "Planen"; off where space is short.
+  final bool showsIcon;
+
   @override
   Widget build(BuildContext context) {
     final colors = FoodLabelColors.of(context);
@@ -46,6 +50,13 @@ class EatPagePlanButton extends StatelessWidget {
     );
     const right = RoundedRectangleBorder(
       borderRadius: BorderRadius.horizontal(right: round),
+    );
+
+    // Solid also when disabled, so the picture behind it never shows through.
+    final disabled = Color.alphaBlend(
+      Theme.of(context).colorScheme.onSurface
+          .withValues(alpha: AppOpacities.disabledContainer),
+      colors.tile,
     );
 
     final label = l10n.eatPagePlanIconTooltip;
@@ -66,12 +77,13 @@ class EatPagePlanButton extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: colors.accent,
             foregroundColor: colors.onAccent,
+            disabledBackgroundColor: disabled,
             minimumSize: Size(0, pillHeight),
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
             tapTargetSize: MaterialTapTargetSize.padded,
             shape: planDays == null ? const StadiumBorder() : left,
           ),
-          icon: const Icon(Icons.event_rounded),
+          icon: showsIcon ? const Icon(Icons.event_rounded) : null,
           label: Text(label),
         ),
         if (planDays != null) ...[
@@ -93,6 +105,7 @@ class EatPagePlanButton extends StatelessWidget {
             style: IconButton.styleFrom(
               backgroundColor: colors.accent,
               foregroundColor: colors.onAccent,
+              disabledBackgroundColor: disabled,
               // As wide as its tap target, so no gap opens next to the line.
               padding: EdgeInsets.zero,
               minimumSize: Size(kMinInteractiveDimension, pillHeight),

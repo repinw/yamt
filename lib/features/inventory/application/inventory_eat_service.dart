@@ -19,11 +19,14 @@ import 'package:yamt/features/inventory/application/'
     'inventory_serving_suggestion_service.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
+import 'package:yamt/features/inventory/domain/food_fingerprint.dart';
 import 'package:yamt/features/inventory/domain/inventory_eat_outcome.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_policy.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
+import 'package:yamt/features/inventory/domain/inventory_stock_count.dart';
+import 'package:yamt/features/inventory/domain/unweighed_piece_entry.dart';
 
 part 'inventory_eat_service.g.dart';
 
@@ -122,6 +125,7 @@ class InventoryEatService {
   /// stock, and adds the Vorrat source of [inventoryContext] to it. Fails
   /// when [pending] is gone. Releases it when the save fails or throws.
   Future<InventoryEatOutcome> _logEdited({
+    required InventoryItem item,
     required CalorieEntry entry,
     required PendingInventoryConsumption pending,
     required CalorieInventoryCreateContext inventoryContext,
@@ -141,6 +145,7 @@ class InventoryEatService {
           ),
           inventoryContext,
         ),
+        item: item,
         pending: pending,
         inventoryContext: inventoryContext,
         scannedSourceRef: scannedSourceRef,
@@ -192,6 +197,7 @@ class InventoryEatService {
         profile: profile,
         inventoryContext: inventoryContext,
         confirm: (edited) => _logEdited(
+          item: item,
           entry: edited.copyWith(icon: item.icon),
           pending: pending,
           inventoryContext: inventoryContext,
@@ -218,6 +224,7 @@ class InventoryEatService {
     );
     return await _save(
       entry,
+      item: item,
       pending: pending,
       inventoryContext: inventoryContext,
       scannedSourceRef: scannedSourceRef,
@@ -226,6 +233,7 @@ class InventoryEatService {
 
   Future<InventoryEatOutcome> _save(
     CalorieEntry entry, {
+    required InventoryItem item,
     required PendingInventoryConsumption pending,
     required CalorieInventoryCreateContext inventoryContext,
     required CalorieScannedSourceRef? scannedSourceRef,
@@ -239,54 +247,47 @@ class InventoryEatService {
       return const InventoryEatFailed(InventoryEatFailure.notSaved);
     }
     _followIcon(entry);
-    _recordServing(entry, inventoryContext);
+    recordEaten(entry, item: item);
     return InventoryEatLogged(entry, takenAmount: pending.amount);
   }
 
-  /// Remembers the eaten amount as the food's next suggested serving, in the
-  /// background. A failure is logged and never fails the eat.
-  void _recordServing(
-    CalorieEntry entry,
-    CalorieInventoryCreateContext inventoryContext,
-  ) {
-    if (entry.consumedAmount <= 0) {
+  /// Remembers [entry], a food saved as eaten, as what the user ate of it
+  /// last time, with the portion it was counted in. Every way of eating a
+  /// food records it here, in the background; a failure is logged and never
+  /// fails the eat. A meal, a recipe, a quick entry, and pieces of an
+  /// unknown weight are not remembered.
+  ///
+  /// The food is told by [item], else by the name and brand of [entry]. With
+  /// [item], other users learn the weight of one piece of it, unless the food
+  /// stays private.
+  void recordEaten(CalorieEntry entry, {InventoryItem? item}) {
+    if (entry.consumedAmount <= 0 ||
+        entry.isQuickEntry ||
+        entry.isBundle ||
+        entry.bundleConsumedPortions != null ||
+        entry.bundleSourceTemplateId != null ||
+        isUnweighedPieceEntry(entry)) {
       return;
     }
-    final serving = _learnedServing(entry, inventoryContext);
+    final portionAmount = entry.portionAmount;
     unawaited(
       _servings.recordSelection(
-        foodFingerprint: inventoryContext.foodFingerprint,
-        globalFoodItemId: inventoryContext.globalFoodItemId,
-        amount: serving.amount,
-        unit: serving.unit,
-        label: serving.label,
-        selectedAt: entry.updatedAt,
-        share: !inventoryContext.isPrivateFood,
+        foodFingerprint:
+            item?.resolvedFoodFingerprint ??
+            computeFoodFingerprint(name: entry.name, brand: entry.brand),
+        globalFoodItemId: item?.globalFoodItemId,
+        amount: portionAmount ?? entry.consumedAmount,
+        totalAmount: entry.consumedAmount,
+        unit: entry.consumedUnit,
+        label: portionAmount == null ? null : entry.portionLabel,
+        selectedAt: _clock(),
+        // Others read a shared amount as the weight of one piece.
+        share:
+            item != null &&
+            !item.staysPrivate &&
+            portionAmount != null &&
+            isOnePieceOf(item, portionAmount),
       ),
     );
   }
-}
-
-/// The serving to suggest next time: the portion the user picked, or the
-/// amount of [entry] when the user changed it.
-({double amount, ConsumedUnit unit, String? label}) _learnedServing(
-  CalorieEntry entry,
-  CalorieInventoryCreateContext inventoryContext,
-) {
-  final baseAmount = inventoryContext.portionAmountFor(
-    entry.consumedAmount,
-    entry.consumedUnit,
-  );
-  if (baseAmount == null) {
-    return (
-      amount: entry.consumedAmount,
-      unit: entry.consumedUnit,
-      label: null,
-    );
-  }
-  return (
-    amount: baseAmount,
-    unit: entry.consumedUnit,
-    label: inventoryContext.portionLabel,
-  );
 }

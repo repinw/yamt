@@ -1,12 +1,9 @@
 import 'package:meta/meta.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/diary_day_status.dart';
-import 'package:yamt/features/inventory/domain/eat_amount_step.dart';
 import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_eat_calculator.dart';
-
-const _portionStep = 0.25;
 
 /// State of the prepared meal eat sheet.
 @immutable
@@ -20,7 +17,6 @@ class PreparedMealEatSheetState {
     required this.loggedAt,
     required this.today,
     required this.mealType,
-    required this.hasAmountError,
     this.potGrossText = '',
   });
 
@@ -51,9 +47,6 @@ class PreparedMealEatSheetState {
   /// Meal the food is logged to.
   final MealType mealType;
 
-  /// Whether the amount is outside the remaining stock.
-  final bool hasAmountError;
-
   /// Text of the field for the pot on the scale; empty when not weighed.
   final String potGrossText;
 
@@ -75,28 +68,6 @@ class PreparedMealEatSheetState {
 
   /// Amount parsed from the field.
   num? get amount => parsePreparedMealAmountInput(amountText);
-
-  /// Quick amounts in the current mode. The first one is everything left.
-  List<num> get quickValues => calculator.quickValues(mode);
-
-  /// [quickValues] with their index, from the smallest value up, for the
-  /// marks under the ruler. Index 0 stays everything left.
-  List<(int, num)> get sortedQuickValues =>
-      quickValues.indexed.toList()..sort((a, b) => a.$2.compareTo(b.$2));
-
-  /// Largest value of the amount ruler: everything left.
-  double get amountMax => calculator.remainingAmount(mode).toDouble();
-
-  /// Value of the amount field on the ruler, or 0 when it cannot be parsed.
-  double get amountValue => (amount ?? 0).toDouble();
-
-  /// Step the amount ruler snaps to.
-  double get amountStep {
-    return switch (mode) {
-      PreparedMealEatAmountMode.portions => _portionStep,
-      PreparedMealEatAmountMode.grams => eatAmountStep(amountMax).toDouble(),
-    };
-  }
 
   /// Portions of the entered amount, or one portion without one.
   num get portionsOrOne {
@@ -146,7 +117,6 @@ class PreparedMealEatSheetState {
     PreparedMealEatAmountMode? mode,
     DateTime? loggedAt,
     MealType? mealType,
-    bool? hasAmountError,
     String? potGrossText,
   }) {
     return PreparedMealEatSheetState(
@@ -157,7 +127,6 @@ class PreparedMealEatSheetState {
       loggedAt: loggedAt ?? this.loggedAt,
       today: today,
       mealType: mealType ?? this.mealType,
-      hasAmountError: hasAmountError ?? this.hasAmountError,
       potGrossText: potGrossText ?? this.potGrossText,
     );
   }

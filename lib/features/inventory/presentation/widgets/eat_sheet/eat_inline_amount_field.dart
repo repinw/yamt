@@ -66,7 +66,12 @@ class EatInlineAmountField extends StatelessWidget {
     const textPadding = EdgeInsets.only(top: AppSpacing.xs);
 
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      // Label, number and unit share one line. The tappable unit of the
+      // product editor keeps its place.
+      crossAxisAlignment: onUnit == null
+          ? CrossAxisAlignment.baseline
+          : CrossAxisAlignment.start,
+      textBaseline: TextBaseline.alphabetic,
       spacing: AppSpacing.xs,
       children: [
         Flexible(

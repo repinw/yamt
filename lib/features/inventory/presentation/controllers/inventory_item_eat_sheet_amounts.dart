@@ -1,292 +1,129 @@
-import 'dart:math' as math;
-
-import 'package:yamt/features/calories/domain/calorie_entry.dart';
-import 'package:yamt/features/inventory/application/serving_suggestion_resolver.dart';
-import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
+import 'package:collection/collection.dart';
+import 'package:yamt/features/inventory/domain/eat_portion.dart';
+import 'package:yamt/features/inventory/domain/eat_portions.dart';
+import 'package:yamt/features/inventory/domain/global_food_serving_suggestion.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_amounts.dart';
-import 'package:yamt/features/inventory/domain/inventory_stock_count.dart';
-
-import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_options.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_state.dart';
-import 'package:yamt/features/inventory/presentation/formatters/inventory_nutrition_format.dart';
 
-/// [state] with [text] in the amount field: a piece count in portion mode,
-/// else the inventory amount. A typed amount stops counting a portion.
-InventoryItemEatSheetState withAmountText(
+/// [state] with the portions that [learned] and the item offer, and, unless
+/// the amount is chosen, the amount the page starts with.
+InventoryItemEatSheetState withLearned(
   InventoryItemEatSheetState state,
-  String text,
+  GlobalFoodServingSuggestionSet learned,
 ) {
-  if (state.usesPortionMode) {
-    return withPortionAmounts(
-      state.copyWith(
-        portionCountText: text,
-        didEditPortion: true,
-        errors: state.errors.difference(const {
-          InventoryItemEatSheetError.invalidPortionCount,
-          InventoryItemEatSheetError.invalidInventoryAmount,
-        }),
-      ),
-    );
+  final known = eatPortions(
+    item: state.calculator.item,
+    learned: learned,
+    names: state.names,
+    packageSize: state.calculator.packageSize,
+    countsPieces: state.isPieceStock,
+  );
+  final next = state.copyWith(
+    learned: learned,
+    portions: known.portions,
+    unit: () => known.unit,
+  );
+  if (next.didEditAmount) {
+    // A count typed for pieces of an unknown weight stays a count of them.
+    return state.unit == null && next.unit != null && next.isPieceStock
+        ? next.copyWith(portion: () => next.piecePortion)
+        : next;
   }
-  return state.copyWith(
-    inventoryAmountText: text,
-    didEditInventoryAmount: true,
-    // The same amount typed again still is the counted portion.
-    countedPortion: () =>
-        state.calculator.parseEatenAmount(text) == state.enteredAmount
-        ? state.countedPortion
-        : null,
-    errors: state.errors.difference(const {
-      InventoryItemEatSheetError.invalidInventoryAmount,
-    }),
+  final start = eatStart(
+    portions: next.offeredPortions,
+    lastEaten: learned.personalSuggestion,
+    unit: next.unit,
+    maxAmount: next.left,
+    usual: next.isPieceStock ? next.piecePortion : null,
+    package: next.portions.lastWhereOrNull(
+      (portion) => portion.name == state.names.package,
+    ),
+  );
+  return next.copyWith(
+    portion: () => start.portion,
+    numberText: next.formatNumber(start.count),
   );
 }
 
-/// [state] as it opens with the [start] amount the caller picked: grams and
-/// milliliters keep their decimal, and a food counted in pieces of a known
-/// weight starts with that many pieces of that weight, which no learned weight
-/// replaces.
+/// [state] with the amount the caller picked, in stock units: grams and
+/// milliliters keep their decimal, and pieces of a known weight are counted
+/// in that weight.
 InventoryItemEatSheetState withStartAmount(
-  InventoryItemEatSheetState state, {
-  required num? start,
-}) {
-  final calculator = state.calculator;
-  final item = calculator.item;
+  InventoryItemEatSheetState state,
+  num? start,
+) {
   // Less than half a gram rounds to no stock, so the usual start stays.
   if (start == null || start.round() < 1) return state;
-  final amount = math.min(start.toDouble(), calculator.maxAmount.toDouble());
-  if (calculator.takesDecimalWeight) {
-    return state.copyWith(
-      inventoryAmountText: formatInventoryNutritionValue(amount),
-    );
-  }
-  if (!state.usesPortionMode ||
-      calculator.inventoryAmountUnit != InventoryAmountUnit.piece ||
-      !hasPieceWeight(item)) {
-    return state;
-  }
+  final calculator = state.calculator;
+  final amount =
+      start.clamp(0, calculator.maxAmount) / calculator.inventoryAmountScale;
+  final piece = state.isPieceStock && state.unit != null
+      ? state.piecePortion
+      : null;
   return state.copyWith(
-    portionCountText: _exactText(amount / calculator.inventoryAmountScale),
-    portionAmountText: _exactText(item.servingQuantity!),
-    portionUnit: calculator.normalizePortionUnit(
-      item.servingQuantityUnit == InventoryAmountUnit.milliliter.code
-          ? ConsumedUnit.milliliters
-          : ConsumedUnit.grams,
-    ),
-    didEditPortion: true,
+    portion: () => piece,
+    numberText: state.formatNumber(amount),
+    didEditAmount: true,
   );
 }
 
-// Not rounded, so count times weight gives the amount the caller meant.
-String _exactText(double value) =>
-    value == value.roundToDouble() ? '${value.round()}' : '$value';
+/// [state] with [picked] counted once.
+InventoryItemEatSheetState withPortion(
+  InventoryItemEatSheetState state,
+  EatPortion picked,
+) {
+  return state.copyWith(
+    portion: () => picked,
+    numberText: '1',
+    didEditAmount: true,
+    errors: const {},
+  );
+}
+
+/// [state] counting the unit itself: the amount stays.
+InventoryItemEatSheetState withUnit(InventoryItemEatSheetState state) {
+  final total = state.total;
+  return state.copyWith(
+    portion: () => null,
+    numberText: total == null ? state.numberText : state.formatNumber(total),
+    didEditAmount: true,
+    errors: const {},
+  );
+}
+
+/// [state] with [amount] of the unit, such as all that is left. Pieces of a
+/// known weight that are given as pieces are counted in that weight.
+InventoryItemEatSheetState withAmount(
+  InventoryItemEatSheetState state,
+  double amount, {
+  bool inPieces = false,
+}) {
+  return state.copyWith(
+    portion: () => inPieces ? state.piecePortion : null,
+    numberText: state.formatNumber(amount),
+    didEditAmount: true,
+    errors: const {},
+  );
+}
 
 /// [state] with what was entered on [before], the page of the same food.
 InventoryItemEatSheetState withInputOf(
   InventoryItemEatSheetState state,
   InventoryItemEatSheetState before,
 ) {
-  return withAmountText(
-    state.copyWith(
-      portionAmountText: before.portionAmountText,
-      portionUnit: before.portionUnit,
-      portionLabel: () => before.portionLabel,
-      inedibleAmountText: before.inedibleAmountText,
-      isInedibleExpanded: before.isInedibleExpanded,
-      loggedAt: before.loggedAt,
-      mealType: before.mealType,
-    ),
-    before.usesPortionMode
-        ? before.portionCountText
-        : before.inventoryAmountText,
-  ).copyWith(
-    countedPortion: () => before.countedPortion,
-    didEditInventoryAmount: before.didEditInventoryAmount,
-    didEditPortion: before.didEditPortion,
+  final picked = before.portion;
+  return state.copyWith(
+    portion: () => picked == null
+        ? null
+        : state.portions.firstWhereOrNull(
+                (known) => known.name == picked.name,
+              ) ??
+              picked,
+    numberText: before.numberText,
+    didEditAmount: before.didEditAmount,
+    inedibleAmountText: before.inedibleAmountText,
+    isInedibleExpanded: before.isInedibleExpanded,
+    loggedAt: before.loggedAt,
+    mealType: before.mealType,
   );
 }
-
-/// [state] with the amount of [marker]. A portion mark is counted, so the
-/// portion count can add more of it.
-InventoryItemEatSheetState withMarker(
-  InventoryItemEatSheetState state,
-  InventoryItemEatMarker marker,
-) {
-  final picked = withAmountText(state, formatMarkerAmount(state, marker));
-  if (state.usesPortionMode || !marker.counts || marker.value < 1) {
-    return picked;
-  }
-  return picked.copyWith(countedPortion: () => marker);
-}
-
-/// Applies learned defaults the user has not overridden. Outside portion
-/// mode the page starts with what was eaten last time, else one of the
-/// smallest named portion, else one package or what is left of it.
-InventoryItemEatSheetState withLearnedDefaults(
-  InventoryItemEatSheetState state,
-  ServingSuggestionResolution resolution,
-) {
-  var next = state;
-  final calculator = state.calculator;
-  final portion = resolution.portionDefaultSuggestion;
-  if (!state.didEditPortion && state.usesPortionMode && portion != null) {
-    next = withPortionAmounts(
-      next.copyWith(
-        portionAmountText: formatInventoryNutritionValue(portion.amount),
-        portionUnit: calculator.normalizePortionUnit(portion.unit),
-        portionLabel: () => normalizePortionLabel(portion.portionLabel),
-        portionCountText: next.portionCountText.trim().isEmpty
-            ? '1'
-            : next.portionCountText,
-      ),
-    );
-  }
-  if (state.didEditInventoryAmount || state.usesPortionMode) {
-    return next;
-  }
-  final start = _startPortion(state, resolution);
-  if (start != null) {
-    return next.copyWith(
-      inventoryAmountText: formatEatenAmount(next, start.value),
-      countedPortion: () => start.label == null ? null : start,
-    );
-  }
-  final inventoryDefault = resolution.inventoryDefaultAmount;
-  return inventoryDefault == null
-      ? next
-      : next.copyWith(
-          inventoryAmountText: calculator.formatInventoryAmount(
-            inventoryDefault,
-          ),
-        );
-}
-
-InventoryItemEatMarker? _startPortion(
-  InventoryItemEatSheetState state,
-  ServingSuggestionResolution resolution,
-) {
-  final calculator = state.calculator;
-  if (!calculator.takesDecimalWeight || calculator.maxAmount < 1) {
-    return null;
-  }
-  // More than is left starts with the rest, which is no longer the portion.
-  InventoryItemEatMarker mark(double amount, String? label) {
-    final rest = calculator.maxAmount.toDouble();
-    return amount > rest
-        ? InventoryItemEatMarker(value: rest)
-        : InventoryItemEatMarker(
-            value: calculator.roundEatenAmount(amount),
-            label: normalizePortionLabel(label),
-          );
-  }
-
-  final recent = resolution.recentSuggestion;
-  if (recent != null && recent.unit == calculator.fixedCalorieUnit) {
-    return mark(recent.amount, recent.portionLabel);
-  }
-  final named = namedPortions(state, resolution);
-  if (named.isNotEmpty) {
-    final smallest = named.reduce((a, b) => b.amount < a.amount ? b : a);
-    return mark(smallest.amount, smallest.label);
-  }
-  final package = calculator.packageSize;
-  return package == null ? null : mark(package.toDouble(), null);
-}
-
-/// [state] with [value] from the ruler. With a named portion counted, the
-/// amount snaps to half portions and stays counted; else it is free.
-InventoryItemEatSheetState withRulerAmount(
-  InventoryItemEatSheetState state,
-  double value,
-) {
-  final counted = state.countedPortion;
-  if (state.usesPortionMode) {
-    return withAmountText(state, formatPieceCount(state, value));
-  }
-  if (counted == null ||
-      counted.label == null ||
-      counted.value < 1 ||
-      !state.calculator.takesDecimalWeight) {
-    return withAmountText(state, _format(state, value.round()));
-  }
-  return withAmountText(
-    state,
-    formatEatenAmount(
-      state,
-      state.calculator.halfPortionAmount(value, counted.value),
-    ),
-  ).copyWith(countedPortion: () => counted);
-}
-
-/// [state] with one counted portion more, or one less when [up] is false,
-/// or null when no portion is counted or the stock has no room. The amount
-/// never drops below zero.
-InventoryItemEatSheetState? withSteppedPortions(
-  InventoryItemEatSheetState state, {
-  required bool up,
-}) {
-  final marker = state.countedPortion;
-  if (marker == null || state.portionCount == null) {
-    return null;
-  }
-  final next = state.calculator.steppedPortionAmount(
-    state.enteredAmount,
-    marker.value,
-    up: up,
-  );
-  if (next == null) {
-    return null;
-  }
-  return withAmountText(
-    state,
-    formatEatenAmount(state, next),
-  ).copyWith(countedPortion: () => marker);
-}
-
-/// [state] moved to the next whole package up, or down when [up] is false,
-/// or null when the item has no package to count. The amount never drops
-/// below zero.
-InventoryItemEatSheetState? withSteppedPackages(
-  InventoryItemEatSheetState state, {
-  required bool up,
-}) {
-  final next = state.calculator.steppedPackageAmount(
-    state.enteredAmount,
-    up: up,
-  );
-  return next == null ? null : withAmountText(state, _format(state, next));
-}
-
-String _format(InventoryItemEatSheetState state, int amount) {
-  return state.calculator.formatInventoryAmount(amount);
-}
-
-/// [count] pieces as the stock keeps them: to a thousandth of a piece for a
-/// stock that keeps parts, such as "1.25", else whole, such as "2". A count
-/// over the stock is all of it, so rounding never takes more than is left.
-String formatPieceCount(InventoryItemEatSheetState state, double count) {
-  return _format(state, state.calculator.stockAmountOfPieces(count));
-}
-
-/// The amount of [marker] as the amount field shows it: in pieces in
-/// portion mode, else as [formatEatenAmount] does.
-String formatMarkerAmount(
-  InventoryItemEatSheetState state,
-  InventoryItemEatMarker marker,
-) => state.usesPortionMode
-    ? formatPieceCount(state, marker.value)
-    : formatEatenAmount(state, marker.value);
-
-/// [amount] as the amount field shows it: grams and milliliters with one
-/// decimal, other units in stock units.
-String formatEatenAmount(InventoryItemEatSheetState state, double amount) {
-  if (state.calculator.takesDecimalWeight) {
-    return formatInventoryNutritionValue(amount);
-  }
-  return _format(state, amount.round());
-}
-
-/// Whether the inedible part is open or holds an entry. A page that offers
-/// it from a menu shows it only then.
-bool hasInedibleInput(InventoryItemEatSheetState state) =>
-    state.isInedibleExpanded || state.inedibleAmountText.trim().isNotEmpty;

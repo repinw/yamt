@@ -6,6 +6,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
+import 'package:yamt/features/inventory/domain/inventory_stock_count.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
 import 'package:yamt/features/product_search_hub/domain/'
@@ -74,8 +75,11 @@ CollectedEat collectedEat(
       asPlan ? request.copyWith(isPlan: true, planDays: planDays) : request;
 
   final measure = food.amount;
+  if (measure is CollectedUnweighedPieces) {
+    return _unweighedEat(food, measure.count, when, planned);
+  }
   if (measure is! CollectedMeasure) {
-    throw StateError('The diary takes only weighed amounts: ${food.key}.');
+    throw StateError('The diary takes only eaten amounts: ${food.key}.');
   }
   final value = measure.value;
   // What the cook entered on the food's page, while the amount still is that.
@@ -128,6 +132,43 @@ CollectedEat collectedEat(
   }
 }
 
+/// The eat of [count] pieces of an unknown weight. Such an amount comes from
+/// the food's page only, so its request is there; a changed count takes its
+/// own pieces from the stock.
+CollectedEat _unweighedEat(
+  CollectedFood food,
+  double count,
+  ({DateTime loggedAt, MealType mealType}) when,
+  InventoryItemEatRequest Function(InventoryItemEatRequest) planned,
+) {
+  final entered = food.request!;
+  final pack = switch (food.source) {
+    CollectedStockFood(:final packs) => packs.first,
+    CollectedNewFood(:final result) => result.item,
+  };
+  final stock = food.isAmountChanged
+      ? max(1, pieceStockAmount(pack, count))
+      : entered.inventoryAmount;
+  final request = planned(
+    _request(
+      when,
+      stock,
+      entered: entered,
+      calorieAmount: entered.calorieAmount,
+      calorieUnit: entered.calorieUnit,
+      portionCount: count,
+    ),
+  );
+  return switch (food.source) {
+    CollectedStockFood(:final packs) => CollectedPackEat(packs.first, request),
+    CollectedNewFood(:final result) => CollectedProductEat(
+      result,
+      request,
+      InventoryAmountUnit.piece,
+    ),
+  };
+}
+
 /// The eat request on [when]: the plan of [chosen] stays a plan, and the
 /// portion counted in [entered] stays with its name.
 InventoryItemEatRequest _request(
@@ -137,6 +178,7 @@ InventoryItemEatRequest _request(
   InventoryItemEatRequest? entered,
   double? calorieAmount,
   ConsumedUnit? calorieUnit,
+  double? portionCount,
 }) {
   final plan = chosen ?? entered;
   return InventoryItemEatRequest(
@@ -147,7 +189,7 @@ InventoryItemEatRequest _request(
     calorieUnit: calorieUnit,
     portionBaseAmount: entered?.portionBaseAmount,
     portionBaseUnit: entered?.portionBaseUnit,
-    portionCount: entered?.portionCount,
+    portionCount: portionCount ?? entered?.portionCount,
     portionLabel: entered?.portionLabel,
     isPlan: plan?.isPlan ?? false,
   ).withCarriedDays(plan?.planDays ?? const []);

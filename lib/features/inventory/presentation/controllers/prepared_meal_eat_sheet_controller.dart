@@ -48,20 +48,24 @@ class PreparedMealEatSheetController extends _$PreparedMealEatSheetController {
       loggedAt: loggedAt,
       today: now,
       mealType: initialMealType ?? MealType.defaultForDateTime(loggedAt),
-      hasAmountError: false,
     );
   }
 
   /// The meal as the Vorrat holds it, without a weighing on this page.
   late PreparedMeal _stored;
 
+  /// The portions entered before the weighing on this page, until the cook
+  /// enters an amount again.
+  num? _portionsBeforeWeighing;
+
   /// Sets the weight of the pot on the scale. A valid weight counts as a
   /// fresh weighing for the amounts, and the amount switches to grams, the
-  /// unit the cook takes out of the pot in. The entered portions stay, so
-  /// grams typed against a half-typed weight follow the full one.
+  /// unit the cook takes out of the pot in. The entered portions stay, so a
+  /// half-typed weight does not change them, and grams typed against one
+  /// follow the full one.
   void setPotGrossText(String text) {
-    final portions = state.portionsOrOne;
-    state = state.copyWith(potGrossText: text, hasAmountError: false);
+    final portions = _portionsBeforeWeighing ??= state.portionsOrOne;
+    state = state.copyWith(potGrossText: text);
     final calculator = _calculatorFor(_stored);
     final grams =
         state.freshPotNetWeight != null ||
@@ -81,12 +85,33 @@ class PreparedMealEatSheetController extends _$PreparedMealEatSheetController {
 
   /// Sets the amount field text.
   void setAmountText(String text) {
-    state = state.copyWith(amountText: text, hasAmountError: false);
+    _portionsBeforeWeighing = null;
+    state = state.copyWith(amountText: text);
   }
 
-  /// Sets the amount to [value] in the current unit, for example from the
-  /// ruler.
-  void pickAmount(num value) => setAmountText(_format(value, state.mode));
+  /// Counts portions, starting with one, or with less when less is left.
+  void pickPortions() {
+    _portionsBeforeWeighing = null;
+    state = state.copyWith(
+      mode: PreparedMealEatAmountMode.portions,
+      amountText: _format(
+        state.calculator.defaultPortions,
+        PreparedMealEatAmountMode.portions,
+      ),
+    );
+  }
+
+  /// Takes everything left, in grams once the meal was weighed.
+  void pickAll() {
+    _portionsBeforeWeighing = null;
+    final mode = state.calculator.canUseGrams
+        ? PreparedMealEatAmountMode.grams
+        : PreparedMealEatAmountMode.portions;
+    state = state.copyWith(
+      mode: mode,
+      amountText: _format(state.calculator.remainingAmount(mode), mode),
+    );
+  }
 
   /// Starts the amount over in portions, as the page opens, for example
   /// after the meal was divided anew and the entered amount lost its meaning.
@@ -106,6 +131,7 @@ class PreparedMealEatSheetController extends _$PreparedMealEatSheetController {
     if (!state.calculator.canUseGrams) {
       return;
     }
+    _portionsBeforeWeighing = null;
     final mode = switch (state.mode) {
       PreparedMealEatAmountMode.portions => PreparedMealEatAmountMode.grams,
       PreparedMealEatAmountMode.grams => PreparedMealEatAmountMode.portions,
@@ -116,7 +142,6 @@ class PreparedMealEatSheetController extends _$PreparedMealEatSheetController {
         : state.calculator.convertAmount(current, from: state.mode, to: mode);
     state = state.copyWith(
       mode: mode,
-      hasAmountError: false,
       amountText: converted != null && converted > 0
           ? _format(converted, mode)
           : null,
@@ -135,7 +160,8 @@ class PreparedMealEatSheetController extends _$PreparedMealEatSheetController {
     state = state.copyWith(mealType: mealType);
   }
 
-  /// Returns the eat request, or null and shows an error for a bad amount.
+  /// Returns the eat request, or null for a bad amount or a pot that is too
+  /// light.
   /// [asPlan] plans the meal, even on today, and on today when the day is
   /// over; [planDays] plans it on each of those days at the current time of
   /// day, without showing the first day first.
@@ -147,11 +173,7 @@ class PreparedMealEatSheetController extends _$PreparedMealEatSheetController {
         planDays.firstOrNull ??
         (asPlan && state.isPastDay ? state.today : null);
     final portions = state.calculator.validPortions(state.amount, state.mode);
-    if (portions == null) {
-      state = state.copyWith(hasAmountError: true);
-      return null;
-    }
-    if (state.isPotTooLight) {
+    if (portions == null || state.isPotTooLight) {
       return null;
     }
     return InventoryPreparedMealEatRequest(
@@ -172,10 +194,7 @@ class PreparedMealEatSheetController extends _$PreparedMealEatSheetController {
       return;
     }
     _stored = meal;
-    state = state.copyWith(
-      calculator: _calculatorFor(meal),
-      hasAmountError: false,
-    );
+    state = state.copyWith(calculator: _calculatorFor(meal));
   }
 
   /// Amount rules for [meal], with the weighing on this page when there is

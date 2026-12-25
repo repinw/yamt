@@ -26,6 +26,24 @@ class EatSheetTextField {
     );
   }
 
+  /// Shows [text] with all of it selected, so typing replaces it, unless the
+  /// field already holds it.
+  void syncSelected(String text) {
+    if (controller.text == text) {
+      return;
+    }
+    controller.text = text;
+    selectAll();
+  }
+
+  /// Selects all of the text.
+  void selectAll() {
+    controller.selection = TextSelection(
+      baseOffset: 0,
+      extentOffset: controller.text.length,
+    );
+  }
+
   /// Shows [text] unless the field already holds the same value, so a typed
   /// "37," stays while the value it gives is 37. Zero counts as no value, so
   /// a cleared field or a "0," on the way to "0,5" stays while the amount is
@@ -52,9 +70,6 @@ class EatSheetTextField {
     if (!focusNode.hasFocus) {
       return;
     }
-    controller.selection = TextSelection(
-      baseOffset: 0,
-      extentOffset: controller.text.length,
-    );
+    selectAll();
   }
 }

@@ -43,6 +43,18 @@ String? formatDiaryMealPortionLabel(
     // The amount has one decimal, so 0,5 × 33,3 g reads back from 16,7 g.
     final count = (amount / portionAmount * 10).round() / 10;
     if (count > 0 && (amount - count * portionAmount).abs() <= 0.05 + 0.001) {
+      // Pieces without a known weight stand as 1 g each without any value,
+      // so the row names no grams.
+      if (portionAmount == 1 &&
+          entry.totalKcal == 0 &&
+          entry.totalProtein == 0 &&
+          entry.totalCarbs == 0 &&
+          entry.totalFat == 0) {
+        return l10n.caloriesCountedPieces(
+          _formatCount(count, format),
+          portionLabel,
+        );
+      }
       return l10n.caloriesCountedPortion(
         _formatCount(count, format),
         format.format(portionAmount),

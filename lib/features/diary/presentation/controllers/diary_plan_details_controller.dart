@@ -1,17 +1,23 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:riverpod/riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/diary/application/diary_entry_food_service.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_state.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_entry_food_loading.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_details_state.dart';
 import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/domain/eat_portion.dart';
 
 part 'diary_plan_details_controller.g.dart';
 
 /// Controller of the details page of the plan [planId] on [planDay]: holds
-/// the day, meal, amount and portions the user picks until they save. Null
+/// the day, meal, amount and portions the user enters until they save. Null
 /// once the plan is gone from its day, for example eaten.
 @riverpod
 class DiaryPlanDetailsController extends _$DiaryPlanDetailsController {
@@ -47,19 +53,8 @@ class DiaryPlanDetailsController extends _$DiaryPlanDetailsController {
     final now = ref.watch(clockProvider)();
     // The picks stay when the plan or its meal changes.
     final previous = stateOrNull;
-    final previousText = previous?.amount.amountText;
     final next = DiaryPlanDetailsState(
-      // The plan as stored now. An amount the user did not type follows it.
-      amount: DiaryEntryDetailsState(
-        entry: plan,
-        amountText:
-            previousText == null ||
-                previousText ==
-                    diaryEntryAmountText(previous!.plan.consumedAmount)
-            ? diaryEntryAmountText(plan.consumedAmount)
-            : previousText,
-        today: today,
-      ),
+      amount: _amountOf(plan, today, previous?.amount),
       // A day or meal the user did not pick follows the plan.
       loggedAt: previous == null || previous.loggedAt == previous.plan.loggedAt
           ? plan.loggedAt
@@ -69,20 +64,95 @@ class DiaryPlanDetailsController extends _$DiaryPlanDetailsController {
           : previous.mealType,
       now: previous?.now ?? now,
       meal: meal,
-      pickedPortions: previous?.pickedPortions,
+      portionsText: previous?.portionsText,
     );
-    // A pick above what the meal has left now drops to it for good.
-    return previous?.pickedPortions == null
-        ? next
-        : next.copyWith(pickedPortions: next.portions);
+    if (next.amount.canEditAmount && next.amount.food == null) {
+      unawaited(Future.microtask(() => _loadFood(plan)));
+    }
+    // A number above what the meal has left now drops to it for good.
+    return previous?.portionsText != null && next.isOverPortions
+        ? next.copyWith(portionsText: '${next.maxPortions}')
+        : next;
   }
 
-  /// Takes a typed amount.
+  /// The plan as stored now. A number or portion the user did not change
+  /// follows it.
+  static DiaryEntryDetailsState _amountOf(
+    CalorieEntry plan,
+    DateTime today,
+    DiaryEntryDetailsState? previous,
+  ) {
+    final stored = DiaryEntryDetailsState.stored(
+      plan,
+      today,
+      isPlan: true,
+    ).copyWith(food: previous?.food);
+    if (previous == null) {
+      return stored;
+    }
+    final before = DiaryEntryDetailsState.stored(previous.entry, today);
+    return previous.amountText == before.amountText &&
+            previous.portion == before.portion
+        ? stored
+        : stored.copyWith(
+            amountText: previous.amountText,
+            portion: () => previous.portion,
+          );
+  }
+
+  Future<void> _loadFood(CalorieEntry plan) async {
+    if (!ref.mounted) {
+      return;
+    }
+    final food = await loadDiaryEntryFood(
+      ref.read(diaryEntryFoodServiceProvider),
+      plan,
+    );
+    if (ref.mounted) {
+      _update(
+        (current) =>
+            current.copyWith(amount: current.amount.copyWith(food: food)),
+      );
+    }
+  }
+
+  /// Takes a typed amount; the portion it counts stays.
   void setAmountText(String text) {
     _update(
       (current) =>
           current.copyWith(amount: current.amount.copyWith(amountText: text)),
     );
+  }
+
+  /// Counts [portion] once, or with null the unit, for the same amount.
+  void pickPortion(EatPortion? portion) {
+    _update(
+      (current) => current.copyWith(amount: current.amount.pick(portion)),
+    );
+  }
+
+  /// Saves the portion [label] of [amount] with the food and counts it once.
+  /// Returns false when saving failed.
+  Future<bool> addPortion(String label, double amount) async {
+    final before = state;
+    if (before == null) {
+      return false;
+    }
+    final saved = await saveDiaryEntryPortion(
+      ref.read(diaryEntryFoodServiceProvider),
+      entry: before.plan,
+      item: before.amount.food?.item,
+      label: label,
+      amount: amount,
+    );
+    if (saved && ref.mounted) {
+      _update(
+        (current) => current.copyWith(
+          amount: current.amount.withOwnPortion(label, amount),
+        ),
+      );
+    }
+    return saved;
   }
 
   /// Takes a picked day; the plan keeps its time of day.
@@ -106,9 +176,9 @@ class DiaryPlanDetailsController extends _$DiaryPlanDetailsController {
     _update((current) => current.copyWith(mealType: mealType));
   }
 
-  /// Takes picked portions of the cooked meal.
-  void setPortions(int portions) {
-    _update((current) => current.copyWith(pickedPortions: portions));
+  /// Takes a typed number of portions of the cooked meal.
+  void setPortionsText(String text) {
+    _update((current) => current.copyWith(portionsText: text));
   }
 
   void _update(

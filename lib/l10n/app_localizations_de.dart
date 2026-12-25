@@ -1116,6 +1116,48 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eatPageStoreIconTooltip => 'In den Vorrat';
 
   @override
+  String get eatDockGrams => 'Gramm';
+
+  @override
+  String get eatDockMilliliters => 'Milliliter';
+
+  @override
+  String get eatDockPackage => 'Packung';
+
+  @override
+  String get eatDockHalfPackage => '½ Packung';
+
+  @override
+  String get eatDockQuarterPackage => '¼ Packung';
+
+  @override
+  String eatDockPickedPortion(String name, String amount) {
+    return '$name ($amount)';
+  }
+
+  @override
+  String get eatDockNewPortionRow => '+ Neue Portion';
+
+  @override
+  String get eatDockNewPortionTitle => 'Neue Portion';
+
+  @override
+  String get eatDockPortionName => 'Name';
+
+  @override
+  String get eatDockSaveFailed => 'Wir konnten die Portion nicht speichern.';
+
+  @override
+  String eatDockOnlyLeft(String amount) {
+    return 'Nur noch $amount da';
+  }
+
+  @override
+  String eatPageHeadLine(String brand, String details) {
+    return '$brand · $details';
+  }
+
+  @override
   String get eatPotWeighTitle => 'Topf auf der Waage';
 
   @override
@@ -1206,12 +1248,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get eatPageRemovePortion => 'Eine Portion weniger';
-
-  @override
-  String get eatPageAddPortion => 'Eine Portion mehr';
-
-  @override
   String inventoryStockAddConfirm(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -1292,14 +1328,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eatPagePickDay => 'Anderer Tag…';
 
   @override
-  String get eatPageRememberPortion => '+ diese Menge als Portion merken';
-
-  @override
-  String eatPagePortionNameLabel(String amount) {
-    return 'Name für $amount';
-  }
-
-  @override
   String get eatPagePortionNameHint => 'z. B. Scheibe';
 
   @override
@@ -1311,20 +1339,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String eatPageTotal(String amount) {
-    return '= $amount';
-  }
-
-  @override
   String eatPageKcal(int kcal) {
     return '$kcal kcal';
   }
-
-  @override
-  String get eatPageRememberPieceSize => '+ als Stückgröße merken';
-
-  @override
-  String get eatPagePieceSizeNameHint => 'z. B. L';
 
   @override
   String get eatPageAll => 'Alles';
@@ -1333,31 +1350,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eatPageRecentMark => 'Zuletzt';
 
   @override
-  String get eatPageServingMark => 'Portion';
-
-  @override
-  String get eatPageQuarterMark => '¼';
-
-  @override
-  String get eatPageHalfMark => '½';
-
-  @override
-  String get eatPageCountLabel => 'Anzahl Portionen';
-
-  @override
-  String get eatPagePieceCountLabel => 'Anzahl Stück';
-
-  @override
-  String get eatPageTimes => '×';
-
-  @override
   String eatPageMark(String label, String amount) {
     return '$label $amount';
-  }
-
-  @override
-  String eatPagePortionMultiple(String count, String label) {
-    return '= $count × $label';
   }
 
   @override
@@ -4134,6 +4128,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get caloriesCombinedEntryLabel => 'Kombiniert';
+
+  @override
+  String caloriesCountedPieces(String count, String name) {
+    return '$count $name';
+  }
 
   @override
   String caloriesCountedPortion(

@@ -103,6 +103,17 @@ class InventorySameFoodService {
       await _pendings.discard(pending.id);
       rethrow;
     }
+    _eatService.recordEaten(entry, item: pack.item);
     return (entry: entry, missedStock: pending.amount < pack.amount);
+  }
+
+  /// Saves [repeated], a new entry for a food eaten before, without taking
+  /// stock. Returns whether it was saved.
+  Future<bool> eatAgainWithoutStock(CalorieEntry repeated) async {
+    final saved = await _saver(repeated);
+    if (saved) {
+      _eatService.recordEaten(repeated);
+    }
+    return saved;
   }
 }

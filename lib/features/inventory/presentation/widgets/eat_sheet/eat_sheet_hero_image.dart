@@ -14,6 +14,7 @@ class EatSheetHeroImage extends StatelessWidget {
     super.key,
     this.imageUrl,
     this.imageBytes,
+    this.decodeSize = _heroImageThumbSize,
   });
 
   /// Optional image URL.
@@ -24,6 +25,9 @@ class EatSheetHeroImage extends StatelessWidget {
 
   /// Fallback widget.
   final Widget fallback;
+
+  /// Edge length the image is decoded for.
+  final double decodeSize;
 
   @override
   Widget build(BuildContext context) {
@@ -43,11 +47,9 @@ class EatSheetHeroImage extends StatelessWidget {
     return AppCachedNetworkImage(
       imageUrl: normalizedImageUrl,
       fit: BoxFit.cover,
-      cacheWidth: (_heroImageThumbSize * MediaQuery.devicePixelRatioOf(context))
+      cacheWidth: (decodeSize * MediaQuery.devicePixelRatioOf(context)).round(),
+      cacheHeight: (decodeSize * MediaQuery.devicePixelRatioOf(context))
           .round(),
-      cacheHeight:
-          (_heroImageThumbSize * MediaQuery.devicePixelRatioOf(context))
-              .round(),
       filterQuality: FilterQuality.low,
       gaplessPlayback: true,
       errorBuilder: (_, _, _) => fallback,

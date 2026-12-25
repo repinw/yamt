@@ -5,6 +5,8 @@ import 'package:yamt/features/inventory/domain/inventory_amount_unit_aliases.dar
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_policy.dart';
+import 'package:yamt/features/inventory/domain/inventory_stock_count.dart';
+import 'package:yamt/features/inventory/domain/unweighed_piece_entry.dart';
 
 /// The pack [plan] eats from, with the stock amount it takes there: a pack
 /// of the planned food with stock left, opened packs first, then the oldest.
@@ -120,6 +122,14 @@ int? inventoryAmountForPlan(CalorieEntry plan, InventoryItem item) {
   final planned = plan.sourceInventoryAmountToRestore;
   if (item.id == plan.sourceInventoryItemId && planned != null) {
     return planned;
+  }
+  // Such a plan counts pieces, not grams.
+  if (isUnweighedPieceEntry(plan)) {
+    // An old stock without a unit counts pieces too.
+    final unit = item.amountUnit;
+    if (unit != null && unit != InventoryAmountUnit.piece) return null;
+    final stock = pieceStockAmount(item, plan.consumedAmount);
+    return stock < 1 ? null : stock;
   }
   return inventoryStockAmountFor(item, plan.consumedAmount, plan.consumedUnit);
 }

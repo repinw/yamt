@@ -16,6 +16,40 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+/// The header of the eat page of [item]: its name, brand, stock and picture.
+/// [brand], [caption] and [imageBytes] stand in place of the item's own.
+/// With a [topRow] the picture stands in the corner of the page, and a given
+/// [brand] stays above the name.
+EatPageHeader inventoryItemEatHeader({
+  required AppLocalizations l10n,
+  required InventoryItemEatSheetState state,
+  required InventoryItem item,
+  required String? icon,
+  required String? brand,
+  required String? caption,
+  required Uint8List? imageBytes,
+  required bool canChangeIcon,
+  EatPageTopRow? topRow,
+}) => EatPageHeader(
+  topRow: topRow,
+  overline: topRow == null ? null : brand,
+  canChangeIcon: canChangeIcon,
+  title: item.name,
+  // In the corner layout the given [brand] is the overline instead.
+  brand: brand == null ? item.brand : (topRow == null ? brand : null),
+  caption:
+      caption ??
+      (state.calculator.hasOpenStock
+          ? null
+          : l10n.eatPageInStock(state.stockLabel(l10n))),
+  imageUrl: item.imageUrl,
+  imageBytes: imageBytes,
+  fallbackKey: const Key('inventory_item_eat_sheet_hero_fallback'),
+  heroTag: HeroTags.stockItemImage(item.id),
+  fallbackLetter: inventoryPictureLetter(item.name),
+  icon: icon,
+);
+
 /// Head of the item eat page: the item header and its nutrition label.
 class InventoryItemEatLabelSection extends ConsumerWidget {
   /// Creates the section for [item] in [state].
@@ -27,8 +61,13 @@ class InventoryItemEatLabelSection extends ConsumerWidget {
     this.imageBytes,
     this.belowHeader,
     this.canChangeIcon = false,
+    this.showsHeader = true,
     super.key,
   });
+
+  /// Whether the item header stands above the label; off where the page has
+  /// it as its head.
+  final bool showsHeader;
 
   /// Whether a tap on the picture opens "Icon ändern", as on the Vorrat page.
   final bool canChangeIcon;
@@ -54,30 +93,26 @@ class InventoryItemEatLabelSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
-    final calculator = state.calculator;
     final nutrition = state.nutrition;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.xxl,
       children: [
-        EatPageHeader(
-          canChangeIcon: canChangeIcon,
-          title: item.name,
-          brand: brand ?? item.brand,
-          caption:
-              caption ??
-              (calculator.hasOpenStock
-                  ? null
-                  : l10n.eatPageInStock(state.stockLabel(l10n))),
-          imageUrl: item.imageUrl,
-          imageBytes: imageBytes,
-          fallbackKey: const Key('inventory_item_eat_sheet_hero_fallback'),
-          heroTag: HeroTags.stockItemImage(item.id),
-          fallbackLetter: inventoryPictureLetter(item.name),
-          icon: ref.watch(
-            itemIconsProvider.select((known) => inventoryItemIcon(item, known)),
+        if (showsHeader)
+          inventoryItemEatHeader(
+            l10n: l10n,
+            state: state,
+            item: item,
+            icon: ref.watch(
+              itemIconsProvider.select(
+                (known) => inventoryItemIcon(item, known),
+              ),
+            ),
+            brand: brand,
+            caption: caption,
+            imageBytes: imageBytes,
+            canChangeIcon: canChangeIcon,
           ),
-        ),
         ?belowHeader,
         if (nutrition != null)
           EatLabelTable(

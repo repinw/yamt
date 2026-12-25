@@ -1744,6 +1744,78 @@ abstract class AppLocalizations {
   /// **'To stock'**
   String get eatPageStoreIconTooltip;
 
+  /// Unit of the eat dock's gram row, the amount is entered in grams.
+  ///
+  /// In en, this message translates to:
+  /// **'Grams'**
+  String get eatDockGrams;
+
+  /// Unit of the eat dock's volume row, the amount is entered in milliliters.
+  ///
+  /// In en, this message translates to:
+  /// **'Milliliters'**
+  String get eatDockMilliliters;
+
+  /// Quick amount chip on the eat dock: one whole package of the food.
+  ///
+  /// In en, this message translates to:
+  /// **'Pack'**
+  String get eatDockPackage;
+
+  /// Quick amount chip on the eat dock: half a package.
+  ///
+  /// In en, this message translates to:
+  /// **'½ pack'**
+  String get eatDockHalfPackage;
+
+  /// Quick amount chip on the eat dock: a quarter of a package.
+  ///
+  /// In en, this message translates to:
+  /// **'¼ pack'**
+  String get eatDockQuarterPackage;
+
+  /// Chip on the eat dock for a remembered portion; {name} is the portion name, {amount} its amount.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} ({amount})'**
+  String eatDockPickedPortion(String name, String amount);
+
+  /// Last row of the portion chips on the eat dock; opens the sheet to remember a new portion.
+  ///
+  /// In en, this message translates to:
+  /// **'+ New portion'**
+  String get eatDockNewPortionRow;
+
+  /// Title of the sheet where the cook remembers a new portion.
+  ///
+  /// In en, this message translates to:
+  /// **'New portion'**
+  String get eatDockNewPortionTitle;
+
+  /// Label of the name field when the cook remembers a new portion.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get eatDockPortionName;
+
+  /// Error shown when a remembered portion could not be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t save the portion.'**
+  String get eatDockSaveFailed;
+
+  /// Hint on the eat dock that the stock holds only this amount; no full stop on purpose.
+  ///
+  /// In en, this message translates to:
+  /// **'Only {amount} left'**
+  String eatDockOnlyLeft(String amount);
+
+  /// Head line of the eat page for a food: brand, then details such as the package size; {brand} and {details} are already formatted.
+  ///
+  /// In en, this message translates to:
+  /// **'{brand} · {details}'**
+  String eatPageHeadLine(String brand, String details);
+
   /// No description provided for @eatPotWeighTitle.
   ///
   /// In en, this message translates to:
@@ -1900,18 +1972,6 @@ abstract class AppLocalizations {
   /// **'total {amount}'**
   String eatPageMealTotal(String amount);
 
-  /// No description provided for @eatPageRemovePortion.
-  ///
-  /// In en, this message translates to:
-  /// **'One portion less'**
-  String get eatPageRemovePortion;
-
-  /// No description provided for @eatPageAddPortion.
-  ///
-  /// In en, this message translates to:
-  /// **'One portion more'**
-  String get eatPageAddPortion;
-
   /// No description provided for @inventoryStockAddConfirm.
   ///
   /// In en, this message translates to:
@@ -2026,18 +2086,6 @@ abstract class AppLocalizations {
   /// **'Other day…'**
   String get eatPagePickDay;
 
-  /// No description provided for @eatPageRememberPortion.
-  ///
-  /// In en, this message translates to:
-  /// **'+ Remember this amount as a portion'**
-  String get eatPageRememberPortion;
-
-  /// No description provided for @eatPagePortionNameLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Name for {amount}'**
-  String eatPagePortionNameLabel(String amount);
-
   /// No description provided for @eatPagePortionNameHint.
   ///
   /// In en, this message translates to:
@@ -2056,29 +2104,11 @@ abstract class AppLocalizations {
   /// **'{amount} in stock'**
   String eatPageInStock(String amount);
 
-  /// No description provided for @eatPageTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'= {amount}'**
-  String eatPageTotal(String amount);
-
   /// No description provided for @eatPageKcal.
   ///
   /// In en, this message translates to:
   /// **'{kcal} kcal'**
   String eatPageKcal(int kcal);
-
-  /// No description provided for @eatPageRememberPieceSize.
-  ///
-  /// In en, this message translates to:
-  /// **'+ Remember as piece size'**
-  String get eatPageRememberPieceSize;
-
-  /// No description provided for @eatPagePieceSizeNameHint.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g. L'**
-  String get eatPagePieceSizeNameHint;
 
   /// No description provided for @eatPageAll.
   ///
@@ -2092,53 +2122,11 @@ abstract class AppLocalizations {
   /// **'Last'**
   String get eatPageRecentMark;
 
-  /// Ruler chip name for the product's own serving when it has no name, e.g. Serving 25 g.
-  ///
-  /// In en, this message translates to:
-  /// **'Serving'**
-  String get eatPageServingMark;
-
-  /// Ruler chip name for a quarter package, e.g. ¼ 125 g.
-  ///
-  /// In en, this message translates to:
-  /// **'¼'**
-  String get eatPageQuarterMark;
-
-  /// Ruler chip name for half a package, e.g. ½ 250 g.
-  ///
-  /// In en, this message translates to:
-  /// **'½'**
-  String get eatPageHalfMark;
-
-  /// Name of the portion count wheel on the eat page and title of the field that types a count.
-  ///
-  /// In en, this message translates to:
-  /// **'Number of portions'**
-  String get eatPageCountLabel;
-
-  /// Name of the count wheel on the eat page of a food counted in pieces, and title of the field that types a count.
-  ///
-  /// In en, this message translates to:
-  /// **'Number of pieces'**
-  String get eatPagePieceCountLabel;
-
-  /// Sign between the portion count wheel and the weight of one portion on the eat page.
-  ///
-  /// In en, this message translates to:
-  /// **'×'**
-  String get eatPageTimes;
-
   /// No description provided for @eatPageMark.
   ///
   /// In en, this message translates to:
   /// **'{label} {amount}'**
   String eatPageMark(String label, String amount);
-
-  /// No description provided for @eatPagePortionMultiple.
-  ///
-  /// In en, this message translates to:
-  /// **'= {count} × {label}'**
-  String eatPagePortionMultiple(String count, String label);
 
   /// No description provided for @eatPageApprox.
   ///
@@ -6501,6 +6489,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Combined'**
   String get caloriesCombinedEntryLabel;
+
+  /// Diary amount of an entry eaten in pieces, e.g. 2 Stück (count and name of the piece).
+  ///
+  /// In en, this message translates to:
+  /// **'{count} {name}'**
+  String caloriesCountedPieces(String count, String name);
 
   /// Diary amount of an entry eaten as a named portion, e.g. 2× 40 g Brotscheibe.
   ///
