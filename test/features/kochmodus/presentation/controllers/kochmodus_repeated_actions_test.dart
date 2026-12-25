@@ -2,12 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
+import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_run_edits.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_said_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_timer_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
@@ -157,9 +159,14 @@ void main() {
       'removeLine twice: the second changes nothing and fails not',
       () async {
         final controller = await harness.openPage(_recipe);
-        final id = await controller.addLine('Zwiebeln', CookLineOrigin.cooking);
+        const id = 'line-onion';
+        await controller.change(
+          (run) => run.addLine(
+            kochmodusNewLine('Zwiebeln', CookLineOrigin.cooking, id: id),
+          ),
+        );
         await harness.settle();
-        expect(await controller.removeLine(id!), isTrue);
+        expect(await controller.removeLine(id), isTrue);
         await harness.settle();
         await watch();
 

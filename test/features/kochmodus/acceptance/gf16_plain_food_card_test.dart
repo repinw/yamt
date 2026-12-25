@@ -8,34 +8,30 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/provider/network_connectivity.dart';
 import 'package:yamt/features/inventory/data/generic_food_repository.dart';
+import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
+import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
-import 'package:yamt/features/inventory/presentation/models/food_pick_route_args.dart';
+import 'package:yamt/features/inventory/presentation/widgets/stock_amount/stock_amount_inputs.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_assign_page.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_entered_card.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_take_sheet.dart';
+import 'package:yamt/features/product_search_hub/application/product_search_row.dart';
 import 'package:yamt/features/product_search_hub/data/'
     'food_estimate_repository.dart';
-import 'package:yamt/features/product_search_hub/domain/product_search_hub_mode.dart';
-import 'package:yamt/features/product_search_hub/domain/'
-    'product_search_hub_search_lookup_result.dart';
-import 'package:yamt/features/product_search_hub/presentation/models/'
-    'product_search_hub_route_args.dart';
-import 'package:yamt/features/product_search_hub/presentation/'
-    'product_search_hub_page.dart';
-import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_hub_recipe_view/product_search_hub_recipe_guess.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_row_tile.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
-import '../../../helpers/fake_connectivity.dart';
 import '../../product_search_hub/acceptance/recipe_plain_food_harness.dart';
+import '../../product_search_hub/support/fake_product_search_sources.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import '../presentation/kochmodus_page_harness.dart';
+import 'p13_pick_harness.dart' show pickAiKey;
 
 CookRun _run(List<CookRunLine> lines) => buildCookRun(
   pots: CookPotsChosen(pots: const [cookPotA], inCans: false),
@@ -44,8 +40,9 @@ CookRun _run(List<CookRunLine> lines) => buildCookRun(
 );
 
 /// Opens the cooking page with the line [text] and a second line, taps
-/// "Hab ich" and then "Egal, irgendeins" on the real food pick, with the
-/// search server answering by [server] and the AI by [ai].
+/// "Hab ich" and then the plain food card (or "Mit KI schätzen") of the
+/// real window, with the search server answering by [server] and the AI by
+/// [ai].
 Future<void> _egalIrgendeins(
   WidgetTester tester,
   KochmodusCookingHarness harness,
@@ -54,6 +51,8 @@ Future<void> _egalIrgendeins(
   FoodEstimate? ai,
   bool onlyLine = false,
 }) async {
+  // This test brings its own fakes of the search.
+  harness.extraOverrides = const [];
   await harness.stock(tester, const []);
   await harness.store(
     tester,
@@ -65,7 +64,13 @@ Future<void> _egalIrgendeins(
     const KochmodusAssignPage(recipeId: 't1'),
     locale: const Locale('de'),
     overrides: [
-      connectivityProvider.overrideWithValue(FakeConnectivity()),
+      deviceOfflineProvider.overrideWith((ref) => Stream.value(false)),
+      offProductSearchRepositoryProvider.overrideWithValue(
+        FakeOffProductSearchRepository(),
+      ),
+      globalFoodItemRepositoryProvider.overrideWithValue(
+        FakeGlobalFoodItemRepository(),
+      ),
       genericFoodRepositoryProvider.overrideWithValue(FakeGenericFoods(server)),
       foodEstimateRepositoryProvider.overrideWithValue(FakeEstimates(ai)),
     ],
@@ -75,37 +80,20 @@ Future<void> _egalIrgendeins(
         builder: (context, state) =>
             KochmodusPage.run(runId: state.pathParameters['runId']!),
       ),
-      GoRoute(
-        path: AppRoutes.homeFoodPick,
-        builder: (context, state) {
-          final args = state.extra! as FoodPickRouteArgs;
-          return ProductSearchHubPage(
-            args: ProductSearchHubRouteArgs(
-              mode: ProductSearchHubMode.mealFood,
-              initialQuery: args.query,
-              ingredient: args.ingredient,
-              pieceWeight: args.pieceWeight,
-              pieceWeightEstimated: args.pieceWeightEstimated,
-              ingredientUnit: args.ingredientUnit,
-              ingredientNeed: args.ingredientNeed,
-              takesFromStock: args.takesFromStock,
-              heldItemIds: args.heldItemIds,
-            ),
-            lookupProducts: ({
-              required query,
-              required limit,
-              store,
-              brand,
-              weight,
-            }) async => ProductSearchHubSearchLookupResult.success(const []),
-          );
-        },
-      ),
     ],
   );
   await tester.tap(find.byKey(KochmodusCardAnswers.haveKey));
   await harness.idle(tester);
-  await tester.tap(find.byKey(RecipeGuessButton.buttonKey));
+  // The card of the plain food, or "Mit KI schätzen" when the server knows
+  // nothing (P14, P19).
+  final card = find.byWidgetPredicate(
+    (widget) =>
+        widget is ProductSearchRowTile &&
+        widget.row.source is ProductSearchGenericSource,
+  );
+  await tester.tap(
+    card.evaluate().isNotEmpty ? card.first : find.byKey(pickAiKey),
+  );
   await harness.idle(tester);
   // A new food in pieces may ask how much of it is taken: leave it to the
   // cooking.
@@ -130,9 +118,8 @@ void main() {
   );
 
   testWidgets('GF16: "240 g Reis" taken from the list: the food is named '
-      '"Reis" and the card reads "240\u00A0g eingetragen. Wir nehmen alles."', (
-    tester,
-  ) async {
+      '"Reis, roh" (P18) and the card reads '
+      '"240\u00A0g eingetragen. Wir nehmen alles."', (tester) async {
     await _egalIrgendeins(
       tester,
       harness,
@@ -141,7 +128,7 @@ void main() {
     );
 
     expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
-    expect(inCard(find.text('Reis')), findsOneWidget);
+    expect(inCard(find.text('Reis, roh')), findsOneWidget);
     expect(
       inCard(find.text('240\u00A0g eingetragen. Wir nehmen alles.')),
       findsOneWidget,
@@ -168,7 +155,8 @@ void main() {
       find.byWidgetPredicate(
         (widget) =>
             widget is Text &&
-            RegExp(r'^Pro Portion · 211 kcal$').hasMatch(widget.data ?? ''),
+            RegExp(r'^211\skcal ')
+                .hasMatch(widget.textSpan?.toPlainText() ?? ''),
       ),
       findsOneWidget,
     );
@@ -199,7 +187,8 @@ void main() {
       find.byWidgetPredicate(
         (widget) =>
             widget is Text &&
-            RegExp(r'^Pro Portion · 70 kcal$').hasMatch(widget.data ?? ''),
+            RegExp(r'^70\skcal ')
+                .hasMatch(widget.textSpan?.toPlainText() ?? ''),
       ),
       findsOneWidget,
     );
@@ -219,10 +208,9 @@ void main() {
     expect(inCard(find.textContaining('Werte geschätzt')), findsNothing);
   });
 
-  testWidgets('GF16: "3 Zehen Knoblauch" from the list, the weight of one '
-      'Zehe estimated: no "Werte geschätzt" (the values come from the list)', (
-    tester,
-  ) async {
+  testWidgets('GF16: "3 Zehen Knoblauch" from the list: the weight of one '
+      'Zehe is asked of the cook, not of the AI (P18, K44); after it no '
+      '"Werte geschätzt" (the values come from the list)', (tester) async {
     await _egalIrgendeins(
       tester,
       harness,
@@ -230,6 +218,14 @@ void main() {
       server: const ServerWord.knows({'Knoblauch': serverKnoblauch}),
       ai: aiEstimate('Knoblauch', portionGrams: 4),
     );
+
+    // The page asks how much; the AI's 4 g are not put in.
+    expect(find.text('Gewicht, falls du es weißt'), findsOneWidget);
+    expect(find.byKey(KochmodusEnteredCard.cardKey), findsNothing);
+    await tester.enterText(find.byKey(StockAmountPieceWeight.fieldKey), '4');
+    await tester.pump();
+    await tester.tap(find.text('Übernehmen'));
+    await harness.idle(tester);
 
     expect(find.byKey(KochmodusEnteredCard.cardKey), findsOneWidget);
     expect(inCard(find.textContaining('Werte geschätzt')), findsNothing);

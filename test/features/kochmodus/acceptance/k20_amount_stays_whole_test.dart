@@ -150,7 +150,7 @@ void main() {
         expect(expectAmountsWhole(tester), greaterThan(0));
       });
 
-      testWidgets('K20: a food and its amount "Haferflocken · 500 g da" keep '
+      testWidgets('K20: the free stock "von 500 g" of a picked food keeps '
           'the amount whole $at', (tester) async {
         await open(
           tester,
@@ -163,9 +163,9 @@ void main() {
         dropOverflow(tester);
 
         expect(
-          paragraphWhere((w) => w.contains('500 g da')),
+          paragraphWhere((w) => w.contains('von 500 g')),
           findsWidgets,
-          reason: 'the card says how much of the food is there',
+          reason: 'the row says how much of the food is free (P10)',
         );
         expect(expectAmountsWhole(tester), greaterThan(0));
       });

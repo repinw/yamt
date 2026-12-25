@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/preferences/install_id.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
+import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_run_edits.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
@@ -765,14 +767,19 @@ void main() {
 
       await controller.settle('line-0', const LineShopping());
       await controller.weigh('line-0', 190);
-      final id = await controller.addLine('Pfeffer', CookLineOrigin.cooking);
+      const id = 'line-pepper';
+      await controller.change(
+        (run) => run.addLine(
+          kochmodusNewLine('Pfeffer', CookLineOrigin.cooking, id: id),
+        ),
+      );
       await harness.settle();
 
       var stored = await harness.cook.storedRun('recipe-t1');
       expect(stored!.lineOf('line-0')!.settlement, isA<LineShopping>());
       expect(stored.lineOf('line-0')!.weighed, 190);
-      expect(id, isNotNull);
-      expect(stored.lineOf(id!)!.text, 'Pfeffer');
+
+      expect(stored.lineOf(id)!.text, 'Pfeffer');
       expect(harness.view(_recipe)!.newLines.single.id, id);
 
       await controller.removeLine(id);

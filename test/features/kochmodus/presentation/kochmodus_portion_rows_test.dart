@@ -724,7 +724,7 @@ void main() {
   });
 
   group('restore', () {
-    testWidgets('opens the assign flow without offering to ignore', (
+    testWidgets('opens the assign flow, offering "Weglassen" for "Salz"', (
       tester,
     ) async {
       await open(
@@ -743,7 +743,7 @@ void main() {
       );
       expect(
         find.byKey(KochmodusChangeSheet.answerKey(KochmodusChange.ignore)),
-        findsNothing,
+        findsOne,
       );
       expect(
         find.byKey(KochmodusChangeSheet.answerKey(KochmodusChange.shop)),

@@ -9,8 +9,10 @@ import 'storage_harness.dart';
 
 const _target = KochmodusTarget.recipe(recipeId: 't1');
 
-// P31, P28: the row of a left-out line says "zählt nicht mit" only when the
-// run holds the line as not weighed (`KochmodusLineView.notCounted`).
+// P43: the row of a left-out line says "nicht gewogen" only when the run
+// holds the line as not weighed (`KochmodusLineView.notCounted`): the lines of
+// an old stored cooking that said "zählt nicht mit". Its own file: a file
+// with widget tests breaks the plain tests that read the page's controller.
 void main() {
   late KochmodusHarness harness;
 
@@ -40,23 +42,21 @@ void main() {
     };
   }
 
-  test('P31: a "weggelassen" Salz is left out, a "Nicht wiegen" '
-      'Paprikapulver is not counted', () async {
+  test('P43: a "weggelassen" Salz is left out, a "Nicht wiegen" '
+      'Paprikapulver is "nicht gewogen"', () async {
     expect(await notCounted(notWeighed: const ['line-1']), {
       'line-0': false,
       'line-1': true,
     });
   });
 
-  test(
-    'P31: a run stored without the field goes by the text, as today',
-    () async {
-      expect(await notCounted(), {'line-0': true, 'line-1': false});
-    },
-  );
+  test('P43: a run stored without the field goes by the text, as before '
+      'the change', () async {
+    expect(await notCounted(), {'line-0': true, 'line-1': false});
+  });
 
-  test('P31: a run stored with an empty list has no line "zählt nicht '
-      'mit"', () async {
+  test('P43: a run stored with an empty list has no line "nicht '
+      'gewogen"', () async {
     expect(await notCounted(notWeighed: const []), {
       'line-0': false,
       'line-1': false,

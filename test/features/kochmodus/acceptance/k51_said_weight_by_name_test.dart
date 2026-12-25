@@ -1,16 +1,17 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_type_sheet.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
 import '../kochmodus_fixtures.dart';
+import '../pick_window_keys.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart';
 import 'kochen_lines_harness.dart';
+import 'p13_pick_harness.dart' show PickSeams, pickOwn, pickSearchOverrides;
 import 'recipe_step_acceptance_harness.dart';
 
 // K51: a said or typed weight finds the line of exactly that name, also one
@@ -22,7 +23,13 @@ void main() {
   late KochmodusCookingHarness harness;
 
   setUp(() async {
-    harness = await KochmodusCookingHarness.open();
+    // The window "Welches nimmst du?" needs the fakes of the search. The
+    // estimate of "Nicht wiegen" fails here (P43), so such a line stays as
+    // stored before the estimate: left out and marked.
+    harness = await KochmodusCookingHarness.open()
+      ..extraOverrides = pickSearchOverrides(
+        const PickSeams(estimateFails: true),
+      );
   });
 
   final stock = [
@@ -59,15 +66,17 @@ void main() {
     } else {
       await tapText(tester, harness, 'Schreiben');
       await tester.enterText(find.byKey(KochmodusTypeSheet.fieldKey), text);
+      // The button is on from the frame after the typing (K75).
+      await tester.pump();
       await tester.tap(find.byKey(KochmodusTypeSheet.addKey));
       await harness.idle(tester);
     }
   }
 
-  final question = find.text('Welches nimmst du?');
+  final question = find.byKey(pickWindowKey);
 
   Future<void> pick(WidgetTester tester, String itemId) async {
-    await tester.tap(find.byKey(KochmodusItemPickerSheet.rowKey(itemId)));
+    await tester.tap(pickOwn(itemId));
     await harness.idle(tester);
   }
 
@@ -139,7 +148,7 @@ void main() {
         expect(await lineCount(tester), 2, reason: 'no new line');
         expect(
           joined(tester, find.byKey(tileKey('line-0'))),
-          contains('zählt nicht mit'),
+          contains('nicht gewogen'),
         );
         await tapPlace(tester, harness, 'Portionen');
         final toStock = find.ancestor(

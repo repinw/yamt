@@ -10,6 +10,7 @@ import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
 import '../../../helpers/look_text_checks.dart';
 import '../../recipes/cook_run_fixtures.dart';
+import '../amount_keypad.dart';
 import '../kochmodus_fixtures.dart';
 import 'kochmodus_sheet_pump.dart';
 
@@ -69,15 +70,19 @@ void main() {
     locale: locale,
   );
 
-  String field(WidgetTester tester) => tester
-      .widget<TextField>(find.byKey(KochmodusAmountSheet.fieldKey))
-      .controller!
-      .text;
+  // P45: the number is on the keypad of "Wiegen", the sheet has no text input.
+  String field(WidgetTester tester) => shownAmount(tester);
 
   Future<void> type(WidgetTester tester, String text) async {
-    await tester.enterText(find.byKey(KochmodusAmountSheet.fieldKey), text);
-    await tester.pumpAndSettle();
+    if (text.isEmpty) {
+      await clearAmount(tester);
+    } else {
+      await tapAmountDigits(tester, text);
+    }
   }
+
+  Finder inSheet(String text) =>
+      find.descendant(of: find.byType(BottomSheet), matching: find.text(text));
 
   VoidCallback? onPressed(WidgetTester tester, Key key) {
     final button = tester.widget(find.byKey(key));
@@ -88,10 +93,13 @@ void main() {
     };
   }
 
-  String? suffix(WidgetTester tester) => tester
-      .widget<TextField>(find.byKey(KochmodusAmountSheet.fieldKey))
-      .decoration!
-      .suffixText;
+  // The unit stays beside the number.
+  String? suffix(WidgetTester tester) {
+    for (final unit in ['ml', 'g']) {
+      if (inSheet(unit).evaluate().isNotEmpty) return unit;
+    }
+    return null;
+  }
 
   group('a line without an amount', () {
     final eggs = stockItem(
@@ -111,7 +119,7 @@ void main() {
 
       expect(suffix(tester), isNull);
       expect(find.byKey(KochmodusAmountSheet.availableKey), findsOneWidget);
-      expect(find.textContaining('6'), findsOneWidget);
+      expect(find.textContaining('· 6'), findsOneWidget);
     });
 
     testWidgets('"+" steps by one piece', (tester) async {
@@ -152,17 +160,20 @@ void main() {
       ),
     );
 
-    String? hint(WidgetTester tester) => tester
-        .widget<TextField>(find.byKey(KochmodusAmountSheet.fieldKey))
-        .decoration!
-        .hintText;
+    // The part of the unit stands where the number would (P45: as today).
+    String? hint(WidgetTester tester) {
+      for (final part in ['1/2', '1,5', '0']) {
+        if (inSheet(part).evaluate().isNotEmpty) return part;
+      }
+      return null;
+    }
 
     testWidgets('the field says no rounded number, its hint says the part', (
       tester,
     ) async {
       await open(tester, half(), []);
 
-      expect(field(tester), isEmpty);
+      expect(field(tester), noAmountShown);
       expect(hint(tester), '1/2');
       expect(
         find.text(sheetL10n(tester).kochmodusAmountRecipe('1/2', 4)),
@@ -173,7 +184,7 @@ void main() {
     testWidgets('a spoon says its part too', (tester) async {
       await open(tester, _view(textLine('a', '1,5 EL Öl')), []);
 
-      expect(field(tester), isEmpty);
+      expect(field(tester), noAmountShown);
       expect(hint(tester), '1,5');
     });
 
@@ -254,10 +265,9 @@ void main() {
       await open(tester, half(amount: 3, amountPortions: 4), results);
 
       expect(field(tester), '3');
-      expect(hint(tester), '0');
       await tapKey(tester, KochmodusAmountSheet.recipeKey);
 
-      expect(field(tester), isEmpty);
+      expect(field(tester), noAmountShown);
       expect(hint(tester), '1/2');
       expect(find.byKey(KochmodusAmountSheet.recipeKey), findsNothing);
       expect(results, isEmpty);
@@ -284,7 +294,7 @@ void main() {
       await type(tester, '2');
       await tapKey(tester, KochmodusAmountSheet.recipeKey);
 
-      expect(field(tester), isEmpty);
+      expect(field(tester), noAmountShown);
       expect(find.byKey(KochmodusAmountSheet.recipeKey), findsNothing);
 
       await tapKey(tester, KochmodusAmountSheet.applyKey);
@@ -301,17 +311,14 @@ void main() {
 
       expect(field(tester), '${line.need!.amount}');
       expect(suffix(tester), 'g');
-      final input = tester.widget<TextField>(
-        find.byKey(KochmodusAmountSheet.fieldKey),
-      );
-      expect(input.keyboardType, TextInputType.number);
-      expect(input.autofocus, isFalse);
-      expect(input.focusNode?.hasFocus ?? false, isFalse);
+      expect(amountSheetHasTextInput(), isFalse);
     });
 
-    testWidgets('does not open the keyboard by itself', (tester) async {
+    testWidgets('does not open the keyboard, also after a tap', (tester) async {
       await open(tester, rice(), []);
 
+      expect(tester.testTextInput.isVisible, isFalse);
+      await tapAmountDigits(tester, '4');
       expect(tester.testTextInput.isVisible, isFalse);
     });
 
@@ -325,12 +332,12 @@ void main() {
       expect(results, [(own: 170)]);
     });
 
-    testWidgets('non-digits are refused', (tester) async {
+    testWidgets('has no comma key and no way to type a letter', (tester) async {
       await open(tester, rice(), []);
 
-      await type(tester, '1a2.5-,x 3');
-
-      expect(field(tester), '1253');
+      expect(find.text(','), findsNothing);
+      expect(find.text('.'), findsNothing);
+      expect(amountSheetHasTextInput(), isFalse);
     });
 
     testWidgets('at most five digits fit', (tester) async {
@@ -367,7 +374,7 @@ void main() {
     ) async {
       await open(tester, _view(textLine('a', 'Salz')), []);
 
-      expect(field(tester), isEmpty);
+      expect(field(tester), noAmountShown);
       expect(suffix(tester), 'g');
     });
   });
@@ -492,6 +499,8 @@ void main() {
       expect(find.byKey(KochmodusAmountSheet.availableKey), findsNothing);
       expect(find.byKey(KochmodusAmountSheet.recipeKey), findsOneWidget);
 
+      // Typed digits add to the typed number: empty it first.
+      await type(tester, '');
       await type(tester, '$recipe');
       expect(find.byKey(KochmodusAmountSheet.availableKey), findsOneWidget);
       expect(find.byKey(KochmodusAmountSheet.recipeKey), findsNothing);
@@ -609,43 +618,30 @@ void main() {
         expect(tester.takeException(), isNull);
       });
 
-      testWidgets('keeps "Übernehmen" reachable with the keyboard: $name', (
-        tester,
-      ) async {
-        final results = <KochmodusAmountChoice?>[];
-        await open(
-          tester,
-          rice(amount: 170),
-          results,
-          width: 320,
-          height: 568,
-          keyboard: 300,
-          textScale: 2,
-          locale: locale,
-        );
-        await type(tester, '99999');
+      testWidgets(
+        'keeps "Übernehmen" and the keys reachable at text size 2: $name',
+        (tester) async {
+          final results = <KochmodusAmountChoice?>[];
+          await open(
+            tester,
+            rice(amount: 170),
+            results,
+            width: 320,
+            height: 568,
+            textScale: 2,
+            locale: locale,
+          );
+          await type(tester, '99999');
 
-        await tester.ensureVisible(find.byKey(KochmodusAmountSheet.applyKey));
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(KochmodusAmountSheet.applyKey));
-        await tester.pumpAndSettle();
+          await tester.ensureVisible(find.byKey(KochmodusAmountSheet.applyKey));
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(KochmodusAmountSheet.applyKey));
+          await tester.pumpAndSettle();
 
-        expect(tester.takeException(), isNull);
-        expect(results, [(own: 99999)]);
-      });
+          expect(tester.takeException(), isNull);
+          expect(results, [(own: 99999)]);
+        },
+      );
     }
-  });
-
-  testWidgets('the amount field carries the food of the line as its label', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    await open(tester, rice(), []);
-
-    final node = tester.getSemantics(find.byKey(KochmodusAmountSheet.fieldKey));
-    expect(node.label, 'Reis');
-    expect(node.value, '300');
-    expect(node.flagsCollection.isTextField, isTrue);
-    handle.dispose();
   });
 }

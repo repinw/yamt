@@ -1988,10 +1988,7 @@ void main() {
       expect(line.shortBy, isNotNull);
       expect(kochmodusGuessedTakeOnly(line), isNull);
       expect(view.toAnswer.map((line) => line.id), ['a']);
-      expect(
-        kochmodusRowWord(l10n, line, onCard: false),
-        l10n.kochmodusRowShort,
-      );
+      expect(kochmodusRowWord(l10n, line), l10n.kochmodusRowShort);
     });
 
     group('with an empty stored take from an older run', () {
