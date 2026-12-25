@@ -2706,8 +2706,10 @@ again if it was open before (S75, K13).
 | Essen  | nothing   | page of "Apfel" after a tap on its row (the row has a plus)           | "Ins Tagebuch", "Planen" as today; no "Noch etwas" (user 2026-12-23, S78: "wenn man ein produkt wählt und es ist das einzige, dann geht es dirtekt ins tagebuch"; the plus is the way to collect) | – |
 | Essen  | nothing   | page opened by the plus (rows above)                                  | "Hinzufügen"; no "Noch etwas"                    | –                                                                        |
 When the main button cannot be tapped because something is missing (for
-example an empty amount), "Noch etwas" cannot be tapped either, and the
-same hint shows.
+example an empty amount), "Noch etwas" cannot be tapped either: both are
+grey and do nothing, without a text, as inventory K107 and K139 say
+(changed 2026-12-25, coordinator, user may object; retired: "and the same
+hint shows").
 "Noch etwas" also stands when I start directly on the AI page, without
 the search, from a quick action or a widget: the AI page with its estimate
 has "Noch etwas" beside its main button as above, and after "Noch etwas"
@@ -2746,8 +2748,9 @@ edge of the page, and I scroll to it (proposal 2026-12-24, user may
 object). It does the same as before: it goes back to the AI input
 with its photos and text. At the bottom stand at most "Noch etwas" and the
 main button, and "Noch etwas" only where the rows above say so.
-It looks like the link "+ diese Menge als Portion merken", with a tap target
-at least 48 dp high, and wrapped to a line of its own it starts at the left
+It is a text link with a tap target at least 48 dp high (changed
+2026-12-25, coordinator, user may object: the comparison with "+ diese
+Menge als Portion merken" is retired, inventory K149 removed that link), and wrapped to a line of its own it starts at the left
 edge of the chip "mager", as the other links of the page do (proposal
 2026-12-24, user may object).
 | Way in, AI page with an estimate | Bottom of the page                     | "Neu analysieren"                          |
