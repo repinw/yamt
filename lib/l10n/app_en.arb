@@ -35,7 +35,6 @@
   "aiChefSaveAction": "Save to cookbook",
   "aiChefSaveSuccess": "Saved to the cookbook.",
   "aiChefSaveError": "Failed to save recipe.",
-  "homeQuickActionTooltip": "Quick action",
   "productSearchHubAiAction": "AI",
   "productSearchHubCreateOwnAction": "Create",
   "productSearchHubSearchHint": "Name, brand…",
@@ -903,34 +902,6 @@
     }
   },
   "inventorySharedReceiptConfirmAction": "Scan",
-  "inventoryReceiptSelectionFailed": "Could not select a receipt. Please try again.",
-  "inventoryReceiptAnalysisFailed": "Receipt analysis failed. Please try again.",
-  "inventoryReceiptBatchTitle": "Processing receipts",
-  "inventoryReceiptBatchProgress": "{processed}/{total}",
-  "@inventoryReceiptBatchProgress": {
-    "placeholders": {
-      "processed": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "inventoryReceiptBatchQueued": "Queued",
-  "inventoryReceiptBatchProcessing": "Processing",
-  "inventoryReceiptBatchSucceeded": "Done",
-  "inventoryReceiptBatchFailed": "Failed",
-  "inventoryReceiptBatchReviewAction": "Review",
-  "inventoryReceiptBatchReviewed": "Reviewed",
-  "inventoryReceiptBatchCloseAction": "Close",
-  "inventoryReceiptReviewTitle": "Review receipt",
-  "inventoryReceiptReviewPriceTitle": "Total amount",
-  "inventoryReceiptReviewPriceTotal": "According to detected receipt",
-  "inventoryReceiptReviewPriceSavable": "Saved to inventory",
-  "inventoryReceiptReviewPriceExcluded": "Excluded lines",
-  "inventoryReceiptReviewEmpty": "No items found on this receipt.",
-  "inventoryReceiptReviewExcludedTag": "Review only",
   "inventoryReceiptReviewEditAction": "Edit",
   "inventoryReceiptReviewFieldName": "Name",
   "inventoryReceiptReviewFieldQuantity": "Quantity",
@@ -940,23 +911,11 @@
   "inventoryUnitMilliliter": "ml",
   "inventoryUnitPiece": "pc",
   "inventoryReceiptReviewFieldBrand": "Brand",
-  "inventoryReceiptReviewNoDate": "No date",
   "inventoryReceiptReviewInvalidNumber": "Please enter valid numbers.",
-  "inventoryReceiptReviewConfirmItemAction": "Confirm item",
-  "inventoryReceiptReviewUndoConfirmAction": "Undo confirmation",
-  "inventoryReceiptReviewDetectedItems": "Detected items",
-  "inventoryReceiptReviewOriginalReceiptAction": "View original receipt",
-  "inventoryReceiptReviewOriginalReceiptTitle": "Original receipt preview",
-  "inventoryReceiptReviewOriginalReceiptUnavailable": "(The receipt photo would appear here)",
-  "inventoryReceiptReviewCandidatesAction": "Candidates",
-  "inventoryReceiptReviewRecentProductsTitle": "Recently added",
   "inventoryReceiptReviewManualDataSaveAction": "Apply",
   "inventoryReceiptReviewManualDataRequired": "Please select a product, scan a barcode, or add nutrition.",
-  "inventoryReceiptReviewSwitchAction": "Switch",
   "inventoryReceiptReviewCancelAction": "Cancel",
   "inventoryReceiptReviewSaveAction": "Save",
-  "inventoryReceiptSaveSucceeded": "Items added to inventory.",
-  "inventoryReceiptSaveFailed": "Could not save receipt items. Please try again.",
   "inventoryListModeByReceipt": "By receipt",
   "inventoryViewStock": "Stock",
   "inventoryViewHistory": "History",
@@ -1081,8 +1040,6 @@
   "inventorySortQuantity": "Amount",
   "inventorySortDirectionAlphaAscending": "A to Z",
   "inventorySortDirectionAlphaDescending": "Z to A",
-  "inventoryNutritionCaloriesShortLabel": "Kcal",
-  "inventoryNutritionCarbsShortLabel": "Carbs",
   "inventoryHideConsumedFilterTitle": "Hide consumed",
   "inventoryReceiptGroupTitle": "Receipt",
   "inventoryReceiptGroupNoReceipt": "No receipt",
@@ -1384,17 +1341,6 @@
       }
     }
   },
-  "inventoryEatSheetAmountCompact": "{amount}{unit}",
-  "@inventoryEatSheetAmountCompact": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      },
-      "unit": {
-        "type": "String"
-      }
-    }
-  },
   "inventoryEatSheetAmountWithUnit": "{amount} {unit}",
   "@inventoryEatSheetAmountWithUnit": {
     "placeholders": {
@@ -1528,10 +1474,7 @@
   "inventoryManualAddVoiceSearchUnavailable": "Voice search is not currently supported on this device.",
   "inventoryManualAddVoiceSearchPermissionDenied": "Please allow microphone access to use voice search.",
   "inventoryManualAddVoiceSearchFailed": "Voice search could not be started. Please try again.",
-  "inventoryManualAddAiSearchPer100CardTitle": "PER 100 G",
   "inventoryManualAddStoreName": "Added manually",
-  "inventoryBarcodePortionDialogTitle": "Enter consumed amount",
-  "inventoryBarcodePortionDialogConfirmAction": "Continue",
   "inventoryEmptyState": "No items in your fridge yet. Scan a receipt or add foods manually.",
   "inventoryFilteredEmptyState": "No items match your search or active filters.",
   "inventoryLoadFailed": "Could not load inventory items.",
@@ -1543,15 +1486,11 @@
   },
   "preparedMealEditLockedHint": "Portions of this meal are already eaten, so its ingredients and portions stay fixed. You can still change the name and picture.",
   "preparedMealNameLabel": "Meal name",
-  "preparedMealClearNameAction": "Clear name",
-  "preparedMealInvalidName": "Please enter a meal name.",
-  "preparedMealFixFormErrorsMessage": "Please check the highlighted fields.",
   "preparedMealInvalidPortionsRange": "Please enter a valid portion count within the available range.",
   "preparedMealImageLabel": "Cover image",
   "preparedMealAddImageAction": "Add image",
   "preparedMealChangeImageAction": "Change image",
   "preparedMealRemoveImageAction": "Remove image",
-  "preparedMealImageHint": "Add a photo for this meal or use the default cover.",
   "preparedMealImageCameraAction": "Take photo",
   "preparedMealImagePickFailed": "Could not pick the meal image.",
   "preparedMealImageTooLarge": "The selected image is too large.",
@@ -1715,7 +1654,6 @@
   "preparedMealTemplateNoFoods": "No food in your stock has an amount left and full nutrition values.",
   "preparedMealTemplateCreateFailed": "Could not save the template.",
   "preparedMealTemplateSavedMessage": "Template saved.",
-  "preparedMealTemplateDeletedMessage": "Template deleted.",
   "preparedMealTemplateCreateFromRecipeAction": "Create from recipe",
   "preparedMealTemplateCreateFailedMessage": "Template could not be created.",
   "preparedMealTemplateRecipeImportFailedMessage": "Recipe data could not be imported.",
@@ -2459,7 +2397,6 @@
       "dates": {}
     }
   },
-  "caloriesGoalLabel": "Goal",
   "caloriesDebugActionsTooltip": "Calorie debug actions",
   "caloriesDebugDumpAction": "Download calorie debug TXT",
   "caloriesDebugDumpSaveDialogTitle": "Save calorie debug TXT",
@@ -2490,17 +2427,6 @@
   "@burnWeekPracticeDayBadge": {
     "placeholders": {
       "date": {}
-    }
-  },
-  "burnWeekWeekDayLabel": "Week {week} day {day}",
-  "@burnWeekWeekDayLabel": {
-    "placeholders": {
-      "week": {
-        "type": "int"
-      },
-      "day": {
-        "type": "int"
-      }
     }
   },
   "caloriesProteinLabel": "Protein",
@@ -2552,7 +2478,6 @@
   "caloriesAddEntryTitle": "Add calorie entry",
   "caloriesEntryDetailsTitle": "Calorie entry details",
   "caloriesEntryUpdatedMessage": "Entry updated",
-  "caloriesNutritionTableNutrient": "Nutrient",
   "caloriesNutritionTableEnergy": "Energy",
   "caloriesUnitKilojoule": "kJ",
   "caloriesNutritionTableSaturatedFat": "of which saturates",
@@ -3341,12 +3266,6 @@
       }
     }
   },
-  "diaryBalanceRealLeftLabel": "Real {kcal}",
-  "@diaryBalanceRealLeftLabel": {
-    "placeholders": {
-      "kcal": {}
-    }
-  },
   "diaryBalancePauseDayValue": "Pause day",
   "diaryBalancePauseDaySubtitle": "Ignored for learning",
   "diaryBudgetDetailsTitle": "Daily budget details",
@@ -3356,8 +3275,6 @@
   "diaryBudgetDetailsTrainingDayAdjustmentLabel": "Training day adjustment",
   "diaryBudgetDetailsRestDayAdjustmentLabel": "Normal day adjustment",
   "diaryBudgetDetailsBaseGoalLabel": "Base daily goal",
-  "diaryBudgetDetailsBaseGoalWithoutActivityLabel": "Base daily goal (without activity)",
-  "diaryBudgetDetailsExpectedActivityLabel": "Expected activity",
   "diaryBudgetDetailsCarryoverLabel": "Carryover from previous days",
   "diaryBudgetDetailsEffectiveGoalLabel": "Effective daily goal",
   "diaryBudgetDetailsEatenLabel": "Food eaten so far",
@@ -3397,33 +3314,12 @@
   },
   "diaryBudgetDetailsSafetyCapActive": "Safety limit active: Daily reduction was capped to prevent extreme restriction.",
   "diaryBudgetDetailsNoPreviousDays": "This is the first day of your active run. There is no carryover yet.",
-  "diaryActivityTitle": "Activity",
   "diaryWeightTitle": "Weight",
-  "diarySevenDaysLabel": "7 days",
-  "diaryProfileWeightLabel": "Profile: {weight} kg",
-  "@diaryProfileWeightLabel": {
-    "placeholders": {
-      "weight": {
-        "type": "String"
-      }
-    }
-  },
   "diaryWeightMissingPrompt": "Log your weight for better calculation.",
   "diaryWeightTrackNowAction": "Track now",
   "diaryWeightAddAction": "Log weight",
   "diaryOkAction": "OK",
-  "diaryCounterLabel": "x {count}",
-  "@diaryCounterLabel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "diaryStepsTitle": "Steps",
   "diaryStepsLoadFailed": "Steps could not be loaded",
-  "diaryStepDetailsTitle": "Step details",
-  "diaryStepsDuringOtherActivityLabel": "Other active steps",
   "caloriesCombinedFoodCount": "{count, plural, =1{1 food} other{{count} foods}}",
   "@caloriesCombinedFoodCount": {
     "placeholders": {
@@ -3462,7 +3358,6 @@
       }
     }
   },
-  "homeSettingsActionContextPlaceholder": "Settings action coming soon.",
   "settingsProfileGuestSubtitle": "Guest mode",
   "settingsProfileSummaryHeightLabel": "Height",
   "settingsProfileSummaryHeightValue": "{height} cm",
@@ -3618,7 +3513,6 @@
   "settingsHouseholdSubtitle": "Invite members and manage shared access",
   "settingsAccountTitle": "Account",
   "settingsHealthConnectPlatformTitle": "Health Connect",
-  "settingsHealthConnectTitle": "Connect health",
   "settingsHealthConnectSubtitle": "Allow YAMT to read and save your weight in Health Connect.",
   "settingsAppleHealthTitle": "Apple Health",
   "settingsAppleHealthConnectSubtitle": "Allow YAMT to read and save your weight in Apple Health.",
@@ -3643,8 +3537,6 @@
   "accountPageLinkEmailPasswordTitle": "Link guest account",
   "accountPageLinkEmailPasswordDescription": "Create email sign-in credentials for this guest account.",
   "accountPageLinkEmailPasswordConfirmAction": "Link account",
-  "healthInstallAction": "Install Health Connect",
-  "healthHistoryAction": "Allow older history",
   "healthUnsupportedHint": "Health Connect or Apple Health is not available on this device.",
   "accountPageLinkSuccess": "Account linked successfully.",
   "accountPageLinkNotCompleted": "Account linking was not completed. Please try again.",
@@ -4386,9 +4278,6 @@
   "receiptReviewBarcodeDialogLabel": "Barcode (EAN)",
   "receiptReviewConfirmAction": "Confirm",
   "receiptReviewManualInputTooltip": "Enter manually",
-  "receiptReviewSearchProductDialogTitle": "Search item",
-  "receiptReviewSearchProductHint": "Enter product name…",
-  "receiptReviewNoProductsFound": "No items found",
   "receiptReviewNutritionPer100g": "Nutrition per 100 g/ml",
   "receiptReviewPackageSize": "Package: {size}",
   "@receiptReviewPackageSize": {
@@ -4721,17 +4610,6 @@
   },
   "profileStartWeightRange": "Between {min} and {max} kg",
   "@profileStartWeightRange": {
-    "placeholders": {
-      "min": {
-        "type": "String"
-      },
-      "max": {
-        "type": "String"
-      }
-    }
-  },
-  "profileBirthDateRange": "Age between {min} and {max} years",
-  "@profileBirthDateRange": {
     "placeholders": {
       "min": {
         "type": "String"
