@@ -4,7 +4,6 @@ import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/arranged_render_box_mixin.dart';
-import 'package:yamt/core/widgets/measure_only.dart';
 
 /// Lays out the top row of the eat page: the close button at the left, the
 /// day and meal control, and the plan button at the right. The control stands
@@ -13,9 +12,7 @@ import 'package:yamt/core/widgets/measure_only.dart';
 ///
 /// The plan button sits in the row of the control when both fit, else
 /// right-aligned under it. The close button is centered on the first row, so
-/// it stays level with the control when that wraps to several lines. With
-/// `planHidden` the plan button keeps its place but is neither shown nor
-/// tapped, so the row keeps its height.
+/// it stays level with the control when that wraps to several lines.
 ///
 /// Intrinsic sizes are not provided, because the parent never asks for them.
 /// The layout runs left to right only, which is enough for German and English.
@@ -25,17 +22,9 @@ class EatTopRowLayout extends MultiChildRenderObjectWidget {
     required Widget close,
     required Widget when,
     Widget? plan,
-    bool planHidden = false,
     this.whenAtStart = false,
     super.key,
-  }) : super(
-         children: [
-           close,
-           when,
-           if (plan case final plan?)
-             if (planHidden) MeasureOnly(child: plan) else plan,
-         ],
-       );
+  }) : super(children: [close, when, ?plan]);
 
   /// Whether the day and meal control stands beside the close button, not at
   /// the right.

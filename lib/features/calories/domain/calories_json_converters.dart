@@ -90,11 +90,15 @@ class NullableCalorieNutrientDetailsConverter
       per100Fiber: (map[_fiber] as num?)?.toDouble(),
       per100Salt: (map[_salt] as num?)?.toDouble(),
       atLeast: {
-        for (final MapEntry(key: nutrient, value: key) in _keys.entries)
-          if (atLeast?.contains(key) ?? false) nutrient,
+        for (final key in atLeast ?? const <dynamic>[]) _nutrientOf(key),
       },
     );
   }
+
+  static Nutrient _nutrientOf(Object? stored) => _keys.keys.firstWhere(
+    (nutrient) => _keys[nutrient] == stored,
+    orElse: () => throw FormatException('Unknown nutrient: $stored'),
+  );
 
   @override
   Object? toJson(CalorieNutrientDetails? object) {

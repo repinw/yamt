@@ -20,12 +20,16 @@ class EatDock extends StatefulWidget {
   const new({
     required this.buttons,
     required this.topRowKey,
+    required this.onStartOver,
     this.amount,
     super.key,
   });
 
   /// The top row of the page, which the portion list never covers.
   final GlobalKey topRowKey;
+
+  /// Called when the amount starts over, after "Anders teilen".
+  final VoidCallback onStartOver;
 
   /// The buttons at the bottom.
   final Widget buttons;
@@ -171,7 +175,9 @@ class _EatDockState extends State<EatDock> {
 
   /// A divided meal starts its amount over, ready to type.
   Future<void> _split(Future<bool> Function() split) async {
-    if (await split()) _readyNumber();
+    if (!await split() || !mounted) return;
+    widget.onStartOver();
+    _readyNumber();
   }
 
   void _showNumber() {

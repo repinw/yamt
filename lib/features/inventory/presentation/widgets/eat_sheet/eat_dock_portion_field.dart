@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_amount.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
@@ -107,7 +108,7 @@ class _EatDockPortionFieldState extends State<EatDockPortionField> {
                   children: [
                     Expanded(
                       child: Text(
-                        widget.label,
+                        keepNumbersWithUnits(widget.label),
                         style: theme.textTheme.titleMedium?.copyWith(
                           color: colors.ink,
                         ),
