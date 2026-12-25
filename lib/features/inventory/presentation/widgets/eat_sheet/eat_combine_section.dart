@@ -146,6 +146,7 @@ class _EatCombineSectionState extends ConsumerState<EatCombineSection> {
       errorText: hubState.amountError(l10n),
       editor: hasRuler
           ? (
+              fieldKey: EatCombineSection.amountFieldKey(hubItem.id),
               field: _amount,
               unitLabel: hubState.stockUnit(l10n),
               onTyped: (text) =>
@@ -193,6 +194,7 @@ class _EatCombineSectionState extends ConsumerState<EatCombineSection> {
       editor: unit == null
           ? null
           : (
+              fieldKey: EatCombineSection.amountFieldKey(id),
               field: _amount,
               unitLabel: unit.localizedName(l10n),
               onTyped: (text) => _typePickAmount(id, text),

@@ -5,8 +5,6 @@ class CalorieInventoryCreateContext {
   /// The calorie inventory create context.
   const new({
     required this.inventoryItemId,
-    required this.foodFingerprint,
-    required this.globalFoodItemId,
     required this.inventoryAmountToRestore,
     required this.itemName,
     required this.itemBrand,
@@ -16,7 +14,6 @@ class CalorieInventoryCreateContext {
     this.portionBaseUnit,
     this.portionCount,
     this.portionLabel,
-    this.isPrivateFood = false,
     this.countsUnweighedPieces = false,
   });
 
@@ -24,18 +21,8 @@ class CalorieInventoryCreateContext {
   /// no values.
   final bool countsUnweighedPieces;
 
-  /// Whether the food stays the user's own, so its serving is not shared
-  /// with other users (#701).
-  final bool isPrivateFood;
-
   /// The inventory item id.
   final String inventoryItemId;
-
-  /// The food fingerprint.
-  final String foodFingerprint;
-
-  /// The global food item id.
-  final String globalFoodItemId;
 
   /// The inventory amount to restore.
   final int inventoryAmountToRestore;

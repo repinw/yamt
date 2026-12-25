@@ -85,13 +85,14 @@ class EatIngredientRow extends StatelessWidget {
         height: AppFoodLabel.rowAmountLineHeight,
       );
 
-  /// Style of a macro cell; its number [isNumber] is bold.
-  static TextStyle macroStyle(BuildContext context, {bool isNumber = false}) =>
-      Theme.of(context).textTheme.bodyMedium!.copyWith(
-        fontSize: AppFoodLabel.headSmallText,
-        fontWeight: isNumber ? FontWeight.w700 : FontWeight.w400,
-        color: FoodLabelColors.of(context).muted,
-      );
+  /// Style of a macro cell; its number [isNumber] is in the number style.
+  static TextStyle macroStyle(BuildContext context, {bool isNumber = false}) {
+    final style = Theme.of(context).textTheme.bodyMedium!.copyWith(
+      fontSize: AppFoodLabel.headSmallText,
+      color: FoodLabelColors.of(context).muted,
+    );
+    return isNumber ? context.graphitRegularNumberOn(style)! : style;
+  }
 
   @override
   Widget build(BuildContext context) {

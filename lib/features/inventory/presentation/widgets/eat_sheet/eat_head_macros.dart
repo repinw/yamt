@@ -58,8 +58,7 @@ bool _stacksValues(BuildContext context, {required bool showsEnergy}) {
   final number = NumberFormat.decimalPattern(l10n.localeName);
   final inner =
       MediaQuery.sizeOf(context).width - 2 * AppSpacing.xxl - AppSpacing.xs;
-  final style = _wordStyle(context);
-  bool tooWide(String word, String value) =>
+  bool tooWide(String word, String value, TextStyle style) =>
       measureTextWidth(context, word, style) +
           measureTextWidth(
             context,
@@ -72,11 +71,12 @@ bool _stacksValues(BuildContext context, {required bool showsEnergy}) {
         l10n.caloriesFatLabel,
         l10n.caloriesCarbsLabel,
         l10n.caloriesProteinLabel,
-      ].any((word) => tooWide(word, grams)) ||
+      ].any((word) => tooWide(word, grams, _wordStyle(context))) ||
       showsEnergy &&
           tooWide(
             l10n.caloriesNutritionTableEnergy,
             '${number.format(_widestKcal)} ${l10n.caloriesUnitKcal}',
+            _energyStyle(context),
           );
 }
 
@@ -84,10 +84,19 @@ TextStyle _valueStyle(BuildContext context) => context
     .graphitRegularNumberOn(Theme.of(context).textTheme.titleLarge)!
     .copyWith(height: AppFoodLabel.headMacroLineHeight);
 
-TextStyle _wordStyle(BuildContext context) =>
-    Theme.of(context).textTheme.bodyMedium!.copyWith(
+TextStyle _wordStyle(BuildContext context) => Theme.of(context)
+    .textTheme
+    .labelMedium!
+    .copyWith(
       fontSize: AppFoodLabel.headSmallText,
-      fontWeight: FontWeight.w500,
+      height: AppFoodLabel.headMacroLineHeight,
+    );
+
+/// The word "Brennwert" of the energy row, heavier than the macro words.
+TextStyle _energyStyle(BuildContext context) =>
+    Theme.of(context).textTheme.titleSmall!.copyWith(
+      color: FoodLabelColors.of(context).ink,
+      fontSize: AppFoodLabel.headSmallText,
       height: AppFoodLabel.headMacroLineHeight,
     );
 
@@ -127,10 +136,7 @@ class EatHeadMacros extends StatelessWidget {
     // Rows stand closer together, so a head at large text stays whole.
     final top = asRows ? AppSpacing.xs : AppFoodLabel.headMacrosTop;
     final gap = asRows ? AppSpacing.xxs : AppSpacing.tight;
-    final energy = _wordStyle(context).copyWith(
-      color: FoodLabelColors.of(context).ink,
-      fontWeight: FontWeight.w700,
-    );
+    final energy = _energyStyle(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

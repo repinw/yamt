@@ -89,8 +89,6 @@ class InventoryCalorieBridgeFlow {
 
     return CalorieInventoryCreateContext(
       inventoryItemId: item.id,
-      foodFingerprint: item.resolvedFoodFingerprint,
-      globalFoodItemId: item.globalFoodItemId,
       inventoryAmountToRestore: stagedAmount ?? request.inventoryAmount,
       itemName: item.name,
       itemBrand: item.brand,
@@ -100,7 +98,6 @@ class InventoryCalorieBridgeFlow {
       portionBaseUnit: request.portionBaseUnit,
       portionCount: request.portionCount,
       portionLabel: request.portionLabel,
-      isPrivateFood: item.staysPrivate,
       countsUnweighedPieces: isUnweighed,
     );
   }
