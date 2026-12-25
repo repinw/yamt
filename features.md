@@ -684,7 +684,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   counted from a recipe's AI estimate is marked ("· Nährwerte geschätzt"). The
   TDEE is the one Fortschritt shows as its line, with training already in it;
   the daily value ("Tageswert") is the TDEE that the smoothed food and the
-  weight trend of the day give, before the TDEE's ramp-up and daily cap, and
+  weight trend of the day give, before the TDEE's daily cap, and
   only days with entries have one. The overview and the PDF tile show the
   average of both; the text for "Meine KI" explains the daily value and that
   training is part of the TDEE. Planned entries are
