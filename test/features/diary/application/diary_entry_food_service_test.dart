@@ -3,11 +3,8 @@ import 'package:mocktail/mocktail.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/application/diary_entry_food_service.dart';
-import 'package:yamt/features/inventory/application/'
-    'inventory_serving_suggestion_service.dart';
-import 'package:yamt/features/inventory/data/'
-    'global_food_serving_suggestion_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/own_serving_portion_repository.dart';
 import 'package:yamt/features/inventory/domain/food_fingerprint.dart';
 import 'package:yamt/features/inventory/domain/'
     'global_food_serving_suggestion.dart';
@@ -19,25 +16,35 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 class _Items extends Mock implements InventoryItemRepository;
 
-class _Servings implements GlobalFoodServingSuggestionRepository {
+class _Servings implements OwnServingPortionRepository {
   final saved = <({String fingerprint, double amount, String label})>[];
   final deleted = <({String fingerprint, String label})>[];
-  final read = <String>[];
+  final reads = <String>[];
   ({String? globalId, ConsumedUnit unit, DateTime at})? lastSave;
   Error? failure;
   List<ServingSizeSuggestion> own = const [];
 
   @override
-  Future<List<ServingSizeSuggestion>> readOwnPortions({
+  Future<List<ServingSizeSuggestion>> read({
     required String foodFingerprint,
   }) async {
     if (failure != null) throw failure!;
-    read.add(foodFingerprint);
+    reads.add(foodFingerprint);
     return own;
   }
 
   @override
-  Future<void> saveOwnPortion({
+  Future<List<ServingSizeSuggestion>> readCached({
+    required String foodFingerprint,
+  }) => read(foodFingerprint: foodFingerprint);
+
+  @override
+  Future<List<ServingSizeSuggestion>> readFromServer({
+    required String foodFingerprint,
+  }) => read(foodFingerprint: foodFingerprint);
+
+  @override
+  Future<void> save({
     required String foodFingerprint,
     required double amount,
     required ConsumedUnit unit,
@@ -51,32 +58,13 @@ class _Servings implements GlobalFoodServingSuggestionRepository {
   }
 
   @override
-  Future<void> deleteOwnPortion({
+  Future<void> delete({
     required String foodFingerprint,
     required String label,
   }) async {
     if (failure != null) throw failure!;
     deleted.add((fingerprint: foodFingerprint, label: label));
   }
-
-  @override
-  Future<GlobalFoodServingSuggestionSet> readSuggestions({
-    required String foodFingerprint,
-    String? globalFoodItemId,
-    int limit = 5,
-  }) async => const GlobalFoodServingSuggestionSet.empty();
-
-  @override
-  Future<void> recordSelection({
-    required String foodFingerprint,
-    required double amount,
-    required double totalAmount,
-    required ConsumedUnit unit,
-    required DateTime selectedAt,
-    String? globalFoodItemId,
-    String? label,
-    bool share = true,
-  }) async {}
 }
 
 final _now = DateTime(2026, 12, 12, 12);
@@ -123,7 +111,7 @@ void main() {
     servings = _Servings();
     service = DiaryEntryFoodService(
       items: items,
-      servings: InventoryServingSuggestionService(servings),
+      ownPortions: servings,
       now: () => _now,
     );
   });
@@ -177,7 +165,7 @@ void main() {
         label: 'Schüssel',
       );
 
-      expect(servings.read.single, item.resolvedFoodFingerprint);
+      expect(servings.reads.single, item.resolvedFoodFingerprint);
       expect(servings.saved.single.fingerprint, item.resolvedFoodFingerprint);
       expect(servings.deleted.single.fingerprint, item.resolvedFoodFingerprint);
       expect(servings.lastSave?.globalId, 'off-hafer');
@@ -201,7 +189,7 @@ void main() {
         label: 'Schüssel',
       );
 
-      expect(servings.read.single, fingerprint);
+      expect(servings.reads.single, fingerprint);
       expect(servings.saved.single.fingerprint, fingerprint);
       expect(servings.deleted.single.fingerprint, fingerprint);
       expect(servings.lastSave?.globalId, isNull);

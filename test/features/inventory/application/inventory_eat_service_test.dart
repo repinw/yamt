@@ -29,6 +29,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 
+import '../../../helpers/own_portions_test_support.dart';
 import '../../../helpers/recording_pending_consumption_store.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
@@ -101,18 +102,19 @@ class _RecordingServings implements GlobalFoodServingSuggestionRepository {
   /// Whether each recorded serving was shared with other users.
   final shares = <bool>[];
 
-  /// Only the portions the user named.
-  @override
-  Future<List<ServingSizeSuggestion>> readOwnPortions({
-    required String foodFingerprint,
-  }) async => const <ServingSizeSuggestion>[];
-
   @override
   Future<GlobalFoodServingSuggestionSet> readSuggestions({
     required String foodFingerprint,
     String? globalFoodItemId,
     int limit = 5,
   }) async => const GlobalFoodServingSuggestionSet.empty();
+
+  @override
+  Future<GlobalFoodServingSuggestionSet?> readCachedSuggestions({
+    required String foodFingerprint,
+    String? globalFoodItemId,
+    int limit = 5,
+  }) async => null;
 
   @override
   Future<void> recordSelection({
@@ -129,22 +131,6 @@ class _RecordingServings implements GlobalFoodServingSuggestionRepository {
     calls.add((amount: amount, unit: unit, label: label));
     shares.add(share);
   }
-
-  @override
-  Future<void> saveOwnPortion({
-    required String foodFingerprint,
-    required double amount,
-    required ConsumedUnit unit,
-    required String label,
-    required DateTime savedAt,
-    String? globalFoodItemId,
-  }) async {}
-
-  @override
-  Future<void> deleteOwnPortion({
-    required String foodFingerprint,
-    required String label,
-  }) async {}
 }
 
 final DateTime _now = DateTime.parse('2026-10-05T12:00:00Z');
@@ -262,6 +248,7 @@ _Harness _harness(
       firebaseAuthProvider.overrideWithValue(auth),
       clockProvider.overrideWithValue(() => _now),
       globalFoodServingSuggestionRepositoryProvider.overrideWithValue(learned),
+      noOwnPortions,
       ...overrides,
     ],
   );

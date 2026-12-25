@@ -20,6 +20,8 @@ import 'package:yamt/features/inventory/domain/'
     'global_food_serving_suggestion.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
+import '../../../helpers/own_portions_test_support.dart';
+
 // recordEaten: every way of eating a food remembers what was eaten, with the
 // portion it was counted in (K105 "Zuletzt", K110), unless it is a meal, a
 // recipe, a quick entry or pieces of an unknown weight.
@@ -46,6 +48,13 @@ class _Servings implements GlobalFoodServingSuggestionRepository {
   bool fails = false;
 
   @override
+  Future<GlobalFoodServingSuggestionSet?> readCachedSuggestions({
+    required String foodFingerprint,
+    String? globalFoodItemId,
+    int limit = 5,
+  }) async => null;
+
+  @override
   Future<void> recordSelection({
     required String foodFingerprint,
     required double amount,
@@ -70,32 +79,11 @@ class _Servings implements GlobalFoodServingSuggestionRepository {
   }
 
   @override
-  Future<List<ServingSizeSuggestion>> readOwnPortions({
-    required String foodFingerprint,
-  }) async => const [];
-
-  @override
   Future<GlobalFoodServingSuggestionSet> readSuggestions({
     required String foodFingerprint,
     String? globalFoodItemId,
     int limit = 5,
   }) async => const GlobalFoodServingSuggestionSet.empty();
-
-  @override
-  Future<void> saveOwnPortion({
-    required String foodFingerprint,
-    required double amount,
-    required ConsumedUnit unit,
-    required String label,
-    required DateTime savedAt,
-    String? globalFoodItemId,
-  }) async {}
-
-  @override
-  Future<void> deleteOwnPortion({
-    required String foodFingerprint,
-    required String label,
-  }) async {}
 }
 
 final _now = DateTime(2026, 12, 12, 12);
@@ -105,7 +93,11 @@ InventoryEatService _service(_Servings servings) => InventoryEatService(
   commitStore: _Commit(),
   pendings: _Pendings(),
   planner: _Planner(),
-  servings: InventoryServingSuggestionService(servings, logger: _noLog),
+  servings: InventoryServingSuggestionService(
+    servings,
+    emptyOwnPortions(),
+    logger: _noLog,
+  ),
   userId: 'user-1',
   followIcon: (_) {},
   clock: () => _now,

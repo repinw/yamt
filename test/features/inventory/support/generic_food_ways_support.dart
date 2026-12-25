@@ -41,6 +41,7 @@ import '../../../helpers/direct_diary_eat_harness.dart'
     show DirectDiaryEatApp, pumpDirectDiaryEat;
 import '../../../helpers/fake_barcode_sources.dart'
     show FakeGlobalBarcodeCandidateRepository;
+import '../../../helpers/own_portions_test_support.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 import '../../product_search_hub/support/fake_product_search_sources.dart';
 import '../../scanner/acceptance/acceptance_harness.dart'
@@ -64,18 +65,19 @@ class RecordingServings implements GlobalFoodServingSuggestionRepository {
   Iterable<({String fingerprint, double amount, bool share})> get shared =>
       calls.where((call) => call.share);
 
-  /// Only the portions the user named.
-  @override
-  Future<List<ServingSizeSuggestion>> readOwnPortions({
-    required String foodFingerprint,
-  }) async => const <ServingSizeSuggestion>[];
-
   @override
   Future<GlobalFoodServingSuggestionSet> readSuggestions({
     required String foodFingerprint,
     String? globalFoodItemId,
     int limit = 5,
   }) async => const GlobalFoodServingSuggestionSet.empty();
+
+  @override
+  Future<GlobalFoodServingSuggestionSet?> readCachedSuggestions({
+    required String foodFingerprint,
+    String? globalFoodItemId,
+    int limit = 5,
+  }) async => null;
 
   @override
   Future<void> recordSelection({
@@ -90,22 +92,6 @@ class RecordingServings implements GlobalFoodServingSuggestionRepository {
   }) async {
     calls.add((fingerprint: foodFingerprint, amount: amount, share: share));
   }
-
-  @override
-  Future<void> saveOwnPortion({
-    required String foodFingerprint,
-    required double amount,
-    required ConsumedUnit unit,
-    required String label,
-    required DateTime savedAt,
-    String? globalFoodItemId,
-  }) async {}
-
-  @override
-  Future<void> deleteOwnPortion({
-    required String foodFingerprint,
-    required String label,
-  }) async {}
 }
 
 /// Everything that other users read: the shared catalog, the barcode records
@@ -139,6 +125,7 @@ class WhatOthersRead {
         globalFoodServingSuggestionRepositoryProvider.overrideWithValue(
           servings,
         ),
+        noOwnPortions,
       ],
     );
     _direct = app;
@@ -151,6 +138,7 @@ class WhatOthersRead {
     globalFoodItemRepositoryProvider.overrideWithValue(catalog),
     globalBarcodeCandidateRepositoryProvider.overrideWithValue(barcodes),
     globalFoodServingSuggestionRepositoryProvider.overrideWithValue(servings),
+    noOwnPortions,
   ];
 
   List<GlobalFoodItem> get _catalogWrites => switch (_direct) {

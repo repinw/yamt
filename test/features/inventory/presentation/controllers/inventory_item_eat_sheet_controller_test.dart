@@ -18,6 +18,8 @@ import 'package:yamt/features/inventory/presentation/controllers/'
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_item_eat_sheet_result.dart';
 
+import '../../../../helpers/own_portions_test_support.dart';
+
 final _now = DateTime(2026, 5, 13, 12, 30);
 
 const _nutrition = GlobalFoodNutrition(
@@ -47,12 +49,6 @@ class _FakeSuggestionRepository
       const GlobalFoodServingSuggestionSet.empty();
   final recorded = <({double amount, String? label})>[];
 
-  /// Only the portions the user named.
-  @override
-  Future<List<ServingSizeSuggestion>> readOwnPortions({
-    required String foodFingerprint,
-  }) async => const <ServingSizeSuggestion>[];
-
   @override
   Future<GlobalFoodServingSuggestionSet> readSuggestions({
     required String foodFingerprint,
@@ -61,6 +57,13 @@ class _FakeSuggestionRepository
   }) async {
     return suggestions;
   }
+
+  @override
+  Future<GlobalFoodServingSuggestionSet?> readCachedSuggestions({
+    required String foodFingerprint,
+    String? globalFoodItemId,
+    int limit = 5,
+  }) async => null;
 
   @override
   Future<void> recordSelection({
@@ -75,22 +78,6 @@ class _FakeSuggestionRepository
   }) async {
     recorded.add((amount: amount, label: label));
   }
-
-  @override
-  Future<void> saveOwnPortion({
-    required String foodFingerprint,
-    required double amount,
-    required ConsumedUnit unit,
-    required String label,
-    required DateTime savedAt,
-    String? globalFoodItemId,
-  }) async {}
-
-  @override
-  Future<void> deleteOwnPortion({
-    required String foodFingerprint,
-    required String label,
-  }) async {}
 }
 
 const ({
@@ -126,6 +113,7 @@ _setUp(
       globalFoodServingSuggestionRepositoryProvider.overrideWithValue(
         repository ?? _FakeSuggestionRepository(),
       ),
+      noOwnPortions,
     ],
   );
   addTearDown(container.dispose);

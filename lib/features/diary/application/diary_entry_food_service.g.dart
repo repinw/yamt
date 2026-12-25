@@ -59,4 +59,4 @@ final class DiaryEntryFoodServiceProvider
 }
 
 String _$diaryEntryFoodServiceHash() =>
-    r'7b94eb1577b75d713403566d45a0dfa9feb013e8';
+    r'af05197d3cf0eb9bd1ae08283e1a325c56bee575';

@@ -7,6 +7,7 @@ import 'package:yamt/features/inventory/data/'
     'firestore_global_food_serving_suggestion_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'global_food_serving_suggestion_repository.dart';
+import 'package:yamt/features/inventory/data/own_serving_portion_repository.dart';
 import 'package:yamt/features/inventory/domain/food_fingerprint.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
@@ -42,9 +43,13 @@ Future<OfflinePhoneFirestore> _phoneWithMemory(WidgetTester tester) async {
     firestore: phone.server,
     currentUserId: _user,
   );
+  final own = OwnServingPortionRepository(
+    firestore: phone.server,
+    currentUserId: _user,
+  );
   final at = DateTime(2026, 12, 20, 12);
   for (final (label, grams) in [('Löffel', 15.0), ('Schüssel', 250.0)]) {
-    await repository.saveOwnPortion(
+    await own.save(
       foodFingerprint: _skyrFingerprint,
       amount: grams,
       unit: ConsumedUnit.grams,
@@ -82,6 +87,9 @@ Future<VorratAcceptance> _openPage(
           firestore: phone,
           currentUserId: _user,
         ),
+      ),
+      ownServingPortionRepositoryProvider.overrideWithValue(
+        OwnServingPortionRepository(firestore: phone, currentUserId: _user),
       ),
       appVersionProvider.overrideWithValue(const AsyncData('1.0.0+1')),
     ],

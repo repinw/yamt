@@ -8,6 +8,8 @@ import 'package:yamt/features/inventory/domain/'
     'global_food_serving_suggestion_repository_contract.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
+import '../../../helpers/own_portions_test_support.dart';
+
 typedef _RecordCall = ({
   String foodFingerprint,
   String? globalFoodItemId,
@@ -26,12 +28,6 @@ class _FakeGlobalFoodServingSuggestionRepository
       <({String foodFingerprint, String? globalFoodItemId, int limit})>[];
   final recordCalls = <_RecordCall>[];
 
-  /// Only the portions the user named.
-  @override
-  Future<List<ServingSizeSuggestion>> readOwnPortions({
-    required String foodFingerprint,
-  }) async => const <ServingSizeSuggestion>[];
-
   @override
   Future<GlobalFoodServingSuggestionSet> readSuggestions({
     required String foodFingerprint,
@@ -45,6 +41,13 @@ class _FakeGlobalFoodServingSuggestionRepository
     ));
     return nextSuggestions;
   }
+
+  @override
+  Future<GlobalFoodServingSuggestionSet?> readCachedSuggestions({
+    required String foodFingerprint,
+    String? globalFoodItemId,
+    int limit = 5,
+  }) async => null;
 
   @override
   Future<void> recordSelection({
@@ -70,22 +73,6 @@ class _FakeGlobalFoodServingSuggestionRepository
       label: label,
     ));
   }
-
-  @override
-  Future<void> saveOwnPortion({
-    required String foodFingerprint,
-    required double amount,
-    required ConsumedUnit unit,
-    required String label,
-    required DateTime savedAt,
-    String? globalFoodItemId,
-  }) async {}
-
-  @override
-  Future<void> deleteOwnPortion({
-    required String foodFingerprint,
-    required String label,
-  }) async {}
 }
 
 InventoryItem _item() {
@@ -111,7 +98,10 @@ void main() {
           label: 'Slice',
         ),
       );
-    final service = InventoryServingSuggestionService(repository);
+    final service = InventoryServingSuggestionService(
+      repository,
+      emptyOwnPortions(),
+    );
 
     final suggestions = await service.readSuggestions(_item(), limit: 3);
 
@@ -125,7 +115,10 @@ void main() {
     'recordSelection delegates explicit identifiers and portion data',
     () async {
       final repository = _FakeGlobalFoodServingSuggestionRepository();
-      final service = InventoryServingSuggestionService(repository);
+      final service = InventoryServingSuggestionService(
+        repository,
+        emptyOwnPortions(),
+      );
       final selectedAt = DateTime.parse('2026-04-10T10:00:00.000Z');
 
       await service.recordSelection(
@@ -170,6 +163,7 @@ void main() {
 
     final service = InventoryServingSuggestionService(
       repository,
+      emptyOwnPortions(),
       logger: logger,
     );
 

@@ -172,7 +172,7 @@ List<Override> detailsOverrides({EatMemory? memory}) {
   addTearDown(settings.dispose);
   return [
     calorieSettingsRepositoryProvider.overrideWithValue(settings),
-    (memory ?? EatMemory()).provide,
+    ...(memory ?? EatMemory()).provide,
   ];
 }
 

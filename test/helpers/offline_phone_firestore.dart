@@ -63,6 +63,10 @@ class OfflinePhoneFirestore extends Fake implements FirebaseFirestore {
     }
   }
 
+  /// When set, a read of one document from the cache fails with this code
+  /// (such as `permission-denied`) in place of the cache's own answer.
+  String? cacheDocumentErrorCode;
+
   /// How many reads without a source were started while not online.
   int serverReadsWhileOffline = 0;
 
@@ -244,6 +248,14 @@ class _Document extends Fake
     GetOptions? options,
   ]) async {
     if (options?.source == Source.cache) {
+      final failure = phone.cacheDocumentErrorCode;
+      if (failure != null) {
+        throw FirebaseException(
+          plugin: 'cloud_firestore',
+          code: failure,
+          message: 'Failed to get document from cache.',
+        );
+      }
       final cached = await cache.get();
       if (!cached.exists) {
         throw FirebaseException(

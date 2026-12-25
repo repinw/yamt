@@ -423,7 +423,7 @@ void main() {
         hits: [
           hit('Apfel', brand: 'Vergro', serving: 90, nutrition: fullLabel(58)),
         ],
-        moreOverrides: [memory.provide],
+        moreOverrides: [...memory.provide],
       );
       await typeSearch(tester, 'Apfel');
       await collect(tester, 'Vergro');

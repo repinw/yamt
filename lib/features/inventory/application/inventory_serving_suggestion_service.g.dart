@@ -63,7 +63,7 @@ final class InventoryServingSuggestionServiceProvider
 }
 
 String _$inventoryServingSuggestionServiceHash() =>
-    r'5276f69f1d2f39a0c93c62aa13903dccb0fd66e9';
+    r'65b160769614e2bbce9dd3a326b813d6a18c8034';
 
 /// What is known of [item] for its eat page. The page's opener reads it
 /// before the page shows, so the page starts right from its first frame and
