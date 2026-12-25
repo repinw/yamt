@@ -140,6 +140,95 @@ void main() {
     expect(loaded?.budgetDetails?.previousDays, isEmpty);
   });
 
+  group('DiaryBalanceCardData', () {
+    final selectedDay = DateTime(2026, 4, 27);
+    final now = selectedDay.add(const Duration(hours: 12));
+
+    test('a loaded day counts, with the carryover in its target', () async {
+      final data = await _resolveBalanceData(
+        selectedDay: selectedDay,
+        now: now,
+        runState: const BurnWeekRunState.initial().copyWith(
+          currentWeekStartDayKey: localDayKey(selectedDay),
+          runWeekNumber: 2,
+        ),
+        weekOverview: _weekOverview(
+          selectedDay: selectedDay,
+          flexibleGoalKcal: 2300,
+        ),
+      );
+
+      expect(data.day, selectedDay);
+      expect(data.counts, isTrue);
+      expect(data.isPauseDay, isFalse);
+      expect(data.daily, same(data.loadedMetrics!.daily));
+      expect(data.daily.targetKcal, 2300);
+    });
+
+    test('a pause day counts and is a pause day', () async {
+      final data = await _resolveBalanceData(
+        selectedDay: selectedDay,
+        now: now,
+        runState: const BurnWeekRunState.initial().copyWith(
+          currentWeekStartDayKey: localDayKey(selectedDay),
+          runWeekNumber: 2,
+        ),
+        weekOverview: _weekOverview(
+          selectedDay: selectedDay,
+          lastDayIsPause: true,
+        ),
+      );
+
+      expect(data.counts, isTrue);
+      expect(data.isPauseDay, isTrue);
+    });
+
+    test(
+      'a practice day does not count and has the goal without carryover',
+      () async {
+        final data = await _resolveBalanceData(
+          selectedDay: selectedDay,
+          now: now,
+          runState: const BurnWeekRunState.initial(),
+          weekOverview: _weekOverview(
+            selectedDay: selectedDay,
+            flexibleGoalKcal: 1500,
+            goalStartsInFuture: true,
+            nextGoalStartDate: addLocalDays(selectedDay, 2),
+            futureGoalKcal: 2150,
+          ),
+        );
+
+        expect(data.day, selectedDay);
+        expect(data.counts, isFalse);
+        expect(data.isPauseDay, isFalse);
+        expect(data.daily, same(data.practiceDay!.daily));
+        expect(data.daily.targetKcal, 2150);
+      },
+    );
+
+    test('a day before a restart does not count and has the goal without '
+        'carryover', () async {
+      final data = await _resolveBalanceData(
+        selectedDay: selectedDay,
+        now: now,
+        runState: const BurnWeekRunState.initial().copyWith(
+          currentWeekStartDayKey: localDayKey(addLocalDays(selectedDay, 1)),
+        ),
+        weekOverview: _weekOverview(
+          selectedDay: selectedDay,
+          flexibleGoalKcal: 2300,
+        ),
+      );
+
+      expect(data.day, selectedDay);
+      expect(data.counts, isFalse);
+      expect(data.isPauseDay, isFalse);
+      expect(data.daily, same(data.scheduledRestart!.daily));
+      expect(data.daily.targetKcal, 2000);
+    });
+  });
+
   group('diaryDayBudgetKcal', () {
     final day = DateTime(2026, 11, 13);
 

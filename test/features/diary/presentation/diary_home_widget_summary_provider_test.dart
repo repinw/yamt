@@ -3,9 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
+import 'package:yamt/features/calories/application/calorie_week_overview_models.dart';
 import 'package:yamt/features/calories/application/diary_today_provider.dart';
+import 'package:yamt/features/calories/domain/burn_week_run_state.dart';
 import 'package:yamt/features/diary/application/diary_nutrition_bars_data.dart';
 import 'package:yamt/features/diary/domain/diary_macro_targets.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_balance_card_provider.dart';
 import 'package:yamt/features/diary/presentation/controllers/'
     'diary_day_dashboard_controller.dart';
 import 'package:yamt/features/diary/presentation/'
@@ -95,5 +98,39 @@ void main() {
     container.read(diaryTodayProvider.notifier).refresh();
 
     expect(sub.read()!.eatenKcal, 300);
+  });
+
+  test('on a day before a scheduled restart it shows the target of the card, '
+      'without the carryover', () {
+    final base = diaryWeekOverviewForTest(selectedDay: normalizedDay);
+    final week = CalorieWeekOverview(
+      isPreviousDayClosed: base.isPreviousDayClosed,
+      days: base.days,
+      totalConsumedKcal: base.totalConsumedKcal,
+      totalGoalKcal: base.totalGoalKcal,
+      remainingKcal: base.remainingKcal,
+      balanceStartDate: base.balanceStartDate,
+      carryoverBeforeTodayKcal: 300,
+      todayFlexibleGoalKcal: 2300,
+      goalStartsInFuture: false,
+      nextGoalStartDate: null,
+      futureGoalKcal: null,
+    );
+    final container = containerWith(
+      diaryDashboardLoadedStateForTest(
+        selectedDay: normalizedDay,
+        weekOverview: week,
+        runState: const BurnWeekRunState.initial().copyWith(
+          currentWeekStartDayKey: localDayKey(nextLocalDay(normalizedDay)),
+        ),
+      ),
+    );
+
+    final summary = container.read(diaryHomeWidgetSummaryProvider)!;
+    final card = container.read(diaryBalanceCardProvider(normalizedDay))!;
+
+    expect(card.scheduledRestart, isNotNull);
+    expect(summary.targetKcal, card.daily.targetKcal);
+    expect(summary.targetKcal, 2000);
   });
 }

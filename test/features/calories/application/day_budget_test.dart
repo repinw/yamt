@@ -141,4 +141,33 @@ void main() {
     expect(isPracticeDay(week: week, day: tomorrow), isFalse);
     expect(dayGoalKcal(week), 2000);
   });
+
+  group('dayTargetKcal', () {
+    test('a normal day is the goal with the carryover', () {
+      expect(dayTargetKcal(_week(day: _today)), 2300);
+    });
+
+    test(
+      'a practice day is the goal of the later start, without carryover',
+      () {
+        final week = _week(
+          day: _today,
+          carryoverKcal: 300,
+          nextGoalStartDate: tomorrow,
+          futureGoalKcal: 1800,
+        );
+
+        expect(dayTargetKcal(week), 1800);
+      },
+    );
+
+    test(
+      'a day before a restart is the goal of the day, without carryover',
+      () {
+        final week = _week(day: _today);
+
+        expect(dayTargetKcal(week, isBeforeRestart: true), 2000);
+      },
+    );
+  });
 }
