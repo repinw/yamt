@@ -17,6 +17,10 @@ import 'package:yamt/features/inventory/domain/prepared_meal_rows.dart';
 /// [PreparedMealItemInput.componentIndex] first), and so keeps that food's
 /// row; an input with no food left to continue, or marked
 /// [PreparedMealItemInput.isNewFood], is a new food.
+///
+/// A food that [currentMeal] holds and that was made only for a cooking
+/// (`InventoryItem.neverStocked`) takes nothing from [nextItems], whatever its
+/// new amount, and needs no item there.
 List<PreparedMealComponent> buildEditedComponents({
   required List<InventoryItem> nextItems,
   required PreparedMeal currentMeal,
@@ -57,18 +61,24 @@ PreparedMealComponent _buildEditedComponent({
     );
   }
 
-  final inventoryItem = findInventoryItem(nextItems, input.itemId);
-  final amountToReserve = remainingPreparedMealShareAmount(
-    usedAmount: input.usedAmount,
-    totalPortions: totalPortions,
-    remainingPortions: remainingPortions,
-  );
-  reserveInventoryAmount(
-    nextItems: nextItems,
-    item: inventoryItem,
-    itemId: input.itemId,
-    amount: amountToReserve,
-  );
+  // All that is known of a food made only for a cooking is its snapshot.
+  final madeUp = switch (existingComponent?.sourceItemSnapshot) {
+    final snapshot? when snapshot.neverStocked => snapshot,
+    _ => null,
+  };
+  final inventoryItem = madeUp ?? findInventoryItem(nextItems, input.itemId);
+  if (madeUp == null) {
+    reserveInventoryAmount(
+      nextItems: nextItems,
+      item: inventoryItem,
+      itemId: input.itemId,
+      amount: remainingPreparedMealShareAmount(
+        usedAmount: input.usedAmount,
+        totalPortions: totalPortions,
+        remainingPortions: remainingPortions,
+      ),
+    );
+  }
 
   if (existingComponent != null && input.manualNutrition == null) {
     return _scaleExistingComponent(existingComponent, input.usedAmount);
