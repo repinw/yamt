@@ -38,15 +38,19 @@ diary-facing Burn Week and weekly check-in composition.
 - `presentation/diary_entry_details_page.dart` (`DiaryEntryDetailsPage`,
   routed at `AppRoutes.homeCaloriesEntryDetailsPath`) shows one logged entry
   in the food label look of the Inventory eat page: header, nutrition label
-  for the eaten amount, and the amount ruler. The confirm button saves a
-  changed amount and closes the page; a move to another meal or day, "log
+  for the eaten amount, and the amount in a dock above the keyboard: number,
+  portion list, the bin, and the main button (`diaryEntryDockAmount`, built
+  on Inventory's `EatDockAmount`). The page opens with the keyboard closed.
+  The main button saves a changed amount and closes the page; a move to another meal or day, "log
   again", and remove save at once, each with an undo. Changes run through
   `DiaryEntryDetailsFlow`; a changed amount goes through the Inventory
   `InventoryEntryAmountService`, so the stock follows in the same write.
   Remove runs through `DiaryEntryDeleteFlow`, which asks whether an entry
   that took stock gives it back to the Vorrat. Both use
-  `DiaryEntryChangeController`. Bundles (prepared meals and combined foods) show their foods
-  instead of the ruler.
+  `DiaryEntryChangeController`. Bundles (prepared meals and combined foods)
+  show their foods and have no dock. The plan page (`DiaryPlanDetailsPage`)
+  uses the same dock without the bin. Both pages put the picture in the top
+  right corner, as the eat page does.
 - `presentation/widgets/diary_meal_group/` and
   `presentation/widgets/diary_meals_section.dart` draw the food list tile in
   its views (#1015): "Liste" (meal headings and rows) and "Balken" (the

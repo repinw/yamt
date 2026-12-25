@@ -590,6 +590,12 @@ Sources used below:
 Out of scope: planning a recipe from the cookbook (not an eat page); the path
 "Auch planen für…" on the detail page of a planned entry.
 
+Changed 2026-12-23 (section "Essen-Seite: Menge sofort offen", K101–K119):
+K29–K47 stay as they are. The boards of that redesign draw "Planen" without
+its arrow; the arrow stays all the same (Summary 2026-12-23, confirmed "sonst
+passt es"). "Planen" now stands at the right end of the top row, over the
+product photo (K115).
+
 ### K29 – The plan button is split into "Planen" and an arrow
 Source: user 2026-12-09 (a); mock B.
 Given: I open the eat page of "Haferflocken" from the Vorrat; the top shows
@@ -1098,6 +1104,7 @@ The brand line above the name stays one line and may end with "…" (User 2026-1
 Must not: the name cut after two lines; the page overflowing.
 Not covered: a single word longer than the line may still break inside the word; that goes to the later tile and word-break rework (User 2026-12-19, "Zum Kachel-Umbau").
 Note for building: the look baseline count of the eat page header for "look-name-ellipsis" goes down from 2 to 1 (only the brand keeps its "…").
+Changed 2026-12-23 (K115): the name no longer stands beside the image; it stands large on the left, under the top row, and the photo sits in the top right corner. The brand no longer has a line above the name; it moves into the small line under the name, "Milbona · 320 g im Vorrat". In that line the brand may still end with "…"; the stock part ("320 g im Vorrat") stays whole. The rule "every word of the name, no '…'" holds unchanged for every row of the table above (on the diary page see diary AM5).
 
 ### K59 (Look): The day and meal pill at the top shows its whole text
 Source: phone test 2026-12-19 (text size 2.0, diary entry details page: "Heute · Mittagessen" showed as "Heute · Mit…"); User 2026-12-17, "A: ganz zeigen" (dates never split); User 2026-12-19, "mach mal".
@@ -1117,6 +1124,8 @@ Decided after review (session decision 2026-12-19, confirmed by the orchestrator
 - Not covered: when I pick a later day on the eat page, the pill text itself changes; then the top row may change its height once. No space is kept for a hidden "Planen" there.
 - At text size 1.0 the top row stays one row when "Planen" goes away.
 Note for building: the look baseline count of the day and meal pill for "look-name-ellipsis" goes down from 1 to 0 (the entry goes).
+Changed 2026-12-23 (K115): the pill now stands on the left, right after the close button ("Heute - snack wandert nach oben links neben x", user 2026-12-23); "Planen" stands at the right end of the row. The rules above stay. When "Planen" moves under the pill at large text, it lies over the product photo in the corner.
+Phone only: whether "Planen" stays easy to read and to hit over a real product photo, also when it has moved under the pill.
 
 ## Rückfrage vor Datenverlust (Issue: #1091)
 
@@ -1200,6 +1209,7 @@ Then:
 - Decided layout (session proposal 2026-12-21, user may object): label and values stand side by side as today whenever everything fits whole. When it does not, the whole table switches at once: each label (and the title) gets its own full-width line, with the values (and column headers) right-aligned in their columns under it. All rows of one table use the same arrangement, so values stay under their column header.
 - At text size 1.0 the table looks as it does today (label and values side by side, same columns).
 - While I change the amount (ruler or field), the arrangement and the height of the table stay the same, so the ruler does not jump under my finger. Values up to four digits before the comma count; text size 1.0 stays as today. Source: review of #1100, session proposal 2026-12-22, user may object.
+  Changed 2026-12-23: the eat page and the diary pages have no ruler any more (K101). The rule stays for typing: while I type the amount or pick a portion, the arrangement and the height of the table stay the same, so the page above the keyboard does not jump. Source: proposal 2026-12-23, user may object.
 Not covered: the input table of the quick entry form; hyphenation (#1068).
 
 ### K97 (Look): The nutrition table shows a gram value with at most one decimal
@@ -1988,213 +1998,633 @@ Source of the last two rows: proposal 2026-12-22 (coordinator), user may object;
 and the receipt line already names what is missing.
 Must not: a new question for the amount in the review step.
 
-## Anders teilen (#321, Paket 2)
+## Essen-Seite: Menge sofort offen, ohne Regler (2026-12-23)
 
-Sources:
+The eat page loses its ruler. A tap on a food opens the amount at once: a
+number and a portion list sit directly above the keyboard, with the main
+button. The photo moves into the top right corner.
 
-- **User 2026-12-16** (walk through, #323): "Essseite: Nachträglich in 3
-  statt 4 Portionen teilen geht nicht"; "in 3 portionen teilen statt 4".
-- **User 2026-12-23** through the session of the eat page ("Ja, dorthin"):
-  in the redesigned eat page, "Anders teilen" is the last row of the
-  meal's portion list.
-- **User 2026-12-23** ("Ja, immer Portion"): the word is "Portion".
-- **Mocks** on the canvas "Kochen und Fertig"
-  (https://claude.ai/artifact/7ShQM8fZP9z4g6tWaJBaEa): `Durchlauf` and
-  `W8` (they win), then `Teilen`.
-- **Proposal 2026-12-23, user may object** (the session of package 2 and
-  this criteria run): the sheet shows grams (when known), kcal and macros
-  per new portion; whole numbers from 1; plans keep their kcal and macros;
-  until the redesigned eat page lands, the row stands in the card
-  "Mahlzeit"; afterwards the eat page's amount is 1 portion again; and the
-  further points marked on each criterion.
-- **Decision of the orchestrator with the session of package 2,
-  2026-12-23** (proposal 2026-12-23, user may object): the row shows only
-  while every portion of the meal is still there. Once a portion or a part
-  of one is gone (eaten or thrown away), it is gone; when the last missing
-  amount comes back (its diary entry is deleted), it is there again.
+Sources used below:
 
-Why only while every portion is there: after eating, a deleted entry could
-give back the right food only with a new stored field, which older app
-versions would misread, or with a second meal for the rest. A second meal
-cannot carry the open plans of other household members, because only
-their owner can read or change planned entries. Splitting after eating
-needs its own decision by the user.
+- **User 2026-12-22**: "raus mit dem balken und die gramm und portion angabe
+  soll sofort sich öffnen. also nutzer drückt auf apfel und sofort springt
+  die eingabe für gramm/portion auf."
+- **User 2026-12-23** = the lines marked ENTSCHIEDEN in the decision notes
+  `essen-seite-mocks/entscheidungen.md` (side session notes
+  local_1944b9ec…; later lines override earlier ones):
+  - photo: "Foto 1, Ecke" (photo flush in the top right corner, name left);
+  - top row: "Heute - snack wandert nach oben links neben x";
+  - keyboard: from the search at once; from the Vorrat "ja dort sofort weil
+    man meistens essen will"; from the diary "oder doch besser nein, also
+    bei nur ansehen wie aus dem tagebuch nicht";
+  - cooked meals: "ja genauso" (same input, portion, and grams when weighed);
+  - ingredients and actions may lie behind the open keyboard: "Ja, passt so";
+  - new portion as drawn, the old link goes: "Ja, so";
+  - "Anders teilen" as the last row of a meal's portion list: "Ja, dorthin";
+  - bin: "mülleimer auch mit tastatur" (always left of the main button, only
+    where it exists today: a Vorrat item and a diary entry);
+  - picture: "bildplazierung müssen wir im handytest ansehen später".
+- **Summary 2026-12-23** = the session's summary of everything else in the
+  notes, confirmed by the user with "sonst passt es" (2026-12-23): the number
+  is selected on opening and typing replaces it; the count wheel "0,5 / 1 ×"
+  goes; the smallest portion is the start; "Nur noch 97 g da" under too much
+  typed, with the main button locked; foods newly picked from the search are
+  never limited; the arrow of "Planen" stays; design D (number, portion list
+  that opens, main button, docked above the keyboard).
+- **Boards** of design D on the canvas "Essen-Seite: Menge sofort offen"
+  (`essen-seite-mocks/project`, texts in `gen.py`): F1 (photo in the corner,
+  dark, long name), F2 (light), F3 (no photo, icon), G1 (large text), G2
+  (large text, light, no photo), G3 (from the diary, keyboard closed), G4
+  (more typed than there is), H1–H3 (cooked meal), H4 (food, keyboard
+  closed, actions), N1–N4 (adding a portion; their round picture is old and
+  does not count). Boards A, B, C, E, Kopf 1–5, F4 and F5 were rejected and
+  are not sources. Only what these boards show counts, not every line of
+  `gen.py`.
+- **#940, 2026-12-23** = the agreement with the new search
+  (`suche-940/fuer-essen-seite.md`): ways in from the search (S12, S55), the
+  saved amount always in g or ml plus the counted portion, start with the
+  smallest portion as the plus does.
+- **#321, 2026-12-23** = the agreement with the session "Kochen und Fertig":
+  it builds the window "Anders teilen", its calculation and its saving; the
+  eat page only offers the row; afterwards the amount is 1 portion again.
+- **#1062, 2026-12-23** = the phone test finding: oil and milk without a
+  package size show "Je 100 g" instead of per 100 ml.
+- **Answers 2026-12-23** = the user's answers to the three questions of the
+  first draft (end of `entscheidungen.md`):
+  - start: "Ja, zuletzt" (the page starts with the amount eaten last; the
+    smallest portion only for a food never eaten; search and Vorrat);
+  - piece weight: "Ja, dort" (an unknown weight per piece is entered through
+    "+ Neue Portion", e.g. "Stück" with 60 g; no field of its own; until
+    then the main button shows no kcal);
+  - packages: "Ja, in die Liste" ("¼ Packung 125 g", "½ Packung 250 g",
+    "Packung 500 g" are rows of the portion list; the counter "Packungen −
+    1 +" and the marks go).
+- **K82–K87** = the criteria of "Anders teilen" by session #321 on branch
+  feat/321-cooking-and-finish (decision with the orchestrator 2026-12-23,
+  user may object): the row shows only while every portion is there, not in
+  the pot, not for meals served in pieces; and not while a recipe row of the
+  meal is open (#321, 2026-12-23). K82–K87 are not in this file on this
+  branch yet; they come with #321.
+- **Search criteria** = `lib/features/product_search_hub/CRITERIA.md` on
+  this branch (#940): K29 (a row tap opens the page), K52 (while collecting
+  the page says "Hinzufügen"), K62 (an amount typed with the food).
+- **Input fields 2026-12-23** = the user's choice for input fields app-wide
+  ("1, gefüllt", notes `eingabefelder-1021/entscheidungen.md`): filled,
+  corners 12, a fine line, green with focus, red with an error; it holds for
+  the new eat page too. **Finding 2026-12-24** (the user, in the orchestrator's
+  go): in light mode the fill must stand out clearly from the background.
+- **Macro order 2026-12-23** (user): fat, carbs and protein stand app-wide in
+  that order, after kcal. No criterion of this section lists macros; the
+  nutrition table keeps its rows.
 
-The example meal, unless a criterion says otherwise: "Hack-Spitzkohl-
-Pfanne mit Reis" in the Vorrat, cooked as 4 portions, 1892 g in all, with
-1952 kcal, 64 g fat, 208 g carbs and 136 g protein (473 g and 488 kcal,
-16 g, 52 g, 34 g per portion). Macros stand in the order fat, carbs,
-protein (user 2026-12-23, K83).
+Words used below: the **dock** is the block with the number, the portion
+list and the buttons; it sits directly above the keyboard, and at the bottom
+of the page when the keyboard is closed. The **portion list** is the field
+right of the number that opens a list upwards.
 
-### K82 – "Anders teilen" is a row of the meal
-Source: user 2026-12-23 ("Ja, dorthin"); mocks `Durchlauf`, `W8`; the
-place before the redesign, and which meals have it: proposal 2026-12-23,
-user may object.
-| The eat page               | Where "Anders teilen" stands                                   |
-| -------------------------- | -------------------------------------------------------------- |
-| before its redesign        | a row in the card "Mahlzeit" of the meal's page                |
-| after its redesign         | the last row of the meal's portion list, under the rows for one portion and for everything; their texts are in K111 |
-Every way a meal in portions comes into the Vorrat:
-| How the meal came into the Vorrat                                    | "Anders teilen"                          |
-| -------------------------------------------------------------------- | ---------------------------------------- |
-| cooked in the Kochmodus from a recipe, one meal                      | yes                                      |
-| cooked in the Kochmodus, two pots, two meals                         | yes, on each meal for itself             |
-| free cooking in the Kochmodus                                        | yes                                      |
-| a Vorlage put in the pot, then "Gekocht" with its portions           | yes, after "Gekocht"                     |
-| foods combined and kept as a meal in the pot, then "Gekocht"         | yes, after "Gekocht"                     |
-| any of these, still in the pot (before "Gekocht")                    | no                                       |
-| any of these, served in pieces ("6 Stück")                           | no (proposal 2026-12-23)                 |
-| any of these, nothing left                                           | no                                       |
-| any of these, with open ingredient rows (its nutrition is not known yet) | no; once every row is filled or left out, yes (proposal 2026-12-23, user may object: such a meal cannot be eaten either, and the sheet would show too few kcal) |
-And, for every row with "yes", by what is still there (decision
-2026-12-23; proposal 2026-12-23, user may object):
-| The meal now                                                         | "Anders teilen" |
-| -------------------------------------------------------------------- | --------------- |
-| all 4 portions there                                                 | yes             |
-| 1 portion eaten (from the eat page, "Mahlzeit ins Tagebuch", or an accepted plan) | no  |
-| half a portion eaten                                                 | no              |
-| 1 portion thrown away ("Wegwerfen", K75)                             | no              |
-| 1 portion eaten, then its diary entry deleted, so all 4 are back     | yes             |
-| 1 portion eaten by another member of the household                   | no              |
-| all 4 there, a plan of 1 portion made (plans take nothing)           | yes             |
-| all 4 there, the pot weighed again ("Gewicht ändern")                | yes             |
+Pages in scope: the eat page of a Vorrat item, of a cooked meal from the
+Vorrat, of a food from the search (brand, generic food, own pack), and the
+KI estimate page. The diary entry page and the plan page in the diary are in
+`lib/features/diary/CRITERIA.md`, section "Essen-Seite aus dem Tagebuch"
+(AM1–AM5).
 
-### K83 – The sheet "Anders teilen" shows each new portion
-Source: user 2026-12-16 ("in 3 portionen teilen statt 4"); mocks
-`Durchlauf`, `W8` (texts, the first number); proposal 2026-12-23, user may
-object (grams, kcal and macros per new portion; whole numbers from 1; the
-first number; the button off when nothing changes; only while every
-portion is there, K82); the order kcal, fat, carbs, protein: user
-2026-12-23 ("Fett, Kohlenhydrate und Eiweiß sollen appweit in der
-reihenfolge stehen"), which wins over the mocks, where protein stands
-first.
-Given: the example meal, all 4 portions there.
-When: I tap "Anders teilen".
-Then: a sheet opens with "Anders teilen", "4 Portionen sind noch da.", a
-close button, the number "3" between "−" and "+" with "Portionen" under
-it, "je 631 g · 651 kcal", "21 g Fett", "69 g Kohlenh.", "45 g Eiweiß"
-with the numbers in the fixed macro colours, and the button "In 3
-Portionen teilen".
-Per new portion, with all 4 portions there:
-| Meal                      | Number | Line under the number     | Macros (fat, carbs, protein) | Button                       |
-| ------------------------- | ------ | ------------------------- | ---------------------------- | ---------------------------- |
-| 4 portions, 1892 g        | 3      | je 631 g · 651 kcal       | 21 g, 69 g, 45 g             | "In 3 Portionen teilen"      |
-| 4 portions, 1892 g        | 2      | je 946 g · 976 kcal       | 32 g, 104 g, 68 g            | "In 2 Portionen teilen"      |
-| 4 portions, 1892 g        | 6      | je 315 g · 325 kcal       | 11 g, 35 g, 23 g             | "In 6 Portionen teilen"      |
-| 4 portions, 1892 g        | 1      | je 1.892 g · 1.952 kcal   | 64 g, 208 g, 136 g           | "In 1 Portion teilen"        |
-| 4 portions, 1892 g        | 4      | je 473 g · 488 kcal       | 16 g, 52 g, 34 g             | "In 4 Portionen teilen", off |
-| 4 portions, no weight known | 3    | je 651 kcal               | 21 g, 69 g, 45 g             | "In 3 Portionen teilen"      |
-A meal cooked as 1 portion, 1892 g, 1952 kcal:
-| Number | The sheet                                                                 |
-| ------ | ------------------------------------------------------------------------- |
-| 1 (the first number) | "1 Portion ist noch da."; "je 1.892 g · 1.952 kcal"; "In 1 Portion teilen", off |
-| 2      | "je 946 g · 976 kcal", 32 g, 104 g, 68 g (fat, carbs, protein); "In 2 Portionen teilen" |
-And: the first number is one less than the portions there, at least 1.
-And: the weight is the meal's weight now: after the pot was weighed again
-("Gewicht ändern") at 1800 g with all 4 portions there, "3" reads "je
-600 g · 651 kcal", and after the split the meal still has 1800 g.
-And: "−" is off at 1; the number is always a whole number.
-And: grams and kcal are whole numbers in the number format of the locale;
-the macros are whole grams.
-When: I close the sheet.
-Then: nothing changes.
+Out of scope: the meal editor (K17, K18 keep their ruler); the rows of a
+meal I combine on the eat page ("Mit anderem Lebensmittel kombinieren"),
+which keep their ruler for now; "Vorrat aufgefüllt"; the cooking mode; the
+quick entry page; the sheet "Anders teilen" itself (K83–K87, #321).
 
-### K84 – Splitting changes the portions of the meal, and the eat page
-Source: user 2026-12-16; proposal 2026-12-23, user may object
-(afterwards the eat page's amount is 1 portion again).
-Given: the example meal, nothing eaten; I chose "3" in "Anders teilen".
-When: I tap "In 3 Portionen teilen".
-Then: the sheet closes, and the meal shows 3 portions, each 631 g; it
-reads as if it had been cooked as 3.
-| The eat page afterwards    | Shows                                |
-| -------------------------- | ------------------------------------ |
-| the amount                 | 1 portion, also when I had typed another amount before |
-| one portion                | 631 g and 651 kcal                   |
-| all                        | 1.892 g                              |
-| eating 1 portion           | a diary entry of 631 g, 651 kcal, 21 g fat, 69 g carbs, 45 g protein; 2 portions left |
-And: the rows for one portion and for everything carry the labels the
-page has: today's eat page keeps its own, the redesigned one has those of
-K111.
-And: the whole food of the meal is the same as before: 1892 g with 1952
-kcal; splitting adds and takes nothing.
-And: "Anders teilen" is there again right after the split, while all 3
-portions are there (K82).
-And: another member of the household sees the new portions.
-Phone only: the second member's phone.
+### K101 – No ruler, no count wheel, no −/+ rows on the eat page
+Source: User 2026-12-22 ("raus mit dem balken"); User 2026-12-23 ("ja
+genauso" for cooked meals); Summary 2026-12-23 (count wheel goes); Answers
+2026-12-23 (packages, piece weight); the −/+ portion row: proposal
+2026-12-23, user may object.
+Given: any page of this section's scope, and the diary pages (diary AM1).
+Then: the amount is one number with a portion list beside it (K104, K105).
+Must not: the amount ruler with its marks; the count wheel "0,5 / 1 ×"; the
+row "Portion − 1 +" for a counted portion; the row "Packungen − 1 +" and the
+marks "¼" and "½" (they become rows of the list, K105); the field for the
+weight of one piece (it is entered through "+ Neue Portion", K108); the link
+"+ diese Menge als Portion merken" and the link "+ als Stückgröße merken"
+(K108 replaces both).
 
-### K85 – A portion eaten after the split comes back whole when its entry is deleted
-Source: decision 2026-12-23 (only while every portion is there, K82);
-the shared rule of the Rückbuchung (`CONTEXT.md`); proposal 2026-12-23,
-user may object.
-Given: I split the example meal from 4 into 3 portions of 631 g, then ate
-1 portion (631 g, 651 kcal, 21 g fat, 69 g carbs, 45 g protein).
-| Then I                 | Diary                                          | Meal afterwards                                     |
-| ---------------------- | ---------------------------------------------- | --------------------------------------------------- |
-| do nothing             | the entry says 1 portion, 631 g, 651 kcal       | 2 portions, 1261 g; no "Anders teilen"        |
-| delete the entry       | the entry is gone                              | 3 portions and 1892 g again; "Anders teilen" is there again |
-And: an entry eaten before a split cannot exist, because the row shows
-only while every portion is there; an entry deleted before the split gave
-its portion back already.
-Must not: a deletion gives back more or less than the portion it took; a
-deletion fails because of the split.
+### K102 – The ways in that open the keyboard at once
+Source: per row.
+"Opens ready" means: the number has the focus, its whole text is selected,
+and the keyboard for numbers is open.
 
-### K86 – A plan made before the split keeps its values
-Source: proposal 2026-12-23, user may object (plans keep their kcal and
-macros; a plan takes the same food it was planned for).
-Given: a plan of 1 portion of the example meal for tomorrow (488 kcal),
-made by me or by another member of the household; then I split the 4
-portions into 3 (plans take nothing, so all 4 were there, K82).
-| Then                                       | Expected                                                        |
-| ------------------------------------------ | --------------------------------------------------------------- |
-| the plan stands in its owner's plan         | "¾/3 Portionen", 488 kcal, 16 g fat, 52 g carbs, 34 g protein: the same food as planned, counted in the meal's portions as they are now (as the diary does today for a meal portioned anew) |
-| its owner accepts the plan into the diary   | the entry has 488 kcal; the meal loses 473 g, not 631 g, and keeps 1419 g |
-| I plan anew after the split                 | "1/3 Portionen", 631 g, 651 kcal                                 |
-Must not: the plan's kcal change by the split; accepting it takes a whole
-new portion.
+| Way in                                                                  | On opening       | Source                                   |
+| ----------------------------------------------------------------------- | ---------------- | ---------------------------------------- |
+| search: tap the generic food "Apfel"                                    | opens ready      | User 2026-12-22, User 2026-12-23         |
+| search: tap the brand food "Skyr Natur", not in the Vorrat              | opens ready      | User 2026-12-23                          |
+| search: tap an own pack or "Zuletzt" with a rest in the Vorrat (S55)    | opens ready      | User 2026-12-23 (Vorrat)                 |
+| search while collecting: tap a food that lies in the Vorrat (S12)       | opens ready      | User 2026-12-23 (Vorrat)                 |
+| Vorrat: tap the item "Bio Magerquark Natur"                             | opens ready      | User 2026-12-23 (Vorrat)                 |
+| Vorrat: tap an item in a receipt group of the Vorrat list               | opens ready      | User 2026-12-23 (Vorrat)                 |
+| Vorrat: tap the cooked meal "Chili sin Carne"                           | opens ready      | User 2026-12-23 ("ja genauso")           |
+| cookbook: open a cooked meal that lies in the Vorrat                    | opens ready      | User 2026-12-23 ("ja genauso")           |
+| diary "Essen" → from the Vorrat → tap "Skyr Natur"                      | opens ready      | User 2026-12-23 (Vorrat)                 |
+| diary "Essen" → search → tap a food                                     | opens ready      | User 2026-12-23 (search)                 |
+| diary "Essen" → barcode scan → the found product                        | opens ready      | proposal 2026-12-23, user may object     |
+| diary "Essen" → KI estimate → the estimate's page                       | opens ready      | proposal 2026-12-23, user may object     |
+| a page opened to plan a later day ("Einplanen")                         | opens ready      | proposal 2026-12-23, user may object     |
+| Vorrat: tap an item with nothing left                                   | no number, no keyboard; the page as today | proposal 2026-12-23, user may object |
+| diary: tap an entry, or a plan                                          | keyboard closed  | User 2026-12-23 (diary AM1)              |
 
-### K87 – When saving the split fails, nothing changes
-Source: proposal 2026-12-23, user may object (as for "Wegwerfen", K77; a
-sheet shows its error in the sheet).
-Given: the sheet "Anders teilen" with "2" chosen; saving fails (for
-example, the server refuses the write).
-When: I tap "In 2 Portionen teilen".
-Then: the sheet stays open and says in the sheet "Wir konnten das nicht
-teilen. Versuch es noch einmal." (proposal 2026-12-23); the meal keeps
-its portions.
-And: when the meal is gone or used up on another phone while the sheet
-is open, K80 holds: the sheet closes with the meal's page, and "Mahlzeit
-nicht mehr im Vorrat" shows, exactly as there (proposal 2026-12-23, user
+Must not: a page of the "opens ready" rows waits for a tap on the number
+before the keyboard opens.
+Phone only: that the system keyboard really comes up at once, without a
+flicker of the page.
+
+### K103 – Typing replaces the selected number
+Source: Summary 2026-12-23 (number selected, typing replaces it); boards
+F1, G4 (the selected number).
+Given: the page of "Bio Magerquark Natur", eaten 250 g last time, opened
+ready, so "250" is selected (K110).
+
+| Number before              | Keys I press   | Number after |
+| -------------------------- | -------------- | ------------ |
+| "250", selected            | 1, 8, 0        | 180          |
+| "250", selected            | delete         | empty        |
+| "180", typed, not selected | delete         | 18           |
+| "1", selected              | 1, comma, 5    | 1,5          |
+
+The last row needs a page that opens with "1": "Apfel" from the search,
+never eaten, opens with 1, "Klein (90 g)" (K110) (session decision
+2026-12-24, user may object).
+
+And: the kcal on the main button follow every key.
+When: I close the keyboard and then tap the number.
+Then: the keyboard opens again and the whole number is selected again.
+Must not: "250180" or "1801" after typing over a selected number.
+
+### K104 – The dock sits directly above the keyboard
+Source: Summary 2026-12-23 (design D: docked above the keyboard); User
+2026-12-23 ("Ja, passt so": ingredients and actions may lie behind the
+keyboard); boards F1, H1, H3, H4.
+Given: the page of "Bio Magerquark Natur" opened ready.
+Then: directly above the keyboard stands the dock: the number on the left,
+the portion list right of it, and below them the main button "Ins Tagebuch"
+with the kcal, the bin left of it where the page has one (K113).
+The text of the main button and whether "Planen" shows come from the way
+in; this section changes neither:
+
+| Way in                                                       | Main button     | Source                         |
+| ------------------------------------------------------------ | --------------- | ------------------------------ |
+| search, nothing collected, tap on a row                      | "Ins Tagebuch"  | search K52                     |
+| search, something collected, tap on a row (also after "Mit KI schätzen" and "Selbst eintragen") | "Hinzufügen": only puts the food on the list; no "Planen" | search K52, K29 (user 2026-12-23, F5) |
+| search, a page that the plus opens                           | "Hinzufügen"; no "Planen" | search K52           |
+| a later day at the top                                       | "Einplanen"     | K39                            |
+| Vorrat item or meal from the Vorrat                          | "Ins Tagebuch"  | boards F1, H1                  |
+And: the nutrition table and the card "Artikel" (or "Zutaten" and
+"Mahlzeit" for a meal) stand in the part above the dock, which scrolls; they
+may lie behind the keyboard.
+When: I close the keyboard (its done key, or system back).
+Then: the page stays open; the dock moves to the bottom of the page; the
+part above shows the table and the cards.
+When: I tap the main button while the keyboard is open.
+Then: one tap saves and the page closes, as the main button does today;
+there is no first tap that only closes the keyboard (proposal 2026-12-23,
+user may object).
+And: system back with the keyboard open closes only the keyboard; a second
+back closes the page (proposal 2026-12-23, user may object, as Android does
+it).
+Phone only: that the dock lies on the keyboard without a gap, and how it
+feels to type.
+
+### K105 – The portion list of a food
+Source: boards F1, N1 and G4 (entries, their texts and order, the closed
+field "Portion (150 g)"); User 2026-12-23 ("Ja, so": "+ Neue Portion" last);
+Answers 2026-12-23 (package rows, piece weight); the rows and lines marked
+"proposal": proposal 2026-12-23, user may object.
+The list opens upwards from the field and lists, from the top: "Gramm",
+the portions from the smallest to the largest as "<Name> <Menge>", then
+"Zuletzt <Menge>", then "Alles <Menge>", then "+ Neue Portion". The closed
+field reads "Gramm" or "<Name> (<Menge>)", e.g. "Klein (90 g)".
+Package rows ("¼ Packung", "½ Packung", "Packung") stand among the portions,
+sorted by their amount like every portion (proposal). A portion or package
+row that is more than is left is left out, as on board G4 (proposal). A
+package row with the same amount as a portion or as "Alles" is left out;
+the portion and "Alles" stay (proposal). A package row with the same amount
+as "Zuletzt" stays: "Zuletzt" changes with every meal, and the rows must not
+come and go with it (session decision 2026-12-24, user may object). Package
+rows exist only where the pack size is known. Board N1 draws no package
+rows; it is older than the Answers 2026-12-23, which win (session decision
+2026-12-24, user may object).
+
+| Food                                                                        | List from the top                                                          | Source   |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------- | -------- |
+| Vorrat "Bio Magerquark Natur", pack 500 g, 320 g left, "Portion" 150 g, last time 250 g | Gramm · ¼ Packung 125 g · Portion 150 g · ½ Packung 250 g · Zuletzt 250 g · Alles 320 g · + Neue Portion; no "Packung 500 g" (more than is left) | N1; package rows: session decision 2026-12-24 |
+| search "Apfel", Klein 90 g, Mittel 125 g, Groß 165 g, never eaten           | Gramm · Klein 90 g · Mittel 125 g · Groß 165 g · + Neue Portion            | F3       |
+| Vorrat "Skyr Natur", 97 g left, no pack size known, "Portion" 150 g, last time 50 g | Gramm · Zuletzt 50 g · Alles 97 g · + Neue Portion; the 150 g portion is left out, it is more than is left | G4 |
+| Vorrat "Milch", 1000 ml pack, 600 ml left, last time 200 ml                 | Milliliter · ¼ Packung 250 ml · ½ Packung 500 ml · Zuletzt 200 ml · Alles 600 ml · + Neue Portion; no "Packung 1000 ml" (more than is left) | proposal; package rows: session decision 2026-12-24 |
+| Vorrat "Eier", 10 Stück, no pack size known, weight per piece 60 g known    | Gramm · Stück 60 g · Alles 10 Stück · + Neue Portion                       | proposal |
+| Vorrat "Eier", 10 Stück, no pack size known, no weight per piece known      | Stück · Alles 10 Stück · + Neue Portion; no "Gramm"; the main button shows no kcal | Answers 2026-12-23; list: proposal |
+| Vorrat "Skyr Natur", packs of 500 g, 1000 g left, "Portion" 150 g, never eaten | Gramm · ¼ Packung 125 g · Portion 150 g · ½ Packung 250 g · Packung 500 g · Alles 1000 g · + Neue Portion | Answers 2026-12-23; order: proposal |
+| Vorrat "Skyr Natur", one pack of 500 g, 500 g left, never eaten             | Gramm · ¼ Packung 125 g · ½ Packung 250 g · Alles 500 g · + Neue Portion; no "Packung 500 g" (same as "Alles") | proposal |
+| Vorrat "Skyr Natur", one pack of 500 g, 200 g left, never eaten             | Gramm · ¼ Packung 125 g · Alles 200 g · + Neue Portion; "½ Packung" and "Packung" are more than is left | proposal |
+
+"Zuletzt" shows only when the page remembers a last amount (K110); "Alles" only on a page
+from the Vorrat (proposal 2026-12-23, user may object).
+When: on "Eier" without a weight I save 2 without entering one.
+Then: the diary gets "2 Stück Eier" without kcal, and the Vorrat loses 2
+Stück, as an egg without a weight is eaten today (proposal 2026-12-23, user
 may object).
-And: when a portion was eaten on another phone while the sheet was open,
-the split is refused, with the error in the sheet, and nothing changes,
-as far as this phone already knows of the eating (decision 2026-12-23,
-K82; proposal 2026-12-23, user may object).
-Must not: a message hidden behind the sheet; the meal half changed.
 
-## Gekocht statt Kombiniert (#321, Paket 2, 2026-12-24)
+### K106 – Picking from the portion list
+Source: boards N1, N4 and board D (a picked portion starts at 1, "Gramm"
+keeps the amount); proposal 2026-12-23 for "Zuletzt" and "Alles", user may
+object.
 
-### K101 – A meal from the cooking mode reads "Gekocht"
-Source: phone test 2026-12-24; user 2026-12-24 ("wieso steht da
-kombiniert? das ist doch gekocht", then "Ja, so beheben" to "Gekocht · 3
-von 3 Portionen" for everything from the cooking mode, also pieces).
-The meal remembers that it comes from the cooking mode, also from free
-cooking; meals stored before this change keep "Kombiniert" until they are
-eaten, with no migration (session decision 2026-12-24, user may object).
-Given: meals in the Vorrat, made as the first column says.
-| Meal                                                                 | Its row in the Vorrat              |
-| -------------------------------------------------------------------- | ---------------------------------- |
-| "Hack-Spitzkohl-Pfanne mit Reis", cooked from the recipe in the cooking mode, 3 portions, none eaten | "Gekocht · 3 von 3 Portionen" |
-| the same, one portion eaten                                          | "Gekocht · 2 von 3 Portionen"      |
-| cooked in the cooking mode, "Ohne Topf", 6 pieces                    | "Gekocht · 6 von 6 Stück"          |
-| free cooking in the cooking mode, 2 portions                         | "Gekocht · 2 von 2 Portionen"      |
-| two pots, two meals, 2 portions each                                 | each "Gekocht · 2 von 2 Portionen" |
-| combined from Vorrat items, not in the cooking mode, 2 portions      | "Kombiniert · 2 von 2 Portionen", as today |
-| a meal whose open rows wait or that is still in the pot              | as today ("… fehlt", "Im Topf")     |
-| cooked in the cooking mode and stored before this change, 3 portions | "Kombiniert · 3 von 3 Portionen", as before |
-And: the diary entry of a portion eaten from a meal cooked in the cooking
-mode never says "Kombiniert"; it keeps "Mahlzeiten", as today.
-And: the page of such a meal in the Vorrat never says "Kombiniert".
-And: "Anders teilen" (K82) does not change the word: "Gekocht · 3 von 3
-Portionen" after splitting 4 into 3.
-Must not: "Kombiniert" for a meal from the cooking mode; "Aus Rezept" for
-it.
+| Before                          | I pick           | Number after | Field after       |
+| ------------------------------- | ---------------- | ------------ | ----------------- |
+| "Gramm", 250                    | "Portion 150 g"  | 1            | "Portion (150 g)" |
+| "Portion (150 g)", 2            | "Gramm"          | 300          | "Gramm"           |
+| "Klein (90 g)", 3               | "Mittel 125 g"   | 1            | "Mittel (125 g)"  |
+| "Portion (150 g)", 1            | "Zuletzt 250 g"  | 250          | "Gramm"           |
+| "Gramm", 80                     | "Alles 320 g"    | 320          | "Gramm"           |
+| "Gramm", 80 (Skyr, packs of 500 g) | "Packung 500 g" | 1          | "Packung (500 g)" |
+| "Packung (500 g)", 1            | "¼ Packung 125 g" | 1           | "¼ Packung (125 g)" |
+| "Packung (500 g)", 2            | "Gramm"          | 1000         | "Gramm"           |
+
+A package row counts like a portion: "Packung (500 g)" with 2 gives 1000 g,
+"¼ Packung (125 g)" with 3 gives 375 g (Answers 2026-12-23; proposal
+2026-12-23, user may object).
+
+And: after every pick the list closes, the keyboard is open and the whole
+number is selected (K103).
+
+### K107 – Number and portion decide what lands in the diary
+Source: #940, 2026-12-23 (the saved amount always in g or ml, plus the
+counted portion); Summary 2026-12-23; no red text: proposal 2026-12-23,
+user may object.
+Given: "Apfel" from the search, 58 kcal per 100 g, today, Snack.
+
+| Field          | Number      | Main button               | Saved entry                    |
+| -------------- | ----------- | ------------------------- | ------------------------------ |
+| "Klein (90 g)" | 1           | "Ins Tagebuch", 52 kcal   | 90 g, counted as 1× "Klein"    |
+| "Klein (90 g)" | 2           | "Ins Tagebuch", 104 kcal  | 180 g, counted as 2× "Klein"   |
+| "Klein (90 g)" | 1,5         | "Ins Tagebuch", 78 kcal   | 135 g, counted as 1,5× "Klein" |
+| "Gramm"        | 250         | "Ins Tagebuch", 145 kcal  | 250 g, no counted portion      |
+| "Gramm"        | empty, or 0 | cannot be tapped, no kcal | nothing                        |
+
+And: the diary row of the "2" entry shows "2×", as diary L8 says.
+And: an entry from the Vorrat takes the same grams from the stock.
+Must not: a red error text under an empty number; the grey button is
+enough.
+
+### K108 – "+ Neue Portion" opens the new portion in the dock
+Source: User 2026-12-23 ("Ja, so"; "die zahl ist plötzlich rechts": the
+amount stands left, the name right); boards N1–N4; the lines marked
+"proposal": proposal 2026-12-23, user may object.
+Given: the page of "Bio Magerquark Natur" from the Vorrat, "Gramm", 250
+typed.
+When: I open the portion list and tap "+ Neue Portion".
+Then: the dock shows "Neue Portion" with "Abbrechen" on the right; below it
+the field "Menge" on the left with "250" and "g", the field "Name" on the
+right, empty, with "z. B. Scheibe", and the button "Speichern". The name has
+the focus with the keyboard for letters.
+
+| Before "+ Neue Portion"     | "Menge" starts with |
+| --------------------------- | ------------------- |
+| "Gramm", 250 typed          | 250                 |
+| "Portion (150 g)", 1        | empty               |
+
+| Name       | Menge | "Speichern"      |
+| ---------- | ----- | ---------------- |
+| empty      | 250   | cannot be tapped |
+| "Schüssel" | empty | cannot be tapped |
+| "Schüssel" | 0     | cannot be tapped |
+| "Schüssel" | 250   | can be tapped    |
+
+When: I tap "Menge".
+Then: the keyboard for numbers serves it.
+When: I type "Schüssel" and tap "Speichern".
+Then: the dock shows the number and the portion list again; the field reads
+"Schüssel (250 g)", the number "1" is selected, and the list holds
+"Schüssel 250 g" among the portions.
+And: when I open the page of the same food again later, "Schüssel 250 g" is
+still in its list.
+When: instead I tap "Abbrechen".
+Then: the dock is as before, "Gramm", 250; nothing is saved.
+A food in ml shows "ml" after "Menge" (proposal).
+
+A food counted in pieces whose weight is not known gets it here (Answers
+2026-12-23, "Ja, dort"):
+Given: "Eier" in the Vorrat, 10 Stück, no weight per piece; the field reads
+"Stück", 2 typed; the main button shows no kcal.
+When: I tap "+ Neue Portion", type the name "Stück" and the Menge 60, and
+tap "Speichern".
+Then: the field reads "Stück (60 g)", the number "1" is selected, and the
+main button shows the kcal of 60 g; "Gramm" is now in the list (K105).
+And: the next time the page of "Eier" opens, "Stück 60 g" is in the list.
+
+What a named portion is (session decision 2026-12-24, user may object):
+- it is saved at "Speichern", also when I then leave the page without
+  eating;
+- it belongs to the food (same name and brand), not to one pack: a new
+  pack of "Bio Magerquark Natur" lists "Schüssel 250 g" too;
+- a food can have several; they stay when I later eat other amounts;
+- only I see them, not the others of my household;
+- the same name again replaces the older one: "Schüssel" with 300 after
+  "Schüssel" with 250 leaves one row "Schüssel 300 g".
+When: saving the portion fails.
+Then: the dock stays on "Neue Portion" with my name and Menge, and an
+error line shows in the dock.
+
+### K109 – More typed than there is: "Nur noch 97 g da"
+Source: board G4; Summary 2026-12-23 ("Nur noch 97 g da", main button
+locked; foods newly picked from the search are never limited); #940,
+2026-12-23 (ways in S12, S55); the rows marked "proposal": proposal
+2026-12-23, user may object.
+Given: "Skyr Natur" with 97 g in the Vorrat.
+When: I type 1000.
+Then: directly above the number in the dock stands "Nur noch 97 g da", and
+the main button cannot be tapped.
+When: I type 90 instead.
+Then: the line is gone and the main button can be tapped.
+
+| Way in                                                         | Typed              | Line                      | Main button      | Source   |
+| -------------------------------------------------------------- | ------------------ | ------------------------- | ---------------- | -------- |
+| Vorrat: "Skyr Natur", 97 g left                                | 1000 g             | "Nur noch 97 g da"        | cannot be tapped | G4       |
+| search: own pack "Skyr Natur" with 97 g left (S55)             | 1000 g             | "Nur noch 97 g da"        | cannot be tapped | #940     |
+| search while collecting: "Skyr Natur" lies in the Vorrat (S12) | 1000 g             | "Nur noch 97 g da"        | cannot be tapped | #940     |
+| search: brand "Skyr Natur", not in the Vorrat                  | 1000 g             | none                      | can be tapped    | Summary  |
+| search: generic "Apfel"                                        | 5, "Klein (90 g)"  | none                      | can be tapped    | Summary  |
+| Vorrat meal "Chili sin Carne", 1140 g left, "Gramm"            | 1200 g             | "Nur noch 1140 g da"      | cannot be tapped | H2       |
+| Vorrat meal "Chili sin Carne", 3 portions left, "Portion"      | 4                  | "Nur noch 3 Portionen da" | cannot be tapped | proposal |
+| Vorrat "Milch", 600 ml left                                    | 800 ml             | "Nur noch 600 ml da"      | cannot be tapped | proposal |
+| Vorrat "Eier", 3 Stück left                                    | 4                  | "Nur noch 3 Stück da"     | cannot be tapped | proposal |
+| diary entry "Skyr Natur" 50 g with Vorrat-Abzug, 47 g still in the Vorrat | 200 g   | "Nur noch 97 g da" (what the entry holds plus what is left) | cannot be tapped | proposal |
+
+The row with "Portion" differs from board H2, which names grams also while
+"Portion" is picked: the line names the unit of the field (proposal).
+The line has no full stop, on purpose: it is a short hint above the number.
+The texts under the field of K74 are their own and keep theirs (session
+decision 2026-12-24, user may object).
+Not covered: whether "Planen" may plan more than is left; K37 holds for
+several days.
+
+### K110 – The amount a page starts with
+Source: per row. Rule for a food (Answers 2026-12-23, "Ja, zuletzt"): the
+page starts with the amount I ate last time; the smallest portion only when
+I never ate the food. This holds from the search and from the Vorrat. A
+cooked meal starts with 1 portion (H1). An amount typed with the food in the
+search ("200g apfel") comes first: the page starts with it (search K62).
+Changed for the search (2026-12-23): no search criterion fixes the start of
+the page; the search starts its page today with the smallest portion
+(agreement #940, 2026-12-23, and its note H1 in `suche-940/handytest-940.md`).
+For the page this changes to the rule above. The plus is not changed: it
+still takes the smallest portion (search K23, user U3), so plus and page may
+show different amounts for a food eaten before; #940 puts that to the user
+after its phone test.
+What "last time" is (session decision 2026-12-24, user may object): the
+amount I last ate of the food, whichever way it was saved as eaten, with the
+portion I counted, remembered per food (same name and brand) and for me
+only. A food collected with the search's plus and then saved into the diary
+counts too, with the amount and portion the list saved. A plan ("Einplanen",
+"Planen") does not count when it is saved, only when it is eaten ("Wie
+geplant gegessen"). Changing or deleting the diary entry later does not
+change it. Not covered: a food saved as eaten through a several-food way
+(a combined meal). A food eaten in pieces
+without a known weight is not remembered; its page starts with 1 "Stück".
+The same "last time" fills "Zuletzt" in the list (K105).
+
+| Page                                                                       | Opens with                | Source                                   |
+| -------------------------------------------------------------------------- | ------------------------- | ---------------------------------------- |
+| search: generic "Apfel", Klein 90 g, Mittel 125 g, Groß 165 g, never eaten | 1, "Klein (90 g)"         | Answers 2026-12-23; #940 (as the plus)   |
+| search: brand food with "Portion" 30 g, never eaten                        | 1, "Portion (30 g)"       | Answers 2026-12-23                       |
+| Vorrat "Bio Magerquark Natur", "Portion" 150 g, eaten 250 g last time      | 250, "Gramm"              | Answers 2026-12-23; F1, H4, N1           |
+| search: brand "Skyr Natur", not in the Vorrat, eaten 200 g last time       | 200, "Gramm"              | Answers 2026-12-23                       |
+| search: "200g apfel" typed, tap on the row "Apfel", eaten 90 g last time   | 200, "Gramm"              | search K62                               |
+| search: "Apfel", eaten as 2× "Klein" last time                             | 2, "Klein (90 g)"         | proposal 2026-12-23, user may object     |
+| search: "Apfel", eaten as 2× "Klein" last time, "Klein" deleted since      | 180, "Gramm"              | proposal 2026-12-23, user may object     |
+| Vorrat "Skyr Natur", 97 g left, eaten 150 g last time                      | 97, "Gramm" (all that is left) | proposal 2026-12-23, user may object |
+| Vorrat "Skyr Natur", packs of 500 g, eaten 1 × "Packung" last time, 300 g left | 300, "Gramm"          | proposal 2026-12-23, user may object     |
+| Vorrat meal "Chili sin Carne", 3 portions left                             | 1, "Portion (380 g)"      | H1                                       |
+| Vorrat meal with only 0,5 portions left                                    | 0,5, "Portion (…)"        | proposal 2026-12-23, user may object     |
+| a food with neither a portion nor a last amount, e.g. "Mehl" in g          | 1, "Gramm" (the smallest amount, as the page starts today) | proposal 2026-12-23, user may object |
+| Vorrat "Eier", no weight per piece, never eaten                            | 1, "Stück"                | proposal 2026-12-23, user may object     |
+
+And: a start capped to what is left shows no "Nur noch …" line (K109),
+because it is not more than is left.
+
+### K111 – A cooked meal: number and portion list
+Source: User 2026-12-23 ("ja genauso": portion, and grams when weighed);
+boards H1–H3 (the list, "Anders teilen" last, no bin, no "+ Neue
+Portion"); the rows and lines marked "proposal": proposal 2026-12-23, user
+may object.
+Given: "Chili sin Carne" in the Vorrat, cooked and weighed as 3 portions of
+380 g (1140 g), all 3 still there, 121 kcal per 100 g.
+Then: it opens ready with "1" and the field "Portion (380 g)"; the main
+button reads "Ins Tagebuch" with 460 kcal.
+Whether "Anders teilen" is in the list follows K82 (only while every
+portion is there; not in the pot; not for a meal served in pieces; not while
+a recipe row is open).
+Not to be tested yet: every "Anders teilen" in the tables below. It is built
+with K112, once #321 is on this branch. The rest of K111 is tested now.
+
+| Meal                                                  | Closed field      | List from the top                                       | Source   |
+| ----------------------------------------------------- | ----------------- | ------------------------------------------------------- | -------- |
+| "Chili sin Carne", weighed, all 3 portions there      | "Portion (380 g)" | Gramm · Portion 380 g · Alles 1140 g · Anders teilen    | H2; K82  |
+| "Chili sin Carne", weighed, 1 of 3 portions eaten     | "Portion (380 g)" | Gramm · Portion 380 g · Alles 760 g                     | K82      |
+| "Linsensuppe", never weighed, all 4 portions there    | "Portion"         | Portion · Alles 4 Portionen · Anders teilen; no "Gramm" | User 2026-12-23; K82; texts: proposal |
+| "Pizza", served in 8 pieces                           | "Stück"           | Stück · Alles 8 Stück; no "Anders teilen"               | K82; texts: proposal |
+| a meal still in the pot ("Im Topf")                   | "Topf"            | Topf; no "Gramm", no "Anders teilen"                    | K82; texts: proposal |
+| "Linsensuppe", all 4 portions there, 1 recipe row open ("1 Zeile offen") | "Portion" | Portion · Alles 4 Portionen; no "Anders teilen" | #321, 2026-12-23 |
+| a meal with a pot weight to weigh against             | as above          | "Rest" in place of "Alles"; picked, the note "Rest nimmt alles, was im Topf ist. So stimmt die Summe auch ohne Waage." shows | proposal |
+
+| Field             | Number | Main button | Saved             |
+| ----------------- | ------ | ----------- | ----------------- |
+| "Portion (380 g)" | 1      | 460 kcal    | 1 portion, 380 g  |
+| "Portion (380 g)" | 2      | 920 kcal    | 2 portions, 760 g |
+| "Gramm"           | 500    | 605 kcal    | 500 g             |
+
+And: a meal with open recipe rows keeps its note "Ein Plan zählt erst, wenn
+alle Zeilen gefüllt sind. Bis dahin ist er eine Erinnerung ohne kcal." in
+the dock, directly above the number, so it shows with the keyboard open
+(proposal).
+And: the cards "Zutaten" and "Mahlzeit" (Bearbeiten, Als Rezept speichern,
+Gewicht ändern, Auflösen, Wegwerfen) stand under the table and may lie
+behind the keyboard (H3).
+Must not: "+ Neue Portion" in a meal's list; a bin in the dock of a meal;
+package rows in a meal's list, as a cooked meal has no pack size (session
+decision 2026-12-24, user may object).
+A meal whose pot must be weighed today: the field for the pot weight stands
+directly above the number in the dock and has the keyboard first; after it,
+the number gets it. A meal that need not be weighed today opens ready with
+the number (proposal).
+
+### K112 – "Anders teilen" is the last row of a cooked meal's list
+Source: User 2026-12-23 ("Ja, dorthin"); #321, 2026-12-23; K82–K84.
+Built when #321 is on this branch: until then this branch has neither the
+rule which meal may be split nor the sheet. Write no test for K112, and none
+for the "Anders teilen" rows of K111, before #321 has landed here.
+Given: "Chili sin Carne" from the Vorrat, all 3 portions there, field
+"Portion (380 g)", 2 typed.
+When: I open the portion list.
+Then: its last row is "Anders teilen", under "Alles 1140 g".
+When: I tap it.
+Then: the sheet "Anders teilen" opens (K83).
+When: I split into 2 portions there (K84).
+Then: the eat page shows the number "1", selected, with "Portion (570 g)"
+in the field, also though I had typed 2 before; the list reads Gramm ·
+Portion 570 g · Alles 1140 g · Anders teilen.
+When: I close the sheet without splitting.
+Then: the eat page stays as it was, "Portion (380 g)", 2 (K83: nothing
+changes).
+Which meals have the row: K82. The sheet, its numbers and its saving:
+K83–K87, not repeated here.
+
+### K113 – The bin stands left of the main button, also with the keyboard open
+Source: User 2026-12-23 ("mülleimer auch mit tastatur": only where it
+exists today, a Vorrat item and a diary entry); boards F1, G3, G4; K70.
+
+| Page                                            | Bin in the dock                                    |
+| ----------------------------------------------- | -------------------------------------------------- |
+| Vorrat item "Skyr Natur", opened in the Vorrat  | yes, "Aussortieren" (K70)                          |
+| diary entry                                     | yes (diary AM3)                                    |
+| food from the search, not in the Vorrat         | no                                                 |
+| search: own pack with a rest (S55)              | no                                                 |
+| search while collecting, a food in the Vorrat (S12) | no                                             |
+| cooked meal from the Vorrat                     | no; "Wegwerfen" stays in the card "Mahlzeit" (K75) |
+| plan in the diary                               | no (diary AM4)                                     |
+
+Given: "Skyr Natur" opened ready, the keyboard open.
+Then: the bin stands left of "Ins Tagebuch" in the dock.
+When: I tap it.
+Then: the keyboard closes and the amount of K70 opens at once.
+
+### K114 – The other buttons of the bottom row move into the dock
+Source: proposal 2026-12-23, user may object (the bin decision of User
+2026-12-23, applied to the rest of the row).
+The buttons and lines of the bottom row stand in the dock, with the
+keyboard open and closed, in this order from the left: bin (K113), the icon
+"In den Vorrat", the main button.
+
+| Page                                                          | In the dock besides number, list and main button          |
+| ------------------------------------------------------------- | --------------------------------------------------------- |
+| a food from the search that offers "In den Vorrat" (#940)     | the icon "In den Vorrat" left of the main button          |
+| a plan in the diary for a later day ("Ab dem geplanten Tag")  | the grey line "Ab dem geplanten Tag" above the main button |
+| Vorrat item "Skyr Natur"                                      | the bin only (K113)                                       |
+
+### K115 – The top: X, day and meal, "Planen"; the photo in the corner
+Source: User 2026-12-23 ("Heute - snack wandert nach oben links neben x";
+"Foto 1, Ecke"; "bildplazierung müssen wir im handytest ansehen später");
+boards F1–F3, G1, G2; the arrow: Summary 2026-12-23, K29; the meal row of
+the table: proposal 2026-12-23, user may object.
+Given: "Bio Magerquark Natur" by "Milbona" with a product photo, 320 g in
+the Vorrat.
+Then: the top row reads, from the left: the close button, the pill "Heute ·
+Snack", free space, "Planen" with its arrow (K29). The meal in the pill
+follows the time of day; "Snack" is only the example (session decision
+2026-12-24, user may object).
+And: the product photo, square, sits flush in the top right corner of the
+page, from the top edge down past the top row; "Planen" lies over it.
+And: the name stands large on the left under the top row, beside the
+photo, in full (K58); under it one small line "Milbona · 320 g im Vorrat".
+
+| What the food has                           | In the corner                                   |
+| ------------------------------------------- | ----------------------------------------------- |
+| a product photo                             | the photo                                       |
+| no photo, a drawn icon (#967)               | the icon on a tile (F3)                         |
+| neither                                     | its first letter on a tile (notes 2026-12-23: "Icon und Buchstabe ohne Foto") |
+| a cooked meal without a photo of its own    | the pictures of its ingredients together, as on the page today |
+
+Must not: the photo in a box beside the name; the pill at the right end.
+Phone only: the placement with real product photos (tall, wide, on white),
+"Planen" over the photo, icon and letter without a photo, light and dark,
+large text.
+
+### K116 – Large text and a narrow phone
+Source: User 2026-12-17 ("A: ganz zeigen"); boards G1, G2; proposal
+2026-12-23, user may object, for the dock.
+Given: a phone 360 wide and the usual width; text size 1.0, 1.3 and 2.0;
+"Bio Magerquark Natur", field "Portion (150 g)"; and a portion with a long
+name, "Brotscheibe groß (40 g)".
+Then: the name shows every word (K58); the pill its whole text (K59); the
+number its whole value; the portion field its whole text, wrapping between
+words when it must; the main button its text and kcal; nothing overflows.
+And: a word of the name is never split; a long word makes the name smaller
+or moves it below the photo (session decision 2026-12-24, user may object).
+And: the dock with the number, the portion list and the main button stays
+fully visible above the open keyboard.
+Phone only: whether the dock still leaves enough of the page visible at
+text size 2.0.
+
+### K117 – A drink from the search without a package size reads "Je 100 ml"
+Source: #1062, 2026-12-23 (finding: oil and milk without a package size
+show "Je 100 g"); the field "Milliliter": proposal 2026-12-23, user may
+object.
+This criterion stands on its own; it may move to #967, which owns the step
+where the unit is lost. Checked 2026-12-24 on this branch: the search knows
+"per 100 ml" for its rows, but a plain tap on the row still loses it on the
+way to the page. Only an amount typed with "ml" (search K62, "milch 400ml")
+carries the unit to the page today; that row is existing behaviour to keep.
+Given: the search finds "Vollmilch" with values per 100 ml and no package
+size.
+When: I tap it.
+Then: the nutrition table's column reads "Je 100 ml", the field reads
+"Milliliter", and the number counts ml.
+Must not: "Je 100 g" for this food.
+
+| Food from the search                          | Column       | Field        |
+| --------------------------------------------- | ------------ | ------------ |
+| "Vollmilch", per 100 ml, no package size      | "Je 100 ml"  | "Milliliter" |
+| "Rapsöl", per 100 ml, no package size         | "Je 100 ml"  | "Milliliter" |
+| "Haferflocken", per 100 g, no package size    | "Je 100 g"   | "Gramm"      |
+| "milch 400ml" typed, tap on the row "Vollmilch", per 100 ml, no package size | "Je 100 ml", number 400 | "Milliliter" (existing; search K62) |
+
+### K118 – Missing values and the inedible share stay above the dock
+Source: User 2026-12-23 ("Ja, passt so": content may lie behind the
+keyboard); board H4 (card "Artikel": Nicht essbaren Anteil abziehen, Mit
+anderem Lebensmittel kombinieren, Zur Einkaufsliste hinzufügen, Bearbeiten,
+Produkt ersetzen); proposal 2026-12-23, user may object, for the rest.
+Then: the line about missing values of a product and the card "Artikel"
+stand in the part above the dock and may lie behind the keyboard.
+When: I tap "Nicht essbaren Anteil abziehen" and then its field.
+Then: the keyboard serves that field; the number in the dock keeps its
+value.
+And: a food without kcal shows the main button without kcal.
+
+### K119 (Look): The number and the fields of "Neue Portion" are filled fields
+Source: Input fields 2026-12-23 (user: "1, gefüllt": filled, corners 12, a
+fine line, green with focus, red with an error); Finding 2026-12-24 (in
+light mode the fill must stand out clearly from the background); the
+colours and the contrast limits: proposal 2026-12-24, user may object.
+Applies to: the number in the dock (K104) and the fields "Menge" and "Name"
+of "Neue Portion" (K108), in light and dark mode.
+Colours named here are those of the app's food label colours (light /
+dark).
+
+| State                       | Field                                                               |
+| --------------------------- | ------------------------------------------------------------------- |
+| no focus                    | filled; corners 12; a 1 dp line in "rule" (#C4C4BF / #393A3A)        |
+| focus                       | filled; corners 12; a 2 dp line in the green "accentText" (#4F6A00) in light, "accent" (#C7F23A) in dark |
+| with an error               | filled; corners 12; the line in the app's error colour              |
+
+The fill against the dock behind it:
+
+| Mode  | Dock ("card")  | Fill must have a contrast against the dock of | e.g.                                              |
+| ----- | -------------- | --------------------------------------------- | ------------------------------------------------- |
+| light | #FAFAF8        | at least 1,3 : 1                              | "track" #D6D6D1 passes (1,4 : 1); "tile" white #FFFFFF (1,05 : 1) and "paper" #EBEBE8 (1,14 : 1) do not |
+| dark  | #1B1C1C        | at least 1,15 : 1                             | "tile" #2A2B2B passes (1,2 : 1)                   |
+
+Must not: a field drawn only as a line under the text; a white fill on the
+light dock; a fill in the dock's own colour.
+And: the selected number (K103) stays readable on the fill.
+Phone only: whether the fill reads clearly on the phone in light mode.
+
+### K120 (Look): The unit of a new portion stands on the line of the number
+Source: Finding 2026-12-24 (#1062: the "g" sits higher than the "250").
+Applies to: the field "Menge" of "Neue Portion" (K108), at text size 1.0
+and 2.0.
+The unit ("g", "ml") stands on the same baseline as the number and stays at
+the right end of the field, also without focus and while "Menge" is empty.
+"Menge" stays as high as "Name".
+
+### K121 (Look): The unit of the inedible share stands on the line of the number
+Source: Finding 2026-12-24 (#1062, the same check as K120 on the other units
+of the eat page).
+Applies to: the field of "Nicht essbaren Anteil abziehen" (K118), at text
+size 1.0 and 2.0.
+Its label, the number and the unit stand on the same baseline.
