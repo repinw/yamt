@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_amount.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_new_portion.dart';
@@ -113,11 +114,9 @@ class _EatDockState extends State<EatDock> {
                   ],
                   textInputAction: TextInputAction.done,
                   textAlignVertical: TextAlignVertical.center,
-                  style: theme.textTheme.headlineMedium?.copyWith(
-                    color: colors.ink,
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
+                  style: context
+                      .graphitNumberOn(theme.textTheme.headlineMedium)
+                      ?.copyWith(color: colors.ink),
                   decoration: eatDockFieldDecoration(context),
                   onChanged: amount.onChanged,
                   // Also a number that has the focus already: typing

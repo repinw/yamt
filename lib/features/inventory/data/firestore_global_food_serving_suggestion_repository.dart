@@ -2,8 +2,8 @@ import 'dart:async';
 import 'dart:developer' show log;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:yamt/core/data/firestore_offline_writes.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/inventory/data/firestore_own_serving_portions.dart';
 import 'package:yamt/features/inventory/data/global_catalog_created_by_field.dart';
 import 'package:yamt/features/inventory/data/own_serving_portion_document.dart';
 import 'package:yamt/features/inventory/domain/'
@@ -19,13 +19,7 @@ import 'package:yamt/features/inventory/domain/inventory_parsing_utils.dart';
 const String _repositoryLogName =
     'FirestoreGlobalFoodServingSuggestionRepository';
 const String _globalSuggestionsCollection = 'global_food_item_serving_sizes';
-const String _prefsCollection = 'global_food_item_serving_prefs';
 const String _votesCollection = 'global_food_item_serving_votes';
-const _fromCache = GetOptions(source: Source.cache);
-
-/// How long the first read of a food that this phone never loaded waits for
-/// the server, before it counts as a food never eaten (K123).
-const _firstReadPatience = Duration(milliseconds: 500);
 
 /// Defines firestore global food serving suggestion repository.
 ///
@@ -40,6 +34,11 @@ class FirestoreGlobalFoodServingSuggestionRepository
 
   final FirebaseFirestore _firestore;
   final String? _currentUserId;
+
+  FirestoreOwnServingPortions get _ownPortions => FirestoreOwnServingPortions(
+    firestore: _firestore,
+    currentUserId: _currentUserId,
+  );
 
   @override
   Future<GlobalFoodServingSuggestionSet> readSuggestions({
@@ -68,11 +67,11 @@ class FirestoreGlobalFoodServingSuggestionRepository
         limit: safeLimit,
       );
       if (cached != null) {
-        unawaited(_refreshCache(fromServer()));
+        unawaited(refreshServingCache(fromServer()));
         return cached;
       }
       return await fromServer().timeout(
-        _firstReadPatience,
+        servingFirstReadPatience,
         onTimeout: () => const GlobalFoodServingSuggestionSet.empty(),
       );
     } on Object catch (error, stackTrace) {
@@ -121,10 +120,10 @@ class FirestoreGlobalFoodServingSuggestionRepository
         (
           document: _userDocument(
             userId: currentUserId,
-            collectionName: _prefsCollection,
+            collectionName: servingPrefsCollection,
             documentId: itemKey,
           ),
-          data: _buildPreferenceData(
+          data: buildServingPreferenceData(
             itemKey: itemKey,
             globalFoodItemId: globalKey == null ? null : globalFoodItemId,
             foodFingerprint: foodFingerprint,
@@ -222,162 +221,25 @@ class FirestoreGlobalFoodServingSuggestionRepository
     required String label,
     required DateTime savedAt,
     String? globalFoodItemId,
-  }) async {
-    final currentUserId = _currentUserId?.trim();
-    if (currentUserId == null || currentUserId.isEmpty) {
-      throw StateError('No user is signed in.');
-    }
-    final fingerprintKey = buildFingerprintServingItemKey(foodFingerprint);
-    final normalizedAmount = normalizeServingSuggestionAmount(amount);
-    final normalizedLabel = label.trim();
-    if (fingerprintKey == null ||
-        normalizedAmount <= 0 ||
-        normalizedLabel.isEmpty) {
-      throw ArgumentError('A portion needs a food, a weight, and a name.');
-    }
-
-    final itemKey = buildOwnServingPortionKey(
-      fingerprintKey: fingerprintKey,
-      amount: normalizedAmount,
-      unit: unit,
-      label: normalizedLabel,
-    );
-    final batch = _firestore.batch();
-    for (final portion in await _ownPortionsNamed(
-      currentUserId,
-      foodFingerprint,
-      normalizedLabel,
-    )) {
-      // The new portion may sit under the key of the old one; then the write
-      // below replaces it.
-      if (portion.id != itemKey) batch.delete(portion);
-    }
-    batch.set(
-      _userDocument(
-        userId: currentUserId,
-        collectionName: _prefsCollection,
-        documentId: itemKey,
-      ),
-      _buildPreferenceData(
-        itemKey: itemKey,
-        globalFoodItemId: buildGlobalServingItemKey(globalFoodItemId) == null
-            ? null
-            : globalFoodItemId,
-        foodFingerprint: foodFingerprint,
-        amount: normalizedAmount,
-        unit: unit,
-        label: normalizedLabel,
-        updatedAtText: savedAt.toIso8601String(),
-      ),
-    );
-    // Offline the server only answers later, so the page does not wait.
-    commitBatchInBackground(
-      batch,
-      failureMessage: 'Failed to save the portion $itemKey.',
-      logName: _repositoryLogName,
-    );
-  }
+  }) => _ownPortions.save(
+    foodFingerprint: foodFingerprint,
+    amount: amount,
+    unit: unit,
+    label: label,
+    savedAt: savedAt,
+    globalFoodItemId: globalFoodItemId,
+  );
 
   @override
   Future<void> deleteOwnPortion({
     required String foodFingerprint,
     required String label,
-  }) async {
-    final currentUserId = _currentUserId?.trim();
-    if (currentUserId == null || currentUserId.isEmpty) {
-      throw StateError('No user is signed in.');
-    }
-    final batch = _firestore.batch();
-    for (final portion in await _ownPortionsNamed(
-      currentUserId,
-      foodFingerprint,
-      label,
-    )) {
-      batch.delete(portion);
-    }
-    commitBatchInBackground(
-      batch,
-      failureMessage: 'Failed to delete a portion.',
-      logName: _repositoryLogName,
-    );
-  }
-
-  /// The documents of the portions the user named [label] for the food. The
-  /// page read these portions when it opened, so the cache holds them and a
-  /// change also works offline.
-  Future<List<DocumentReference<Map<String, dynamic>>>> _ownPortionsNamed(
-    String userId,
-    String foodFingerprint,
-    String label,
-  ) async {
-    final saved = await readQueryLocalFirst(
-      _ownPortionQuery(userId, foodFingerprint.trim()),
-    );
-    final name = label.trim().toLowerCase();
-    return [
-      for (final portion in saved.docs)
-        if (isOwnServingPortionKey(portion.id) &&
-            (portion.data()['label'] as String?)?.trim().toLowerCase() == name)
-          _userDocument(
-            userId: userId,
-            collectionName: _prefsCollection,
-            documentId: portion.id,
-          ),
-    ];
-  }
+  }) => _ownPortions.delete(foodFingerprint: foodFingerprint, label: label);
 
   @override
   Future<List<ServingSizeSuggestion>> readOwnPortions({
     required String foodFingerprint,
-  }) async {
-    final cached = await _readOwnPortions(foodFingerprint, _fromCache);
-    final fromServer = _readOwnPortions(foodFingerprint);
-    if (cached.isNotEmpty) {
-      unawaited(_refreshCache(fromServer));
-      return cached;
-    }
-    // Without a connection the phone's own answer counts, also when it is
-    // empty, such as after the last portion was deleted.
-    return await fromServer
-        .timeout(_firstReadPatience, onTimeout: () => cached)
-        .onError<FirebaseException>(
-          (_, _) => cached,
-          test: (error) => error.code == 'unavailable',
-        );
-  }
-
-  Future<List<ServingSizeSuggestion>> _readOwnPortions(
-    String foodFingerprint, [
-    GetOptions? options,
-  ]) async {
-    final currentUserId = _currentUserId?.trim();
-    final fingerprint = foodFingerprint.trim();
-    if (currentUserId == null || currentUserId.isEmpty || fingerprint.isEmpty) {
-      return const <ServingSizeSuggestion>[];
-    }
-
-    final snapshot = await _ownPortionQuery(
-      currentUserId,
-      fingerprint,
-    ).get(options);
-    final portions = [
-      for (final document in snapshot.docs)
-        if (isOwnServingPortionKey(document.id))
-          ownServingPortionFromData(document.data()),
-    ];
-    return portions..sort((a, b) => a.amount.compareTo(b.amount));
-  }
-
-  /// The portions the user named for the food. The same collection holds
-  /// what was eaten last time, told apart by its item key.
-  Query<Map<String, dynamic>> _ownPortionQuery(
-    String userId,
-    String foodFingerprint,
-  ) => _firestore
-      .collection('users')
-      .doc(userId)
-      .collection(_prefsCollection)
-      .where('food_fingerprint', isEqualTo: foodFingerprint);
+  }) => _ownPortions.read(foodFingerprint: foodFingerprint);
 
   Future<GlobalFoodServingSuggestionSet> _readFromServer({
     required String foodFingerprint,
@@ -395,7 +257,7 @@ class FirestoreGlobalFoodServingSuggestionRepository
         globalKey: globalKey,
         limit: limit,
       ),
-      _readOwnPortions(foodFingerprint),
+      _ownPortions.readFrom(foodFingerprint),
     ).wait;
     return GlobalFoodServingSuggestionSet(
       personalSuggestion: _newestPreference(preferences),
@@ -426,9 +288,9 @@ class FirestoreGlobalFoodServingSuggestionRepository
           fingerprintKey: fingerprintKey,
           globalKey: globalKey,
           limit: limit,
-          options: _fromCache,
+          options: servingCacheOnly,
         ),
-        _readOwnPortions(foodFingerprint, _fromCache),
+        _ownPortions.readFrom(foodFingerprint, servingCacheOnly),
       ).wait;
       final personal = _newestPreference(preferences.nonNulls);
       final hasLoaded =
@@ -460,24 +322,9 @@ class FirestoreGlobalFoodServingSuggestionRepository
     DocumentReference<Map<String, dynamic>> document,
   ) async {
     try {
-      return await document.get(_fromCache);
+      return await document.get(servingCacheOnly);
     } on FirebaseException {
       return null;
-    }
-  }
-
-  /// Lets [read] from the server fill the cache for the next time; what was
-  /// already read stays as it is.
-  Future<void> _refreshCache(Future<Object?> read) async {
-    try {
-      await read;
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to refresh serving suggestions.',
-        name: _repositoryLogName,
-        error: error,
-        stackTrace: stackTrace,
-      );
     }
   }
 
@@ -493,7 +340,7 @@ class FirestoreGlobalFoodServingSuggestionRepository
       for (final itemKey in <String>{?globalKey, ?fingerprintKey})
         _userDocument(
           userId: currentUserId,
-          collectionName: _prefsCollection,
+          collectionName: servingPrefsCollection,
           documentId: itemKey,
         ),
     ];
@@ -643,26 +490,6 @@ class FirestoreGlobalFoodServingSuggestionRepository
         .doc(userId)
         .collection(collectionName)
         .doc(documentId);
-  }
-
-  Map<String, dynamic> _buildPreferenceData({
-    required String itemKey,
-    required String foodFingerprint,
-    required double amount,
-    required ConsumedUnit unit,
-    required String updatedAtText,
-    String? globalFoodItemId,
-    String? label,
-  }) {
-    return <String, dynamic>{
-      'item_key': itemKey,
-      'global_food_item_id': globalFoodItemId?.trim(),
-      'food_fingerprint': foodFingerprint.trim(),
-      'amount': amount,
-      'unit': unit.jsonValue,
-      'label': label,
-      'updated_at': updatedAtText,
-    };
   }
 }
 

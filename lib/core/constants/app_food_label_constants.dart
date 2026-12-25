@@ -110,9 +110,6 @@ abstract final class AppFoodLabel {
   /// Height of a round choice chip, such as a ruler mark.
   static const double chip = 34;
 
-  /// Width of the amount field.
-  static const double amountField = 128;
-
   /// Width of a small number field inside a line of text.
   static const double inlineAmountField = 72;
 
@@ -164,18 +161,4 @@ abstract final class AppFoodLabel {
   /// Lightness that one step takes off a macro text color that does not
   /// reach [lightLabelMinContrast] yet.
   static const double lightLabelLightnessStep = 0.01;
-
-  /// Width of the portion count wheel on the eat page.
-  static const double countWheel = 72;
-
-  /// Height of the portion count wheel: the picked count with one above
-  /// and one below.
-  static const double countWheelHeight = 150;
-
-  /// Height of one count on the wheel.
-  static const double countWheelItem = 50;
-
-  /// Most steps the wheel offers, half portions or whole pieces; a larger
-  /// count is typed.
-  static const int countWheelMaxSteps = 40;
 }

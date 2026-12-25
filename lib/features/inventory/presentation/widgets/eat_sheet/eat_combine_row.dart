@@ -9,9 +9,10 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ruler
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// How the amount of an open row of Kombinieren is set: typed into [field] or
-/// dragged on a ruler.
+/// How the amount of an open row of Kombinieren is set: typed into [field],
+/// whose key is [fieldKey], or dragged on a ruler.
 typedef EatCombineAmount = ({
+  Key fieldKey,
   EatSheetTextField field,
   String unitLabel,
   ValueChanged<String> onTyped,
@@ -64,7 +65,7 @@ EatIngredient eatCombineRow(
           spacing: AppSpacing.xs,
           children: [
             EatInlineAmountField(
-              fieldKey: Key('eat_ingredient_amount_field_${item.id}'),
+              fieldKey: editor.fieldKey,
               label: l10n.eatPageCombineAmount,
               unitLabel: editor.unitLabel,
               controller: editor.field.controller,

@@ -53,7 +53,6 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
     this.onCompleteValues,
     this.onRemove,
     this.canChangeIcon = false,
-    this.autofocusAmount = true,
     super.key,
   });
 
@@ -134,9 +133,6 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
   /// Whether the dock enters the amount; off where the page enters it
   /// elsewhere.
   final bool showAmount;
-
-  /// Whether the keyboard is open on the amount when the page opens.
-  final bool autofocusAmount;
 
   /// Whether the inedible link shows while unused; off where a menu has it.
   final bool showsInedibleLink;
@@ -222,7 +218,7 @@ class _InventoryItemEatSheetBodyState
               state: state,
               controller: _controller,
               number: _fields.number,
-              autofocus: widget.autofocusAmount,
+              autofocus: true,
             )
           : null,
       // A number that cannot be saved locks the button; a meal, which enters
