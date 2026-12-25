@@ -24,7 +24,9 @@ typedef EatPageTopRow = ({Widget close, Widget when, Widget? plan});
 /// When the keyboard opens for a field outside that part, such as the number
 /// in the dock, the page scrolls so that the kcal and the macros stand above
 /// the dock, and follows while the dock grows or shrinks, until the user
-/// scrolls.
+/// scrolls. It follows again when the keyboard opens anew, not when it only
+/// comes back after a menu or dialog above the page closed, and when
+/// [startsOver] changes.
 class EatPageHeader extends StatefulWidget {
   /// Creates the page of [head] above [child].
   const new({
@@ -33,6 +35,7 @@ class EatPageHeader extends StatefulWidget {
     required this.child,
     this.topRowKey,
     this.keyboardInset = 0,
+    this.startsOver = 0,
     super.key,
   });
 
@@ -54,6 +57,9 @@ class EatPageHeader extends StatefulWidget {
   /// How high the keyboard is.
   final double keyboardInset;
 
+  /// Counts how often the amount started over, such as after "Anders teilen".
+  final int startsOver;
+
   @override
   State<EatPageHeader> createState() => _EatPageHeaderState();
 }
@@ -65,7 +71,20 @@ class _EatPageHeaderState extends State<EatPageHeader> {
   // Has the focus while a field of this part has it; it takes none itself.
   final _fields = FocusNode();
   var _follows = true;
+  // Whether a route above took the keyboard down and it has not come back.
+  var _wentDownBelowRoute = false;
   ({double height, double inset})? _seen;
+
+  @override
+  void didUpdateWidget(EatPageHeader oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // Follows again as for a keyboard that opens (K150), also for one that
+    // is up already.
+    if (widget.startsOver != oldWidget.startsOver) {
+      _follows = true;
+      _seen = null;
+    }
+  }
 
   @override
   void dispose() {
@@ -161,7 +180,7 @@ class _EatPageHeaderState extends State<EatPageHeader> {
     );
 
     return NotificationListener<UserScrollNotification>(
-      // A scroll by hand stops the following until the keyboard opens again.
+      // A scroll by hand stops the following until the keyboard opens anew.
       onNotification: (notification) {
         if (notification.depth == 0 &&
             notification.direction != ScrollDirection.idle) {
@@ -203,9 +222,13 @@ class _EatPageHeaderState extends State<EatPageHeader> {
     if (!mounted || now == _seen) return;
     final before = _seen?.inset ?? 0;
     _seen = now;
+    // Only ever set here: a covered page may see the rest of the way down
+    // only after the route above closed.
+    if (now.inset < before && !isCurrent) _wentDownBelowRoute = true;
     // A keyboard that goes down leaves the page where it is.
     if (now.inset == 0 || now.inset < before) return;
-    if (before == 0) _follows = true;
+    if (before == 0 && !_wentDownBelowRoute) _follows = true;
+    if (now.inset > before && isCurrent) _wentDownBelowRoute = false;
     final macros = _boxOf(_macrosKey);
     if (!_follows || !isCurrent || _fields.hasFocus || macros == null) return;
 

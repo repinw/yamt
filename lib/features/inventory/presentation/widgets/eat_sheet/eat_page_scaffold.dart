@@ -147,6 +147,7 @@ class EatPageScaffold extends StatefulWidget {
 class _EatPageScaffoldState extends State<EatPageScaffold> {
   // The portion list of the dock ends below the top row.
   final _topRowKey = GlobalKey();
+  var _startsOver = 0;
 
   @override
   Widget build(BuildContext context) {
@@ -212,6 +213,7 @@ class _EatPageScaffoldState extends State<EatPageScaffold> {
               amount: dockAmount,
               buttons: buttons,
               topRowKey: _topRowKey,
+              onStartOver: () => setState(() => _startsOver++),
             )
           : SafeArea(
               top: false,
@@ -247,6 +249,7 @@ class _EatPageScaffoldState extends State<EatPageScaffold> {
             topRowKey: _topRowKey,
             // The body below has no inset left to read.
             keyboardInset: MediaQuery.viewInsetsOf(context).bottom,
+            startsOver: _startsOver,
             child: content,
           ),
         ),
