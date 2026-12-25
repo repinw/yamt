@@ -23,13 +23,19 @@ class EatHeadPicture extends StatelessWidget {
   /// The kcal with their unit, or null where no strip shows.
   final String? kcal;
 
+  EatFoodPicture get _own => (
+    name: head.name,
+    imageUrl: head.imageUrl,
+    imageBytes: head.imageBytes,
+    icon: head.icon,
+  );
+
   @override
   Widget build(BuildContext context) {
+    var picture = _picture(context);
+    if (head.heroTag case final tag?) picture = Hero(tag: tag, child: picture);
     final piece = AppKcalPicture(
-      picture: KeyedSubtree(
-        key: const Key('eat_head_image'),
-        child: _interactive(context),
-      ),
+      picture: KeyedSubtree(key: const Key('eat_head_image'), child: picture),
       width: AppFoodLabel.headPicture,
       pictureHeight: AppFoodLabel.headPictureHeight,
       barHeight: AppFoodLabel.headKcalBar,
@@ -38,33 +44,50 @@ class EatHeadPicture extends StatelessWidget {
     );
     return KeyedSubtree(
       key: const Key('eat_head_picture'),
-      // The room of a missing strip does not grow with the text.
-      child: kcal == null ? MediaQuery.withNoTextScaling(child: piece) : piece,
+      child: Stack(
+        children: [
+          // The room of a missing strip does not grow with the text.
+          if (kcal == null)
+            MediaQuery.withNoTextScaling(child: piece)
+          else
+            piece,
+          if (head.canChangeIcon && !_hasPhoto(_own)) _changeIconButton(),
+        ],
+      ),
     );
   }
 
-  /// The picture with the hero flight and "Icon ändern".
-  Widget _interactive(BuildContext context) {
-    var picture = _picture(context);
-    if (head.heroTag case final tag?) picture = Hero(tag: tag, child: picture);
-    if (head.canChangeIcon && head.imageBytes == null) {
-      picture = AppItemIconButton(
-        name: head.name,
-        icon: head.icon,
-        imageUrl: head.imageUrl,
-        child: picture,
-      );
-    }
-    return picture;
+  /// "Icon ändern" as a layer over the picture area. The piece never reads
+  /// out its picture, so a button inside it would be lost to screen readers.
+  Widget _changeIconButton() {
+    const corner = Radius.circular(AppRadius.lg);
+    final fillsPiece = kcal == null;
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: fillsPiece ? 0 : null,
+      height: fillsPiece ? null : AppFoodLabel.headPictureHeight,
+      // A material of its own, so the tap ripple shows above the picture.
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: BorderRadius.vertical(
+          top: corner,
+          bottom: fillsPiece ? corner : Radius.zero,
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: AppItemIconButton(
+          name: head.name,
+          icon: head.icon,
+          imageUrl: head.imageUrl,
+          child: const SizedBox.expand(),
+        ),
+      ),
+    );
   }
 
   Widget _picture(BuildContext context) {
-    final own = (
-      name: head.name,
-      imageUrl: head.imageUrl,
-      imageBytes: head.imageBytes,
-      icon: head.icon,
-    );
+    final own = _own;
     final foods = head.foods;
     // An own photo of a meal wins over the pictures of its foods.
     if (_hasPhoto(own) || foods.isEmpty) return _FoodPicture(food: own);

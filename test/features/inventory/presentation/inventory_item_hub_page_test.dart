@@ -19,6 +19,9 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/auth_user_data_key_session.dart';
 import '../acceptance/eat_dock_handles.dart';
+import '../acceptance/eat_head_handles.dart'
+    show eatIngredientRemoveKey, eatIngredientRowKey;
+import '../acceptance/eat_head_pages.dart' show setRowAmount;
 
 const _openKey = Key('open_item_hub');
 const Key _confirmKey = eatDockMainButtonKey;
@@ -213,6 +216,49 @@ void main() {
           .having((r) => r.includesItem, 'includesItem', isTrue)
           .having((r) => r.picks, 'picks', isEmpty),
     );
+  });
+
+  testWidgets('Kombinieren, the first food in g with its amount cleared, '
+      'taken out with the X: the main button returns the meal without it', (
+    tester,
+  ) async {
+    InventoryItemHubResult? result;
+    await _openHub(
+      tester,
+      _chicken(),
+      initialPicks: [_chicken(id: 'item-chicken-2')],
+      onResult: (value) => result = value,
+    );
+    await setRowAmount(tester, 'item-chicken', '');
+    await _tapKey(tester, eatIngredientRemoveKey('item-chicken'));
+    expect(find.byKey(eatIngredientRowKey('item-chicken')), findsNothing);
+
+    await _tapKey(tester, _confirmKey);
+
+    expect(
+      result,
+      isA<InventoryItemHubMeal>()
+          .having((r) => r.includesItem, 'includesItem', isFalse)
+          .having((r) => r.picks, 'picks', hasLength(1)),
+      reason: 'the page returns the meal of the second food alone',
+    );
+  });
+
+  testWidgets('Kombinieren: a valid amount of the first food stays when the '
+      'food comes back', (tester) async {
+    await _openHub(
+      tester,
+      _chicken(),
+      initialPicks: [_chicken(id: 'item-chicken-2')],
+    );
+    await setRowAmount(tester, 'item-chicken', '120');
+    await _tapKey(tester, eatIngredientRemoveKey('item-chicken'));
+    expect(find.byKey(eatIngredientRowKey('item-chicken')), findsNothing);
+
+    // Without the second food the meal is over and the first one is back.
+    await _tapKey(tester, eatIngredientRemoveKey('item-chicken-2'));
+
+    expect(numberText(tester), '120');
   });
 
   testWidgets('a running action blocks the add link of the meal (#313)', (

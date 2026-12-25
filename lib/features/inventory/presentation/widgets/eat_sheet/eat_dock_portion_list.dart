@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/text_measure.dart';
+import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_amount.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -239,7 +240,7 @@ class _EatDockPortionListState extends State<EatDockPortionList> {
     return Material(
       type: fill == null ? MaterialType.transparency : MaterialType.canvas,
       color: fill,
-      child: InkWell(
+      child: AppInkWell(
         canRequestFocus: false,
         onTap: onTap,
         child: ConstrainedBox(

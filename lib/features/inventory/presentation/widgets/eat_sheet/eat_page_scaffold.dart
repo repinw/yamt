@@ -187,90 +187,87 @@ class _EatPageScaffoldState extends State<EatPageScaffold> {
       isDocked: isDocked,
     );
 
-    Widget page(BuildContext context, VoidCallback onClose) {
-      final close = IconButton(
-        key: cancelButtonKey,
-        tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-        onPressed: onClose,
-        icon: Icon(Icons.close_rounded, color: colors.ink),
-      );
-      final content = Padding(
-        padding: EdgeInsets.fromLTRB(
-          AppSpacing.xxl,
-          AppSpacing.xs,
-          AppSpacing.xxl,
-          // The end of a head page scrolls clear of the fade.
-          head == null ? AppSpacing.xl : EatPageHeader.fadeHeight,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.xxl,
-          children: widget.children,
-        ),
-      );
-      final bar = isDocked
-          ? EatDock(
-              amount: dockAmount,
-              buttons: buttons,
-              topRowKey: _topRowKey,
-              onStartOver: () => setState(() => _startsOver++),
-            )
-          : SafeArea(
-              top: false,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  border: Border(top: BorderSide(color: colors.rule)),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.xl,
-                    AppSpacing.md,
-                    AppSpacing.xl,
-                    AppSpacing.xl,
-                  ),
-                  child: buttons,
-                ),
-              ),
-            );
-
-      return Scaffold(
-        backgroundColor: colors.paper,
-        body: SafeArea(
-          bottom: false,
-          child: EatPageHeader(
-            head: head,
-            topRow: (
-              close: close,
-              when: widget.whenControl,
-              plan: onPlan == null && planButton != null
-                  ? MeasureOnly(child: planButton)
-                  : planButton,
-            ),
+    final close = IconButton(
+      key: cancelButtonKey,
+      tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
+      // maybePop lets a PopScope of the page, such as one that holds the
+      // page while it saves, keep it open. A focused number keeps its
+      // focus, so a question that keeps the page leaves the keyboard as it
+      // was (K144).
+      onPressed: () => Navigator.of(context).maybePop(),
+      icon: Icon(Icons.close_rounded, color: colors.ink),
+    );
+    final content = Padding(
+      padding: EdgeInsets.fromLTRB(
+        AppSpacing.xxl,
+        AppSpacing.xs,
+        AppSpacing.xxl,
+        // The end of a head page scrolls clear of the fade.
+        head == null ? AppSpacing.xl : EatPageHeader.fadeHeight,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xxl,
+        children: widget.children,
+      ),
+    );
+    final bar = isDocked
+        ? EatDock(
+            amount: dockAmount,
+            buttons: buttons,
             topRowKey: _topRowKey,
-            // The body below has no inset left to read.
-            keyboardInset: MediaQuery.viewInsetsOf(context).bottom,
-            startsOver: _startsOver,
-            child: content,
-          ),
-        ),
-        // Snack bars of this page float above the buttons instead of
-        // covering them.
-        bottomNavigationBar: head == null
-            ? bar
-            // The part under a head fades out above the buttons.
-            : HomeBarBackdrop(
-                fadeHeight: EatPageHeader.fadeHeight,
-                fadeKey: const Key('eat_page_scroll_fade'),
-                child: bar,
+            onStartOver: () => setState(() => _startsOver++),
+          )
+        : SafeArea(
+            top: false,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                border: Border(top: BorderSide(color: colors.rule)),
               ),
-      );
-    }
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.md,
+                  AppSpacing.xl,
+                  AppSpacing.xl,
+                ),
+                child: buttons,
+              ),
+            ),
+          );
 
-    if (!isDocked) {
-      // maybePop lets a PopScope of the page, such as one that holds the page
-      // while it saves, keep it open.
-      return page(context, () => Navigator.of(context).maybePop());
-    }
-    return EatPageKeyboard(number: dockAmount?.number.focusNode, builder: page);
+    final page = Scaffold(
+      backgroundColor: colors.paper,
+      body: SafeArea(
+        bottom: false,
+        child: EatPageHeader(
+          head: head,
+          topRow: (
+            close: close,
+            when: widget.whenControl,
+            plan: onPlan == null && planButton != null
+                ? MeasureOnly(child: planButton)
+                : planButton,
+          ),
+          topRowKey: _topRowKey,
+          // The body below has no inset left to read.
+          keyboardInset: MediaQuery.viewInsetsOf(context).bottom,
+          startsOver: _startsOver,
+          child: content,
+        ),
+      ),
+      // Snack bars of this page float above the buttons instead of
+      // covering them.
+      bottomNavigationBar: head == null
+          ? bar
+          // The part under a head fades out above the buttons.
+          : HomeBarBackdrop(
+              fadeHeight: EatPageHeader.fadeHeight,
+              fadeKey: const Key('eat_page_scroll_fade'),
+              child: bar,
+            ),
+    );
+
+    return isDocked ? EatPageKeyboard(child: page) : page;
   }
 }
