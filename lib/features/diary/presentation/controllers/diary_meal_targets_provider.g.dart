@@ -85,7 +85,7 @@ final class DiaryMealTargetsProvider
   }
 }
 
-String _$diaryMealTargetsHash() => r'd3bc5d8b9aa051228f4c34d6d8f99f3ee3b8bd52';
+String _$diaryMealTargetsHash() => r'eefaf55d8fc4d09585d62953d77b80b1460e313d';
 
 /// Each meal's part of [day]'s kcal target, split by the user's parts of
 /// the day, for the meal headings. Null while the pace marker is off, while

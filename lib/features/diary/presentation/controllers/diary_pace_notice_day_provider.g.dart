@@ -68,7 +68,7 @@ final class DiaryPaceNoticeDayProvider
 }
 
 String _$diaryPaceNoticeDayHash() =>
-    r'ba03642e9fe80f47ab14dbed2465edfbc814db23';
+    r'd7df36f0858fe341e7bc774c68339c206389d001';
 
 /// Tomorrow's notice data, with the budget from the same week overview the
 /// budget card shows when the user opens tomorrow: carryover (#911), training

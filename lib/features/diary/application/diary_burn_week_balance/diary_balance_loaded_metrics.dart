@@ -1,5 +1,6 @@
 import 'package:yamt/features/calories/application/burn_week_live_window_logic.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_models.dart';
+import 'package:yamt/features/calories/application/day_budget.dart';
 import 'package:yamt/features/calories/domain/burn_week_run_state.dart';
 import 'package:yamt/features/calories/domain/calorie_week_balance.dart';
 import 'package:yamt/features/calories/domain/diary_day_status.dart';
@@ -128,7 +129,7 @@ DiaryBalanceLoadedMetrics _buildDiaryBalanceLoadedMetrics(
 DiaryDailyBalanceMetrics _resolveDailyMetrics(
   _DiaryBalanceLoadedContext context,
 ) => resolveDiaryDailyBalanceMetrics(
-  flexibleGoalKcal: context.weekOverview.todayFlexibleGoalKcal,
+  flexibleGoalKcal: dayTargetKcal(context.weekOverview),
   totalKcal: context.selectedDayOverview.totalKcal,
   goalKcal: context.selectedDayOverview.goalKcal,
   baseGoalKcal: context.selectedDayOverview.goalKcal,

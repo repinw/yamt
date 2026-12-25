@@ -72,7 +72,7 @@ final class DiaryDayBudgetKcalProvider
 }
 
 String _$diaryDayBudgetKcalHash() =>
-    r'9993eff384a4b71346737400f2d152d0c1179b2f';
+    r'a1669dbeee32cc81cae75cfba1897db0087a5087';
 
 /// The kcal budget of [day] as the balance card shows it, with carryover
 /// and training days, from the day's week overview alone; null on a pause

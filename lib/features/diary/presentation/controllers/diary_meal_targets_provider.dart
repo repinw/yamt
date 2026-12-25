@@ -14,15 +14,11 @@ part 'diary_meal_targets_provider.g.dart';
 Map<MealType, double>? diaryMealTargets(Ref ref, DateTime day) {
   if (!ref.watch(diaryPaceMarkerControllerProvider)) return null;
   final card = ref.watch(diaryBalanceCardProvider(day));
-  if (card == null || (card.loadedMetrics?.state.isPauseDay ?? false)) {
+  if (card == null || card.isPauseDay) {
     return null;
   }
-  final daily =
-      card.loadedMetrics?.daily ??
-      card.practiceDay?.daily ??
-      card.scheduledRestart!.daily;
   final shares = ref.watch(diaryMealSharesControllerProvider);
-  final parts = shares.splitKcal(daily.targetKcal);
+  final parts = shares.splitKcal(card.daily.targetKcal);
   return {
     for (final (i, meal) in MealType.sectionOrder.indexed)
       if (shares.of(meal) > 0) meal: parts[i].toDouble(),

@@ -40,9 +40,19 @@ class DiaryBalanceCardData {
   /// Practice day data, when shown before a future goal starts.
   final DiaryBalanceNotCountingDayData? practiceDay;
 
+  /// Day of the card.
+  DateTime get day =>
+      loadedMetrics?.selectedDay ?? practiceDay?.day ?? scheduledRestart!.day;
+
   /// The daily numbers the card shows, whether or not the day counts.
   DiaryDailyBalanceMetrics get daily =>
       loadedMetrics?.daily ?? practiceDay?.daily ?? scheduledRestart!.daily;
+
+  /// Whether the day counts: not a practice day or a day before a restart.
+  bool get counts => loadedMetrics != null;
+
+  /// Whether the day is a pause day; a day that does not count never is.
+  bool get isPauseDay => loadedMetrics?.state.isPauseDay ?? false;
 }
 
 /// A day that can be tracked but does not count yet: a practice day before
@@ -120,7 +130,10 @@ class DiaryBalanceSource {
     );
     // Both days are tracked against the goal of the day, without carryover.
     DiaryBalanceNotCountingDayData notCounting(DateTime startDate) {
-      final goalKcal = dayGoalKcal(_weekOverview);
+      final goalKcal = dayTargetKcal(
+        _weekOverview,
+        isBeforeRestart: scheduledRestartDate != null,
+      );
       return DiaryBalanceNotCountingDayData(
         day: selectedDay,
         startDate: startDate,
@@ -168,8 +181,9 @@ Future<double?> diaryDayBudgetKcal(Ref ref, DateTime day) async {
   final week = await ref.watch(
     calorieWeekOverviewForWindowProvider(normalizeLocalDay(day)).future,
   );
-  if (isPracticeDay(week: week, day: week.days.last.date)) {
-    return dayGoalKcal(week);
+  final lastDay = week.days.last;
+  if (lastDay.isPauseDay && !isPracticeDay(week: week, day: lastDay.date)) {
+    return null;
   }
-  return week.days.last.isPauseDay ? null : week.todayFlexibleGoalKcal;
+  return dayTargetKcal(week);
 }

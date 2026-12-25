@@ -28,7 +28,7 @@ DiaryDayPlans? diaryDayPlans(Ref ref, DateTime day) {
   final card = ref.watch(diaryBalanceCardProvider(day));
   return DiaryDayPlans.of(
     data,
-    offerable: card?.practiceDay == null && card?.scheduledRestart == null,
+    offerable: card?.counts ?? true,
     userCounts: ref.watch(diaryAfterPlanControllerProvider),
   );
 }

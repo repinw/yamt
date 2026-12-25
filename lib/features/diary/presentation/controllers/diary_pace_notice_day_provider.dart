@@ -4,7 +4,6 @@ import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/calories/application/diary_today_provider.dart';
 import 'package:yamt/features/diary/application/diary_balance_provider.dart';
-import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_balance_metrics.dart';
 import 'package:yamt/features/diary/domain/diary_meal_shares.dart';
 import 'package:yamt/features/diary/domain/diary_meal_times.dart';
 import 'package:yamt/features/diary/domain/diary_pace_notices.dart';
@@ -39,8 +38,9 @@ AsyncValue<DiaryPaceDay?> diaryPaceNoticeDay(Ref ref) {
   final today = ref.watch(diaryTodayProvider);
   final card = ref.watch(diaryBalanceCardProvider(today));
   if (card == null) return const AsyncLoading();
-  final daily = _dailyBalance(card);
-  if (daily == null) return const AsyncData(null);
+  // Practice days and the days before a restart show the marker too.
+  if (card.isPauseDay) return const AsyncData(null);
+  final daily = card.daily;
   final nutrition = ref.watch(
     diaryDayDashboardControllerProvider(today)
         .select((s) => s.data?.nutritionBars),
@@ -108,16 +108,4 @@ AsyncValue<DiaryPaceTomorrow> diaryPaceTomorrowTarget(Ref ref) {
   return error == null
       ? const AsyncLoading()
       : AsyncError(error, budget.stackTrace ?? StackTrace.current);
-}
-
-/// The daily numbers of a day's balance card; null while it loads or on a
-/// pause day. Practice days and the days before a restart show the marker
-/// too.
-DiaryDailyBalanceMetrics? _dailyBalance(DiaryBalanceCardData? card) {
-  if (card == null || (card.loadedMetrics?.state.isPauseDay ?? false)) {
-    return null;
-  }
-  return card.loadedMetrics?.daily ??
-      card.practiceDay?.daily ??
-      card.scheduledRestart!.daily;
 }

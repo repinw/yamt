@@ -81,8 +81,8 @@ class DiaryBudgetCardData {
     final practice = card.practiceDay;
     final restart = card.scheduledRestart;
     final loaded = card.loadedMetrics;
-    final day = loaded?.selectedDay ?? practice?.day ?? restart!.day;
-    final metrics = loaded?.daily ?? practice?.daily ?? restart!.daily;
+    final day = card.day;
+    final metrics = card.daily;
     // A practice day or a restart has no loaded metrics, so no day before
     // counts as closed there; the dashboard status is not used for them.
     final status = loaded?.status ?? DiaryDayStatus.of(day: day, today: today);
@@ -104,7 +104,7 @@ class DiaryBudgetCardData {
       day: day,
       status: status,
       metrics: metrics,
-      isPauseDay: loaded?.state.isPauseDay ?? false,
+      isPauseDay: card.isPauseDay,
       plans: plans,
       notCounting: practice != null
           ? DiaryBudgetPracticeDay(practice.startDate)
@@ -122,7 +122,7 @@ class DiaryBudgetCardData {
       runWeekStart: loaded?.runWeekStart,
       runWeekDayCount:
           loaded?.weekBalance?.days.length ?? calorieGoalRunLengthDays,
-      paceKcal: paceShare == null || (loaded?.state.isPauseDay ?? false)
+      paceKcal: paceShare == null || card.isPauseDay
           ? null
           : metrics.targetKcal * paceShare,
       macros: nutrition == null
