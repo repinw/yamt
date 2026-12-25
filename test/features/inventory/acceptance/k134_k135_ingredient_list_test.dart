@@ -1,5 +1,3 @@
-import 'dart:ui' show FontWeight;
-
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -428,7 +426,7 @@ void main() {
 
     final ids = [for (final food in listFoods) food.id];
 
-    testWidgets('K135: the cooked meal opened only to eat (the diary\'s '
+    testWidgets("K135: the cooked meal opened only to eat (the diary's "
         '"Essen"): the list stands open as list A, no X, no add row, the '
         'amount cannot be tapped', (tester) async {
       phone(tester);
@@ -475,7 +473,7 @@ void main() {
       await expectAmountDoesNothing(tester, 'bohnen');
     });
 
-    testWidgets('K135: the AI estimate on the Vorrat item\'s page: the list '
+    testWidgets("K135: the AI estimate on the Vorrat item's page: the list "
         'stands open; a line with kcal only shows "F – KH – E –" and the '
         'first letter as its picture', (tester) async {
       phone(tester);

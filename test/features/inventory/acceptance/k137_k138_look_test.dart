@@ -49,7 +49,7 @@ void main() {
   testWidgets('K137: "Skyr Natur" with 97 g, I type 1000: "Planen", the '
       'divider and the arrow all show the locked look; I type 90: all three '
       'the normal look again', (tester) async {
-    await openItemPage(tester, skyr(left: 97));
+    await openItemPage(tester, skyr());
     await dockEnterAmount(tester, '90');
     await tapNumber(tester);
     final normal = _planColors(tester);

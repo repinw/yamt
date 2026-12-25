@@ -6,7 +6,6 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
-import 'acceptance_harness.dart' show acceptanceNow;
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
 import 'eat_head_pages.dart';
@@ -59,7 +58,7 @@ PreparedMeal _kakao() => PreparedMeal(
 );
 
 // An item that occurs twice gets the position of its row as a suffix.
-final _rows = find.byWidgetPredicate(
+final Finder _rows = find.byWidgetPredicate(
   (widget) =>
       widget.key is ValueKey<String> &&
       (widget.key! as ValueKey<String>).value.startsWith(
@@ -68,7 +67,7 @@ final _rows = find.byWidgetPredicate(
   description: 'the rows of "Milch"',
 );
 
-final _removes = find.byWidgetPredicate(
+final Finder _removes = find.byWidgetPredicate(
   (widget) =>
       widget.key is Key &&
       widget.key.toString().contains('eat_ingredient_remove_milch'),

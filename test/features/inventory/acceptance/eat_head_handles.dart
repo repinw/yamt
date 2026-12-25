@@ -215,7 +215,7 @@ void expectMacrosFollowTable(WidgetTester tester, {String reason = ''}) {
     expect(
       shown.value,
       row == null ? '–' : norm(row.eaten),
-      reason: '${entry.value} in the head is the table\'s value $reason',
+      reason: "${entry.value} in the head is the table's value $reason",
     );
     expect(shown.word, entry.value);
     final color = textAt(tester, eatHeadMacroValueKey(entry.key)).style?.color;

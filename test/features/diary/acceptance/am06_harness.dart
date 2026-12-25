@@ -51,7 +51,7 @@ export '../../../helpers/direct_diary_eat_harness.dart'
 /// and a food that is gone from the Vorrat is skipped.
 class StockCommitStore implements InventoryCalorieEntryCommitStore {
   /// A store over the fake [_vorrat] and the fake [_diary] of the app.
-  StockCommitStore(this._vorrat, this._diary);
+  new(this._vorrat, this._diary);
 
   final FakeInventoryItemRepository _vorrat;
   final FakeCalorieLogRepository _diary;
@@ -164,7 +164,8 @@ Future<List<VorratRow>> stockOf(DirectDiaryEatApp app, String name) async => [
     if (row.name == name && row.amount > 0) row,
 ];
 
-/// The overrides that make the diary page work over the eat app: the memory of the eat page, and what the details page
+/// The overrides that make the diary page work over the eat app: the memory
+/// of the eat page, and what the details page
 /// reads about the user.
 List<Override> detailsOverrides({EatMemory? memory}) {
   final settings = FakeCalorieSettingsRepository();

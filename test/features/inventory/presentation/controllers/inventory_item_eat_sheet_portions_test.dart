@@ -4,6 +4,7 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_serving_suggestion_service.dart';
+import 'package:yamt/features/inventory/domain/eat_portion.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_item_eat_sheet_controller.dart';
@@ -15,7 +16,7 @@ import '../../acceptance/eat_memory.dart';
 
 final _now = DateTime(2026, 12, 12, 12);
 
-const _names = (
+const EatPortionNames _names = (
   portion: 'Portion',
   piece: 'Stück',
   package: 'Packung',
@@ -50,7 +51,7 @@ void main() {
     test('saves the portion with the food and counts it once', () async {
       final memory = EatMemory();
       final (:container, :provider) = await _open(
-        stockFood('Skyr', id: 'skyr', left: 500, weight: '500 g'),
+        stockFood('Skyr', id: 'skyr', weight: '500 g'),
         memory,
       );
       final saved = await container
@@ -70,7 +71,7 @@ void main() {
     test('the same name again replaces the older portion', () async {
       final memory = EatMemory();
       final (:container, :provider) = await _open(
-        stockFood('Skyr', id: 'skyr', left: 500, weight: '500 g'),
+        stockFood('Skyr', id: 'skyr', weight: '500 g'),
         memory,
       );
       final controller = container.read(provider.notifier);
@@ -88,17 +89,17 @@ void main() {
       final memory = EatMemory()
         ..seedOwn('Skyr', label: 'Schüssel', weight: 250);
       final (:container, :provider) = await _open(
-        stockFood('Skyr', id: 'skyr', left: 500, weight: '500 g'),
+        stockFood('Skyr', id: 'skyr', weight: '500 g'),
         memory,
       );
-      final controller = container.read(provider.notifier);
-      controller.pickPortion(
-        container
-            .read(provider)
-            .portions
-            .firstWhere((portion) => portion.name == 'Schüssel'),
-      );
-      controller.setNumberText('2');
+      final controller = container.read(provider.notifier)
+        ..pickPortion(
+          container
+              .read(provider)
+              .portions
+              .firstWhere((portion) => portion.name == 'Schüssel'),
+        )
+        ..setNumberText('2');
       expect(container.read(provider).total, 500);
 
       final deleted = await controller.deletePortion('Schüssel');
@@ -119,14 +120,14 @@ void main() {
         '"Stück" (no weight) with 2, not 120', () async {
       final memory = EatMemory()..seedOwn('Eier', label: 'Stück', weight: 60);
       final (:container, :provider) = await _open(eier(), memory);
-      final controller = container.read(provider.notifier);
-      controller.pickPortion(
-        container
-            .read(provider)
-            .portions
-            .firstWhere((portion) => portion.name == 'Stück'),
-      );
-      controller.setNumberText('2');
+      final controller = container.read(provider.notifier)
+        ..pickPortion(
+          container
+              .read(provider)
+              .portions
+              .firstWhere((portion) => portion.name == 'Stück'),
+        )
+        ..setNumberText('2');
       expect(container.read(provider).stockAmount, 2000);
 
       await controller.deletePortion('Stück');
@@ -145,7 +146,7 @@ void main() {
         ..seedOwn('Skyr', label: 'Schüssel', weight: 250)
         ..deleteFails = true;
       final (:container, :provider) = await _open(
-        stockFood('Skyr', id: 'skyr', left: 500, weight: '500 g'),
+        stockFood('Skyr', id: 'skyr', weight: '500 g'),
         memory,
       );
       final before = container.read(provider);

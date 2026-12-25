@@ -17,14 +17,14 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 // for the food that the entry's Vorrat item, else its name and brand, tell
 // (K140, K147).
 
-class _Items extends Mock implements InventoryItemRepository {}
+class _Items extends Mock implements InventoryItemRepository;
 
 class _Servings implements GlobalFoodServingSuggestionRepository {
   final saved = <({String fingerprint, double amount, String label})>[];
   final deleted = <({String fingerprint, String label})>[];
   final read = <String>[];
   ({String? globalId, ConsumedUnit unit, DateTime at})? lastSave;
-  Object? failure;
+  Error? failure;
   List<ServingSizeSuggestion> own = const [];
 
   @override

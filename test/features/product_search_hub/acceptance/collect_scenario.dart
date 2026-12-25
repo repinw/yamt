@@ -36,11 +36,11 @@ import '../../../helpers/household_members_overrides.dart';
 import '../../../helpers/memory_app_preferences.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
+import '../../inventory/acceptance/eat_dock_handles.dart' show eatDockNumberKey;
 import '../../scanner/fakes/fake_user_changes_auth.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 import '../support/fake_product_search_sources.dart';
 import '../support/fake_search_vorrat.dart';
-import '../../inventory/acceptance/eat_dock_handles.dart' show eatDockNumberKey;
 import 'search_hub_harness.dart';
 import 'search_hub_scenario.dart';
 

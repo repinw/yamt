@@ -15,7 +15,7 @@ import 'package:yamt/features/inventory/presentation/controllers/'
 // a stock of pieces a portion takes as many pieces as it weighs (code review
 // 2026-12-24, correction).
 
-const _names = (
+const EatPortionNames _names = (
   portion: 'Portion',
   piece: 'Stück',
   package: 'Packung',
@@ -56,7 +56,7 @@ InventoryItemEatSheetState _state(
 }) => InventoryItemEatSheetState(
   calculator: InventoryItemEatCalculator(
     item: item,
-    maxAmount: item.currentAmount ?? 0,
+    maxAmount: item.currentAmount,
   ),
   names: _names,
   learned: const GlobalFoodServingSuggestionSet.empty(),

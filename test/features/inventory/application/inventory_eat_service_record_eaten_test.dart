@@ -24,11 +24,11 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 // portion it was counted in (K105 "Zuletzt", K110), unless it is a meal, a
 // recipe, a quick entry or pieces of an unknown weight.
 
-class _Commit extends Mock implements InventoryCalorieEntryCommitStore {}
+class _Commit extends Mock implements InventoryCalorieEntryCommitStore;
 
-class _Pendings extends Mock implements InventoryPendingConsumptionStore {}
+class _Pendings extends Mock implements InventoryPendingConsumptionStore;
 
-class _Planner extends Mock implements InventoryPlanService {}
+class _Planner extends Mock implements InventoryPlanService;
 
 typedef _Recorded = ({
   String fingerprint,
@@ -210,8 +210,9 @@ void main() {
   test('the food is told by its item, else by the name and brand of the '
       'entry', () async {
     final item = _item(globalId: 'off-skyr');
-    service.recordEaten(_entry(brand: 'Arla'), item: item);
-    service.recordEaten(_entry(brand: 'Arla'));
+    service
+      ..recordEaten(_entry(brand: 'Arla'), item: item)
+      ..recordEaten(_entry(brand: 'Arla'));
     await pumpEventQueue();
 
     expect(servings.recorded, hasLength(2));
@@ -227,15 +228,16 @@ void main() {
   test('the weight of one piece is shared with others, other portions and '
       'plain amounts are not', () async {
     final item = _item(pieceWeight: 60);
-    service.recordEaten(
-      _entry(amount: 60, portionAmount: 60, portionLabel: 'Stück'),
-      item: item,
-    );
-    service.recordEaten(
-      _entry(amount: 150, portionAmount: 150, portionLabel: 'Schüssel'),
-      item: item,
-    );
-    service.recordEaten(_entry(amount: 60), item: item);
+    service
+      ..recordEaten(
+        _entry(amount: 60, portionAmount: 60, portionLabel: 'Stück'),
+        item: item,
+      )
+      ..recordEaten(
+        _entry(amount: 150, portionAmount: 150, portionLabel: 'Schüssel'),
+        item: item,
+      )
+      ..recordEaten(_entry(amount: 60), item: item);
     await pumpEventQueue();
 
     expect(servings.recorded.map((r) => r.share), [true, false, false]);

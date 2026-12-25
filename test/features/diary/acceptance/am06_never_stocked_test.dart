@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
@@ -122,7 +121,7 @@ void main() {
   }
 
   group('AM6: "Rückgängig"', () {
-    final banane = () => foundFood('Banane').copyWith(brand: 'Chiquita');
+    InventoryItem banane() => foundFood('Banane').copyWith(brand: 'Chiquita');
 
     testWidgets('AM6: "Banane" 130 g changed to 100 g, then "Rückgängig": '
         '130 g again, no "Banane" in the Vorrat', (tester) async {

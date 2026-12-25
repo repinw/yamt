@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/app_font_test_utils.dart';
 import '../../product_search_hub/acceptance/search_hub_scenario.dart'
     show searchTest;
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
 import 'eat_head_handles.dart';
-import '../../../helpers/app_font_test_utils.dart';
 
 // Source: K107 in lib/features/inventory/CRITERIA.md (#1062): number and
 // portion decide what lands in the diary. "Apfel" from the search, 58 kcal

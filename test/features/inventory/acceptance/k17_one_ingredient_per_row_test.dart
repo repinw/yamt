@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_ruler.dart';
 
-import 'acceptance_harness.dart' show settle;
 import 'meal_edit_harness.dart';
 
 // Source: K17 in lib/features/inventory/CRITERIA.md (issue #903, bug 1).

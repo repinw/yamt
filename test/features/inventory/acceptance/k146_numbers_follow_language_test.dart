@@ -25,7 +25,7 @@ CalorieEntry _entry({required num eaten, required int of}) {
     bundleConsumedPortions: eaten.toDouble(),
     bundleTotalPortions: of,
     bundleComponents: [
-      CalorieEntryBundleComponent(
+      const CalorieEntryBundleComponent(
         name: 'Tomaten, gehackt',
         amountLabel: '133.3 g',
         totalKcal: 30,

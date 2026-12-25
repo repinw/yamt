@@ -9,7 +9,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 // The portion list and the start of the eat page (K105, K110, K108), tested
 // on the functions themselves.
 
-const _names = (
+const EatPortionNames _names = (
   portion: 'Portion',
   piece: 'Stück',
   package: 'Packung',
@@ -201,7 +201,7 @@ void main() {
       expect(start.portion, klein);
     });
 
-    test('last time\'s amount that is no whole number of tenths of its '
+    test("last time's amount that is no whole number of tenths of its "
         'portion counts in the unit', () {
       final start = eatStart(
         portions: [klein],
@@ -217,7 +217,7 @@ void main() {
       expect(start.portion, isNull);
     });
 
-    test('last time\'s amount never goes over what is left', () {
+    test("last time's amount never goes over what is left", () {
       final start = eatStart(
         portions: [klein],
         lastEaten: const ServingSizeSuggestion(

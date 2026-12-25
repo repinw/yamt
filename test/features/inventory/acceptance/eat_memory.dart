@@ -219,6 +219,7 @@ class EatMemory implements GlobalFoodServingSuggestionRepository {
   bool deleteFails = false;
 
   /// Forgets my portion [label] of the food (K147).
+  @override
   Future<void> deleteOwnPortion({
     required String foodFingerprint,
     required String label,
