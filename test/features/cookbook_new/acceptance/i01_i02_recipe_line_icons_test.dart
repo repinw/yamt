@@ -1,5 +1,5 @@
 // I1-I2: every recipe line shows the drawn icon of its food, else its letter,
-// and an edited line keeps its icon only while its food stays (#967).
+// (I2 is tested on the new edit page, in i02_edit_page_icons_test.dart) (#967).
 //
 // Left out on purpose (question Q1 of #967 is open): the title of the recipe
 // and of a meal. No test says anything about names other than the foods of
@@ -102,26 +102,6 @@ Future<AssignmentAcceptance> _open(
   final z = await AssignmentAcceptance.open(recipes: recipes, stock: stock);
   z.app.extraOverrides = [...z.app.extraOverrides, iconServerOverride(server)];
   return z;
-}
-
-/// Puts [oldText] (a line on the edit page) into [newText].
-Future<void> _editLine(
-  WidgetTester tester,
-  CookbookAcceptance app,
-  String oldText,
-  String newText,
-) async {
-  var field = find.widgetWithText(TextField, oldText);
-  if (field.evaluate().isEmpty) {
-    await tester.tap(find.text(oldText));
-    await app.settle(tester);
-    field = find.widgetWithText(TextField, oldText);
-  }
-  expect(field, findsOneWidget, reason: 'A field holding "$oldText".');
-  await tester.enterText(field, newText);
-  await tester.pump();
-  await tester.testTextInput.receiveAction(TextInputAction.done);
-  await app.settle(tester);
 }
 
 void main() {
@@ -313,71 +293,4 @@ void main() {
       server.release();
     },
   );
-
-  group('I2: an edited line keeps its icon only while its food stays', () {
-    const lines = ['200 g Nudeln', '1 Zwiebel'];
-
-    Future<(AssignmentAcceptance, FakeItemIconServer)> openEdit(
-      WidgetTester tester,
-    ) async {
-      final server = FakeItemIconServer(
-        answers: {
-          'Nudeln': 'reis',
-          'Zwiebel': 'zwiebel',
-          'Knoblauch': 'knoblauch',
-        },
-      );
-      final z = await _open(server, recipes: [savedRecipe(lines: lines)]);
-      await z.app.start(tester);
-      await z.app.openRecipe(tester, 'recipe-1');
-      await z.app.settle(tester);
-      expect(iconIn(_row(1), 'zwiebel'), findsOneWidget);
-      await z.app.tapLabel(tester, 'Bearbeiten');
-      return (z, server);
-    }
-
-    testWidgets('I2: "1 Zwiebel" becomes "2 Zwiebel": `zwiebel`, nothing '
-        'sent', (tester) async {
-      final (z, server) = await openEdit(tester);
-      final before = List.of(server.askedNames);
-      await _editLine(tester, z.app, '1 Zwiebel', '2 Zwiebel');
-      await z.app.tapText(tester, 'Rezept speichern');
-      await z.app.openRecipe(tester, 'recipe-1');
-      await z.app.settle(tester);
-
-      expect(z.recipe('recipe-1').recipeIngredients, [
-        '200 g Nudeln',
-        '2 Zwiebel',
-      ]);
-      expect(iconIn(_row(1), 'zwiebel'), findsOneWidget);
-      expect(server.askedNames, before, reason: 'Nothing new is sent.');
-    });
-
-    testWidgets('I2: "1 Zwiebel" becomes "1 Knoblauch": "K", then '
-        '`knoblauch`; "Knoblauch" is sent', (tester) async {
-      final (z, server) = await openEdit(tester);
-      await _editLine(tester, z.app, '1 Zwiebel', '1 Knoblauch');
-      server.hold();
-      await z.app.tapText(tester, 'Rezept speichern');
-      await z.app.openRecipe(tester, 'recipe-1');
-      await z.app.settle(tester);
-
-      expect(z.recipe('recipe-1').recipeIngredients, [
-        '200 g Nudeln',
-        '1 Knoblauch',
-      ]);
-      expect(letterIn(_row(1), 'K'), findsOneWidget);
-      expect(iconIn(_row(1), 'zwiebel'), findsNothing);
-
-      server.release();
-      await z.app.settle(tester);
-
-      expect(iconIn(_row(1), 'knoblauch'), findsOneWidget);
-      expect(server.askedNames, contains('Knoblauch'));
-      expect(
-        server.askedNames.where((name) => name == 'Knoblauch'),
-        hasLength(1),
-      );
-    });
-  });
 }

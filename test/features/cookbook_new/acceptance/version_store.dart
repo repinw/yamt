@@ -12,11 +12,13 @@ import 'package:yamt/features/household/application/household_data_scope.dart';
 class VersionStore {
   new _(this.firestore, this.cipher);
 
-  static Future<VersionStore> open([FakeFirebaseFirestore? firestore]) async =>
-      VersionStore._(
-        firestore ?? FakeFirebaseFirestore(),
-        PayloadCipher(await PayloadCipher.newDataKey()),
-      );
+  static Future<VersionStore> open([
+    FakeFirebaseFirestore? firestore,
+    PayloadCipher? cipher,
+  ]) async => VersionStore._(
+    firestore ?? FakeFirebaseFirestore(),
+    cipher ?? PayloadCipher(await PayloadCipher.newDataKey()),
+  );
 
   final FakeFirebaseFirestore firestore;
   final PayloadCipher cipher;

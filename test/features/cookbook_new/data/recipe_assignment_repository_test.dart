@@ -171,25 +171,85 @@ void main() {
         }
       });
 
-      test('a line named twice in one step', () {
-        expect(
-          _loadAnswer(
-            _answer(
-              steps: [
-                {
-                  'lines': [
-                    {'line': 0, 'mention': 'a'},
-                    {'line': 0, 'mention': 'b'},
-                  ],
-                },
-                {'lines': <Object?>[]},
-                {'lines': <Object?>[]},
-              ],
+      test('a second naming of a line that is malformed', () {
+        for (final bad in <Object?>[
+          {'line': 0},
+          {'line': 0, 'mention': 1},
+          {'line': 5, 'mention': 'b'},
+        ]) {
+          expect(
+            _loadAnswer(
+              _answer(
+                steps: [
+                  {
+                    'lines': [
+                      {'line': 0, 'mention': 'a'},
+                      bad,
+                    ],
+                  },
+                  {'lines': <Object?>[]},
+                  {'lines': <Object?>[]},
+                ],
+              ),
             ),
-          ),
-          _formatError,
-        );
+            _formatError,
+            reason: '$bad',
+          );
+        }
       });
+    });
+
+    test('a line named twice in one step counts once, at its first mention, '
+        'and the rest of the answer holds', () async {
+      final lines = [for (var i = 0; i < 12; i++) 'Zeile $i'];
+      final steps = [for (var i = 0; i < 5; i++) 'Schritt $i'];
+      final assignment = await _load(
+        (_) async => jsonEncode({
+          'lines': [
+            for (var i = 0; i < 12; i++) {'symbol': 'food'},
+          ],
+          'steps': [
+            {
+              'lines': [
+                {'line': 3, 'mention': 'Zwiebel'},
+              ],
+            },
+            {'lines': <Object?>[]},
+            {
+              'lines': [
+                {'line': 8, 'mention': 'Salz'},
+              ],
+            },
+            {
+              'lines': [
+                {'line': 2, 'mention': 'Brühe'},
+                {'line': 1, 'mention': 'Hörnchennudeln'},
+                {'line': 8, 'mention': 'Salz'},
+                {'line': 9, 'mention': 'Paprikapulver'},
+                {'line': 8, 'mention': 'schwarzem Pfeffer'},
+              ],
+            },
+            {'lines': <Object?>[]},
+          ],
+        }),
+        lines: lines,
+        steps: steps,
+      );
+
+      expect(assignment.isFor(lines, steps), isTrue);
+      expect(assignment.linesOfStep(3), [
+        const RecipeStepLine(line: 2, mention: 'Brühe'),
+        const RecipeStepLine(line: 1, mention: 'Hörnchennudeln'),
+        const RecipeStepLine(line: 8, mention: 'Salz'),
+        const RecipeStepLine(line: 9, mention: 'Paprikapulver'),
+      ]);
+      expect(assignment.linesOfStep(0), [
+        const RecipeStepLine(line: 3, mention: 'Zwiebel'),
+      ]);
+      expect(assignment.linesOfStep(2), [
+        const RecipeStepLine(line: 8, mention: 'Salz'),
+      ]);
+      expect(assignment.linesOfStep(4), isEmpty);
     });
 
     test('lets a failing request through as it is', () {

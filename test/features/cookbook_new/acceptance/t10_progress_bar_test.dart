@@ -120,13 +120,4 @@ void main() {
     );
     expect(app.container, isNotNull);
   });
-
-  testWidgets('T10: the edit page shows no bar', (tester) async {
-    final app = await CookbookAcceptance.open(recipes: [savedRecipe()]);
-    await app.start(tester);
-    await openEditPage(tester, app, 'recipe-1');
-
-    expect(find.text('Wie heißt dein Gericht?'), findsOneWidget);
-    expect(find.byKey(_bar), findsNothing);
-  });
 }

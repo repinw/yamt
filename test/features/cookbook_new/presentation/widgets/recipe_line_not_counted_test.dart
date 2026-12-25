@@ -6,7 +6,6 @@ import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_row.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_line_states.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient_tile.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_status_card.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 Widget _host(Widget child) => ProviderScope(
@@ -51,7 +50,7 @@ void main() {
         const RecipeLineIgnored('Salt', notCounted: true),
       );
 
-      expect(find.text("doesn't count"), findsOneWidget);
+      expect(find.text('not weighed'), findsOneWidget);
       expect(find.text('left out'), findsNothing);
     });
 
@@ -68,28 +67,6 @@ void main() {
       expect(leftOut, isNotNull);
       expect(notCounted, isNotNull);
       expect(notCounted, isNot(leftOut));
-    });
-  });
-
-  group('RecipeLineStatusCard', () {
-    testWidgets('with every count 0 there is no counts line', (tester) async {
-      await tester.pumpWidget(
-        _host(
-          const RecipeLineStatusCard(
-            ready: 0,
-            shopping: 0,
-            ignored: 0,
-            open: 0,
-          ),
-        ),
-      );
-
-      final texts = find.descendant(
-        of: find.byKey(RecipeLineStatusCard.cardKey),
-        matching: find.byType(Text),
-      );
-      expect(texts, findsOneWidget);
-      expect(tester.widget<Text>(texts).data, 'All ready');
     });
   });
 }

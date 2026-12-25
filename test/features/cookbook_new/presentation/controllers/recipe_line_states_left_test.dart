@@ -27,7 +27,7 @@ InventoryItem _flour(String id, int amount) => InventoryItem.create(
   amountUnit: InventoryAmountUnit.gram,
 );
 
-Future<Map<int, RecipeLineState>?> _states({
+Future<Map<String, RecipeLineState>?> _states({
   required CookRun run,
   List<InventoryItem> items = const [],
   Map<String, int>? reserved,
@@ -61,7 +61,7 @@ Future<Map<int, RecipeLineState>?> _states({
 /// The states of the cooking of recipe `t1` with every run and the Vorrat
 /// in the fakes of their repositories, so the providers between them run for
 /// real.
-Future<Map<int, RecipeLineState>?> _statesFromRepositories({
+Future<Map<String, RecipeLineState>?> _statesFromRepositories({
   required List<CookRun> runs,
   required List<InventoryItem> items,
 }) async {
@@ -105,7 +105,7 @@ void main() {
     test('without reservations read it is the stock', () async {
       final states = await _states(run: _flourRun(), items: [_flour('a', 700)]);
 
-      expect((states![0]! as RecipeLineAssigned).stock, (
+      expect((states!['line-0']! as RecipeLineAssigned).stock, (
         amount: 700,
         unit: InventoryAmountUnit.gram,
       ));
@@ -119,7 +119,7 @@ void main() {
         reserved: const {'a': 600},
       );
 
-      expect((states![0]! as RecipeLineAssigned).stock, (
+      expect((states!['line-0']! as RecipeLineAssigned).stock, (
         amount: 200,
         unit: InventoryAmountUnit.gram,
       ));
@@ -132,7 +132,7 @@ void main() {
         reserved: const {'a': 100},
       );
 
-      expect((states![0]! as RecipeLineAssigned).stock, (
+      expect((states!['line-0']! as RecipeLineAssigned).stock, (
         amount: 700,
         unit: InventoryAmountUnit.gram,
       ));
@@ -145,7 +145,7 @@ void main() {
         reserved: const {'a': 5000},
       );
 
-      expect((states![0]! as RecipeLineAssigned).stock, (
+      expect((states!['line-0']! as RecipeLineAssigned).stock, (
         amount: 0,
         unit: InventoryAmountUnit.gram,
       ));
@@ -165,7 +165,7 @@ void main() {
       );
 
       // 700 in the Vorrat, 300 and 200 held by the other recipes.
-      expect((states![0]! as RecipeLineAssigned).stock, (
+      expect((states!['line-0']! as RecipeLineAssigned).stock, (
         amount: 200,
         unit: InventoryAmountUnit.gram,
       ));
@@ -179,7 +179,7 @@ void main() {
           items: [_flour('a', 700)],
         );
 
-        expect((states![0]! as RecipeLineAssigned).stock, (
+        expect((states!['line-0']! as RecipeLineAssigned).stock, (
           amount: 400,
           unit: InventoryAmountUnit.gram,
         ));
@@ -200,7 +200,7 @@ void main() {
         items: [_flour('a', 700)],
       );
 
-      expect((states![0]! as RecipeLineAssigned).stock, (
+      expect((states!['line-0']! as RecipeLineAssigned).stock, (
         amount: 700,
         unit: InventoryAmountUnit.gram,
       ));
@@ -218,27 +218,8 @@ void main() {
         ),
       );
 
-      expect((states![0]! as RecipeLineIgnored).notCounted, isTrue);
-      expect((states[1]! as RecipeLineIgnored).notCounted, isFalse);
-    });
-
-    test('is skipped by the counts, a line the cook left out is not', () {
-      final counts = recipeLineCounts({
-        0: const RecipeLineIgnored('1 Prise Salz', notCounted: true),
-        1: const RecipeLineIgnored('Basilikum'),
-        2: const RecipeLineOpen('Eier'),
-      });
-
-      expect(counts, (ready: 0, shopping: 0, ignored: 1, open: 1));
-    });
-
-    test('counts nowhere when every line is not counted', () {
-      final counts = recipeLineCounts({
-        0: const RecipeLineIgnored('Salz', notCounted: true),
-        1: const RecipeLineIgnored('Wasser', notCounted: true),
-      });
-
-      expect(counts, (ready: 0, shopping: 0, ignored: 0, open: 0));
+      expect((states!['line-0']! as RecipeLineIgnored).notCounted, isTrue);
+      expect((states['line-1']! as RecipeLineIgnored).notCounted, isFalse);
     });
   });
 }

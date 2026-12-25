@@ -211,11 +211,11 @@ void main() {
         tester.widget<AppCachedNetworkImage>(photo).imageUrl,
         'https://example.test/kartoffeln.jpg',
       );
+      // R1 (changed 2026-12-23): the state word, no "Aus deinem Vorrat
+      // gewählt".
+      expect(find.text('Aus deinem Vorrat gewählt'), findsNothing);
       expect(
-        find.descendant(
-          of: row,
-          matching: find.text('Aus deinem Vorrat gewählt'),
-        ),
+        find.descendant(of: row, matching: find.text('bereit')),
         findsOneWidget,
       );
       await app.drainImageCache(tester);

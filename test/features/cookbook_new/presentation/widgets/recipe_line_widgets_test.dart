@@ -15,7 +15,6 @@ import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart'
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_estimate_line.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_hero.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient_tile.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_status_card.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -64,70 +63,7 @@ Future<void> _pumpTile(WidgetTester tester, RecipeLineState? state) =>
       ),
     );
 
-Future<void> _pumpCard(
-  WidgetTester tester, {
-  int ready = 0,
-  int shopping = 0,
-  int ignored = 0,
-  int open = 0,
-}) => tester.pumpWidget(
-  _host(
-    RecipeLineStatusCard(
-      ready: ready,
-      shopping: shopping,
-      ignored: ignored,
-      open: open,
-    ),
-  ),
-);
-
-String _cardTexts(WidgetTester tester) => find
-    .descendant(
-      of: find.byKey(RecipeLineStatusCard.cardKey),
-      matching: find.byType(Text),
-    )
-    .evaluate()
-    .map((element) => (element.widget as Text).data)
-    .join(' | ');
-
 void main() {
-  group('RecipeLineStatusCard', () {
-    testWidgets('open lines come first in the title', (tester) async {
-      await _pumpCard(tester, ready: 2, shopping: 1, ignored: 1, open: 3);
-
-      expect(
-        _cardTexts(tester),
-        '3 still open | 2 ready · 1 on the shopping list · 1 left out · '
-        '3 open',
-      );
-    });
-
-    testWidgets('shopping lines come before ready in the title', (
-      tester,
-    ) async {
-      await _pumpCard(tester, ready: 2, shopping: 2);
-
-      expect(
-        _cardTexts(tester),
-        '2 on the shopping list | 2 ready · 2 on the shopping list',
-      );
-    });
-
-    testWidgets('all lines ready says "All ready" and joins only counts', (
-      tester,
-    ) async {
-      await _pumpCard(tester, ready: 3, ignored: 1);
-
-      expect(_cardTexts(tester), 'All ready | 3 ready · 1 left out');
-    });
-
-    testWidgets('a count of 0 is left out of the line', (tester) async {
-      await _pumpCard(tester, ready: 1, open: 1);
-
-      expect(_cardTexts(tester), '1 still open | 1 ready · 1 open');
-    });
-  });
-
   group('RecipeIngredientTile', () {
     testWidgets('without a state it starts with the picture and has no state '
         'text', (tester) async {
@@ -151,7 +87,8 @@ void main() {
       );
 
       expect(_pictureIn(_tile), findsOneWidget);
-      expect(find.textContaining('750'), findsOneWidget);
+      // R1 (changed 2026-12-23): the state word, not the stock amount.
+      expect(_inTile('ready'), findsOneWidget);
     });
 
     testWidgets('part in the Vorrat and the rest on the list: "da · im '
@@ -252,8 +189,16 @@ void main() {
         const RecipeLineShopping('200 g Flour', own: (amount: 300, unit: null)),
       );
 
-      expect(find.textContaining('300 g', findRichText: true), findsOneWidget);
-      expect(find.textContaining('200 g', findRichText: true), findsNothing);
+      // R1: the row reads the cook's amount, and names the recipe's below.
+      expect(
+        find.textContaining('300 g Flour', findRichText: true),
+        findsOneWidget,
+      );
+      expect(
+        find.textContaining('200 g Flour', findRichText: true),
+        findsNothing,
+      );
+      expect(find.text('In the recipe 200 g'), findsOneWidget);
     });
 
     testWidgets('an own amount of 0 shows 0', (tester) async {
@@ -266,7 +211,10 @@ void main() {
         ),
       );
 
-      expect(find.textContaining('0 g', findRichText: true), findsOneWidget);
+      expect(
+        find.textContaining('0 g Flour', findRichText: true),
+        findsOneWidget,
+      );
     });
   });
 

@@ -16,22 +16,6 @@ import '../../../helpers/fake_prepared_meal_template_repository.dart';
 
 final _now = DateTime.utc(2026, 12, 4, 12);
 
-PreparedMeal _recipe() => PreparedMeal(
-  id: 'recipe-1',
-  name: 'Brot',
-  totalPortions: 2,
-  remainingPortions: 2,
-  totalKcal: 0,
-  totalProtein: 0,
-  totalCarbs: 0,
-  totalFat: 0,
-  createdAt: DateTime.utc(2026, 11),
-  updatedAt: DateTime.utc(2026, 11),
-  components: const [],
-  recipeIngredients: const ['1 Zwiebel', '200 g Mehl'],
-  recipeInstructions: const ['Kneten'],
-);
-
 class _FakeImageStore implements LocalImageStore {
   final saved = <LocalImageRef, Uint8List>{};
 
@@ -128,80 +112,6 @@ void main() {
       await expectLater(setup.service.save(_newDraft()), throwsStateError);
 
       expect(setup.templates.templates, isEmpty);
-    });
-  });
-
-  group('save a saved recipe', () {
-    test('writes the changes and returns the recipe id', () async {
-      final setup = _setup(recipes: [_recipe()]);
-      final draft = RecipeEditorDraft.fromRecipe(_recipe())
-          .copyWith(name: 'Bauernbrot', portions: 4)
-          .withLine(.ingredients, 1, '300 g Mehl')
-          .withoutLine(.steps, 0);
-
-      final id = await setup.service.save(draft);
-
-      expect(id, 'recipe-1');
-      final saved = setup.templates.templates.single;
-      expect(saved.name, 'Bauernbrot');
-      expect(saved.recipeIngredients, ['1 Zwiebel', '300 g Mehl']);
-      expect(saved.recipeInstructions, isEmpty);
-      expect(saved.totalPortions, 4);
-      expect(saved.updatedAt, _now);
-      expect(saved.createdAt, DateTime.utc(2026, 11));
-    });
-
-    test(
-      'builds on the recipe as it is now, not as the editor opened it',
-      () async {
-        final setup = _setup(recipes: [_recipe()]);
-        final draft = RecipeEditorDraft.fromRecipe(_recipe())
-            .copyWith(name: 'Bauernbrot');
-        // Arrived after the editor opened: a link the editor does not show.
-        await setup.templates.save(
-          _recipe().copyWith(recipeUrl: 'https://example.com/brot'),
-        );
-
-        await setup.service.save(draft);
-
-        final saved = setup.templates.templates.single;
-        expect(saved.name, 'Bauernbrot');
-        expect(saved.recipeUrl, 'https://example.com/brot');
-      },
-    );
-
-    test('a picked photo replaces the saved one', () async {
-      final setup = _setup(recipes: [_recipe()]);
-      final bytes = Uint8List.fromList([1, 2]);
-
-      await setup.service.save(
-        RecipeEditorDraft.fromRecipe(_recipe()).copyWith(photo: bytes),
-      );
-
-      final saved = setup.templates.templates.single;
-      expect(saved.imageAssetId, isNotNull);
-      expect(setup.images.saved.values, [bytes]);
-    });
-
-    test('throws when the recipe is gone', () async {
-      final setup = _setup(recipes: [_recipe()]);
-      final draft = RecipeEditorDraft.fromRecipe(_recipe());
-      await setup.templates.delete('recipe-1');
-
-      await expectLater(setup.service.save(draft), throwsStateError);
-
-      expect(setup.templates.templates, isEmpty);
-    });
-
-    test('throws when the write fails and keeps the recipe', () async {
-      final setup = _setup(recipes: [_recipe()]);
-      final draft = RecipeEditorDraft.fromRecipe(_recipe())
-          .copyWith(name: 'Bauernbrot');
-      setup.templates.failWrites = true;
-
-      await expectLater(setup.service.save(draft), throwsStateError);
-
-      expect(setup.templates.templates.single.name, 'Brot');
     });
   });
 }

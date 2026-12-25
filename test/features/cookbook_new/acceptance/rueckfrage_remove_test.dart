@@ -47,10 +47,12 @@ void main() {
       );
     });
 
-    testWidgets('D1: the trash on the recipe page asks', (tester) async {
+    testWidgets('D1: "Entfernen" in the menu of the recipe page asks', (
+      tester,
+    ) async {
       final app = await openKochbuch(tester);
 
-      await removeByTrash(tester, app);
+      await removeByPageMenu(tester, app);
 
       expectRemoveQuestion(
         tester,
@@ -100,11 +102,11 @@ void main() {
       expect(find.text('Müsli-Bowl entfernt'), findsOneWidget);
     });
 
-    testWidgets('D1: recipe page way closes the page and removes', (
+    testWidgets('D1: recipe page way (menu) closes the page and removes', (
       tester,
     ) async {
       final app = await openKochbuch(tester);
-      await removeByTrash(tester, app);
+      await removeByPageMenu(tester, app);
       expectRemoveQuestion(
         tester,
         title: 'Linsensuppe entfernen?',
@@ -143,7 +145,7 @@ void main() {
 
       testWidgets('D1: recipe page way leaves the page open', (tester) async {
         final app = await openKochbuch(tester);
-        await removeByTrash(tester, app);
+        await removeByPageMenu(tester, app);
         expectRemoveQuestion(
           tester,
           title: 'Linsensuppe entfernen?',

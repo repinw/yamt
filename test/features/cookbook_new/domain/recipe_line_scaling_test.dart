@@ -19,7 +19,10 @@ void main() {
     ('an amount said as a word', 'zwei Zwiebeln', 2, '4 Zwiebeln'),
     ('packs with their weight', '2 Dosen (800 g)', 2, '4 Dosen (1600 g)'),
     ('a mixed fraction', '1 1/2 TL Salz', 2, '3 TL Salz'),
-    ('a range stays', '2-3 Eier', 2, '2-3 Eier'),
+    ('a range grows at both ends', '2-3 Eier', 2, '4-6 Eier'),
+    ('a range at 1,5', '2-3 Eier', 1.5, '3-4,5 Eier'),
+    ('three decimals are kilos', '1,250 kg Mehl', 2, '2,5 kg Mehl'),
+    ('a range of weights', '200-300 g Mehl', 1.5, '300-450 g Mehl'),
     ('a pinch stays', '1 Prise Salz', 2, '1 Prise Salz'),
   ];
   for (final (name, line, factor, expected) in rows) {

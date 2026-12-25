@@ -252,6 +252,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RecipePage), findsOneWidget);
 
+    await tester.tap(find.byKey(RecipeHero.menuKey));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(RecipeHero.removeKey));
     await tester.pumpAndSettle();
     expect(templates.templates, [_recipe], reason: 'asked first');
@@ -259,7 +261,12 @@ void main() {
     await tester.pump();
     // A second tap while the page slides out removes nothing more, and the
     // page keeps its recipe until it is gone.
-    await tester.tap(find.byKey(RecipeHero.removeKey), warnIfMissed: false);
+    // The menu is open again for a second try; its entry does nothing more.
+    await tester.tap(find.byKey(RecipeHero.menuKey), warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 100));
+    if (find.byKey(RecipeHero.removeKey).evaluate().isNotEmpty) {
+      await tester.tap(find.byKey(RecipeHero.removeKey), warnIfMissed: false);
+    }
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(RecipePage.notFoundKey), findsNothing);
     expect(templates.templates, [_recipe]);

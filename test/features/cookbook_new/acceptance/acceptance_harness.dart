@@ -457,15 +457,39 @@ Finder emptyFieldBelow(WidgetTester tester, String heading) {
   return best == null ? find.byType(Never) : find.byWidget(best);
 }
 
-/// Opens the edit page of the saved recipe [recipeId] with "Bearbeiten" on
-/// its recipe page.
+/// The menu "⋯" in the head of the recipe page (R8). The key is the one the
+/// builder must give it.
+const recipeMenuKey = ValueKey<String>('recipe-menu');
+
+/// Opens the menu "⋯" of the recipe page and taps its entry [label]
+/// ("Bearbeiten" or "Entfernen", R8). No pencil and no trash stand on the
+/// photo any more.
+Future<void> tapRecipeMenuItem(
+  WidgetTester tester,
+  CookbookAcceptance app,
+  String label,
+) async {
+  expect(
+    find.byKey(recipeMenuKey),
+    findsOneWidget,
+    reason: 'Expected the menu "⋯" in the head of the recipe page (R8).',
+  );
+  await tester.tap(find.byKey(recipeMenuKey));
+  await app.settle(tester);
+  expect(find.text(label), findsOneWidget, reason: 'Expected "$label" in it.');
+  await tester.tap(find.text(label));
+  await app.settle(tester);
+}
+
+/// Opens the edit page of the saved recipe [recipeId] with "Bearbeiten" in
+/// the menu "⋯" of its recipe page (E1, R8).
 Future<void> openEditPage(
   WidgetTester tester,
   CookbookAcceptance app,
   String recipeId,
 ) async {
   await app.openRecipe(tester, recipeId);
-  await app.tapLabel(tester, 'Bearbeiten');
+  await tapRecipeMenuItem(tester, app, 'Bearbeiten');
 }
 
 /// Never built; stands for "no such widget" in a finder.
