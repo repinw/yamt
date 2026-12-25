@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_amount.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_new_portion.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_number.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_portion_field.dart';

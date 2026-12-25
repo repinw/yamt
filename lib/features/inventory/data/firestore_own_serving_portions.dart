@@ -112,13 +112,11 @@ class FirestoreOwnServingPortions {
       throw StateError('No user is signed in.');
     }
     final batch = _firestore.batch();
-    for (final portion in await _ownPortionsNamed(
+    (await _ownPortionsNamed(
       currentUserId,
       foodFingerprint,
       label,
-    )) {
-      batch.delete(portion);
-    }
+    )).forEach(batch.delete);
     commitBatchInBackground(
       batch,
       failureMessage: 'Failed to delete a portion.',

@@ -86,7 +86,7 @@ double? eatListedValue(double total, double? per100) =>
 /// position, so keys stay unique.
 List<String> eatRowIds(List<String> ids) => [
   for (final (index, id) in ids.indexed)
-    ids.where((other) => other == id).length > 1 ? '$id#$index' : id,
+    if (ids.where((other) => other == id).length > 1) '$id#$index' else id,
 ];
 
 /// The picture of the food called [name], with what is known about it.

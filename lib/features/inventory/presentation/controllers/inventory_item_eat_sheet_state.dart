@@ -194,7 +194,7 @@ class InventoryItemEatSheetState {
     final max = inPieces ? _stockLeft : inUnit;
     return [
       for (final known in portions)
-        if ((inPieces ? _piecesOf(known) : known.amount) case final taken
+        if (inPieces ? _piecesOf(known) : known.amount case final taken
             when taken <= max + _tolerance &&
                 !(known.isPackage && (taken - max).abs() <= _tolerance))
           known,

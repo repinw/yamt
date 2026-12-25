@@ -186,7 +186,7 @@ class _EatDockPortionListState extends State<EatDockPortionList> {
   /// at an edge with more rows behind it is cut through its middle, and the
   /// picked row shows.
   ({double height, double offset}) _window(List<double> heights, double room) {
-    final total = heights.fold(0.0, (sum, height) => sum + height);
+    final total = heights.fold<double>(0, (sum, height) => sum + height);
     final available = math.max(kMinInteractiveDimension, room);
     if (total <= available) return (height: available, offset: 0);
     final picked = widget.rows.indexWhere((row) => row.isSelected);
