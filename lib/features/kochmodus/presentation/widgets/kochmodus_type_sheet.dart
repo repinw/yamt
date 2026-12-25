@@ -83,10 +83,13 @@ class _KochmodusTypeSheetState extends State<KochmodusTypeSheet> {
                   onTapUpOutside: (_) => FocusScope.of(context).unfocus(),
                 ),
               ),
-              FilledButton(
-                key: KochmodusTypeSheet.addKey,
-                onPressed: _submit,
-                child: Text(l10n.cookingAddAction),
+              ValueListenableBuilder(
+                valueListenable: _controller,
+                builder: (context, value, _) => FilledButton(
+                  key: KochmodusTypeSheet.addKey,
+                  onPressed: value.text.trim().isEmpty ? null : _submit,
+                  child: Text(l10n.cookingAddAction),
+                ),
               ),
             ],
           ),

@@ -11,6 +11,7 @@ import 'package:yamt/features/kochmodus/application/cook_run_discard_service.dar
 import 'package:yamt/features/kochmodus/application/cook_run_finish_service.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_shopping_service.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_start_service.dart';
+import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_keep_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_page_place.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_run_edits.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_said_controller.dart';
@@ -19,6 +20,7 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dar
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/cook_run_rest.dart';
 import 'package:yamt/features/recipes/domain/recipes_exceptions.dart';
 
 part 'kochmodus_controller.g.dart';
@@ -49,16 +51,24 @@ class KochmodusController extends _$KochmodusController {
     final runRepository = ref.watch(cookRunRepositoryProvider);
     ref.onDispose(runRepository.rejected.listen(_onRejected).cancel);
     final start = ref.watch(cookRunStartServiceProvider);
+    // The end screen's card lasts as long as this page's controller.
+    ref.listen(kochmodusKeepControllerProvider(target), (_, _) {});
     // What was said for "nein" lasts as long as this page's controller.
     ref.listen(kochmodusSaidControllerProvider(target), (_, _) {});
     // The stream may lack a run it had: the repository says whether it is gone.
     final wasThere = _sources.runs.any((run) => run.id == target.cookRunId);
-    _sources.watch(ref, target);
+    _sources.watch(ref, target, _stored ?? _draft);
     final runs = _sources.runs;
     final stored = runs.firstWhereOrNull((run) => run.id == target.cookRunId);
     // The first build binds the page: to the stored run, else a draft.
     if (!state.hasValue && stored == null && _draft == null) {
-      _draft = kochmodusDraft(target, _sources.recipe, start);
+      _draft = kochmodusDraft(
+        target,
+        _sources.recipe,
+        _sources.version,
+        start,
+        omitted: _sources.omitted,
+      );
     }
     if (stored != null) {
       _stored = stored;
@@ -181,11 +191,14 @@ class KochmodusController extends _$KochmodusController {
 
   /// Puts the meals into the Vorrat ("In Vorrat") once, then the page shows
   /// "Fertig"; later calls share that result. `null` when it failed.
-  Future<CookFinishSummary?> finish() => _finishing ??= _end(
-    'finish',
-    (id) async =>
-        _finished = await ref.read(cookRunFinishServiceProvider).finish(id),
-  ).then((result) => result ?? (_finishing = null));
+  Future<CookFinishSummary?> finish() => _finishing ??= _end('finish', (
+    id,
+  ) async {
+    // Before finishing, which records this cooking over the last one.
+    final keep = kochmodusKeepControllerProvider(target).notifier;
+    await ref.read(keep).prepare(_stored!);
+    return _finished = await ref.read(cookRunFinishServiceProvider).finish(id);
+  }).then((result) => result ?? (_finishing = null));
 
   /// "Verwerfen": discards the run and returns it for [restore], else `null`.
   Future<CookRun?> discard() => _end(
@@ -259,8 +272,17 @@ class KochmodusController extends _$KochmodusController {
     state = AsyncData(_compose());
   }
 
-  KochmodusView? _compose() {
+  /// The page as it reads with the line [lineId] decided anew: without its
+  /// rest, so a pick asks for its whole amount, and with [swap] called so.
+  KochmodusView? viewWithoutRest(String lineId, {String? swap}) {
     final run = _stored ?? _draft;
+    return run?.lineOf(lineId) == null
+        ? state.value
+        : _compose(kochmodusSwapped(run!.withoutRest(lineId), lineId, swap));
+  }
+
+  KochmodusView? _compose([CookRun? changed]) {
+    final run = changed ?? _stored ?? _draft;
     if (run == null) return null;
     return _sources.view(
       run,

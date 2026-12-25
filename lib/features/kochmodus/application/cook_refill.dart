@@ -36,7 +36,9 @@ CookRun cookRunOpened(CookRun run, CookRefill refill) => cookRefillCut(
 CookRun cookRefillCut(CookRun run, CookRefill refill) {
   var refilled = run;
   for (final line in run.lines) {
-    if (line.weighed != null) continue;
+    // A "nicht gewogen" line's estimate stays as made; only a change of the
+    // line's amount moves it.
+    if (line.weighed != null || run.isNotWeighed(line.id)) continue;
     if (line.settlement case LineAssigned(:final takes)
         when takes.any((take) => take.amount > 0)) {
       final next = refill(refilled, line.id, [

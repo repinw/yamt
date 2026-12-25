@@ -8,6 +8,9 @@ enum KochmodusChange {
   /// "Hab ich": the food is at home, in the Vorrat or found by search.
   have,
 
+  /// "Austauschen": as "Hab ich", and the picked food gives the line its name.
+  swap,
+
   /// "Kaufen": the line goes on the shopping list.
   shop,
 
@@ -84,11 +87,13 @@ class KochmodusChangeSheet extends StatelessWidget {
               contentPadding: EdgeInsets.zero,
               title: Text(switch (answer) {
                 KochmodusChange.have => l10n.kochmodusAssignHave,
+                KochmodusChange.swap => l10n.recipeLineSwapAction,
                 KochmodusChange.shop => l10n.kochmodusAssignShop,
                 KochmodusChange.ignore => l10n.kochmodusAssignIgnore,
               }),
               subtitle: Text(switch (answer) {
                 KochmodusChange.have => l10n.kochmodusChangeHaveSub,
+                KochmodusChange.swap => l10n.kochmodusCardOtherFood,
                 KochmodusChange.shop => l10n.kochmodusAssignPendingShopping,
                 KochmodusChange.ignore => l10n.kochmodusChangeIgnoreSub,
               }),

@@ -96,7 +96,7 @@ class KochmodusPortionLine extends StatelessWidget {
     final (sub, low) = _sub(l10n);
     final title = _title(l10n);
     final ignored = line.settlement is LineIgnored;
-    // A line that does not count, such as a pinch of salt, still goes in.
+    // A "nicht gewogen" line still goes in.
     final struck = ignored && !line.notCounted;
     final index = pots.indexWhere((pot) => pot.potId == line.potId);
     return DecoratedBox(
@@ -201,7 +201,9 @@ class KochmodusPortionLine extends StatelessWidget {
   String _title(AppLocalizations l10n) {
     final need = line.shown;
     final weighed = line.weighsInstead ? line.line.weighed : null;
-    if (line.settlement is! LineAssigned) return line.text;
+    if (line.settlement is! LineAssigned) {
+      return line.approxText ? l10n.eatPageApprox(line.text) : line.text;
+    }
     final amount = switch ((weighed, need)) {
       (final grams?, _) => l10n.cookAmountGrams('$grams'),
       (null, final need?) when line.roughNeed => l10n.eatPageApprox(
@@ -223,13 +225,11 @@ class KochmodusPortionLine extends StatelessWidget {
   // The food the line takes, or what holds "In den Vorrat legen" back, and
   // whether it does.
   (String?, bool) _sub(AppLocalizations l10n) {
+    if (line.notCounted && !line.entryMissing) {
+      return (kochmodusNotWeighedText(l10n, line), false);
+    }
     if (line.settlement is LineIgnored) {
-      return (
-        line.notCounted
-            ? l10n.kochmodusRowNotCounted
-            : l10n.kochmodusRowIgnored,
-        false,
-      );
+      return (l10n.kochmodusRowIgnored, false);
     }
     if (line.settlement is! LineAssigned) {
       return (l10n.kochmodusLineNotAssigned, true);

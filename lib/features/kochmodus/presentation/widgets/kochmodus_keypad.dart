@@ -2,6 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 
+/// [typed] after the key [digit]: at most [maxDigits] digits, no leading 0.
+String kochmodusTypedDigits(
+  String typed,
+  int digit, {
+  required int maxDigits,
+}) => typed.length >= maxDigits
+    ? typed
+    : '$typed$digit'.replaceFirst(RegExp('^0+'), '');
+
 /// The keys 0 to 9 and ⌫ of the number pad, three in a row.
 class KochmodusKeypad extends StatelessWidget {
   /// Creates the keys.

@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
-import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_parse.dart';
@@ -10,10 +8,12 @@ import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actio
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_line_view_builder.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
+import 'package:yamt/features/kochmodus/presentation/kochmodus_estimate_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_line_assign_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_text.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_answer_buttons.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_change_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
@@ -29,15 +29,16 @@ typedef _Answer = ({
   Future<bool> Function(ValueChanged<KochmodusNewFood> onFood) run,
 });
 
-/// The answers on the card of one line of "Was hast du da?": a large main
-/// button and up to two quieter ones beside each other under it. Usually "Hab
-/// ich" ("Anderes nehmen" once the line takes from the Vorrat), "Kaufen" and
-/// "Weglassen", without the answer the line has already. A line whose items
-/// hold too little (`KochmodusLineView.shortBy`) gets "N kaufen", "Zweite
-/// Packung" and "Nur N nehmen" (only while something is there) instead; a
-/// guessed spoon above what is left (`kochmodusGuessedTakeOnly`) gets "Nur N
-/// nehmen" first, without "Kaufen". [onAnswered] follows each answer that was
-/// stored, with the food it brought (`KochmodusNewFood`), if any.
+/// The answers on the card of one line of "Vorbereiten": a large main button
+/// and quieter ones in two columns under it. An open line gets "Hab ich" over
+/// "Austauschen", "Kaufen", "Nicht wiegen" and "Weglassen"; a line that is
+/// answered already gets "Anderes nehmen", "Kaufen" and "Weglassen" without
+/// the answer it has. A line whose items hold too little
+/// (`KochmodusLineView.shortBy`) gets "N kaufen", "Zweite Packung" and "Nur N
+/// nehmen" (only while something is there) instead; a guessed spoon above what
+/// is left (`kochmodusGuessedTakeOnly`) gets "Nur N nehmen" first, without
+/// "Kaufen". [onAnswered] follows each answer that was stored, with the food
+/// it brought (`KochmodusNewFood`), if any.
 class KochmodusCardAnswers extends StatelessWidget {
   /// Creates the answers of [line] of the cooking of [target].
   const new({
@@ -52,6 +53,12 @@ class KochmodusCardAnswers extends StatelessWidget {
 
   /// Key of "Kaufen".
   static const shopKey = ValueKey<String>('kochmodus-card-shop');
+
+  /// Key of "Austauschen".
+  static const swapKey = ValueKey<String>('kochmodus-card-swap');
+
+  /// Key of "Nicht wiegen".
+  static const notWeighKey = ValueKey<String>('kochmodus-card-not-weigh');
 
   /// Key of "Weglassen".
   static const ignoreKey = ValueKey<String>('kochmodus-card-ignore');
@@ -210,6 +217,7 @@ class KochmodusCardAnswers extends StatelessWidget {
   List<_Answer> _answers(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final settlement = line.settlement;
+    final open = settlement is LineOpen;
     return [
       (
         key: haveKey,
@@ -219,6 +227,14 @@ class KochmodusCardAnswers extends StatelessWidget {
         icon: Icons.check_rounded,
         run: (onFood) => _store(context, KochmodusChange.have, onFood),
       ),
+      // The same window as "Hab ich"; the pick gives the line its name.
+      if (open)
+        (
+          key: swapKey,
+          label: l10n.recipeLineSwapAction,
+          icon: Icons.swap_horiz_rounded,
+          run: (onFood) => _store(context, KochmodusChange.swap, onFood),
+        ),
       // A line that came in while cooking has no shopping pause.
       if (!line.isNew && settlement is! LineShopping)
         (
@@ -227,11 +243,18 @@ class KochmodusCardAnswers extends StatelessWidget {
           icon: Icons.shopping_cart_rounded,
           run: (onFood) => _store(context, KochmodusChange.shop, onFood),
         ),
-      if (settlement is! LineIgnored)
+      if (open)
+        (
+          key: notWeighKey,
+          label: l10n.kochmodusWeighNotWeighAction,
+          icon: Icons.scale_rounded,
+          run: (_) => KochmodusEstimateFlow.notWeigh(context, target, line.id),
+        ),
+      if (settlement is! LineIgnored || line.notCounted)
         (
           key: ignoreKey,
           label: l10n.kochmodusAssignIgnore,
-          icon: Icons.remove_rounded,
+          icon: Icons.close_rounded,
           run: (onFood) => _store(context, KochmodusChange.ignore, onFood),
         ),
     ];
@@ -256,43 +279,16 @@ class KochmodusCardAnswers extends StatelessWidget {
         : only != null
         ? _spoonAnswers(context, only)
         : _answers(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.xs,
-      children: [
-        FilledButton.icon(
-          key: main.key,
-          onPressed: () => _answer(main),
-          style: mainStyle(context),
-          icon: Icon(main.icon),
-          label: Text(main.label, textAlign: TextAlign.center),
-        ),
-        // Both as tall as the taller one when a label wraps.
-        if (others.isNotEmpty)
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              spacing: AppSpacing.xs,
-              children: [
-                for (final answer in others)
-                  Expanded(
-                    child: FilledButton.tonalIcon(
-                      key: answer.key,
-                      onPressed: () => _answer(answer),
-                      style: FilledButton.styleFrom(
-                        minimumSize: const Size(0, AppGraphit.buttonHeight),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xs,
-                        ),
-                      ),
-                      icon: Icon(answer.icon),
-                      label: Text(answer.label, textAlign: TextAlign.center),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-      ],
+    KochmodusAnswerButton button(_Answer answer) => (
+      key: answer.key,
+      label: answer.label,
+      icon: answer.icon,
+      onPressed: () => _answer(answer),
+    );
+    return KochmodusAnswerButtons(
+      main: button(main),
+      others: [for (final answer in others) button(answer)],
+      mainStyle: mainStyle(context),
     );
   }
 }

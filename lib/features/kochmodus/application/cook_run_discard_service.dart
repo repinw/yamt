@@ -77,8 +77,9 @@ class CookRunDiscardService {
 
 /// The items of [items] that search, barcode or AI put into the Vorrat for
 /// [run] ([CookRun.addedItemIds]), that neither [used] names nor another
-/// run of [runs] takes from, and whose stock nobody touched since: they
-/// would stay behind as stock that nobody bought.
+/// run of [runs] takes from, and whose stock nobody touched since, or that
+/// never was stock (`InventoryItem.neverStocked`): they would stay behind as
+/// stock that nobody bought.
 List<String> untouchedAddedItemIds(
   CookRun run,
   List<InventoryItem> items, {
@@ -92,9 +93,10 @@ List<String> untouchedAddedItemIds(
   return [
     for (final item in items)
       if (added.contains(item.id) &&
-          item.quantity == item.initialQuantity &&
-          item.currentAmount == item.initialAmount &&
-          item.lastConsumedAt == null)
+          (item.neverStocked ||
+              item.quantity == item.initialQuantity &&
+                  item.currentAmount == item.initialAmount &&
+                  item.lastConsumedAt == null))
         item.id,
   ];
 }

@@ -14,7 +14,7 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart'
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_text.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_estimates_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_meal_box.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_nutrition_label.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_meal_nutrition.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portion_lines.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
@@ -122,8 +122,9 @@ class KochmodusPortionStep extends StatelessWidget {
               for (final meal in portion.meals)
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.xl),
-                  child: _MealNutrition(
+                  child: KochmodusMealNutrition(
                     meal: meal,
+                    view: view,
                     title: several
                         ? KochmodusMealBox.draftOf(l10n, meal).name
                         : null,
@@ -252,41 +253,5 @@ class KochmodusPortionStep extends StatelessWidget {
       },
       CookLinesOpen() => l10n.kochmodusBlockLinesOpen,
     };
-  }
-}
-
-/// The nutrition label of one meal: per portion or piece, and per
-/// 100 g of the cooked food, "–" until the pot is weighed.
-class _MealNutrition extends StatelessWidget {
-  const new({required this.meal, required this.title});
-
-  final KochmodusMealView meal;
-  // The meal's name above the label when there are several meals.
-  final String? title;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final colors = FoodLabelColors.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final kind = meal.inPieces ? 'piece' : 'portion';
-    final grams = meal.gramsPerCount;
-    final title = this.title;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.xs,
-      children: [
-        if (title != null)
-          Text(title, style: textTheme.titleSmall?.copyWith(color: colors.ink)),
-        KochmodusNutritionLabel(
-          eaten: meal.nutrition.perPortion(meal.count),
-          per100: meal.per100,
-          per100Header: l10n.caloriesEntryPer100Label(l10n.caloriesUnitGram),
-          eatenHeader: grams == null
-              ? l10n.kochmodusNutritionPer(kind)
-              : l10n.kochmodusNutritionPerWeight(kind, grams),
-        ),
-      ],
-    );
   }
 }

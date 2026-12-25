@@ -81,7 +81,7 @@ final class KochmodusSaidControllerProvider
 }
 
 String _$kochmodusSaidControllerHash() =>
-    r'6760a0957835e4ca6c61be95496c74dbc6235bbe';
+    r'e2ecb19bd33e152d733765610da26ed08ca2b9ef';
 
 /// What this page can take back while cooking the [KochmodusTarget]: what the
 /// lines said or typed did, the last one last, for "nein", and the lines that

@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/features/kochmodus/presentation/kochmodus_row_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
@@ -12,20 +15,25 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ingredien
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ingredient_row.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_nutrition_label.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_ready_card.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_row_sheet.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_row_texts.dart';
+import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// "Was hast du da?" one line at a time: the progress, the card of the line
-/// it asks now, and under it every line in "Alle Zutaten". The card asks the
-/// first line still to answer (`KochmodusView.toAnswer`); after an answer the
-/// next one takes it, unless the answered line still needs one (too little
-/// is there), which stays. A tap on a row, or [firstLineId], puts that line on
-/// the card until the cook answers it or closes the card. Once nothing is
-/// left to answer the card is `KochmodusReadyCard`, and with "Alles bereit"
-/// the food label of one portion stands under it, headed "Portion ·
-/// geschätzt" while a line's weight is only estimated
-/// (`KochmodusView.estimated`). Once "Hab ich" brought a food that the line
-/// takes something of, or a new food it cannot take from yet, a line under
-/// the card says what went in (`KochmodusEnteredCard`,
+/// "Vorbereiten" one line at a time: the progress, the card of the line it
+/// asks now, and under it every line in "Alle Zutaten" with "Zutat
+/// hinzufügen" as the last row. The card asks the first line still to answer
+/// (`KochmodusView.toAnswer`); after an answer the next one takes it, unless
+/// the answered line still needs one (too little is there), which stays. A tap
+/// on an open row, or [firstLineId], puts that line on the card until the cook
+/// answers it or closes the card; a tap on an answered row opens its sheet
+/// (`KochmodusRowFlow`). Once nothing is left to answer the card is
+/// `KochmodusReadyCard`, and without a line on the shopping list the rows are
+/// those of "Alles bereit". With "Alles bereit" the food label of one portion
+/// stands under the card, headed "Portion · geschätzt" while a line's weight is
+/// only estimated (`KochmodusView.estimated`). Once "Hab ich" brought a food
+/// that the line takes something of, or a new food it cannot take from yet, a
+/// line under the card says what went in (`KochmodusEnteredCard`,
 /// `KochmodusLineView.confirms`) until the next answer.
 class KochmodusAssignStep extends StatefulWidget {
   /// Creates the step of [view] for the cooking of [target].
@@ -41,6 +49,9 @@ class KochmodusAssignStep extends StatefulWidget {
 
   /// Key of the food label of one portion under "Alles bereit".
   static const labelKey = ValueKey<String>('kochmodus-assign-label');
+
+  /// Key of "Zutat hinzufügen".
+  static const addLineKey = ValueKey<String>('kochmodus-assign-add-line');
 
   /// What the page cooks; actions go to its controller.
   final KochmodusTarget target;
@@ -83,9 +94,42 @@ class _KochmodusAssignStepState extends State<KochmodusAssignStep> {
         view.toAnswer.firstOrNull;
   }
 
+  void _toTop() {
+    if (_scroll.hasClients && _scroll.offset > 0) _scroll.jumpTo(0);
+  }
+
   void _pick(String lineId) {
     setState(() => _picked = lineId);
-    if (_scroll.hasClients && _scroll.offset > 0) _scroll.jumpTo(0);
+    _toTop();
+  }
+
+  // An open row brings its line onto the card; an answered one opens its
+  // sheet with its second line [note].
+  Future<void> _tapRow(KochmodusLineView line, String? note) async {
+    if (widget.view.toAnswer.any((open) => open.id == line.id)) {
+      _pick(line.id);
+      return;
+    }
+    final done = await KochmodusRowFlow.open(
+      context,
+      widget.target,
+      line,
+      note: note,
+    );
+    if (done == null || !mounted) return;
+    setState(() => _food = null);
+    // The card asks for the line that is open again.
+    if (done == KochmodusRowAction.unpick) _pick(line.id);
+  }
+
+  Future<void> _addLines() async {
+    final added = await KochmodusRowFlow.addLines(context, widget.target);
+    if (!added || !mounted) return;
+    setState(() {
+      _picked = null;
+      _answered = null;
+    });
+    _toTop();
   }
 
   void _onAnswered(String lineId, KochmodusNewFood? food) {
@@ -105,6 +149,8 @@ class _KochmodusAssignStepState extends State<KochmodusAssignStep> {
     final food = _food;
     // Only with "Alles bereit": nothing to buy, everything settled.
     final label = view.portionLabel;
+    // "Alles bereit": everything settled and nothing to buy.
+    final ready = onCard == null && view.shopping.isEmpty;
     final foodLine = food == null
         ? null
         : view.lines.firstWhereOrNull((line) => line.id == food.lineId);
@@ -165,7 +211,10 @@ class _KochmodusAssignStepState extends State<KochmodusAssignStep> {
                 KochmodusNutritionLabel(
                   key: KochmodusAssignStep.labelKey,
                   eaten: label,
-                  eatenHeader: view.estimated.isEmpty
+                  // As the values on the card above.
+                  isApproximate:
+                      view.estimated.isNotEmpty || view.hasUnknownValue,
+                  eatenHeader: view.estimated.isEmpty && !view.hasUnknownValue
                       ? l10n.kochmodusNutritionPer('portion')
                       : l10n.kochmodusNutritionPortionEstimated,
                 ),
@@ -184,19 +233,59 @@ class _KochmodusAssignStepState extends State<KochmodusAssignStep> {
               AppSpacing.xl,
             ),
             sliver: SliverList.builder(
-              itemCount: view.lines.length,
+              itemCount: view.lines.length + 1,
               itemBuilder: (context, index) {
+                if (index == view.lines.length) {
+                  return _AddLineRow(onTap: () => unawaited(_addLines()));
+                }
                 final line = view.lines[index];
+                String? noteOf(KochmodusLineView line) => ready
+                    ? kochmodusReadyNote(l10n, view, line)
+                    : kochmodusRowNote(l10n, line);
+                // A rest on the list is no line of its own: its row stands
+                // for its line.
+                final tapped =
+                    view.lines.firstWhereOrNull(
+                      (origin) =>
+                          origin.restOnList &&
+                          cookRestLineId(origin.id) == line.id,
+                    ) ??
+                    line;
                 return KochmodusIngredientRow(
                   line: line,
                   onCard: line.id == onCard?.id,
-                  onTap: () => _pick(line.id),
+                  ready: ready,
+                  note: noteOf(line),
+                  onTap: () => unawaited(_tapRow(tapped, noteOf(tapped))),
                 );
               },
             ),
           ),
         ),
       ],
+    );
+  }
+}
+
+// "Zutat hinzufügen", the last row under the list.
+class _AddLineRow extends StatelessWidget {
+  const new({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FoodLabelColors.of(context);
+    return ListTile(
+      key: KochmodusAssignStep.addLineKey,
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(Icons.add_rounded, color: colors.accentText),
+      title: Text(
+        AppLocalizations.of(context)!.cookbookGuidedAddIngredient,
+        style: Theme.of(context).textTheme.bodyLarge
+            ?.copyWith(color: colors.accentText),
+      ),
+      onTap: onTap,
     );
   }
 }
