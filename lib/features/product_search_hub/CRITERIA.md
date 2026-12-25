@@ -2697,7 +2697,7 @@ again if it was open before (S75, K13).
 | Way in | Collected | Page                                                                  | Buttons                                          | After "Noch etwas"                                                       |
 | ------ | --------- | --------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------ |
 | Essen, "Heute · Mittagessen" | nothing | AI page, estimate "Gemischter Salat", 250 g, 170 kcal | "Noch etwas", "Ins Tagebuch", "Planen" as today | the search with the bar: count 1, "Gemischter Salat, 250 g" (in full; on a narrow phone it wraps as K24 says, "250 g" never split; was: cut to "Gemischter Sa…, 250 g"), "170 kcal", "Ins Tagebuch"; the diary has no entry yet |
-| Essen  | nothing   | page of "Testbrot" (pack 500 g) after "Selbst eintragen" and "Erstellen"; the amount starts with the pack, I type 75 | "Noch etwas", "Ins Tagebuch", "Planen" as today  | the bar: count 1, "Testbrot, 75 g"                                       |
+| Essen  | nothing   | page of "Testbrot" (pack 500 g) after "Selbst eintragen" and "Erstellen"; the amount starts as inventory K110 says (changed 2026-12-25, coordinator, user "Ja, zuletzt": was "starts with the pack"), I type 75 | "Noch etwas", "Ins Tagebuch", "Planen" as today  | the bar: count 1, "Testbrot, 75 g"                                       |
 | Essen  | nothing   | typed "energydrink"; the hit "Energydrink", brand Bullo, no values, shows as the row "Bullo" (K17); its page after the values were filled in and "Erstellen" (K55), 250 ml chosen on it | "Noch etwas", "Ins Tagebuch", "Planen" as today | the bar: count 1, "Bullo, 250 ml", named as the tapped row showed it (S89; changed 2026-12-24, was "Energydrink") |
 | Vorrat | nothing   | the AI page, estimate "Gemischter Salat", 400 g chosen on it          | "Noch etwas" and the main button as today        | the bar: count 1, "Gemischter Salat" with 400 g; the Vorrat unchanged yet |
 | Vorrat | nothing   | the page after "Selbst eintragen" and "Erstellen" ("Testbrot", pack 500 g), 2 packs chosen on it | "Noch etwas" and the main button as today | the bar: count 1, "Testbrot" with 2 packs of 500 g; the Vorrat unchanged yet |
@@ -2726,7 +2726,10 @@ With three buttons at the bottom (the icon button for the Vorrat or the
 diary, "Noch etwas", the main button) the main button has no kcal tag, as the
 kcal stand in the table of the page, and at text size 1.0 on 360 and 384 dp
 "Ins Tagebuch" and "In Vorrat" stand in full size, as large as "Noch etwas";
-with one or two buttons the tag stays (proposal 2026-12-24, user may object).
+with one or two buttons the main button has no kcal tag either (changed
+2026-12-25: user 2026-12-24, "ja, kcal auf dem knopf weg", inventory K139:
+no main button of a page with the head shows kcal; these pages have it,
+inventory K125; retired: "with one or two buttons the tag stays").
 A main button without a kcal tag shows its label in the middle, with any
 number of buttons (proposal 2026-12-24, user may object).
 

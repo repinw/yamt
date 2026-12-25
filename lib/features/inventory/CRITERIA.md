@@ -590,7 +590,7 @@ Sources used below:
 Out of scope: planning a recipe from the cookbook (not an eat page); the path
 "Auch planen für…" on the detail page of a planned entry.
 
-Changed 2026-12-23 (section "Essen-Seite: Menge sofort offen", K101–K119):
+Changed 2026-12-23 (section "Essen-Seite: Menge sofort offen", K102–K119, K149):
 K29–K47 stay as they are. The boards of that redesign draw "Planen" without
 its arrow; the arrow stays all the same (Summary 2026-12-23, confirmed "sonst
 passt es"). "Planen" now stands at the right end of the top row, over the
@@ -1216,7 +1216,7 @@ Then:
 - Decided layout (session proposal 2026-12-21, user may object): label and values stand side by side as today whenever everything fits whole. When it does not, the whole table switches at once: each label (and the title) gets its own full-width line, with the values (and column headers) right-aligned in their columns under it. All rows of one table use the same arrangement, so values stay under their column header.
 - At text size 1.0 the table looks as it does today (label and values side by side, same columns).
 - While I change the amount (ruler or field), the arrangement and the height of the table stay the same, so the ruler does not jump under my finger. Values up to four digits before the comma count; text size 1.0 stays as today. Source: review of #1100, session proposal 2026-12-22, user may object.
-  Changed 2026-12-23: the eat page and the diary pages have no ruler any more (K101). The rule stays for typing: while I type the amount or pick a portion, the arrangement and the height of the table stay the same, so the page above the keyboard does not jump. Source: proposal 2026-12-23, user may object.
+  Changed 2026-12-23: the eat page and the diary pages have no ruler any more (K149). The rule stays for typing: while I type the amount or pick a portion, the arrangement and the height of the table stay the same, so the page above the keyboard does not jump. Source: proposal 2026-12-23, user may object.
 Not covered: the input table of the quick entry form; hyphenation (#1068).
 
 ### K97 (Look): The nutrition table shows a gram value with at most one decimal
@@ -2005,6 +2005,222 @@ Source of the last two rows: proposal 2026-12-22 (coordinator), user may object;
 and the receipt line already names what is missing.
 Must not: a new question for the amount in the review step.
 
+## Anders teilen (#321, Paket 2)
+
+Sources:
+
+- **User 2026-12-16** (walk through, #323): "Essseite: Nachträglich in 3
+  statt 4 Portionen teilen geht nicht"; "in 3 portionen teilen statt 4".
+- **User 2026-12-23** through the session of the eat page ("Ja, dorthin"):
+  in the redesigned eat page, "Anders teilen" is the last row of the
+  meal's portion list.
+- **User 2026-12-23** ("Ja, immer Portion"): the word is "Portion".
+- **Mocks** on the canvas "Kochen und Fertig"
+  (https://claude.ai/artifact/7ShQM8fZP9z4g6tWaJBaEa): `Durchlauf` and
+  `W8` (they win), then `Teilen`.
+- **Proposal 2026-12-23, user may object** (the session of package 2 and
+  this criteria run): the sheet shows grams (when known), kcal and macros
+  per new portion; whole numbers from 1; plans keep their kcal and macros;
+  after a split the eat page's amount is 1 portion again; and the
+  further points marked on each criterion. (Changed 2026-12-25: the
+  redesigned eat page has landed, so the interim place of the row in the
+  card "Mahlzeit" is gone; User 2026-12-23, "Ja, dorthin".)
+- **Decision of the orchestrator with the session of package 2,
+  2026-12-23** (proposal 2026-12-23, user may object): the row shows only
+  while every portion of the meal is still there. Once a portion or a part
+  of one is gone (eaten or thrown away), it is gone; when the last missing
+  amount comes back (its diary entry is deleted), it is there again.
+
+Why only while every portion is there: after eating, a deleted entry could
+give back the right food only with a new stored field, which older app
+versions would misread, or with a second meal for the rest. A second meal
+cannot carry the open plans of other household members, because only
+their owner can read or change planned entries. Splitting after eating
+needs its own decision by the user.
+
+The example meal, unless a criterion says otherwise: "Hack-Spitzkohl-
+Pfanne mit Reis" in the Vorrat, cooked as 4 portions, 1892 g in all, with
+1952 kcal, 64 g fat, 208 g carbs and 136 g protein (473 g and 488 kcal,
+16 g, 52 g, 34 g per portion). Macros stand in the order fat, carbs,
+protein (user 2026-12-23, K83).
+
+### K82 – "Anders teilen" is a row of the meal
+Source: user 2026-12-23 ("Ja, dorthin"); mocks `Durchlauf`, `W8`; which
+meals have it: proposal 2026-12-23, user may object.
+"Anders teilen" is the last row of the meal's portion list, under the rows
+for one portion and for everything; their texts are in K111, the row in
+K112. It does not stand in the card "Mahlzeit".
+Changed 2026-12-25 (the redesigned eat page has landed; User 2026-12-23,
+"Ja, dorthin"): retired the row "before its redesign: a row in the card
+'Mahlzeit' of the meal's page".
+Every way a meal in portions comes into the Vorrat:
+| How the meal came into the Vorrat                                    | "Anders teilen"                          |
+| -------------------------------------------------------------------- | ---------------------------------------- |
+| cooked in the Kochmodus from a recipe, one meal                      | yes                                      |
+| cooked in the Kochmodus, two pots, two meals                         | yes, on each meal for itself             |
+| free cooking in the Kochmodus                                        | yes                                      |
+| a Vorlage put in the pot, then "Gekocht" with its portions           | yes, after "Gekocht"                     |
+| foods combined and kept as a meal in the pot, then "Gekocht"         | yes, after "Gekocht"                     |
+| any of these, still in the pot (before "Gekocht")                    | no                                       |
+| any of these, served in pieces ("6 Stück")                           | no (proposal 2026-12-23)                 |
+| any of these, nothing left                                           | no                                       |
+| any of these, with open ingredient rows (its nutrition is not known yet) | no; once every row is filled or left out, yes (proposal 2026-12-23, user may object: such a meal cannot be eaten either, and the sheet would show too few kcal) |
+And, for every row with "yes", by what is still there (decision
+2026-12-23; proposal 2026-12-23, user may object):
+| The meal now                                                         | "Anders teilen" |
+| -------------------------------------------------------------------- | --------------- |
+| all 4 portions there                                                 | yes             |
+| 1 portion eaten (from the eat page, "Mahlzeit ins Tagebuch", or an accepted plan) | no  |
+| half a portion eaten                                                 | no              |
+| 1 portion thrown away ("Wegwerfen", K75)                             | no              |
+| 1 portion eaten, then its diary entry deleted, so all 4 are back     | yes             |
+| 1 portion eaten by another member of the household                   | no              |
+| all 4 there, a plan of 1 portion made (plans take nothing)           | yes             |
+| all 4 there, the pot weighed again ("Gewicht ändern")                | yes             |
+
+### K83 – The sheet "Anders teilen" shows each new portion
+Source: user 2026-12-16 ("in 3 portionen teilen statt 4"); mocks
+`Durchlauf`, `W8` (texts, the first number); proposal 2026-12-23, user may
+object (grams, kcal and macros per new portion; whole numbers from 1; the
+first number; the button off when nothing changes; only while every
+portion is there, K82); the order kcal, fat, carbs, protein: user
+2026-12-23 ("Fett, Kohlenhydrate und Eiweiß sollen appweit in der
+reihenfolge stehen"), which wins over the mocks, where protein stands
+first.
+Given: the example meal, all 4 portions there.
+When: I tap "Anders teilen".
+Then: a sheet opens with "Anders teilen", "4 Portionen sind noch da.", a
+close button, the number "3" between "−" and "+" with "Portionen" under
+it, "je 631 g · 651 kcal", "21 g Fett", "69 g Kohlenh.", "45 g Eiweiß"
+with the numbers in the fixed macro colours, and the button "In 3
+Portionen teilen".
+Per new portion, with all 4 portions there:
+| Meal                      | Number | Line under the number     | Macros (fat, carbs, protein) | Button                       |
+| ------------------------- | ------ | ------------------------- | ---------------------------- | ---------------------------- |
+| 4 portions, 1892 g        | 3      | je 631 g · 651 kcal       | 21 g, 69 g, 45 g             | "In 3 Portionen teilen"      |
+| 4 portions, 1892 g        | 2      | je 946 g · 976 kcal       | 32 g, 104 g, 68 g            | "In 2 Portionen teilen"      |
+| 4 portions, 1892 g        | 6      | je 315 g · 325 kcal       | 11 g, 35 g, 23 g             | "In 6 Portionen teilen"      |
+| 4 portions, 1892 g        | 1      | je 1.892 g · 1.952 kcal   | 64 g, 208 g, 136 g           | "In 1 Portion teilen"        |
+| 4 portions, 1892 g        | 4      | je 473 g · 488 kcal       | 16 g, 52 g, 34 g             | "In 4 Portionen teilen", off |
+| 4 portions, no weight known | 3    | je 651 kcal               | 21 g, 69 g, 45 g             | "In 3 Portionen teilen"      |
+A meal cooked as 1 portion, 1892 g, 1952 kcal:
+| Number | The sheet                                                                 |
+| ------ | ------------------------------------------------------------------------- |
+| 1 (the first number) | "1 Portion ist noch da."; "je 1.892 g · 1.952 kcal"; "In 1 Portion teilen", off |
+| 2      | "je 946 g · 976 kcal", 32 g, 104 g, 68 g (fat, carbs, protein); "In 2 Portionen teilen" |
+And: the first number is one less than the portions there, at least 1.
+And: the weight is the meal's weight now: after the pot was weighed again
+("Gewicht ändern") at 1800 g with all 4 portions there, "3" reads "je
+600 g · 651 kcal", and after the split the meal still has 1800 g.
+And: "−" is off at 1; the number is always a whole number.
+And: grams and kcal are whole numbers in the number format of the locale;
+the macros are whole grams.
+When: I close the sheet.
+Then: nothing changes.
+
+### K84 – Splitting changes the portions of the meal, and the eat page
+Source: user 2026-12-16; proposal 2026-12-23, user may object
+(afterwards the eat page's amount is 1 portion again).
+Given: the example meal, nothing eaten; I chose "3" in "Anders teilen".
+When: I tap "In 3 Portionen teilen".
+Then: the sheet closes, and the meal shows 3 portions, each 631 g; it
+reads as if it had been cooked as 3.
+| The eat page afterwards    | Shows                                |
+| -------------------------- | ------------------------------------ |
+| the amount                 | 1 portion, also when I had typed another amount before |
+| one portion                | 631 g and 651 kcal                   |
+| all                        | 1.892 g                              |
+| eating 1 portion           | a diary entry of 631 g, 651 kcal, 21 g fat, 69 g carbs, 45 g protein; 2 portions left |
+And: the rows for one portion and for everything carry the labels of K111
+(changed 2026-12-25: the redesigned eat page has landed, User 2026-12-23,
+"Ja, dorthin"; retired: "today's eat page keeps its own").
+And: the whole food of the meal is the same as before: 1892 g with 1952
+kcal; splitting adds and takes nothing.
+And: "Anders teilen" is there again right after the split, while all 3
+portions are there (K82).
+And: another member of the household sees the new portions.
+Phone only: the second member's phone.
+
+### K85 – A portion eaten after the split comes back whole when its entry is deleted
+Source: decision 2026-12-23 (only while every portion is there, K82);
+the shared rule of the Rückbuchung (`CONTEXT.md`); proposal 2026-12-23,
+user may object.
+Given: I split the example meal from 4 into 3 portions of 631 g, then ate
+1 portion (631 g, 651 kcal, 21 g fat, 69 g carbs, 45 g protein).
+| Then I                 | Diary                                          | Meal afterwards                                     |
+| ---------------------- | ---------------------------------------------- | --------------------------------------------------- |
+| do nothing             | the entry says 1 portion, 631 g, 651 kcal       | 2 portions, 1261 g; no "Anders teilen"        |
+| delete the entry       | the entry is gone                              | 3 portions and 1892 g again; "Anders teilen" is there again |
+And: an entry eaten before a split cannot exist, because the row shows
+only while every portion is there; an entry deleted before the split gave
+its portion back already.
+Must not: a deletion gives back more or less than the portion it took; a
+deletion fails because of the split.
+
+### K86 – A plan made before the split keeps its values
+Source: proposal 2026-12-23, user may object (plans keep their kcal and
+macros; a plan takes the same food it was planned for).
+Given: a plan of 1 portion of the example meal for tomorrow (488 kcal),
+made by me or by another member of the household; then I split the 4
+portions into 3 (plans take nothing, so all 4 were there, K82).
+| Then                                       | Expected                                                        |
+| ------------------------------------------ | --------------------------------------------------------------- |
+| the plan stands in its owner's plan         | "¾/3 Portionen", 488 kcal, 16 g fat, 52 g carbs, 34 g protein: the same food as planned, counted in the meal's portions as they are now (as the diary does today for a meal portioned anew) |
+| its owner accepts the plan into the diary   | the entry has 488 kcal; the meal loses 473 g, not 631 g, and keeps 1419 g |
+| I plan anew after the split                 | "1/3 Portionen", 631 g, 651 kcal                                 |
+Must not: the plan's kcal change by the split; accepting it takes a whole
+new portion.
+
+### K87 – When saving the split fails, nothing changes
+Source: proposal 2026-12-23, user may object (as for "Wegwerfen", K77; a
+sheet shows its error in the sheet).
+Given: the sheet "Anders teilen" with "2" chosen; saving fails (for
+example, the server refuses the write).
+When: I tap "In 2 Portionen teilen".
+Then: the sheet stays open and says in the sheet "Wir konnten das nicht
+teilen. Versuch es noch einmal." (proposal 2026-12-23); the meal keeps
+its portions.
+And: when the meal is gone or used up on another phone while the sheet
+is open, K80 holds: the sheet closes with the meal's page, and "Mahlzeit
+nicht mehr im Vorrat" shows, exactly as there (proposal 2026-12-23, user
+may object).
+And: when a portion was eaten on another phone while the sheet was open,
+the split is refused, with the error in the sheet, and nothing changes,
+as far as this phone already knows of the eating (decision 2026-12-23,
+K82; proposal 2026-12-23, user may object).
+Must not: a message hidden behind the sheet; the meal half changed.
+
+## Gekocht statt Kombiniert (#321, Paket 2, 2026-12-24)
+
+### K101 – A meal from the cooking mode reads "Gekocht"
+Source: phone test 2026-12-24; user 2026-12-24 ("wieso steht da
+kombiniert? das ist doch gekocht", then "Ja, so beheben" to "Gekocht · 3
+von 3 Portionen" for everything from the cooking mode, also pieces).
+The meal remembers that it comes from the cooking mode, also from free
+cooking; meals stored before this change keep "Kombiniert" until they are
+eaten, with no migration (session decision 2026-12-24, user may object).
+Given: meals in the Vorrat, made as the first column says.
+| Meal                                                                 | Its row in the Vorrat              |
+| -------------------------------------------------------------------- | ---------------------------------- |
+| "Hack-Spitzkohl-Pfanne mit Reis", cooked from the recipe in the cooking mode, 3 portions, none eaten | "Gekocht · 3 von 3 Portionen" |
+| the same, one portion eaten                                          | "Gekocht · 2 von 3 Portionen"      |
+| cooked in the cooking mode, "Ohne Topf", 6 pieces                    | "Gekocht · 6 von 6 Stück"          |
+| free cooking in the cooking mode, 2 portions                         | "Gekocht · 2 von 2 Portionen"      |
+| two pots, two meals, 2 portions each                                 | each "Gekocht · 2 von 2 Portionen" |
+| combined from Vorrat items, not in the cooking mode, 2 portions      | "Kombiniert · 2 von 2 Portionen", as today |
+| a meal whose open rows wait or that is still in the pot              | as today ("… fehlt", "Im Topf")     |
+| cooked in the cooking mode and stored before this change, 3 portions | "Kombiniert · 3 von 3 Portionen", as before |
+And: the diary entry of a portion eaten from a meal cooked in the cooking
+mode never says "Kombiniert"; it keeps "Mahlzeiten", as today.
+(Changed 2026-12-25, coordinator, user may object: on the diary entry page
+of one cooked meal the line under the name reads "Mahlzeit" (K130), never
+"Kombiniert". Wherever else the diary shows "Mahlzeiten" stays as it is.)
+And: the page of such a meal in the Vorrat never says "Kombiniert".
+And: "Anders teilen" (K82) does not change the word: "Gekocht · 3 von 3
+Portionen" after splitting 4 into 3.
+Must not: "Kombiniert" for a meal from the cooking mode; "Aus Rezept" for
+it.
+
 ## Essen-Seite: Menge sofort offen, ohne Regler (2026-12-23)
 
 The eat page loses its ruler. A tap on a food opens the amount at once: a
@@ -2077,8 +2293,8 @@ Sources used below:
   feat/321-cooking-and-finish (decision with the orchestrator 2026-12-23,
   user may object): the row shows only while every portion is there, not in
   the pot, not for meals served in pieces; and not while a recipe row of the
-  meal is open (#321, 2026-12-23). K82–K87 are not in this file on this
-  branch yet; they come with #321.
+  meal is open (#321, 2026-12-23). (Changed 2026-12-25: K82–K87 are now
+  in this file, section "Anders teilen".)
 - **Search criteria** = `lib/features/product_search_hub/CRITERIA.md` on
   this branch (#940): K29 (a row tap opens the page), K52 (while collecting
   the page says "Hinzufügen"), K62 (an amount typed with the food).
@@ -2111,7 +2327,8 @@ stay); "Vorrat aufgefüllt" (changed 2026-12-24: this page, called "In den
 Vorrat" there, gets the head, K125); the cooking mode; the
 quick entry page; the sheet "Anders teilen" itself (K83–K87, #321).
 
-### K101 – No ruler, no count wheel, no −/+ rows on the eat page
+### K149 – No ruler, no count wheel, no −/+ rows on the eat page
+(Renumbered 2026-12-25 from K101, which master gave to "Gekocht" first.)
 Source: User 2026-12-22 ("raus mit dem balken"); User 2026-12-23 ("ja
 genauso" for cooked meals); Summary 2026-12-23 (count wheel goes); Answers
 2026-12-23 (packages, piece weight); the −/+ portion row: proposal
@@ -2501,8 +2718,8 @@ button reads "Ins Tagebuch" without kcal, and the head shows "460 kcal"
 Whether "Anders teilen" is in the list follows K82 (only while every
 portion is there; not in the pot; not for a meal served in pieces; not while
 a recipe row is open).
-Not to be tested yet: every "Anders teilen" in the tables below. It is built
-with K112, once #321 is on this branch. The rest of K111 is tested now.
+(Changed 2026-12-25: "Anders teilen" has landed on this branch; the rows
+with it are tested too. Retired: "Not to be tested yet …".)
 
 | Meal                                                  | Closed field      | List from the top                                       | Source   |
 | ----------------------------------------------------- | ----------------- | ------------------------------------------------------- | -------- |
@@ -2540,9 +2757,8 @@ user may object).
 
 ### K112 – "Anders teilen" is the last row of a cooked meal's list
 Source: User 2026-12-23 ("Ja, dorthin"); #321, 2026-12-23; K82–K84.
-Built when #321 is on this branch: until then this branch has neither the
-rule which meal may be split nor the sheet. Write no test for K112, and none
-for the "Anders teilen" rows of K111, before #321 has landed here.
+(Changed 2026-12-25: #321 has landed on this branch; retired the hold
+"Built when #321 is on this branch … Write no test …".)
 Given: "Chili sin Carne" from the Vorrat, all 3 portions there, field
 "Portion (380 g)", 2 typed.
 When: I open the portion list.
@@ -2558,6 +2774,7 @@ Then: the eat page stays as it was, "Portion (380 g)", 2 (K83: nothing
 changes).
 Which meals have the row: K82. The sheet, its numbers and its saving:
 K83–K87, not repeated here.
+Must not: the row "Anders teilen" in the card "Mahlzeit".
 
 ### K113 – The bin stands left of the main button, also with the keyboard open
 Source: User 2026-12-23 ("mülleimer auch mit tastatur": only where it
@@ -2583,7 +2800,9 @@ Source: proposal 2026-12-23, user may object (the bin decision of User
 2026-12-23, applied to the rest of the row).
 The buttons and lines of the bottom row stand in the dock, with the
 keyboard open and closed, in this order from the left: bin (K113), the icon
-"In den Vorrat", the main button.
+"In den Vorrat", "Noch etwas" (only where search K52 offers it), the main
+button. (Changed 2026-12-25, coordinator, user may object: "Noch etwas"
+added, as search K52 places it.)
 
 | Page                                                          | In the dock besides number, list and main button          |
 | ------------------------------------------------------------- | --------------------------------------------------------- |
@@ -3297,7 +3516,7 @@ today on each page (brief of 2026-12-24).
 | Page                                                        | Tap on the amount                         | X                                              | Last row                         |
 | ----------------------------------------------------------- | ----------------------------------------- | ---------------------------------------------- | -------------------------------- |
 | cooked meal from the Vorrat or the cookbook                 | nothing, as today                         | only while no portion is gone, takes the food out of the meal, as today | none: no "+ Lebensmittel hinzufügen", as today |
-| Kombinieren                                                 | opens the field and the ruler under the row, as today (K101, out of scope) | takes the food out, also the Vorrat item, as today | "+ Lebensmittel hinzufügen", as today |
+| Kombinieren                                                 | opens the field and the ruler under the row, as today (K149, out of scope) | takes the food out, also the Vorrat item, as today | "+ Lebensmittel hinzufügen", as today |
 
 And: on the cooked meal's page the open and ignored recipe rows ("Zutat
 ergänzen", "Nicht mehr ignorieren") stay under the ingredients as today,
