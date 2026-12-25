@@ -30,6 +30,8 @@ import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_pick_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_result_flow.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
+    'product_search_hub_row_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_amount_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -65,6 +67,7 @@ Future<void> _collectProductSearchRow({
   final collection = container.read(
     productSearchCollectionControllerProvider.notifier,
   );
+  final rowName = productSearchRowName(context, row);
   final packs = args.isDiary
       ? await collection.stockPacks(row)
       : const <InventoryItem>[];
@@ -78,10 +81,14 @@ Future<void> _collectProductSearchRow({
         context: context,
         args: args,
         packs: packs,
+        rowName: rowName,
       );
     }
     final key = productSearchItemKey(packs.first);
-    return collection.collect(collectedStockFood(key, packs, amount));
+    return collection.collect(
+      collectedStockFood(key, packs, amount),
+      rowName: rowName,
+    );
   }
 
   final draftItem = buildProductSearchHubDraftItem(
@@ -94,6 +101,7 @@ Future<void> _collectProductSearchRow({
       args: args,
       row: row,
       food: food,
+      rowName: rowName,
     );
   }
   InventoryReceiptManualProductResult? hitResult(
@@ -146,6 +154,7 @@ Future<void> _collectProductSearchRow({
             args: args,
             result: result,
             newKey: row.ownProductKey,
+            rowName: rowName,
             typed: typed,
           ),
     );
@@ -169,5 +178,8 @@ Future<void> _collectProductSearchRow({
         unit: unit,
       );
   if (amount == null || !context.mounted) return;
-  collection.collect(collectedNewFood(row.foodKey, result, amount));
+  collection.collect(
+    collectedNewFood(row.foodKey, result, amount),
+    rowName: rowName,
+  );
 }

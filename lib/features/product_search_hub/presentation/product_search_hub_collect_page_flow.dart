@@ -57,6 +57,7 @@ Future<InventoryReceiptManualProductResult?> collectProductSearchResult({
   required ProductSearchHubRouteArgs args,
   required InventoryReceiptManualProductResult result,
   String? newKey,
+  String? rowName,
   CollectedMeasure? typed,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
@@ -88,7 +89,10 @@ Future<InventoryReceiptManualProductResult?> collectProductSearchResult({
       fromAiPage:
           result.confirmed && current.item.productSnapshot.aiEstimate != null,
     );
-    collection.collect(collectedNewFood(key, current, amount));
+    collection.collect(
+      collectedNewFood(key, current, amount),
+      rowName: rowName,
+    );
     return null;
   }
 
@@ -124,6 +128,7 @@ Future<InventoryReceiptManualProductResult?> collectProductSearchResult({
         collectedRequestedMeasure(request, current.item),
         request: request,
       ),
+      rowName: rowName,
     );
   return null;
 }
@@ -136,6 +141,7 @@ Future<void> collectProductSearchStockPage({
   required BuildContext context,
   required ProductSearchHubRouteArgs args,
   required List<InventoryItem> packs,
+  required String rowName,
   CollectedMeasure? typed,
 }) async {
   final container = ProviderScope.containerOf(context, listen: false);
@@ -172,6 +178,7 @@ Future<void> collectProductSearchStockPage({
         collectedRequestedMeasure(request, pack),
         request: request,
       ),
+      rowName: rowName,
     );
 }
 

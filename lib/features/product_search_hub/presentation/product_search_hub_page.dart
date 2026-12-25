@@ -132,14 +132,10 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
         onProductSelected: _openProduct,
         onRowSelected: _openRow,
         onRowPlus: (row) => _runWhenIdle(
-          () => takeProductSearchRow(
+          () => toggleProductSearchRow(
             context: context,
+            args: widget.args,
             row: row,
-            take: () => toggleProductSearchRow(
-              context: context,
-              args: widget.args,
-              row: row,
-            ),
           ),
         ),
         onOpenList: onOpenList,
@@ -179,34 +175,30 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
     if (_isIdle) unawaited(action());
   }
 
-  void _openRow(ProductSearchRow row) => _runWhenIdle(
-    () => takeProductSearchRow(
+  void _openRow(ProductSearchRow row) => _runWhenIdle(() async {
+    final rowName = productSearchRowName(context, row);
+    final saved = await openProductSearchRow(
       context: context,
+      args: widget.args,
       row: row,
-      take: () async {
-        final saved = await openProductSearchRow(
-          context: context,
-          args: widget.args,
-          row: row,
-          isCollecting: !_collection.isEmpty,
-          isSourceBlocked: _isSourceBlocked,
-          // A hit beside the own pack of its code joins under its own key
-          // (K51), or it would replace that pack. Its page starts with the
-          // typed amount (K62).
-          completeResult: ({required sourceKey, required result}) =>
-              _completeEditedResult(
-                sourceKey: sourceKey,
-                result: result,
-                newKey: row.ownProductKey,
-                typed: row.typedTake,
-                // Its page is the only way to collect a row without a plus.
-                offersMore: !row.hasPlusValues,
-              ),
-        );
-        if (saved && mounted) _closeHub(true);
-      },
-    ),
-  );
+      isCollecting: !_collection.isEmpty,
+      isSourceBlocked: _isSourceBlocked,
+      // A hit beside the own pack of its code joins under its own key
+      // (K51), or it would replace that pack. Its page starts with the
+      // typed amount (K62).
+      completeResult: ({required sourceKey, required result}) =>
+          _completeEditedResult(
+            sourceKey: sourceKey,
+            result: result,
+            newKey: row.ownProductKey,
+            rowName: rowName,
+            typed: row.typedTake,
+            // Its page is the only way to collect a row without a plus.
+            offersMore: !row.hasPlusValues,
+          ),
+    );
+    if (saved && mounted) _closeHub(true);
+  });
 
   void _openProduct(OffProductSearchResult product) => _runWhenIdle(
     () => editAndSaveProductSearchHubProduct(
@@ -256,6 +248,7 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
     required String sourceKey,
     required inventory_models.InventoryReceiptManualProductResult result,
     String? newKey,
+    String? rowName,
     CollectedMeasure? typed,
     bool offersMore = false,
   }) async {
@@ -273,6 +266,7 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
         args: widget.args,
         result: result,
         newKey: newKey,
+        rowName: rowName,
         typed: typed,
       );
     }
@@ -285,6 +279,7 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
       close: _closeHub,
       typed: typed,
       newKey: newKey,
+      rowName: rowName,
       offersMore: offersMore,
     );
   }

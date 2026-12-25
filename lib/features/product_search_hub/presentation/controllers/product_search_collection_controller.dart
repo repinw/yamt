@@ -126,23 +126,16 @@ class ProductSearchCollectionController
   @override
   ProductSearchCollection build() => const ProductSearchCollection();
 
-  /// Adds [food]; a food collected before takes its new amount in place.
-  void collect(CollectedFood food) {
+  /// Adds [food]; a food collected before takes its new amount in place. A
+  /// food taken from a row is named as that row did, by [rowName] (S89).
+  void collect(CollectedFood food, {String? rowName}) {
+    final added = rowName == null ? food : food.named(rowName);
     state = state.copyWith(
-      foods: state.contains(food.key)
-          ? _replaced(food.key, (_) => food)
-          : [...state.foods, food],
+      foods: state.contains(added.key)
+          ? _replaced(added.key, (_) => added)
+          : [...state.foods, added],
       additions: state.additions + 1,
-      lastKey: food.key,
-    );
-  }
-
-  /// Names the food collected last as the row that took it (S89).
-  void nameLatest(String rowName) {
-    final food = state.latest;
-    if (food == null) return;
-    state = state.copyWith(
-      foods: _replaced(food.key, (food) => food.named(rowName)),
+      lastKey: added.key,
     );
   }
 
