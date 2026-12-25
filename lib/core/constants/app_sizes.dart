@@ -30,12 +30,6 @@ abstract final class AppSizes {
   /// Stroke width for progress indicators.
   static const double progressStrokeWidth = 2;
 
-  /// Height of captured-image scan previews.
-  static const double scanPreviewHeight = 220;
-
-  /// Height of animated scan lines.
-  static const double scanLineHeight = 3;
-
   /// Standard one-physical-line divider height.
   static const double dividerThickness = 1;
 
@@ -132,33 +126,6 @@ abstract final class AppSizes {
 
   /// Size of small progress spinners, such as in search fields and tiles.
   static const double smallProgressIndicator = 16;
-
-  /// Icon size for segmented controls.
-  static const double segmentedControlIcon = 16;
-
-  /// Top gap above compact metric values.
-  static const double compactMetricValueTopGap = 6;
-
-  /// Font size for compact metric labels.
-  static const double compactMetricLabelFont = 12;
-
-  /// Font size for compact metric values.
-  static const double compactMetricValueFont = 16;
-
-  /// Reserved height for compact metric values.
-  static const double compactMetricValueSlotHeight = 24;
-
-  /// Divider width for compact metric cards.
-  static const double compactMetricDividerWidth = 1;
-
-  /// Vertical divider height for compact metric cards.
-  static const double compactMetricDividerHeight = 38;
-
-  /// Skeleton value width for compact metric cards.
-  static const double compactMetricSkeletonValueWidth = 58;
-
-  /// Skeleton value height for compact metric cards.
-  static const double compactMetricSkeletonValueHeight = 18;
 
   /// Line width of the trend weight in the weight chart.
   static const double weightChartTrendLineWidth = 3;

@@ -99,9 +99,6 @@ abstract final class AppDurations {
   /// Expansion duration for compact metric controls.
   static const Duration compactMetricExpansion = Duration(milliseconds: 220);
 
-  /// Duration for one nutrition-label scan sweep.
-  static const Duration scanSweep = Duration(milliseconds: 1200);
-
   /// Duration of the home bottom navigation indicator animation.
   static const Duration homeBottomNavIndicator = Duration(milliseconds: 180);
 
@@ -122,9 +119,6 @@ abstract final class AppDurations {
 abstract final class AppOpacities {
   /// Opacity of the snack bar handle on the snack bar color.
   static const double snackBarHandle = 0.3;
-
-  /// Divider opacity for compact metric cards.
-  static const double compactMetricDivider = 0.42;
 
   /// Compact search surface opacity.
   static const double compactSearchSurface = 0.72;
@@ -147,9 +141,6 @@ abstract final class AppOpacities {
   /// Compact search disabled control opacity.
   static const double compactSearchDisabled = 0.38;
 
-  /// Inventory filter divider opacity.
-  static const double inventoryFilterDivider = 0.45;
-
   /// Modal barrier opacity for lightweight bottom sheets.
   static const double modalBarrier = 0.38;
 
@@ -165,12 +156,6 @@ abstract final class AppOpacities {
 
   /// Strong tint: a clear surface in a color, such as the fill of a badge.
   static const double strongTint = 0.16;
-
-  /// Tinted background of an icon badge.
-  static const double iconBadgeBackground = 0.12;
-
-  /// Name of a used-up item in the inventory list.
-  static const double inventoryUsedUpName = 0.5;
 
   /// Faded card behind the home page while the side menu is open.
   static const double homeSlideMenuGhost = 0.55;
