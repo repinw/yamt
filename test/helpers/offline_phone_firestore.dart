@@ -111,6 +111,7 @@ class OfflinePhoneFirestore extends Fake implements FirebaseFirestore {
   }
 }
 
+// ignore: subtype_of_sealed_class, a fake query of the offline phone.
 class _Query extends Fake implements Query<Map<String, dynamic>> {
   new(this.phone, this.server, this.cache);
 
@@ -188,6 +189,7 @@ class _Query extends Fake implements Query<Map<String, dynamic>> {
   }
 }
 
+// ignore: subtype_of_sealed_class, a fake collection of the offline phone.
 class _Collection extends _Query
     implements CollectionReference<Map<String, dynamic>> {
   new(
@@ -214,6 +216,7 @@ class _Collection extends _Query
   }
 }
 
+// ignore: subtype_of_sealed_class, a fake document of the offline phone.
 class _Document extends Fake
     implements DocumentReference<Map<String, dynamic>> {
   new(this.phone, this.server, this.cache);
