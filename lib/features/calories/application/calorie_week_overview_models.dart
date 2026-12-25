@@ -77,15 +77,6 @@ class CalorieWeekDayOverview {
 
   /// Kcal counted by Burn Week/carryover math.
   double get countedTotalKcal => isPauseDay ? goalKcal : totalKcal;
-
-  /// Base-goal kcal counted by Burn Week carryover math.
-  double get countedBaseTotalKcal => isPauseDay ? baseGoalKcal : totalKcal;
-
-  /// Whether within goal.
-  bool get isWithinGoal => isPauseDay || (hasEntries && totalKcal <= goalKcal);
-
-  /// Whether over goal.
-  bool get isOverGoal => !isPauseDay && hasEntries && totalKcal > goalKcal;
 }
 
 /// Overview for the rolling 7-day diary strip ending at the visible window end.

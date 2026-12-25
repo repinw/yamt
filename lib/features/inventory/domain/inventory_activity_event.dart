@@ -182,9 +182,6 @@ class InventoryActivityEvent {
       'after_current_amount': afterCurrentAmount,
     };
   }
-
-  /// Whether amount uses item amount unit.
-  bool get usesAmountUnit => itemAmountUnit != null;
 }
 
 InventoryActivityEventType _readType(Object? value) {

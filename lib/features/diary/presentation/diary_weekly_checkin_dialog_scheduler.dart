@@ -21,9 +21,6 @@ class DiaryWeeklyCheckInDialogScheduler {
   /// Last loaded weekly check-in data.
   CalorieWeeklyCheckInData? lastCheckInData;
 
-  /// Whether a weekly check-in dialog is currently open.
-  bool get isDialogOpen => _isDialogOpen;
-
   /// Caches the latest data and schedules auto-open work when needed.
   void cacheAndSchedule({
     required CalorieWeeklyCheckInData? checkInData,

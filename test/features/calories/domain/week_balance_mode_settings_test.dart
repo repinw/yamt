@@ -97,13 +97,6 @@ void main() {
       'skipped intake day': (settings) =>
           settings.setSkippedIntakeDay(day: day, isSkipped: true),
       'goal ended': (settings) => settings.markActiveGoalEnded(day),
-      'latest goal removed': (settings) => settings
-          .applyGoalChange(
-            changedAt: day,
-            dailyKcalGoal: 2000,
-            calculatorProfile: null,
-          )
-          .withoutLatestGoalEntry(),
       'check-in snapshots invalidated': (settings) =>
           settings.invalidateWeeklyCheckInSnapshotsFromDay(
             day: day,
