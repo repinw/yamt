@@ -210,16 +210,33 @@ class RecipeLastCook {
     return total.scaled(1 / portions);
   }
 
+  /// This record as that of the version [versionId], which was kept from the
+  /// cooking: the same cooking with the same meals, values, and time.
+  RecipeLastCook keptAs(String versionId) =>
+      _copy(versionId: versionId, meals: meals);
+
+  RecipeLastCook _copy({
+    required String? versionId,
+    required List<RecipeLastCookMeal> meals,
+  }) => RecipeLastCook(
+    recipeId: recipeId,
+    versionId: versionId,
+    cookedAt: cookedAt,
+    cookingId: cookingId,
+    runPortions: runPortions,
+    meals: meals,
+    total: total,
+    lines: lines,
+    steps: steps,
+    basePortions: basePortions,
+  );
+
   /// This record after the meal [mealId] was shared anew into [portions];
   /// `null` when it is not the only meal of the cooking.
   RecipeLastCook? sharedInto({required String mealId, required int portions}) {
     if (meals case [final only] when only.mealId == mealId) {
-      return RecipeLastCook(
-        recipeId: recipeId,
+      return _copy(
         versionId: versionId,
-        cookedAt: cookedAt,
-        cookingId: cookingId,
-        runPortions: runPortions,
         meals: [
           RecipeLastCookMeal(
             mealId: mealId,
@@ -227,23 +244,14 @@ class RecipeLastCook {
             inPieces: only.inPieces,
           ),
         ],
-        total: total,
-        lines: lines,
-        steps: steps,
-        basePortions: basePortions,
       );
     }
     return null;
   }
 }
 
-/// The one cooked last of [lastCooks] for every recipe, by recipe id.
-Map<String, RecipeLastCook> newestLastCookPerRecipe(
-  Iterable<RecipeLastCook> lastCooks,
-) => {
-  for (final last in lastCooks.sortedBy((last) => last.cookedAt))
-    last.recipeId: last,
-};
+/// The `CookRun.versionId` of a cooking that started from "Wie letztes Mal".
+const lastCookVersionId = 'last-cook';
 
 TemplateIngredientUnit? _readUnit(String? code) => code == null
     ? null

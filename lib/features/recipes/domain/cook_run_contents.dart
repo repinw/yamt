@@ -11,7 +11,7 @@ mixin CookRunContents {
   /// Items put into the Vorrat for lines that are removed since.
   List<String> get droppedItemIds;
 
-  /// The ignored lines that are "zählt nicht mit", by id.
+  /// The lines that are "nicht gewogen" ([cookNotWeighed]), by id.
   Set<String> get notWeighed;
 
   /// The Fassung the cooking started with, `null` for the Original.
@@ -46,8 +46,26 @@ mixin CookRunContents {
     return line?.origin == CookLineOrigin.recipe ? line?.text : null;
   }
 
-  /// Whether the line [lineId] is "zählt nicht mit" ([notWeighed]).
+  /// Whether the line [lineId] is "nicht gewogen" ([notWeighed]).
   bool isNotWeighed(String lineId) => notWeighed.contains(lineId);
+
+  /// Whether the line [lineId] stays "nicht gewogen" when it takes [takes]: it
+  /// takes its estimated food and these are the same items again. Another item
+  /// is an ordinary pick.
+  bool keepsEstimate(String lineId, List<ItemTake> takes) =>
+      isNotWeighed(lineId) &&
+      lines.any(
+        (line) =>
+            line.id == lineId &&
+            switch (line.settlement) {
+              LineAssigned(takes: final old) =>
+                old.length == takes.length &&
+                    takes.every(
+                      (take) => old.any((other) => other.itemId == take.itemId),
+                    ),
+              _ => false,
+            },
+      );
 
   /// The ignored lines whose text does not count in the nutrition
   /// ([cookNotWeighed]): what [notWeighed] is for a cooking that says nothing
@@ -84,14 +102,23 @@ mixin CookRunContents {
   }
 }
 
-/// The ignored lines of [lines] that are "zählt nicht mit", by id in their
-/// order: those in [ids], or without [ids] those whose text does not count in
-/// the nutrition, such as a pinch of salt ([cookLineNotCounted]).
+/// The lines of [lines] that are "nicht gewogen", by id in their order. An
+/// ignored line is one when [ids] names it, or without [ids] (a cooking stored
+/// by an older app) when its text does not count in the nutrition, such as a
+/// pinch of salt ([cookLineNotCounted]). An assigned line is one when [ids]
+/// names it and it takes only from foods it put into the Vorrat itself: its
+/// estimate, not a pick from the Vorrat.
 Set<String> cookNotWeighed(List<CookRunLine> lines, [Set<String>? ids]) =>
     Set.unmodifiable({
       for (final line in lines)
-        if (line.settlement is LineIgnored &&
-            (ids?.contains(line.id) ?? cookLineNotCounted(line.text)))
+        if (switch (line.settlement) {
+          LineIgnored() =>
+            ids?.contains(line.id) ?? cookLineNotCounted(line.text),
+          LineAssigned(:final takes) =>
+            (ids?.contains(line.id) ?? false) &&
+                takes.every((take) => line.addedItemIds.contains(take.itemId)),
+          LineOpen() || LineShopping() => false,
+        })
           line.id,
     });
 

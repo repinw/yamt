@@ -1,11 +1,11 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/data/firestore_json_normalizer.dart';
 import 'package:yamt/core/data/firestore_offline_writes.dart';
 import 'package:yamt/core/data/sealed_collection.dart';
 import 'package:yamt/core/utils/log_failure.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
+import 'package:yamt/features/recipes/domain/newest_last_cook.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 
 part 'recipe_last_cook_repository.g.dart';
@@ -91,15 +91,16 @@ class RecipeLastCookRepository {
     );
   }
 
-  /// Loads the last cooking that made the meal [mealId], asking the server
-  /// first: another phone may have cooked since the local cache was filled,
-  /// and a write onto the cached record would undo that. The cache answers
-  /// only when that read fails, so offline an outdated record can still be
-  /// returned. `null` when there is none, or nothing can be read.
-  Future<RecipeLastCook?> loadOfMeal(String mealId) async {
+  /// Loads the last cookings that made the meal [mealId], the cooking's own
+  /// and those of the versions kept from it, asking the server first: another
+  /// phone may have cooked since the local cache was filled, and a write onto a
+  /// cached record would undo that. The cache answers only when that read
+  /// fails, so offline an outdated record can still be returned. Empty when
+  /// there is none, or nothing can be read.
+  Future<List<RecipeLastCook>> loadOfMeal(String mealId) async {
     final collection = _collection;
     if (collection == null) {
-      return null;
+      return const [];
     }
     try {
       QuerySnapshot<Map<String, dynamic>> snapshot;
@@ -117,9 +118,10 @@ class RecipeLastCookRepository {
           const GetOptions(source: Source.cache),
         );
       }
-      return (await _openAll(collection, snapshot)).firstWhereOrNull(
-        (last) => last.meals.any((meal) => meal.mealId == mealId),
-      );
+      return [
+        for (final last in await _openAll(collection, snapshot))
+          if (last.meals.any((meal) => meal.mealId == mealId)) last,
+      ];
     } on FirebaseException catch (error, stackTrace) {
       logFailure(
         'Failed to load the last cooking of a meal.',
@@ -127,7 +129,7 @@ class RecipeLastCookRepository {
         error,
         stackTrace,
       );
-      return null;
+      return const [];
     }
   }
 
