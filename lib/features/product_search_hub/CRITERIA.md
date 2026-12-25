@@ -488,8 +488,11 @@ proposal ("Selbst entschieden": a recipe means the raw form unless it says
 the app never takes anything from the Vorrat by itself); App plan
 2026-12-22, Nachtrag (units); phone test #1093 (2026-12-22); No word lists;
 per row as noted.
-Given: in the Kochmodus a recipe line asks "Welche … hast du?" and I tap
-"Egal, irgendeins".
+Given: in the Kochmodus I tap the plain-food card or "Mit KI schätzen" in
+"Welches nimmst du?" for a recipe line (kochmodus P14, P19; they replace the
+button "Egal, irgendeins" there, coordinator 2026-12-25); in the recipe
+search view (K9, K44), which still has it, I tap "Egal, irgendeins".
+What is taken is the same either way.
 Then: the app asks the search server once, with up to three readings of the
 line, each only once, in this order (source: coordinator 2026-12-22,
 proposal, user may object):
@@ -593,6 +596,12 @@ list"; user may object). The AI is asked with the measure of the line
 ("Scheiben Baguette", "Zehen Knoblauch"), not with the food alone, so it
 gives one slice or one clove and not a whole portion (coordinator
 2026-12-22, proposal, user may object).
+In the Kochmodus, after the plain-food card in "Welches nimmst du?", no AI
+is asked for the weight of one piece: the cook is asked ("Wie schwer …",
+kochmodus K44, P18). "Mit KI schätzen" and "Nicht wiegen" still estimate
+it as above; the recipe search view (K9, K44) stays as above. Source:
+coordinator 2026-12-25 (P18 wins, user confirmed it 2026-12-23), user may
+object.
 Must not: the kcal, fat, carbs or protein of the estimate for such a line;
 "2 Scheiben Baguette" as 2 × 300 g.
 Known limits (coordinator 2026-12-22, user may object):
@@ -620,11 +629,13 @@ answered.
 ### GF16 – The Kochmodus does not call a plain food estimated
 Source: inventory GF7; User 2026-12-22 (#967); proposal 2026-12-22
 (criteria) for the card text and the name.
-Given: "Egal, irgendeins" took Reis, roh for the line "240 g Reis" (GF14).
+Given: the way in of GF14 (in the Kochmodus the plain-food card or "Mit KI
+schätzen", kochmodus P14, P19) took Reis, roh for the line "240 g Reis".
 Then:
 - the line's food is named "Reis" (the name the server gives, without its
   addition, as a search row with a single plain food shows it, inventory
-  GF2);
+  GF2); but after the plain-food card of the Kochmodus it is named "Reis,
+  roh" (kochmodus P18; coordinator 2026-12-25, P18 wins, user may object);
 - its card reads "240 g eingetragen. Wir nehmen alles.", the text of a new
   food that the line takes whole;
 - when "240 g Reis" is the only line of a recipe for 4 portions, the line
@@ -634,9 +645,11 @@ Then:
 | ----------------------- | ----------------------------------------- |
 | Reis, roh, 240 g        | "240 g eingetragen. Wir nehmen alles."    |
 | Ei, roh, 2 Stück        | no "Werte geschätzt"                      |
-| Knoblauch, 12 g, the weight of one Zehe estimated (GF14) | no "Werte geschätzt" (the values come from the list) |
+| Knoblauch, 12 g, the weight of one Zehe estimated (GF14; in the Kochmodus only by "Mit KI schätzen" or "Nicht wiegen"; after the card the cook gives it, K44) | no "Werte geschätzt" (the values come from the list) |
 | the AI estimate for "1 Pandanblatt" | "Werte geschätzt. Wir nehmen …" as today |
 Must not: "Werte geschätzt" for a plain food.
+And: a line set to "Nicht wiegen" keeps "≈" also with a plain food
+(kochmodus P43, coordinator 2026-12-25).
 
 The texts under the button "Egal, irgendeins" (source: proposal 2026-12-22,
 coordinator, user may object; true for the list and for the AI estimate
