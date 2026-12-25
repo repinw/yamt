@@ -53,11 +53,13 @@ import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 import 'acceptance_harness.dart' show acceptanceNow, settle;
 import 'discard_free_harness.dart' show StreamingMeals;
+import 'eat_dock_handles.dart';
 
 export 'discard_free_harness.dart' show StreamingMeals;
 
 // The kitchen of the criteria K82 to K87 ("Anders teilen"): the meal's detail
-// page (today's eat page) over a fake data layer with real asynchronous
+// page (the eat page with its dock, K112) over a fake data layer with real
+// asynchronous
 // streams. Eating a meal and deleting its entry run through the real
 // application services; only the stores below them are faked.
 
@@ -75,12 +77,6 @@ const splitCloseKey = Key('split_meal_close');
 
 /// The error line inside the sheet "Anders teilen" (builder: this key).
 const splitErrorKey = Key('split_meal_error');
-
-/// The main button of the eat page, "Ins Tagebuch".
-const eatConfirmKey = Key('prepared_meal_eat_confirm_button');
-
-/// The amount field of today's eat page.
-const eatAmountFieldKey = Key('eat_page_amount_field');
 
 /// The example meal of the criteria: "Hack-Spitzkohl-Pfanne mit Reis", cooked
 /// as 4 portions, [weight] g in all (null: no weight known), 1952 kcal,
@@ -340,9 +336,32 @@ Future<void> splitTap(WidgetTester tester, Finder target) async {
 /// The card "Mahlzeit" of the meal's page.
 Finder get mahlzeitCard => find.byType(EatMealActionsCard);
 
-/// The row "Anders teilen" in the card "Mahlzeit".
-Finder get splitRow =>
-    find.descendant(of: mahlzeitCard, matching: find.text('Anders teilen'));
+/// The row "Anders teilen" in the open portion list (K112).
+Finder get splitRow => find.descendant(
+  of: find.byKey(eatDockPortionListKey),
+  matching: find.text('Anders teilen'),
+);
+
+/// Whether the portion list of the page has the row "Anders teilen": opens
+/// the list, looks, closes it again.
+Future<bool> hasSplitRow(WidgetTester tester) async {
+  await openPortionList(tester);
+  final shown = splitRow.evaluate().isNotEmpty;
+  await tester.tap(find.byKey(eatDockPortionFieldKey));
+  await dockSettle(tester);
+  expect(find.byKey(eatDockPortionListKey), findsNothing);
+  return shown;
+}
+
+/// Expects that the portion list has ([shown]) or has not the row "Anders
+/// teilen".
+Future<void> expectSplitRow(
+  WidgetTester tester, {
+  required bool shown,
+  required String reason,
+}) async {
+  expect(await hasSplitRow(tester), shown, reason: reason);
+}
 
 /// The sheet "Anders teilen".
 Finder get splitSheet => find.byType(BottomSheet);
@@ -353,8 +372,10 @@ Future<void> openMealPage(WidgetTester tester, [String id = 'pfanne']) async {
   expect(mahlzeitCard, findsOneWidget, reason: 'the meal page is open');
 }
 
-/// Taps the row "Anders teilen", which must be there.
+/// Opens the portion list and taps its row "Anders teilen", which must be
+/// there.
 Future<void> openSplitSheet(WidgetTester tester) async {
+  await openPortionList(tester);
   expect(splitRow, findsOneWidget, reason: 'the row "Anders teilen"');
   await splitTap(tester, splitRow);
   expect(splitSheet, findsOneWidget, reason: 'the sheet opens');
@@ -422,14 +443,12 @@ Finder splitButton(int portions) => find.descendant(
 Future<void> tapSplitButton(WidgetTester tester, int portions) =>
     splitTap(tester, splitButton(portions));
 
-/// Eats the amount [amount] (default: 1 portion) on the open meal page, "Ins
+/// Eats the number [amount] (default: 1 portion) on the open meal page, "Ins
 /// Tagebuch", today. Leaves the page.
 Future<void> eatOnPage(WidgetTester tester, {String? amount}) async {
-  if (amount != null) {
-    await tester.enterText(find.byKey(eatAmountFieldKey), amount);
-    await tester.pump();
-  }
-  await splitTap(tester, find.byKey(eatConfirmKey));
+  if (amount != null) await dockEnterNumber(tester, amount);
+  await tapDockMain(tester);
+  await splitBrief(tester);
 }
 
 /// Another member of the household eats [portions] of the meal [id]: the
@@ -531,6 +550,5 @@ Future<void> splitInto(WidgetTester tester, int portions) async {
   await tapSplitButton(tester, portions);
 }
 
-/// The text in the amount field of today's eat page.
-String amountFieldText(WidgetTester tester) =>
-    tester.widget<TextField>(find.byKey(eatAmountFieldKey)).controller!.text;
+/// The number in the dock of the eat page.
+String amountFieldText(WidgetTester tester) => numberText(tester);

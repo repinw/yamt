@@ -29,7 +29,7 @@ void main() {
     expect(entry.totalProtein.round(), 45);
     expect(world.meal().remainingPortions, 2);
     expect(world.meal().remainingNetWeight, 1261);
-    expect(splitRow, findsNothing, reason: 'a portion is gone');
+    await expectSplitRow(tester, shown: false, reason: 'a portion is gone');
   });
 
   testWidgets('K85: deleting that entry gives the meal back: 3 portions, '
@@ -39,7 +39,7 @@ void main() {
     await splitInto(tester, 3);
     await eatOnPage(tester);
     await openMealPage(tester);
-    expect(splitRow, findsNothing);
+    await expectSplitRow(tester, shown: false, reason: 'no row after eating');
 
     await deleteEntry(tester, world, world.diary.entries.single);
 
@@ -49,7 +49,7 @@ void main() {
     expect(meal.remainingPortions, 3);
     expect(meal.remainingNetWeight, 1892);
     expect(meal.totalKcal, 1952);
-    expect(splitRow, findsOneWidget, reason: 'all 3 are there again');
+    await expectSplitRow(tester, shown: true, reason: 'all 3 are there again');
   });
 
   testWidgets('K86: a plan of 1 portion (488 kcal) made before the split '

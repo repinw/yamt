@@ -210,6 +210,7 @@ Future<VorratAcceptance> pumpVorrat(
   bool withRouter = false,
   DateTime? now,
   List<PreparedMeal> preparedMeals = const [],
+  FakePreparedMealRepository? mealsStore,
   String? openMealId,
   List<CalorieEntry> existingPlans = const [],
   List<CalorieEntry> diaryEntries = const [],
@@ -220,7 +221,7 @@ Future<VorratAcceptance> pumpVorrat(
   final shelves = FakeShoppingShelfChoiceRepository();
   final diary = FakeCalorieLogRepository(initialEntries: [...diaryEntries]);
   final plans = FakePlannedEntryRepository(plans: [...existingPlans]);
-  final meals = FakePreparedMealRepository(meals: preparedMeals);
+  final meals = mealsStore ?? FakePreparedMealRepository(meals: preparedMeals);
   final auth = _MockFirebaseAuth();
   final user = _MockUser();
   when(() => user.uid).thenReturn('user-1');

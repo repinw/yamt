@@ -325,7 +325,7 @@ void main() {
 
     expect(splitSheet, findsNothing, reason: 'the sheet is closed');
     expect(world.meal(), pfanne(), reason: 'the meal is as it was');
-    expect(splitRow, findsOneWidget, reason: 'the row is still there');
+    await expectSplitRow(tester, shown: true, reason: 'the row is still there');
   });
 }
 

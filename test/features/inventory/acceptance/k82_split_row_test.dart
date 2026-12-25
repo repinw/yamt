@@ -9,11 +9,10 @@ import 'discard_free_steps.dart'
 import 'split_harness.dart';
 
 // Source: K82 in lib/features/inventory/CRITERIA.md, section "Anders teilen"
-// (#321, Paket 2). Today's eat page: the row stands in the card "Mahlzeit".
-// The redesigned page (the last row of its portion list) is another
-// session's work and is not tested here.
+// (#321, Paket 2). The row is the last row of the portion list of the eat
+// page (K112).
 
-const _reason = 'the row "Anders teilen" in the card "Mahlzeit"';
+const _reason = 'the row "Anders teilen" in the portion list';
 
 void main() {
   // Every way a meal in portions comes into the Vorrat, once "Gekocht".
@@ -41,7 +40,7 @@ void main() {
 
       await openMealPage(tester);
 
-      expect(splitRow, findsOneWidget, reason: _reason);
+      await expectSplitRow(tester, shown: true, reason: _reason);
     });
   }
 
@@ -56,12 +55,20 @@ void main() {
     );
 
     await openMealPage(tester);
-    expect(splitRow, findsOneWidget, reason: '$_reason of the first meal');
+    await expectSplitRow(
+      tester,
+      shown: true,
+      reason: '$_reason of the first meal',
+    );
     await tester.binding.handlePopRoute();
     await splitBrief(tester);
     await openMealPage(tester, 'reis');
 
-    expect(splitRow, findsOneWidget, reason: '$_reason of the second meal');
+    await expectSplitRow(
+      tester,
+      shown: true,
+      reason: '$_reason of the second meal',
+    );
   });
 
   // Still in the pot, served in pieces, nothing left: no row. These rows
@@ -74,7 +81,7 @@ void main() {
 
     await openMealPage(tester);
 
-    expect(splitRow, findsNothing, reason: _reason);
+    await expectSplitRow(tester, shown: false, reason: _reason);
   });
 
   testWidgets('K82: served in pieces ("6 Stück"): no row', (tester) async {
@@ -85,7 +92,7 @@ void main() {
 
     await openMealPage(tester);
 
-    expect(splitRow, findsNothing, reason: _reason);
+    await expectSplitRow(tester, shown: false, reason: _reason);
   });
 
   testWidgets('K82: nothing left: no row', (tester) async {
@@ -93,7 +100,7 @@ void main() {
 
     await openMealPage(tester);
 
-    expect(splitRow, findsNothing, reason: _reason);
+    await expectSplitRow(tester, shown: false, reason: _reason);
   });
 
   // By what is still there. Each test starts with all 4 portions and its
@@ -101,25 +108,33 @@ void main() {
   testWidgets('K82: 1 portion eaten from the eat page: no row', (tester) async {
     final world = await pumpSplit(tester, meals: [pfanne()]);
     await openMealPage(tester);
-    expect(splitRow, findsOneWidget, reason: '$_reason with all 4 there');
+    await expectSplitRow(
+      tester,
+      shown: true,
+      reason: '$_reason with all 4 there',
+    );
 
     await eatOnPage(tester);
     await openMealPage(tester);
 
     expect(world.meal().remainingPortions, 3);
-    expect(splitRow, findsNothing, reason: _reason);
+    await expectSplitRow(tester, shown: false, reason: _reason);
   });
 
   testWidgets('K82: half a portion eaten: no row', (tester) async {
     final world = await pumpSplit(tester, meals: [pfanne()]);
     await openMealPage(tester);
-    expect(splitRow, findsOneWidget, reason: '$_reason with all 4 there');
+    await expectSplitRow(
+      tester,
+      shown: true,
+      reason: '$_reason with all 4 there',
+    );
 
     await eatOnPage(tester, amount: '0,5');
     await openMealPage(tester);
 
     expect(world.meal().remainingPortions, 3.5);
-    expect(splitRow, findsNothing, reason: _reason);
+    await expectSplitRow(tester, shown: false, reason: _reason);
   });
 
   testWidgets('K82: 1 portion thrown away ("Wegwerfen"): no row', (
@@ -127,7 +142,11 @@ void main() {
   ) async {
     final world = await pumpSplit(tester, meals: [pfanne()]);
     await openMealPage(tester);
-    expect(splitRow, findsOneWidget, reason: '$_reason with all 4 there');
+    await expectSplitRow(
+      tester,
+      shown: true,
+      reason: '$_reason with all 4 there',
+    );
 
     await splitTap(tester, find.byKey(throwAwayKey));
     expect(portionsDialog, findsOneWidget);
@@ -135,34 +154,46 @@ void main() {
     await tapPortionsConfirm(tester);
 
     expect(world.meal().remainingPortions, 3);
-    expect(splitRow, findsNothing, reason: _reason);
+    await expectSplitRow(tester, shown: false, reason: _reason);
   });
 
   testWidgets('K82: 1 portion eaten by another member of the household: '
       'no row, also while the page is open', (tester) async {
     final world = await pumpSplit(tester, meals: [pfanne()]);
     await openMealPage(tester);
-    expect(splitRow, findsOneWidget, reason: '$_reason with all 4 there');
+    await expectSplitRow(
+      tester,
+      shown: true,
+      reason: '$_reason with all 4 there',
+    );
 
     await annaEats(tester, world, 1);
 
     expect(world.meal().remainingPortions, 3);
-    expect(splitRow, findsNothing, reason: _reason);
+    await expectSplitRow(tester, shown: false, reason: _reason);
   });
 
   testWidgets('K82: 1 portion eaten, then its entry deleted, so all 4 are '
       'back: the row is there again', (tester) async {
     final world = await pumpSplit(tester, meals: [pfanne()]);
     await openMealPage(tester);
-    expect(splitRow, findsOneWidget, reason: '$_reason with all 4 there');
+    await expectSplitRow(
+      tester,
+      shown: true,
+      reason: '$_reason with all 4 there',
+    );
     await eatOnPage(tester);
     await openMealPage(tester);
-    expect(splitRow, findsNothing, reason: '$_reason with 3 there');
+    await expectSplitRow(tester, shown: false, reason: '$_reason with 3 there');
 
     await deleteEntry(tester, world, world.diary.entries.single);
 
     expect(world.meal().remainingPortions, 4);
-    expect(splitRow, findsOneWidget, reason: '$_reason with all 4 back');
+    await expectSplitRow(
+      tester,
+      shown: true,
+      reason: '$_reason with all 4 back',
+    );
   });
 
   testWidgets('K82: a plan of 1 portion (plans take nothing): the row is '
@@ -173,7 +204,7 @@ void main() {
     await openMealPage(tester);
 
     expect(world.meal().remainingPortions, 4);
-    expect(splitRow, findsOneWidget, reason: _reason);
+    await expectSplitRow(tester, shown: true, reason: _reason);
   });
 
   testWidgets('K82: the plan is accepted into the diary: no row', (
@@ -182,12 +213,16 @@ void main() {
     final world = await pumpSplit(tester, meals: [pfanne()]);
     final plan = await planForTomorrow(tester, world);
     await openMealPage(tester);
-    expect(splitRow, findsOneWidget, reason: '$_reason with all 4 there');
+    await expectSplitRow(
+      tester,
+      shown: true,
+      reason: '$_reason with all 4 there',
+    );
 
     await acceptPlan(tester, world, plan);
 
     expect(world.meal().remainingPortions, 3);
-    expect(splitRow, findsNothing, reason: _reason);
+    await expectSplitRow(tester, shown: false, reason: _reason);
   });
 
   testWidgets('K82: the pot weighed again ("Gewicht ändern"), all 4 '
@@ -199,7 +234,7 @@ void main() {
 
     expect(world.meal().remainingNetWeight, 1800);
     expect(world.meal().remainingPortions, 4);
-    expect(splitRow, findsOneWidget, reason: _reason);
+    await expectSplitRow(tester, shown: true, reason: _reason);
   });
 
   testWidgets('K82: the pot weighed on the eat page earlier, all 4 there: '
@@ -219,7 +254,7 @@ void main() {
 
     await openMealPage(tester);
 
-    expect(splitRow, findsOneWidget, reason: _reason);
+    await expectSplitRow(tester, shown: true, reason: _reason);
   });
 
   // Open ingredient rows: its nutrition is not known yet, so no row; once
@@ -234,14 +269,18 @@ void main() {
 
     await openMealPage(tester);
 
-    expect(splitRow, findsNothing, reason: _reason);
+    await expectSplitRow(tester, shown: false, reason: _reason);
   });
 
   testWidgets('K82: the open row is filled while the page is open: the row '
       'comes', (tester) async {
     final world = await pumpSplit(tester, meals: [withOpenRow()]);
     await openMealPage(tester);
-    expect(splitRow, findsNothing, reason: '$_reason with a row open');
+    await expectSplitRow(
+      tester,
+      shown: false,
+      reason: '$_reason with a row open',
+    );
 
     await tester.runAsync(
       () => world.meals.save(
@@ -250,14 +289,18 @@ void main() {
     );
     await splitBrief(tester);
 
-    expect(splitRow, findsOneWidget, reason: _reason);
+    await expectSplitRow(tester, shown: true, reason: _reason);
   });
 
   testWidgets('K82: the open row is left out while the page is open: the '
       'row comes', (tester) async {
     final world = await pumpSplit(tester, meals: [withOpenRow()]);
     await openMealPage(tester);
-    expect(splitRow, findsNothing, reason: '$_reason with a row open');
+    await expectSplitRow(
+      tester,
+      shown: false,
+      reason: '$_reason with a row open',
+    );
 
     await tester.runAsync(
       () => world.meals.save(
@@ -269,7 +312,7 @@ void main() {
     );
     await splitBrief(tester);
 
-    expect(splitRow, findsOneWidget, reason: _reason);
+    await expectSplitRow(tester, shown: true, reason: _reason);
   });
 
   testWidgets('K82: a row left out earlier: the row is there', (tester) async {
@@ -285,6 +328,6 @@ void main() {
 
     await openMealPage(tester);
 
-    expect(splitRow, findsOneWidget, reason: _reason);
+    await expectSplitRow(tester, shown: true, reason: _reason);
   });
 }
