@@ -45,14 +45,13 @@ DiaryHomeWidgetSummary? diaryHomeWidgetSummary(Ref ref) {
   if (data == null) {
     return null;
   }
-  final daily = ref
-      .watch(diaryBalanceCardProvider(today))
-      ?.loadedMetrics
-      ?.daily;
-  final selectedDayOverview = data.weekOverview.days.last;
+  final daily = ref.watch(diaryBalanceCardProvider(today))?.daily;
+  if (daily == null) {
+    return null;
+  }
   return DiaryHomeWidgetSummary(
-    eatenKcal: daily?.eatenKcal ?? selectedDayOverview.totalKcal,
-    targetKcal: daily?.targetKcal ?? selectedDayOverview.goalKcal,
+    eatenKcal: daily.eatenKcal,
+    targetKcal: daily.targetKcal,
     macros: data.nutritionBars,
   );
 }
