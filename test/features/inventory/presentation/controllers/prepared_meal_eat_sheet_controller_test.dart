@@ -109,22 +109,23 @@ void main() {
       expect(controller.submit()?.portions, 1);
     });
 
-    test('the header names the grams, and the first mark is Rest', () {
+    test('the header names the grams, and "Rest" takes what is left', () {
       final l10n = lookupAppLocalizations(const Locale('en'));
       final (:container, :provider) = _setUp(soup());
       final controller = container.read(provider.notifier)
         ..setPotGrossText('2170');
 
-      final state = container.read(provider);
-      expect(state.portionsHeader(l10n), '1 portion · 330 g');
-      expect(state.markLabel(l10n, 0, 990), 'Rest');
+      expect(
+        container.read(provider).portionsHeader(l10n),
+        '1 portion · 330 g',
+      );
 
-      controller.pickAmount(990);
+      controller.pickAll();
       expect(container.read(provider).takesRest, isTrue);
       expect(container.read(provider).portionsHeader(l10n), 'Rest · 990 g');
 
       // More than is left is an error, not the rest.
-      controller.pickAmount(2000);
+      controller.setAmountText('2000');
       expect(container.read(provider).takesRest, isFalse);
     });
 
@@ -193,8 +194,6 @@ void main() {
     expect(state.amountText, '1');
     expect(state.loggedAt, _now);
     expect(state.nutrition?.total.kcal, 100);
-    expect(state.amountMax, state.calculator.meal.remainingPortions);
-    expect(state.amountStep, 0.25);
   });
 
   test('switching the unit converts the entered amount both ways', () {
@@ -204,7 +203,6 @@ void main() {
     final grams = container.read(provider);
     expect(grams.mode, PreparedMealEatAmountMode.grams);
     expect(grams.amountText, '200');
-    expect(grams.amountMax, grams.calculator.meal.remainingNetWeight);
 
     controller.switchMode();
 
@@ -215,7 +213,7 @@ void main() {
 
   test('submit returns portions for a valid amount', () {
     final (:container, :provider) = _setUp(_meal());
-    final controller = container.read(provider.notifier)..pickAmount(2);
+    final controller = container.read(provider.notifier)..setAmountText('2');
 
     final request = controller.submit();
 
@@ -269,7 +267,7 @@ void main() {
     final opened = _meal().copyWith(pendingRecipeIngredients: ['Salt']);
     final filled = _meal().copyWith(totalKcal: 800);
     final (:container, :provider) = await _setUpFollowing(opened, [opened]);
-    final controller = container.read(provider.notifier)..pickAmount(2);
+    final controller = container.read(provider.notifier)..setAmountText('2');
 
     await _emit([filled]);
 
@@ -299,7 +297,6 @@ void main() {
     final controller = container.read(provider.notifier)..setAmountText('3');
 
     expect(controller.submit(), isNull);
-    expect(container.read(provider).hasAmountError, isTrue);
   });
 
   group('resetAmount', () {

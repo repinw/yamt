@@ -3,7 +3,6 @@
 // editor, and it stays a generic food (inventory GF6). In Beleg and "Produkt
 // wechseln" it goes through at once, in the Vorrat it starts with 1 piece or
 // the question for the amount (K33, K36). The same holds for it in "Zuletzt".
-import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -12,6 +11,7 @@ import 'package:yamt/features/inventory/presentation/'
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import 'collect_scenario.dart';
 import 'generic_pick_scenario.dart';
 import 'generic_scenario.dart';
@@ -42,9 +42,7 @@ void main() {
       );
       await typeSearch(tester, 'Apfel');
       await tapName(tester, 'Apfel');
-      await tester.tap(
-        find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
-      );
+      await tester.tap(find.byKey(eatDockMainButtonKey));
       await settle(tester);
 
       expect(app.diary.entries.map((e) => e.name), ['Apfel']);

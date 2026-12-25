@@ -11,8 +11,6 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/inventory_stock_add_flow.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_amount_ruler.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_label_table.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_operations.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -20,6 +18,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/look_text_checks.dart';
 import 'acceptance_harness.dart';
+import 'eat_dock_handles.dart';
 import 'k58_k59_support.dart';
 
 // Source: K97 in lib/features/inventory/CRITERIA.md (#1100).
@@ -234,7 +233,7 @@ void _headerTests() {
         locale: words.locale,
       );
       await openEatPage(tester);
-      await tester.enterText(find.byKey(EatAmountRuler.fieldKey), typed);
+      await dockEnterAmount(tester, typed);
       await settle(tester);
 
       expect(_headerAmount(header), findsOneWidget);

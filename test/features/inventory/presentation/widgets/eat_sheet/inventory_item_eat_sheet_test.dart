@@ -1,8 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_food_label_constants.dart';
-import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
@@ -18,16 +16,9 @@ import 'package:yamt/features/inventory/domain/'
     'inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_eat_sheet_result.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_amount_ruler.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_count_wheel.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_inedible_line.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_scaffold.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_remember_portion.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
@@ -35,7 +26,8 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'inventory_item_eat_sheet_body.dart';
 import 'package:yamt/l10n/app_localizations.dart';
-import '../../../../../helpers/look_text_checks.dart';
+
+import '../../../acceptance/eat_dock_handles.dart';
 
 final _now = DateTime(2026, 5, 13, 12, 30);
 
@@ -87,6 +79,12 @@ class _FakeGlobalFoodServingSuggestionRepository
         })
       >[];
 
+  /// Only the portions the user named.
+  @override
+  Future<List<ServingSizeSuggestion>> readOwnPortions({
+    required String foodFingerprint,
+  }) async => const <ServingSizeSuggestion>[];
+
   @override
   Future<GlobalFoodServingSuggestionSet> readSuggestions({
     required String foodFingerprint,
@@ -100,6 +98,7 @@ class _FakeGlobalFoodServingSuggestionRepository
   Future<void> recordSelection({
     required String foodFingerprint,
     required double amount,
+    required double totalAmount,
     required ConsumedUnit unit,
     required DateTime selectedAt,
     String? globalFoodItemId,
@@ -119,56 +118,16 @@ class _FakeGlobalFoodServingSuggestionRepository
       label: label,
     ));
   }
-}
 
-InventoryItem _amountItemWithServing() {
-  return InventoryItem.create(
-    id: 'item-1-serving',
-    name: 'Quark',
-    brand: 'Acme',
-    entryDate: DateTime.parse('2026-04-07T10:00:00Z'),
-    storeName: 'Store',
-    quantity: 1,
-    initialAmount: 500,
-    currentAmount: 500,
-    amountUnit: InventoryAmountUnit.gram,
-    weight: '500 g',
-    servingSize: '125 g',
-    servingQuantity: 125,
-    servingQuantityUnit: 'g',
-    nutrition: const GlobalFoodNutrition(
-      qualityStatus: GlobalFoodNutritionQualityStatus.verified,
-      per100Kcal: 64,
-      per100Protein: 3.3,
-      per100Carbs: 4.8,
-      per100Fat: 3.5,
-    ),
-  );
-}
-
-InventoryItem _slicedCheeseItem() {
-  return InventoryItem.create(
-    id: 'item-sliced-cheese',
-    name: 'Sliced cheese',
-    brand: 'Acme',
-    entryDate: DateTime.parse('2026-04-07T10:00:00Z'),
-    storeName: 'Store',
-    quantity: 1,
-    initialAmount: 200,
-    currentAmount: 200,
-    amountUnit: InventoryAmountUnit.gram,
-    weight: '200 g',
-    servingSize: '1 slice (25 g)',
-    servingQuantity: 25,
-    servingQuantityUnit: 'g',
-    nutrition: const GlobalFoodNutrition(
-      qualityStatus: GlobalFoodNutritionQualityStatus.verified,
-      per100Kcal: 350,
-      per100Protein: 25,
-      per100Carbs: 1,
-      per100Fat: 27,
-    ),
-  );
+  @override
+  Future<void> saveOwnPortion({
+    required String foodFingerprint,
+    required double amount,
+    required ConsumedUnit unit,
+    required String label,
+    required DateTime savedAt,
+    String? globalFoodItemId,
+  }) async {}
 }
 
 InventoryItem _pieceItem() {
@@ -190,7 +149,7 @@ InventoryItem _pieceItem() {
   );
 }
 
-InventoryItem _pieceItemWithServingSuggestion() {
+InventoryItem _pieceItemWithServingSuggestion({bool withServing = true}) {
   return InventoryItem.create(
     id: 'item-2-serving',
     name: 'Wrap',
@@ -199,38 +158,15 @@ InventoryItem _pieceItemWithServingSuggestion() {
     storeName: 'Store',
     quantity: 2,
     initialQuantity: 2,
-    servingSize: '75 g',
-    servingQuantity: 75,
-    servingQuantityUnit: 'g',
+    servingSize: withServing ? '75 g' : null,
+    servingQuantity: withServing ? 75 : null,
+    servingQuantityUnit: withServing ? 'g' : null,
     nutrition: const GlobalFoodNutrition(
       qualityStatus: GlobalFoodNutritionQualityStatus.verified,
       per100Kcal: 250,
       per100Protein: 8,
       per100Carbs: 30,
       per100Fat: 10,
-    ),
-  );
-}
-
-InventoryItem _fractionalPieceAmountItem({int currentAmount = 1500}) {
-  return InventoryItem.create(
-    id: 'item-3',
-    name: 'Apple',
-    brand: 'Acme',
-    entryDate: DateTime.parse('2026-04-07T10:00:00Z'),
-    storeName: 'Store',
-    quantity: 2,
-    initialQuantity: 2,
-    initialAmount: 2000,
-    currentAmount: currentAmount,
-    amountScale: inventoryPieceAmountScale,
-    amountUnit: InventoryAmountUnit.piece,
-    nutrition: const GlobalFoodNutrition(
-      qualityStatus: GlobalFoodNutritionQualityStatus.verified,
-      per100Kcal: 52,
-      per100Protein: 0.3,
-      per100Carbs: 14,
-      per100Fat: 0.2,
     ),
   );
 }
@@ -301,7 +237,7 @@ Widget _buildTestApp({
   );
 }
 
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _confirmKey = eatDockMainButtonKey;
 
 Future<void> _tapConfirmButton(WidgetTester tester) async {
   await tester.ensureVisible(find.byKey(_confirmKey));
@@ -309,43 +245,10 @@ Future<void> _tapConfirmButton(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-Future<void> _enterAmount(WidgetTester tester, String text) async {
-  await tester.enterText(find.byKey(EatAmountRuler.fieldKey), text);
-  await tester.pump();
-}
+Future<void> _enterAmount(WidgetTester tester, String text) =>
+    dockEnterAmount(tester, text);
 
-String? _amountText(WidgetTester tester) {
-  return tester
-      .widget<TextField>(find.byKey(EatAmountRuler.fieldKey))
-      .controller
-      ?.text;
-}
-
-/// Turns the count wheel by [steps] places, up for a positive number.
-Future<void> _turnWheel(WidgetTester tester, int steps) async {
-  final wheel = find.byKey(EatCountWheel.wheelKey);
-  await tester.ensureVisible(wheel);
-  await tester.drag(wheel, Offset(0, -steps * AppFoodLabel.countWheelItem));
-  await tester.pumpAndSettle();
-}
-
-/// Types [count] into the field that a tap on the count wheel opens.
-Future<void> _typeCount(WidgetTester tester, String count) async {
-  final wheel = find.byKey(EatCountWheel.wheelKey);
-  await tester.ensureVisible(wheel);
-  await tester.tap(wheel);
-  await tester.pumpAndSettle();
-  await tester.enterText(find.byKey(EatCountWheel.fieldKey), count);
-  await tester.tap(find.byKey(EatCountWheel.doneKey));
-  await tester.pumpAndSettle();
-}
-
-Future<void> _tapText(WidgetTester tester, String text) async {
-  final finder = find.text(text).last;
-  await tester.ensureVisible(finder);
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
-}
+String? _amountText(WidgetTester tester) => numberText(tester);
 
 Future<void> _tapKey(WidgetTester tester, Key key) async {
   await tester.ensureVisible(find.byKey(key));
@@ -424,38 +327,17 @@ void main() {
       _amountItem().copyWith(imageUrl: 'not-a-valid-url'),
     );
 
-    expect(find.text('Acme'), findsOneWidget);
     expect(find.text('Milk'), findsOneWidget);
-    expect(find.text('1000 g in stock'), findsOneWidget);
-    expect(
-      find.byKey(const Key('inventory_item_eat_sheet_hero_fallback')),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Acme'), findsOneWidget);
+    expect(find.textContaining('1000 g in stock'), findsOneWidget);
+    expect(find.byKey(eatPageCornerPictureKey), findsOneWidget);
   });
 
   testWidgets('shows the stock in German', (tester) async {
     await _pumpSheet(tester, _amountItem(), locale: const Locale('de'));
 
-    expect(find.text('1000 g im Vorrat'), findsOneWidget);
+    expect(find.textContaining('1000 g im Vorrat'), findsOneWidget);
     expect(find.text('Nährwerte'), findsOneWidget);
-  });
-
-  testWidgets('amount field starts unfocused and done unfocuses it', (
-    tester,
-  ) async {
-    await _pumpSheet(tester, _amountItem());
-
-    final field = find.byKey(EatAmountRuler.fieldKey);
-    expect(_amountText(tester), '1');
-    expect(tester.widget<TextField>(field).focusNode?.hasFocus, isFalse);
-
-    await tester.tap(field);
-    await tester.pump();
-    expect(tester.widget<TextField>(field).focusNode?.hasFocus, isTrue);
-
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await tester.pump();
-    expect(tester.widget<TextField>(field).focusNode?.hasFocus, isFalse);
   });
 
   testWidgets('confirm shows the calories and pops with the request', (
@@ -472,7 +354,7 @@ void main() {
     );
 
     await _enterAmount(tester, '120');
-    expect(find.text('77 kcal'), findsOneWidget);
+    expect(mainText(tester), contains('77 kcal'));
     await _openWhenMenu(tester);
     await tester.tap(
       find.widgetWithText(
@@ -489,9 +371,11 @@ void main() {
 
     expect(result?.inventoryAmount, 120);
     expect(result?.mealType, targetMealType);
-    expect(result?.calorieAmount, isNull);
+    // The dock always names what is eaten, in the unit of the food.
+    expect(result?.calorieAmount, 120);
+    expect(result?.calorieUnit, ConsumedUnit.grams);
     expect(DateUtils.dateOnly(result!.loggedAt), DateUtils.dateOnly(_now));
-    expect(find.byKey(EatAmountRuler.fieldKey), findsNothing);
+    expect(find.byKey(eatDockNumberKey), findsNothing);
   });
 
   testWidgets('uses the preselected time and meal', (tester) async {
@@ -583,314 +467,6 @@ void main() {
     expect(result?.isPlan, isFalse);
   });
 
-  testWidgets('an amount above the stock shows an error and stays open', (
-    tester,
-  ) async {
-    InventoryItemEatRequest? result;
-    await _pumpSheet(
-      tester,
-      _amountItem(),
-      onResult: (value) => result = value,
-    );
-
-    await _enterAmount(tester, '1001');
-    await _tapConfirmButton(tester);
-
-    expect(result, isNull);
-    expect(find.text('Please enter valid numbers.'), findsOneWidget);
-    expect(find.byKey(_confirmKey), findsOneWidget);
-  });
-
-  testWidgets('the all mark and the product serving set the amount', (
-    tester,
-  ) async {
-    await _pumpSheet(tester, _amountItemWithServing());
-
-    await _tapText(tester, 'Serving 125 g');
-    expect(_amountText(tester), '125');
-
-    await _tapText(tester, '½ 250 g');
-    expect(_amountText(tester), '250');
-
-    await _tapText(tester, 'All 500 g');
-    expect(_amountText(tester), '500');
-  });
-
-  testWidgets('dragging the ruler snaps to its step', (tester) async {
-    await _pumpSheet(tester, _amountItem());
-
-    final slider = find.byKey(EatRuler.sliderKey);
-    await tester.ensureVisible(slider);
-    await tester.tapAt(tester.getCenter(slider));
-    await tester.pump();
-
-    final amount = int.parse(_amountText(tester)!);
-    expect(amount % 25, 0);
-    expect(amount, inInclusiveRange(400, 600));
-  });
-
-  testWidgets('the wheel counts the product slice in halves or typed', (
-    tester,
-  ) async {
-    InventoryItemEatRequest? result;
-    await _pumpSheet(
-      tester,
-      _slicedCheeseItem(),
-      onResult: (value) => result = value,
-    );
-
-    expect(find.text('slice'), findsOneWidget);
-    expect(find.text('= 25 g'), findsOneWidget);
-
-    final wheel = find.byKey(EatCountWheel.wheelKey);
-    await tester.ensureVisible(wheel);
-    await tester.drag(wheel, const Offset(0, -AppFoodLabel.countWheelItem));
-    await tester.pumpAndSettle();
-    expect(find.text('= 37.5 g'), findsOneWidget);
-
-    await tester.tap(wheel);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(EatCountWheel.fieldKey), '3');
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    expect(find.text('= 75 g'), findsOneWidget);
-
-    await _tapConfirmButton(tester);
-    expect(result?.portionBaseAmount, 25);
-    expect(result?.portionCount, 3);
-    expect(result?.portionLabel, 'slice');
-  });
-
-  testWidgets('a cleared portion weight stays empty and is rejected', (
-    tester,
-  ) async {
-    InventoryItemEatRequest? result;
-    await _pumpSheet(
-      tester,
-      _slicedCheeseItem(),
-      onResult: (value) => result = value,
-    );
-
-    await _enterAmount(tester, '');
-    FocusManager.instance.primaryFocus?.unfocus();
-    await tester.pumpAndSettle();
-    await _tapConfirmButton(tester);
-
-    expect(result, isNull);
-    expect(_amountText(tester), '');
-    expect(find.text('slice'), findsOneWidget);
-  });
-
-  testWidgets('the field and the wheel show what is logged', (tester) async {
-    InventoryItemEatRequest? result;
-    await _pumpSheet(
-      tester,
-      _slicedCheeseItem(),
-      onResult: (value) => result = value,
-    );
-
-    // A weight is counted to one decimal, and the field says so.
-    await _enterAmount(tester, '33,33');
-    expect(_amountText(tester), '33.3');
-
-    // A typed count over the stock becomes all of it.
-    final wheel = find.byKey(EatCountWheel.wheelKey);
-    await tester.ensureVisible(wheel);
-    await tester.tap(wheel);
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byKey(EatCountWheel.fieldKey), '20');
-    await tester.tap(find.byKey(EatCountWheel.doneKey));
-    await tester.pumpAndSettle();
-
-    await _tapConfirmButton(tester);
-    expect(result?.inventoryAmount, 200);
-  });
-
-  testWidgets('a mark picked after clearing the field shows in it', (
-    tester,
-  ) async {
-    InventoryItemEatRequest? result;
-    await _pumpSheet(
-      tester,
-      _amountItemWithServing(),
-      onResult: (value) => result = value,
-    );
-
-    await _enterAmount(tester, '');
-    await _tapText(tester, 'Serving 125 g');
-    expect(_amountText(tester), '125');
-
-    await _enterAmount(tester, '0');
-    expect(_amountText(tester), '0');
-    await _tapText(tester, '½ 250 g');
-    expect(_amountText(tester), '250');
-
-    await _tapConfirmButton(tester);
-    expect(result?.inventoryAmount, 250);
-  });
-
-  testWidgets('a remembered portion becomes a mark and names the entry', (
-    tester,
-  ) async {
-    InventoryItemEatRequest? result;
-    final repository = _FakeGlobalFoodServingSuggestionRepository();
-    await _pumpSheet(
-      tester,
-      _slicedCheeseItem().copyWith(globalFoodItemId: 'off-sliced-cheese'),
-      servingSuggestionRepository: repository,
-      onResult: (value) => result = value,
-    );
-
-    await _enterAmount(tester, '30');
-    await _tapKey(tester, EatRememberPortion.linkKey);
-    expect(find.text('Name for 30 g'), findsOneWidget);
-    await tester.enterText(
-      find.byKey(EatRememberPortion.nameFieldKey),
-      'Scheibe',
-    );
-    await _tapKey(tester, EatRememberPortion.saveKey);
-
-    await _tapText(tester, 'Scheibe 30 g');
-    expect(find.text('Scheibe'), findsOneWidget);
-    expect(find.text('= 30 g'), findsOneWidget);
-    await _tapConfirmButton(tester);
-
-    expect(repository.calls, isEmpty);
-    expect(result?.inventoryAmount, 30);
-    expect(result?.calorieAmount, isNull);
-    expect(result?.portionBaseAmount, 30);
-    expect(result?.portionBaseUnit, ConsumedUnit.grams);
-    expect(result?.portionCount, 1);
-    expect(result?.portionLabel, 'Scheibe');
-  });
-
-  testWidgets('a remembered portion is not saved when the page is closed', (
-    tester,
-  ) async {
-    final repository = _FakeGlobalFoodServingSuggestionRepository();
-    await _pumpSheet(
-      tester,
-      _slicedCheeseItem().copyWith(globalFoodItemId: 'off-sliced-cheese'),
-      servingSuggestionRepository: repository,
-    );
-
-    await _enterAmount(tester, '30');
-    await _tapKey(tester, EatRememberPortion.linkKey);
-    await tester.enterText(
-      find.byKey(EatRememberPortion.nameFieldKey),
-      'Scheibe',
-    );
-    await _tapKey(tester, EatRememberPortion.saveKey);
-    await tester.tap(
-      find.byKey(const Key('inventory_item_amount_dialog_cancel_button')),
-    );
-    await tester.pumpAndSettle();
-
-    expect(repository.calls, isEmpty);
-    expect(find.text('open'), findsOneWidget);
-  });
-
-  testWidgets('pieces without a weight ask for the weight of one piece', (
-    tester,
-  ) async {
-    InventoryItemEatRequest? result;
-    await _pumpSheet(tester, _pieceItem(), onResult: (value) => result = value);
-
-    // "1 × [ ] g", with "Piece" under the empty weight.
-    expect(find.text('Piece'), findsOneWidget);
-    expect(_amountText(tester), '');
-    expect(find.byKey(EatRememberPortion.linkKey), findsNothing);
-    await _tapConfirmButton(tester);
-
-    expect(result, isNull);
-    expect(
-      find.text('Please enter a number greater than zero.'),
-      findsOneWidget,
-    );
-
-    await _enterAmount(tester, '80');
-    expect(find.text('Please enter a number greater than zero.'), findsNothing);
-    expect(find.text('Please enter valid numbers.'), findsNothing);
-    await _turnWheel(tester, 1);
-    expect(find.text('= 160 g'), findsOneWidget);
-    await _tapConfirmButton(tester);
-
-    expect(result?.inventoryAmount, 2);
-    expect(result?.calorieAmount, 160);
-    expect(result?.calorieUnit, ConsumedUnit.grams);
-    expect(result?.portionBaseAmount, 80);
-    expect(result?.portionCount, 2);
-  });
-
-  testWidgets('piece sizes are chips and a new size is remembered', (
-    tester,
-  ) async {
-    InventoryItemEatRequest? result;
-    final repository = _FakeGlobalFoodServingSuggestionRepository()
-      ..nextResult = GlobalFoodServingSuggestionSet(
-        globalSuggestions: [
-          for (final (amount, label) in [(53.0, 'S'), (58.0, 'M')])
-            GlobalFoodServingSuggestion(
-              id: 'egg_$label',
-              itemKey: 'fingerprint_egg',
-              amount: amount,
-              unit: ConsumedUnit.grams,
-              label: label,
-              selectionCount: 1,
-              uniqueUserCount: 1,
-              createdAt: DateTime.parse('2026-04-10T10:00:00.000Z'),
-              updatedAt: DateTime.parse('2026-04-10T10:00:00.000Z'),
-            ),
-        ],
-      );
-    await _pumpSheet(
-      tester,
-      _pieceItem(),
-      servingSuggestionRepository: repository,
-      onResult: (value) => result = value,
-    );
-
-    await _tapText(tester, 'M 58 g');
-    expect(_amountText(tester), '58');
-    expect(find.text('M'), findsOneWidget);
-    expect(find.byKey(EatRememberPortion.linkKey), findsNothing);
-
-    await _enterAmount(tester, '68');
-    expect(find.text('Piece'), findsOneWidget);
-    await _tapKey(tester, EatRememberPortion.linkKey);
-    expect(find.text('Name for 68 g'), findsOneWidget);
-    await tester.enterText(find.byKey(EatRememberPortion.nameFieldKey), 'L');
-    await _tapKey(tester, EatRememberPortion.saveKey);
-
-    expect(find.text('L 68 g'), findsOneWidget);
-    expect(find.byKey(EatRememberPortion.linkKey), findsNothing);
-
-    await _turnWheel(tester, 1);
-    await _tapConfirmButton(tester);
-
-    expect(repository.calls, isEmpty);
-    expect(result?.inventoryAmount, 2);
-    expect(result?.calorieAmount, 136);
-    expect(result?.portionBaseAmount, 68);
-    expect(result?.portionLabel, 'L');
-  });
-
-  testWidgets('the piece weight unit switches to milliliters', (tester) async {
-    InventoryItemEatRequest? result;
-    await _pumpSheet(tester, _pieceItem(), onResult: (value) => result = value);
-
-    await _enterAmount(tester, '200');
-    final unitButton = find.byKey(EatAmountRuler.unitKey);
-    await tester.ensureVisible(unitButton);
-    await tester.pumpAndSettle();
-    await tester.tap(unitButton);
-    await tester.pump();
-    await _tapConfirmButton(tester);
-
-    expect(result?.calorieAmount, 200);
-    expect(result?.calorieUnit, ConsumedUnit.milliliters);
-  });
-
   testWidgets('shows the per-100 column before the piece weight is known', (
     tester,
   ) async {
@@ -903,114 +479,76 @@ void main() {
     expect(find.textContaining('100'), findsWidgets);
   });
 
-  testWidgets('the wheel counts whole pieces up to the stock', (tester) async {
-    InventoryItemEatRequest? result;
-    await _pumpSheet(tester, _pieceItem(), onResult: (value) => result = value);
+  testWidgets(
+    'a learned piece weight is listed as a portion of a piece without one',
+    (tester) async {
+      final repository = _FakeGlobalFoodServingSuggestionRepository()
+        ..nextResult = GlobalFoodServingSuggestionSet(
+          globalSuggestions: [
+            GlobalFoodServingSuggestion(
+              id: 'wrap_35',
+              itemKey: 'global_off-wrap',
+              amount: 35,
+              unit: ConsumedUnit.grams,
+              selectionCount: 3,
+              uniqueUserCount: 2,
+              createdAt: DateTime.parse('2026-04-10T10:00:00.000Z'),
+              updatedAt: DateTime.parse('2026-04-10T10:00:00.000Z'),
+            ),
+          ],
+        );
+      await _pumpSheet(
+        tester,
+        _pieceItemWithServingSuggestion(withServing: false)
+            .copyWith(globalFoodItemId: 'off-wrap'),
+        servingSuggestionRepository: repository,
+        locale: const Locale('de'),
+      );
 
-    // A banana of 100 g has 89 kcal; the wheel multiplies it.
-    await _enterAmount(tester, '100');
-    expect(find.text('89 kcal'), findsOneWidget);
-    await _turnWheel(tester, 1);
-    expect(find.text('= 200 g'), findsOneWidget);
-    expect(find.text('178 kcal'), findsOneWidget);
+      expect(await listOf(tester), contains('Stück 35 g'));
+    },
+  );
 
-    // The wheel ends at the three bananas in stock.
-    await _turnWheel(tester, 5);
-    expect(find.text('= 300 g'), findsOneWidget);
-    expect(find.text('267 kcal'), findsOneWidget);
+  testWidgets(
+    'a piece weight of the food itself wins over what others learned',
+    (tester) async {
+      final repository = _FakeGlobalFoodServingSuggestionRepository()
+        ..nextResult = GlobalFoodServingSuggestionSet(
+          globalSuggestions: [
+            GlobalFoodServingSuggestion(
+              id: 'wrap_35',
+              itemKey: 'global_off-wrap',
+              amount: 35,
+              unit: ConsumedUnit.grams,
+              selectionCount: 3,
+              uniqueUserCount: 2,
+              createdAt: DateTime.parse('2026-04-10T10:00:00.000Z'),
+              updatedAt: DateTime.parse('2026-04-10T10:00:00.000Z'),
+            ),
+          ],
+        );
+      await _pumpSheet(
+        tester,
+        _pieceItemWithServingSuggestion().copyWith(
+          globalFoodItemId: 'off-wrap',
+        ),
+        servingSuggestionRepository: repository,
+        locale: const Locale('de'),
+      );
 
-    // A typed count is whole, and more than the stock becomes all of it.
-    await tester.tap(find.byKey(EatCountWheel.wheelKey));
-    await tester.pumpAndSettle();
-    expect(find.text('Number of pieces'), findsOneWidget);
-    await tester.enterText(find.byKey(EatCountWheel.fieldKey), '1,6');
-    await tester.tap(find.byKey(EatCountWheel.doneKey));
-    await tester.pumpAndSettle();
-    expect(find.text('= 200 g'), findsOneWidget);
-    await _typeCount(tester, '10');
-    expect(find.text('= 300 g'), findsOneWidget);
+      final rows = await listOf(tester);
+      expect(rows, contains('Stück 75 g'));
+      expect(rows, isNot(contains('Stück 35 g')));
+    },
+  );
 
-    await _tapConfirmButton(tester);
-    expect(result?.inventoryAmount, 3);
-    expect(result?.portionCount, 3);
-    expect(result?.portionBaseAmount, 100);
-    expect(result?.calorieAmount, 300);
-  });
-
-  testWidgets('the piece row keeps its weight field on a small phone', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(360 * 3, 800 * 3);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await _pumpSheet(tester, _pieceItemWithServingSuggestion());
-
-    // Wheel, "×", the weight with its g/ml button, and "= 75 g".
-    expect(find.text('= 75 g'), findsOneWidget);
-    expect(
-      tester.getSize(find.byKey(EatAmountRuler.fieldKey)).width,
-      greaterThanOrEqualTo(AppSizes.minTapTarget),
-    );
-    expect(tester.takeException(), isNull);
-  });
-
-  testWidgets('fractional pieces keep the scaled stock amount', (tester) async {
-    InventoryItemEatRequest? result;
-    await _pumpSheet(
-      tester,
-      _fractionalPieceAmountItem(),
-      onResult: (value) => result = value,
-    );
-
-    // Half pieces stay: the wheel counts this stock in halves.
-    await _turnWheel(tester, 1);
-    await _enterAmount(tester, '150');
-    expect(find.text('= 225 g'), findsOneWidget);
-    await _tapConfirmButton(tester);
-
-    expect(result?.inventoryAmount, 1500);
-    expect(result?.calorieAmount, 225);
-    expect(result?.calorieUnit, ConsumedUnit.grams);
-    expect(result?.portionBaseAmount, 150);
-    expect(result?.portionCount, 1.5);
-  });
-
-  testWidgets('a typed count over a stock with parts takes all of it', (
-    tester,
-  ) async {
-    InventoryItemEatRequest? result;
-    await _pumpSheet(
-      tester,
-      _fractionalPieceAmountItem(currentAmount: 1250),
-      onResult: (value) => result = value,
-    );
-
-    // 1.25 apples are left; the wheel takes them all, not 1.3.
-    await _enterAmount(tester, '100');
-    await _typeCount(tester, '5');
-    expect(find.text('1.25'), findsOneWidget);
-    expect(find.text('= 125 g'), findsOneWidget);
-    await _tapConfirmButton(tester);
-
-    expect(result?.inventoryAmount, 1250);
-    expect(result?.portionCount, 1.25);
-    expect(result?.calorieAmount, 125);
-  });
-
-  testWidgets('the product serving fills in the piece weight', (tester) async {
-    await _pumpSheet(tester, _pieceItemWithServingSuggestion());
-
-    expect(_amountText(tester), '75');
-    expect(find.text('= 75 g'), findsOneWidget);
-  });
-
-  testWidgets('a learned piece weight wins over the product serving', (
+  testWidgets('the last eaten total is never the weight of one piece', (
     tester,
   ) async {
     final repository = _FakeGlobalFoodServingSuggestionRepository()
       ..nextResult = const GlobalFoodServingSuggestionSet(
         personalSuggestion: ServingSizeSuggestion(
-          amount: 35,
+          amount: 200,
           unit: ConsumedUnit.grams,
         ),
       );
@@ -1018,14 +556,15 @@ void main() {
       tester,
       _pieceItemWithServingSuggestion().copyWith(globalFoodItemId: 'off-wrap'),
       servingSuggestionRepository: repository,
+      locale: const Locale('de'),
     );
 
-    expect(_amountText(tester), '35');
+    final rows = await listOf(tester);
+    expect(rows, contains('Stück 75 g'), reason: 'the product serving stays');
+    expect(rows.where((row) => row.contains('200')), isEmpty);
   });
 
-  testWidgets('a learned amount is prefilled and marked on the ruler', (
-    tester,
-  ) async {
+  testWidgets('a learned amount is prefilled', (tester) async {
     final repository = _FakeGlobalFoodServingSuggestionRepository()
       ..nextResult = const GlobalFoodServingSuggestionSet(
         personalSuggestion: ServingSizeSuggestion(
@@ -1040,7 +579,6 @@ void main() {
     );
 
     expect(_amountText(tester), '135');
-    expect(paragraphOf('135 g'), findsWidgets);
   });
 
   testWidgets('the inedible part keeps the stock and lowers the calories', (
@@ -1179,11 +717,11 @@ void main() {
     }
 
     await pump();
-    expect(find.byKey(EatPageScaffold.deleteButtonKey), findsNothing);
+    expect(find.byKey(eatDockBinKey), findsNothing);
 
     await pump(onRemove: () => removed += 1);
     expect(find.byTooltip('Aussortieren'), findsOneWidget);
-    await tester.tap(find.byKey(EatPageScaffold.deleteButtonKey));
+    await tester.tap(find.byKey(eatDockBinKey));
     expect(removed, 1);
   });
 }

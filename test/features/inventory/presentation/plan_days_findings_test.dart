@@ -18,8 +18,6 @@ import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_pack_eat_flow.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_amount_ruler.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';
@@ -28,6 +26,7 @@ import '../../../helpers/memory_app_preferences.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 import '../acceptance/acceptance_harness.dart';
+import '../acceptance/eat_dock_handles.dart';
 import '../acceptance/plan_days_support.dart';
 
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;
@@ -40,14 +39,14 @@ class _UnusedCommitStore implements InventoryCalorieEntryCommitStore {
   Object? noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _confirmKey = eatDockMainButtonKey;
 const _openFlowKey = Key('plan_days_findings_open_flow');
 
 /// Behavior of the eat page around the split button that the criteria do not
 /// settle: they pin what the builder of #942 reported.
 void main() {
-  testWidgets('a rejected amount after picking days keeps the day on top and '
-      'the split button', (tester) async {
+  testWidgets('an amount the pack cannot give locks "Planen" and its arrow, so '
+      'no day is picked for it', (tester) async {
     final item = haferflocken();
     final app = await pumpVorrat(
       tester,
@@ -57,22 +56,16 @@ void main() {
     );
     // 9999 g is more than the 500 g of the pack.
     await openEatPage(tester, grams: 9999);
-    await openDaysSheet(tester);
-    await pickDays(tester, [(2026, 12, 12), (2026, 12, 14)]);
 
-    await tester.tap(planConfirm);
-    await settle(tester);
-
-    // Nothing is planned and the page stays open with its input.
     expect(app.plans.plans, isEmpty);
-    expect(find.byKey(EatAmountRuler.fieldKey), findsOneWidget);
-    // The page still shows the day it had, so "Planen" and its arrow stay.
-    expect(
-      planPart,
-      findsOneWidget,
-      reason: 'the page jumped to the first picked day, which hides "Planen"',
-    );
+    expect(find.byKey(eatDockNumberKey), findsOneWidget);
+    expect(planPart, findsOneWidget);
     expect(planArrow, findsOneWidget);
+    expect(
+      tester.widget<IconButton>(planArrow).onPressed,
+      isNull,
+      reason: 'the arrow with the days is locked with an invalid amount',
+    );
   });
 
   testWidgets('an amount that does not fit the pack keeps the picked days when '
@@ -150,7 +143,7 @@ void main() {
     await tester.tap(find.byKey(_openFlowKey));
     await settle(tester);
     // The amount does not convert, so the pack's own eat page opens.
-    expect(find.byKey(EatAmountRuler.fieldKey), findsOneWidget);
+    expect(find.byKey(eatDockNumberKey), findsOneWidget);
     await tester.tap(find.byKey(_confirmKey));
     await settle(tester);
 

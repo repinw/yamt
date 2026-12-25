@@ -1,7 +1,6 @@
 // K52 (S78, S79, Fund F5): while something is collected, the page that
 // confirms a single food has the main button "Hinzufügen" and no "Planen".
 // While nothing is collected the page is as today.
-import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show PopupMenuButton;
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
@@ -9,6 +8,7 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
 import 'package:yamt/features/product_search_hub/data/food_estimate_repository.dart';
 
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import 'acceptance_harness.dart';
 import 'collect_scenario.dart';
 import 'generic_scenario.dart';
@@ -64,7 +64,7 @@ void main() {
     await typeSearch(tester, 'Reis');
     await _tapRow(tester, 'Uncle');
 
-    expect(find.byKey(const Key('eat_page_amount_field')), findsOneWidget);
+    expect(find.byKey(eatDockNumberKey), findsOneWidget);
     expect(find.text('Hinzufügen'), findsOneWidget, reason: 'the main button');
     _expectNoOldButtons();
     await tester.tap(find.text('Hinzufügen'));
@@ -78,7 +78,7 @@ void main() {
     await typeSearch(tester, 'Reis');
     await _tapRow(tester, 'Uncle');
 
-    expect(find.byKey(const Key('eat_page_amount_field')), findsOneWidget);
+    expect(find.byKey(eatDockNumberKey), findsOneWidget);
     expect(find.text('Ins Tagebuch'), findsOneWidget);
     expect(find.text('Hinzufügen'), findsNothing);
   });

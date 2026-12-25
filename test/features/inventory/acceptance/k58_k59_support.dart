@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -76,6 +77,7 @@ Future<void> openDetailsPage(
   ThemeData? theme,
   CalorieEntry? entryOverride,
   Locale locale = const Locale('de'),
+  List<Override> moreOverrides = const [],
 }) async {
   useScreen(tester, scale, width: width);
   final loggedAt = DateTime(2026, 12, 12, 12);
@@ -126,6 +128,7 @@ Future<void> openDetailsPage(
       clockProvider.overrideWithValue(() => k57Now),
       calorieLogRepositoryProvider.overrideWithValue(log),
       calorieSettingsRepositoryProvider.overrideWithValue(settings),
+      ...moreOverrides,
     ],
   );
   addTearDown(container.dispose);

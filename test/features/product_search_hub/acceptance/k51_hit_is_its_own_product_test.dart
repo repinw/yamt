@@ -9,14 +9,15 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import '../support/fake_search_vorrat.dart';
 import 'collect_scenario.dart';
 import 'k51_code_support.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
-const _amountFieldKey = Key('eat_page_amount_field');
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _amountFieldKey = eatDockNumberKey;
+const Key _confirmKey = eatDockMainButtonKey;
 const _diaryButtonKey = Key('eat_page_diary_button');
 
 /// The hit "Skyr Milbona", 65 kcal per 100 g, serving 150 g, pack 500 g.
@@ -211,7 +212,7 @@ void main() {
     );
     await _tap(tester, searchRows.at(1), 'the row of the hit');
     expect(find.byKey(_amountFieldKey), findsOneWidget, reason: 'its page');
-    await tester.enterText(find.byKey(_amountFieldKey), '150');
+    await dockEnterAmount(tester, '150');
     await tester.pump(const Duration(milliseconds: 200));
     final confirm = find.byKey(_confirmKey).evaluate().isNotEmpty
         ? find.byKey(_confirmKey)

@@ -30,8 +30,6 @@ import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_amount_ruler.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_when_menu.dart';
@@ -44,6 +42,8 @@ import '../../../helpers/look_text_checks.dart';
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
+import '../../inventory/acceptance/eat_dock_handles.dart';
+import '../../inventory/acceptance/eat_memory.dart';
 
 class _MockUser extends Mock implements User;
 
@@ -104,9 +104,10 @@ InventoryCalorieEntryCommitResult _result(String itemId) =>
     );
 
 class _Items with InventoryItemWholeListWrites {
-  const new(this.ids);
+  const new(this.ids, {this.brand});
 
   final List<String> ids;
+  final String? brand;
 
   @override
   Future<List<InventoryItem>> readAll() async => [
@@ -114,6 +115,7 @@ class _Items with InventoryItemWholeListWrites {
       InventoryItem.create(
         id: id,
         name: 'Skyr',
+        brand: brand,
         entryDate: DateTime(2026, 2, 20),
         storeName: 'Aldi',
         quantity: 1,
@@ -244,6 +246,8 @@ Future<FakeCalorieLogRepository> _open(
   addTearDown(settingsRepository.dispose);
   final user = _MockUser();
   when(() => user.uid).thenReturn('user-1');
+  final auth = _MockAuth();
+  when(() => auth.currentUser).thenReturn(user);
 
   final router = GoRouter(
     routes: [
@@ -265,6 +269,7 @@ Future<FakeCalorieLogRepository> _open(
       authStateChangesProvider.overrideWith((ref) => Stream<User?>.value(user)),
       firebaseFirestoreProvider.overrideWith((ref) => null),
       userProfileProvider.overrideWith((ref) => Stream.value(null)),
+      firebaseAuthProvider.overrideWithValue(auth),
       clockProvider.overrideWithValue(() => _now),
       calorieLogRepositoryProvider.overrideWithValue(logRepository),
       calorieSettingsRepositoryProvider.overrideWithValue(settingsRepository),
@@ -288,11 +293,9 @@ Future<FakeCalorieLogRepository> _open(
   return logRepository;
 }
 
-Finder get _saveButton => find.byKey(DiaryEntryDetailsPage.saveButtonKey);
+Finder get _saveButton => find.byKey(eatDockMainButtonKey);
 
 /// The main button, to read its label and whether it is enabled.
-FilledButton _main(WidgetTester tester) =>
-    tester.widget<FilledButton>(_saveButton);
 
 bool _isPageOpen() => find.byType(DiaryEntryDetailsPage).evaluate().isNotEmpty;
 
@@ -323,13 +326,6 @@ List<Override> _stockOverrides({
   required List<(String, int)> restored,
   required List<(String, int)> takenBack,
 }) => [
-  firebaseAuthProvider.overrideWith((ref) {
-    final user = _MockUser();
-    when(() => user.uid).thenReturn('user-1');
-    final auth = _MockAuth();
-    when(() => auth.currentUser).thenReturn(user);
-    return auth;
-  }),
   inventoryItemRepositoryProvider.overrideWithValue(
     const _Items(['inventory-1']),
   ),
@@ -351,8 +347,7 @@ void main() {
     expect(find.byKey(DiaryEntryLabelSection.labelKey), findsOneWidget);
     expect(find.text('Per 100 g'), findsOneWidget);
     expect(paragraphOf('200 g'), findsOneWidget);
-    final field = tester.widget<TextField>(find.byKey(EatAmountRuler.fieldKey));
-    expect(field.controller?.text, '200');
+    expect(numberText(tester), '200');
     expect(find.text('Feb\u00A025 · Breakfast'), findsOneWidget);
     expect(find.text('200 kcal'), findsOneWidget);
     // "Nochmal" leads, delete and plan sit beside it.
@@ -360,7 +355,7 @@ void main() {
       find.descendant(of: _saveButton, matching: find.text('Again')),
       findsOneWidget,
     );
-    expect(find.byKey(EatPageScaffold.deleteButtonKey), findsOneWidget);
+    expect(find.byKey(eatDockBinKey), findsOneWidget);
     expect(find.byKey(EatPageScaffold.planButtonKey), findsOneWidget);
   });
 
@@ -369,7 +364,7 @@ void main() {
   ) async {
     await _open(tester, [_skyr()]);
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '150');
+    await dockEnterAmount(tester, '150');
     await tester.pump();
 
     expect(
@@ -384,14 +379,13 @@ void main() {
   ) async {
     await _open(tester, [_skyr()]);
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '');
-    await tester.pump();
+    await dockEnterNumber(tester, '');
 
     expect(
       find.descendant(of: _saveButton, matching: find.text('Save')),
       findsOneWidget,
     );
-    expect(_main(tester).onPressed, isNull);
+    expect(mainEnabled(tester), isFalse);
     expect(find.byKey(EatPageScaffold.planButtonKey), findsNothing);
   });
 
@@ -452,7 +446,7 @@ void main() {
   ) async {
     final repository = await _open(tester, [_skyr()]);
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '150');
+    await dockEnterAmount(tester, '150');
     await tester.pump();
 
     expect(find.text('150 kcal'), findsOneWidget);
@@ -479,10 +473,10 @@ void main() {
   testWidgets('an invalid amount disables saving', (tester) async {
     await _open(tester, [_skyr()]);
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '0');
+    await dockEnterAmount(tester, '0');
     await tester.pump();
 
-    expect(tester.widget<FilledButton>(_saveButton).onPressed, isNull);
+    expect(mainEnabled(tester), isFalse);
     expect(
       find.text('Please enter a number greater than zero.'),
       findsOneWidget,
@@ -516,7 +510,7 @@ void main() {
       ],
     );
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '300');
+    await dockEnterAmount(tester, '300');
     await tester.pump();
     await tester.tap(_saveButton);
     await tester.pumpAndSettle();
@@ -535,7 +529,7 @@ void main() {
   testWidgets('removes the entry, closes, and can undo it', (tester) async {
     final repository = await _open(tester, [_skyr()]);
 
-    await _tapCardLine(tester, EatPageScaffold.deleteButtonKey);
+    await _tapCardLine(tester, eatDockBinKey);
     expect(
       repository.entries,
       isNotEmpty,
@@ -580,7 +574,7 @@ void main() {
       ],
     );
 
-    await _tapCardLine(tester, EatPageScaffold.deleteButtonKey);
+    await _tapCardLine(tester, eatDockBinKey);
     await tester.tap(find.text('Return to inventory'));
     await tester.pumpAndSettle();
 
@@ -628,7 +622,7 @@ void main() {
   testWidgets('logs the same food again and closes', (tester) async {
     final repository = await _open(tester, [_skyr()]);
 
-    await _tapCardLine(tester, DiaryEntryDetailsPage.saveButtonKey);
+    await _tapCardLine(tester, eatDockMainButtonKey);
 
     expect(repository.entries, hasLength(2));
     final repeated = repository.entries.last;
@@ -651,7 +645,7 @@ void main() {
       ),
     ], overrides: _stockOverrides(restored: restored, takenBack: takenBack));
 
-    await _tapCardLine(tester, DiaryEntryDetailsPage.saveButtonKey);
+    await _tapCardLine(tester, eatDockMainButtonKey);
     expect(find.byKey(inventoryPackChoiceSkipKey), findsOneWidget);
     await tester.tap(find.byKey(inventoryPackChoiceRowKey('inventory-1')));
     await tester.pumpAndSettle();
@@ -682,7 +676,7 @@ void main() {
       ),
     ], overrides: _stockOverrides(restored: [], takenBack: takenBack));
 
-    await _tapCardLine(tester, DiaryEntryDetailsPage.saveButtonKey);
+    await _tapCardLine(tester, eatDockMainButtonKey);
     await tester.tap(find.byKey(inventoryPackChoiceSkipKey));
     await tester.pumpAndSettle();
 
@@ -700,7 +694,7 @@ void main() {
       ),
     ], overrides: _stockOverrides(restored: [], takenBack: []));
 
-    await _tapCardLine(tester, DiaryEntryDetailsPage.saveButtonKey);
+    await _tapCardLine(tester, eatDockMainButtonKey);
     await tester.tapAt(const Offset(5, 5));
     await tester.pumpAndSettle();
 
@@ -717,7 +711,7 @@ void main() {
     expect(find.text('Mahlzeiten'), findsOneWidget);
     expect(paragraphOf('0,5/4 Portionen'), findsOneWidget);
     expect(find.textContaining('Je 100'), findsNothing);
-    expect(find.byKey(EatAmountRuler.fieldKey), findsNothing);
+    expect(find.byKey(eatDockNumberKey), findsNothing);
     expect(find.text('Beans'), findsOneWidget);
     expect(find.text('150 g'), findsOneWidget);
     // A meal's portions cannot repeat: no plan, and the button only closes.
@@ -726,7 +720,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(EatPageScaffold.planButtonKey), findsNothing);
-    expect(find.byKey(EatPageScaffold.deleteButtonKey), findsOneWidget);
+    expect(find.byKey(eatDockBinKey), findsOneWidget);
   });
 
   testWidgets('shows a quick entry with its typed values only', (tester) async {
@@ -736,8 +730,8 @@ void main() {
     expect(find.text('Gegessen'), findsOneWidget);
     expect(find.textContaining('Je 100'), findsNothing);
     expect(find.text('100 g'), findsNothing);
-    expect(find.byKey(EatAmountRuler.fieldKey), findsNothing);
-    expect(_main(tester).onPressed, isNotNull);
+    expect(find.byKey(eatDockNumberKey), findsNothing);
+    expect(mainEnabled(tester), isTrue);
   });
 
   testWidgets('shows a message for a missing entry', (tester) async {
@@ -755,5 +749,121 @@ void main() {
     await _open(tester, [_skyr()]);
 
     expect(tester.takeException(), isNull);
+  });
+
+  group('AM2: portions and stock on a diary entry (German)', () {
+    EatMemory ownPortions() => EatMemory()
+      ..seedOwn('Skyr', brand: 'Milbona, Lidl', label: 'Schüssel', weight: 100);
+
+    List<Override> stockWith(
+      EatMemory memory,
+      List<(String, int)> restored,
+      List<(String, int)> takenBack,
+    ) => [
+      memory.provide,
+      inventoryItemRepositoryProvider.overrideWithValue(
+        const _Items(['inventory-1'], brand: 'Milbona, Lidl'),
+      ),
+      inventoryCalorieEntryCommitStoreProvider.overrideWith(
+        (ref) => _ItemStore(
+          ref.watch(calorieLogRepositoryProvider),
+          restored: restored,
+          takenBack: takenBack,
+        ),
+      ),
+    ];
+
+    CalorieEntry fromStock() => _skyr(
+      sourceInventoryItemId: 'inventory-1',
+      sourceInventoryAmountToRestore: 200,
+    );
+
+    testWidgets('AM2: I pick my portion "Schüssel 100 g", type 2 and save: the '
+        'entry holds 200 g counted as 2x Schüssel', (tester) async {
+      final repository = await _open(
+        tester,
+        [_skyr()],
+        locale: const Locale('de'),
+        overrides: [ownPortions().provide],
+      );
+      await openPortionList(tester);
+      await pickPortion(tester, 'Schüssel 100 g');
+      await dockEnterNumber(tester, '2');
+      expect(mainText(tester), contains('Speichern'));
+      await tester.tap(mainButton);
+      await tester.pumpAndSettle();
+
+      final saved = repository.entries.single;
+      expect(saved.consumedAmount, 200);
+      expect(saved.portionLabel, 'Schüssel');
+      expect(saved.portionAmount, 100);
+    });
+
+    testWidgets('AM2: "+ Neue Portion" on an entry: "Löffel" 15 g is saved '
+        'for the food and the dock shows it; the entry stays as it was', (
+      tester,
+    ) async {
+      final memory = EatMemory();
+      final repository = await _open(
+        tester,
+        [_skyr()],
+        locale: const Locale('de'),
+        overrides: [memory.provide],
+      );
+      await openPortionList(tester);
+      await pickPortion(tester, '+ Neue Portion');
+      await tester.enterText(find.byKey(eatDockNewPortionAmountKey), '15');
+      await tester.enterText(find.byKey(eatDockNewPortionNameKey), 'Löffel');
+      await dockSettle(tester);
+      await tester.tap(find.byKey(eatDockNewPortionSaveKey));
+      await dockSettle(tester);
+
+      expect(
+        memory
+            .ownOf('Skyr', brand: 'Milbona, Lidl')
+            .map((p) => (p.label, p.amount)),
+        [('Löffel', 15.0)],
+      );
+      expect(portionFieldText(tester), 'Löffel (15 g)');
+      expect(repository.entries.single.consumedAmount, 200);
+      expect(repository.entries.single.portionLabel, isNull);
+    });
+
+    testWidgets('AM2: more than the entry and the Vorrat hold together locks '
+        'the main button (200 g entry + 500 g Vorrat)', (tester) async {
+      await _open(
+        tester,
+        [fromStock()],
+        locale: const Locale('de'),
+        overrides: stockWith(EatMemory(), [], []),
+      );
+      await dockEnterAmount(tester, '700');
+      expect(mainEnabled(tester), isTrue, reason: '700 g are there in all');
+      await dockEnterAmount(tester, '701');
+      expect(mainEnabled(tester), isFalse, reason: '701 g are more');
+    });
+
+    testWidgets('AM2: a change of the portion only (2x Schüssel 100 g = the '
+        'same 200 g) saves without moving stock', (tester) async {
+      final restored = <(String, int)>[];
+      final takenBack = <(String, int)>[];
+      final repository = await _open(
+        tester,
+        [fromStock()],
+        locale: const Locale('de'),
+        overrides: stockWith(ownPortions(), restored, takenBack),
+      );
+      await openPortionList(tester);
+      await pickPortion(tester, 'Schüssel 100 g');
+      await dockEnterNumber(tester, '2');
+      await tester.tap(mainButton);
+      await tester.pumpAndSettle();
+
+      final saved = repository.entries.single;
+      expect(saved.consumedAmount, 200);
+      expect(saved.portionLabel, 'Schüssel');
+      expect(takenBack, isEmpty);
+      expect(restored, isEmpty);
+    });
   });
 }

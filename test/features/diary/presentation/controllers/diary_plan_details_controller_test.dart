@@ -83,7 +83,7 @@ void main() {
     );
 
     container.read(provider.notifier)
-      ..setPortions(2)
+      ..setPortionsText('2')
       ..setMealType(MealType.lunch);
 
     final state = container.read(provider)!;
@@ -133,7 +133,7 @@ void main() {
     );
     meals.add([_meal()]);
     await pumpEventQueue();
-    container.read(provider.notifier).setPortions(2);
+    container.read(provider.notifier).setPortionsText('2');
 
     meals.add(const []);
     await pumpEventQueue();
@@ -194,7 +194,7 @@ void main() {
     test('a reload without data keeps the page and its picks', () async {
       setUpDay(_meal());
       await pumpEventQueue();
-      container.read(provider.notifier).setPortions(2);
+      container.read(provider.notifier).setPortionsText('2');
 
       replaceFakeDiaryDashboardState(
         day,
@@ -227,13 +227,14 @@ void main() {
       expect(state.isChanged, isFalse);
     });
 
-    test('picked portions never exceed what the meal has left', () async {
+    test('more portions than the meal has left cannot be saved', () async {
       setUpDay(_meal(remaining: 1));
       await pumpEventQueue();
 
-      container.read(provider.notifier).setPortions(3);
+      container.read(provider.notifier).setPortionsText('3');
 
-      expect(container.read(provider)?.portions, 1);
+      expect(container.read(provider)?.isOverPortions, isTrue);
+      expect(container.read(provider)?.canSave, isFalse);
     });
   });
 

@@ -191,31 +191,6 @@ void main() {
     expect(state.changedAmount, isNull);
   });
 
-  test('takes a ruler amount as field text', () async {
-    final harness = await _open(
-      FakeCalorieLogRepository(initialEntries: [_skyr()]),
-    );
-
-    _controller(harness).pickAmount(250);
-
-    expect(_state(harness).amountText, '250');
-    expect(_state(harness).rulerValue, 250);
-    expect(_state(harness).preview.totalKcal, 250);
-  });
-
-  test('sizes the ruler to at least twice the logged amount', () async {
-    final small = await _open(
-      FakeCalorieLogRepository(initialEntries: [_skyr()]),
-    );
-    expect(_state(small).rulerMax, 1000);
-    expect(_state(small).rulerStep, 25);
-
-    final large = await _open(
-      FakeCalorieLogRepository(initialEntries: [_skyr(amount: 800)]),
-    );
-    expect(_state(large).rulerMax, 1600);
-  });
-
   test('moves the entry to another meal', () async {
     final harness = await _open(
       FakeCalorieLogRepository(initialEntries: [_skyr()]),

@@ -4,6 +4,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
 
 import 'acceptance_harness.dart';
+import 'eat_dock_handles.dart';
 import 'plan_days_support.dart';
 
 // Source: K29-K31 and K41 in lib/features/inventory/CRITERIA.md (#942).
@@ -57,7 +58,7 @@ void main() {
     expect(plan.mealType, MealType.lunch);
     expect(plan.consumedAmount, 60);
     expect(
-      find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
+      find.byKey(eatDockMainButtonKey),
       findsNothing,
       reason: 'the eat page closes',
     );
@@ -118,7 +119,7 @@ void main() {
     expect(planSheetTitle, findsNothing);
     expect(app.plans.plans, isEmpty);
     expect(
-      find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
+      find.byKey(eatDockMainButtonKey),
       findsOneWidget,
       reason: 'the eat page stays open',
     );

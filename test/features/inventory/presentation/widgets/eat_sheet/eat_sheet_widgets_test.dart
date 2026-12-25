@@ -11,8 +11,6 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_remember_portion.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_sheet_hero_image.dart';
@@ -158,30 +156,6 @@ void main() {
 
     expect(values.first % 5, 0);
     expect(values.last, 183);
-  });
-
-  testWidgets('remember portion asks only for a name', (tester) async {
-    final saved = <String>[];
-    await tester.pumpWidget(
-      _TestApp(
-        child: EatRememberPortion(amountLabel: '60 g', onSave: saved.add),
-      ),
-    );
-
-    await tester.tap(find.byKey(EatRememberPortion.linkKey));
-    await tester.pumpAndSettle();
-    expect(find.text('Name for 60 g'), findsOneWidget);
-
-    await tester.enterText(
-      find.byKey(EatRememberPortion.nameFieldKey),
-      'Slice',
-    );
-    await tester.tap(find.byKey(EatRememberPortion.saveKey));
-    await tester.pumpAndSettle();
-
-    expect(saved, ['Slice']);
-    expect(find.byKey(EatRememberPortion.nameFieldKey), findsNothing);
-    expect(find.byKey(EatRememberPortion.linkKey), findsOneWidget);
   });
 
   testWidgets('page scaffold logs to the diary, or plans a later day', (

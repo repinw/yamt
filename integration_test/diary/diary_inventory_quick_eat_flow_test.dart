@@ -65,19 +65,17 @@ import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_chip.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_portions_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_plan_button.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_plan_days_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_pot_weighing_section.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_meal_eat_sheet_body.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_calories_repositories.dart';
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
+import '../../test/features/inventory/acceptance/eat_dock_handles.dart';
 import '../../test/helpers/auth_user_data_key_session.dart';
 import '../../test/helpers/diary_food_list_preferences.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
@@ -88,12 +86,10 @@ final _selectedDay = DateTime(2026, 5, 13);
 const _userId = 'user-1';
 const _householdId = 'household-1';
 const _locale = Locale('de');
-const _inventoryItemAmountFieldKey = Key('eat_page_amount_field');
-const _inventoryItemAmountConfirmButtonKey = Key(
-  'inventory_item_amount_dialog_confirm_button',
-);
-const _preparedMealPortionsFieldKey = Key('eat_page_amount_field');
-const _preparedMealConfirmButtonKey = Key('prepared_meal_eat_confirm_button');
+const Key _inventoryItemAmountFieldKey = eatDockNumberKey;
+const Key _inventoryItemAmountConfirmButtonKey = eatDockMainButtonKey;
+const Key _preparedMealPortionsFieldKey = eatDockNumberKey;
+const Key _preparedMealConfirmButtonKey = eatDockMainButtonKey;
 
 class _DiaryInventoryQuickEatHarness {
   const new({
@@ -579,13 +575,9 @@ void main() {
     await tester.enterText(find.byKey(EatPotWeighingSection.grossKey), '2180');
     await tester.pump();
     expect(find.byKey(PreparedMealEatSheetBody.restHintKey), findsNothing);
-    // The largest mark takes the rest of the pot.
-    final rest = find
-        .descendant(of: find.byType(EatRuler), matching: find.byType(EatChip))
-        .last;
-    await tester.ensureVisible(rest);
-    await tester.tap(rest);
-    await tester.pump();
+    // The Rest row takes the rest of the pot.
+    final rows = await listOf(tester);
+    await pickPortion(tester, rows.firstWhere((row) => row.startsWith('Rest')));
     expect(find.byKey(PreparedMealEatSheetBody.restHintKey), findsOneWidget);
     final confirmButton = find.byKey(_preparedMealConfirmButtonKey);
     await _pumpUntilOnScreen(
@@ -968,13 +960,13 @@ void main() {
     await tester.ensureVisible(planRow);
     await tester.pumpAndSettle();
     await tester.tap(planRow);
-    final increase = find.byKey(EatMealPortionsRow.increaseKey);
-    await _pumpUntilFound(tester, increase, description: 'plan portions');
+    await _pumpUntilFound(
+      tester,
+      find.byKey(eatDockNumberKey),
+      description: 'plan portions',
+    );
     await tester.pumpAndSettle();
-    await tester.ensureVisible(increase);
-    await tester.pumpAndSettle();
-    await tester.tap(increase);
-    await tester.pump();
+    await dockEnterNumber(tester, '2');
     await tester.tap(find.byKey(DiaryPlanDetailsPage.acceptButtonKey));
     await _pumpUntil(
       tester,
@@ -1356,13 +1348,13 @@ void main() {
 
     await tester.ensureVisible(planRow);
     await tester.tap(planRow);
-    final amount = find.descendant(
-      of: find.byKey(DiaryPlanDetailsPage.amountKey),
-      matching: find.byType(TextField),
+    await _pumpUntilFound(
+      tester,
+      find.byKey(eatDockNumberKey),
+      description: 'plan amount',
     );
-    await _pumpUntilFound(tester, amount, description: 'plan amount');
     await tester.pumpAndSettle();
-    await tester.enterText(amount, '150');
+    await dockEnterAmount(tester, '150');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(DiaryPlanDetailsPage.acceptButtonKey));

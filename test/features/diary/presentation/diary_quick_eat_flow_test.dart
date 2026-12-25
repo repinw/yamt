@@ -35,6 +35,7 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../calories/support/fake_calories_repositories.dart';
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import '../support/diary_dashboard_test_support.dart';
 import '../support/diary_quick_entry_test_support.dart';
 
@@ -322,14 +323,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('No Nutrition Food'));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byKey(const Key('eat_page_amount_field')),
-        '100',
-      );
-      await tester.pump();
-      final confirmButton = find.byKey(
-        const Key('inventory_item_amount_dialog_confirm_button'),
-      );
+      await dockEnterAmount(tester, '100');
+      final confirmButton = find.byKey(eatDockMainButtonKey);
       await tester.ensureVisible(confirmButton);
       await tester.tap(confirmButton);
       await tester.pump();
@@ -353,7 +348,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Failure Meal'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const Key('prepared_meal_eat_confirm_button')));
+    await tester.tap(find.byKey(eatDockMainButtonKey));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 

@@ -15,9 +15,10 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ruler
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../../../helpers/auth_user_data_key_session.dart';
+import '../../../acceptance/eat_dock_handles.dart';
 
 const _openKey = Key('open_item_hub');
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _confirmKey = eatDockMainButtonKey;
 const _mealToDiaryKey = Key('inventory_item_amount_dialog_add_more_button');
 const _invalidAmount = 'Please enter valid numbers.';
 

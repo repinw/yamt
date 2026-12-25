@@ -30,8 +30,6 @@ import 'package:yamt/features/inventory/presentation/models/'
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_item_hub_result.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_amount_ruler.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_combine_section.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_food_estimate_section.dart';
@@ -44,20 +42,19 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_missing_values_hint.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_page_scaffold.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_item_row/inventory_item_amount_input_dialog.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../test/features/inventory/acceptance/eat_dock_handles.dart';
 import '../../test/helpers/auth_user_data_key_session.dart';
 import '../../test/helpers/fake_inventory_item_repository.dart';
 import '../../test/helpers/fake_item_icon_server.dart';
 import '../../test/helpers/item_icon_finders.dart';
 
 const _openKey = Key('open_item_hub');
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _confirmKey = eatDockMainButtonKey;
 const _mealToDiaryKey = Key('inventory_item_amount_dialog_add_more_button');
 
 /// Eggs in stock from OFF: "10 Stück" without grams per piece, no salt.
@@ -423,7 +420,7 @@ void main() {
     expect(find.byKey(EatItemActionsCard.inedibleKey), findsOneWidget);
     expect(find.byKey(EatItemActionsCard.combineKey), findsOneWidget);
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '120');
+    await dockEnterAmount(tester, '120');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await _pumpVisibleStep(tester);
 
@@ -486,7 +483,7 @@ void main() {
     await tester.tap(find.byKey(_openKey));
     await _pumpVisibleStep(tester);
 
-    final trash = find.byKey(EatPageScaffold.deleteButtonKey);
+    final trash = find.byKey(eatDockBinKey);
     expect(trash, findsOneWidget);
     expect(tester.widget<IconButton>(trash).tooltip, 'Remove');
     expect(find.byType(EatItemActionsCard), findsOneWidget);
@@ -509,7 +506,7 @@ void main() {
     await tester.tap(find.byKey(_openKey));
     await _pumpVisibleStep(tester);
 
-    await tester.tap(find.byKey(EatPageScaffold.deleteButtonKey));
+    await tester.tap(find.byKey(eatDockBinKey));
     await _pumpVisibleStep(tester);
     final dialog = find.byType(InventoryItemAmountInputDialog);
     expect(dialog, findsOneWidget);
@@ -536,7 +533,7 @@ void main() {
     await _pumpVisibleStep(tester);
     await tester.tap(find.byKey(_openKey));
     await _pumpVisibleStep(tester);
-    await tester.tap(find.byKey(EatPageScaffold.deleteButtonKey));
+    await tester.tap(find.byKey(eatDockBinKey));
     await _pumpVisibleStep(tester);
 
     await tester.enterText(
@@ -562,7 +559,7 @@ void main() {
     await _pumpVisibleStep(tester);
     await tester.tap(find.byKey(_openKey));
     await _pumpVisibleStep(tester);
-    await tester.tap(find.byKey(EatPageScaffold.deleteButtonKey));
+    await tester.tap(find.byKey(eatDockBinKey));
     await _pumpVisibleStep(tester);
 
     await tester.tap(
@@ -681,7 +678,7 @@ void main() {
     await tester.tap(find.byKey(_openKey));
     await _pumpVisibleStep(tester);
 
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '120');
+    await dockEnterAmount(tester, '120');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await _pumpVisibleStep(tester);
     final rich = find.byKey(
@@ -700,7 +697,7 @@ void main() {
         FoodEstimateLevel.rich,
       ),
     );
-    expect(_fieldText(tester, find.byKey(EatAmountRuler.fieldKey)), '120');
+    expect(numberText(tester), '120');
     await tester.tap(find.byKey(_confirmKey));
     await _pumpVisibleStep(tester);
 

@@ -2,7 +2,6 @@
 // an own pack is taken as the generic row is: in Kombinieren without the
 // product editor, and its plus in the way in Vorrat takes 1 Stück (Apfel) or
 // asks first (Mehl, K36), never a new full pack.
-import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -10,6 +9,7 @@ import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
 
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import 'collect_scenario.dart';
 import 'generic_pick_scenario.dart';
 import 'generic_scenario.dart';
@@ -40,7 +40,7 @@ void main() {
 
     // As for the generic row, the page of one food opens: its eat button
     // stands there, the product editor does not.
-    const confirm = Key('inventory_item_amount_dialog_confirm_button');
+    const confirm = eatDockMainButtonKey;
     expect(find.byKey(confirm), findsOneWidget, reason: 'the page of Apfel');
     await tester.tap(find.byKey(confirm));
     await settle(tester);

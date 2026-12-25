@@ -15,7 +15,6 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_page.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_result.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_amount_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_components_list.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_food_estimate_section.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_item_actions_card.dart';
@@ -23,6 +22,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/auth_user_data_key_session.dart';
 import '../../../helpers/fake_inventory_item_repository.dart';
+import '../acceptance/eat_dock_handles.dart';
 
 const _estimate = FoodEstimate(
   name: 'Rice bowl',
@@ -124,17 +124,14 @@ Future<void> _tapKey(WidgetTester tester, Key key) async {
   await tester.pumpAndSettle();
 }
 
-String _amount(WidgetTester tester) => tester
-    .widget<TextField>(find.byKey(EatAmountRuler.fieldKey))
-    .controller!
-    .text;
+String _amount(WidgetTester tester) => numberText(tester);
 
 void main() {
   testWidgets('a level chip saves the level and rescales the eaten food, '
       'keeping the amount (#763)', (tester) async {
     final repository = FakeInventoryItemRepository([_bowl]);
     await _openHub(tester, repository);
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '100');
+    await dockEnterAmount(tester, '100');
     await tester.pumpAndSettle();
     await _tapKey(tester, EatComponentsList.toggleKey);
     expect(find.text('60 kcal'), findsOneWidget);
@@ -194,7 +191,7 @@ void main() {
     final results = <Object?>[];
     await _openHub(tester, repository, results: results);
     final confirm = find.byKey(
-      const Key('inventory_item_amount_dialog_confirm_button'),
+      eatDockMainButtonKey,
     );
 
     await _tapKey(

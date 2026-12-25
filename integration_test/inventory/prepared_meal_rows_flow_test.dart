@@ -35,12 +35,13 @@ import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/'
     'prepared_meal_pending_fill_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../test/features/inventory/acceptance/eat_dock_handles.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
 
 const _openKey = Key('open_meal_detail');
 const _chickenRow = '200 g Hähnchen';
 const _riceRow = '150 g Reis';
-const _confirmKey = Key('prepared_meal_eat_confirm_button');
+const Key _confirmKey = eatDockMainButtonKey;
 final _now = DateTime.utc(2026, 10, 10, 19);
 
 void main() {

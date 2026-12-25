@@ -12,6 +12,7 @@ import 'package:yamt/core/domain/eat_selection.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/provider/network_connectivity.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
@@ -61,8 +62,10 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
 import 'package:yamt/features/product_search_hub/presentation/widgets/manual_product_search_route_args.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/fake_connectivity.dart';
 import '../../../helpers/inventory_item_whole_list_writes.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
+import '../../inventory/acceptance/eat_dock_handles.dart';
 
 const _searchFieldKey = Key('product_search_hub_search_field');
 
@@ -97,6 +100,7 @@ Future<void> _pumpHarness(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        connectivityProvider.overrideWithValue(FakeConnectivity()),
         voiceSearchServiceProvider.overrideWithValue(_FakeVoiceSearchService()),
         inventoryItemRepositoryProvider.overrideWithValue(
           _FakeInventoryItemRepository(recentItems),
@@ -187,6 +191,7 @@ Future<void> _pumpRouteHarness(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        connectivityProvider.overrideWithValue(FakeConnectivity()),
         voiceSearchServiceProvider.overrideWithValue(_FakeVoiceSearchService()),
         inventoryItemRepositoryProvider.overrideWithValue(
           _FakeInventoryItemRepository(recentItems),
@@ -440,7 +445,7 @@ void main() {
 
     expect(childArgs, isNull);
     expect(inventoryController.addedItems, isEmpty);
-    expect(find.byKey(const Key('eat_page_amount_field')), findsOneWidget);
+    expect(find.byKey(eatDockNumberKey), findsOneWidget);
     expect(find.byKey(productSearchHubEatPageEditKey), findsOneWidget);
     // Eating needs no package, so only the nutrition counts as missing.
     expect(find.text('Missing: 3 nutrition values – add'), findsOneWidget);
@@ -476,7 +481,7 @@ void main() {
     await tester.tap(find.byKey(const Key('return_child_result')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('eat_page_amount_field')), findsOneWidget);
+    expect(find.byKey(eatDockNumberKey), findsOneWidget);
     expect(find.text('Oat milk'), findsWidgets);
   });
 
@@ -526,7 +531,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('return_child_result')));
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('eat_page_amount_field')), findsOneWidget);
+    expect(find.byKey(eatDockNumberKey), findsOneWidget);
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
@@ -571,7 +576,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('return_child_result')));
       await tester.pumpAndSettle();
-      expect(find.byKey(const Key('eat_page_amount_field')), findsOneWidget);
+      expect(find.byKey(eatDockNumberKey), findsOneWidget);
 
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -604,9 +609,7 @@ void main() {
       find.byKey(const Key('inventory_item_amount_dialog_add_more_button')),
       findsNothing,
     );
-    final confirm = find.byKey(
-      const Key('inventory_item_amount_dialog_confirm_button'),
-    );
+    final confirm = find.byKey(eatDockMainButtonKey);
     await tester.ensureVisible(confirm);
     await tester.tap(confirm);
     await tester.pumpAndSettle();
@@ -726,7 +729,7 @@ void main() {
     // The eat page opens; it offers no way back into the Vorrat.
     expect(find.byType(InventoryStockAddPage), findsNothing);
     expect(find.byType(InventoryItemEatSheetBody), findsOneWidget);
-    expect(find.byKey(EatPageScaffold.storeButtonKey), findsNothing);
+    expect(find.byKey(eatDockToVorratKey), findsNothing);
     // It ends like one eaten food, so it adds no more.
     expect(
       find.byKey(const Key('inventory_item_amount_dialog_add_more_button')),
@@ -765,17 +768,13 @@ void main() {
     expect(find.byType(InventoryItemEatSheetBody), findsOneWidget);
     expect(
       find.descendant(
-        of: find.byKey(
-          const Key('inventory_item_amount_dialog_confirm_button'),
-        ),
+        of: find.byKey(eatDockMainButtonKey),
         matching: find.text('Plan'),
       ),
       findsOneWidget,
     );
 
-    await tester.tap(
-      find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
-    );
+    await tester.tap(find.byKey(eatDockMainButtonKey));
     await tester.pumpAndSettle();
 
     // Both picked packages go into the Vorrat (#946), and the plan eats from
@@ -822,9 +821,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK').last);
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
-    );
+    await tester.tap(find.byKey(eatDockMainButtonKey));
     await tester.pumpAndSettle();
 
     final stored = controller.addedItems.single;
@@ -882,17 +879,12 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(childArgs, isNull);
-    expect(find.byKey(const Key('eat_page_amount_field')), findsOneWidget);
+    expect(find.byKey(eatDockNumberKey), findsOneWidget);
     expect(find.byKey(productSearchHubEatPageEditKey), findsOneWidget);
 
-    await tester.enterText(
-      find.byKey(const Key('eat_page_amount_field')),
-      '150',
-    );
+    await dockEnterAmount(tester, '150');
     await tester.pump();
-    await tester.tap(
-      find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
-    );
+    await tester.tap(find.byKey(eatDockMainButtonKey));
     await tester.pumpAndSettle();
 
     expect(find.text('caller'), findsOneWidget);
@@ -920,9 +912,7 @@ void main() {
 
     await tester.tap(find.byKey(const Key('search_row_recent_stock-quark')));
     await tester.pumpAndSettle();
-    await tester.tap(
-      find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
-    );
+    await tester.tap(find.byKey(eatDockMainButtonKey));
     await tester.pumpAndSettle();
 
     final pick = poppedResult! as InventoryMealFoodPick;
@@ -974,10 +964,8 @@ void main() {
       return () => poppedResult;
     }
 
-    String pieceWeightText(WidgetTester tester) => tester
-        .widget<TextField>(find.byKey(const Key('eat_page_amount_field')))
-        .controller!
-        .text;
+    String pieceWeightText(WidgetTester tester) =>
+        tester.widget<TextField>(find.byKey(eatDockNumberKey)).controller!.text;
 
     testWidgets('a meal food without an ingredient has no prefill and asks '
         'what is eaten', (tester) async {
@@ -1026,7 +1014,7 @@ void main() {
     await tester.tap(find.byKey(const Key('return_child_result')));
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const Key('eat_page_amount_field')), findsOneWidget);
+    expect(find.byKey(eatDockNumberKey), findsOneWidget);
     expect(find.text('Oat milk'), findsWidgets);
   });
 

@@ -64,6 +64,12 @@ class RecordingServings implements GlobalFoodServingSuggestionRepository {
   Iterable<({String fingerprint, double amount, bool share})> get shared =>
       calls.where((call) => call.share);
 
+  /// Only the portions the user named.
+  @override
+  Future<List<ServingSizeSuggestion>> readOwnPortions({
+    required String foodFingerprint,
+  }) async => const <ServingSizeSuggestion>[];
+
   @override
   Future<GlobalFoodServingSuggestionSet> readSuggestions({
     required String foodFingerprint,
@@ -75,6 +81,7 @@ class RecordingServings implements GlobalFoodServingSuggestionRepository {
   Future<void> recordSelection({
     required String foodFingerprint,
     required double amount,
+    required double totalAmount,
     required ConsumedUnit unit,
     required DateTime selectedAt,
     String? globalFoodItemId,
@@ -83,6 +90,16 @@ class RecordingServings implements GlobalFoodServingSuggestionRepository {
   }) async {
     calls.add((fingerprint: foodFingerprint, amount: amount, share: share));
   }
+
+  @override
+  Future<void> saveOwnPortion({
+    required String foodFingerprint,
+    required double amount,
+    required ConsumedUnit unit,
+    required String label,
+    required DateTime savedAt,
+    String? globalFoodItemId,
+  }) async {}
 }
 
 /// Everything that other users read: the shared catalog, the barcode records

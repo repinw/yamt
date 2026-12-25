@@ -2,17 +2,17 @@
 // holds for the page of an own pack opened by a row tap while collecting, and
 // for a page that the plus opens while nothing is collected yet (an own pack
 // that cannot be weighed, S59, K23).
-import 'package:flutter/widgets.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import 'collect_scenario.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
 void _expectOnlyCollects() {
   expect(
-    find.byKey(const Key('eat_page_amount_field')),
+    find.byKey(eatDockNumberKey),
     findsOneWidget,
     reason: 'the page of the food is open',
   );

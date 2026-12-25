@@ -40,6 +40,7 @@ import '../../../helpers/household_members_overrides.dart';
 import '../../../helpers/memory_app_preferences.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import '../../scanner/fakes/fake_user_changes_auth.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 import '../support/fake_product_search_sources.dart';
@@ -342,7 +343,7 @@ Future<void> backToSearchFromList(WidgetTester tester) async {
 /// The main button of the page of a single food (the eat page, the page of an
 /// estimate or of a new product), found by its key because its text is "Ins
 /// Tagebuch" or, while something is collected, "Hinzufügen" (K52).
-const mainButtonKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key mainButtonKey = eatDockMainButtonKey;
 
 /// Taps the main button of the page in front and lets the page react.
 Future<void> confirmMainButton(WidgetTester tester) async {

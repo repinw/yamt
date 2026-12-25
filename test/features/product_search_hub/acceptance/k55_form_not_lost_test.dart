@@ -16,6 +16,7 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'manual_product_search_form/manual_product_photo_section.dart';
 
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import '../support/fake_search_vorrat.dart';
 import 'acceptance_harness.dart';
 import 'collect_scenario.dart';
@@ -121,7 +122,7 @@ Future<void> _completeTheHit(WidgetTester tester, {bool photo = false}) async {
   await tester.tap(find.byKey(const Key('receipt_review_manual_save_button')));
   await settle(tester);
   expect(
-    find.byKey(const Key('eat_page_amount_field')),
+    find.byKey(eatDockNumberKey),
     findsOneWidget,
     reason: 'the page of the food opens after "Erstellen"',
   );

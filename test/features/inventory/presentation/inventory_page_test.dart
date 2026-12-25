@@ -38,7 +38,6 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_item_
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_detail_sections.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_portions_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_table.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_home_shell_top_chrome.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/inventory_entry_row.dart';
@@ -52,6 +51,7 @@ import '../../../helpers/inventory_item_whole_list_writes.dart';
 import '../../../helpers/look_text_checks.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
+import '../acceptance/eat_dock_handles.dart';
 
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;
 
@@ -416,7 +416,14 @@ Future<void> _tapInventoryRowAction(WidgetTester tester, String action) async {
 
 /// Taps the hub's trash button, which removes the item ("Aussortieren").
 Future<void> _tapRemoveButton(WidgetTester tester) async {
-  await _tapVisible(tester, find.byKey(EatPageScaffold.deleteButtonKey));
+  // A used-up item has no dock; its trash button keeps its own key.
+  final bin = find.byKey(eatDockBinKey);
+  await _tapVisible(
+    tester,
+    bin.evaluate().isNotEmpty
+        ? bin
+        : find.byKey(const Key('eat_page_delete_button')),
+  );
 }
 
 /// Sorts everything out: fills "All/Rest", confirms the amount and the
@@ -466,9 +473,13 @@ Future<void> _toggleFullyConsumedFilter(WidgetTester tester) async {
 
 Future<void> _tapAmountDialogConfirm(WidgetTester tester) async {
   // Remove dialogs open over the hub, whose log button shares the key.
-  final confirmButton = find
-      .byKey(const Key('inventory_item_amount_dialog_confirm_button'))
-      .last;
+  final dialogButton = find.byKey(
+    const Key('inventory_item_amount_dialog_confirm_button'),
+  );
+  // Else the page's own main button of the dock confirms.
+  final confirmButton = dialogButton.evaluate().isNotEmpty
+      ? dialogButton.last
+      : find.byKey(eatDockMainButtonKey);
   await tester.ensureVisible(confirmButton);
   await tester.tap(confirmButton);
   await tester.pumpAndSettle();
@@ -756,7 +767,7 @@ void main() {
     await tester.pumpAndSettle();
     await _openItemHub(tester);
 
-    final trash = find.byKey(EatPageScaffold.deleteButtonKey);
+    final trash = find.byKey(eatDockBinKey);
     expect(trash, findsOneWidget);
     expect(tester.widget<IconButton>(trash).tooltip, 'Remove');
     expect(
@@ -1089,13 +1100,16 @@ void main() {
 
     expect(find.text('Nutrition'), findsOneWidget);
     expect(find.text('Milk'), findsWidgets);
-    expect(find.textContaining(RegExp('^All ')), findsOneWidget);
+    expect(
+      (await listOf(tester)).where((row) => row.startsWith('All')),
+      hasLength(1),
+    );
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
 
-    final amountField = find.byKey(const Key('eat_page_amount_field'));
-    expect(amountField, findsOneWidget);
-    await tester.enterText(amountField, '120');
+    await dockEnterAmount(tester, '120');
 
-    await _tapAmountDialogConfirm(tester);
+    await tapDockMain(tester);
 
     expect(find.byType(CalorieEntryEditorPage), findsNothing);
     expect(commitStore.pendingConsumption?.amount, 120);
@@ -1865,9 +1879,10 @@ void main() {
 
     await _scrollUntilVisible(tester, _stockLabel('1000 g'));
     await _openItemHub(tester);
-    await _tapVisible(tester, find.textContaining(RegExp('^All ')));
+    final rows = await listOf(tester);
+    await pickPortion(tester, rows.firstWhere((row) => row.startsWith('All')));
 
-    await _tapAmountDialogConfirm(tester);
+    await tapDockMain(tester);
 
     expect(find.byType(CalorieEntryEditorPage), findsNothing);
     expect(commitStore.pendingConsumption?.amount, 1000);
@@ -1895,11 +1910,9 @@ void main() {
 
       await _openItemHub(tester);
 
-      final amountField = find.byKey(const Key('eat_page_amount_field'));
-      expect(amountField, findsOneWidget);
-      await tester.enterText(amountField, '100');
+      await dockEnterAmount(tester, '100');
 
-      await _tapAmountDialogConfirm(tester);
+      await tapDockMain(tester);
 
       expect(commitStore.entry, isNull);
       expect(find.text('Action failed. Please try again.'), findsOneWidget);
@@ -1922,17 +1935,8 @@ void main() {
     await tester.pumpAndSettle();
 
     await _openItemHub(tester);
-    await tester.enterText(
-      find.byKey(const Key('eat_page_amount_field')),
-      '100',
-    );
-    await tester.pump();
-    final confirmButton = find.byKey(
-      const Key('inventory_item_amount_dialog_confirm_button'),
-    );
-    await tester.ensureVisible(confirmButton);
-    await tester.tap(confirmButton);
-    await tester.pumpAndSettle();
+    await dockEnterAmount(tester, '100');
+    await tapDockMain(tester);
     // The write is open: the eat has reserved its stock and waits.
     expect(commitStore.entry, isNotNull);
 
@@ -2003,10 +2007,7 @@ void main() {
     await _toggleFullyConsumedFilter(tester);
 
     await _openItemHub(tester);
-    expect(
-      find.byKey(const Key('inventory_item_amount_dialog_confirm_button')),
-      findsNothing,
-    );
+    expect(find.byKey(eatDockMainButtonKey), findsNothing);
 
     await _tapVisible(tester, find.byKey(_usedUpShoppingListButton));
 
@@ -2148,7 +2149,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('eat action validates amount above available stock', (
+  testWidgets('eat action locks the button above the available stock', (
     tester,
   ) async {
     // Pieces count on a wheel that ends at the stock, so the amount is
@@ -2172,20 +2173,19 @@ void main() {
 
     await _openItemHub(tester);
 
-    final amountField = find.byKey(const Key('eat_page_amount_field'));
-    expect(amountField, findsOneWidget);
-    await tester.enterText(amountField, '999');
-    await tester.pump();
+    await dockEnterAmount(tester, '999');
 
-    await _tapAmountDialogConfirm(tester);
+    expect(mainEnabled(tester), isFalse, reason: 'more than is there');
+    expect(find.byKey(eatDockNumberKey), findsOneWidget);
 
-    expect(find.text('Please enter valid numbers.'), findsOneWidget);
-    expect(amountField, findsOneWidget);
-
-    await tester.tap(
-      find.byKey(const Key('inventory_item_amount_dialog_cancel_button')),
-    );
-    await tester.pumpAndSettle();
+    for (
+      var i = 0;
+      i < 4 && find.byKey(eatDockKey).evaluate().isNotEmpty;
+      i++
+    ) {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
 
     expect(_stockLabel('300 g'), findsOneWidget);
   });

@@ -207,6 +207,7 @@ void main() {
         foodFingerprint: 'cheese__brand',
         globalFoodItemId: 'off-cheese',
         amount: 35,
+        totalAmount: 35,
         unit: ConsumedUnit.grams,
         label: 'Scheibe',
         selectedAt: DateTime.parse('2026-04-10T10:00:00.000Z'),
@@ -215,6 +216,7 @@ void main() {
         foodFingerprint: 'cheese__brand',
         globalFoodItemId: 'off-cheese',
         amount: 35,
+        totalAmount: 35,
         unit: ConsumedUnit.grams,
         label: 'Scheibe',
         selectedAt: DateTime.parse('2026-04-11T10:00:00.000Z'),
@@ -254,7 +256,7 @@ void main() {
 
       expect(sharedSnapshot.data()!['selection_count'], 2);
       expect(sharedSnapshot.data()!['unique_user_count'], 1);
-      expect(sharedSnapshot.data()!['label'], 'Scheibe');
+      expect(sharedSnapshot.data()!['label'], isNull);
       expect(sharedSnapshot.data()!['created_by_uid'], 'user-1');
       expect(globalPrefSnapshot.data()!['amount'], 35);
       expect(globalPrefSnapshot.data()!['label'], 'Scheibe');
@@ -265,52 +267,52 @@ void main() {
         'global_off-cheese_g_35000',
       );
       expect(secondUserSuggestions.globalSuggestions.single.amount, 35);
-      expect(secondUserSuggestions.globalSuggestions.single.label, 'Scheibe');
+      expect(secondUserSuggestions.globalSuggestions.single.label, isNull);
     },
   );
 
-  test(
-    'recordSelection keeps same-serving labels when later call has none',
-    () async {
-      final firestore = FakeFirebaseFirestore();
-      final repository = FirestoreGlobalFoodServingSuggestionRepository(
-        firestore: firestore,
-        currentUserId: 'user-1',
-      );
+  test('recordSelection stores a plain amount without a name: the last eaten '
+      'total replaces the one before, with its name', () async {
+    final firestore = FakeFirebaseFirestore();
+    final repository = FirestoreGlobalFoodServingSuggestionRepository(
+      firestore: firestore,
+      currentUserId: 'user-1',
+    );
 
-      await repository.recordSelection(
-        foodFingerprint: 'cheese__brand',
-        globalFoodItemId: 'off-cheese',
-        amount: 35,
-        unit: ConsumedUnit.grams,
-        label: 'Scheibe',
-        selectedAt: DateTime.parse('2026-04-10T10:00:00.000Z'),
-      );
-      await repository.recordSelection(
-        foodFingerprint: 'cheese__brand',
-        globalFoodItemId: 'off-cheese',
-        amount: 35,
-        unit: ConsumedUnit.grams,
-        selectedAt: DateTime.parse('2026-04-11T10:00:00.000Z'),
-      );
+    await repository.recordSelection(
+      foodFingerprint: 'cheese__brand',
+      globalFoodItemId: 'off-cheese',
+      amount: 35,
+      totalAmount: 35,
+      unit: ConsumedUnit.grams,
+      label: 'Scheibe',
+      selectedAt: DateTime.parse('2026-04-10T10:00:00.000Z'),
+    );
+    await repository.recordSelection(
+      foodFingerprint: 'cheese__brand',
+      globalFoodItemId: 'off-cheese',
+      amount: 35,
+      totalAmount: 35,
+      unit: ConsumedUnit.grams,
+      selectedAt: DateTime.parse('2026-04-11T10:00:00.000Z'),
+    );
 
-      final globalPrefSnapshot = await firestore
-          .collection(_usersCollection)
-          .doc('user-1')
-          .collection(_prefsCollection)
-          .doc('global_off-cheese')
-          .get();
-      final fingerprintPrefSnapshot = await firestore
-          .collection(_usersCollection)
-          .doc('user-1')
-          .collection(_prefsCollection)
-          .doc('fingerprint_cheese__brand')
-          .get();
+    final globalPrefSnapshot = await firestore
+        .collection(_usersCollection)
+        .doc('user-1')
+        .collection(_prefsCollection)
+        .doc('global_off-cheese')
+        .get();
+    final fingerprintPrefSnapshot = await firestore
+        .collection(_usersCollection)
+        .doc('user-1')
+        .collection(_prefsCollection)
+        .doc('fingerprint_cheese__brand')
+        .get();
 
-      expect(globalPrefSnapshot.data()!['label'], 'Scheibe');
-      expect(fingerprintPrefSnapshot.data()!['label'], 'Scheibe');
-    },
-  );
+    expect(globalPrefSnapshot.data()!['label'], isNull);
+    expect(fingerprintPrefSnapshot.data()!['label'], isNull);
+  });
 
   test('a private food keeps its serving to its user (#701)', () async {
     final firestore = FakeFirebaseFirestore();
@@ -322,6 +324,7 @@ void main() {
     await repository.recordSelection(
       foodFingerprint: 'eier_mit_speck',
       amount: 300,
+      totalAmount: 300,
       unit: ConsumedUnit.grams,
       selectedAt: DateTime.parse('2026-10-13T10:00:00.000Z'),
       share: false,
@@ -357,6 +360,7 @@ void main() {
         foodFingerprint: 'cheese__brand',
         globalFoodItemId: 'pending-cheese__brand',
         amount: 35,
+        totalAmount: 35,
         unit: ConsumedUnit.grams,
         label: 'Scheibe',
         selectedAt: DateTime.parse('2026-04-10T10:00:00.000Z'),
@@ -365,6 +369,7 @@ void main() {
         foodFingerprint: 'cheese__brand',
         globalFoodItemId: 'pending-cheese__brand',
         amount: 35,
+        totalAmount: 35,
         unit: ConsumedUnit.grams,
         selectedAt: DateTime.parse('2026-04-11T10:00:00.000Z'),
       );
@@ -390,11 +395,15 @@ void main() {
       );
 
       expect(sharedSnapshot.data()!['item_key'], 'fingerprint_cheese__brand');
-      expect(sharedSnapshot.data()!['label'], 'Scheibe');
-      expect(fingerprintPrefSnapshot.data()!['label'], 'Scheibe');
+      expect(sharedSnapshot.data()!['label'], isNull);
+      expect(
+        fingerprintPrefSnapshot.data()!['label'],
+        isNull,
+        reason: 'the last eaten amount of a plain amount has no name',
+      );
       expect(suggestions.globalSuggestions, hasLength(1));
       expect(suggestions.globalSuggestions.single.amount, 35);
-      expect(suggestions.globalSuggestions.single.label, 'Scheibe');
+      expect(suggestions.globalSuggestions.single.label, isNull);
     },
   );
 
@@ -411,6 +420,7 @@ void main() {
         foodFingerprint: 'cheese__brand',
         globalFoodItemId: 'pending-cheese__brand',
         amount: 27,
+        totalAmount: 27,
         unit: ConsumedUnit.grams,
         selectedAt: DateTime.parse('2026-04-10T10:00:00.000Z'),
       );
@@ -445,6 +455,7 @@ void main() {
         foodFingerprint: 'cheese__brand',
         globalFoodItemId: 'off-cheese',
         amount: 35,
+        totalAmount: 35,
         unit: ConsumedUnit.grams,
         label: 'Scheibe',
         selectedAt: DateTime.parse('2026-04-10T10:00:00.000Z'),
@@ -483,5 +494,223 @@ void main() {
     expect(globalPrefSnapshot.data()!['label'], 'Scheibe');
     expect(fingerprintPrefSnapshot.data()!['amount'], 35);
     expect(fingerprintPrefSnapshot.data()!['label'], 'Scheibe');
+  });
+
+  group('what I ate last time is a total with the name of its portion', () {
+    test('2x "Klein" of 90 g: 180 and the name for me, 90 shared', () async {
+      final firestore = FakeFirebaseFirestore();
+      final repository = FirestoreGlobalFoodServingSuggestionRepository(
+        firestore: firestore,
+        currentUserId: 'user-1',
+      );
+
+      await repository.recordSelection(
+        foodFingerprint: 'apfel',
+        globalFoodItemId: 'off-apfel',
+        amount: 90,
+        totalAmount: 180,
+        unit: ConsumedUnit.grams,
+        label: 'Klein',
+        selectedAt: DateTime.parse('2026-12-24T10:00:00.000Z'),
+      );
+
+      final prefs = firestore
+          .collection(_usersCollection)
+          .doc('user-1')
+          .collection(_prefsCollection);
+      for (final key in ['fingerprint_apfel', 'global_off-apfel']) {
+        final data = (await prefs.doc(key).get()).data()!;
+        expect(data['amount'], 180, reason: key);
+        expect(data['label'], 'Klein', reason: key);
+      }
+      final shared = await firestore.collection(_globalCollection).get();
+      expect(shared.docs.map((doc) => doc.id), ['global_off-apfel_g_90000']);
+      expect(shared.docs.single.data()['amount'], 90);
+      expect(shared.docs.single.data()['label'], isNull);
+      final votes = await firestore
+          .collection(_usersCollection)
+          .doc('user-1')
+          .collection(_votesCollection)
+          .get();
+      expect(votes.docs.single.data()['suggestion_id'], contains('_90000'));
+
+      final read = await repository.readSuggestions(
+        foodFingerprint: 'apfel',
+        globalFoodItemId: 'off-apfel',
+      );
+      expect(read.personalSuggestion?.amount, 180);
+      expect(read.personalSuggestion?.label, 'Klein');
+      expect(read.globalSuggestions.single.amount, 90);
+    });
+
+    test(
+      'a food I ate for myself shares nothing, but remembers the total',
+      () async {
+        final firestore = FakeFirebaseFirestore();
+        final repository = FirestoreGlobalFoodServingSuggestionRepository(
+          firestore: firestore,
+          currentUserId: 'user-1',
+        );
+        await repository.recordSelection(
+          foodFingerprint: 'apfel',
+          amount: 90,
+          totalAmount: 180,
+          unit: ConsumedUnit.grams,
+          label: 'Klein',
+          selectedAt: DateTime.parse('2026-12-24T10:00:00.000Z'),
+          share: false,
+        );
+        expect(
+          (await firestore.collection(_globalCollection).get()).docs,
+          isEmpty,
+        );
+        final read = await repository.readSuggestions(foodFingerprint: 'apfel');
+        expect(read.personalSuggestion?.amount, 180);
+      },
+    );
+  });
+
+  group('the portions I named', () {
+    FirestoreGlobalFoodServingSuggestionRepository repositoryFor(
+      FakeFirebaseFirestore firestore, {
+      String? user = 'user-1',
+    }) => FirestoreGlobalFoodServingSuggestionRepository(
+      firestore: firestore,
+      currentUserId: user,
+    );
+
+    final savedAt = DateTime.parse('2026-12-24T10:00:00.000Z');
+
+    Future<void> save(
+      FirestoreGlobalFoodServingSuggestionRepository repository,
+      String label,
+      double amount, {
+      String fingerprint = 'magerquark__milbona',
+    }) async {
+      await repository.saveOwnPortion(
+        foodFingerprint: fingerprint,
+        amount: amount,
+        unit: ConsumedUnit.grams,
+        label: label,
+        savedAt: savedAt,
+      );
+      // The page does not wait for the server, so the write lands later.
+      await pumpEventQueue();
+    }
+
+    test('saving one name twice leaves one portion, the later amount, and '
+        'writes nothing shared', () async {
+      final firestore = FakeFirebaseFirestore();
+      final repository = repositoryFor(firestore);
+
+      await save(repository, 'Schüssel', 250);
+      await save(repository, 'Schüssel', 300);
+
+      final read = await repository.readSuggestions(
+        foodFingerprint: 'magerquark__milbona',
+      );
+      expect(read.ownPortions, hasLength(1));
+      expect(read.ownPortions.single.label, 'Schüssel');
+      expect(read.ownPortions.single.amount, 300);
+      final mine = await firestore
+          .collection(_usersCollection)
+          .doc('user-1')
+          .collection(_prefsCollection)
+          .get();
+      expect(mine.docs, hasLength(1), reason: 'one document, not two');
+      expect(
+        (await firestore.collection(_globalCollection).get()).docs,
+        isEmpty,
+        reason: 'nothing shared',
+      );
+      expect(
+        (await firestore
+                .collection(_usersCollection)
+                .doc('user-1')
+                .collection(_votesCollection)
+                .get())
+            .docs,
+        isEmpty,
+        reason: 'no vote',
+      );
+    });
+
+    test('they are read back per food, the smallest first, apart from the '
+        'last eaten amount', () async {
+      final firestore = FakeFirebaseFirestore();
+      final repository = repositoryFor(firestore);
+      await save(repository, 'Schüssel', 250);
+      await save(repository, 'Löffel', 15);
+      await save(repository, 'Becher', 200, fingerprint: 'skyr__milbona');
+      await repository.recordSelection(
+        foodFingerprint: 'magerquark__milbona',
+        amount: 250,
+        totalAmount: 500,
+        unit: ConsumedUnit.grams,
+        label: 'Schüssel',
+        selectedAt: savedAt,
+      );
+
+      final read = await repository.readSuggestions(
+        foodFingerprint: 'magerquark__milbona',
+      );
+      expect(read.ownPortions.map((p) => (p.label, p.amount)), [
+        ('Löffel', 15),
+        ('Schüssel', 250),
+      ]);
+      expect(read.personalSuggestion?.amount, 500);
+      expect(read.personalSuggestion?.label, 'Schüssel');
+      final other = await repository.readSuggestions(
+        foodFingerprint: 'skyr__milbona',
+      );
+      expect(other.ownPortions.map((p) => p.label), ['Becher']);
+      expect(other.personalSuggestion, isNull);
+    });
+
+    test('only I see them: another user reads none', () async {
+      final firestore = FakeFirebaseFirestore();
+      await save(repositoryFor(firestore), 'Schüssel', 250);
+      final read = await repositoryFor(
+        firestore,
+        user: 'user-2',
+      ).readSuggestions(foodFingerprint: 'magerquark__milbona');
+      expect(read.ownPortions, isEmpty);
+    });
+
+    test(
+      'names with a slash and an umlaut are kept apart and come back',
+      () async {
+        final firestore = FakeFirebaseFirestore();
+        final repository = repositoryFor(firestore);
+        for (final (name, amount) in [
+          ('Ø 1/2 Scheibe', 20.0),
+          ('Ø 1', 40.0),
+          ('Löffel / Äpfel', 12.0),
+        ]) {
+          await save(repository, name, amount);
+        }
+
+        final read = await repository.readSuggestions(
+          foodFingerprint: 'magerquark__milbona',
+        );
+        expect(read.ownPortions.map((p) => (p.label, p.amount)), [
+          ('Löffel / Äpfel', 12),
+          ('Ø 1/2 Scheibe', 20),
+          ('Ø 1', 40),
+        ]);
+      },
+    );
+
+    test('signed out, saving throws and writes nothing', () async {
+      final firestore = FakeFirebaseFirestore();
+      await expectLater(
+        save(repositoryFor(firestore, user: null), 'Schüssel', 250),
+        throwsA(anything),
+      );
+      expect(
+        (await firestore.collection(_usersCollection).get()).docs,
+        isEmpty,
+      );
+    });
   });
 }

@@ -14,20 +14,22 @@ import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/calorie_entry_delete_result.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/prepared_meal_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_flow.dart';
+import 'package:yamt/features/inventory/presentation/prepared_meal_detail_flow.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_eat_flow.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_amount_ruler.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/data/'
     'shopping_shelf_choice_repository.dart';
@@ -42,15 +44,13 @@ import '../../../helpers/memory_app_preferences.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
+import 'eat_dock_handles.dart';
 
 /// A fixed "now" for every acceptance test.
 final acceptanceNow = DateTime(2026, 11, 25, 12);
 
 const _openKey = Key('inventory_acceptance_open_item');
 const _openMealKey = Key('inventory_acceptance_open_meal');
-
-/// The main button of the eat page, "Ins Tagebuch".
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
 
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;
 
@@ -129,6 +129,41 @@ class _FakeCommitStore implements InventoryCalorieEntryCommitStore {
   }) async => null;
 }
 
+/// The cooked-meal commit store of the app, as a fake: it saves the entry in
+/// the fake diary and takes the eaten portions out of the fake meal.
+class _FakeMealStore implements PreparedMealCalorieEntryCommitStore {
+  const new(this._meals, this._diary);
+
+  final FakePreparedMealRepository _meals;
+  final FakeCalorieLogRepository _diary;
+
+  @override
+  Future<bool> commitEntryAndPreparedMeal({required CalorieEntry entry}) async {
+    final stored = _meals.meals.where(
+      (meal) => meal.id == entry.bundleSourcePreparedMealId,
+    );
+    if (stored.isEmpty) return false;
+    final portions = entry.bundleConsumedPortions ?? 0;
+    if (!stored.first.allowsPortions(PreparedMealAction.eat, portions)) {
+      return false;
+    }
+    await _meals.save(
+      stored.first.withPortionsEaten(
+        portions,
+        at: entry.loggedAt,
+        eatenAt: entry.loggedAt,
+      ),
+    );
+    await _diary.saveEntry(entry);
+    return true;
+  }
+
+  @override
+  Future<CalorieEntryDeleteResult> deleteEntryAndRestorePreparedMeal({
+    required CalorieEntry entry,
+  }) async => const CalorieEntryDeleteResult.success(restoredToInventory: true);
+}
+
 /// What an acceptance test looks at after the app ran.
 class VorratAcceptance {
   const new _({
@@ -175,12 +210,13 @@ Future<VorratAcceptance> pumpVorrat(
   List<PreparedMeal> preparedMeals = const [],
   String? openMealId,
   List<CalorieEntry> existingPlans = const [],
+  List<CalorieEntry> diaryEntries = const [],
   Locale locale = const Locale('de'),
 }) async {
   final vorrat = FakeInventoryItemRepository(items);
   final shopping = FakeShoppingListRepository(initialItems: shoppingItems);
   final shelves = FakeShoppingShelfChoiceRepository();
-  final diary = FakeCalorieLogRepository();
+  final diary = FakeCalorieLogRepository(initialEntries: [...diaryEntries]);
   final plans = FakePlannedEntryRepository(plans: [...existingPlans]);
   final meals = FakePreparedMealRepository(meals: preparedMeals);
   final auth = _MockFirebaseAuth();
@@ -194,6 +230,9 @@ Future<VorratAcceptance> pumpVorrat(
       inventoryItemRepositoryProvider.overrideWithValue(vorrat),
       inventoryCalorieEntryCommitStoreProvider.overrideWithValue(
         _FakeCommitStore(vorrat, diary),
+      ),
+      preparedMealCalorieEntryCommitStoreProvider.overrideWithValue(
+        _FakeMealStore(meals, diary),
       ),
       calorieLogRepositoryProvider.overrideWithValue(diary),
       plannedEntryRepositoryProvider.overrideWithValue(plans),
@@ -231,6 +270,7 @@ Future<VorratAcceptance> pumpVorrat(
               onPressed: () => PreparedMealEatFlow.eat(
                 context: context,
                 meal: preparedMeals.firstWhere((meal) => meal.id == openMealId),
+                actions: PreparedMealDetailFlow.actions(context, ref),
               ),
               child: const Text('open meal'),
             ),
@@ -294,7 +334,7 @@ Future<void> openEatPage(WidgetTester tester, {int? grams}) async {
   await tester.tap(find.byKey(_openKey));
   await settle(tester);
   if (grams != null) {
-    await tester.enterText(find.byKey(EatAmountRuler.fieldKey), '$grams');
+    await dockEnterAmount(tester, '$grams');
     await settle(tester);
   }
 }
@@ -309,11 +349,10 @@ Future<void> openMealEatPage(WidgetTester tester) async {
 Future<void> eatGrams(WidgetTester tester, int grams) async {
   await tester.tap(find.byKey(_openKey));
   await settle(tester);
-  final field = find.byKey(EatAmountRuler.fieldKey);
-  expect(field, findsOneWidget, reason: 'the eat page has its amount field');
-  await tester.enterText(field, '$grams');
+  expectDock(tester);
+  await dockEnterAmount(tester, '$grams');
   await settle(tester);
-  final diaryButton = find.byKey(_confirmKey);
+  final diaryButton = find.byKey(eatDockMainButtonKey);
   expect(diaryButton, findsOneWidget, reason: 'the eat page has its button');
   await tester.ensureVisible(diaryButton);
   await tester.tap(diaryButton);

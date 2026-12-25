@@ -3,11 +3,12 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import 'collect_scenario.dart';
 import 'search_hub_scenario.dart';
 
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
-const _amountFieldKey = Key('eat_page_amount_field');
+const Key _confirmKey = eatDockMainButtonKey;
+const Key _amountFieldKey = eatDockNumberKey;
 const _diaryButtonKey = Key('eat_page_diary_button');
 
 void main() {
@@ -40,7 +41,7 @@ void main() {
     await settle(tester);
 
     expect(find.byKey(_amountFieldKey), findsOneWidget);
-    await tester.enterText(find.byKey(_amountFieldKey), '150');
+    await dockEnterAmount(tester, '150');
     await tester.pump(const Duration(milliseconds: 200));
     final confirm = find.byKey(_confirmKey).evaluate().isNotEmpty
         ? find.byKey(_confirmKey)
