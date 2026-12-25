@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_own_portions.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_state.dart';
 
 // Review 3 of #1062, R4: one portion name written two ways is one portion.
