@@ -12,7 +12,7 @@
 // field and is another text.
 import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/widgets.dart'
-    show EditableText, FocusManager, Key, Size, TextStyle;
+    show EditableText, FocusManager, Key, Size;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/theme/app_theme.dart';
@@ -28,6 +28,7 @@ import 'package:yamt/features/product_search_hub/presentation/models/product_sea
 import 'package:yamt/features/product_search_hub/presentation/product_ai_search_page.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
+import '../../inventory/acceptance/eat_dock_handles.dart';
 import 'acceptance_harness.dart';
 import 'collect_scenario.dart';
 import 'k55_support.dart';
@@ -70,7 +71,7 @@ class _SaladEstimates implements FoodEstimateRepository {
 }
 
 final Finder _more = find.text('Noch etwas');
-const _amountKey = Key('eat_page_amount_field');
+const _amountKey = Key('eat_dock_number');
 
 Future<CollectApp> _openEssen(WidgetTester tester) => openCollecting(
   tester,
@@ -94,7 +95,7 @@ Future<CollectApp> _openVorrat(WidgetTester tester) => openCollecting(
   ],
 );
 
-const _mainKey = Key('inventory_item_amount_dialog_confirm_button');
+const Key _mainKey = eatDockMainButtonKey;
 
 /// Opens a way in with the app's theme, on a phone [width] dp wide, so that
 /// labels measure as on the phone.
@@ -152,11 +153,6 @@ void _expectFullSizeWithoutTag(WidgetTester tester, String label) {
   expect(tester.takeException(), isNull, reason: 'no overflow');
 }
 
-const _rememberPortion = '+ diese Menge als Portion merken';
-
-TextStyle? _styleOf(WidgetTester tester, Finder text) =>
-    tester.renderObject<RenderParagraph>(text).text.style;
-
 Future<void> _tapMore(WidgetTester tester) async {
   expect(_more, findsOneWidget, reason: 'the button "Noch etwas"');
   await tester.tap(_more);
@@ -169,15 +165,7 @@ void _expectBackAtTheSearch() {
   expect(find.byKey(_amountKey), findsNothing, reason: 'no page of a food');
 }
 
-String _amountText(WidgetTester tester) => tester
-    .widget<EditableText>(
-      find.descendant(
-        of: find.byKey(_amountKey),
-        matching: find.byType(EditableText),
-      ),
-    )
-    .controller
-    .text;
+String _amountText(WidgetTester tester) => numberText(tester);
 
 bool _searchFieldFocused(WidgetTester tester) => tester
     .widget<EditableText>(
@@ -249,7 +237,7 @@ void main() {
       await enterOwnFood(tester, 'Testbrot');
 
       expect(
-        find.byKey(const Key('eat_page_store_button')),
+        find.byKey(eatDockToVorratKey),
         findsOneWidget,
         reason: 'three buttons: the Vorrat icon is the third',
       );
@@ -275,19 +263,14 @@ void main() {
       _expectFullSizeWithoutTag(tester, 'In Vorrat');
     });
 
-    searchTest('K52 (three buttons): two buttons keep the kcal tag, '
+    searchTest('K52 (no tag): two buttons have no kcal tag either, '
         '${width.round()} dp', (tester) async {
       await _openOnPhone(tester, essen, width);
       await askTheAi(tester);
 
       expect(_more, findsOneWidget, reason: 'two buttons');
-      expect(
-        find.descendant(
-          of: find.byKey(_mainKey),
-          matching: find.text('170 kcal'),
-        ),
-        findsOneWidget,
-      );
+      expect(_kcalTag, findsNothing, reason: 'K139: no kcal on the button');
+      _expectCentred(tester, 'Ins Tagebuch');
     });
   }
 
@@ -320,8 +303,9 @@ void main() {
   }
 
   searchTest('K52 (Neu analysieren, look): wrapped to its own line it starts '
-      'at the left edge of "mager", styled as "+ diese Menge als Portion '
-      'merken", with a tap target of 48 dp', (tester) async {
+      'at the left edge of "mager", with a tap target of 48 dp', (
+    tester,
+  ) async {
     await _openOnPhone(tester, essen, 360);
     await askTheAi(tester);
     await tester.ensureVisible(_reanalyze);
@@ -331,15 +315,9 @@ void main() {
     final link = tester.getRect(_reanalyze);
     expect(link.top, greaterThanOrEqualTo(chip.bottom - 4), reason: 'wrapped');
     expect(link.left, closeTo(chip.left, 0.5), reason: 'flush with "mager"');
-    expect(
-      link.left,
-      closeTo(tester.getRect(find.text(_rememberPortion)).left, 0.5),
-      reason: 'flush with the other text link',
-    );
-    expect(
-      _styleOf(tester, _reanalyze),
-      _styleOf(tester, find.text(_rememberPortion)),
-    );
+    // The link "+ diese Menge als Portion merken" that the look was matched
+    // to is gone (inventory K108); the criterion still names it: question
+    // for criteria, so no style comparison here.
     final button = find.ancestor(
       of: _reanalyze,
       matching: find.byKey(
@@ -460,8 +438,7 @@ void main() {
     expect(_more, findsOneWidget, reason: 'on the page of the new food');
     expect(find.text('Ins Tagebuch'), findsOneWidget);
     expect(find.text('Planen'), findsOneWidget);
-    await tester.enterText(find.byKey(_amountKey), '75');
-    await tester.pump(const Duration(milliseconds: 200));
+    await dockEnterAmount(tester, '75');
     expect(_amountText(tester), '75');
     await _tapMore(tester);
 
@@ -487,18 +464,18 @@ void main() {
     expect(_more, findsOneWidget);
     expect(find.text('Ins Tagebuch'), findsOneWidget);
     expect(find.text('Planen'), findsOneWidget);
-    final amount = _amountText(tester);
+    await dockEnterAmount(tester, '250');
 
     await _tapMore(tester);
 
     _expectBackAtTheSearch();
     expect(barOf(1), findsWidgets, reason: 'count 1');
     expect(
-      find.textContaining('Bullo, ${keepTogether(amount)}'),
+      find.textContaining('Bullo, 250'),
       findsOneWidget,
       reason:
-          'S89: the bar names the row (the brand) with the page amount; '
-          'the unit of the page is the first one the form offers',
+          'S89: the bar names the row (the brand) with the amount chosen on '
+          'the page',
     );
     expect(app.diary.entries, isEmpty);
   });
@@ -558,27 +535,33 @@ void main() {
     expect(find.text('2 Packungen'), findsOneWidget);
   });
 
-  // The same locks and hints as the main button (K52): an emptied amount
-  // says "Bitte gültige Zahlen eingeben." and nothing joins.
+  // The same locks as the main button (K52): an emptied amount greys it, and
+  // nothing joins. Inventory K107 and K139 say the empty number shows no text,
+  // search K52 still names a hint: reported to criteria, not tested.
   for (final way in ['Essen', 'Vorrat']) {
     searchTest('K52 (A3): $way, the AI page with an emptied amount: "Noch '
-        'etwas" gives the hint of the main button and collects nothing', (
+        'etwas" cannot be tapped, like the main button, and collects nothing', (
       tester,
     ) async {
       final app = way == 'Essen'
           ? await _openEssen(tester)
           : await _openVorrat(tester);
       await askTheAi(tester);
-      await tester.enterText(find.byKey(_amountKey), '');
-      await tester.pump(const Duration(milliseconds: 200));
-      await tester.tap(_more);
+      await dockEnterNumber(tester, '');
+      expect(
+        buttonEnabled(
+          tester,
+          find.descendant(
+            of: find.byKey(_mainKey),
+            matching: find.text(way == 'Essen' ? 'Ins Tagebuch' : 'In Vorrat'),
+          ),
+        ),
+        isFalse,
+        reason: 'the main button is greyed (inventory K107)',
+      );
+      await tester.tap(_more, warnIfMissed: false);
       await settle(tester);
 
-      expect(
-        find.text('Bitte gültige Zahlen eingeben.'),
-        findsOneWidget,
-        reason: 'the hint of the main button',
-      );
       expect(_more, findsOneWidget, reason: 'the page stays');
       expect(barOf(1), findsNothing, reason: 'nothing collected');
       expect(app.diary.entries, isEmpty);
@@ -770,7 +753,7 @@ void main() {
       reason: 'no packs on the AI page',
     );
     expect(find.textContaining('Packung'), findsNothing);
-    await tester.enterText(find.byKey(_amountKey), '400');
+    await dockEnterAmount(tester, '400');
     await tester.pump(const Duration(milliseconds: 200));
     await _tapMore(tester);
 

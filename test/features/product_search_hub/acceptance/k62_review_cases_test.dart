@@ -48,7 +48,7 @@ void main() {
 
     final amount = find.byKey(eatDockNumberKey);
     expect(amount, findsOneWidget, reason: 'the page of the food');
-    // The wheel is gone (K101): the number counts the pieces, the field names
+    // The wheel is gone (K149): the number counts the pieces, the field names
     // the piece and its weight.
     expect(numberText(tester), '1,6', reason: 'the count of pieces');
     expect(portionFieldText(tester), contains('(125 g)'));
