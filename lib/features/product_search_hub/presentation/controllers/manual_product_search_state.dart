@@ -135,13 +135,6 @@ class InventoryReceiptManualProductState {
   bool get hasPackageWeightInput =>
       parseManualProductDouble(weightAmount) != null;
 
-  /// Whether the name, the unit, and every value of the EU nutrition label
-  /// are filled in.
-  bool get hasRequiredFields =>
-      normalizeManualProductText(nameText) != null &&
-      selectedWeightUnit != null &&
-      hasMandatoryNutrition;
-
   /// Whether the seven values of the EU nutrition label are filled in:
   /// energy, fat, saturates, carbohydrate, sugars, protein, and salt.
   bool get hasMandatoryNutrition => [

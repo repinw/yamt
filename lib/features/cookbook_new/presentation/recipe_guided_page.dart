@@ -36,9 +36,6 @@ class RecipeGuidedPage extends ConsumerStatefulWidget {
   /// Key of the close and back button.
   static const leaveKey = ValueKey<String>('recipe-guided-leave');
 
-  /// Key of the progress bar under the title.
-  static const ValueKey<String> progressKey = RecipeGuidedProgress.barKey;
-
   /// Key of the main button.
   static const nextKey = ValueKey<String>('recipe-guided-next');
 

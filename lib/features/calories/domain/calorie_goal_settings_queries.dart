@@ -123,16 +123,6 @@ extension CalorieGoalSettingsQueries on CalorieGoalSettings {
     return entry;
   }
 
-  /// Whether the day is a consequence-free practice day for an active goal.
-  bool isGoalPracticeDay(DateTime day) {
-    final normalizedDay = normalizeLocalDay(day);
-    final entry = goalEntryForDay(normalizedDay);
-    if (entry?.hasGoal != true) {
-      return nextGoalStartAfterDay(normalizedDay) != null;
-    }
-    return entry!.effectiveCountingStartDate.isAfter(normalizedDay);
-  }
-
   /// Next official counting start after day.
   DateTime? nextGoalStartAfterDay(DateTime day) {
     final normalizedDay = normalizeLocalDay(day);
@@ -188,46 +178,5 @@ extension CalorieGoalSettingsQueries on CalorieGoalSettings {
     return nextGoalStartAfterDay(normalizedDay) == null
         ? defaultDailyCalorieGoalKcal
         : 0.0;
-  }
-
-  /// Balance start for window.
-  DateTime balanceStartForWindow(Iterable<DateTime> days) {
-    final normalizedDays = days.map(normalizeLocalDay).toList(growable: false)
-      ..sort();
-    if (normalizedDays.isEmpty) {
-      return normalizeLocalDay(DateTime.now());
-    }
-    final windowStart = normalizedDays.first;
-    final windowEnd = normalizedDays.last;
-    final latestChange = _latestChangeInWindow(windowStart, windowEnd);
-    if (latestChange != null) {
-      return latestChange;
-    }
-    final activeEntryAtWindowEnd = countingGoalEntryForDay(windowEnd);
-    if (activeEntryAtWindowEnd?.hasGoal == true) {
-      return windowStart;
-    }
-    return nextGoalStartAfterDay(windowEnd) ?? windowStart;
-  }
-
-  DateTime? _latestChangeInWindow(DateTime windowStart, DateTime windowEnd) {
-    DateTime? latest;
-    for (final entry in sortedGoalHistory) {
-      if (entry.effectiveDate.isBefore(windowStart)) {
-        continue;
-      }
-      if (entry.effectiveDate.isAfter(windowEnd)) {
-        break;
-      }
-      if (entry.isWeeklyCheckIn) {
-        continue;
-      }
-      final counting = entry.effectiveCountingStartDate;
-      if (counting.isBefore(windowStart) || counting.isAfter(windowEnd)) {
-        continue;
-      }
-      latest = counting;
-    }
-    return latest;
   }
 }

@@ -87,24 +87,6 @@ extension CalorieGoalSettingsHistoryMutations on CalorieGoalSettings {
     return filtered..sort(_compareGoalEntries);
   }
 
-  /// Removes the latest non-weekly-check-in goal entry.
-  CalorieGoalSettings withoutLatestGoalEntry() {
-    final history = sortedGoalHistory;
-    final latestGoalIndex = history.lastIndexWhere((entry) => entry.hasGoal);
-    if (latestGoalIndex < 0) return this;
-
-    final nextHistory = List<CalorieGoalHistoryEntry>.from(history)
-      ..removeAt(latestGoalIndex);
-    final prevIdx = nextHistory.lastIndexWhere((entry) => entry.hasGoal);
-    final previousGoal = prevIdx >= 0 ? nextHistory[prevIdx] : null;
-
-    return copyWith(
-      dailyKcalGoal: previousGoal?.dailyKcalGoal,
-      calculatorProfile: previousGoal?.calculatorProfile,
-      goalHistory: List<CalorieGoalHistoryEntry>.unmodifiable(nextHistory),
-    );
-  }
-
   /// Whether [day] was marked as a skipped intake day.
   bool isSkippedIntakeDay(DateTime day) {
     return skippedIntakeDayKeys.contains(localDayKey(day));

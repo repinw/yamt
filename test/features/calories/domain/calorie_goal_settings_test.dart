@@ -89,56 +89,7 @@ void main() {
     expect(snapshot?.baseGoalKcal, 2100);
   });
 
-  test('detects only future-start practice days', () {
-    final today = DateTime(2026, 4, 24);
-    final tomorrow = DateTime(2026, 4, 25);
-    const emptySettings = CalorieGoalSettings.empty();
-    final futureStartSettings = CalorieGoalSettings.single(
-      dailyKcalGoal: 2100,
-      calculatorProfile: null,
-      effectiveDate: today,
-      countingStartDate: tomorrow,
-      source: CalorieGoalSource.calculator,
-    );
-    final futureEffectiveStartSettings = CalorieGoalSettings.single(
-      dailyKcalGoal: 2100,
-      calculatorProfile: null,
-      effectiveDate: tomorrow,
-      countingStartDate: tomorrow,
-      source: CalorieGoalSource.calculator,
-    );
-    final partialStartSettings = CalorieGoalSettings.single(
-      dailyKcalGoal: 2100,
-      calculatorProfile: null,
-      effectiveDate: DateTime(2026, 4, 24, 18),
-      source: CalorieGoalSource.calculator,
-    );
-    final weeklyCheckInSettings = CalorieGoalSettings.single(
-      dailyKcalGoal: 2100,
-      calculatorProfile: null,
-      effectiveDate: DateTime(2026, 4, 24, 18),
-      source: CalorieGoalSource.weeklyCheckIn,
-    );
-    final noGoalSettings = CalorieGoalSettings.single(
-      dailyKcalGoal: null,
-      calculatorProfile: null,
-      effectiveDate: today,
-      countingStartDate: tomorrow,
-      source: CalorieGoalSource.calculator,
-    );
-
-    expect(emptySettings.isGoalPracticeDay(today), isFalse);
-    expect(noGoalSettings.isGoalPracticeDay(today), isFalse);
-    expect(futureStartSettings.isGoalPracticeDay(today), isTrue);
-    expect(futureStartSettings.isGoalPracticeDay(tomorrow), isFalse);
-    expect(futureEffectiveStartSettings.isGoalPracticeDay(today), isTrue);
-    expect(futureEffectiveStartSettings.isGoalPracticeDay(tomorrow), isFalse);
-    expect(partialStartSettings.isGoalPracticeDay(today), isFalse);
-    expect(partialStartSettings.isGoalPracticeDay(tomorrow), isFalse);
-    expect(weeklyCheckInSettings.isGoalPracticeDay(today), isFalse);
-  });
-
-  test('resolves goal history by day and resets balance on latest change', () {
+  test('resolves goal history by day', () {
     final settings = const CalorieGoalSettings.empty()
         .applyGoalChange(
           changedAt: DateTime(2026, 2, 20, 8),
@@ -153,16 +104,6 @@ void main() {
 
     expect(settings.goalKcalForDay(DateTime(2026, 2, 23)), 2400);
     expect(settings.goalKcalForDay(DateTime(2026, 2, 24)), 1800);
-    expect(
-      settings.balanceStartForWindow(<DateTime>[
-        DateTime(2026, 2, 21),
-        DateTime(2026, 2, 22),
-        DateTime(2026, 2, 23),
-        DateTime(2026, 2, 24),
-        DateTime(2026, 2, 25),
-      ]),
-      DateTime(2026, 2, 24),
-    );
   });
 
   test(
@@ -194,26 +135,6 @@ void main() {
     },
   );
 
-  test('withoutLatestGoalEntry removes the active goal entry', () {
-    final settings = const CalorieGoalSettings.empty()
-        .applyGoalChange(
-          changedAt: DateTime(2026, 2, 20, 8),
-          dailyKcalGoal: 2400,
-          calculatorProfile: null,
-        )
-        .applyGoalChange(
-          changedAt: DateTime(2026, 2, 24, 9),
-          dailyKcalGoal: 1800,
-          calculatorProfile: null,
-        )
-        .withoutLatestGoalEntry();
-
-    expect(settings.dailyKcalGoal, 2400);
-    expect(settings.goalHistory, hasLength(1));
-    expect(settings.goalKcalForDay(DateTime(2026, 2, 23)), 2400);
-    expect(settings.goalKcalForDay(DateTime(2026, 2, 25)), 2400);
-  });
-
   test('future goal start keeps earlier days goal-free', () {
     final settings = const CalorieGoalSettings.empty().applyGoalChange(
       changedAt: DateTime(2026, 2, 24, 6),
@@ -223,18 +144,6 @@ void main() {
 
     expect(settings.goalKcalForDay(DateTime(2026, 2, 23)), 0);
     expect(settings.goalKcalForDay(DateTime(2026, 2, 24)), 2100);
-    expect(
-      settings.balanceStartForWindow(<DateTime>[
-        DateTime(2026, 2, 17),
-        DateTime(2026, 2, 18),
-        DateTime(2026, 2, 19),
-        DateTime(2026, 2, 20),
-        DateTime(2026, 2, 21),
-        DateTime(2026, 2, 22),
-        DateTime(2026, 2, 23),
-      ]),
-      DateTime(2026, 2, 24),
-    );
   });
 
   test('spontaneous training day gets one session more and leaves the other '

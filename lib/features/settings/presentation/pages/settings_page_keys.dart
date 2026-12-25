@@ -8,9 +8,6 @@ abstract final class SettingsPageKeys {
   /// Household navigation row.
   static const householdTile = ValueKey<String>('settings-household-tile');
 
-  /// Account navigation row.
-  static const accountTile = ValueKey<String>('settings-account-tile');
-
   /// Health connection row.
   static const healthConnectTile = ValueKey<String>(
     'settings-health-connect-tile',

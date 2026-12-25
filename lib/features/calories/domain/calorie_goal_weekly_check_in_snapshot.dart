@@ -91,9 +91,6 @@ class CalorieGoalWeeklyCheckInSnapshot {
   /// Whether inputs changed after this snapshot was saved.
   bool get isInputDirty => invalidatedAt != null;
 
-  /// Whether this snapshot can seed later weekly calculations directly.
-  bool get isInputTrusted => inputHash != null && !isInputDirty;
-
   /// Copy with.
   CalorieGoalWeeklyCheckInSnapshot copyWith({
     Object? inputHash = _keepValue,

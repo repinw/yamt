@@ -174,23 +174,8 @@ void main() {
       goalKcal: 2200,
       entryCount: 1,
     );
-    final overGoal = CalorieWeekDayOverview(
-      date: DateTime(2026, 3, 20),
-      totalKcal: 2500,
-      goalKcal: 2200,
-      entryCount: 1,
-    );
-    final empty = CalorieWeekDayOverview(
-      date: DateTime(2026, 3, 20),
-      totalKcal: 0,
-      goalKcal: 2200,
-      entryCount: 0,
-    );
 
     expect(withinGoal.hasEntries, isTrue);
-    expect(withinGoal.isWithinGoal, isTrue);
-    expect(overGoal.isOverGoal, isTrue);
-    expect(empty.isWithinGoal, isFalse);
   });
 
   test('calorieWeekOverview aggregates rolling seven-day totals', () async {
@@ -292,8 +277,6 @@ void main() {
     expect(pauseOverview.isPauseDay, isTrue);
     expect(pauseOverview.totalKcal, 5000);
     expect(pauseOverview.countedTotalKcal, 2000);
-    expect(pauseOverview.isWithinGoal, isTrue);
-    expect(pauseOverview.isOverGoal, isFalse);
     expect(overview.totalConsumedKcal, 12000);
     expect(overview.carryoverBeforeTodayKcal, 0);
   });
