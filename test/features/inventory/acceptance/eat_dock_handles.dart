@@ -1,4 +1,4 @@
-// The handles of the new eat page (#1062, K101 to K119 and diary AM1 to
+// The handles of the new eat page (#1062, K102 to K119, K149 and diary AM1 to
 // AM5). The criteria name texts, so the tests read texts wherever they can.
 // These keys are the only ones the tests need; the builder uses exactly them.
 import 'package:flutter_test/flutter_test.dart';
@@ -298,7 +298,7 @@ Future<void> tapMain(WidgetTester tester) async {
   await dockSettle(tester);
 }
 
-/// The ruler, count wheel and the other things K101 removes, as keys and
+/// The ruler, count wheel and the other things K149 removes, as keys and
 /// texts that exist today.
 const removedKeys = <Key>[
   Key('eat_page_amount_slider'),
@@ -313,7 +313,7 @@ const removedKeys = <Key>[
   Key('eat_page_remember_portion'),
 ];
 
-/// The texts K101 removes.
+/// The texts K149 removes.
 const removedTexts = <String>[
   '+ diese Menge als Portion merken',
   '+ als Stückgröße merken',

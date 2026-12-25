@@ -1145,7 +1145,7 @@ void main() {
       find.byKey(InventoryHomeShellTopChrome.confirmSelectionKey),
     );
 
-    expect(find.byKey(const Key('eat_page_amount_field')), findsNothing);
+    expect(find.byKey(const Key('eat_dock_number')), findsNothing);
     expect(find.text('Milk + Oats + Rice'), findsOneWidget);
     expect(find.text('100 g'), findsNWidgets(2));
     expect(find.byKey(EatMealTable.tableKey), findsOneWidget);

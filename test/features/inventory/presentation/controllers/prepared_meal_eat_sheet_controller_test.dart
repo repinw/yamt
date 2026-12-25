@@ -308,7 +308,6 @@ void main() {
       final state = container.read(provider);
       expect(state.amountText, '1');
       expect(state.mode, PreparedMealEatAmountMode.portions);
-      expect(state.hasAmountError, isFalse);
     });
 
     test('leaves the grams mode and the amount in grams', () {
@@ -325,16 +324,15 @@ void main() {
       expect(state.amountText, '1');
     });
 
-    test('clears the error of an amount that was too large', () {
+    test('takes back an amount that was too large', () {
       final (:container, :provider) = _setUp(_meal());
       final controller = container.read(provider.notifier)..setAmountText('9');
-      expect(controller.submit(), isNull);
-      expect(container.read(provider).hasAmountError, isTrue);
+      expect(controller.submit(), isNull, reason: '9 is more than is left');
 
       controller.resetAmount();
 
-      expect(container.read(provider).hasAmountError, isFalse);
       expect(container.read(provider).amountText, '1');
+      expect(controller.submit(), isNotNull, reason: '1 portion is fine');
     });
 
     test('starts with the portions left when less than 1 is left', () {

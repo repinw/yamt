@@ -14,7 +14,7 @@ import 'round2_harness.dart';
 import 'round3_harness.dart';
 import 'search_hub_scenario.dart';
 
-const _eatPageKey = Key('eat_page_amount_field');
+const _eatPageKey = Key('eat_dock_number');
 const _code = '4012345678901';
 const _stockConfirmKey = Key('inventory_stock_add_confirm');
 
@@ -58,7 +58,7 @@ Future<void> _ownFoodWithCode(WidgetTester tester, String code) async {
 /// Closes the page of the food by the phone's back ([byBack]) or by its X.
 Future<void> _closePage(WidgetTester tester, {required bool byBack}) async {
   if (byBack) {
-    await phoneBack(tester);
+    await backOutOfFoodPage(tester);
     return;
   }
   final close = find.descendant(
@@ -98,14 +98,14 @@ void main() {
   ) async {
     final app = await openRound3(tester, essenSnack);
     await enterOwnFood(tester, 'Testbrot');
-    await phoneBack(tester);
+    await backOutOfFoodPage(tester);
 
     await tester.tap(find.byKey(formSaveKey));
     await settle(tester);
     expect(find.byType(AlertDialog), findsNothing, reason: 'no question');
     expect(find.byKey(_eatPageKey), findsOneWidget, reason: 'the page again');
 
-    await phoneBack(tester);
+    await backOutOfFoodPage(tester);
     expect(_hatKeinenChosen(tester), isTrue, reason: 'still chosen, round 2');
     await tester.tap(find.byKey(formSaveKey));
     await settle(tester);
@@ -122,7 +122,7 @@ void main() {
   ) async {
     final app = await openRound3(tester, ways['Vorrat']!);
     await enterOwnFood(tester, 'Testbrot');
-    await phoneBack(tester);
+    await backOutOfFoodPage(tester);
 
     expect(find.byKey(formNameKey), findsOneWidget, reason: 'the form');
     expect(_hatKeinenChosen(tester), isTrue, reason: '"Hat keinen" chosen');
@@ -141,7 +141,7 @@ void main() {
     await openRound3(tester, essenSnack);
     await _ownFoodWithCode(tester, _code);
     expect(find.byKey(_eatPageKey), findsOneWidget, reason: 'the page');
-    await phoneBack(tester);
+    await backOutOfFoodPage(tester);
 
     expect(fieldText(tester, 'receipt_review_manual_barcode_field'), _code);
     expect(_hatKeinenChosen(tester), isFalse, reason: 'not "Hat keinen"');

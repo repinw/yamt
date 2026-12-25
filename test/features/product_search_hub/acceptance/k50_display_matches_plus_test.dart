@@ -426,7 +426,7 @@ void main() {
       await tester.tap(plusOf('Brötchen'));
       await settle(tester);
       expect(
-        find.byKey(const Key('eat_page_amount_field')),
+        find.byKey(const Key('eat_dock_number')),
         findsOneWidget,
         reason: 'the plus opens the page of the food',
       );
