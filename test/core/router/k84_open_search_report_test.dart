@@ -19,8 +19,10 @@ import 'package:yamt/features/onboarding/provider/'
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 
+import '../../features/inventory/acceptance/eat_dock_handles.dart'
+    show eatDockNumberKey;
 import '../../features/product_search_hub/acceptance/collect_scenario.dart'
-    show backOutOfFoodPage, barOf, collect, essen, openList, phoneBack, settle;
+    show barOf, collect, essen, openList, phoneBack, settle;
 import '../../features/product_search_hub/acceptance/generic_scenario.dart'
     show serverApfel, serverWith;
 import '../../features/product_search_hub/acceptance/replace_sheet_support.dart'
@@ -34,6 +36,8 @@ import '../../features/product_search_hub/acceptance/search_hub_scenario.dart'
         searchTest,
         typeSearch,
         vorratFood;
+import '../../helpers/system_back_test_utils.dart'
+    show closeTestKeyboard, openTestKeyboard;
 import 'open_pages_router_support.dart';
 
 InventoryItem _banane() =>
@@ -145,10 +149,18 @@ void main() {
       await settle(tester);
       expect(find.byKey(searchFieldKey), findsNothing, reason: 'a page opened');
 
+      await openTestKeyboard(tester);
       await sendReport(tester, app, report);
       // The eat page opens with the keyboard on the number: the first back
       // closes only the keyboard, a second one leaves the page (K104).
-      await backOutOfFoodPage(tester);
+      await phoneBack(tester);
+      expect(
+        find.byKey(eatDockNumberKey),
+        findsOneWidget,
+        reason: 'the first back only closes the keyboard',
+      );
+      await closeTestKeyboard(tester);
+      await phoneBack(tester);
 
       expect(find.byKey(searchFieldKey), findsOneWidget);
       expect(find.text('Vorrat auffüllen'), findsNothing);

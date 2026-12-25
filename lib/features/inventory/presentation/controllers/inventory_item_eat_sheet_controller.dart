@@ -184,6 +184,24 @@ class InventoryItemEatSheetController
     return true;
   }
 
+  /// Goes back to the amount the page starts with, without an inedible part,
+  /// when what is entered cannot be saved: for a food that leaves a meal, so
+  /// that input nobody sees does not block the meal.
+  void restartUnsavableInput() {
+    if (inventoryItemEatErrors(state).isEmpty) return;
+    state = withStartAmount(
+      withLearned(
+        state.copyWith(
+          didEditAmount: false,
+          inedibleAmountText: '',
+          errors: const {},
+        ),
+        state.learned,
+      ),
+      initialInventoryAmount,
+    );
+  }
+
   /// Sets the inedible amount field text.
   void setInedibleAmountText(String text) {
     state = state.copyWith(

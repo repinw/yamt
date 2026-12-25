@@ -218,7 +218,10 @@ class _InventoryItemHubPageState extends ConsumerState<InventoryItemHubPage> {
               child: EatCombineSection(
                 hubItem: _item,
                 includesHubItem: includesHub,
-                onRemoveHubItem: () => setState(() => _hubRemoved = true),
+                onRemoveHubItem: () {
+                  ref.read(_sheet.notifier).restartUnsavableInput();
+                  setState(() => _hubRemoved = true);
+                },
               ),
             ),
           // Portions are set in the meal's "Gekocht" step.

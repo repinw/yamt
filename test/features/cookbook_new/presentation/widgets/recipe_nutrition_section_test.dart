@@ -11,7 +11,6 @@ import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-import '../../../../helpers/look_text_checks.dart';
 import '../../../../support/prepared_meal_test_data.dart';
 
 const _lines = ['200 g Pasta', '100 g Tomaten'];
@@ -95,7 +94,7 @@ void main() {
     await tester.tap(toggle);
     await tester.pump();
     expect(label, findsOneWidget);
-    expect(paragraphOf('1 Portion · geschätzt'), findsOneWidget);
+    expect(_header('1 Portion · geschätzt'), findsOneWidget);
 
     await tester.tap(toggle);
     await tester.pump();
@@ -140,3 +139,16 @@ void main() {
     expect(find.text('Nährwerte im Detail'), findsNothing);
   });
 }
+
+/// The table header that reads [text], whether its two parts stand on one
+/// line or break at the dot, with its numbers kept to their units.
+Finder _header(String text) => find.byWidgetPredicate(
+  (widget) =>
+      widget is RichText &&
+      widget.text
+              .toPlainText()
+              .replaceAll('\u00A0', ' ')
+              .replaceAll('\n', ' · ') ==
+          text,
+  description: 'a header "$text"',
+);

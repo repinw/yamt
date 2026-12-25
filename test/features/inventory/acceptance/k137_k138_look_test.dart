@@ -92,10 +92,26 @@ void main() {
 
     testWidgets('K138: system back', (tester) async {
       await typedBanane(tester);
+      await openTestKeyboard(tester);
       await pressSystemBack(tester);
       await dockSettle(tester);
       expect(find.byKey(eatDockKey), findsOneWidget, reason: 'page stays');
       expectAtRest(tester);
+    });
+
+    testWidgets('K138: system back with a hardware keyboard (the number has '
+        'the focus, no keyboard on screen): the first back leaves the page', (
+      tester,
+    ) async {
+      await typedBanane(tester);
+      expect(
+        tester.view.viewInsets.bottom,
+        0,
+        reason: 'no keyboard on screen',
+      );
+      await pressSystemBack(tester);
+      await dockSettle(tester);
+      expect(find.byKey(eatDockKey), findsNothing, reason: 'the page is left');
     });
 
     testWidgets('K138: a tap on the page outside the fields', (tester) async {

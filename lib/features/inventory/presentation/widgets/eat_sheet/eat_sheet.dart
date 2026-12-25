@@ -73,6 +73,7 @@ Future<T?> pushEatPage<T>(
   Route<T> route,
 ) async {
   final navigator = Navigator.of(context, rootNavigator: true);
+  final caller = ModalRoute.of(context);
   // Held while the page is open, so the page finds what was read.
   final learned = ProviderScope.containerOf(
     context,
@@ -91,7 +92,10 @@ Future<T?> pushEatPage<T>(
         ..remove()
         ..dispose();
     }
-    if (!navigator.mounted) return null;
+    // No eat page opens after its caller is gone. A page that was left is
+    // still mounted while it slides away, but its route is no longer active.
+    if (!context.mounted || !navigator.mounted) return null;
+    if (!(caller?.isActive ?? true)) return null;
     return await navigator.push<T>(route);
   } finally {
     learned.close();
