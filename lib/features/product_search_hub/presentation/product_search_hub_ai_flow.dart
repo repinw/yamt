@@ -7,6 +7,8 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
+    'product_ai_search_page.dart';
+import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_quick_eat_config.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'manual_product_search_page_route.dart';
@@ -32,6 +34,29 @@ Future<InventoryReceiptManualProductResult?> openProductSearchHubAiFlow({
       quickEatConfig: productSearchHubQuickEatConfig(args, collects: collects),
     ),
   );
+  return result == null ? null : productSearchHubAiResult(result);
+}
+
+/// Opens the AI page over the caller, for a picker that stays open below it,
+/// under [pageKey]. Returns the food it gives, `null` when the cook leaves it.
+Future<InventoryReceiptManualProductResult?> pushProductSearchHubAiPage({
+  required BuildContext context,
+  required InventoryItem draftItem,
+  required ProductSearchHubRouteArgs args,
+  required Key pageKey,
+}) async {
+  final result = await Navigator.of(context, rootNavigator: true)
+      .push<ManualProductAiSearchResult>(
+        MaterialPageRoute<ManualProductAiSearchResult>(
+          builder: (context) => ManualProductAiSearchPage(
+            key: pageKey,
+            item: draftItem,
+            quickEatConfig: productSearchHubQuickEatConfig(args),
+            initialAction: args.initialManualProductAction,
+            onResult: (result) => Navigator.of(context).pop(result),
+          ),
+        ),
+      );
   return result == null ? null : productSearchHubAiResult(result);
 }
 

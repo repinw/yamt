@@ -18,6 +18,7 @@ class ProductSearchRowName extends StatelessWidget {
     required this.stock,
     required this.width,
     required this.minHeight,
+    this.stockColor,
     super.key,
   });
 
@@ -33,6 +34,9 @@ class ProductSearchRowName extends StatelessWidget {
   /// The least height of the line, which centres its text.
   final double minHeight;
 
+  /// The colour of [stock]; `null` for the accent colour.
+  final Color? stockColor;
+
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
@@ -40,7 +44,7 @@ class ProductSearchRowName extends StatelessWidget {
     final nameStyle = textTheme.titleSmall?.copyWith(color: colors.ink);
     final stockStyle = context
         .graphitRegularNumberOn(textTheme.bodySmall)
-        ?.copyWith(color: colors.accentText);
+        ?.copyWith(color: stockColor ?? colors.accentText);
     final title = Text(name, style: nameStyle);
     final stock = this.stock;
     final Widget line;

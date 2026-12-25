@@ -3,6 +3,7 @@ import 'dart:developer' show log;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/inventory/data/generic_food_repository.dart';
 import 'package:yamt/features/inventory/domain/cook_line_food.dart';
+import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
@@ -45,11 +46,44 @@ class RecipeFoodGuessController extends _$RecipeFoodGuessController {
   }) async {
     if (state.isLoading) return null;
     state = const AsyncLoading();
+    final found = await find(
+      food: food,
+      description: description,
+      ingredient: ingredient,
+      unit: unit,
+      need: need,
+      pieceWeight: pieceWeight,
+      pieceWeightEstimated: pieceWeightEstimated,
+    );
+    if (!ref.mounted) return null;
+    state = found;
+    return found.value;
+  }
+
+  /// [guess] without its loading state, for an estimate that runs behind the
+  /// page, also next to another one; a failed estimate is its error. Without
+  /// [unit] and [need], a line without an amount, the AI estimates the whole
+  /// food of [description].
+  Future<AsyncValue<RecipeFoodGuess?>> find({
+    required String food,
+    required String description,
+    required String ingredient,
+    InventoryAmountUnit? unit,
+    int? need,
+    int? pieceWeight,
+    bool pieceWeightEstimated = false,
+  }) async {
+    if (unit == null || need == null || need < 1) {
+      final whole = await _estimate(description);
+      return whole.whenData(
+        (value) => value == null ? null : RecipeEstimatedFoodGuess(value),
+      );
+    }
     final line = _read(ingredient);
     final plain = await _lookUp(
       line == null ? [food] : cookLineFoodReadings(ingredient, noun: food),
     );
-    if (!ref.mounted) return null;
+    if (!ref.mounted) return const AsyncData(null);
     final amount = plain == null
         ? null
         : lineAmount(
@@ -61,30 +95,32 @@ class RecipeFoodGuessController extends _$RecipeFoodGuessController {
             pieceWeightEstimated: pieceWeightEstimated,
           );
     if (plain != null && amount != null) {
-      state = const AsyncData(null);
-      return RecipePlainFoodGuess(plain, amount);
+      return AsyncData(RecipePlainFoodGuess(plain, amount));
     }
-    final estimate = await AsyncValue.guard(
+    final estimate = await _estimate(
+      plain == null || line == null
+          ? description
+          : recipePieceDescription(line),
+    );
+    // Of a plain food the estimate only says what one piece weighs.
+    return estimate.whenData((value) {
+      if (value == null) return null;
+      return plain == null
+          ? RecipeEstimatedFoodGuess(value)
+          : RecipePlainFoodGuess(
+              plain,
+              GenericFoodPieces(need, value.portionGrams.roundToDouble()),
+            );
+    });
+  }
+
+  Future<AsyncValue<FoodEstimate?>> _estimate(String description) async {
+    final estimate = await AsyncValue.guard<FoodEstimate?>(
       () => ref
           .read(foodEstimateRepositoryProvider)
-          .loadEstimate(
-            description: plain == null || line == null
-                ? description
-                : recipePieceDescription(line),
-            photos: const [],
-          ),
+          .loadEstimate(description: description, photos: const []),
     );
-    if (!ref.mounted) return null;
-    state = estimate;
-    final value = estimate.value;
-    if (value == null) return null;
-    // Of a plain food the estimate only says what one piece weighs.
-    return plain == null
-        ? RecipeEstimatedFoodGuess(value)
-        : RecipePlainFoodGuess(
-            plain,
-            GenericFoodPieces(need, value.portionGrams.roundToDouble()),
-          );
+    return ref.mounted ? estimate : const AsyncData(null);
   }
 
   /// What the recipe line [ingredient] takes of the plain [food]

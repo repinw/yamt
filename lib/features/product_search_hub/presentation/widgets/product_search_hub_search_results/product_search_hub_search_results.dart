@@ -100,7 +100,10 @@ class ProductSearchHubSearchResults extends StatelessWidget {
                 ),
               if (cardRows.isNotEmpty)
                 SliverToBoxAdapter(
-                  child: _TopCard(rows: cardRows, rowBuilder: rowBuilder),
+                  child: ProductSearchTopCard(
+                    rows: cardRows,
+                    rowBuilder: rowBuilder,
+                  ),
                 ),
               if (brandRows.isNotEmpty) ...[
                 SliverToBoxAdapter(
@@ -173,10 +176,15 @@ class ProductSearchHubSearchResults extends StatelessWidget {
   }
 }
 
-class _TopCard extends StatelessWidget {
-  const new({required this.rows, required this.rowBuilder});
+/// The framed card of the rows that stand on top of the hits (K14).
+class ProductSearchTopCard extends StatelessWidget {
+  /// Creates the card of [rows].
+  const new({required this.rows, required this.rowBuilder, super.key});
 
+  /// The rows, ruled off from each other.
   final List<ProductSearchRow> rows;
+
+  /// Builds the row of one of [rows].
   final Widget Function(ProductSearchRow row) rowBuilder;
 
   @override

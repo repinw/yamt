@@ -9,8 +9,9 @@ import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.da
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The top of the search (K9 to K11): the back arrow and the field in one
-/// surface, and the scan button beside them. There is no page title; the
-/// hint of the field names the way in.
+/// surface, and the scan button beside them. Without [onBackPressed] a
+/// magnifier stands in place of the arrow. There is no page title; the hint
+/// of the field names the way in.
 class ProductSearchHubTopBar extends StatelessWidget {
   /// Creates the top bar.
   const new({
@@ -48,8 +49,8 @@ class ProductSearchHubTopBar extends StatelessWidget {
   /// Empties the field.
   final VoidCallback onClear;
 
-  /// Leaves the search.
-  final VoidCallback onBackPressed;
+  /// Leaves the search; without it a magnifier stands in place of the arrow.
+  final VoidCallback? onBackPressed;
 
   /// Opens the barcode scan.
   final VoidCallback onScanPressed;
@@ -75,14 +76,20 @@ class ProductSearchHubTopBar extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  IconButton(
-                    onPressed: onBackPressed,
-                    color: colors.ink,
-                    icon: Icon(
-                      Icons.arrow_back_rounded,
-                      semanticLabel: l10n.productSearchLabelBack,
+                  if (onBackPressed case final onBackPressed?)
+                    IconButton(
+                      onPressed: onBackPressed,
+                      color: colors.ink,
+                      icon: Icon(
+                        Icons.arrow_back_rounded,
+                        semanticLabel: l10n.productSearchLabelBack,
+                      ),
+                    )
+                  else
+                    SizedBox(
+                      width: AppSizes.minTapTarget,
+                      child: Icon(Icons.search_rounded, color: colors.muted),
                     ),
-                  ),
                   Expanded(
                     child: TextVoiceSearchBar(
                       controller: controller,
