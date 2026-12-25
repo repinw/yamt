@@ -9,8 +9,7 @@ import 'eat_dock_harness.dart';
 import 'eat_head_handles.dart';
 
 // Source: K111 in lib/features/inventory/CRITERIA.md (#1062): a cooked meal,
-// number and portion list. Not tested: every "Anders teilen" (K82 to K87 come
-// with #321), so the lists are compared without that last row.
+// number and portion list, with the last row "Anders teilen" (K112).
 
 PreparedMeal _linsensuppe({int portions = 4}) =>
     chili(portions: portions).copyWith(
@@ -22,9 +21,6 @@ PreparedMeal _linsensuppe({int portions = 4}) =>
       finalNetWeight: null,
     );
 
-List<String> _withoutSplit(List<String> rows) =>
-    rows.where((row) => row != 'Anders teilen').toList();
-
 void main() {
   testWidgets('K111: Chili, 3 portions of 380 g, all there: "1", "Portion (380 '
       'g)", "Ins Tagebuch" with 460 kcal', (tester) async {
@@ -34,10 +30,11 @@ void main() {
     expect(mainText(tester), contains('Ins Tagebuch'));
     expect(mainText(tester), isNot(contains('kcal')), reason: 'K139');
     expect(stripText(tester, eatHeadStrip), '460 kcal');
-    expect(_withoutSplit(await listOf(tester)), [
+    expect(await listOf(tester), [
       'Gramm',
       'Portion (380 g)',
       'Alles (1140 g)',
+      'Anders teilen',
     ]);
   });
 
@@ -56,9 +53,10 @@ void main() {
       await openMealPage(tester, _linsensuppe());
       expectDock(tester);
       expect(portionFieldText(tester), 'Portion');
-      expect(_withoutSplit(await listOf(tester)), [
+      expect(await listOf(tester), [
         'Portion',
         'Alles (4 Portionen)',
+        'Anders teilen',
       ]);
     },
   );

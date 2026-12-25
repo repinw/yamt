@@ -3,6 +3,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal_pot_weighing.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'prepared_meal_eat_sheet_body.dart';
 
+import 'eat_dock_handles.dart' show dockEnterNumber;
 import 'split_harness.dart';
 
 // Source: K84 in lib/features/inventory/CRITERIA.md, section "Anders teilen"
@@ -47,8 +48,7 @@ void main() {
       'typed another amount before', (tester) async {
     await pumpSplit(tester, meals: [pfanne()]);
     await openMealPage(tester);
-    await tester.enterText(find.byKey(eatAmountFieldKey), '2');
-    await tester.pump();
+    await dockEnterNumber(tester, '2');
     expect(_table(), contains('2 Portionen'), reason: 'the typed amount');
 
     await splitInto(tester, 3);
@@ -84,7 +84,7 @@ void main() {
 
     await splitInto(tester, 3);
 
-    expect(splitRow, findsOneWidget);
+    await expectSplitRow(tester, shown: true, reason: 'the row is there again');
   });
 
   testWidgets('K84: splitting again: 4 into 3, then 3 into 2', (tester) async {

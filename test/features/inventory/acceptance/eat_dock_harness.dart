@@ -15,6 +15,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 
+import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../product_search_hub/acceptance/collect_scenario.dart';
 import '../../product_search_hub/acceptance/generic_scenario.dart';
 import '../../product_search_hub/acceptance/search_hub_scenario.dart';
@@ -205,12 +206,14 @@ Future<VorratAcceptance> openMealPage(
   List<InventoryItem> items = const [],
   List<EatenBefore> before = const [],
   EatMemory? memory,
+  FakePreparedMealRepository? mealsStore,
 }) async {
   final world = await pumpVorrat(
     tester,
     items: items,
     openItemId: 'none',
     preparedMeals: [meal],
+    mealsStore: mealsStore,
     openMealId: meal.id,
     extraOverrides: [
       _memoryOf(memory, before).provide,
