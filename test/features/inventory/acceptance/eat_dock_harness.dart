@@ -195,15 +195,19 @@ Future<VorratAcceptance> openItemPage(
 }
 
 /// Opens the eat page of the cooked meal [meal] from the Vorrat.
+///
+/// [items] are the Vorrat items; a food taken out of the meal goes back to
+/// its item, so a test that takes one out needs it there.
 Future<VorratAcceptance> openMealPage(
   WidgetTester tester,
   PreparedMeal meal, {
+  List<InventoryItem> items = const [],
   List<EatenBefore> before = const [],
   EatMemory? memory,
 }) async {
   final world = await pumpVorrat(
     tester,
-    items: const [],
+    items: items,
     openItemId: 'none',
     preparedMeals: [meal],
     openMealId: meal.id,

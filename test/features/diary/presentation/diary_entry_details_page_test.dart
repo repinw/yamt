@@ -708,7 +708,7 @@ void main() {
     await _open(tester, [_preparedMeal()], locale: const Locale('de'));
 
     expect(find.text('Chili'), findsOneWidget);
-    expect(find.text('Mahlzeiten'), findsOneWidget);
+    expect(find.text('Mahlzeit'), findsOneWidget);
     expect(paragraphOf('0,5 von 4 Portionen'), findsOneWidget);
     expect(find.textContaining('Je 100'), findsNothing);
     expect(find.byKey(eatDockNumberKey), findsNothing);

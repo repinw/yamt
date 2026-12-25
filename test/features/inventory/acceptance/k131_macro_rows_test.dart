@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import 'acceptance_harness.dart' show settle;
@@ -99,7 +100,7 @@ void main() {
   testWidgets('K131: text size 2.0, 360 wide, diary entry page: typing an '
       'amount whose values are wider ("7,5 g") breaks no word and keeps the '
       'head as high as it was', (tester) async {
-    await openDetailsPage(tester, 2);
+    await openDetailsPage(tester, 2, theme: AppTheme.light());
     expect(macroArrangement(tester), 'rows');
     final before = tester.getRect(find.byKey(eatHeadMacrosKey)).height;
     for (final macro in macroWords.keys) {

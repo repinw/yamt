@@ -1021,7 +1021,8 @@ void main() {
     );
     addTearDown(repository.dispose);
 
-    await _pumpTestApp(tester, repository);
+    // Signed in, as in the app: the eat service reads the user.
+    await _pumpTestApp(tester, repository, overrides: _eatServiceOverrides());
     await tester.pumpAndSettle();
     await _toggleFullyConsumedFilter(tester);
 

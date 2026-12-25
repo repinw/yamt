@@ -41,7 +41,8 @@ void main() {
     await _open(tester);
     await _tapApfel(tester);
 
-    expect(find.text('Stück: 125 g'), findsOneWidget);
+    // The page keeps a number with its unit on one line (no-break space).
+    expect(find.textContaining(RegExp(r'^Stück: 125\s?g$')), findsOneWidget);
     expect(find.text('Stück'), findsOneWidget, reason: 'the counter');
     expect(find.text('In Vorrat (1 Stück)'), findsOneWidget);
     expect(find.textContaining('Packung'), findsNothing);
