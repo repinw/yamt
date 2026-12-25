@@ -20,7 +20,7 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 
 import '../../features/product_search_hub/acceptance/collect_scenario.dart'
-    show barOf, collect, essen, openList, phoneBack, settle;
+    show backOutOfFoodPage, barOf, collect, essen, openList, phoneBack, settle;
 import '../../features/product_search_hub/acceptance/generic_scenario.dart'
     show serverApfel, serverWith;
 import '../../features/product_search_hub/acceptance/replace_sheet_support.dart'
@@ -146,7 +146,9 @@ void main() {
       expect(find.byKey(searchFieldKey), findsNothing, reason: 'a page opened');
 
       await sendReport(tester, app, report);
-      await phoneBack(tester);
+      // The eat page opens with the keyboard on the number: the first back
+      // closes only the keyboard, a second one leaves the page (K104).
+      await backOutOfFoodPage(tester);
 
       expect(find.byKey(searchFieldKey), findsOneWidget);
       expect(find.text('Vorrat auffüllen'), findsNothing);
