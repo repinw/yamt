@@ -1,7 +1,10 @@
 // K24 (S89, round 3): in Essen the bar names the food as the row I tapped
-// named it, then a comma and the amount. Line 1 is always one line: a long
-// name is cut with "…", the amount never.
+// named it, then a comma and the amount. A long name wraps and shows in full,
+// the amount never breaks inside (review 2026-12-25).
+import 'package:flutter/rendering.dart' show RenderParagraph;
+import 'package:flutter/services.dart' show TextSelection;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show Text;
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/product_search_hub/data/'
     'food_estimate_repository.dart';
@@ -26,8 +29,16 @@ void main() {
       hits: appleAndRice(),
     );
     await typeAndCollect(tester, 'Apfel', 'Vergro');
-    expect(find.text('Vergro, 90 g'), findsOneWidget, reason: 'line 1');
-    expect(find.text('Apfel, 90 g'), findsNothing, reason: 'not the product');
+    expect(
+      find.text(barText('Vergro', '90 g')),
+      findsOneWidget,
+      reason: 'line 1',
+    );
+    expect(
+      find.text(barText('Apfel', '90 g')),
+      findsNothing,
+      reason: 'not the product',
+    );
     expect(find.text('52 kcal'), findsOneWidget, reason: 'line 2');
     expect(find.text('Ins Tagebuch'), findsOneWidget);
   });
@@ -42,9 +53,9 @@ void main() {
     );
     await typeAndCollect(tester, 'Apfel', 'Vergro');
     await typeAndCollect(tester, 'Reis', 'Uncle');
-    expect(find.text('Uncle, 160 g'), findsOneWidget);
+    expect(find.text(barText('Uncle', '160 g')), findsOneWidget);
     expect(find.text('zusammen 239 kcal'), findsOneWidget);
-    expect(find.text('Vergro, 90 g'), findsNothing);
+    expect(find.text(barText('Vergro', '90 g')), findsNothing);
   });
 
   searchTest('K24 (S89): a drink, 100 ml: "<row name>, 100 ml"', (
@@ -59,7 +70,11 @@ void main() {
       ],
     );
     await typeAndCollect(tester, 'Saft', 'Milbona');
-    expect(find.text('Milbona, 100 ml'), findsOneWidget, reason: 'line 1');
+    expect(
+      find.text(barText('Milbona', '100 ml')),
+      findsOneWidget,
+      reason: 'line 1',
+    );
     expect(find.text('45 kcal'), findsOneWidget, reason: 'line 2');
   });
 
@@ -85,20 +100,32 @@ void main() {
     );
     await typeSearch(tester, 'Birne');
     await collect(tester, 'Birne');
-    expect(find.text('Birne, 145 g'), findsOneWidget, reason: 'generic row');
+    expect(
+      find.text(barText('Birne', '145 g')),
+      findsOneWidget,
+      reason: 'generic row',
+    );
     expect(find.text('84 kcal'), findsOneWidget);
 
     await typeSearch(tester, 'Birne');
     expect(plusLike('Babylove'), findsOneWidget);
     await tester.tap(plusLike('Babylove'));
     await settle(tester);
-    expect(find.text('Babylove, 100 g'), findsOneWidget, reason: 'line 1');
-    expect(find.text('Birne, 100 g'), findsNothing, reason: 'not the product');
+    expect(
+      find.text(barText('Babylove', '100 g')),
+      findsOneWidget,
+      reason: 'line 1',
+    );
+    expect(
+      find.text(barText('Birne', '100 g')),
+      findsNothing,
+      reason: 'not the product',
+    );
     expect(find.text('zusammen 146 kcal'), findsOneWidget, reason: 'line 2');
   });
 
   searchTest('K24 (S89): an AI estimate "Gemischter Salat", 250 g, on a '
-      '384 dp phone: line 1 is one line, the amount whole', (tester) async {
+      '384 dp phone: the name shows in full, the amount whole', (tester) async {
     await openRound3(
       tester,
       essenSnack,
@@ -118,16 +145,29 @@ void main() {
     await backToSearchFromList(tester);
 
     expect(barOf(2), findsWidgets, reason: 'the estimate joined');
-    expectOneWholeLine(
-      tester,
-      find.textContaining('250 g'),
-      'line 1 with the amount',
+    final line = find.text(barText('Gemischter Salat', '250 g'));
+    expect(line, findsOneWidget, reason: 'line 1: the whole name and amount');
+    expectOneWholeLine(tester, find.textContaining('zusammen'), 'line 2');
+    expect(
+      tester.getRect(line).bottom,
+      lessThanOrEqualTo(
+        tester.getRect(find.textContaining('zusammen')).top + 1,
+      ),
+      reason: 'line 1 stands above line 2',
     );
-    expect(find.textContaining('Gemischter'), findsWidgets, reason: 'name');
-    // Line 1 stands above line 2 and does not take a second line.
-    final line1 = tester.getRect(find.textContaining('250 g').first);
-    final line2 = tester.getRect(find.textContaining('zusammen').first);
-    expect(line1.bottom, lessThanOrEqualTo(line2.top + 1));
-    expect(line1.height, lessThan(line2.height * 1.6), reason: 'one line');
+    final text = tester.widget<Text>(line).data!;
+    final amount = tester
+        .renderObject<RenderParagraph>(line)
+        .getBoxesForSelection(
+          TextSelection(
+            baseOffset: text.length - '250 g'.length,
+            extentOffset: text.length,
+          ),
+        );
+    expect(
+      {for (final box in amount) box.top.round()},
+      hasLength(1),
+      reason: '"250 g" never breaks inside',
+    );
   });
 }

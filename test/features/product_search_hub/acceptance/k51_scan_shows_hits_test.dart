@@ -380,7 +380,7 @@ void main() {
     expect(searchRows, findsOneWidget, reason: 'the own pack only');
     expect(app.vorrat.items, hasLength(1), reason: 'the scan added nothing');
     await collect(tester, 'Skyr Milbona');
-    expect(find.text('1 Packung, 500 g'), findsOneWidget);
+    expect(textWithAnySpace('1 Packung, 500 g'), findsOneWidget);
   });
 
   searchTest('K51: a product without values: its row says "Nährwerte '

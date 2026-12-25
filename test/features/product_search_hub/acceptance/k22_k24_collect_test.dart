@@ -75,7 +75,7 @@ void main() {
       await typeSearch(tester, word);
       await collect(tester, 'Milbona');
       // Changed by round 3 (S89): the bar names the row, here the brand.
-      expect(find.text('Milbona, $taken'), findsOneWidget);
+      expect(find.text(barText('Milbona', taken)), findsOneWidget);
       _expectNoQuestion();
     });
   }
@@ -98,7 +98,7 @@ void main() {
       );
       await typeSearch(tester, 'Skyr');
       await collect(tester, 'Skyr');
-      expect(find.text('Skyr, $taken'), findsOneWidget);
+      expect(find.text(barText('Skyr', taken)), findsOneWidget);
       _expectNoQuestion();
     });
   }
@@ -116,19 +116,19 @@ void main() {
     await openCollecting(tester, essen, hits: appleAndRice());
     await typeSearch(tester, 'Apfel');
     await collect(tester, 'Vergro');
-    expect(find.text('Vergro, 90 g'), findsOneWidget);
+    expect(find.text(barText('Vergro', '90 g')), findsOneWidget);
     expect(find.text('52 kcal'), findsOneWidget);
     expect(find.text('Ins Tagebuch'), findsOneWidget);
     expect(find.text('1'), findsWidgets, reason: 'the count in a circle');
 
     await typeSearch(tester, 'Reis');
     await collect(tester, 'Uncle');
-    expect(find.text('Uncle, 160 g'), findsOneWidget);
+    expect(find.text(barText('Uncle', '160 g')), findsOneWidget);
     expect(find.text('zusammen 239 kcal'), findsOneWidget);
-    expect(find.text('Vergro, 90 g'), findsNothing);
+    expect(find.text(barText('Vergro', '90 g')), findsNothing);
     expect(find.text('2'), findsWidgets);
     final count = tester.getCenter(find.text('2').first);
-    final name = tester.getCenter(find.text('Uncle, 160 g'));
+    final name = tester.getCenter(find.text(barText('Uncle', '160 g')));
     final button = tester.getCenter(find.text('Ins Tagebuch'));
     expect(count.dx, lessThan(name.dx));
     expect(name.dx, lessThan(button.dx));
@@ -158,11 +158,11 @@ void main() {
     await typeSearch(tester, 'Skyr');
     await collect(tester, 'Skyr');
     expect(find.text('Skyr'), findsWidgets);
-    expect(find.text('1 Packung, 500 g'), findsOneWidget);
+    expect(textWithAnySpace('1 Packung, 500 g'), findsOneWidget);
     expect(find.text('In den Vorrat'), findsOneWidget);
     await typeSearch(tester, 'Magerquark');
     await collect(tester, 'Magerquark');
-    expect(find.text('1 Packung, 250 g'), findsOneWidget);
+    expect(textWithAnySpace('1 Packung, 250 g'), findsOneWidget);
     expect(barOf(2), findsWidgets);
   });
 

@@ -4,6 +4,7 @@
 // the server examples (their protein and fat values differ).
 import 'package:flutter/widgets.dart' show Text;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 
 import 'a2_support.dart';
 import 'generic_scenario.dart';
@@ -258,6 +259,8 @@ void expectRows(WidgetTester tester, List<RowShows> rows) {
 /// The text of the bar that names the food and [amount], "Apfel, 200 g".
 /// The line above a group ("für 200 g") is not that.
 Finder inBar(String amount) => find.byWidgetPredicate(
-  (widget) => widget is Text && (widget.data ?? '').endsWith(', $amount'),
+  (widget) =>
+      widget is Text &&
+      (widget.data ?? '').endsWith(', ${keepTogether(amount)}'),
   description: 'a text that ends with ", $amount"',
 );

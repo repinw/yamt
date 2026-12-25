@@ -1,10 +1,8 @@
 // K62 (S92) with K54, K33: the page of a food starts with the typed amount and
 // saves it; a food without a package takes the typed amount as what is
 // added, but never as a package size.
-import 'package:flutter/widgets.dart' show EditableText, Key, Text;
+import 'package:flutter/widgets.dart' show EditableText, Key;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_collection_bar.dart';
 
 import '../support/fake_product_search_sources.dart';
 import 'a2_support.dart';
@@ -27,19 +25,6 @@ String _amount(WidgetTester tester) => tester
     )
     .controller
     .text;
-
-/// The text in the collection bar that names exactly [amount] ("200 g" or
-/// "Skyr, 200 g"); after the plus the search is empty, so only the bar says it.
-Finder _inBarExactly(String amount) => find.descendant(
-  of: find.byType(ProductSearchCollectionBar),
-  matching: find.byWidgetPredicate(
-    (widget) =>
-        widget is Text &&
-        ((widget.data ?? '') == amount ||
-            (widget.data ?? '').endsWith(', $amount')),
-    description: 'a bar text that names exactly $amount',
-  ),
-);
 
 FakeOffProductSearchRepository _skyr({String? size = '500 g'}) =>
     FakeOffProductSearchRepository(
@@ -167,7 +152,7 @@ void main() {
       );
       await collect(tester, 'Milbona');
       expect(
-        _inBarExactly('200 g'),
+        inBarExactly('200 g'),
         findsOneWidget,
         reason: 'the bar: the amount below the name (K24)',
       );

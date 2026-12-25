@@ -89,7 +89,7 @@ void main() {
     await settle(tester);
 
     expect(find.text('Wie viel Birne?'), findsOneWidget);
-    expect(find.text('1 Packung, 100 g'), findsNothing);
+    expect(textWithAnySpace('1 Packung, 100 g'), findsNothing);
   });
 
   for (final way in ['Essen', 'Vorrat']) {

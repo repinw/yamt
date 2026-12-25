@@ -87,7 +87,11 @@ void main() {
     await collect(tester, 'Vergro');
 
     expect(barOf(1), findsWidgets);
-    expect(find.text('Vergro, 100 g'), findsOneWidget, reason: 'the bar');
+    expect(
+      find.text(barText('Vergro', '100 g')),
+      findsOneWidget,
+      reason: 'the bar',
+    );
   });
 
   final replacedItems = <String, InventoryItem Function()>{

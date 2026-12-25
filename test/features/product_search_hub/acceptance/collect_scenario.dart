@@ -6,6 +6,7 @@ import 'package:yamt/core/domain/app_update_status.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
@@ -22,6 +23,7 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_barcode_scanner.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_collection_bar.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/data/'
     'shopping_shelf_choice_repository.dart';
@@ -293,3 +295,50 @@ List<OffProductSearchResult> appleAndRice() => [
   hit('Apfel', brand: 'Vergro', serving: 90, nutrition: fullLabel(58)),
   hit('Reis', brand: 'Uncle', serving: 160, nutrition: fullLabel(117)),
 ];
+
+/// The first line of the bar as it reads: "name, amount". The number and
+/// the unit of the amount hold a no-break space ("90\u00A0g"), the space after
+/// the comma is a normal one (K24, review 2026-12-25). The list, the rows and
+/// the screen reader keep normal spaces, so they are not written with this.
+String barText(String name, String amount) => '$name, ${keepTogether(amount)}';
+
+/// A whole bar line [line] ("Apfel, 90 g", plain spaces) as the bar shows it:
+/// the amount after the last comma is kept together.
+String barTextOf(String line) {
+  final cut = line.lastIndexOf(', ');
+  return barText(line.substring(0, cut), line.substring(cut + 2));
+}
+
+/// The text of the bar's second line (the Vorrat's "1 Packung, 500 g") or of
+/// any other text where the criteria do not say whether a number and its unit
+/// hold a no-break space: found with normal or no-break spaces alike.
+Finder textWithAnySpace(String text) => find.byWidgetPredicate(
+  (widget) => plainTextOf(widget) == text,
+  description: 'a text that reads "$text" (any kind of space)',
+);
+
+/// The text of a [Text] (also `Text.rich`) with no-break spaces made normal;
+/// '' for any other widget.
+String plainTextOf(Widget widget) => widget is Text
+    ? (widget.data ?? widget.textSpan?.toPlainText() ?? '').replaceAll(
+        noBreakSpace,
+        ' ',
+      )
+    : '';
+
+/// A text that holds [text], found with normal or no-break spaces alike.
+Finder textContainingAnySpace(String text) => find.byWidgetPredicate(
+  (widget) => plainTextOf(widget).contains(text),
+  description: 'a text that holds "$text" (any kind of space)',
+);
+
+/// The text of the collection bar that names exactly [amount] ("200 g" or
+/// "Skyr, 200 g"), with normal or no-break spaces (Essen holds the no-break
+/// space on the first line, the Vorrat keeps normal ones, K24).
+Finder inBarExactly(String amount) => find.descendant(
+  of: find.byType(ProductSearchCollectionBar),
+  matching: find.byWidgetPredicate((widget) {
+    final text = plainTextOf(widget);
+    return text == amount || text.endsWith(', $amount');
+  }, description: 'a bar text that names exactly $amount'),
+);

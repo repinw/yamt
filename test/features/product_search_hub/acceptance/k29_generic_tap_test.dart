@@ -108,7 +108,7 @@ void main() {
       await confirmEatPage(tester);
 
       expect(barOf(2), findsWidgets, reason: 'Apfel and Reis are collected');
-      expect(find.text('Reis, gekocht, 160 g'), findsOneWidget);
+      expect(find.text(barText('Reis, gekocht', '160 g')), findsOneWidget);
       expect(app.diary.entries, isEmpty, reason: 'nothing is saved yet');
     });
   });

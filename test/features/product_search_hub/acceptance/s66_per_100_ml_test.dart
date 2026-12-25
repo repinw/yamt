@@ -95,7 +95,7 @@ void main() {
     expect(endOf(tester, rowOf('Hohes C'), ['Hohes C']), '100 ml');
     await collect(tester, 'Hohes C');
     expect(
-      find.text('Hohes C, 100 ml'),
+      find.text(barText('Hohes C', '100 ml')),
       findsOneWidget,
       reason: 'it counts per 100 ml, S28',
     );
@@ -144,7 +144,7 @@ void main() {
     );
     await collect(tester, 'Weihenstephan');
     expect(
-      find.text('Weihenstephan, 100 ml'),
+      find.text(barText('Weihenstephan', '100 ml')),
       findsOneWidget,
       reason: 'the bar names the row (S89)',
     );

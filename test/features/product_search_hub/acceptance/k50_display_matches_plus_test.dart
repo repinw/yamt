@@ -2,15 +2,13 @@
 // plus takes. For the rows of the K50 table, in Essen and Vorrat, the plus is
 // tapped and the collection names exactly that amount (the rule of the display
 // stands beside the rule of the plus in the code and must not drift apart).
-import 'package:flutter/widgets.dart' show EditableText, Key, Text;
+import 'package:flutter/widgets.dart' show EditableText, Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
-import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_collection_bar.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import '../support/fake_search_vorrat.dart';
@@ -159,19 +157,6 @@ final _cases = <_Case>[
   _c('generic "Apfel"', 'Vorrat', 'Apfel', 'Apfel', '1 Stück', generic: true),
 ];
 
-/// The text in the collection bar that names exactly [amount] ("200 g" or
-/// "Skyr, 200 g"); after the plus the search is empty, so only the bar says it.
-Finder _inBarExactly(String amount) => find.descendant(
-  of: find.byType(ProductSearchCollectionBar),
-  matching: find.byWidgetPredicate(
-    (widget) =>
-        widget is Text &&
-        ((widget.data ?? '') == amount ||
-            (widget.data ?? '').endsWith(', $amount')),
-    description: 'a bar text that names exactly $amount',
-  ),
-);
-
 void main() {
   setUpAll(loadAppFonts);
 
@@ -197,7 +182,7 @@ void main() {
       await collect(tester, c.title);
 
       expect(
-        find.textContaining(c.end),
+        textContainingAnySpace(c.end),
         findsWidgets,
         reason: 'the collection names "${c.end}", what the row said',
       );
@@ -328,7 +313,7 @@ void main() {
     );
     expect(barOf(1), findsWidgets, reason: 'collected at once');
     expect(
-      _inBarExactly('200 g'),
+      inBarExactly('200 g'),
       findsOneWidget,
       reason: 'the bar names exactly 200 g',
     );
@@ -400,7 +385,7 @@ void main() {
       expect(find.textContaining('Wie viel'), findsNothing);
       expect(barOf(1), findsWidgets);
       expect(
-        _inBarExactly('500 ml'),
+        inBarExactly('500 ml'),
         findsOneWidget,
         reason: 'the bar names exactly 500 ml',
       );

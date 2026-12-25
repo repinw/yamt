@@ -45,7 +45,7 @@ void main() {
     await openCollecting(tester, essen, hits: _foods());
     await typeSearch(tester, 'Apfel');
     await collect(tester, 'Vergro');
-    await tester.tap(find.text('Vergro, 90 g'));
+    await tester.tap(find.text(barText('Vergro', '90 g')));
     await settle(tester);
     expect(find.bySemanticsLabel('Zurück zur Suche'), findsWidgets);
   });
@@ -91,7 +91,7 @@ void main() {
     await _setAmount(tester, 'Reis', '200');
     await tester.tap(find.bySemanticsLabel('Zurück zur Suche').first);
     await settle(tester);
-    expect(find.text('Uncle, 200 g'), findsOneWidget);
+    expect(find.text(barText('Uncle', '200 g')), findsOneWidget);
     expect(find.text('zusammen 286 kcal'), findsOneWidget);
   });
 

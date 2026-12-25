@@ -40,7 +40,7 @@ void main() {
       );
       await collect(tester, 'Apfel');
 
-      expect(find.text('Apfel, 90 g'), findsOneWidget);
+      expect(find.text(barText('Apfel', '90 g')), findsOneWidget);
       expect(find.text('52 kcal'), findsOneWidget);
     });
 
@@ -61,7 +61,7 @@ void main() {
       );
       await collect(tester, 'Reis, gekocht');
 
-      expect(find.text('Reis, gekocht, 160 g'), findsOneWidget);
+      expect(find.text(barText('Reis, gekocht', '160 g')), findsOneWidget);
     });
 
     searchTest('K33: Vorrat: the plus on the old Apfel takes 1 Stück of '
@@ -75,7 +75,7 @@ void main() {
       );
       await collect(tester, 'Apfel');
 
-      expect(find.text('1 Stück, 125 g'), findsOneWidget);
+      expect(textWithAnySpace('1 Stück, 125 g'), findsOneWidget);
     });
 
     searchTest('K33: Vorrat: the old Reis, gekocht has no piece, the plus '

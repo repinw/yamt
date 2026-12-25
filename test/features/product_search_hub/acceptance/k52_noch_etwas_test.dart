@@ -16,6 +16,7 @@ import 'package:flutter/widgets.dart'
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/presentation/inventory_stock_add_page.dart';
@@ -391,7 +392,7 @@ void main() {
     _expectBackAtTheSearch();
     expect(barOf(1), findsWidgets, reason: 'the bar holds one food');
     // S89: the bar cuts a long name with "…", the amount stays.
-    expect(find.textContaining('250 g'), findsOneWidget);
+    expect(find.textContaining(keepTogether('250 g')), findsOneWidget);
     expect(find.text('170 kcal'), findsOneWidget);
     expect(find.text('Ins Tagebuch'), findsOneWidget, reason: 'in the bar');
     expect(app.diary.entries, isEmpty, reason: 'nothing saved by itself');
@@ -466,7 +467,7 @@ void main() {
 
     _expectBackAtTheSearch();
     expect(barOf(1), findsWidgets);
-    expect(find.text('Testbrot, 75 g'), findsOneWidget);
+    expect(find.text(barText('Testbrot', '75 g')), findsOneWidget);
     expect(app.diary.entries, isEmpty);
 
     await tester.tap(find.text('Ins Tagebuch'));
@@ -493,7 +494,7 @@ void main() {
     _expectBackAtTheSearch();
     expect(barOf(1), findsWidgets, reason: 'count 1');
     expect(
-      find.textContaining('Bullo, $amount'),
+      find.textContaining('Bullo, ${keepTogether(amount)}'),
       findsOneWidget,
       reason:
           'S89: the bar names the row (the brand) with the page amount; '

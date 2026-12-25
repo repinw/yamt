@@ -150,7 +150,7 @@ void main() {
 
       expect(find.byKey(searchFieldKey), findsOneWidget, reason: 'back');
       expect(barOf(2), findsWidgets, reason: 'the amount joined');
-      expect(find.text('Skyr, 80 g'), findsOneWidget);
+      expect(find.text(barText('Skyr', '80 g')), findsOneWidget);
     });
 
     searchTest('on a food that is collected: its amount changes, no second '
@@ -162,7 +162,7 @@ void main() {
       );
       await typeSearch(tester, 'Skyr');
       await collect(tester, 'Skyr');
-      expect(find.text('Skyr, 150 g'), findsOneWidget);
+      expect(find.text(barText('Skyr', '150 g')), findsOneWidget);
       await typeSearch(tester, 'Skyr');
       await tester.tap(
         find.descendant(of: rowOf('Skyr'), matching: find.text('Skyr')),
@@ -174,7 +174,7 @@ void main() {
       await settle(tester);
 
       expect(barOf(1), findsWidgets, reason: 'still one food');
-      expect(find.text('Skyr, 80 g'), findsOneWidget);
+      expect(find.text(barText('Skyr', '80 g')), findsOneWidget);
     });
   });
 }

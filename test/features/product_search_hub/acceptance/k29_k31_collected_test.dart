@@ -39,7 +39,7 @@ void main() {
     expect(routes.pushed.length, greaterThan(before));
     await phoneBack(tester);
     expect(barOf(1), findsWidgets, reason: 'leaving changes nothing');
-    expect(find.text('Vergro, 90 g'), findsOneWidget);
+    expect(find.text(barText('Vergro', '90 g')), findsOneWidget);
   });
 
   final sentences = <(String, int), String>{
