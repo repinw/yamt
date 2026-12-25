@@ -262,6 +262,15 @@ Source: issue #911 (macros count the carryover today, see #875; only "Aus" takes
 Given: mode "Mit Übertrag" and a budget of 2.075 today (K10).
 Then: the macro targets of today are those of a 2.075 kcal day, not of a 2.200 kcal day.
 
+### K150 – New macro goals show on the open day at once
+Source: bug found in the review 2026-12-25; user decision 2026-12-25 ("mach tagesbudget erstmal", proposal "Das Tagesbudget aus einer Hand").
+Given: the diary shows today; the budget card shows "1.200" "kcal übrig" with 1.000 eaten, and an Eiweiß target.
+When: I open the settings, raise "Eiweiß-Multiplikator" in "Nährwert-Verteilung", tap "Speichern", and go back to the diary, without logging anything.
+Then: the macro bars of the budget card show the new targets at once: the same targets the card shows after the app is closed and opened again.
+And: the Eiweiß target is higher than before.
+And: the big number still shows "1.200" "kcal übrig", and the eaten kcal and grams stay the same.
+Not: the old macro targets until something else reloads the day; a restart needed to see the new ones.
+
 ### K33 – Everything that uses the day's budget uses the big number's budget
 Source: KF list 5.
 Given: mode "Mit Übertrag" and a budget of 2.075 today (K10); I ate 2.000.
@@ -270,6 +279,9 @@ And: the card wears the gold foil (2.000 is within 5 % of 2.075).
 And: the pace marker, the meal targets and the message about freed kcal are worked out from 2.075.
 Given: the same day in mode "Anzeigen" (budget 2.200), 2.000 eaten.
 Then: card and widget show 200 kcal left, and the card has no gold foil (2.000 is more than 5 % under 2.200).
+Added 2026-12-25 (source: README of the diary, "eaten and target kcal from the same daily metrics as the balance card"; proposal 2026-12-25, user may object):
+Given: today is a practice day, before the new goal starts to count (K49); I ate 500.
+Then: the home screen widget shows the same kcal target and the same kcal left as the budget card of today.
 Phone only: the home screen widget and the timed message.
 
 ### K13 – The mode never changes the learned TDEE
