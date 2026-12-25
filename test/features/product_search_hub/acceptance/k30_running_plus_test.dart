@@ -227,7 +227,7 @@ void main() {
   searchTest('K24: the page of a row tap closed with back: the bar still names '
       'Gutfried, never Vergro', (tester) async {
     await openWhileRowLooksUp(tester);
-    await phoneBack(tester);
+    await backOutOfFoodPage(tester);
 
     expect(barOf(2), findsWidgets, reason: 'nothing came from the page');
     expect(find.text(barText('Gutfried', '90 g')), findsOneWidget);

@@ -6,6 +6,7 @@ import '../../../support/prepared_meal_test_data.dart';
 import 'discard_free_harness.dart' show throwAwayKey;
 import 'discard_free_steps.dart'
     show portionsDialog, tapPortionsConfirm, typePortions;
+import 'eat_dock_handles.dart' show dockSettle, eatDockKey;
 import 'split_harness.dart';
 
 // Source: K82 in lib/features/inventory/CRITERIA.md, section "Anders teilen"
@@ -60,7 +61,12 @@ void main() {
       shown: true,
       reason: '$_reason of the first meal',
     );
+    // The first back only closes the keyboard (K104), the second leaves.
     await tester.binding.handlePopRoute();
+    await dockSettle(tester);
+    if (find.byKey(eatDockKey).evaluate().isNotEmpty) {
+      await tester.binding.handlePopRoute();
+    }
     await splitBrief(tester);
     await openMealPage(tester, 'reis');
 
