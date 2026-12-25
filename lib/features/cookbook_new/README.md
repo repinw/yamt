@@ -4,7 +4,8 @@
 
 The Kochbuch tab: cooking runs and meals still in the pot, Vorlagen combined
 from the Vorrat, and recipes with their estimate and the state of their cook
-run. It replaces the meal templates list.
+run. Each recipe has one page for every state, and the cook's own Fassungen
+of it. It replaces the meal templates list.
 
 ## Owns
 
@@ -21,7 +22,7 @@ run. It replaces the meal templates list.
 - The "Läuft" section: the household's cook runs, each with "Weiter", and
   below them the old open meals, under no heading of their own.
 - The entries into the cooking (`kochmodus`): the recipe page's "Vorbereiten",
-  "Weiter", or "Kochen", a tap on an ingredient row, "Weiter" in "Läuft", and
+  "Weiter vorbereiten", "Kochen", or "Weiter kochen", a tap on an ingredient row, "Weiter" in "Läuft", and
   the tile "Frei kochen".
 - The "Gekocht" page: portions or pieces, pot, and food weight of a meal in
   the pot, and discarding any meal in the pot there, which gives its foods back
@@ -36,24 +37,82 @@ run. It replaces the meal templates list.
   last page saves with "Ohne Anleitung speichern", or with "Rezept speichern"
   once a step is typed. The step field's hint is "Nächster Schritt" once a
   step exists, here and in the editor.
-- The editor for a saved recipe (`RecipeEditorPage`, "Bearbeiten"): one page
+- The editor of a new recipe (`RecipeEditorPage` without a recipe): one page
   with visible fields for the name, portions, ingredient lines, and steps,
-  and "Scannen", "Einfügen", and "Rezept speichern" at the bottom. The same
-  editor also opens for a scan, a pasted list, an unreadable link, and shared
-  text, as a new recipe. How a scanned or pasted ingredient list fills it, and
-  saving. While the name or an ingredient is missing, a hint above the buttons
-  says what is still needed ("Noch nötig: …"). Pasted and shared text goes to
-  the AI template `recipe-text-template`; without an answer `readPastedRecipe`
-  reads it by rules. Each editor and the guided page keep their own draft, and
-  closing with changes asks first. The lines stay free text without checks; the
-  recipe key moves with `withIngredientLines`; an edit saves onto the latest
-  document of the recipe.
-- The saving (`RecipeDraftService`): the picked photo, then the new recipe, or
-  the changes onto the latest saved one with everything the editor does not
-  show.
+  and "Scannen", "Einfügen", and "Rezept speichern" at the bottom. It opens for
+  a scan, a pasted list, an unreadable link, and shared text. How a scanned or
+  pasted ingredient list fills it, and saving. While the name or an ingredient
+  is missing, a hint above the buttons says what is still needed ("Noch nötig:
+  …"). Pasted and shared text goes to the AI template `recipe-text-template`;
+  without an answer `readPastedRecipe` reads it by rules. Each editor and the
+  guided page keep their own draft, and closing with changes asks first. The
+  lines stay free text without checks. The editor only writes new recipes
+  (`RecipeDraftService.save`).
+- "Bearbeiten" of a saved recipe (`RecipeEditorPage(recipeId:)`, which shows
+  `RecipeEditView`; `RecipeEditController`, `RecipeEditDraft`): it starts from
+  the Fassung the recipe page shows, from the Original, or from "Wie letztes
+  Mal" without the lines the last cooking left out. Name and photo hold for
+  every Fassung and are saved at once onto the recipe
+  (`RecipeDraftService.saveNameAndPhoto`). Changed lines, steps, and portions
+  never change the Original: "Weiter" asks "Als Fassung speichern"
+  (`RecipeSaveSheet`, `RecipeEditSaveFlow`) with what differs, the name, and
+  "Als neue Fassung" or, from an own Fassung, changing that one. Each row can
+  change its amount, be swapped, or be removed, and a typed line splits as
+  elsewhere. A Fassung is saved with the lines, steps, portions, and weights it
+  has; the AI is asked in the background for the estimate and the step
+  assignment it lacks (`RecipeVersionService`). While a cooking runs,
+  "Bearbeiten" opens `kochmodus`'s "Für dieses Kochen ändern" instead.
+- The Fassungen (`RecipeVersion`, `RecipeVersionService`,
+  `RecipeVersionRepository`, `recipeVersionsProvider`): the cook's own
+  version of a recipe, one encrypted document each in
+  `households/{id}/recipe_versions`. It holds the lines, steps, portions, and
+  ignored lines, for each line the text of the Original's line it comes from,
+  and its own weights, estimate, and step assignment; the name and photo of
+  the recipe hold for all of them. The service saves and deletes Fassungen and
+  never writes the Original. Removing a recipe takes its Fassungen with it, and
+  the undo brings them back (`RemovedRecipeVersions`). The menu "Fassung"
+  (`RecipeVersionSheet`, `RecipeVersionFlow`) lists the Original, "Wie letztes
+  Mal" once the recipe was cooked, and the own Fassungen, the oldest first, each
+  with what it changes and its values; it chooses one for the page and deletes
+  one with a confirmation and an undo.
+- What a Fassung changes against the Original (`RecipeDifference`,
+  `recipeDifferenceText`), the line under the version button: the portions,
+  swapped, removed, added, and changed foods, and "Schritte geändert", or
+  "Wie das Original". `kochmodus` shows the same line on its card. The line
+  "Für dieses Kochen geändert: …" says what a running cooking changed
+  (`cookingDifference`).
+- "Wie letztes Mal" (`lastTimeRecipe`, `LastTimeRecipe`): the lines, steps, and
+  portions the last cooking of the recipe put into the pot, read from its
+  record (`RecipeLastCook`, `recipes`) for the portions asked for. It is no
+  Fassung until the cook keeps it ("Als Fassung merken", `RecipeKeepFlow`,
+  `RecipeVersionController.keepLastTime`). A line that took what the Original
+  takes is computed from the Original; a line whose amount is less than 10 %
+  off the Original's reads the Original's; another keeps its amount and asks
+  "Letztes Mal … bei N Portionen. So lassen?" at other portions than cooked
+  (`RecipeLastTimeQuestion`). The answers last while the page is open and
+  belong to that cooking (`LastTimeAnswersState`); nothing of them is stored,
+  and a cooking started from the page takes them. A line the last cooking left
+  out shows "letztes Mal weggelassen". While a cooking started from it runs,
+  the page reads it from the cooking's own lines (`runningLastTime`), so no
+  answer of the page is needed. A weight on a line in pieces or spoons is only
+  a record and changes no amount (`cookWeightIsAmount`, `recipes`).
+- A kept Fassung gets the cooking's real values (its record,
+  `RecipeLastCookService.keepAs`) only when a portion of the cooking was
+  cooked: at other portions than cooked, every line with an amount must have
+  grown with them. Else the Fassung is estimated like any new one and its
+  values read "≈".
+- The Fassung the page opens with (`openingVersionId`): the one the newest
+  record started with, else the Original for a recipe never cooked. A Fassung
+  kept from that cooking has a record of the same time; the one cooked is the
+  one that was there before the cooking ended. Choosing from the menu "Fassung"
+  overrides it while the page is open.
 - Adding lines: a typed line is added with the plus or Enter and split at a
-  comma or semicolon (`ingredient_input_split.dart`). A comma between digits
-  ("0,5 l Milch") and a period do not split, and no list of words decides. A
+  comma or semicolon (`ingredient_input_split.dart`). Nothing splits inside brackets, a
+  comma between digits ("0,5 l Milch"), or a period. A comma that adds how a
+  food is does not split either: the part before it starts with an amount and
+  names its food with a capital, and the part after it starts with a small
+  letter ("300 g Paprika, rote (klein geschnitten)" stays one line). No list
+  of words decides. A
   split line shows the note "Aus deiner Zeile haben wir N Zutaten gemacht." with
   "Als eine Zeile", which takes it back. The guided page and the editor share
   this, and the editor's lines are fields that are typed into at once, each with
@@ -62,7 +121,9 @@ run. It replaces the meal templates list.
   estimate fills it (`RecipeEditorLine.keptWeight`).
 - The AI assignment of a recipe or Vorlage (`RecipeAiAssignment`, stored on the
   template by `inventory`): the ingredient lines each step uses. `RecipeAssignmentRepository` calls the Firebase AI
-  template `recipe-assignment-template` and reads the answer strictly.
+  template `recipe-assignment-template` and reads the answer strictly: a line named more than once in one step
+  counts once, at its first mention; another shape, a missing step, or a line
+  the recipe does not have makes the answer unusable.
   `RecipeAssignmentService` asks for one saved recipe and saves the answer onto
   it, unless the recipe changed meanwhile. The marker is a key over the lines
   and the steps (`recipeAssignmentKey`): the AI is asked once per key, and again
@@ -77,35 +138,70 @@ run. It replaces the meal templates list.
   recipe page watches it, the food of each line, without its numbers, gets its
   icon and `inventory` stores it in `PreparedMeal.recipeLineIcons`. The AI plays
   no part in it.
-- The recipe page (`RecipePage`): a recipe sized for the chosen portions, the
-  state of each ingredient line, a status card, the estimate line, and the
-  entry into its cooking. Each ingredient row shows its picture
-  (`RecipeLinePicture`): the drawn icon of the line's food, or, after the cook
-  chose a Vorrat item for the line in "Vorbereiten", the photo of that item
-  with "Aus deinem Vorrat gewählt". A row without such a choice claims nothing
-  about the Vorrat. A tap on a row opens "Vorbereiten" at that line
-  (`RecipeCookFlow`, the `line` parameter of `AppRoutes.homeCook`) and chooses
+- The recipe page (`RecipePage`, `shownRecipeProvider`): one view that has the
+  same parts in the same order in every state of the recipe: the photo
+  (`RecipeHero`) with the recipe's name and source over its lower edge, the back
+  button, and the menu "⋯" with "Bearbeiten" and "Entfernen"; under the photo
+  the strip of the values of one portion (`RecipeValuesStrip`), dark in both
+  designs, which joins the photo, and the note where they come from; one row with the version button
+  and the portions (`RecipeVersionRow`); while "Wie letztes Mal" shows, the
+  button has a row of its own, with "Als Fassung merken" and the portions
+  below it; the line of what the shown Fassung
+  changes; under it, while a cooking runs, what that cooking changed;
+  the ingredients; "Zubereitung"; the table "Nährwerte"; "Nährwerte je Zutat";
+  and the main button. What shows is the cooking
+  while one runs (`cookedRecipe`: the lines, steps, and base portions it
+  started with, also after its Fassung is gone), else the chosen Fassung, else
+  the one the page opens with, else the Original. Between the photo and the
+  main button nothing shows before the cooking and the Fassung are known, so
+  nothing moves when they arrive. A Vorlage has neither Fassung nor values.
+  While a cooking runs, the version button and the portions are fixed to it,
+  and "Entfernen" is off. A Vorlage has the portions only. The values are those of the shown Fassung's own last cooking, else its AI
+  estimate; the note says which ("geschätzt, noch nie gekocht", "zuletzt
+  gekocht am …", "dieses Kochen").
+- "Bearbeiten" in the menu "⋯" is always there for a recipe: it opens `RecipeEditView`,
+  or, while a cooking runs, `kochmodus`'s "Für dieses Kochen ändern". It is
+  hidden for a Vorlage, while a Vorlage is cooked, and until the cooking is
+  known.
+- The ingredient rows (`RecipeIngredientRows`, `RecipeIngredientTile`): each
+  shows its picture (`RecipeLinePicture`): the drawn icon of the line's food,
+  or, after the cook chose a Vorrat item for the line in "Vorbereiten", the
+  photo of that item with "Aus deinem Vorrat gewählt". A row without such a
+  choice claims nothing about the Vorrat. While a cooking runs, each row ends
+  with where its line stands in it ("bereit", "im Einkauf", "weggelassen",
+  "nicht gewogen", "offen"; under the food at a text size above normal), says "statt …" for a swapped food and "Im
+  Rezept …" for another amount than the recipe's, and the lines the cooking
+  added follow the recipe's. A tap on such a row opens "Vorbereiten" at that
+  line (`RecipeCookFlow.openLine`, the `line` parameter of
+  `AppRoutes.homeCook`) and chooses nothing; without a cooking a row opens
   nothing. Amounts from 1000 g or ml read as kg or l ("1,5 l", up to two
-  decimals). The nutrition stands only in the hero, with the macros as
-  coloured columns; the full table is the closed row "Nährwerte im Detail"
-  between the ingredients and "Zubereitung", which shows from the first frame
-  while the estimate is made. "Zubereitung" shows only when the recipe has
-  steps. While the estimate is
-  being made, the line says "Wir schätzen die Nährwerte …" in the place of the
-  values and keeps their height (`RecipeEstimateLine.waiting`). Line states and the
-  card come from the recipe's cook run; "Bearbeiten" in the hero is hidden while one exists, and "Planen" there
-  is shown but does nothing yet. A Vorlage is cooked into the pot from here. The
-  page estimates a recipe when its estimate does not fit the lines or
-  portions, once for each version of the lines and portions while it is open;
-  it waits for that estimate from the first frame (`RecipeDraft.waitsForEstimate`).
-  An estimate that ends without a fitting one goes into
-  `RecipeDraft.failedEstimates`, so the page stops waiting
-  (`RecipeEstimateService.estimate` returns whether the saved recipe holds a
-  fitting estimate). The recipe page passes only the cook run's state to a line
-  (`RecipeIngredientTile.state`): without a run a line shows no check. A scaled
-  amount reads as exactly as in Kochmodus ("2,5 TL", `ingredientQuantityText`
-  in `recipes`). The page keeps the top safe area: nothing scrolls under the
-  status bar, and the hero photo starts below it.
+  decimals). A scaled amount reads exactly ("2,5 TL", `ingredientQuantityText`
+  in `recipes`).
+- The steps stay word for word. When the cook chose other portions than the
+  steps are written for (`stepTextPortions`), a hint above them says so
+  (`RecipePortionsHint`). They are written for those of a cooking of the
+  Original that it started with, else the Original's while the steps are its
+  own, else those "Wie letztes Mal" took over, else the Fassung's.
+  "Zubereitung" shows only when the shown recipe has steps.
+- The nutrition of the page: the values strip under the photo, and the
+  open table "Nährwerte" of one portion below the steps
+  (`RecipePortionNutrition`), which both read the same numbers. The table is
+  the app's shared nutrition table (`EatLabelTable` of `inventory`, the same as
+  on the food pages), with "–" for a value nobody knows and the note where the
+  values come from beside its title. While the
+  estimate is made, the strip says "Wir schätzen die Nährwerte …" in
+  place of the values and keeps their height. The page estimates the shown
+  recipe or Fassung when its estimate does not fit the lines or portions, once
+  for each version of the lines and portions while it is open
+  (`ShownRecipe.needsEstimate`); never for "Wie letztes Mal" or a Fassung that
+  shows the values of its own cooking. It waits for the estimate from the
+  first frame (`RecipeDraft.waitsForEstimate`). An estimate that ends without
+  a fitting one goes into `RecipeDraft.failedEstimates`, so the page stops
+  waiting (`RecipeEstimateService.estimate` returns whether the saved recipe or
+  Fassung holds a fitting estimate).
+- The main button (`RecipeCookBar`): see Rules. The page keeps the top safe
+  area: nothing scrolls under the status bar, and the hero photo starts below
+  it.
 - The recipe link flow (`RecipeLinkFlow`): a read link opens the saved recipe
   page; an unreadable page opens the editor with the link as its source and
   the name and portions the cook typed.
@@ -125,14 +221,14 @@ run. It replaces the meal templates list.
   in total, then cancels its listener, before it uploads the cover, so a picture that came before the save also reaches the recipe. The
   ingredient rows start with the text, and no row shows a check, "da", or
   "fehlt" for the Vorrat; the Vorrat is not looked at.
-- The nutrition detail (`RecipeNutritionSection`), on the recipe page and in
-  the idea window: the closed row "Nährwerte im Detail" opens the food label of
-  one estimated portion ("1 Portion · geschätzt", `RecipeView.portionFacts`,
-  whole kcal and grams), and under it "Nährwerte je Zutat". Nothing without an
-  estimate and none on the way.
+- The nutrition detail of the idea window (`RecipeNutritionSection`): the
+  closed row "Nährwerte im Detail" opens the food label of one estimated
+  portion ("1 Portion · geschätzt", `RecipeView.portionFacts`, whole kcal and
+  grams), and under it "Nährwerte je Zutat". Nothing without an estimate and
+  none on the way.
 - "Nährwerte je Zutat" (`RecipeLineNutritionSection`): a folded row under the
-  food label. It shows when the
-  recipe's estimate has values per line. Its head row says "Für N Portionen":
+  food label in the idea window, and on the recipe page under "Nährwerte" while
+  no cooking runs. It shows when the recipe's estimate has values per line. Its head row says "Für N Portionen":
   N follows the portion stepper on the recipe page and is the recipe's own
   portions in the idea window. Each row names the food alone
   (`cookLineFoodName`, `inventory`: "Knoblauch" for "2 Zehen Knoblauch",
@@ -145,7 +241,8 @@ run. It replaces the meal templates list.
   Zitrone") keeps its text whole.
 - The AI estimate of a recipe: `RecipeEstimateRepository` calls the Firebase
   AI template `recipe-estimate-template`; `RecipeEstimateService` runs it in
-  the background and saves it on the latest recipe. The Kochbuch page starts
+  the background and saves it on the latest recipe or, for a Fassung, onto that
+  Fassung. The Kochbuch page starts
   it for the recipes without a fitting estimate, at most three at once. Failures
   are silent.
 - The overview that sorts saved templates into Vorlagen and recipes and marks
@@ -181,11 +278,18 @@ run. It replaces the meal templates list.
   in its action panel on the Kochbuch tab.
 - `RecipeLinePicture`: the picture of an ingredient line, a drawn icon or the
   photo of the Vorrat item the cook chose. `kochmodus` uses it too.
+- What `kochmodus` takes from the recipe page and "Bearbeiten": `PortionStepper`,
+  `RecipeFlowTopBar`, `RecipeLineAddField`, `RecipeSplitNote` (for "Für dieses
+  Kochen ändern"); the save sheet `RecipeSaveSheet` and `recipeDifferenceText`
+  (for the card "Als Fassung merken?"); the Fassungen (`RecipeVersion`,
+  `recipeVersionsProvider`, `RecipeVersionService`, the version names), the
+  difference (`RecipeDifference`), and "Wie letztes Mal" (`lastTimeRecipe`,
+  `LastTimeAnswersState`, `stepTextPortions`).
 
 ## Rules
 
-- The editor saves only with a name, a portion count above 0, and one
-  ingredient line.
+- The editor of a new recipe saves only with a name, a portion count above 0,
+  and one ingredient line.
 - A scan takes up to three pages. The server prompt template
   `ingredient-list-template` (Firebase AI) returns title, servings,
   ingredient lines, and steps; the answer is parsed strictly. A scan fills
@@ -196,34 +300,38 @@ run. It replaces the meal templates list.
   line, and the weight of each line (source `ai`). The card and the recipe page
   show kcal and macros at once, without a second estimate.
 - A template with recipe ingredients is a recipe; one without is a Vorlage.
-- A recipe is prepared on "Was hast du da?" and cooked on the cooking page
+- A recipe is prepared in "Vorbereiten" and cooked on the cooking page
   (`kochmodus`); the card only opens the recipe page. The main button of the
   recipe page has these states:
-  - No run: "Vorbereiten" opens "Was hast du da?" for the chosen portions.
-  - A run with an open or shopping line: "Weiter" opens "Was hast du da?".
-  - A run whose lines are all settled and that has not started cooking:
+  - No run: "Vorbereiten" opens "Vorbereiten" for the chosen portions and the
+    shown Fassung (`AppRoutes.homeCook`, parameter `version`).
+  - A run that is paused or has an open or shopping line: "Weiter
+    vorbereiten" opens "Vorbereiten" while a line needs assigning.
+  - A run in its pots step ("Alles bereit" answered, cooking not started):
     "Kochen" opens the cooking page.
-  - Any other run: "Weiter" opens the cooking page.
-  The button is off without a line to cook and while a Vorlage is being cooked.
-  While a line is open, a hint says "Kochen" waits until every ingredient is
-  ready or left out. The portions are locked while a run exists.
+  - Any other run: "Weiter kochen · Schritt N" opens the cooking page, with
+    the step number (`cookStepNumber`, shared with the card of "Läuft") once
+    the cooking is in its numbered steps, else "Weiter kochen". An open line
+    that was added or swapped before cooking (`needsAssigning`) gives "Weiter
+    vorbereiten" instead, in any step.
+  The button is off for a recipe without a line to cook and while a Vorlage is
+  being cooked. The portions and the version button are fixed while a run
+  exists.
 - A Vorlage's "Kochen" cooks it directly from its recipe page into the pot and
   the "Gekocht" page (`RecipeCookFlow.cook`).
-- A line that does not count (`cookLineNotCounted`, in `recipes`) reads "zählt
-  nicht mit" and is not counted on the status card.
+- A line answered "Nicht wiegen" reads "nicht gewogen" (`CookRun.notWeighed`,
+  `recipes`).
 - The recipe cards show the macro line with coloured numbers (`AppMacroLine`,
   `core`).
-- The status card shows whenever a run exists. Its title is "Noch N offen"
-  while a line is open, else "N im Einkauf" while a line waits for shopping,
-  else "Alles bereit"; the running card of "Läuft" says the same ("Noch N
-  offen", "N im Einkauf", "Alles bereit"). Under it stand the counts that are not 0: "N bereit",
-  "N im Einkauf", "N weggelassen", "N offen".
-- A line is "bereit" (check, with what its Vorrat food holds; "300 ml da ·
-  200 ml im Einkauf" while the rest of it waits on the shopping list,
-  `RecipeLineAssigned.rest`, which counts as "im Einkauf"), "im Einkauf"
-  (cart), "weggelassen" (minus, muted), or "offen" (empty circle). A
-  line shows the amount the cook set for the run, scaled to the run's portions,
-  instead of the recipe's (`own`) when it is "bereit" or "im Einkauf".
+- The running card of "Läuft" has the title "Noch N offen" while a line is
+  open, else "N im Einkauf" while a line waits for shopping, else "Alles
+  bereit". The recipe page has no status card.
+- A line is "bereit" (with what its Vorrat food holds; "300 ml da · 200 ml im
+  Einkauf" while the rest of it waits on the shopping list,
+  `RecipeLineAssigned.rest`, which counts as "im Einkauf"), "im Einkauf",
+  "weggelassen" (muted), "nicht gewogen", or "offen". A line shows the
+  amount the cook set for the run, scaled to the run's portions, instead of
+  the recipe's (`own`) when it is "bereit" or "im Einkauf".
 - A line state shows only beside the line it was taken from: a cook run keeps
   the text it started with, and another line at that place shows none.
 - A recipe plan is one portion of the recipe cooked for the portions chosen
@@ -231,9 +339,14 @@ run. It replaces the meal templates list.
   saved without stock. An ingredient without a Vorrat item makes it a reminder
   without kcal ("kcal offen") unless the recipe's estimate fits; accepting it
   later takes the recipe's items then and logs it without deducting stock.
-- Removing a template deletes only its document. Its photo stays, because
-  Vorrat meals cooked from it keep the same photo reference, and the undo
-  saves the same template back.
+- Removing a template deletes its document, its Fassungen, and its last
+  cookings. Its photo stays, because Vorrat meals cooked from it keep the same
+  photo reference, and the undo saves the same template back with its
+  Fassungen and last cookings.
+- A Fassung never changes the Original, and the Original never changes
+  because of a Fassung. The name and photo of the recipe hold for every
+  Fassung. A cooking started from the page keeps the lines, steps, and base
+  portions it started with, also when the Fassung changes or is deleted.
 - A recipe ingredient counts as in stock when its saved Vorrat item, or else
   a name match, is kept in a unit that fits its amount
   (`inventory/application/ingredient_stock_match.dart`, the rule plans and open

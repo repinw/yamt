@@ -1309,8 +1309,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   with "Entfernen". "Weiter zur Zubereitung" stays locked until one line is
   added; text that is typed but not added does not count. A comma or a
   semicolon splits a typed line into several ("200 g Nudeln, Dose Mais, 1
-  Zwiebel" becomes three lines); a comma between digits ("0,5 l Milch") and a
-  period do not split. After a split the note "Aus deiner Zeile haben wir 3
+  Zwiebel" becomes three lines); a comma between digits ("0,5 l Milch"), a
+  period, a comma inside brackets, and a comma that adds how a food is ("300 g
+  Paprika, rote") do not split. After a split the note "Aus deiner Zeile haben wir 3
   Zutaten gemacht." offers "Als eine Zeile", which puts the typed line back as
   one. "Liste abfotografieren" and "Einfügen" fill the list. Page 3 asks "Wie
   machst du es?" and is voluntary: "Ohne Anleitung speichern" while there is no
@@ -1330,8 +1331,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   later and fades in without holding the recipe up; it goes onto the saved
   recipe when it is ready. Closing the window without saving keeps nothing,
   not even the picture.
-- The recipe editor ("Bearbeiten" on a saved recipe, and the page that opens
-  after a scan, a pasted list, an unreadable link, or shared text) is one page
+- The recipe editor (the page that opens after a scan, a pasted list, an
+  unreadable link, or shared text; it only writes new recipes) is one page
   with visible fields: "Wie heißt dein Gericht?" with a "Foto" button, "Für wie
   viele Portionen?", "Was kommt rein?" with the lines and a field "Nächste
   Zutat, z. B. 1 Zwiebel", and "Wie machst du es?" ("wenn du magst") with the
@@ -1341,11 +1342,12 @@ and feature description docs. This is product-facing; architecture rules stay in
   does not check it. Lines stand as fields that can be typed into at once, each
   with a button that removes it, and "Rückgängig" in the message brings a
   removed line back. A typed line splits at a comma or semicolon as in "Selbst
-  tippen", with the same note and "Als eine Zeile". A line whose text changed loses its estimated
-  weight (in g or ml); the next estimate fills it.
+  tippen", with the same note and "Als eine Zeile".
   "Einfügen", and a scan, fill the editor: the name only while it is empty,
   the portions when the list names them, and the lines and steps are added to
-  the typed ones. Pasted or shared text is read by the AI (title, portions,
+  the typed ones. "Einfügen" with nothing on the clipboard says "In der
+  Zwischenablage ist kein Text." as a plain note, and a text that is too long
+  gives an error, never a success. Pasted or shared text is read by the AI (title, portions,
   ingredient lines as written, steps, without headings, bullets, step numbers,
   or nutrition notes); without an answer, rules read it by its headings
   ("Zutaten", "Zubereitung", "Schritte") or else by its empty lines, and leave
@@ -1356,6 +1358,42 @@ and feature description docs. This is product-facing; architecture rules stay in
   says what is still needed ("Noch nötig: Name und eine Zutat", "Noch nötig:
   Name", or "Noch nötig: eine Zutat"). The field that adds a line stays in view
   as the list grows. Closing the editor with changes asks first ("Rezept verwerfen?").
+- "Bearbeiten" on a saved recipe is a page of its own. It starts from the
+  version the recipe page shows. It has the name with the note "Name und Foto
+  gelten für alle Fassungen.", the photo, "Portionen", the ingredient lines and
+  the steps. Each line has its amount as a button, "Austauschen" for another
+  food, and a button that removes it; a typed line is added and splits at a
+  comma or semicolon as elsewhere. Name and photo are saved at once for the
+  recipe. Changed lines, steps, or portions never change the Original: "Weiter"
+  opens "Als Fassung speichern" with what differs from the Original, a name
+  ("Fassung 1", "Fassung 2", …; a name another Fassung has is refused), and
+  "Als neue Fassung" or, from an own Fassung, changing that one; the message
+  says "„Name“ gespeichert. Das Original bleibt." The AI is asked in the
+  background for the values and the step assignment of the new Fassung.
+  Closing with changes asks first. While a cooking runs, "Bearbeiten" opens
+  "Für dieses Kochen ändern" instead (see Kochmodus).
+- A Fassung is the cook's own version of a recipe: lines, steps, and portions,
+  with its own values; the name and photo hold for every Fassung, and the
+  Original never changes. The version button on the recipe page opens the menu
+  "Fassung": "Original", "Wie letztes Mal" once the recipe was cooked, and the
+  own Fassungen, the oldest first, each with what it
+  changes ("Für 6 · Hack statt Rind · ohne Möhren · + Reis · Schritte
+  geändert", or "Wie das Original") and the values of one portion. A tap shows it on the page at its own
+  portions. "Fassung löschen" asks first, says "„Name“ gelöscht", and offers
+  "Rückgängig". Removing a recipe removes its Fassungen, and its undo brings
+  them back. When another member deletes the Fassung that is shown, a message says
+  "„Name“ gibt es nicht mehr." and the page shows the Original.
+- "Wie letztes Mal" is what the last cooking of the recipe put into the pot,
+  for the portions shown. It is no Fassung until the cook taps "Als Fassung
+  merken" beside the version button, which asks for a name. A recipe page that
+  was cooked before opens with the version of its last cooking; one never
+  cooked opens with the Original. An amount of the last cooking that is within
+  10 % of the Original's reads as the Original's. A larger difference keeps
+  the amount of the last cooking and, at other portions than cooked, asks under
+  the line "Letztes Mal 850 g bei 6 Portionen. So lassen?" with "Bei 850 g
+  bleiben" and "Original: 500 g". The answer holds for that cooking while the
+  page is open and is not stored. A line the last cooking left out shows
+  "letztes Mal weggelassen".
 - Every saved recipe and Vorlage with steps gets, from the AI, the ingredients
   each step uses, in the background after saving (typed,
   scanned, pasted, from a link, a recipe idea, "Ins Kochbuch", or a Vorlage), and
@@ -1501,61 +1539,74 @@ and feature description docs. This is product-facing; architecture rules stay in
   an item counted in whole pieces gives whole ones); what they lack stays an
   open row on the meal, in whole pieces so it can be filled from the Vorrat.
   A line shows at least one piece.
-- A recipe opens its recipe page: the recipe photo with its source and name
-  over it, the portions (stepper, "Original für N"), the ingredients sized
-  for those portions, and the steps. Each ingredient is its picture, its amount
-  in bold, and its text, muted when the recipe ignores it. The picture is the
-  drawn icon of its food. Only when the cook chose a Vorrat item for
-  the line in "Vorbereiten" does the row show that item's product photo and
-  "Aus deinem Vorrat gewählt"; the app never picks an item itself, and a row
-  without such a choice says nothing about the Vorrat ("da", "fehlt"). Amounts
-  from 1000 g or 1000 ml read as kg and l ("1 kg", "1,5 l", "1,25 kg"), below
-  that g and ml. A tap on an ingredient opens "Vorbereiten" ("Hast du das da?")
-  at that ingredient and chooses nothing.
-- The recipe page also shows the estimate line ("≈ N kcal pro Portion ·
-  geschätzt", with protein, carbs, and fat as coloured columns); this is the
-  only place with kcal on the page. While the
-  estimate is being made, the line says "Wir schätzen die Nährwerte …" in
-  their place and keeps their height, so nothing moves when they come. Between
-  the ingredients and the steps stands the closed row "Nährwerte im Detail",
-  from the first frame, so the steps stay in place when the estimate comes. A
-  tap opens a food label of one estimated portion ("1 Portion · geschätzt"), in
-  the recipe page and in the idea window, above the folded row
-  "Nährwerte je Zutat" described next. The steps
-  ("Zubereitung") show only when the recipe has some. When the recipe has
-  values per ingredient, a folded row "Nährwerte je Zutat" under the
-  food label opens a small table with kcal, protein, carbohydrates and fat of
-  each ingredient. Its head row says "Für N Portionen", following the portion
-  stepper (a recipe idea shows its own portions), and each row names the food
+- A recipe opens its recipe page. It has the same parts in the same order in
+  every state of the recipe: the photo with the recipe's name and source over
+  its lower edge, the back button, and the menu "⋯" with "Bearbeiten" and
+  "Entfernen"; under the photo the strip with the values of one portion, and a
+  note where they come from; one row with the version button and the portions
+  (stepper); the line of what that version changes ("Wie das Original", or
+  what differs); the ingredients sized for those portions; "Zubereitung"; the
+  table "Nährwerte" with the folded row "Nährwerte je Zutat" under it; and the
+  main button. Nothing between the photo and the main button shows before the
+  page knows the cooking and the version, so nothing moves when they arrive.
+  Nothing scrolls under the status bar, and the photo starts below it.
+  "Bearbeiten" is hidden only for a Vorlage, which has neither Fassungen nor
+  values. While a cooking runs, "Entfernen" is off.
+- The strip under the photo shows the kcal of one portion in bold, then fat,
+  carbs, and protein, with a note under it: "pro Portion · geschätzt, noch nie
+  gekocht", "pro Portion · zuletzt gekocht am …" (the values of the shown
+  version's last cooking; a Fassung kept from a cooking shows them only when
+  its portions and amounts fit what was cooked, else estimated "≈" values), or
+  while a cooking runs "pro Portion · dieses Kochen" ("…, noch N offen" while a
+  line is open). While the estimate is being made, the strip says "Wir schätzen
+  die Nährwerte …" in its place and keeps its height. The table "Nährwerte" is
+  open and is the same nutrition table as on the food pages: the same numbers
+  with more rows ("–" for a value nobody knows). "Nährwerte je Zutat" shows when
+  the estimate has values per ingredient and no cooking runs; its head row says
+  "Für N Portionen", following the portion stepper, and each row names the food
   alone ("Knoblauch" for "2 Zehen Knoblauch", "Zitrone" for "½ Zitrone",
-  "Tomaten" for "1 Dose (400 g) Tomaten"). A recipe idea has them from the
-  start; its window shows no check for the Vorrat. A
-  scaled amount reads exactly ("2,5 TL", not "3 TL"). The page reads a line
-  like the cooking does: "½ Zitrone", "eine halbe Zitrone", "zwei Zwiebeln",
-  and "1,250 kg Mehl" (1250 g) get their amount. A line whose amount is too
-  small to match ("0,1 g Safran", "1/4 Zitrone") keeps its text as written. Nothing scrolls under the
-  status bar, and the photo starts below it. A pencil button beside
-  "Entfernen" on the photo ("Bearbeiten") opens the recipe editor. A "Planen" button beside
-  it is shown but does nothing yet. "Bearbeiten" is hidden for a Vorlage and while the
-  recipe has a cook run. While a run exists, the portions are locked to the
-  run. A status card shows as soon as a run exists. Its title says "Noch N
-  offen" while a line is open, "N im Einkauf" while a line waits for the
-  shopping, and "Alles bereit" otherwise; under it stand the counts that are
-  not 0: "N bereit · N im Einkauf · N weggelassen · N offen". Each line shows
-  its state: a check and what its Vorrat food holds, a cart and "im Einkauf",
-  a minus and "weggelassen", or an empty circle and "offen". A ready line and
-  a line in the shopping show the amount the cook chose for the run instead of
-  the recipe's. A state shows
-  only beside the line it was taken from, so a line changed on another device
-  shows none. While a line is open, a hint says "Kochen" waits until every
-  ingredient is ready or left out. Ingredients are settled on "Was hast du
-  da?" (see Kochmodus), not on this page.
+  "Tomaten" for "1 Dose (400 g) Tomaten"). A recipe idea has the values per
+  ingredient from the start; its window shows no check for the Vorrat.
+- Each ingredient is its picture, its amount in bold, and its text, muted when
+  the recipe ignores it. The picture is the drawn icon of its food. Only when
+  the cook chose a Vorrat item for the line in "Vorbereiten" does the row show
+  that item's product photo and "Aus deinem Vorrat gewählt"; the app never
+  picks an item itself, and a row without such a choice says nothing about the
+  Vorrat ("da", "fehlt"). Amounts from 1000 g or 1000 ml read as kg and l
+  ("1 kg", "1,5 l", "1,25 kg"), below that g and ml. A scaled amount reads
+  exactly ("2,5 TL", not "3 TL"). The page reads a line like the cooking does:
+  "½ Zitrone", "eine halbe Zitrone", "zwei Zwiebeln", and "1,250 kg Mehl"
+  (1250 g) get their amount. A line whose amount is too small to match ("0,1 g
+  Safran", "1/4 Zitrone") keeps its text as written.
+- The steps ("Zubereitung") show only when the recipe has some, and they stay
+  word for word. When the portions shown differ from those the steps are
+  written for, a box above them says "Mengen im Text gelten für N Portionen. Du
+  kochst M." The amounts of a cooking stand in its ingredient list, not in the
+  text.
+- While a cooking runs, the page shows what that cooking started with, and the
+  version button and the portions are fixed to it. Under the version button a
+  line says "Für dieses Kochen geändert: …" when the cooking changed something.
+  Each ingredient ends with where it stands in the cooking: "bereit" (with what
+  its Vorrat food holds, "300 ml da · 200 ml im Einkauf" while the rest waits
+  on the shopping list), "im Einkauf", "weggelassen" (muted), "nicht
+  gewogen", or "offen". A ready line and a line in the shopping show the amount the
+  cook chose for the run instead of the recipe's, "statt …" names a swapped
+  food, and "Im Rezept …" the recipe's amount. Lines the cooking added follow
+  the recipe's. A state shows only beside the line it was taken from, so a
+  line changed on another device shows none. At a text size above normal the
+  state stands under the food, not at the end of the row. A tap on such a row
+  opens
+  "Vorbereiten" at that ingredient and chooses nothing. Ingredients are settled
+  in "Vorbereiten" (see Kochmodus), not on this page.
 - The button at the foot of the recipe page of a recipe says "Vorbereiten"
-  and opens "Was hast du da?" for the chosen portions. While a run exists it
-  says "Weiter" and goes on with "Was hast du da?" as long as a line is open
-  or waits for the shopping. Once every line is settled and cooking has not
-  started, it says "Kochen" and opens the cooking page; after that it says
-  "Weiter" and opens the cooking page again. It stays off for a recipe
+  and opens "Vorbereiten" for the chosen portions and the shown version. While
+  a run is paused or has a line that is open or waits for the shopping, it says
+  "Weiter vorbereiten". Once every line is settled and cooking has not
+  started, it says "Kochen" and opens the cooking page. Once the cooking is in
+  its numbered steps it says "Weiter kochen · Schritt N" (the number the card
+  in "Läuft" shows), before that, or without steps, "Weiter kochen". A line
+  that was added or swapped for the cooking and is still open gives "Weiter
+  vorbereiten" again, also then. It stays off for a recipe
   without a line. A Vorlage's "Kochen" puts it into the pot with the chosen
   portions and goes straight on to the "Gekocht" page: foods with a Vorrat item
   are taken from the Vorrat, the others stay open on the meal.
@@ -1584,48 +1635,78 @@ and feature description docs. This is product-facing; architecture rules stay in
   takes the recipe's Vorrat foods then (saved, else the best match), or says
   "Erst alle Zutaten des Rezepts einem Vorrat zuordnen", or "Das Rezept ist
   nicht mehr im Kochbuch" with "Aus Plan entfernen".
-  The recipe page has an "Entfernen" button on its photo, which closes the
+  "Entfernen" in the menu "⋯" of the recipe page closes the
   page. The Kochbuch then says "„Name“ entfernt", and "Rückgängig" saves it
-  back as it was: the same id, photo, ingredients, steps, and saved Vorrat
-  choices. Vorrat meals cooked from it stay as they are, and so does its
+  back as it was: the same id, photo, ingredients, steps, saved Vorrat
+  choices, and Fassungen. Vorrat meals cooked from it stay as they are, and so does its
   photo, which such a meal may share.
 - Editing a Vorlage from the Kochbuch is not available yet; a recipe is edited
-  in its editor.
+  with "Bearbeiten".
 
 ### Kochmodus
 
-- A recipe's "Vorbereiten" on its recipe page opens "Was hast du da?";
-  "Frei kochen" opens the cooking page. A cooking is one run for the
-  household: a recipe has one run at a time, and "Weiter" on the recipe page or
-  in the Kochbuch's "Läuft" section picks it up again, also on another device.
-  A run with a line that is still open or waits for the shopping opens on "Was
-  hast du da?" from both.
-- "Was hast du da?" is a page of its own, before the cooking. It asks one
+- A recipe's "Vorbereiten" on its recipe page opens "Vorbereiten", with the
+  version the page shows; "Frei kochen" opens the cooking page. A cooking is
+  one run for the household: a recipe has one run at a time, and "Weiter" on
+  the recipe page or in the Kochbuch's "Läuft" section picks it up again, also
+  on another device. A run with a line that is still open or waits for the
+  shopping opens on "Vorbereiten" from both. A cooking keeps the lines, steps,
+  and portions it started with, also when its Fassung changes or is deleted
+  meanwhile.
+- "Vorbereiten" is a page of its own, before the cooking. It asks one
   ingredient at a time on a card: the amount very large, the food under it, and
-  "Hab ich", "Kaufen", or "Weglassen". After an answer the next ingredient
-  takes the card. Under the card, "Alle Zutaten" lists every ingredient with
-  its picture (the photo of the Vorrat item once the cook chose one for it, never
-  one picked by the app, else its drawn icon; the pictures do not grow with the text size), a badge (check, cart, or minus) and its state in a word; a tap on
-  a row puts that ingredient on the card again. "+" at the top adds an
-  ingredient. The portions come from the recipe page. The top of the page says
-  "N von M geklärt" with a thin bar. Once every ingredient is settled the card
-  says "Alles bereit", "Pro Portion · N kcal" and under it protein,
-  carbohydrates and fat of one portion in grams, in their colours. The cook can close the page
-  with "Später" at any time: the Vorrat stays "verplant" for the run. "Frei
-  kochen" has no such page.
-- Salt, pepper, water, pinches ("1 Prise Salz", "Msp.") and a recipe's own
-  marked lines are not asked: they start left out and read "zählt nicht mit"
-  on every page, without a strike-through, and the recipe page does not count
-  them on its status card, also when the cook left one out. Any other line the
-  cook left out reads "weggelassen" and is struck through.
-  A kind word does not change that ("Schwarzer Pfeffer", "Grobes Meersalz",
-  "Warmes Wasser"); "Schwarzer Tee" counts.
-  "etwas Öl" and "Zucker nach Geschmack" are asked like any ingredient.
+  "Hab ich" with four quieter answers under it: "Austauschen", "Kaufen",
+  "Nicht wiegen", and "Weglassen". "Austauschen" opens the same window
+  as "Hab ich"; the food the cook picks gives the line its name for this
+  cooking ("Chinakohl", "statt Spitzkohl"), and the recipe never changes.
+  "Nicht wiegen" lets the ingredient go into the pot without taking anything
+  from the Vorrat. It counts with an estimate, "≈": the row says "nicht
+  gewogen" and, once the estimate is there, "nicht gewogen · ≈ 5 g". The
+  estimate comes a moment later (the plain food of the ingredient, else an AI
+  estimate); without a connection it stays unknown, and the note names the
+  food ("Salz: Nährwerte fehlen"); with two pots or more, "Fertig gekocht"
+  names it only at the pot that holds that food. The estimate follows the
+  portions. No ingredient starts
+  answered. An answered ingredient
+  has "Anderes nehmen", "Kaufen", and "Weglassen". After an answer the next
+  ingredient takes the card. Under the card, "Alle Zutaten" lists every
+  ingredient with its picture (the photo of the Vorrat item once the cook
+  chose one for it, never one picked by the app, else its drawn icon; the
+  pictures do not grow with the text size), a badge (check, cart, or minus), and
+  its state in a word ("bereit", "im Einkauf", "weggelassen", "nicht
+  gewogen", "offen", "zu wenig da"); a tap on an open row puts that ingredient on
+  the card, a tap on an answered row opens a sheet with "Menge ändern" (with a
+  way back to the recipe's amount), "Austauschen", "Auswahl zurücknehmen" (the
+  ingredient is open again), "Kaufen", "Nicht wiegen", and "Weglassen". The last
+  row, "Zutat hinzufügen", adds one or more ingredients to this cooking; a typed
+  line splits at a comma or semicolon (not inside brackets, not a decimal comma, and
+  not a comma that adds how a food is: "300 g Paprika, rote" stays one line)
+  with the note "Aus deiner Zeile haben wir
+  N Zutaten gemacht." and "Als eine Zeile". All of it holds for this cooking
+  only. The portions come from the recipe page. The top says "Noch N offen"
+  with a thin bar of one segment per ingredient, and "Pause" at the right. Once
+  every ingredient is settled the card says "Alles bereit", "Pro Portion · N
+  kcal" and under it fat, carbohydrates, and protein of one portion in grams, in
+  their colours; the rows then have a second line and an arrow. "Pause" closes
+  the page at any time and says "Pausiert. Der Vorrat bleibt verplant." The
+  Vorrat stays "verplant" for the run. "Frei kochen" has no such page.
+- "Für dieses Kochen ändern" is what "Bearbeiten" opens while a cooking runs:
+  the portions, the amounts, and the ingredients of this cooking, with the
+  stepper, a typed field for more ingredients, and a button to remove each one.
+  Nothing changes before "Für dieses Kochen übernehmen"; the recipe and its
+  Fassungen stay as they are. A hint says that the cook can keep the changes as
+  a Fassung after cooking. With other portions, an ingredient that was not
+  weighed takes again from the same foods, and one that then needs more than is
+  free is open again in "Vorbereiten".
+- No ingredient starts answered: salt, pepper, water, pinches ("1 Prise Salz",
+  "Msp.") and "etwas Öl" are asked like any ingredient. The cook can answer
+  "Nicht wiegen" ("nicht gewogen", counts with an estimate) or "Weglassen"
+  ("weggelassen", struck through).
 - "Alles bereit" shows the food label of one portion under the card; its energy
   and macros are the numbers of the card above. While an ingredient's weight is
   only estimated, the card says "Pro Portion · ≈ N kcal" and the label is
   headed "Portion · geschätzt".
-- When "Was hast du da?" opens, and on "Kochen", a take that was cut for too
+- When "Vorbereiten" opens, and on "Kochen", a take that was cut for too
   little food is filled up again once more is there. A take is never cut
   there; weighed ingredients and ingredients that take nothing stay.
 - The cooking page has one bar of places under the top bar: "Bereitlegen",
@@ -1660,26 +1741,40 @@ and feature description docs. This is product-facing; architecture rules stay in
   place. The meal always counts in portions; there is no choice of cans.
 - The app never decides which Vorrat food an ingredient means and never says
   from a name whether the Vorrat has a food: the cook picks. The open card
-  shows no hint about the Vorrat. "Hab ich" opens the Vorrat picker "Welches
-  nimmst du?" whenever the Vorrat holds a food. It lists the whole Vorrat at
-  once: the foods whose name matches the ingredient under "Passt vielleicht",
-  then every other food under "Alles im Vorrat"; without a suggestion only the
-  second group, without its title. The search above filters both. Every food
-  that has nothing left says "verplant", or "für Pfannkuchen verplant" when
-  another cooking with a name holds it; an ingredient without an amount
-  ("Pfeffer") can take any food, also one that another cooking planned
-  completely. A tap takes a food and the sheet closes once the foods cover the
-  need, else it says "Es fehlen noch N" and offers "So lassen". An ingredient
-  that is weighed while cooking ("1 Zwiebel" on a food kept in g) is covered by
-  the one food the cook taps. "Etwas anderes suchen" stays in sight under the
-  list. On an ingredient that has a food already, "Anderes nehmen" opens the
-  picker with nothing tapped and the new pick replaces the old foods, also a pack found in the
-  search; "Zweite Packung" opens it with the old foods tapped and keeps them.
+  shows no hint about the Vorrat. "Hab ich" and "Austauschen" open the window
+  "Welches nimmst du?". It is the food search for one ingredient: a tall sheet
+  that a pull down closes, with "Für 400 g Hack" on top, a search field with a
+  scan button, the foods, and at the foot "Mit KI schätzen" and "Selbst
+  eintragen". Before typing it lists the Vorrat: the foods whose name matches
+  the food of the ingredient under "Passt vielleicht" (only the name counts,
+  not the amount or how the food is cut: "Saft einer Zitrone" suggests
+  Zitronen), the plain food of the ingredient, then every other food under
+  "Alles im Vorrat", sorted "Neu dazu" or "A–Z" (the choice is kept on the
+  phone). Without a suggestion only "Alles im Vorrat" shows, without its title.
+  While the cook types, it lists the Vorrat foods with the words, the plain
+  foods, and the brands, as the food search does. Every Vorrat food that has
+  nothing left says "verplant", or "für Pfannkuchen verplant" when another
+  cooking with a name holds it; an ingredient without an amount ("Pfeffer") can
+  take any food, also one that another cooking planned completely. A Vorrat
+  food is offered by its name like any other. A tap on a
+  food takes it, also a plain food, a brand, a scanned product, a food the cook
+  typed in, or an AI estimate; a new food goes into the Vorrat first, as
+  described below. An ingredient that is weighed while cooking ("1 Zwiebel" on
+  a food kept in g) is covered by the one food the cook taps. On an ingredient
+  that has a food already, "Anderes nehmen" opens the window with nothing
+  tapped and the new pick replaces the old foods; "Zweite Packung" opens it
+  with the old foods tapped and keeps them.
+- "Austauschen" gives the ingredient the name of the food the cook picks, for
+  this cooking only: "800 g Chinakohl" for "800 g Spitzkohl". It takes the
+  ingredient's amount of the new food without a question, where the unit can
+  say it, and the ingredient says "statt Spitzkohl" on the card, the tile, and
+  the list. The text of the steps and the recipe stay as they are.
 - When the one food the cook picked holds more than the ingredient needs, and
   at most as much would be left as the ingredient takes (400 g of 500 g; not
   200 g of 1 kg, not 3 of 10 eggs), the app asks "Wie viel nimmst du?" with
-  "400 g · wie im Rezept", "Alles · 500 g", and "Andere Menge" (the amount
-  sheet). Closing the question keeps the amount the ingredient has. After the
+  "400 g · wie im Rezept", "500 g · alles", and "Andere Menge" (the amount
+  sheet). Closing the question stores nothing: the ingredient stays as it was
+  before the pick, and a new food leaves the Vorrat again. After the
   cook set an own amount, the question offers the recipe's amount again
   ("… · wie im Rezept" puts it back). The question scrolls on a small screen.
   Food and amount are stored in one step. It asks the same after "Aus dem
@@ -1687,24 +1782,17 @@ and feature description docs. This is product-facing; architecture rules stay in
   weighed ingredient or one with only a rough amount.
   When the one food is kept by weight and the ingredient has no amount or
   counts in pieces, spoons or cans and is not weighed yet, the question has no
-  "wie im Rezept": "Alles · 500 g" weighs the ingredient at all the food has,
-  "Andere Menge" opens "Wiegen", and "Beim Kochen wiegen" or closing leaves it
-  unweighed. Ingredients in g or ml and ones with only a rough weight are not
+  "wie im Rezept": "500 g · alles" weighs the ingredient at all the food has,
+  "Andere Menge" opens "Wiegen", and "Beim Kochen wiegen", the main button,
+  leaves it unweighed; closing the question stores nothing. Ingredients in g or ml and ones with only a rough weight are not
   asked. Food and weight are stored in one step.
-  With an empty Vorrat "Hab ich" opens the question "Welches Mehl hast
-  du?": a large scan button first, "oder aussuchen" with the search (the
-  ingredient's food already in it), "Aus dem Vorrat nehmen" as the first row,
-  and at the foot "Egal, irgendeins", which takes the plain food of that name
-  from the list with exactly the line's amount, and asks the AI only for a
-  food the list does not know (with the line's addition in brackets,
-  "Frischkäse (Doppelrahmstufe)") or for the weight of one piece it does not
-  know;
-  while it works, the page takes no other tap except the back arrow, and
-  leaving then saves nothing. A food that is planned for
-  something else is not offered there; a scan of it goes in as a new pack.
-  The picker's "Etwas anderes suchen" opens the search too. "Kaufen" puts the
-  ingredient on the shopping list, "Weglassen" cooks without it.
-- A food from the Vorrat (a search hit, "Aus dem Vorrat nehmen", or a scanned
+  A scan of a food that is planned for something else goes in as a new pack.
+  The search field says "Suchen". An estimated food made for this cooking goes
+  into its ingredient without a question and is never offered again in the
+  window.
+  "Kaufen" puts the ingredient on the shopping list,
+  "Weglassen" cooks without it.
+- A food from the Vorrat (a Vorrat food tapped in the window, a search hit, or a scanned
   pack that is already there) is taken from there: nothing is added or
   removed. A new food goes into the Vorrat first. The app asks no amount
   when it knows it: a food with a package size goes in as one full pack, an
@@ -1747,8 +1835,7 @@ and feature description docs. This is product-facing; architecture rules stay in
 - An ingredient in EL or TL takes a standard spoon: the weight the recipe gives
   for it, else 15 g per EL and 5 g per TL. Only EL and TL are spoons: a cup,
   ladle or handful ("1 Tasse") is a measure like "1 Zehe" and stands under
-  "Noch zu wiegen" on a food kept in g or ml. So "Egal, irgendeins"
-  and the picker serve "2 EL Olivenöl" from any food kept in grams or
+  "Noch zu wiegen" on a food kept in g or ml. So the window "Welches nimmst du?" serves "2 EL Olivenöl" from any food kept in grams or
   millilitres. The weight stays with the cooking and never goes into the
   recipe. A scoop without a weight ("2 Tassen Reis") still waits.
 - A spoon is never a weight: an ingredient in spoons always reads "≈", also
@@ -1779,7 +1866,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   "Es fehlen N" and has three answers: "N kaufen" (the cook takes what is there
   and the rest goes on the shopping list as an ingredient of its own, or the
   whole ingredient goes shopping when nothing is there), "Zweite Packung" (the
-  picker, to add another food), and "Nur N nehmen" (the cook takes what is
+  window, to add another food), and "Nur N nehmen" (the cook takes what is
   there; it is not offered when nothing is there). Such an ingredient stays on
   the card until it is answered.
 - Once nothing is left to answer, the card says: with ingredients waiting for
@@ -1797,12 +1884,11 @@ and feature description docs. This is product-facing; architecture rules stay in
   for the chosen portions; each shows only when it differs from the current
   amount. Applying the recipe's amount lets the line scale with the portions
   again.
-- The Vorrat picker of an ingredient keeps the foods whose name matches on top
-  under "Passt vielleicht", also for spoons ("1 EL Öl"), amounts it cannot
-  read ("etwas Öl"), and pieces on a food kept in g or ml ("2 Zwiebeln"). Below
-  them, "Alles im Vorrat" holds every other food in the Vorrat's sorting, with
-  "Nach Beleg"; the sorting is shared with the Vorrat. The search field above
-  filters both groups.
+- In the window "Welches nimmst du?" the foods whose name matches the
+  ingredient stay on top under "Passt vielleicht", also for spoons ("1 EL Öl"),
+  amounts it cannot read ("etwas Öl"), and pieces on a food kept in g or ml
+  ("2 Zwiebeln"). Below them, "Alles im Vorrat" holds every other food, "Neu
+  dazu" or "A–Z". The search field above filters both groups.
 - An ingredient keeps the foods the cook chose for it. A food not needed now
   takes 0: it is not named, pictured, counted in the kcal, or booked, and the
   next change of portions or amount fills from it again.
@@ -1834,11 +1920,11 @@ and feature description docs. This is product-facing; architecture rules stay in
   cook ("≈ 285 g", "wiegen"); "Gewicht fehlt" shows only when the recipe has
   no estimate. A tap on a tile opens
   "Wiegen" for that ingredient (grams; other amounts go through speaking or
-  typing), also for one the cook left out or one that does not count. The sheet
+  typing), also for one the cook left out or one that is "nicht gewogen". The sheet
   says the estimate in the unit of the tile ("Wiegen ist freiwillig. Sonst
   rechnen wir mit ≈ 80 g.") or asks what the cook took, and offers "Weglassen",
-  "Nicht wiegen" ("zählt nicht mit": the ingredient stays in the recipe and
-  takes nothing from the Vorrat), and for a left-out ingredient "Doch
+  "Nicht wiegen" ("nicht gewogen": the ingredient stays in the recipe, takes
+  nothing from the Vorrat, and counts with an estimate, "≈"), and for a left-out ingredient "Doch
   dazugeben", which asks "Welches nimmst du?" where the cooking no longer knows
   the food. Both hold for this cooking only; the recipe stays as it is. Under the tiles of a step, not on "Bereitlegen": "Tipp auf eine Zutat oder sag, was du nimmst. Ohne
   Wiegen schätzen wir das Gewicht." A step without an assigned ingredient, or
@@ -1874,7 +1960,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   or l, or without a matching assigned ingredient, still become new lines.
 - A said or typed weight ("5 g Salz") weighs first the one ingredient whose
   name is exactly that food ("Salz" for "1 Prise Salz", not "Meersalz"), also
-  one that does not count or that the cook left out; that one then asks
+  one that is "nicht gewogen" or that the cook left out; that one then asks
   "Welches nimmst du?" unless the cooking knows the food from before, and closed
   without a pick nothing changes and no new line comes. With no such ingredient,
   or two, the rule below holds.
@@ -1894,7 +1980,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   "≈ … geschätzt" and stays listed until
   the cook weighs it or sets an amount in g or ml. An ingredient in spoons, one
   from a food kept in pieces with its own piece weight (eggs), and one that
-  does not count, and one whose food left the Vorrat ("Eintrag fehlt", without
+  "nicht gewogen", and one whose food left the Vorrat ("Eintrag fehlt", without
   "Wiegen") are not listed. A weighed ingredient
   leaves the list. A line that takes nothing from the Vorrat and cannot follow
   a weight is not listed. For foods kept in g or ml, the Vorrat take and the
@@ -1948,14 +2034,14 @@ and feature description docs. This is product-facing; architecture rules stay in
   in pieces. A pinch ("1 Prise Salz", "Messerspitze", "Spritzer", "Schuss",
   "Tropfen", also "ein guter Schuss Öl") and a line without a number ("Salz",
   "etwas Öl", "nach Geschmack") do not wait.
-- On "Was hast du da?", a line that follows a weight shows the weighed amount
+- On "Vorbereiten", a line that follows a weight shows the weighed amount
   on its amount link, and a tap opens the weighing keypad instead of the amount
   sheet.
-- The Vorrat picker counts a food kept in the other of g and ml as a match
+- The window "Welches nimmst du?" counts a food kept in the other of g and ml as a match
   when its name fits.
 - A step of the instructions shows under its text the ingredients it names
   with their amounts ("2 EL Zucker"), as the cooking list says them: one that
-  the cook left out is skipped, one that does not count (a pinch of salt) stays.
+  the cook left out is skipped, one that is "nicht gewogen" stays.
   A word of the ingredient has to stand in the step as a whole word:
   "Milchreis" does not name "Milch".
 - While a pot waits for its weight on "Fertig gekocht", the main button says
@@ -1984,7 +2070,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   Zutaten haben wir das Gewicht geschätzt" with "Ansehen", which lists first the lines
   without a weight under "Noch zu wiegen", then the estimated ones; the line
   stands under the nutrition, not beside the button. N counts only estimated
-  weights, not a line that does not count, and with none estimated the line
+  weights, not a "nicht gewogen" line, and with none estimated the line
   says "Noch zu wiegen". The list says "Zeilen
   ohne Gewicht musst du wiegen" while a listed line takes nothing from the
   Vorrat.
@@ -2007,6 +2093,14 @@ and feature description docs. This is product-facing; architecture rules stay in
   grams. Free cooking saved as a recipe adds "Das Rezept steht jetzt auch im
   Kochbuch.". "Jetzt essen" opens the page of the first meal in the Vorrat, and
   "Zum Kochbuch" goes back to the Kochbuch.
+- When a cooked recipe differed from what the cooking started with (other
+  portions, swapped, removed, or added ingredients, or amounts more than 10 %
+  off), the end screen has the card "Als Fassung merken?" under the meals. It
+  says what changed and offers "Merken" and "Nur dieses Mal". "Merken" asks for
+  a name; the new Fassung has this cooking's values and counts as the last
+  cooking of that Fassung, and the card then says it is saved. "Nur dieses
+  Mal", or leaving, saves nothing. There is no card when nothing changed or
+  when the result equals the Original.
 
 ## Meal Templates
 
