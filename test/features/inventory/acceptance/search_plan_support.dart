@@ -51,26 +51,29 @@ class SearchPlanRun {
   final FakePlannedEntryRepository plans;
 }
 
-InventoryItem _food(String name, {required bool aiEstimated}) =>
-    InventoryItem.create(
-      id: 'search-item',
-      name: name,
-      entryDate: DateTime.utc(2026, 12, 12),
-      storeName: 'Manual',
-      quantity: 1,
-      barcode: '4006381333931',
-      weight: '500 g',
-      initialAmount: 500,
-      currentAmount: 500,
-      amountUnit: InventoryAmountUnit.gram,
-      nutrition: const GlobalFoodNutrition(
-        qualityStatus: GlobalFoodNutritionQualityStatus.verified,
-        per100Kcal: 52,
-        per100Protein: 1,
-        per100Carbs: 12,
-        per100Fat: 1,
-      ),
-    ).copyWith(aiEstimated: aiEstimated);
+InventoryItem _food(
+  String name, {
+  required bool aiEstimated,
+  int grams = 500,
+}) => InventoryItem.create(
+  id: 'search-item',
+  name: name,
+  entryDate: DateTime.utc(2026, 12, 12),
+  storeName: 'Manual',
+  quantity: 1,
+  barcode: '4006381333931',
+  weight: '$grams g',
+  initialAmount: grams,
+  currentAmount: grams,
+  amountUnit: InventoryAmountUnit.gram,
+  nutrition: const GlobalFoodNutrition(
+    qualityStatus: GlobalFoodNutritionQualityStatus.verified,
+    per100Kcal: 52,
+    per100Protein: 1,
+    per100Carbs: 12,
+    per100Fat: 1,
+  ),
+).copyWith(aiEstimated: aiEstimated);
 
 Future<SearchPlanRun> _run(
   WidgetTester tester, {
@@ -158,15 +161,20 @@ Future<SearchPlanRun> planFoodFromSearch(
   return _run(tester, result: result, now: now);
 }
 
-/// Opens the eat page of a food from the search that is not in the Vorrat.
+/// Opens the eat page of a food from the search that is not in the Vorrat:
+/// "Apfel" of 500 g, or [name] of [grams] g; [aiEstimated] makes it an AI
+/// estimate.
 Future<SearchPlanRun> openSearchFoodEatPage(
   WidgetTester tester, {
   required DateTime now,
+  String name = 'Apfel',
+  bool aiEstimated = false,
+  int grams = 500,
 }) => _run(
   tester,
   now: now,
   result: InventoryReceiptManualProductResult(
-    item: _food('Apfel', aiEstimated: false),
+    item: _food(name, aiEstimated: aiEstimated, grams: grams),
     action: InventoryReceiptManualProductAction.eatNow,
     requiresGlobalPersistence: false,
     skipMissingBarcodePrompt: true,

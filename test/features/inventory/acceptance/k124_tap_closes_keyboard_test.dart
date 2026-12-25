@@ -7,6 +7,7 @@ import '../../product_search_hub/acceptance/search_hub_scenario.dart'
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
 import 'eat_head_handles.dart';
+import 'eat_head_pages.dart' show phone;
 
 // Source: K124 in lib/features/inventory/CRITERIA.md (#1062; user 2026-12-24,
 // "wenn man item öffnet soll man mit reinklicken auf die seite die tatstaur
@@ -279,4 +280,35 @@ void main() {
       typed: '2',
     );
   });
+
+  // Changed 2026-12-25 from "Not covered": scrolling the page does not close
+  // the keyboard (K128 scrolls the page with the keyboard open, K151).
+  for (final (label, open) in [
+    (
+      'the eat page of a food',
+      (WidgetTester t) => openItemPage(t, magerquark()),
+    ),
+    ('the cooked meal', (WidgetTester t) => openMealPage(t, chili())),
+  ]) {
+    testWidgets('K124: $label, keyboard open, 2 typed: I scroll the page up '
+        'and down: the keyboard stays open, the number keeps its focus and '
+        'its value', (tester) async {
+      phone(tester);
+      await open(tester);
+      expectOpensReady(tester);
+      await typeNumber(tester, '2');
+      await raiseKeyboard(tester);
+      expect(keyboardOpen(tester), isTrue);
+
+      await scrollPart(tester, 200);
+      expect(pageScrolled(tester), greaterThan(20), reason: 'the page moved');
+      expect(keyboardOpen(tester), isTrue, reason: 'still open after down');
+      await scrollPart(tester, -150);
+
+      expect(keyboardOpen(tester), isTrue, reason: 'still open after up');
+      expect(numberHasFocus(tester), isTrue, reason: 'the number has it');
+      expect(numberText(tester), '2');
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

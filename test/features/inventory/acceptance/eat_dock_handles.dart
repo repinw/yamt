@@ -48,7 +48,9 @@ const eatDockNewPortionErrorKey = Key('eat_dock_new_portion_error');
 const eatPageCornerPictureKey = Key('eat_head_picture');
 
 /// The line of the missing values and the card of the page (K118): the part
-/// above the dock, which scrolls.
+/// above the dock, which scrolls. Changed 2026-12-25 (K128): it starts right
+/// under the top row and holds the picture, the name, the macros and the
+/// table together; only the top row stands outside it.
 const eatPageScrollKey = Key('eat_page_scroll_part');
 
 /// Text with every kind of space turned into one plain space.
