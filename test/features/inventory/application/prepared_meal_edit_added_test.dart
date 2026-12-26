@@ -23,6 +23,7 @@ PreparedMealBuildResult _edit(
 );
 
 void main() {
+  _k159();
   final flour = gramItem('flour', 'Mehl', grams: 150);
 
   group('an added food of a removed one (#903, K26)', () {
@@ -98,6 +99,70 @@ void main() {
         result.preparedMeal.components.single.pendingRecipeIngredient,
         '100 g Mehl',
       );
+    });
+  });
+}
+
+void _k159() {
+  group('the weight of a combined meal (#1062, K159)', () {
+    final flour = gramItem('flour', 'Mehl', grams: 150);
+    final egg = InventoryItem.create(
+      id: 'egg',
+      name: 'Ei',
+      entryDate: DateTime.utc(2026, 10),
+      storeName: 'Store',
+      quantity: 1,
+      initialAmount: 5 * inventoryPieceAmountScale,
+      currentAmount: 5 * inventoryPieceAmountScale,
+      amountUnit: InventoryAmountUnit.piece,
+      amountScale: inventoryPieceAmountScale,
+      nutrition: nutrition,
+    );
+
+    test('an added food in pieces leaves the meal without a weight', () {
+      final meal = mealOf([componentOf(flour, 100)])
+          .copyWith(finalNetWeight: 100);
+
+      final result = _edit(
+        meal,
+        [flour, egg],
+        const [
+          PreparedMealItemInput(itemId: 'flour', usedAmount: 100),
+          PreparedMealItemInput(
+            itemId: 'egg',
+            usedAmount: inventoryPieceAmountScale,
+            isNewFood: true,
+          ),
+        ],
+      );
+
+      expect(result.preparedMeal.finalNetWeight, isNull);
+    });
+
+    test('a changed amount in grams moves the weight to the new sum', () {
+      final meal = mealOf([componentOf(flour, 100)])
+          .copyWith(finalNetWeight: 100);
+
+      final result = _edit(
+        meal,
+        [flour],
+        const [PreparedMealItemInput(itemId: 'flour', usedAmount: 130)],
+      );
+
+      expect(result.preparedMeal.finalNetWeight, 130);
+    });
+
+    test('a weighed meal keeps its weight', () {
+      final meal = mealOf([componentOf(flour, 100)])
+          .copyWith(finalNetWeight: 300, potTareWeight: 500);
+
+      final result = _edit(
+        meal,
+        [flour],
+        const [PreparedMealItemInput(itemId: 'flour', usedAmount: 130)],
+      );
+
+      expect(result.preparedMeal.finalNetWeight, 300);
     });
   });
 }
