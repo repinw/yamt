@@ -4333,7 +4333,10 @@ and the food goes back to the amount it had when I opened the field, as
 today. An empty field does the same, with no text: "120" deleted digit by
 digit leaves the food at its amount from opening, not at 1 g. (Proposal
 2026-12-26, user may object; bug found by reading: today an emptied field
-leaves the food at the last digit that stood there.)
+leaves the food at the last digit that stood there.) This rule on
+Kombinieren is for picked foods; the food whose page it is (the hub item)
+keeps today's behaviour, where its empty or wrong amount is the page's own
+(existing criteria).
 Must not: the row jumps to the largest amount; the text "Nur noch … da."
 for a number below the limit; an error for an empty field.
 
@@ -4356,3 +4359,26 @@ And: saving the meal without a change to "Zwiebel" keeps exactly its
 amount; the Vorrat item "Zwiebel" stays as it was.
 Must not: "1000 Stk", "500 Stk" or any count in thousandths, in the editor
 or on the meal's detail page after saving.
+
+### K157 – Entered amounts survive the way into Kombinieren
+Source: phone test 2026-12-26, handed over by the orchestrator (eat page:
+200 g entered, "Kombinieren", there 500 g again); the loss came from a
+technical simplification of #654 ("Amounts entered on the hub are not
+kept", features.md), never a user decision. Details: proposal 2026-12-26,
+user may object.
+Given: "Skyr" with 500 g in the Vorrat; on its eat page I enter 200 g and
+tap "Mit anderem Lebensmittel kombinieren".
+| What I do next                                                                 | Kombinieren shows                                                     |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| pick "Haferflocken" in the Vorrat, confirm                                     | "Skyr" 200 g; "Haferflocken" at its default amount, as today          |
+| the same, but I had picked a portion (e.g. "1 Becher (150 g)") or entered an inedible part on the eat page | "Skyr" counts the same amount as on the eat page |
+| the same, but the field on the eat page was empty or held no valid number      | "Skyr" at its default amount                                          |
+| on Kombinieren, set "Haferflocken" to 60 g, then "+ Lebensmittel hinzufügen", pick "Milch" in the Vorrat, confirm | "Skyr" 200 g, "Haferflocken" 60 g, "Milch" at its default amount; foods from the catalogue keep their amounts, as today |
+| in the Vorrat, deselect "Haferflocken" and select it again, confirm            | "Skyr" 200 g; "Haferflocken" at its default amount                     |
+| close Kombinieren with X or back (back to the selection, as today, #728), confirm again | the amounts that came with the selection: "Skyr" 200 g             |
+| end the selection, then start a new one with a long press, confirm             | every food at its default amount, as today                             |
+| before I confirm, "Skyr" drops to 150 g in the Vorrat                          | "Skyr" at its default amount                                          |
+And: a deselected food forgets its amount; ending the selection forgets all
+amounts.
+Must not: an entered amount is written to the Vorrat by this; "Skyr" comes
+back with 500 g after I entered 200 g.
