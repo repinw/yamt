@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/utils/decimal_mark.dart';
 import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/presentation/inventory_amount_unit_l10n.dart';
@@ -46,7 +47,7 @@ class PreparedMealEditFoodRow extends StatelessWidget {
     return EatCombineFoodRow(
       name: row.name,
       amount: l10n.inventoryEatSheetAmountWithUnit(
-        '${row.amount}',
+        localizeDecimalMark(row.amountNumber, l10n.localeName),
         row.unit.localizedName(l10n),
       ),
       kcal: switch (row.eaten.kcal) {

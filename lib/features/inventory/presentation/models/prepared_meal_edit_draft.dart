@@ -173,6 +173,15 @@ class PreparedMealEditRow {
   /// takes any: what the meal took of it plus the free stock.
   int get stockReach => _startAmount + _freeStock;
 
+  /// [amount] as a number of [unit]; a meal's food counts by its own scale.
+  String get amountNumber => formatInventoryAmountValue(
+    amount: amount,
+    unit: unit,
+    scale: componentIndex != null || item.usesAmountProgress
+        ? item.amountScale
+        : 1,
+  );
+
   /// Whether the amount can be typed: only grams and milliliters.
   bool get takesTypedAmount => _consumedUnit != null && maxAmount > 0;
 
