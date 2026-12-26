@@ -226,6 +226,7 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
   void _remove(int rowId) {
     final removed = _rows.firstWhere((row) => row.id == rowId);
     setState(() {
+      _openId = null; // The limit of an open row of the same item changes.
       _rows = _rows.withoutRow(rowId);
       _reach = {..._reach, removed.itemId: removed.stockReach};
     });

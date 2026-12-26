@@ -20,6 +20,7 @@ const _openKey = Key('open_item_hub');
 const Key _confirmKey = eatDockMainButtonKey;
 const _mealToDiaryKey = Key('inventory_item_amount_dialog_add_more_button');
 const _invalidAmount = 'Please enter valid numbers.';
+const _onlyLeft = 'Only 250 g left.';
 
 final _now = DateTime(2026, 10, 12, 12);
 
@@ -221,7 +222,7 @@ void main() {
     // Only 250 g of rice are left.
     await _type(tester, '300');
 
-    expect(_inRow('Rice', _invalidAmount), findsOneWidget);
+    expect(_inRow('Rice', _onlyLeft), findsOneWidget);
     expect(_inRow('Rice', '100 g'), findsOneWidget);
 
     await _type(tester, '0');
@@ -257,7 +258,7 @@ void main() {
       await _type(tester, text);
     }
 
-    expect(_inRow('Rice', _invalidAmount), findsOneWidget);
+    expect(_inRow('Rice', _onlyLeft), findsOneWidget);
     expect(_field(tester, 'rice').controller!.text, '300');
 
     await _tap(tester, find.byKey(_mealToDiaryKey));

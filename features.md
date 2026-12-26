@@ -798,9 +798,10 @@ and feature description docs. This is product-facing; architecture rules stay in
   join with 100 g or ml. There is no ruler: a tap on a food's row or its
   amount opens one number field with the number selected, so typing
   replaces it, such as 137 g. A picked food refuses a typed amount that is
-  no number or more than its stock ("Bitte gültige Zahlen eingeben.") and
-  goes back to its amount from when the field opened; an empty field does
-  the same. The typed text stays. The hub item's own row
+  no number ("Bitte gültige Zahlen eingeben.") or more than its stock
+  ("Nur noch 250 g da."; a food found by search above its limit shows the
+  first text) and goes back to its amount from when the field opened; an
+  empty field does the same. The typed text stays. The hub item's own row
   checks its amount like its eat page when the meal is confirmed.
   The hub then shows all foods' images side by side in its header (the rows
   carry no images), the meal name, and one
