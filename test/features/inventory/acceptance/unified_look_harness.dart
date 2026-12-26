@@ -71,6 +71,7 @@ Future<void> pumpVorratPage(
   WidgetTester tester, {
   required List<InventoryItem> items,
   ThemeData? theme,
+  FakeInventoryItemRepository? repository,
 }) async {
   // The picture of a food is cached on disk; the cache wants a folder.
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -92,7 +93,7 @@ Future<void> pumpVorratPage(
     ..padding = const FakeViewPadding(top: statusBarHeight * ratio)
     ..viewPadding = const FakeViewPadding(top: statusBarHeight * ratio);
   addTearDown(tester.view.reset);
-  final vorrat = FakeInventoryItemRepository(items);
+  final vorrat = repository ?? FakeInventoryItemRepository(items);
   final shopping = FakeShoppingListRepository();
   final shelves = FakeShoppingShelfChoiceRepository();
   final auth = _MockFirebaseAuth();
