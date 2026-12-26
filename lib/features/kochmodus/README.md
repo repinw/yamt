@@ -44,7 +44,8 @@ or a meal without a recipe.
   (`KochmodusDone`, `KochmodusServing`, `KochmodusGrams`).
 - The bar of places has this order: "Bereitlegen", "Utensilien", the steps
   "1" to "N", "Portionen". It scrolls sideways as one and brings the place the
-  cook is on into view; the places visited, up to the furthest one reached
+  cook is on into view and fades into the page at an edge beyond which places
+  are hidden (`KochmodusEdgeFade`); the places visited, up to the furthest one reached
   while the page is open, are filled, those after it only outlined. A recipe without numbered steps (no instructions, or "Mit
   Anleitung" off) has one place "Kochen" instead of the steps; free cooking has
   no "Bereitlegen". A tap on a place opens it. While no pot or "Ohne Topf" is
@@ -104,23 +105,39 @@ or a meal without a recipe.
   as it should (`KochmodusTimerHint`). "Danach: …" stands above the buttons
   with the next step's sentence, after the last step with what comes next
   ("Essen wiegen und in Portionen teilen", with "Ohne Topf" only "In Portionen
-  teilen"). The tip "Tipp auf eine Zutat oder sag, was du nimmst …" stands
-  under the tiles of a step, not on "Bereitlegen", where one cannot speak.
-  There is no "Noch zu wiegen" under a step. One tile
-  per assigned line shows the picture of its line, and, as
-  its title, the line's amount in this cooking with the food's name ("4 EL
-  Öl"). Under the title stand its
+  teilen"). A step has no tip line under its tiles and no "Noch zu wiegen".
+  The foot of a step is one row (`KochmodusBackRow`): a small microphone
+  (`KochmodusVoiceBar` with `row`; it reads "Sprechen" to a screen reader and
+  stands in the accent colour while it listens), "Zurück" and "Nächster
+  Schritt"; where large text on a narrow phone leaves no room, the microphone
+  stands above the two. A step has no "Schreiben"; typing is "Zutat dazu" in
+  the view "Zutaten". The bar of places and the switch are lower than their
+  touch areas (`AppGraphit.compactHeight`); a tap just above or below a place
+  counts. A step sentence longer than 120 characters stands one size smaller.
+  The tiles
+  stand in equal columns (`KochmodusTileGrid`: four under a step on a phone at
+  least 360 wide at the normal text size, else three; "Bereitlegen" has three;
+  two at large text) and
+  share their look with "Bereitlegen" (`KochmodusTilePicture`,
+  `KochmodusTileText`). One tile
+  per assigned line shows the picture of its line, round in a ring, and under
+  it the line's amount in this cooking bold and the food's name ("4 EL" over
+  "Öl"). A bracket at the end of the name ("Lauch (in Ringen)") stands small
+  below it (`splitLineNote`). Under that stand its
   weight and state small: "wiegen" and "≈" while the weight is a guess, in the
   colour of the other small text and not as a warning, "statt 2 EL" when the
   cook said another amount than the recipe's, "weggelassen" for a line the
-  cook left out, "nicht gewogen" for a line answered "Nicht wiegen". A weight
-  that repeats the amount is left out. A tile widens so that no word on it is
-  cut, "weggelassen" included. A line without any weight
+  cook left out, "nicht gewogen" (once estimated it breaks into "nicht gewogen" and "≈ 5 g" without the dot) for a
+  line answered "Nicht wiegen". A weight
+  that repeats the amount is left out. A word wider than its column shrinks
+  (`KochmodusWholeWords`, shared with the sheet "Wiegen");
+  a tile never widens and no word breaks. A line without any weight
   shows the recipe's estimate scaled with the portions (`recipeLineWeights`);
   "Gewicht fehlt" shows only when the recipe has none. A tap opens the
   "Wiegen" sheet of that line, also for a left-out line and a "nicht gewogen"
-  one. The tile of a left-out line is struck through, as on "Fertig gekocht"
-  (not a "nicht gewogen" one). A step with no assigned line, or a recipe without its
+  one; a step tile has no circle and no arrow. The tile of a left-out line is
+  struck through, as on "Fertig gekocht" (not a "nicht gewogen" one). A step
+  with no assigned line, or a recipe without its
   assignment, shows no tile. The view "Zutaten" (`KochmodusStepLines`) lists
   every line of the cooking with its state and the steps that use it
   ("Schritt 2, 4"), "Wiegen" where weighing can help, "Doch dazugeben" on a
@@ -131,17 +148,36 @@ or a meal without a recipe.
   has no switch: "Mit Anleitung kochen" turns the steps on again (it keeps the
   step the guide was last at), and "Noch zu wiegen" stands there.
 - "Bereitlegen" (`KochmodusPrepStep`) shows every time: the tiles of all lines
-  of the cooking, each once and in the order of the ingredient list, and, when
-  the recipe has instructions, all steps under "So geht’s". Its one button,
-  "Alles liegt bereit", leads to "Utensilien".
+  of the cooking (`KochmodusPrepTiles`), each once and in the order of the
+  ingredient list, and, when the recipe has instructions, all steps under "So
+  geht’s". Its one button, "Alles liegt bereit", leads to "Utensilien". A tile
+  has two touch areas. A tap on the picture ticks the line off as ready (a
+  circle at the picture's upper right, the ring in the accent colour); a
+  second tap takes the tick away. The ticks are a checklist only:
+  `KochmodusTickedController` holds them for as long as the cooking page is
+  open, they are neither stored nor shared, and nothing in the cooking
+  depends on them. A left-out line has no circle and its picture does nothing;
+  leaving a line out takes its tick away. A tap on the text, which ends in an
+  arrow, opens the menu of the line (`KochmodusLineMenuSheet`): the picture,
+  the line as the tile says it, "Im Rezept …" where the recipe's amount
+  differs, and "Menge ändern" (only where "Wiegen" can open on the line, it
+  opens that sheet), "Austauschen" ("Etwas anderes nehmen"), "Nicht wiegen" (on
+  a "nicht gewogen" line "Doch wiegen"), and
+  "Weglassen" or, for a left-out line, "Doch dazugeben"
+  (`KochmodusLineMenuFlow.choose`; each entry is a `KochmodusSheetAction`). A "nicht gewogen" line shows the same words
+  here as at a step (see "Nicht wiegen" below for "Doch wiegen").
 - The sheet "Wiegen" of a line (`KochmodusWeighSheet.showLine`,
   `KochmodusActionFlow.weigh`) names the estimate in the unit of the tile, or
   asks what the cook took where there is none. The keypad (`KochmodusKeypad`,
   keys 0-9 and the delete key) also takes the minutes of "Andere Zeit" of a free
-  timer (`KochmodusWeighSheet.showMinutes`). Both sheets share one layout (`KochmodusPadSheet`). Beside the keypad the sheet offers
-  "Weglassen" (for a left-out line "Doch dazugeben") and "Nicht wiegen" (not
-  where the line is "nicht gewogen" already; it starts the estimate, see
-  "Nicht wiegen" below). Both hold for this cooking only
+  timer (`KochmodusWeighSheet.showMinutes`). Both sheets share one layout
+  (`KochmodusPadSheet`). The sheet of a line has a button "Optionen" at its top
+  right, beside the kicker "Wiegen", and no word of its title breaks, which opens the same menu without "Menge ändern": "Austauschen", "Nicht wiegen" (the
+  line counts with an estimate and keeps a chosen food, see "Nicht wiegen" below; on a "nicht gewogen" line "Doch
+  wiegen" instead) and "Weglassen" (for a left-out line "Doch dazugeben"). A
+  pick closes the sheet and a number typed before is dropped; closing the menu
+  keeps the sheet. The pot weighing and the other keypads have no "Optionen".
+  Both choices hold for this cooking only
   and never change the recipe. Grams typed on a left-out line or a "nicht
   gewogen" one make it count with them. The storage of "Nicht wiegen" belongs to
   `recipes` (`CookRun.notWeighed`).
@@ -481,7 +517,16 @@ or a meal without a recipe.
   `CookRun.notWeighed` (`recipes`), and stays "nicht gewogen" with the kept
   pick or its estimated food (`cookNotWeighed`, `keepsEstimate`); only picking
   a food again by hand (`kochmodusPicked`), a weight, or "Auswahl zurücknehmen"
-  ends it. No line starts answered:
+  ends it. "Doch wiegen" (the menu of the line on "Bereitlegen", "Optionen" in
+  "Wiegen"; `KochmodusLineMenuFlow`) also ends it and brings the line back as
+  before, the deduction included, and the estimated food goes.
+  `KochmodusSaidController` keeps what the way back needs (`canWeighAgain`,
+  `weighAgain`; the undo types, `kochmodusWeighedAgain` among them, live in
+  `kochmodus_run_undo.dart`), for as long as the page is open. Where the page
+  no longer knows how the line was but the line still has a chosen food, it
+  comes back with that food for the present amount, without asking; only
+  without a chosen food "Welches nimmst du?" opens, and closing it leaves the
+  line "nicht gewogen". No line starts answered:
   salt, pepper, water, and a pinch are asked like any other line, and
   `cookLineNotCounted` only reads cookings of older apps. The card says
   "Kommt rein, wir schätzen die Menge".
@@ -540,7 +585,8 @@ or a meal without a recipe.
   steht auf der Einkaufsliste" (`restOnList`), and "≈ N g" for an estimated
   weight.
 - The change sheet ("Zutat ändern", or "Was hast du da?" for an open line;
-  the Portion rows open it) offers "Hab ich", "Kaufen", and "Weglassen", each once. It leaves out "Kaufen"
+  the Portion rows open it) offers "Hab ich", "Kaufen", and "Weglassen", each once, as
+  `KochmodusSheetAction`s with an icon. It leaves out "Kaufen"
   in free cooking, for a line that came in while cooking, for a line already
   on the list, and on "Portion" (`canShop` false).
 - Once nothing is left to answer the card is `KochmodusReadyCard`. With
@@ -611,8 +657,15 @@ or a meal without a recipe.
   "Stopp"; at large text the buttons go under the time and name. A timer that
   rang is a row in the accent colour with "Zeit ist um" and one button "Fertig",
   which ends it as "Stopp" does for a running one; "+1 Min" stays usable. The
-  soonest row stays in sight; more rows scroll inside the card. The examples for "Sprechen"
-  and "Schreiben" show only after a tap on the button.
+  soonest row stays in sight; more rows scroll inside the card. The examples for the
+  microphone, or for "Sprechen" and "Schreiben" on the cooking list, show only
+  after a tap on the button.
+- What the cook said or typed last ("Gehört: …", "Geschrieben: …", the lines it
+  weighed) lives in `KochmodusHeardController`, one per target and guide step
+  (`KochmodusSaidFlow.heard`), so it belongs to the step it was said at. Typing
+  (`KochmodusSaidFlow.type`, `KochmodusTypeSheet`) and acting on the text
+  (`KochmodusSaidFlow.act`) are shared by "Schreiben" on the cooking list and
+  "Zutat dazu", the first row of the view "Zutaten" (`KochmodusStepLines`).
 - The lines said or typed while cooking, for "nein", live in
   `KochmodusSaidController` (held by `KochmodusController`), so "nein" works
   after a switch of view or place. "nein" undoes the last one only while its line
