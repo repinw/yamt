@@ -356,7 +356,9 @@ Sources used below:
   item as two ingredients, each filling its own recipe row. Bug 1: saving
   such a meal after changing amounts or portions must work; the x and the
   ruler of one ingredient act on that ingredient only; removing one of the
-  two opens its own row again and gives its stock back. Bug 5: an
+  two opens its own row again and gives its stock back. (Changed
+  2026-12-26: the ruler is gone; the amount field under the row, K158,
+  takes its place.) Bug 5: an
   ingredient keeps the recipe row it fills when its nutrition was entered
   by hand.
 - **Decision 2026-12-10** = the orchestrator session on the user's behalf:
@@ -414,21 +416,25 @@ Source: issue #903 bug 1; user decision 2026-12-10 ("ja passt, lass es getrennt"
 The meal comes to hold "Mehl" twice in each of these ways:
 | How the two rows were filled from "Mehl"                                                | Meal editor shows                                                        |
 | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| both while cooking the recipe                                                           | two ingredients "Mehl", 100 g and 50 g, each with its own ruler and x     |
+| both while cooking the recipe                                                           | two ingredients "Mehl", 100 g and 50 g, each with its own amount and x    |
 | "100 g Mehl" while cooking; "50 g Mehl" left open, later "Zutat ergänzen" → "Zeile füllen" with "Mehl" from the Vorrat | the same two ingredients                                    |
 Must not: one merged ingredient "Mehl" with 150 g, or only one of the two.
+Changed 2026-12-26 (#1062, user 2026-12-26 „alle lineale sollen aus dem
+appcode raus“): "its own ruler and x" became "its own amount and x"; the
+amount is typed in the field under the row (K158), no ruler.
 
-### K18 – Ruler and x of one ingredient act on that ingredient only
+### K18 – Amount and x of one ingredient act on that ingredient only
 Source: issue #903 bug 1; decision 2026-12-10.
 Given: the common setup, in the meal editor.
 | Step                                          | Ingredient "Mehl" (row "100 g Mehl") | Ingredient "Mehl" (row "50 g Mehl") | Open rows            | Vorrat "Mehl" after saving |
 | --------------------------------------------- | ------------------------------------ | ----------------------------------- | -------------------- | -------------------------- |
-| I move the ruler of the 100 g one to 120 g    | 120 g                                | 50 g (unchanged)                    | none                 | 30 g                       |
+| I type 120 into the field of the 100 g one    | 120 g                                | 50 g (unchanged)                    | none                 | 30 g                       |
 | I tap the x of the 50 g one                    | 100 g (unchanged)                    | gone                                | "50 g Mehl"          | 100 g                      |
 | I tap the x of the 100 g one                   | gone                                 | 50 g (unchanged)                    | "100 g Mehl"         | 150 g                      |
 Each step starts again from the common setup and ends with saving.
 The x of an ingredient on the meal's detail page ("Zuordnung entfernen") acts the same way: it opens that ingredient's own row and gives back only its amount.
-Must not: the ruler or the x changes both ingredients, or the open row reads the other ingredient's amount.
+Must not: the typed amount or the x changes both ingredients, or the open row reads the other ingredient's amount.
+Changed 2026-12-26 (#1062, user 2026-12-26): title and first step were "Ruler and x" and "I move the ruler of the 100 g one to 120 g"; the results stay the same. Each ingredient's limit is still what the meal took plus what the Vorrat holds, shared with the other ingredient of the same item (K154).
 
 ### K19 – Saving the edited meal works and shows the change
 Source: issue #903 bug 1 (the save of such a meal fails silently today; it must work); decision 2026-12-10.
@@ -1215,6 +1221,10 @@ its editor with "Bearbeiten".
 | moved "Linsen" to 250 g                                              | asks                           |
 | tapped the x of "Karotten" (no question at the x)                    | asks                           |
 | moved "Linsen" to 250 g, then back to 200 g                          | the editor closes, no question |
+Changed 2026-12-26 (#1062): "moved" now means typed into the amount field
+of the row (K158); a typed amount counts as a change as the ruler did.
+With the keyboard open, system back first closes only the keyboard (as on
+the eat page, K104); the next back leaves as in this table.
 Then (when it asks): the confirm dialog "Änderungen verwerfen?" with the
 sentence "Die Mahlzeit bleibt, wie sie war.", the deed button "Verwerfen"
 and the safe button "Weiter bearbeiten".
@@ -1238,6 +1248,7 @@ Then:
 - At text size 1.0 the table looks as it does today (label and values side by side, same columns).
 - While I change the amount (ruler or field), the arrangement and the height of the table stay the same, so the ruler does not jump under my finger. Values up to four digits before the comma count; text size 1.0 stays as today. Source: review of #1100, session proposal 2026-12-22, user may object.
   Changed 2026-12-23: the eat page and the diary pages have no ruler any more (K149). The rule stays for typing: while I type the amount or pick a portion, the arrangement and the height of the table stay the same, so the page above the keyboard does not jump. Source: proposal 2026-12-23, user may object.
+  Changed 2026-12-26: no page of the app has a ruler any more (K149); the same holds while I type into the amount field of a row of Kombinieren (K158).
 Not covered: the input table of the quick entry form; hyphenation (#1068).
 
 ### K97 (Look): The nutrition table shows a gram value with at most one decimal
@@ -2343,15 +2354,15 @@ KI estimate page. The diary entry page and the plan page in the diary are in
 `lib/features/diary/CRITERIA.md`, section "Essen-Seite aus dem Tagebuch"
 (AM1–AM5).
 
-Out of scope: the meal editor (K17, K18 keep their ruler); the rows of a
-meal I combine on the eat page ("Mit anderem Lebensmittel kombinieren"),
-which keep their ruler for now (changed 2026-12-24: their rows get the look
-of ingredient list A, K134, K135; the field and ruler under a tapped amount
-stay); "Vorrat aufgefüllt" (changed 2026-12-24: this page, called "In den
+Out of scope: the meal editor (changed 2026-12-26: it loses its ruler too,
+K149, K158); the rows of a meal I combine on the eat page ("Mit anderem
+Lebensmittel kombinieren"), which keep their own field under a tapped row
+(changed 2026-12-24: their rows get the look of ingredient list A, K134,
+K135; changed 2026-12-26: the ruler under the field goes, K158); "Vorrat aufgefüllt" (changed 2026-12-24: this page, called "In den
 Vorrat" there, gets the head, K125); the cooking mode; the
 quick entry page; the sheet "Anders teilen" itself (K83–K87, #321).
 
-### K149 – No ruler, no count wheel, no −/+ rows on the eat page
+### K149 – No ruler anywhere in the app; no count wheel, no −/+ rows on the eat page
 (Renumbered 2026-12-25 from K101, which master gave to "Gekocht" first.)
 Source: User 2026-12-22 ("raus mit dem balken"); User 2026-12-23 ("ja
 genauso" for cooked meals); Summary 2026-12-23 (count wheel goes); Answers
@@ -2359,7 +2370,13 @@ genauso" for cooked meals); Summary 2026-12-23 (count wheel goes); Answers
 2026-12-23, user may object.
 Given: any page of this section's scope, and the diary pages (diary AM1).
 Then: the amount is one number with a portion list beside it (K104, K105).
-Must not: the amount ruler with its marks; the count wheel "0,5 / 1 ×"; the
+Changed 2026-12-26 (#1062, user 2026-12-26 „braucht kein lineal mehr. alle
+lineale sollen aus dem appcode raus. eine normale anagbe ist der weg.“):
+no page of the app shows an amount ruler, also not Kombinieren and the
+meal editor ("Gericht bearbeiten"); there the amount is typed in the field
+under the row (K158). The rest of this criterion holds for the pages of
+this section and the diary pages as before.
+Must not: the amount ruler with its marks, on any page; the count wheel "0,5 / 1 ×"; the
 row "Portion − 1 +" for a counted portion; the row "Packungen − 1 +" and the
 marks "¼" and "½" (they become rows of the list, K105); the field for the
 weight of one piece (it is entered through "+ Neue Portion", K108); the link
@@ -3669,17 +3686,19 @@ today on each page (brief of 2026-12-24).
 | Page                                                        | Tap on the amount                         | X                                              | Last row                         |
 | ----------------------------------------------------------- | ----------------------------------------- | ---------------------------------------------- | -------------------------------- |
 | cooked meal from the Vorrat or the cookbook                 | nothing, as today                         | only while no portion is gone, takes the food out of the meal, as today | none: no "+ Lebensmittel hinzufügen", as today |
-| Kombinieren                                                 | opens the field and the ruler under the row, as today (K149, out of scope) | takes the food out, also the Vorrat item, as today | "+ Lebensmittel hinzufügen", as today |
+| Kombinieren                                                 | opens the field under the row (K158; changed 2026-12-26: no ruler) | takes the food out, also the Vorrat item, as today | "+ Lebensmittel hinzufügen", as today |
 
 And: on the cooked meal's page the open and ignored recipe rows ("Zutat
 ergänzen", "Nicht mehr ignorieren") stay under the ingredients as today,
 and "Nährwerte unvollständig" stays under the name of an ingredient that
 lacks values.
-And: on Kombinieren a tap on a row opens its field and ruler, as today;
+And: on Kombinieren a tap on a row opens its field (K158; changed
+2026-12-26: no ruler);
 typed amounts change the row's second line, the macros in the head (K127)
 and the table.
 Must not: list A in the meal editor ("Gericht bearbeiten"), which keeps its
-rows and ruler (K17, K18); an X or an add row on the cooked meal's page that
+rows (K17, K18; changed 2026-12-26: its ruler is replaced by the field of
+K158); an X or an add row on the cooked meal's page that
 it does not have today.
 Changed 2026-12-24 (user, answer to the question about the folded lists:
 "zuaten auch aufgeklappt lassen. bei tastatur sieht man den header und wenn
@@ -4208,3 +4227,132 @@ is discarded, as today.
 Must not: the Vorrat food says "reichhaltig" but has the values of
 "normal"; any value of a food still in the Vorrat goes back to what it was
 when the meal was cooked.
+
+## Keine Lineale mehr: Kombinieren und "Gericht bearbeiten" (#1062, 2026-12-26)
+
+Sources used below:
+
+- **User 2026-12-26**: „braucht kein lineal mehr. alle lineale sollen aus
+  dem appcode raus. eine normale anagbe ist der weg.“
+- **Issue #1062**, comment 8095673100: the last two amount rulers leave the
+  app (Kombinieren and the meal editor), and the meal editor shows
+  "Zwiebel 1 Stk", not "1000 Stk".
+- **Finding 2026-12-26** (#1062): the meal editor shows an ingredient
+  counted in pieces as thousandths ("1000 Stk" for one onion).
+- **Proposal 2026-12-26** = the session's proposals, user may object: the
+  look of the field, how it opens and closes, the texts under a wrong
+  number in the meal editor.
+- K119, K120 for the look of a filled field; K60 for foods made only for
+  the cooking; K61 for leaving the editor; K104 for system back with the
+  keyboard open.
+
+The two pages: the rows of a meal I combine on the eat page ("Mit anderem
+Lebensmittel kombinieren", **Kombinieren**) and the meal editor of a meal in
+the Vorrat ("Gericht bearbeiten", **meal editor**).
+
+### K158 – One amount field under the tapped row, on Kombinieren and in the meal editor
+(Renumbered 2026-12-26 from K153, which master gave to another criterion first.)
+Source: User 2026-12-26; issue #1062; proposal 2026-12-26 (look, opening,
+closing), user may object.
+Given: Kombinieren with "Reis" 125 g and "Linsen" 80 g; and the meal editor
+of "Linsensuppe" with "Linsen" 200 g and "Karotten" 150 g. Each step runs
+on both pages, with the foods of that page.
+| I do                                                    | Then                                                                                   |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| tap the row "Linsen"                                    | under it stands one number field with its amount ("80" or "200") and "g"; the keyboard is open and the number is selected |
+| type "9" right after opening                            | the field shows "9": typing replaced the number                                        |
+| tap the amount of the row "Linsen" (closed row)         | the same as a tap on the row                                                           |
+| tap the open row "Linsen" again                         | the field closes; the row shows its amount                                             |
+| tap the row "Karotten" (or "Reis") while "Linsen" is open | the field of "Linsen" closes; the field of the tapped row opens as above              |
+And: one row is open at a time.
+And: a food kept in ml shows "ml" in place of "g".
+Look: the field is filled, corners 12, a fine line, a green line with focus,
+a red line with an error, in the colours of K119; its fill stands out from
+the background behind it with the contrast limits of K119, in light and
+dark mode. The unit stands on the baseline of the number at the right end
+of the field, as K120.
+And at text size 2.0 on a 360 × 640 screen: nothing is cut and nothing
+overflows; the number and the unit stay whole and readable; the open field
+stands above the keyboard, not behind it.
+Must not: a ruler, on either page; a field drawn only as a line under the
+text; a portion list or a "− 1 +" row under the row; a field under a row
+that is not tapped.
+Phone only: how typing feels and whether the fill reads clearly in light
+mode.
+
+### K154 – A typed amount changes the row and the totals at once; the limits stay
+Source: User 2026-12-26; issue #1062; issue #903 and K18 for the shared
+limit; the limits of Kombinieren as today (brief 2026-12-26).
+Given: the meal editor with the common setup of K17–K20 ("Mehl" 100 g and
+"Mehl" 50 g from one Vorrat item, 50 g left in it).
+| I type                                                           | Then                                                                                   |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| 120 into the 100 g one                                           | at once, before I close the field: the row shows 120 g with the kcal and macros of 120 g; the meal's totals count 120 g; the 50 g one stays as it is |
+| 150 into the 100 g one                                           | 150 g is taken (100 g the meal took plus 50 g in the Vorrat)                            |
+| 130 into the 100 g one, then open the 50 g one and type 70       | 70 g is taken: the 50 g one may grow by the 20 g the other one left                     |
+| 130 into the 100 g one, then 71 into the 50 g one                | 71 is too much (K155)                                                                  |
+And on Kombinieren: a typed amount changes the row's second line, the
+macros in the head (K127) and the table at once, as before; the largest
+amount a food takes stays as today; a typed "37,5" stays in the field
+while the food takes 38 g and its values are those of 38 g.
+And: a food of the meal made only for the cooking (K60) keeps the limit it
+has today and takes nothing from the Vorrat.
+A number the food cannot take, or an empty field, puts the row back to
+its amount from opening the field (K155), on both pages.
+Must not: the amount changes only when the field closes; the other row of
+the same Vorrat item changes.
+
+### K155 – A number the food cannot take shows a message under the row in the meal editor
+Source: brief 2026-12-26 (no silent change of what I typed; as Kombinieren
+does today); texts: proposal 2026-12-26, user may object.
+Given: the meal editor with the common setup of K17–K20; the field of the
+100 g "Mehl" is open (largest amount 150 g).
+| I type        | Text under the row              | The row shows and saving takes |
+| ------------- | ------------------------------- | ------------------------------ |
+| 120           | none                            | 120 g                          |
+| 0             | "Bitte gültige Zahlen eingeben." | 100 g (the amount before typing) |
+| only ","      | "Bitte gültige Zahlen eingeben." | 100 g                          |
+| 151           | "Nur noch 150 g da."             | 100 g                          |
+| 120, then 151 (in one go, without closing) | "Nur noch 150 g da." | 100 g (the amount when I opened the field) |
+| 120, close the row, open it again, then 151 | "Nur noch 150 g da." | 120 g                    |
+| 120,4         | none; the field keeps "120,4"   | 120 g                          |
+| 120, then delete digit by digit (12, 1, empty) | none | 100 g, not 1 g; once I close the row or leave the field, the field shows "100" again |
+Rule: digits arrive one by one, so the row follows every number the food
+takes while I type. A number it cannot take, or an empty field, puts the
+row back to the amount it had when I opened the field, never to a part of
+what I typed (such as 15 g on the way to 151, or 1 g on the way to empty).
+Then: the text stands under the row while the wrong number stands in the
+field and goes as soon as the field holds a number the food takes.
+And: the field keeps what I typed; the app never changes my typed number
+by itself while I type.
+And: a food made only for the cooking (K60) shows "Bitte gültige Zahlen
+eingeben." when the number is above its limit, because nothing of it lies
+in the Vorrat (proposal 2026-12-26, user may object).
+And on Kombinieren: a wrong number shows "Bitte gültige Zahlen eingeben."
+and the food goes back to the amount it had when I opened the field, as
+today. An empty field does the same, with no text: "120" deleted digit by
+digit leaves the food at its amount from opening, not at 1 g. (Proposal
+2026-12-26, user may object; bug found by reading: today an emptied field
+leaves the food at the last digit that stood there.)
+Must not: the row jumps to the largest amount; the text "Nur noch … da."
+for a number below the limit; an error for an empty field.
+
+### K156 – An ingredient in pieces shows its count, and has no field
+Source: finding 2026-12-26 (#1062); issue #1062 ("Zwiebel 1 Stk", not
+"1000 Stk"); the format "0,5 Stk": K81.
+Given: a meal "Gulasch" in the Vorrat that holds "Zwiebel" from a Vorrat
+item kept in pieces. I open its meal editor.
+| How "Zwiebel" came into the meal                                         | Meal editor shows |
+| ------------------------------------------------------------------------ | ----------------- |
+| 1 onion, cooked in the cooking mode and finished with "Gericht fertigstellen" | "Zwiebel 1 Stk"  |
+| half an onion, the same way                                              | "Zwiebel 0,5 Stk" |
+| 1 onion, cooked again from the recipe page of the cookbook               | "Zwiebel 1 Stk"   |
+| 1 onion, combined with Kombinieren and put in the Vorrat ("In Vorrat")   | "Zwiebel 1 Stk"   |
+| 1 onion, filling an open row with "Zutat ergänzen" → "Zeile füllen"      | "Zwiebel 1 Stk"   |
+| 2 onions, added in the meal editor with "+ Lebensmittel hinzufügen"      | "Zwiebel 2 Stk"   |
+And: a tap on the row or the amount of a food in pieces opens nothing, on
+both pages, as today; its x works as today.
+And: saving the meal without a change to "Zwiebel" keeps exactly its
+amount; the Vorrat item "Zwiebel" stays as it was.
+Must not: "1000 Stk", "500 Stk" or any count in thousandths, in the editor
+or on the meal's detail page after saving.
