@@ -5,6 +5,7 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_guide_ste
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_tiles.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_weigh_sheet.dart';
 
+import '../../test/features/kochmodus/acceptance/line_menu_harness.dart';
 import '../../test/features/kochmodus/acceptance/recipe_step_acceptance_harness.dart';
 import '../../test/features/kochmodus/presentation/kochmodus_cooking_harness.dart';
 import '../../test/features/kochmodus/presentation/kochmodus_page_harness.dart';
@@ -61,13 +62,27 @@ void main() {
       mixStep,
     );
     // "1 Zwiebel" of the recipe is "2 Zwiebel" for twice the portions.
-    expect(
-      find.descendant(
-        of: find.byKey(tileKey('line-1')),
-        matching: textExactly('2 Zwiebel'),
-      ),
-      findsOneWidget,
-    );
+    expectTitle(tester, find.byKey(tileKey('line-1')), '2 Zwiebel');
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('a tile: "Optionen", "Nicht wiegen", then "Doch wiegen" and the '
+      'tile reads as before', (tester) async {
+    final harness = await KochmodusCookingHarness.open();
+    await openGuide(tester, harness, assignedRecipe(), 1);
+    final onion = find.byKey(KochmodusStepTiles.tileKey('line-1'));
+    final before = joined(tester, onion);
+
+    await tester.tap(onion);
+    await harness.idle(tester);
+    await tapLineEntry(tester, harness, 'Nicht wiegen');
+    expect(joined(tester, onion), contains('nicht gewogen'));
+
+    await tester.tap(onion);
+    await harness.idle(tester);
+    await tapLineEntry(tester, harness, 'Doch wiegen');
+
+    expect(joined(tester, onion), before);
     await tester.pumpWidget(const SizedBox.shrink());
   });
 }
