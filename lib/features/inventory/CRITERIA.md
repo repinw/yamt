@@ -4176,3 +4176,35 @@ the eat page shows "–" for it (K127, diary M31).
 Not covered: foods whose values are missing at the source (quick entry, AI
 recipe, the AI estimate without mehrfach ungesättigte Fettsäuren); they keep
 what they have (`naehrwerte-wege.md`, a step of its own).
+
+### K153 – A share given back keeps the values the food has in the Vorrat now
+Source: User 2026-12-26 ("Ja, anfangen", on finding 2 of the architecture
+review 2026-12-25); proposal 2026-12-26, user may object, for the setup,
+the numbers and the row of a food no longer in the Vorrat (as today).
+Given: the Vorrat holds the AI estimate "Linsen-Dal", 500 g, at "normal":
+120 kcal per 100 g. I cook the meal "Linsensuppe" with 4 portions from
+200 g "Linsen-Dal" and 100 g "Karotten"; the Vorrat "Linsen-Dal" holds
+300 g. Then I change "Linsen-Dal" on its eat page from "normal" to
+"reichhaltig": 160 kcal per 100 g. No portion is eaten, unless the row says
+so.
+| What gives the share of "Linsen-Dal" back                                   | Vorrat "Linsen-Dal" after it                          | Meal "Linsensuppe" after it                                |
+| --------------------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------- |
+| "Auflösen" on the meal's page, then "Auflösen" (K60)                         | 500 g, "reichhaltig", 160 kcal per 100 g              | gone                                                       |
+| the same after 2 of the 4 portions were eaten                               | 400 g (100 g back), "reichhaltig", 160 kcal per 100 g | gone                                                       |
+| "Zuordnung entfernen" of "Linsen-Dal" on the meal's page (K18)               | 500 g, "reichhaltig", 160 kcal per 100 g              | without "Linsen-Dal", its row open again                   |
+| in the meal editor I tap the x of "Linsen-Dal" and save                      | 500 g, "reichhaltig", 160 kcal per 100 g              | without "Linsen-Dal", its row open again                   |
+| in the meal editor I only rename the meal "Linsensuppe scharf" and save      | 300 g, "reichhaltig", 160 kcal per 100 g              | "Linsen-Dal" 200 g counted at 240 kcal, as before          |
+| in the meal editor I move "Linsen-Dal" to 150 g and save                     | 350 g, "reichhaltig", 160 kcal per 100 g              | "Linsen-Dal" 150 g counted at 180 kcal                     |
+| the same, then "Rückgängig" right after the save (K25)                       | 300 g, "reichhaltig", 160 kcal per 100 g              | "Linsen-Dal" 200 g counted at 240 kcal, as before the edit |
+| the meal is still in the pot; I discard it with "Mahlzeit verwerfen?"        | 500 g, "reichhaltig", 160 kcal per 100 g              | gone                                                       |
+| I took all 300 g "Linsen-Dal" out of the Vorrat first, then "Auflösen"       | back with 200 g, "normal", 120 kcal per 100 g: the values the meal holds, as today | gone                          |
+Then: a food that is still in the Vorrat keeps every value it has there now
+(kcal, fat, carbs, protein and all other nutrients, and its choice
+"reichhaltig"); only its amount grows by the share given back.
+And: the meal counts "Linsen-Dal" at 120 kcal per 100 g in every row where
+it keeps it; giving a share back never changes the meal's own values.
+And: a food added only for a meal in the pot is still deleted when that meal
+is discarded, as today.
+Must not: the Vorrat food says "reichhaltig" but has the values of
+"normal"; any value of a food still in the Vorrat goes back to what it was
+when the meal was cooked.
