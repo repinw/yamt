@@ -181,7 +181,14 @@ class _EatCombineSectionState extends ConsumerState<EatCombineSection> {
               onTyped: (text) =>
                   ref.read(_combineProvider.notifier).setAmountText(id, text)
                   ? null
-                  : l10n.inventoryReceiptReviewInvalidNumber,
+                  : eatRowAmountRefusal(
+                      l10n,
+                      text,
+                      // A food found by search does not lie in the Vorrat.
+                      takesStock: pick.searchResult == null,
+                      max: mealFoodMaxAmount(pick.item),
+                      unit: unit.localizedName(l10n),
+                    ),
             ),
     );
   }

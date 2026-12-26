@@ -1,7 +1,22 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/l10n/app_localizations.dart';
+
+/// Why a food of a meal cannot take [text]: a food of the Vorrat
+/// ([takesStock]) asked for more than [max] says how much it can be at most.
+String eatRowAmountRefusal(
+  AppLocalizations l10n,
+  String text, {
+  required bool takesStock,
+  required int max,
+  required String unit,
+}) => takesStock && (parsePositiveDecimalInput(text) ?? 0) > max
+    ? l10n.inventoryAmountAboveStockMessage(
+        l10n.inventoryEatSheetAmountWithUnit('$max', unit),
+      )
+    : l10n.inventoryReceiptReviewInvalidNumber;
 
 /// The amount field under the open row of a food of a meal, on Kombinieren
 /// and in the meal editor. It opens with the keyboard and its number

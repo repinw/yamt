@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/utils/decimal_mark.dart';
 import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
-import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/presentation/inventory_amount_unit_l10n.dart';
 import 'package:yamt/features/inventory/presentation/models/prepared_meal_edit_draft.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_combine_food_row.dart';
@@ -73,23 +72,19 @@ class PreparedMealEditFoodRow extends StatelessWidget {
                   text,
                   max: row.maxAmount,
                 );
-                if (amount == null) return _refusal(l10n, text);
+                if (amount == null) {
+                  return eatRowAmountRefusal(
+                    l10n,
+                    text,
+                    takesStock: row.takesStock,
+                    max: row.maxAmount,
+                    unit: row.unit.localizedName(l10n),
+                  );
+                }
                 onAmountChanged!(amount);
                 return null;
               },
             ),
     );
   }
-
-  /// Why the row cannot take [text]: a food of the Vorrat says how much it
-  /// can be at most.
-  String _refusal(AppLocalizations l10n, String text) =>
-      row.takesStock && (parsePositiveDecimalInput(text) ?? 0) > row.maxAmount
-      ? l10n.inventoryAmountAboveStockMessage(
-          l10n.inventoryEatSheetAmountWithUnit(
-            '${row.maxAmount}',
-            row.unit.localizedName(l10n),
-          ),
-        )
-      : l10n.inventoryReceiptReviewInvalidNumber;
 }

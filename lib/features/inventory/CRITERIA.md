@@ -4328,9 +4328,14 @@ by itself while I type.
 And: a food made only for the cooking (K60) shows "Bitte gültige Zahlen
 eingeben." when the number is above its limit, because nothing of it lies
 in the Vorrat (proposal 2026-12-26, user may object).
-And on Kombinieren: a wrong number shows "Bitte gültige Zahlen eingeben."
-and the food goes back to the amount it had when I opened the field, as
-today. An empty field does the same, with no text: "120" deleted digit by
+And on Kombinieren: a wrong number shows a text under the row and the food
+goes back to the amount it had when I opened the field, as today. The text
+is the meal editor's (source: phone test 2026-12-26): more than the Vorrat
+has shows "Nur noch 250 g da." (999 typed with 250 g there); 0, only ","
+and other unusable input show "Bitte gültige Zahlen eingeben.". A food
+found by search has no limit from the Vorrat, so above its limit it shows
+"Bitte gültige Zahlen eingeben.". An empty field does the same, with no
+text: "120" deleted digit by
 digit leaves the food at its amount from opening, not at 1 g. (Proposal
 2026-12-26, user may object; bug found by reading: today an emptied field
 leaves the food at the last digit that stood there.) This rule on
