@@ -9,10 +9,14 @@ part 'kochmodus_target.freezed.dart';
 /// household, or new free cooking.
 @freezed
 sealed class KochmodusTarget with _$KochmodusTarget {
-  /// The recipe [recipeId], for [portions] portions or the recipe's own.
-  /// Opens the household's run of the recipe when it has one.
-  const factory recipe({required String recipeId, int? portions}) =
-      KochmodusRecipeTarget;
+  /// The recipe [recipeId], for [portions] portions or the recipe's own, as
+  /// the Fassung [versionId] or the Original. Opens the household's run of the
+  /// recipe when it has one, which keeps what it started with.
+  const factory recipe({
+    required String recipeId,
+    int? portions,
+    String? versionId,
+  }) = KochmodusRecipeTarget;
 
   /// The cook run [runId] of the household.
   const factory run(String runId) = KochmodusRunTarget;

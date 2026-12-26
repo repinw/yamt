@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_version_service.dart';
+import 'package:yamt/features/cookbook_new/application/recipe_versions.dart';
 import 'package:yamt/features/cookbook_new/domain/cookbook_overview.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/inventory/application/ingredient_inventory_matcher.dart';
@@ -62,7 +63,8 @@ class CookbookController extends _$CookbookController {
       ..invalidate(cookRunsProvider)
       ..invalidate(preparedMealTemplatesProvider)
       ..invalidate(preparedMealsProvider)
-      ..invalidate(inventoryItemsProvider);
+      ..invalidate(inventoryItemsProvider)
+      ..invalidate(recipeVersionsProvider);
   }
 
   /// Removes the saved Vorlage or recipe [template] from the Kochbuch, with

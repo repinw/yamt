@@ -9,7 +9,6 @@
 // so its paragraph reports didExceedMaxLines.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/kochmodus/presentation/kochmodus_assign_page.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 
 import '../../../helpers/look_text_checks.dart';
@@ -42,10 +41,7 @@ void main() {
       );
 
       final topBar = find
-          .ancestor(
-            of: find.byKey(KochmodusAssignPage.addLineKey),
-            matching: find.byType(Row),
-          )
+          .ancestor(of: find.byTooltip('Zurück'), matching: find.byType(Column))
           .first;
       expectShownInFull(tester, paragraphOf(_name, within: topBar));
       await tester.pumpWidget(const SizedBox.shrink());

@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/recipes/data/recipe_last_cook_repository.dart';
+import 'package:yamt/features/recipes/domain/newest_last_cook.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 
 part 'recipe_last_cook_providers.g.dart';

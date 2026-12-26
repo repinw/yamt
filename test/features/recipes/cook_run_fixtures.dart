@@ -57,6 +57,7 @@ CookRun buildCookRun({
   List<CookMealDraft> meals = const [],
   DateTime? startedAt,
   int portions = 4,
+  int basePortions = 4,
   List<String> droppedItemIds = const [],
 }) => CookRun(
   id: id,
@@ -66,7 +67,7 @@ CookRun buildCookRun({
   name: 'Eintopf',
   imageAssetId: null,
   imageUrl: 'https://example.test/a.jpg',
-  basePortions: 4,
+  basePortions: basePortions,
   portions: portions,
   steps: steps,
   startedBy: 'uid-1',

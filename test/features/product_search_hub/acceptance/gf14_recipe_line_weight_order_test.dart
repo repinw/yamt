@@ -1,7 +1,7 @@
 // GF14 (product_search_hub), the block "What 'the recipe gives' means, and
 // the order for the weight of one piece": a SAVED recipe of the cookbook with
 // the weight the AI estimated for each line (`recipeLineWeights`), cooked in
-// the Kochmodus: "Hab ich", then "Egal, irgendeins". The result is read from
+// the Kochmodus: "Hab ich", then the plain food card. The result is read from
 // the food that lands in the Vorrat and from the kcal the Kochmodus shows.
 // Only the repositories (plain-food lookup, AI estimate) are faked; the
 // cooking page, the run draft and the food pick run for real.
@@ -12,32 +12,25 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/provider/network_connectivity.dart';
 import 'package:yamt/features/inventory/data/generic_food_repository.dart';
+import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
+import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
-import 'package:yamt/features/inventory/presentation/models/food_pick_route_args.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_assign_page.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_entered_card.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_take_sheet.dart';
+import 'package:yamt/features/product_search_hub/application/product_search_row.dart';
 import 'package:yamt/features/product_search_hub/data/'
     'food_estimate_repository.dart';
-import 'package:yamt/features/product_search_hub/domain/'
-    'product_search_hub_mode.dart';
-import 'package:yamt/features/product_search_hub/domain/'
-    'product_search_hub_search_lookup_result.dart';
-import 'package:yamt/features/product_search_hub/presentation/models/'
-    'product_search_hub_route_args.dart';
-import 'package:yamt/features/product_search_hub/presentation/'
-    'product_search_hub_page.dart';
-import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_hub_recipe_view/product_search_hub_recipe_guess.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_row_tile.dart';
 
-import '../../../helpers/fake_connectivity.dart';
 import '../../kochmodus/presentation/kochmodus_cooking_harness.dart';
 import '../../kochmodus/presentation/kochmodus_page_harness.dart';
+import '../support/fake_product_search_sources.dart';
 import 'recipe_plain_food_harness.dart';
 
 /// What the cook sees and what lands in the Vorrat after the run of one line.
@@ -90,13 +83,13 @@ PreparedMeal _recipe(
   String line,
   RecipeLineWeight weight, {
   int portions = 2,
-}) => kochmodusRecipe(ingredients: [line]).copyWith(
-  totalPortions: portions,
-  recipeLineWeights: {line: weight},
-);
+}) =>
+    kochmodusRecipe(ingredients: [line])
+        .copyWith(totalPortions: portions, recipeLineWeights: {line: weight});
 
 /// Opens the Kochmodus of the saved [recipe] (for [portions] portions, the
-/// recipe's own when null), taps "Hab ich" and "Egal, irgendeins".
+/// recipe's own when null), taps "Hab ich" and the plain food card (or
+/// "Mit KI schätzen").
 Future<_Result> _cook(
   WidgetTester tester,
   KochmodusCookingHarness harness,
@@ -108,6 +101,8 @@ Future<_Result> _cook(
   final foods = FakeGenericFoods(server);
   final estimates = FakeEstimates(ai);
   addRecipe(harness, recipe);
+  // This test brings its own fakes of the search.
+  harness.extraOverrides = const [];
   await harness.stock(tester, const []);
   await openPage(
     tester,
@@ -115,7 +110,13 @@ Future<_Result> _cook(
     KochmodusAssignPage(recipeId: recipe.id, portions: portions),
     locale: const Locale('de'),
     overrides: [
-      connectivityProvider.overrideWithValue(FakeConnectivity()),
+      deviceOfflineProvider.overrideWith((ref) => Stream.value(false)),
+      offProductSearchRepositoryProvider.overrideWithValue(
+        FakeOffProductSearchRepository(),
+      ),
+      globalFoodItemRepositoryProvider.overrideWithValue(
+        FakeGlobalFoodItemRepository(),
+      ),
       genericFoodRepositoryProvider.overrideWithValue(foods),
       foodEstimateRepositoryProvider.overrideWithValue(estimates),
     ],
@@ -125,37 +126,22 @@ Future<_Result> _cook(
         builder: (context, state) =>
             KochmodusPage.run(runId: state.pathParameters['runId']!),
       ),
-      GoRoute(
-        path: AppRoutes.homeFoodPick,
-        builder: (context, state) {
-          final args = state.extra! as FoodPickRouteArgs;
-          return ProductSearchHubPage(
-            args: ProductSearchHubRouteArgs(
-              mode: ProductSearchHubMode.mealFood,
-              initialQuery: args.query,
-              ingredient: args.ingredient,
-              pieceWeight: args.pieceWeight,
-              pieceWeightEstimated: args.pieceWeightEstimated,
-              ingredientUnit: args.ingredientUnit,
-              ingredientNeed: args.ingredientNeed,
-              takesFromStock: args.takesFromStock,
-              heldItemIds: args.heldItemIds,
-            ),
-            lookupProducts: ({
-              required query,
-              required limit,
-              store,
-              brand,
-              weight,
-            }) async => ProductSearchHubSearchLookupResult.success(const []),
-          );
-        },
-      ),
     ],
   );
   await tester.tap(find.byKey(KochmodusCardAnswers.haveKey));
   await harness.idle(tester);
-  await tester.tap(find.byKey(RecipeGuessButton.buttonKey));
+  // The card of the plain food, or "Mit KI schätzen" when the server knows
+  // nothing (P14, P19).
+  final card = find.byWidgetPredicate(
+    (widget) =>
+        widget is ProductSearchRowTile &&
+        widget.row.source is ProductSearchGenericSource,
+  );
+  await tester.tap(
+    card.evaluate().isNotEmpty
+        ? card.first
+        : find.byKey(const Key('product_search_hub_search_ai_action')),
+  );
   await harness.idle(tester);
   // A new food in pieces may ask how much of it is taken: leave it to the
   // cooking.
@@ -168,12 +154,19 @@ Future<_Result> _cook(
   return _Result(harness.cook.inventory.items.single, estimates, foods);
 }
 
-/// The "Pro Portion" line of "Alles bereit" for [kcal] kcal.
+/// The values of one portion on "Alles bereit" start with [kcal] kcal (P6:
+/// the values and "pro Portion · N Portionen" are two texts).
 Finder _perPortion(int kcal) => find.byWidgetPredicate(
   (widget) =>
       widget is Text &&
-      RegExp('^Pro Portion · (≈ )?$kcal kcal\$').hasMatch(widget.data ?? ''),
-  description: 'a Text "Pro Portion · [≈ ]$kcal kcal"',
+      widget.textSpan != null &&
+      RegExp('^(≈ )?$kcal kcal').hasMatch(
+        widget.textSpan!.toPlainText().replaceAll(
+          RegExp('[\u00a0\u202f]'),
+          ' ',
+        ),
+      ),
+  description: 'the values "[≈ ]$kcal kcal …" of one portion',
 );
 
 void main() {
@@ -199,6 +192,7 @@ void main() {
     // 148,5 kcal over the 2 portions of the recipe: 74 per portion.
     expect(find.text('Alles bereit'), findsOneWidget);
     expect(_perPortion(74), findsOneWidget);
+    expect(find.text('pro Portion · 2 Portionen'), findsOneWidget);
   });
 
   testWidgets('GF14: saved recipe "1 Zwiebel" with the AI weight 100 g: '

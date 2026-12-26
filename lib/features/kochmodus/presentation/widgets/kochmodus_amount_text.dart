@@ -2,6 +2,7 @@ import 'package:intl/intl.dart';
 import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
+import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/recipes/application/ingredient_exact_quantity.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
@@ -58,6 +59,29 @@ String kochmodusWeightText(
       ? InventoryAmountUnit.milliliter
       : InventoryAmountUnit.gram,
 );
+
+/// What a [line] that was not weighed says: with the weight we assume once
+/// there is one, as "nicht gewogen · ≈ 5 g" (in ml for a food kept in ml),
+/// which breaks only at "·"; else only "nicht gewogen".
+String kochmodusNotWeighedText(AppLocalizations l10n, KochmodusLineView line) {
+  final state = l10n.kochmodusRowNotCounted;
+  if (line.weight case CookWeightEstimated(:final grams)) {
+    final amount = kochmodusWeightText(l10n, grams, line.pictureItem);
+    final text = l10n.kochmodusEstimateRow(amount);
+    return text.split(' · ').map(keepTogether).join(' · ');
+  }
+  return state;
+}
+
+/// What the row of a "nicht gewogen" [line] says on "Vorbereiten" and "Alles
+/// bereit": as [kochmodusNotWeighedText], but without the weight where the
+/// row's title says it already ("≈ 3 g Salz").
+String kochmodusNotWeighedRowText(
+  AppLocalizations l10n,
+  KochmodusLineView line,
+) => line.approxText
+    ? l10n.kochmodusRowNotCounted
+    : kochmodusNotWeighedText(l10n, line);
 
 String _keptText(
   AppLocalizations l10n,

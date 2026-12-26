@@ -1,4 +1,5 @@
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/kochmodus/application/cook_finish_meals.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_finish_service.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_portion_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
@@ -12,9 +13,8 @@ KochmodusDone kochmodusDone(
   CookRun run,
   List<KochmodusMealView> meals,
 ) {
-  // The finish service names each meal after the cooking and its pot.
   final grams = {
-    for (final meal in meals) '${run.cookingId}-${meal.potId}': meal.gramsEach,
+    for (final meal in meals) cookMealId(run, meal.potId): meal.gramsEach,
   };
   return (
     meals: [

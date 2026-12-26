@@ -60,6 +60,12 @@ abstract final class AppGraphit {
   /// picture in a Vorrat row.
   static const double pictureSelectMark = 20;
 
+  /// Edge length of the picture at the head of the sheet of one line.
+  static const double sheetHeadPicture = 52;
+
+  /// Smallest height of an action row in such a sheet.
+  static const double sheetActionRowHeight = 58;
+
   /// Height of one stock bar segment.
   static const double stockBarHeight = 5;
 
@@ -142,7 +148,17 @@ abstract final class AppGraphit {
   static const double disabledOpacity = 0.7;
 
   /// Height of the recipe photo at the top of the recipe page.
-  static const double recipeHeroHeight = 280;
+  static const double recipeHeroHeight = 268;
+
+  /// Smallest height of the strip of values under the recipe photo.
+  static const double recipeValuesStripHeight = 52;
+
+  /// Height over which the shade behind the text on a photo fades in.
+  static const double photoShadeFadeHeight = 72;
+
+  /// Opacity of that shade where the text starts, strong enough on a white
+  /// photo too.
+  static const double photoTextShadeOpacity = 0.72;
 
   /// Width to height of the picture at the top of a recipe idea.
   static const double recipeIdeaPictureAspectRatio = 16 / 9;

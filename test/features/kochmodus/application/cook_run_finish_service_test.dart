@@ -690,7 +690,8 @@ void main() {
       expect(recipe.id, 'cookbook-${buildCookRun().cookingId}');
       expect(recipe.name, 'Eintopf');
       expect(recipe.recipeIngredients, ['2 Eier', 'Pfeffer']);
-      expect(recipe.ignoredRecipeIngredients, ['Pfeffer']);
+      // "Pfeffer" does not count by its text: it is no line left out (#1028).
+      expect(recipe.ignoredRecipeIngredients, isEmpty);
       expect(recipe.recipeIngredientAmountConversions.keys, ['2 Eier']);
       expect(recipe.totalPortions, 4);
     });

@@ -1,14 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 
 import '../kochmodus_fixtures.dart';
+import '../pick_window_keys.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart';
 import 'kochen_lines_harness.dart';
+import 'p13_pick_harness.dart' show PickSeams, pickOwn, pickSearchOverrides;
 import 'recipe_step_acceptance_harness.dart';
 
 // K51: "nein" takes a said weight on a left-out line or one that did not
@@ -18,7 +19,13 @@ void main() {
   late KochmodusCookingHarness harness;
 
   setUp(() async {
-    harness = await KochmodusCookingHarness.open();
+    // The window "Welches nimmst du?" needs the fakes of the search. The
+    // estimate of "Nicht wiegen" fails here (P43), so such a line stays as
+    // stored before the estimate: left out and marked.
+    harness = await KochmodusCookingHarness.open()
+      ..extraOverrides = pickSearchOverrides(
+        const PickSeams(estimateFails: true),
+      );
   });
 
   final stock = <InventoryItem>[
@@ -47,10 +54,10 @@ void main() {
     await harness.idle(tester);
   }
 
-  final question = find.text('Welches nimmst du?');
+  final question = find.byKey(pickWindowKey);
 
   Future<void> pick(WidgetTester tester, String itemId) async {
-    await tester.tap(find.byKey(KochmodusItemPickerSheet.rowKey(itemId)));
+    await tester.tap(pickOwn(itemId));
     await harness.idle(tester);
   }
 
@@ -76,7 +83,7 @@ void main() {
   });
 
   testWidgets('K51: "nein" after a pick takes a weight on a line that did '
-      'not count back: "zählt nicht mit" again', (tester) async {
+      'not count back: "nicht gewogen" again', (tester) async {
     await open(
       tester,
       lines: const ['1 Prise Salz'],
@@ -92,7 +99,7 @@ void main() {
     expect((await line(tester, 'line-0')).settlement, isA<LineIgnored>());
     expect(
       joined(tester, find.byKey(tileKey('line-0'))),
-      contains('zählt nicht mit'),
+      contains('nicht gewogen'),
     );
     expect((await stored(tester, harness)).lines, hasLength(1));
   });
@@ -127,7 +134,7 @@ void main() {
     expect(run.isNotWeighed('line-0'), isTrue);
     expect(
       joined(tester, find.byKey(tileKey('line-0'))),
-      contains('zählt nicht mit'),
+      contains('nicht gewogen'),
     );
   });
 

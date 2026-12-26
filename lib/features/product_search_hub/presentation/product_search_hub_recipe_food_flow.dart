@@ -132,6 +132,106 @@ Future<RecipeFoodPick?> pickProductSearchHubRecipeGenericFood({
   return picked.pick;
 }
 
+/// "Egal, irgendeins" for a picker outside the hub: the plain food of [food],
+/// else an AI estimate of [description], with exactly what the line of [args]
+/// needs, [need] in [unit] (`RecipeFoodGuessController.guess`). `pick` is
+/// null with the `error` when the estimate failed.
+Future<({RecipeFoodPick? pick, Object? error})> guessProductSearchHubRecipeFood(
+  BuildContext context, {
+  required ProductSearchHubRouteArgs args,
+  required String food,
+  required String description,
+  required InventoryAmountUnit unit,
+  required int need,
+}) async {
+  final l10n = AppLocalizations.of(context)!;
+  final container = ProviderScope.containerOf(context, listen: false);
+  // Without a listener the controller is gone before the guess is done.
+  final alive = container.listen(recipeFoodGuessControllerProvider, (_, _) {});
+  try {
+    final guess = await container
+        .read(recipeFoodGuessControllerProvider.notifier)
+        .guess(
+          food: food,
+          description: description,
+          ingredient: args.ingredient ?? '',
+          unit: unit,
+          need: need,
+          pieceWeight: args.pieceWeight,
+          pieceWeightEstimated: args.pieceWeightEstimated,
+        );
+    return (
+      pick: guess == null
+          ? null
+          : productSearchHubRecipeGuessPick(
+              l10n: l10n,
+              args: args,
+              guess: guess,
+              description: description,
+              unit: unit,
+              need: need,
+            ),
+      error: alive.read().error,
+    );
+  } finally {
+    alive.close();
+  }
+}
+
+/// [guessProductSearchHubRecipeFood] for an estimate that runs behind the
+/// page, next to others and without their loading state
+/// (`RecipeFoodGuessController.find`). A line without an amount in [args] takes
+/// the whole estimated portion.
+Future<({RecipeFoodPick? pick, Object? error})>
+estimateProductSearchHubRecipeFood(
+  BuildContext context, {
+  required ProductSearchHubRouteArgs args,
+  required String food,
+  required String description,
+  required String ingredient,
+}) async {
+  final l10n = AppLocalizations.of(context)!;
+  final container = ProviderScope.containerOf(context, listen: false);
+  final (unit, need) = (args.ingredientUnit, args.ingredientNeed);
+  // Without a listener the controller is gone before the guess is done.
+  final alive = container.listen(recipeFoodGuessControllerProvider, (_, _) {});
+  try {
+    final found = await container
+        .read(recipeFoodGuessControllerProvider.notifier)
+        .find(
+          food: food,
+          description: description,
+          ingredient: ingredient,
+          unit: unit,
+          need: need,
+          pieceWeight: args.pieceWeight,
+          pieceWeightEstimated: args.pieceWeightEstimated,
+        );
+    final guess = found.value;
+    final portion = switch (guess) {
+      RecipeEstimatedFoodGuess(:final estimate)
+          when unit == null || need == null || need < 1 =>
+        estimate.portionGrams.round(),
+      _ => null,
+    };
+    return (
+      pick: guess == null
+          ? null
+          : productSearchHubRecipeGuessPick(
+              l10n: l10n,
+              args: args,
+              guess: guess,
+              description: description,
+              unit: portion == null ? unit! : InventoryAmountUnit.gram,
+              need: portion ?? need!,
+            ),
+      error: found.error,
+    );
+  } finally {
+    alive.close();
+  }
+}
+
 /// The pick of the food [guess] for the recipe line of [args], which needs
 /// [need] in [unit]: exactly that amount, as the cook's own food that never
 /// goes into the shared catalog. A plain food keeps the name of the list; an

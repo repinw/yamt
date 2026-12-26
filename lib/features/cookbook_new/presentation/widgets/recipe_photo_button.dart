@@ -16,8 +16,8 @@ class RecipePhotoButton extends StatelessWidget {
   /// Creates the button.
   const new({
     required this.photo,
-    required this.original,
     required this.onPressed,
+    this.original,
     super.key,
   });
 
@@ -27,7 +27,8 @@ class RecipePhotoButton extends StatelessWidget {
   /// The photo picked in the editor.
   final Uint8List? photo;
 
-  /// The saved recipe, whose photo shows until another is picked.
+  /// The saved recipe, whose photo shows until another is picked; `null` for
+  /// a new one.
   final PreparedMeal? original;
 
   /// Asks for a photo.

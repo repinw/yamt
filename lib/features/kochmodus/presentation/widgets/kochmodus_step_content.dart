@@ -58,7 +58,7 @@ class KochmodusStepContent extends StatelessWidget {
     final run = view.run;
     // The text of a step keeps the recipe's amounts.
     final portionsHint =
-        run.portions != run.basePortions &&
+        run.portions != view.textPortions &&
         (step.uses.isNotEmpty || cookHasNumberBesidesDurations(step.text));
     String timerName(int at) => kochmodusStepTimerName(
       l10n,
@@ -84,7 +84,7 @@ class KochmodusStepContent extends StatelessWidget {
                     if (portionsHint) ...[
                       KochmodusPortionsHint(
                         key: KochmodusGuideStep.portionsHintKey,
-                        basePortions: run.basePortions,
+                        basePortions: view.textPortions,
                         withTiles: step.uses.isNotEmpty,
                       ),
                       const SizedBox(height: AppSpacing.xxl),

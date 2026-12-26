@@ -28,6 +28,7 @@ Future<void> openLines(
   bool mise = false,
   bool withGuide = true,
   Set<String> notWeighed = const {},
+  Set<String> estimated = const {},
   CookRunStep? at,
   List<CookMealDraft> meals = const [],
   List<String> steps = const ['Alles zugeben.'],
@@ -61,6 +62,10 @@ Future<void> openLines(
   ).useGuide(on: withGuide).guideTo(0);
   for (final id in notWeighed) {
     run = run.withNotWeighed(id);
+  }
+  // A line "nicht gewogen" that keeps its estimate (P43).
+  for (final id in estimated) {
+    run = run.withEstimateNotWeighed(id);
   }
   for (final MapEntry(:key, :value) in swaps.entries) {
     run = run.withSwap(key, value);

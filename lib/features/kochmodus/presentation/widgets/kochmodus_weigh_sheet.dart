@@ -1,9 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_keypad.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pad_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// What the sheet of a line adds to the keypad: the line's picture beside its
@@ -140,8 +139,9 @@ class _KochmodusWeighSheetState extends State<KochmodusWeighSheet> {
     final maxDigits = widget.use == KochmodusPadUse.minutes
         ? KochmodusWeighSheet._maxMinuteDigits
         : KochmodusWeighSheet._maxDigits;
-    if (_value.length >= maxDigits) return;
-    setState(() => _value = '$_value$digit'.replaceFirst(RegExp('^0+'), ''));
+    setState(
+      () => _value = kochmodusTypedDigits(_value, digit, maxDigits: maxDigits),
+    );
   }
 
   @override
@@ -158,87 +158,66 @@ class _KochmodusWeighSheetState extends State<KochmodusWeighSheet> {
       if (sub != null)
         Text(sub, style: textTheme.bodySmall?.copyWith(color: colors.muted)),
     ];
-    return SafeArea(
-      // Scrolls where large text makes the keypad higher than the screen.
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.xl,
-          0,
-          AppSpacing.xl,
-          AppSpacing.xl,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.xs,
-          children: [
-            Text(switch (widget.use) {
-              KochmodusPadUse.weigh => l10n.kochmodusWeigh,
-              KochmodusPadUse.estimate => l10n.kochmodusEstimateKicker,
-              KochmodusPadUse.minutes => l10n.kochmodusTimerAction,
-            }, style: textTheme.labelMedium?.copyWith(color: colors.muted)),
-            if (line == null)
-              ...head
-            else
-              Row(
-                spacing: AppSpacing.md,
-                children: [
-                  line.picture,
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      spacing: AppSpacing.xxs,
-                      children: head,
-                    ),
-                  ),
-                ],
+    return KochmodusPadSheet(
+      head: [
+        Text(switch (widget.use) {
+          KochmodusPadUse.weigh => l10n.kochmodusWeigh,
+          KochmodusPadUse.estimate => l10n.kochmodusEstimateKicker,
+          KochmodusPadUse.minutes => l10n.kochmodusTimerAction,
+        }, style: textTheme.labelMedium?.copyWith(color: colors.muted)),
+        if (line == null)
+          ...head
+        else
+          Row(
+            spacing: AppSpacing.md,
+            children: [
+              line.picture,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  spacing: AppSpacing.xxs,
+                  children: head,
+                ),
               ),
-            Center(
-              child: Text(
-                widget.use == KochmodusPadUse.minutes
-                    ? l10n.kochmodusTimerMinutes(number)
-                    : l10n.cookAmountGrams('$number'),
-                style: context
-                    .graphitNumberOn(textTheme.displaySmall)
-                    ?.copyWith(color: colors.ink),
-              ),
-            ),
-            KochmodusKeypad(
-              digitKey: KochmodusWeighSheet.digitKey,
-              onDigit: _press,
-              onDelete: _value.isEmpty
-                  ? null
-                  : () => setState(
-                      () => _value = _value.substring(0, _value.length - 1),
-                    ),
-            ),
-            FilledButton(
-              key: KochmodusWeighSheet.confirmKey,
-              onPressed: _value.isEmpty ? null : () => _close(number),
-              style: KochmodusStepFoot.mainButtonStyle(context),
-              child: Text(_confirmLabel(l10n, number)),
-            ),
-            if (line != null)
-              Wrap(
-                alignment: WrapAlignment.center,
-                spacing: AppSpacing.xs,
-                children: [
-                  TextButton(
-                    key: KochmodusWeighSheet.actionKey,
-                    onPressed: () => _close(null),
-                    child: Text(line.action),
-                  ),
-                  if (line.notWeighed case final label?)
-                    TextButton(
-                      key: KochmodusWeighSheet.notWeighedKey,
-                      onPressed: () => _close(null, notWeighed: true),
-                      child: Text(label),
-                    ),
-                ],
-              ),
-          ],
+            ],
+          ),
+      ],
+      number: Center(
+        child: Text(
+          widget.use == KochmodusPadUse.minutes
+              ? l10n.kochmodusTimerMinutes(number)
+              : l10n.cookAmountGrams('$number'),
+          style: KochmodusPadSheet.numberStyle(context),
         ),
       ),
+      digitKey: KochmodusWeighSheet.digitKey,
+      onDigit: _press,
+      onDelete: _value.isEmpty
+          ? null
+          : () =>
+                setState(() => _value = _value.substring(0, _value.length - 1)),
+      confirmKey: KochmodusWeighSheet.confirmKey,
+      confirmLabel: _confirmLabel(l10n, number),
+      onConfirm: _value.isEmpty ? null : () => _close(number),
+      below: line == null
+          ? null
+          : Wrap(
+              alignment: WrapAlignment.center,
+              spacing: AppSpacing.xs,
+              children: [
+                TextButton(
+                  key: KochmodusWeighSheet.actionKey,
+                  onPressed: () => _close(null),
+                  child: Text(line.action),
+                ),
+                if (line.notWeighed case final label?)
+                  TextButton(
+                    key: KochmodusWeighSheet.notWeighedKey,
+                    onPressed: () => _close(null, notWeighed: true),
+                    child: Text(label),
+                  ),
+              ],
+            ),
     );
   }
 

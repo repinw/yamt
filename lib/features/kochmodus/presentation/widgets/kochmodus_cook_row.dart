@@ -18,8 +18,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// One line on "Kochen": its picture, text and what it brings into the
 /// pot; struck through and dimmed with "weggelassen" and "Doch dazugeben" when
-/// the cook left it out, plain with "zählt nicht mit" when it does not count in
-/// the nutrition (a pinch of salt goes in all the same), dashed with
+/// the cook left it out, plain with "nicht gewogen" after "Nicht wiegen" (it
+/// goes in all the same), dashed with
 /// "Entfernen" when it came in while cooking, and "Wiegen" when its weight is
 /// estimated or missing and weighing can help it. A line whose food left the
 /// Vorrat says "Eintrag fehlt" and offers no weighing.
@@ -51,6 +51,7 @@ class KochmodusCookRow extends StatelessWidget {
     }
     if (line.entryMissing) return l10n.kochmodusEntryMissing;
     final weight = switch (line.weight) {
+      _ when line.notCounted => kochmodusNotWeighedText(l10n, line),
       CookWeightWeighed(:final grams) => l10n.kochmodusWeightWeighed(grams),
       CookWeightExact(:final grams) => kochmodusWeightText(
         l10n,
@@ -63,12 +64,12 @@ class KochmodusCookRow extends StatelessWidget {
       CookWeightMissing() when line.needsOtherFood =>
         l10n.kochmodusTakesNothing,
       CookWeightMissing() => l10n.kochmodusWeightMissing,
-      CookWeightNotCounted() when line.notCounted =>
-        l10n.kochmodusRowNotCounted,
       CookWeightNotCounted() => l10n.kochmodusRowIgnored,
     };
     final food = line.pictureItem?.name;
-    return food == null || line.weight is CookWeightNotCounted
+    return food == null ||
+            line.notCounted ||
+            line.weight is CookWeightNotCounted
         ? weight
         : l10n.kochmodusCookLineSub(food, weight);
   }
@@ -78,10 +79,10 @@ class KochmodusCookRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    // A line that does not count, such as a pinch of salt, still goes in.
+    // A "nicht gewogen" line still goes in.
     final ignored = line.weight is CookWeightNotCounted && !line.notCounted;
     final weighLabel = switch (line.weight) {
-      _ when !line.opensWeighSheet => null,
+      _ when !line.opensWeighSheet || line.notCounted => null,
       CookWeightEstimated() || CookWeightMissing() => l10n.kochmodusWeigh,
       CookWeightWeighed() => l10n.kochmodusChange,
       CookWeightExact() || CookWeightNotCounted() => null,

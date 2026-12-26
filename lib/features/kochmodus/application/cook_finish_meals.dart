@@ -32,6 +32,9 @@ List<PreparedMealItemInput> cookMealInputsOf(Map<String, int> amounts) => [
     PreparedMealItemInput(itemId: key, usedAmount: value),
 ];
 
+/// The id of the meal the cooking [run] makes of the pot [potId].
+String cookMealId(CookRun run, String potId) => '${run.cookingId}-$potId';
+
 /// The meal of the pot [potId], built from the items before cooking, so a
 /// second pot does not see the first one's takes.
 PreparedMeal cookFinishMeal(
@@ -54,7 +57,7 @@ PreparedMeal cookFinishMeal(
   }
   final meal = buildPreparedMealCreationResult(
     currentItems: items,
-    preparedMealId: '${run.cookingId}-$potId',
+    preparedMealId: cookMealId(run, potId),
     now: now,
     name: name,
     imageAssetId: run.imageAssetId,

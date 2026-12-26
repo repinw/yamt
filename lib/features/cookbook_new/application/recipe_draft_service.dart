@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
@@ -22,8 +24,8 @@ RecipeDraftService recipeDraftService(Ref ref) => RecipeDraftService(
   clock: ref.watch(clockProvider),
 );
 
-/// Writes what the recipe editor holds into the Kochbuch: the picked photo
-/// and the new recipe, or the changes onto the saved one.
+/// Writes what the recipe editor holds into the Kochbuch, and the name and
+/// photo of a saved recipe.
 class RecipeDraftService {
   /// Creates the service.
   const new({
@@ -40,40 +42,46 @@ class RecipeDraftService {
   final LocalImageStore _images;
   final DateTime Function() _clock;
 
-  /// Saves [draft]: a new recipe, or its changes onto the saved recipe as it
-  /// is now, with everything the editor does not show. Returns the recipe's
-  /// id. Throws when the recipe is gone or was not saved.
+  /// Saves [draft] as a new recipe and returns its id. Throws when it was not
+  /// saved.
   Future<String> save(RecipeEditorDraft draft) async {
     final now = _clock();
-    final imageAssetId = await _savePhoto(draft);
-    final original = draft.original;
-    if (original == null) {
-      final template = await _writer.addFromMeal(
-        draft.newRecipe(now: now, imageAssetId: imageAssetId),
-      );
-      return template.id;
-    }
-    // The latest recipe: an estimate or a cook's choices may have arrived
-    // since the editor opened.
+    final imageAssetId = await _savePhoto(draft.photo);
+    final template = await _writer.addFromMeal(
+      draft.newRecipe(now: now, imageAssetId: imageAssetId),
+    );
+    return template.id;
+  }
+
+  /// Writes [name] and the picked [photo] onto the saved recipe [recipeId],
+  /// which every Fassung takes them from. Nothing else of the recipe changes.
+  /// Throws when the recipe is gone or was not saved.
+  Future<void> saveNameAndPhoto(
+    String recipeId, {
+    required String name,
+    Uint8List? photo,
+  }) async {
+    final imageAssetId = await _savePhoto(photo);
     final latest = (await _templates.readAll()).firstWhereOrNull(
-      (t) => t.id == original.id,
+      (t) => t.id == recipeId,
     );
     if (latest == null) {
       throw StateError('The recipe is gone.');
     }
+    final named = latest.copyWith(name: name, updatedAt: _clock());
     final saved = await _templates.save(
-      draft.editedRecipe(latest, now: now, imageAssetId: imageAssetId),
+      imageAssetId == null
+          ? named
+          : named.copyWith(imageAssetId: imageAssetId, imageUrl: null),
     );
     if (!saved) {
       throw StateError('The recipe was not saved.');
     }
-    return original.id;
   }
 
   /// Stores the picked photo and returns its asset id, or `null` without
   /// one.
-  Future<String?> _savePhoto(RecipeEditorDraft draft) async {
-    final photo = draft.photo;
+  Future<String?> _savePhoto(Uint8List? photo) async {
     if (photo == null) {
       return null;
     }

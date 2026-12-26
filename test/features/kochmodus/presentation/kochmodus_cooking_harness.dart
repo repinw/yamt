@@ -35,6 +35,8 @@ import '../../../helpers/fake_local_notifications.dart';
 import '../../../helpers/fake_signed_in_user.dart';
 import '../../../helpers/fake_voice_search_service.dart';
 import '../../../helpers/memory_app_preferences.dart';
+import '../acceptance/p13_pick_fixtures.dart'
+    show PickSeams, pickSearchOverrides;
 import '../application/cook_services_harness.dart';
 
 /// The signed-in member of every cooking test.
@@ -162,7 +164,8 @@ class KochmodusCookingHarness {
 
   /// Overrides that a test adds last, such as the fake icon server of #967.
   /// Set it before the page is pumped.
-  List<Override> extraOverrides = const [];
+  /// By default the window "Welches nimmst du?" finds nothing, online.
+  List<Override> extraOverrides = pickSearchOverrides(const PickSeams());
 
   /// An app that starts at [initialLocation]: a stub home, a stub away
   /// route, [KochmodusAssignPage] and [KochmodusPage.run] under their

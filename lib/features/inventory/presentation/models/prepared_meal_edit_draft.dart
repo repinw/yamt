@@ -62,15 +62,18 @@ class PreparedMealEditRow {
     required this._baseAmount,
     required this._startAmount,
     required this._freeStock,
+    this._takesStock = true,
   });
 
   /// Row of the food at [index] of the meal's foods. [available] is what the
-  /// stock still holds of it, so the meal can take that much more.
+  /// stock still holds of it, so the meal can take that much more. A food
+  /// made only for a cooking (`neverStocked`) takes none; stock is no limit.
   factory ofComponent(
     PreparedMealComponent component, {
     required int index,
     int available = 0,
   }) {
+    final snapshot = component.sourceItemSnapshot;
     return PreparedMealEditRow._(
       id: index,
       componentIndex: index,
@@ -79,11 +82,16 @@ class PreparedMealEditRow {
       imageUrl: component.imageUrl,
       unit: component.usedUnit,
       amount: component.usedAmount,
-      maxAmount: component.usedAmount + available,
+      maxAmount:
+          component.usedAmount +
+          (snapshot.neverStocked
+              ? mealFoodMaxAmount(snapshot, hasOpenStock: true)
+              : available),
       baseFacts: component.nutritionFacts,
       baseAmount: component.usedAmount.toDouble(),
-      startAmount: component.usedAmount,
+      startAmount: snapshot.neverStocked ? 0 : component.usedAmount,
       freeStock: available,
+      takesStock: !snapshot.neverStocked,
     );
   }
 
@@ -165,13 +173,14 @@ class PreparedMealEditRow {
   final NutritionFacts _baseFacts;
   final double _baseAmount;
 
-  // What the meal already took of the item for this row, and what the stock
-  // still holds of the item for all its rows together.
+  // What the meal already took of the item for this row, what the stock still
+  // holds of it for all its rows, and whether this row takes from it at all.
   final int _startAmount;
   final int _freeStock;
+  final bool _takesStock;
 
   /// What the Vorrat item can give this row if no other row of the editor
-  /// takes any: what the meal held for it plus the free stock.
+  /// takes any: what the meal took of it plus the free stock.
   int get stockReach => _startAmount + _freeStock;
 
   /// Whether the amount can change on a ruler: only grams and milliliters.
@@ -195,6 +204,7 @@ class PreparedMealEditRow {
       baseAmount: _baseAmount,
       startAmount: _startAmount,
       freeStock: freeStock ?? _freeStock,
+      takesStock: _takesStock,
     );
   }
 
@@ -252,16 +262,24 @@ extension PreparedMealEditRows on List<PreparedMealEditRow> {
   /// The rows with each [PreparedMealEditRow.maxAmount] set so that the rows
   /// of one Vorrat item together never take more than the stock holds: a row
   /// reaches its own starting amount plus the free stock, less what the other
-  /// rows of the item take beyond theirs (or plus what they gave back).
+  /// rows of the item take beyond theirs (or plus what they gave back). Rows
+  /// that take no stock keep theirs and count for no other row.
   List<PreparedMealEditRow> sharingStock() => [
     for (final row in this)
       row._copy(
-        maxAmount:
-            row._startAmount +
-            row._freeStock -
-            where(
-              (other) => other.id != row.id && other.itemId == row.itemId,
-            ).fold(0, (sum, other) => sum + other.amount - other._startAmount),
+        maxAmount: !row._takesStock
+            ? null
+            : row._startAmount +
+                  row._freeStock -
+                  where(
+                    (other) =>
+                        other._takesStock &&
+                        other.id != row.id &&
+                        other.itemId == row.itemId,
+                  ).fold(
+                    0,
+                    (sum, other) => sum + other.amount - other._startAmount,
+                  ),
       ),
   ];
 

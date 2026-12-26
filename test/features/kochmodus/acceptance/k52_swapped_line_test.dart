@@ -4,7 +4,6 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_assign_page.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_portion_line.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_take_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_type_sheet.dart';
@@ -16,10 +15,12 @@ import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
+import '../pick_window_keys.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import '../presentation/kochmodus_page_harness.dart';
 import 'kochen_harness.dart';
 import 'kochen_lines_harness.dart';
+import 'p13_pick_harness.dart' show PickSeams, pickOwn, pickSearchOverrides;
 import 'recipe_step_acceptance_harness.dart';
 
 // K52: a swapped line carries its new name everywhere while cooking. The
@@ -37,7 +38,13 @@ void main() {
   late KochmodusCookingHarness harness;
 
   setUp(() async {
-    harness = await KochmodusCookingHarness.open();
+    // The window "Welches nimmst du?" needs the fakes of the search. The
+    // estimate of "Nicht wiegen" fails here (P43), so such a line stays as
+    // stored before the estimate: left out and marked.
+    harness = await KochmodusCookingHarness.open()
+      ..extraOverrides = pickSearchOverrides(
+        const PickSeams(estimateFails: true),
+      );
   });
 
   final stock = <InventoryItem>[
@@ -113,6 +120,8 @@ void main() {
     } else {
       await tapText(tester, harness, 'Schreiben');
       await tester.enterText(find.byKey(KochmodusTypeSheet.fieldKey), text);
+      // The button is on from the frame after the typing (K75).
+      await tester.pump();
       await tester.tap(find.byKey(KochmodusTypeSheet.addKey));
       await harness.idle(tester);
     }
@@ -411,7 +420,7 @@ void main() {
       expect(text, isNot(contains('statt')));
     });
 
-    testWidgets('K52: a swapped line that says "zählt nicht mit" says only '
+    testWidgets('K52: a swapped line that says "nicht gewogen" says only '
         'that', (tester) async {
       await open(
         tester,
@@ -426,7 +435,7 @@ void main() {
       await harness.idle(tester);
 
       final text = joined(tester, tile(0));
-      expect(text, contains('zählt nicht mit'));
+      expect(text, contains('nicht gewogen'));
       expect(text, isNot(contains('statt')));
     });
 
@@ -519,7 +528,7 @@ void main() {
 
         await tell(tester, how, '750 g Chinakohl');
 
-        expect(find.text('Welches nimmst du?'), findsNothing);
+        expect(find.byKey(pickWindowKey), findsNothing);
       });
 
       testWidgets('K52: "nein" after a said amount takes the line back to '
@@ -589,7 +598,7 @@ void main() {
 
     await tester.tap(find.byKey(KochmodusCardAnswers.haveKey));
     await harness.idle(tester);
-    await tester.tap(find.byKey(KochmodusItemPickerSheet.rowKey('kohl')));
+    await tester.tap(pickOwn('kohl'));
     await harness.idle(tester);
     final recipeAnswer = find.byKey(
       KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.recipe),

@@ -10,8 +10,8 @@ import 'package:yamt/features/calories/application/calorie_day_log_service.dart'
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_estimate_service.dart';
 import 'package:yamt/features/cookbook_new/application/vorlage_as_recipe.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_view_builder.dart';
+import 'package:yamt/features/cookbook_new/presentation/controllers/shown_recipe.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_draft.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
@@ -20,50 +20,59 @@ import 'package:yamt/features/inventory/application/prepared_meal_cooking_servic
 import 'package:yamt/features/inventory/application/prepared_meal_from_vorlage.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/inventory/application/template_plan_entry.dart';
-import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_plan_need.dart';
 
 part 'recipe_controller.g.dart';
 
-/// Holds the portions of the recipe [recipeId], cooks a Vorlage, and plans
-/// it.
+/// Holds the chosen Fassung and portions of the recipe [recipeId], cooks a
+/// Vorlage, and plans it.
 @riverpod
 class RecipeController extends _$RecipeController {
-  /// The [RecipeIngredientLines.recipeEstimateKey]s estimated while the page
-  /// is open.
+  /// The [ShownRecipe.estimateKey]s estimated while the page is open.
   final Set<String> _estimated = {};
 
   @override
-  RecipeDraft build(String recipeId) => const RecipeDraft();
+  RecipeDraft build(String recipeId) => RecipeDraft(
+    failedEstimates: {...ref.watch(recipeEstimateRunsProvider).failedOnPage},
+  );
 
   /// Estimates the nutrition and line weights of the saved recipe in the
   /// background, such as after a link import saved it.
   void estimate() =>
       ref.read(recipeEstimateServiceProvider).estimateInBackground(recipeId);
 
-  /// Estimates [recipe] in the background when it has ingredient lines that
-  /// its estimate does not fit, such as a recipe the AI chef, the editor, or
-  /// "Ins Kochbuch" saved, once for each version of its lines and portions;
-  /// an estimate that runs already is joined. One that ends without an
-  /// estimate goes into [RecipeDraft.failedEstimates], so the page stops
-  /// waiting for it; the cook is not told more.
-  void estimateIfMissing(PreparedMeal recipe) {
-    final key = recipe.recipeEstimateKey;
-    if (recipe.needsRecipeEstimate && _estimated.add(key)) {
-      unawaited(_estimate(key));
+  /// Estimates [shown] in the background when it lacks a fitting estimate
+  /// ([ShownRecipe.needsEstimate]), such as a recipe the AI chef, the editor,
+  /// or "Ins Kochbuch" saved, once for each Fassung and version of its lines
+  /// and portions; an estimate that runs already is joined. One that ends
+  /// without an estimate goes into [RecipeDraft.failedEstimates], so the page
+  /// stops waiting for it and no page tries it again while the app runs; the
+  /// cook is not told more.
+  void estimateIfMissing(ShownRecipe shown) {
+    final key = shown.estimateKey;
+    if (shown.needsEstimate &&
+        !state.failedEstimates.contains(key) &&
+        _estimated.add(key)) {
+      unawaited(_estimate(key, shown.versionId));
     }
   }
 
-  Future<void> _estimate(String key) async {
+  Future<void> _estimate(String key, String? versionId) async {
+    // Read ahead: the page may be gone when the estimate fails.
+    final failed = ref.read(recipeEstimateRunsProvider).failedOnPage;
     var fits = false;
     try {
       // Inside the future: the page asks while it builds, and a service that
       // fails at once must not change the state then.
-      fits = await Future(
-        () => ref.read(recipeEstimateServiceProvider).estimate(recipeId),
-      );
+      fits = await Future(() async {
+        // A page that closed right away has tried nothing.
+        if (!ref.mounted) return true;
+        return await ref
+            .read(recipeEstimateServiceProvider)
+            .estimate(recipeId, versionId: versionId);
+      });
     } on Object catch (error, stackTrace) {
       log(
         'Estimating the recipe $recipeId failed.',
@@ -72,9 +81,22 @@ class RecipeController extends _$RecipeController {
         stackTrace: stackTrace,
       );
     }
-    if (!fits && ref.mounted) {
+    if (fits) return;
+    failed.add(key);
+    if (ref.mounted) {
       state = state.copyWith(failedEstimates: {...state.failedEstimates, key});
     }
+  }
+
+  /// Shows the Fassung [versionId], or the Original for `null`, at its own
+  /// portions. A running cooking keeps showing its own.
+  void showVersion(String? versionId) {
+    state = RecipeDraft(
+      versionId: versionId,
+      isVersionChosen: true,
+      isCooking: state.isCooking,
+      failedEstimates: state.failedEstimates,
+    );
   }
 
   /// Cooks [portions] portions.
@@ -213,9 +235,10 @@ class RecipeController extends _$RecipeController {
   }
 }
 
-/// The recipe [recipeId] with its ingredients for the chosen portions and
-/// their Vorrat items, or `null` when the recipe is gone; see
-/// [buildRecipeView].
+/// The shown recipe [recipeId] ([shownRecipeProvider]) with its ingredients
+/// for the chosen portions and their Vorrat items, or `null` when the recipe is
+/// gone; see [buildRecipeView]. Until the cook runs are known, it is the stored
+/// recipe.
 @riverpod
 AsyncValue<RecipeView?> recipeView(
   Ref ref,
@@ -226,14 +249,20 @@ AsyncValue<RecipeView?> recipeView(
   final portions = ref.watch(
     recipeControllerProvider(recipeId).select((draft) => draft.portions),
   );
+  final shown = ref.watch(shownRecipeProvider(recipeId));
+  // The page does not wait for the cook runs: its cooking opens without them.
+  final run = ref.watch(recipeCookRunProvider(recipeId));
   return buildRecipeView(
     recipeId: recipeId,
-    templates: ref.watch(preparedMealTemplatesProvider),
+    templates: !run.hasValue && !run.hasError
+        ? ref.watch(preparedMealTemplatesProvider)
+        : shown.whenData((shown) => [?shown?.saved]),
+    shown: shown.value?.recipe,
     items: ref.watch(inventoryItemsProvider),
     parser: ref.watch(templateIngredientParserProvider),
     localeCode: localeCode,
     portions: portions,
-    // A running cook run keeps the portions it started with.
-    runPortions: ref.watch(recipeCookRunProvider(recipeId)).value?.portions,
+    // A running cooking keeps the portions it started with.
+    runPortions: shown.value?.run?.portions,
   );
 }

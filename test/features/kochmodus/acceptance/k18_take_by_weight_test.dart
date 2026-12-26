@@ -7,15 +7,16 @@ import 'package:yamt/features/kochmodus/presentation/kochmodus_assign_page.dart'
 import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_entered_card.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_take_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_weigh_sheet.dart';
+import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
+import '../pick_window_keys.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import '../presentation/kochmodus_page_harness.dart';
 import 'recipe_step_acceptance_harness.dart';
@@ -73,7 +74,7 @@ void main() {
 
   Future<void> pick(WidgetTester tester, String itemId) async {
     await tap(tester, KochmodusCardAnswers.haveKey);
-    await tap(tester, KochmodusItemPickerSheet.rowKey(itemId));
+    await tap(tester, pickRowKey(itemId));
   }
 
   Future<CookRunLine> lineA(WidgetTester tester) async =>
@@ -86,14 +87,14 @@ void main() {
   Finder answer(KochmodusTakeAnswer a) =>
       find.byKey(KochmodusTakeSheet.answerKey(a));
 
-  /// The three answers of a K18 sheet: no "wie im Rezept", "Alles · [all]",
+  /// The three answers of a K18 sheet: no "wie im Rezept", "[all] · alles",
   /// "Andere Menge", "Beim Kochen wiegen".
   void expectWeightAnswers(WidgetTester tester, String all) {
     expect(sheet, findsOneWidget);
     expect(answer(KochmodusTakeAnswer.recipe), findsNothing);
     expect(
       joined(tester, answer(KochmodusTakeAnswer.all)),
-      contains('Alles · $all'),
+      contains('$all · alles'),
     );
     expect(
       joined(tester, answer(KochmodusTakeAnswer.other)),
@@ -198,7 +199,7 @@ void main() {
       );
     }
 
-    testWidgets('K18: "Alles · 500 g" weighs the line at 500 g', (
+    testWidgets('K18: "500 g · alles" weighs the line at 500 g', (
       tester,
     ) async {
       await openOnion(tester);
@@ -247,7 +248,18 @@ void main() {
       expect((await lineA(tester)).weighed, 90);
     });
 
-    testWidgets('K18: "Andere Menge", closing "Wiegen" leaves no weight', (
+    // Changed 2026-12-25 (was: as "Beim Kochen wiegen"): closing stores
+    // nothing, the line is as before the pick.
+    void expectNothingStored(WidgetTester tester, CookRunLine line) {
+      expect(line.weighed, isNull);
+      expect(line.settlement, isA<LineOpen>());
+      expect(
+        joined(tester, find.byType(KochmodusAssignPage)),
+        isNot(contains('Gewogen wird beim Kochen')),
+      );
+    }
+
+    testWidgets('K18: "Andere Menge", closing "Wiegen" stores nothing', (
       tester,
     ) async {
       await openOnion(tester);
@@ -260,8 +272,7 @@ void main() {
       await harness.idle(tester);
 
       expect(find.byKey(KochmodusWeighSheet.confirmKey), findsNothing);
-      expect((await lineA(tester)).weighed, isNull);
-      expectWaitsForWeighing(tester);
+      expectNothingStored(tester, await lineA(tester));
     });
 
     testWidgets('K18: "Beim Kochen wiegen" leaves no weight and says so', (
@@ -275,7 +286,7 @@ void main() {
       expectWaitsForWeighing(tester);
     });
 
-    testWidgets('K18: closing the sheet leaves no weight', (tester) async {
+    testWidgets('K18: closing the sheet stores nothing', (tester) async {
       await openOnion(tester);
       expect(sheet, findsOneWidget);
 
@@ -283,8 +294,7 @@ void main() {
       await harness.idle(tester);
 
       expect(sheet, findsNothing);
-      expect((await lineA(tester)).weighed, isNull);
-      expectWaitsForWeighing(tester);
+      expectNothingStored(tester, await lineA(tester));
     });
   });
 }

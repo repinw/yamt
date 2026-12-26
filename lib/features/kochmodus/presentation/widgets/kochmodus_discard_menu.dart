@@ -25,7 +25,11 @@ class KochmodusDiscardMenu extends StatelessWidget {
       PopupMenuItem(
         key: discardKey,
         value: onDiscard,
-        child: Text(AppLocalizations.of(context)!.cookingDiscardAction),
+        child: ListTile(
+          contentPadding: EdgeInsets.zero,
+          leading: const Icon(Icons.delete_outline_rounded),
+          title: Text(AppLocalizations.of(context)!.cookingDiscardAction),
+        ),
       ),
     ],
   );

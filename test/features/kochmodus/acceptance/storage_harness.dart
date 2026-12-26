@@ -15,7 +15,7 @@ import '../application/cook_services_harness.dart';
 const fieldsOf3111 = {'payload', 'generation'};
 
 /// A cooking that uses everything the stored form can say, started with the
-/// Fassung `v-1`: a line "zählt nicht mit" (`line-2`, which was waiting for
+/// Fassung `v-1`: a line "nicht gewogen" (`line-2`, which was waiting for
 /// the shopping), a changed amount, a line added while cooking, a line with
 /// every optional key, pots, a timer and meals.
 CookRun versionedRun() {

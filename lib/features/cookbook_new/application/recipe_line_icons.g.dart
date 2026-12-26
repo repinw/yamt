@@ -82,7 +82,7 @@ final class RecipeLineIconsProvider
   }
 }
 
-String _$recipeLineIconsHash() => r'0dd8398bff810ded13816b3be6e2621e8b671485';
+String _$recipeLineIconsHash() => r'90bdbc6e77df39c20a1d953a5d03176bc53e5419';
 
 /// Gives the ingredient lines of the saved recipe or Vorlage [recipeId] the
 /// drawn icon of their food (#967) while a page that shows it watches this,

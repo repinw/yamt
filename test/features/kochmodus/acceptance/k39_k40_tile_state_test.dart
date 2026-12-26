@@ -63,37 +63,44 @@ void main() {
     }
   });
 
-  group('K40: a line that does not count by its text starts as "zählt nicht '
-      'mit"', () {
-    const lines = ['Salz', 'Pfeffer', 'Wasser', '1 Prise Zimt'];
+  // An old stored cooking (before 2026-12-25, P43): its Salz, Pfeffer, Wasser
+  // and Prise lines were left out and said "zählt nicht mit". They stay
+  // readable and read "nicht gewogen". No new cooking starts this way.
+  group(
+    'K40: a line of an old stored cooking that said "zählt nicht mit" reads '
+    '"nicht gewogen"',
+    () {
+      const lines = ['Salz', 'Pfeffer', 'Wasser', '1 Prise Zimt'];
 
-    Future<void> open(WidgetTester tester, {required bool mise}) => openLines(
-      tester,
-      harness,
-      lines: lines,
-      foods: const ['Salz', 'Pfeffer', 'Wasser', 'Zimt'],
-      // A start stores such a line as ignored, without a Vorrat item.
-      settlements: [for (final _ in lines) const LineIgnored()],
-      stock: const [],
-      mise: mise,
-    );
-
-    for (final mise in [false, true]) {
-      testWidgets('K40: ${mise ? 'on "Mise en place"' : 'at a step'} each tile '
-          'says "zählt nicht mit", with no weight and no "wiegen"', (
+      Future<void> open(WidgetTester tester, {required bool mise}) => openLines(
         tester,
-      ) async {
-        await open(tester, mise: mise);
+        harness,
+        lines: lines,
+        foods: const ['Salz', 'Pfeffer', 'Wasser', 'Zimt'],
+        // An old start stored such a line as ignored, without a Vorrat item.
+        settlements: [for (final _ in lines) const LineIgnored()],
+        stock: const [],
+        mise: mise,
+      );
 
-        for (var i = 0; i < lines.length; i++) {
-          final text = joined(tester, find.byKey(tileKey('line-$i')));
-          expect(text, contains('zählt nicht mit'), reason: lines[i]);
-          expect(text, isNot(contains('wiegen')), reason: lines[i]);
-          expect(text, isNot(contains('≈')), reason: lines[i]);
-          expect(text, isNot(contains('Gewicht fehlt')), reason: lines[i]);
-          expect(text, isNot(contains('weggelassen')), reason: lines[i]);
-        }
-      });
-    }
-  });
+      for (final mise in [false, true]) {
+        testWidgets(
+          'K40: ${mise ? 'on "Mise en place"' : 'at a step'} each tile '
+          'says "nicht gewogen", with no weight and no "wiegen"',
+          (tester) async {
+            await open(tester, mise: mise);
+
+            for (var i = 0; i < lines.length; i++) {
+              final text = joined(tester, find.byKey(tileKey('line-$i')));
+              expect(text, contains('nicht gewogen'), reason: lines[i]);
+              expect(text, isNot(contains('wiegen')), reason: lines[i]);
+              expect(text, isNot(contains('≈')), reason: lines[i]);
+              expect(text, isNot(contains('Gewicht fehlt')), reason: lines[i]);
+              expect(text, isNot(contains('weggelassen')), reason: lines[i]);
+            }
+          },
+        );
+      }
+    },
+  );
 }

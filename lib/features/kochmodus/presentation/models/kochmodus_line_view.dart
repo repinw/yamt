@@ -1,9 +1,9 @@
 import 'package:meta/meta.dart';
 import 'package:yamt/core/domain/item_icon.dart';
+import 'package:yamt/features/inventory/application/template_ingredient_unit_mapper.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
 import 'package:yamt/features/recipes/domain/cook_line_measure.dart';
-import 'package:yamt/features/recipes/domain/cook_line_not_counted.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
@@ -29,7 +29,7 @@ class KochmodusLineView {
   /// Creates the view of [line].
   const new({
     required this.line,
-    required this.notWeighed,
+    required this.notCounted,
     required this.text,
     required this.namedText,
     required this.swappedFrom,
@@ -51,7 +51,7 @@ class KochmodusLineView {
     required this.canFollowWeight,
     required this.weighsInstead,
     required this.weight,
-    required this.recipeEstimate,
+    required this.suggestedNeed,
     required this.pieceWeightEstimated,
     required this.potId,
     required this.pictureItem,
@@ -67,9 +67,10 @@ class KochmodusLineView {
   /// added items, and its conversion.
   final CookRunLine line;
 
-  /// Whether the run holds the line as "zählt nicht mit"
-  /// (`CookRun.notWeighed`).
-  final bool notWeighed;
+  /// Whether the line is "nicht gewogen" (`CookRun.notWeighed`): nothing is
+  /// taken from the Vorrat for it, it counts with its estimated food, or with
+  /// nothing known while it has none, and nobody asks to weigh it.
+  final bool notCounted;
 
   /// The line for this cooking, such as "750 g Hack" for 6 of 4 portions,
   /// or with the cook's own amount.
@@ -156,10 +157,21 @@ class KochmodusLineView {
   /// ("≈ geschätzt"), missing ("Gewicht fehlt") or not counted.
   final CookLineWeight weight;
 
-  /// What the recipe's own estimate says the line weighs in this cooking, for
-  /// a line whose [weight] is missing and that has no amount of the cook's
-  /// own; `null` without such an estimate. The tile shows it as "≈ 285 g".
-  final ({int amount, InventoryAmountUnit unit})? recipeEstimate;
+  /// What the recipe's own estimate says the line weighs in this cooking
+  /// (`cookSuggestedNeed`), for a line whose [weight] is missing or not
+  /// counted; `null` without such an estimate. "Nicht wiegen" estimates it.
+  final TemplateIngredientRequirement? suggestedNeed;
+
+  /// [suggestedNeed] as the tile of a line that still counts shows it
+  /// ("≈ 285 g").
+  ({int amount, InventoryAmountUnit unit})? get recipeEstimate =>
+      switch (suggestedNeed) {
+        final need? => (
+          amount: need.amount,
+          unit: need.unit.toInventoryAmountUnit(),
+        ),
+        null => null,
+      };
 
   /// Whether the recipe's piece weight of the line ([CookRunLine.conversion])
   /// is only what the AI estimated: the recipe holds an AI weight for the line
@@ -246,14 +258,6 @@ class KochmodusLineView {
   /// and its text names no measure of its own ("≈ 20 g Butter zum Braten",
   /// but "1 Prise Salz").
   bool get approxText => roughNeed && !cookTextStartsWithMeasure(line.text);
-
-  /// Whether the line does not count in the nutrition. An ignored line then
-  /// says "zählt nicht mit" instead of "weggelassen" ([notWeighed]); any
-  /// other line goes by its text, such as a pinch of salt
-  /// (`cookLineNotCounted`).
-  bool get notCounted => line.settlement is LineIgnored
-      ? notWeighed
-      : cookLineNotCounted(line.text);
 
   /// Whether the line takes something of the Vorrat item [itemId], or holds
   /// it without needing an amount, which takes nothing of any food.

@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,20 +11,25 @@ import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/macro_amount_text.dart';
 import 'package:yamt/core/widgets/macro_grams.dart';
+import 'package:yamt/features/kochmodus/application/cook_finish_meals.dart';
+import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_keep_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_row_texts.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_version_card.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The end screen after "In den Vorrat legen": per meal of
 /// [KochmodusView.finished] the grams that go into each portion, large, the
 /// count with the kcal of one and its fat, carbs and protein, and that it lies
-/// in the Vorrat now; below "Jetzt essen", which opens the first meal's page
+/// in the Vorrat now, under them the card "Als Fassung merken?" when this
+/// cooking has one; below "Jetzt essen", which opens the first meal's page
 /// in the Vorrat, and "Zum Kochbuch".
 ///
 /// Both leave the cooking page with a go; nothing waits for the push that
 /// opened it.
-class KochmodusDoneView extends StatelessWidget {
+class KochmodusDoneView extends ConsumerWidget {
   /// Creates the step of [view] for the cooking of [target].
   const new({required this.target, required this.view, super.key});
 
@@ -39,13 +46,23 @@ class KochmodusDoneView extends StatelessWidget {
   final KochmodusView view;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
+    final keep = ref.watch(kochmodusKeepControllerProvider(target));
     final finished = view.finished;
     if (finished == null) return const SizedBox.shrink();
     final first = finished.meals.firstOrNull;
+    final potOf = {
+      for (final meal in view.portion.meals)
+        cookMealId(view.run, meal.potId): meal.potId,
+    };
+    final unknownNote = kochmodusUnknownNote(
+      l10n,
+      view,
+      kcal: finished.meals.map((meal) => meal.perServing?.kcal ?? 0).sum,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -56,13 +73,29 @@ class KochmodusDoneView extends StatelessWidget {
               child: Column(
                 spacing: AppSpacing.xxl,
                 children: [
-                  for (final meal in finished.meals) _DoneMeal(meal: meal),
+                  for (final meal in finished.meals)
+                    _DoneMeal(
+                      meal: meal,
+                      // As the table of "Fertig gekocht".
+                      approximate: kochmodusMealIsApproximate(
+                        view,
+                        potOf[meal.id],
+                      ),
+                    ),
+                  if (unknownNote != null)
+                    Text(
+                      unknownNote,
+                      textAlign: TextAlign.center,
+                      style: textTheme.bodyLarge?.copyWith(color: colors.muted),
+                    ),
                   if (finished.inCookbook)
                     Text(
                       l10n.kochmodusDoneInCookbook,
                       textAlign: TextAlign.center,
                       style: textTheme.bodyLarge?.copyWith(color: colors.muted),
                     ),
+                  if (keep != null)
+                    KochmodusVersionCard(target: target, keep: keep),
                 ],
               ),
             ),
@@ -97,9 +130,11 @@ class KochmodusDoneView extends StatelessWidget {
 // it has a weight, "4 Portionen · je 488 kcal" with the macros when it has
 // nutrition, and "… liegt jetzt im Vorrat.".
 class _DoneMeal extends StatelessWidget {
-  const new({required this.meal});
+  const new({required this.meal, required this.approximate});
 
   final KochmodusDoneMeal meal;
+  // Whether the energy is an estimate ("≈").
+  final bool approximate;
 
   @override
   Widget build(BuildContext context) {
@@ -113,6 +148,9 @@ class _DoneMeal extends StatelessWidget {
     final (count, name) = (meal.count, meal.name);
     final pieces = meal.serving == KochmodusServing.piece;
     final serving = meal.perServing;
+    String kcalText(int kcal) => approximate
+        ? l10n.eatPageApprox(number.format(kcal))
+        : number.format(kcal);
     return Column(
       spacing: AppSpacing.xs,
       children: [
@@ -139,14 +177,8 @@ class _DoneMeal extends StatelessWidget {
         if (serving != null) ...[
           Text(
             pieces
-                ? l10n.kochmodusDonePiecesKcal(
-                    count,
-                    number.format(serving.kcal),
-                  )
-                : l10n.kochmodusDonePortionsKcal(
-                    count,
-                    number.format(serving.kcal),
-                  ),
+                ? l10n.kochmodusDonePiecesKcal(count, kcalText(serving.kcal))
+                : l10n.kochmodusDonePortionsKcal(count, kcalText(serving.kcal)),
             textAlign: TextAlign.center,
             style: textTheme.titleMedium?.copyWith(color: colors.ink),
           ),

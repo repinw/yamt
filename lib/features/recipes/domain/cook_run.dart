@@ -50,8 +50,8 @@ enum CookRunStep {
   disallowUnrecognizedKeys: true,
 )
 class CookRun with CookRunContents {
-  /// Creates a cook run. Of [notWeighed] it keeps the ids of ignored lines,
-  /// without it [notWeighedByText]; of [swaps] and [originals] those of lines.
+  /// Creates a cook run. It keeps of [notWeighed] what [cookNotWeighed] allows
+  /// ([notWeighedByText] without it), of [swaps] and [originals] the lines'.
   /// Throws an [ArgumentError] for [basePortions] or [portions] below 1.
   new({
     required this.id,
@@ -183,8 +183,8 @@ class CookRun with CookRunContents {
   @JsonKey(includeFromJson: false, includeToJson: false)
   final String? versionId;
 
-  /// The ignored lines that are "zählt nicht mit" instead of "weggelassen",
-  /// by id in the order of the lines.
+  /// The "nicht gewogen" lines ("Nicht wiegen"), waiting for their estimate
+  /// or taking their estimated food ([cookNotWeighed]).
   @override
   @JsonKey(includeFromJson: false, includeToJson: false)
   final Set<String> notWeighed;

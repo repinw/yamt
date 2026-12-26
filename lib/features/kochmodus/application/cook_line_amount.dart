@@ -30,8 +30,8 @@ TemplateIngredientRequirement? cookLineNeed(
   TemplateIngredientRequirement? parsed, {
   InventoryItem? firstItem,
 }) {
-  final (amount, portions) = (line.amount, line.amountPortions);
-  if (amount == null || portions == null) {
+  final (amount, exact) = (line.amount, line.amountAt(run.portions));
+  if (amount == null || exact == null) {
     final rough = line.roughWeight;
     if (parsed != null || rough == null) return parsed;
     final scaled = rough.amount * run.portions / max(1, run.basePortions);
@@ -41,9 +41,6 @@ TemplateIngredientRequirement? cookLineNeed(
       name: line.text.trim(),
     );
   }
-  final exact = line.origin == CookLineOrigin.recipe
-      ? amount * run.portions / portions
-      : amount.toDouble();
   final unit = parsed?.unit ?? line.amountUnit ?? cookOwnAmountUnit(firstItem);
   return TemplateIngredientRequirement(
     amount: amount > 0 ? max(1, exact.round()) : 0,

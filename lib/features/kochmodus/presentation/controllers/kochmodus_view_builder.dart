@@ -5,6 +5,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
+import 'package:yamt/features/kochmodus/application/cook_estimate.dart';
 import 'package:yamt/features/kochmodus/application/cook_finish_check.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_parse.dart';
@@ -21,6 +22,7 @@ import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_porti
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
+import 'package:yamt/features/recipes/domain/cook_line_not_counted.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
@@ -35,6 +37,8 @@ import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 /// their tiles while it fits the run ([cookAssignmentOf]). [recipeWeights]
 /// are the recipe's rough weights by line text, [recipeConversions] its own
 /// piece weights, [recipeIcons] its drawn icons.
+/// [textPortions] are those the step texts are written for, the run's base
+/// portions for `null`.
 KochmodusView buildKochmodusView({
   required CookRun run,
   required bool saved,
@@ -54,6 +58,7 @@ KochmodusView buildKochmodusView({
   Map<String, RecipeIngredientAmountConversion> recipeConversions = const {},
   Map<String, ItemIcon> recipeIcons = const {},
   int? guide,
+  int? textPortions,
 }) {
   // Read only while it was made for the lines and steps this run holds.
   final usable = cookAssignmentOf(run, assignment);
@@ -135,9 +140,10 @@ KochmodusView buildKochmodusView({
     toAnswer: [
       ...open,
       for (final line in assigned)
-        if (line.shortBy != null ||
-            line.needsOtherFood ||
-            kochmodusGuessedTakeOnly(line) != null)
+        if (!line.notCounted &&
+            (line.shortBy != null ||
+                line.needsOtherFood ||
+                kochmodusGuessedTakeOnly(line) != null))
           line,
     ],
     shopping: shopping,
@@ -147,6 +153,7 @@ KochmodusView buildKochmodusView({
         ? null
         : kochmodusPortionMacros(portionLabel),
     portionLabel: portionLabel,
+    textPortions: textPortions ?? run.basePortions,
     guide: [
       for (final (index, text) in run.steps.indexed)
         _guideLine(
@@ -158,10 +165,14 @@ KochmodusView buildKochmodusView({
     estimated: [
       for (final line in assigned)
         if (!line.needsOtherFood &&
-            !line.notCounted &&
             !line.entryMissing &&
-            (line.weight is CookWeightEstimated ||
-                line.weight is CookWeightMissing))
+            switch (line.weight) {
+              CookWeightEstimated() =>
+                line.notCounted || !cookLineNotCounted(line.line.text),
+              CookWeightMissing() =>
+                !line.notCounted && !cookLineNotCounted(line.line.text),
+              _ => false,
+            })
           line,
     ],
     portion: portion,
@@ -211,6 +222,7 @@ CookRun refillKochmodusTakes(
   required List<InventoryItem> items,
   required Map<String, int> otherReservations,
   required TemplateIngredientParser parser,
+  Map<String, RecipeLineWeight> recipeWeights = const {},
   InventoryItem? found,
 }) {
   final line = run.lineOf(lineId);
@@ -223,11 +235,17 @@ CookRun refillKochmodusTakes(
     for (final take in cookTakesFor(
       run: run,
       line: line,
-      need: cookLineNeed(
+      need: cookNeedOfEstimate(
         run,
         line,
-        parseKochmodusLine(parser, run, line),
-        firstItem: chosen.firstOrNull,
+        cookLineNeed(
+          run,
+          line,
+          parseKochmodusLine(parser, run, line),
+          firstItem: chosen.firstOrNull,
+        ),
+        chosen,
+        recipeWeights[line.text],
       ),
       items: chosen,
       otherReservations: otherReservations,

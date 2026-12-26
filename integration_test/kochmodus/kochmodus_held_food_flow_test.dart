@@ -3,112 +3,87 @@ import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
-import 'package:yamt/features/inventory/presentation/models/food_pick_route_args.dart';
-import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_assign_page.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_page.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_assign_step.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_entered_card.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_take_sheet.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
+import '../../test/features/kochmodus/acceptance/p13_pick_fixtures.dart'
+    show BrandHit, PickSeams;
 import '../../test/features/kochmodus/kochmodus_fixtures.dart';
+import '../../test/features/kochmodus/pick_window_keys.dart';
 import '../../test/features/kochmodus/presentation/kochmodus_cooking_harness.dart';
 import '../../test/features/kochmodus/presentation/kochmodus_held_support.dart';
 import '../../test/features/kochmodus/presentation/kochmodus_page_harness.dart';
+import '../../test/features/kochmodus/presentation/kochmodus_pick_support.dart';
 import '../../test/features/recipes/cook_run_fixtures.dart';
-
-const _pickKey = Key('held-flow-pick');
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
   // The dead end: the Vorrat has the food, but another cooking (or another
-  // line) holds all of it. "Hab ich" must lead to the food search, which
-  // enters a new pack; the line takes from that, never from the empty pack.
+  // line) holds all of it. "Hab ich" opens the window, whose search finds a
+  // new pack; the line takes from that, never from the empty pack.
   for (final holder in ['another cooking', 'another line']) {
     testWidgets('"Hab ich" enters a new pack when the only match is planned '
         'for $holder', (tester) async {
       final harness = await KochmodusCookingHarness.open();
+      usePickSeams(
+        harness,
+        const PickSeams(brandHits: [BrandHit('fresh', 'Reis frisch')]),
+      );
       final otherLine = holder == 'another line';
-      final rice = namedStock('rice', 'Reis', 800);
-      await harness.stock(tester, [rice]);
+      await harness.stock(tester, [namedStock('rice', 'Reis', 800)]);
       if (!otherLine) {
         await harness.store(tester, otherRun({'rice': 800}));
       }
-      final run = buildCookRun(
-        pots: CookPotsChosen(pots: const [cookPotA], inCans: false),
-        steps: const [],
-        lines: [
-          textLine('a', '500 g Reis'),
-          if (otherLine)
-            textLine(
-              'b',
-              '800 g Reis',
-              amount: 800,
-              settlement: assigned({'rice': 800}),
-            )
-          else
-            textLine('b', 'Milch'),
-        ],
+      await harness.store(
+        tester,
+        buildCookRun(
+          pots: CookPotsChosen(pots: const [cookPotA], inCans: false),
+          steps: const [],
+          lines: [
+            textLine('a', '500 g Reis'),
+            if (otherLine)
+              textLine(
+                'b',
+                '800 g Reis',
+                amount: 800,
+                settlement: assigned({'rice': 800}),
+              )
+            else
+              textLine('b', 'Milch'),
+          ],
+        ),
       );
-      await harness.store(tester, run);
-      FoodPickRouteArgs? foodSearch;
-      final fresh = namedStock(
-        'fresh',
-        'Reis frisch',
-        1000,
-      ).copyWith(weight: '1 kg');
       await openPage(
         tester,
         harness,
         const KochmodusAssignPage(recipeId: 't1'),
+        locale: const Locale('de'),
         routes: [
           GoRoute(
             path: AppRoutes.homeCookRun,
             builder: (context, state) =>
                 KochmodusPage.run(runId: state.pathParameters['runId']!),
           ),
-          GoRoute(
-            path: AppRoutes.homeFoodPick,
-            builder: (context, state) {
-              foodSearch = state.extra as FoodPickRouteArgs?;
-              return Scaffold(
-                body: TextButton(
-                  key: _pickKey,
-                  onPressed: () => context.pop<RecipeFoodPick>(
-                    newPackFood(fresh, amount: 1000),
-                  ),
-                  child: const Text('pick'),
-                ),
-              );
-            },
-          ),
         ],
       );
       expect(find.byKey(KochmodusAssignStep.cardKey), findsOneWidget);
 
-      // "Hab ich": the picker shows the planned rice; the cook goes on to
-      // the food search with "Etwas anderes suchen".
+      // "Hab ich": the window shows the planned rice, and the search of the
+      // window finds the new pack.
       await tester.tap(find.byKey(KochmodusCardAnswers.haveKey));
       await harness.idle(tester);
-      expect(find.byKey(KochmodusItemPickerSheet.keepKey), findsNothing);
-      expect(
-        find.byKey(KochmodusItemPickerSheet.rowKey('rice')),
-        findsOneWidget,
-      );
-      await tester.tap(find.byKey(KochmodusItemPickerSheet.searchOtherKey));
-      await harness.idle(tester);
-      expect(find.byKey(_pickKey), findsOneWidget);
-      expect(foodSearch!.heldItemIds, {'rice'});
+      expect(find.byKey(pickRowKey('rice')), findsOneWidget);
+      await pickBrandHit(tester, harness, 'Reis', 'fresh');
 
       // The search finds a 1 kg pack for the 500 g of the line: the cook is
       // asked how much he takes, as after a pick from the Vorrat.
-      await tester.tap(find.byKey(_pickKey));
-      await harness.idle(tester);
       expect(find.byKey(KochmodusEnteredCard.cardKey), findsNothing);
       for (final answer in [
         KochmodusTakeAnswer.recipe,

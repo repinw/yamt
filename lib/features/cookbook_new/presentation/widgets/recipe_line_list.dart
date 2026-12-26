@@ -20,6 +20,7 @@ class RecipeLineList extends StatelessWidget {
     required this.onRemove,
     this.numbered = false,
     this.section = 'ingredient',
+    this.rowKey,
     super.key,
   });
 
@@ -49,6 +50,9 @@ class RecipeLineList extends StatelessWidget {
   /// field and the remove button of each line.
   final String section;
 
+  /// Key of the whole line at an index, if it needs one.
+  final Key Function(int index)? rowKey;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -65,14 +69,31 @@ class RecipeLineList extends StatelessWidget {
               border: Border(top: BorderSide(color: colors.rule)),
             ),
             child: Row(
+              key: rowKey?.call(index),
               spacing: AppSpacing.xs,
               children: [
-                if (numbered) RecipeStepNumber(number: index + 1),
+                // Around the text alone: a line of one line of text stays as
+                // high as its button, a longer one keeps clear of the rules.
                 Expanded(
-                  child: _LineField(
-                    key: fieldKey(section, index),
-                    text: line.text,
-                    onChanged: (text) => onChanged(index, text),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.md,
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.baseline,
+                      textBaseline: TextBaseline.alphabetic,
+                      spacing: AppSpacing.xs,
+                      children: [
+                        if (numbered) RecipeStepNumber(number: index + 1),
+                        Expanded(
+                          child: _LineField(
+                            key: fieldKey(section, index),
+                            text: line.text,
+                            onChanged: (text) => onChanged(index, text),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
                 IconButton(

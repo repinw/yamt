@@ -43,6 +43,15 @@ class CookbookRun {
   final CookTimer? nextTimer;
 }
 
+/// The numbered step, from 1, that the cooking [run] stands at, for the whole
+/// household; `null` while it is not in numbered steps. The "Läuft" card and
+/// the button of the recipe page both name it. "Bereitlegen" and "Utensilien"
+/// are stored as the pots, and a look back at them once it cooks is not stored.
+int? cookStepNumber(CookRun run) =>
+    run.step == CookRunStep.cook && run.withGuide && run.steps.isNotEmpty
+    ? run.guideStep + 1
+    : null;
+
 /// Everything the Kochbuch shows: running cook runs, meals still in the pot,
 /// Vorlagen combined from the Vorrat, and recipes.
 @immutable

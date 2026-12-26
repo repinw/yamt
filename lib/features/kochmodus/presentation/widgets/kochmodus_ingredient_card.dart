@@ -7,12 +7,10 @@ import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_picture.dart';
-import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
-import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
+import 'package:yamt/features/kochmodus/presentation/kochmodus_row_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_texts.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
@@ -63,27 +61,8 @@ class KochmodusIngredientCard extends StatelessWidget {
   /// Called by the close button.
   final VoidCallback? onClose;
 
-  Future<void> _editAmount(BuildContext context) async {
-    if (line.weighsInstead) {
-      await KochmodusActionFlow.weigh(context, target, line);
-      return;
-    }
-    final choice = await KochmodusAmountSheet.show(
-      context,
-      line: line,
-      portions: view.run.portions,
-    );
-    if (choice == null || !context.mounted) return;
-    await KochmodusActionFlow.run(
-      context,
-      target,
-      (controller) => controller.setAmount(
-        line.id,
-        choice.own,
-        unit: line.parsed == null ? line.amountUnit : null,
-      ),
-    );
-  }
+  Future<void> _editAmount(BuildContext context) =>
+      KochmodusRowFlow.editAmount(context, target, line);
 
   @override
   Widget build(BuildContext context) {

@@ -407,6 +407,7 @@ CookRunLine textLine(
   int? amount,
   TemplateIngredientUnit? unit,
   int? weighed,
+  List<String> addedItemIds = const [],
 }) => CookRunLine(
   id: id,
   text: text,
@@ -418,7 +419,7 @@ CookRunLine textLine(
   settlement: settlement,
   weighed: weighed,
   potId: null,
-  addedItemIds: const [],
+  addedItemIds: addedItemIds,
 );
 
 /// What a line of a last cooking keeps, as plain values.

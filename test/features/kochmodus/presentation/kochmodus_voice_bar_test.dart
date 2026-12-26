@@ -131,6 +131,8 @@ void main() {
         find.byKey(KochmodusTypeSheet.fieldKey),
         '1,5 kg Zucker, Eier',
       );
+      // The button is on from the frame after the typing (K75).
+      await tester.pump();
       await tester.tap(find.byKey(KochmodusTypeSheet.addKey));
       await harness.idle(tester);
 
@@ -155,6 +157,8 @@ void main() {
       await tester.tap(find.byKey(KochmodusVoiceBar.typeKey));
       await harness.idle(tester);
       await tester.enterText(find.byKey(KochmodusTypeSheet.fieldKey), '   ');
+      // The button is on from the frame after the typing (K75).
+      await tester.pump();
       await tester.tap(find.byKey(KochmodusTypeSheet.addKey));
       await harness.idle(tester);
 

@@ -354,11 +354,11 @@ Source: review 2026-12-22, session choice, user may object.
 Phone only: how the lines fall on a real phone width.
 
 ### K28 (Look) – The state word on a tile never breaks inside a word
-K28 (Look): On a step's tile, the state of a line never breaks inside a word, at any text size (also 1.3 and 2.0): "weggelassen" stands whole. A state of several words ("zählt nicht mit") may wrap between words (on a tile it stays whole since K62, 2026-12-24). Source: phone test 2026-12-22 #1093 (seen "weggelass / en"), user decision 2026-12-22 ("Alle drei beheben").
+K28 (Look): On a step's tile, the state of a line never breaks inside a word, at any text size (also 1.3 and 2.0): "weggelassen" stands whole. A state of several words ("nicht gewogen"; "zählt nicht mit" until 2026-12-25, P43) may wrap between words (on a tile it stays whole since K62, 2026-12-24; "nicht gewogen · ≈ 5 g" wraps only at "·", K62). Source: phone test 2026-12-22 #1093 (seen "weggelass / en"), user decision 2026-12-22 ("Alle drei beheben").
 | State on the tile | Allowed break                    | Must not                 |
 | ----------------- | -------------------------------- | ------------------------ |
 | weggelassen       | none                             | "weggelass" / "en"       |
-| zählt nicht mit   | none, or between words ("zählt" / "nicht mit") | inside "zählt", "nicht" or "mit" |
+| nicht gewogen     | none, or between words ("nicht" / "gewogen") | inside "nicht" or "gewogen" |
 Phone only: how the tile looks on a real phone width.
 
 ### K29 – With other portions, a hint says for whom the text's amounts are
@@ -418,23 +418,35 @@ question: "Soll das Fenster dort trotzdem kommen, mit „Alles · 500 g“ und
 „Selbst angeben“?"; answer: "ja, soll trotzdem kommen. vielleicht möchte die
 person jetzt wiegen"); K14 (the sheet "Wiegen"); session choice 2026-12-05
 (the answer "Beim Kochen wiegen", and what closing the sheets does).
-Given: the recipe of K10; in "Hast du das da?" I answer "Hab ich" for the
+Changed 2026-12-23: it also follows "Austauschen" (user 2026-12-23,
+"Hab ich" and "Austauschen" open the same page; P11). Two foods for one
+line come by "Zweite Packung" (P15).
+Given: the recipe of K10; in "Hast du das da?" I answer "Hab ich" (or,
+since 2026-12-23, "Austauschen", P11) for the
 line "1 Zwiebel" and choose exactly one Vorrat food, "Zwiebel rot", kept in
 grams with 500 g there for the line; the line has no weight yet.
 When: I have chosen the food.
 Then: the sheet "Wie viel nimmst du?" opens.
 And: it has no answer "… · wie im Rezept".
-And: its answers are "Alles · 500 g", "Andere Menge" and "Beim Kochen
-wiegen".
+And: its answers are, in this order, "Beim Kochen wiegen" (the main
+button), "Andere Menge" and "500 g · alles". Changed 2026-12-24 (K68):
+before, the order was "Alles · 500 g", "Andere Menge", "Beim Kochen
+wiegen". Changed 2026-12-25 (P44): "Alles · 500 g" reads "500 g · alles",
+the amount first.
 | In "Wie viel nimmst du?" I            | Afterwards                                                        |
 | ------------------------------------- | ----------------------------------------------------------------- |
-| tap "Alles · 500 g"                   | the line's weight is 500 g; at step 2 the tile reads "500 g Zwiebel" (K10, food kept in g), without "≈" and not "wiegen" |
+| tap "500 g · alles"                   | the line's weight is 500 g; at step 2 the tile reads "500 g Zwiebel" (K10, food kept in g), without "≈" and not "wiegen" |
 | tap "Andere Menge"                    | the sheet "Wiegen" opens for "1 Zwiebel" (K14)                     |
 | tap "Andere Menge", type 90 g, confirm | the line's weight is 90 g; the tile reads "90 g Zwiebel", without "≈" |
-| tap "Andere Menge", close "Wiegen" without confirming | as "Beim Kochen wiegen"                            |
+| tap "Andere Menge", close "Wiegen" without confirming | back to "Wie viel nimmst du?"; where the flow cannot go back, nothing is stored, as closing the sheet (changed 2026-12-25, was "as "Beim Kochen wiegen"") |
 | tap "Beim Kochen wiegen"              | the line has no weight; the card reads "Aus dem Vorrat. 500 g da. Gewogen wird beim Kochen."; at step 2 the tile "1 Zwiebel" shows "≈ … g" and "wiegen" (K12) |
-| close the sheet                       | as "Beim Kochen wiegen"                                            |
+| close the sheet (back, a tap beside it, pulling it down) | nothing is stored: the line is exactly as before the pick; no food assigned, held or added to the Vorrat (changed 2026-12-25, was "as "Beim Kochen wiegen"") |
 And: a weight given here counts as a weight given in "Wiegen" while cooking.
+And: "Beim Kochen wiegen" stays a real answer. Changed 2026-12-25: phone
+test "Kochen und Fertig" (closing assigned the food with the line's
+amount); coordinator 2026-12-25, user may object.
+Must not: closing "Wie viel nimmst du?" or its keypad stores an amount, a
+pick or a Vorrat food.
 When the sheet opens, by the line and the chosen food:
 | Line                                  | Chosen Vorrat food(s)                    | Sheet                                   |
 | ------------------------------------- | ---------------------------------------- | --------------------------------------- |
@@ -461,12 +473,14 @@ mock V-B; the standing rule that the app never picks a Vorrat item itself
 (user decision 2026-11-13).
 
 ### V1 – Rows and the card show the line's symbol
-Source: user decision 2026-11-25; mock V-B.
+Source: user decision 2026-11-25; mock V-B. Changed 2026-12-23: the card has
+five answers (P1; user 2026-12-23, board 3A).
 Given: a recipe with the lines "200 g Nudeln", "1 Dose Thunfisch", "1 Dose
 Mais", "1 Zwiebel", "2 EL Mayonnaise", and the AI gave each line a symbol.
 When: I tap "Vorbereiten" and "Hast du das da?" asks for "1 Dose Mais".
 Then: the card shows the symbol of "Mais" large, with "1 Dose" and "Mais",
-and the answers "Hab ich", "Kaufen", "Weglassen".
+and the answers "Hab ich", "Austauschen", "Kaufen", "Nicht wiegen",
+"Weglassen" (P1).
 And: every row under "Alle Zutaten" shows its line's symbol, no letter tile.
 Changed 2026-12-22 (#967; Order 967: the letter is the last step, also
 while no answer has come; mock C "Rezept"): the symbol is the line's drawn
@@ -478,8 +492,8 @@ letter; "no letter tile" no longer holds. Given the fake server answers
 Source: user decision 2026-11-25; user decision 2026-11-13 (the app never
 picks a Vorrat item for a line); mock V-B (a row with a chosen item:
 "Foto vom gewählten Vorrat-Artikel").
-Given: the recipe of V1, and the Vorrat holds "Nudeln" and "Mayonnaise",
-both with a product photo.
+Given: the recipe of V1, and the Vorrat holds "Nudeln", "Mayonnaise" and
+"Thunfisch in Öl", each with a product photo.
 When: I answer each line as below.
 Then:
 | Line              | What I did                                              | Row in "Alle Zutaten"         |
@@ -488,6 +502,11 @@ Then:
 | 1 Dose Mais       | "Kaufen"                                                | the symbol                    |
 | 1 Zwiebel         | "Weglassen"                                             | the symbol                    |
 | 2 EL Mayonnaise   | not answered yet, although the Vorrat has "Mayonnaise"  | the symbol, no photo          |
+| 1 Dose Thunfisch  | "Austauschen", chose the Vorrat item "Thunfisch in Öl" (P11) | the product photo of "Thunfisch in Öl" |
+Row "Thunfisch in Öl" and that item in "Given" added 2026-12-23 for the
+answer "Austauschen" (P1; proposal 2026-12-23 (criteria), user may object:
+a swapped line counts as my own choice). A line set to "Nicht wiegen" shows
+the symbol, as "Weglassen" does.
 Changed 2026-12-22 (#967, see the section note): "the symbol" in the rows
 means the line's drawn icon, else its letter. A same-named Vorrat item may
 give its icon (core widgets G1, step 3), never its photo. Added row (core
@@ -506,6 +525,1422 @@ Given: the line "1 Dose Mais" shows `mais`.
 When: I answer "Kaufen" and the line goes on the shopping list.
 Then: its entry on the list shows `mais` at once; "Mais" is not sent to the
 server again.
+
+## Vorbereiten: eine Zutat, Alles bereit, Welches nimmst du? (#1028)
+
+Package 1 ("Rezept und Vorbereiten") of issue #1028. It answers the user's
+cooking walkthrough of 2026-12-16. Not here: the cooking
+steps, "Mise en place", weighing and the end page (package 2), and the
+recipe page with its Fassungen (cookbook_new). The card "Als Fassung
+merken?" on the end page is here (P33 to P42); where it stands and when it
+wins over the photo question is package 2's (K47, K48).
+
+Sources of this section (notes folder
+`side-session-notes/local_1944b9ec-9af2-4ff2-83a8-86f1f94a1ba3/`):
+
+- **Board 3A, 4A, 4T, 5O, 5N, 5T** = boards of the canvas "Rezept und
+  Vorbereiten", https://claude.ai/artifact/Cw4npP4ZesCjFg7Dsv9XMV, files
+  `rezept-1028-mocks/project/*.dc.html` (generator `gen.py`): 3A =
+  "Vorbereiten", "A · Vier Knöpfe"; 4A = "Bereit", "A · Tipp auf die Zeile";
+  4T = "Bereit", "Nach dem Tipp auf Rinderhack"; 5O, 5N, 5T = "Auswahl",
+  "Beim Öffnen, Passendes da", "Beim Öffnen, nichts Passendes", "Beim
+  Tippen". Chosen by the user on 2026-12-23. Not sources: "Heute
+  (nachgezeichnet)", 3B, 3C, 4B ("Doch nehmen", "Austauschen" on every row)
+  and the older drafts of board 5 ("Barcode", "Neu eintragen", "Läuft bald
+  ab", "… frei", "verplant" under a row). Board 2 "Bearbeiten" (accepted
+  2026-12-23) is cited once for a text. Foods and numbers are examples.
+- **Walkthrough Fn** = finding n of the user in
+  `kochmodus-durchgang-2026-12-16.md`. Where that file says "own
+  observation", it is not the user's.
+- **User 2026-12-23** = the user's decisions in
+  `rezept-1028-stand-und-decisions.md`, quoted where they are cited.
+- **Spec 2026-10-31** = `~/dev/yamt/.claude/notes/kochmodus-spec.md` §2.1
+  "Menge passt nicht" and §2.4, approved by the user on 2026-10-31; **A5,
+  A9, A20** = rows of `kochmodus-mvp-decisions.md` (2026-11-08).
+- **Session proposal 2026-12-23** = "Selbst entschieden" and "Auswahl als
+  Fenster" of the package 1 session: proposal, user may object.
+- **Agreement 2026-12-23** = agreed between the package 1 and package 2
+  sessions, not seen by the user: proposal, user may object.
+- **Proposal 2026-12-23 (criteria)** = small points the criteria agent
+  decided, following the rest of the app: user may object.
+- **#940** = `lib/features/product_search_hub/CRITERIA.md`, section "Die
+  neue Suche (#940)", and **GF12 to GF16** in the same file. #940 lands on
+  master before this section is built; its criteria hold here where cited
+  and are not repeated.
+
+Words used below:
+
+- *picture* (of a line, on the card, in a row or in a sheet head; changed
+  2026-12-23 for the drawn icons #967, sources: the #967 notes under V1 and
+  V2, `lib/core/widgets/CRITERIA.md` G1, G2, G15, cookbook_new I1): a line
+  with a pick shows the pick's product photo; a pick without a photo shows
+  its drawn icon, else its letter (G15). A line without a pick shows its
+  drawn icon, else its letter; a same-named Vorrat item may give its icon,
+  never its photo (G1, V2). After "Austauschen" the picture follows the new
+  pick; after "Auswahl zurücknehmen" it is the line's own again.
+  | Line                      | What happened                                   | Picture                        |
+  | ------------------------- | ----------------------------------------------- | ------------------------------ |
+  | 800 g Spitzkohl, icon `kohl` | open                                         | `kohl`                         |
+  | 800 g Spitzkohl           | "Austauschen", pick "Chinakohl" with a photo    | the photo of "Chinakohl"       |
+  | 800 g Spitzkohl           | "Austauschen", pick "Chinakohl" without a photo, icon `kohl` | `kohl`            |
+  | 800 g Spitzkohl           | "Austauschen", pick "Pak Choi" without photo or icon | the letter "P"            |
+  | 800 g Spitzkohl           | "Austauschen", then "Auswahl zurücknehmen"      | `kohl`                         |
+  | 1 Prise Muskat, no icon   | "Nicht wiegen"                                  | the letter "M"                 |
+- *the card*: the card "Hast du das da?" on "Vorbereiten" for one open line.
+- *open line*: a line with no answer yet.
+- *pick*: the Vorrat food or food I tap in "Welches nimmst du?".
+- *free*: what a Vorrat food holds minus what running or paused cookings
+  other than this line hold of it ("verplant", A20).
+- *this cooking only*: the change holds for this Kochvorgang; the Original
+  or the Fassung that is cooked stays as it is (CONTEXT.md "Kochvorgang";
+  user 2026-10-29 and 2026-10-31; user 2026-12-23 "ändert man was am rezept
+  obe beim kochen oder sonst wo entsteht eine kopie").
+
+### P1 – The card has "Hab ich" and four answers below it
+Source: board 3A; user 2026-12-23 ("ja passt, weiter mit den vier
+knöpfen", read as variant A and reported back so); walkthrough F7
+("Austauschen"), F8 (an answer that is not "Weglassen"); user 2026-12-23
+("Ja, zählt nicht": "Nicht wiegen" beside "Weglassen").
+Given: on "Vorbereiten" the card asks for the line "800 g Spitzkohl".
+Then: the card shows the line's picture large (its drawn icon, else its
+letter; see *picture*), "800 g" and "Spitzkohl", the
+question "Hast du das da?", the main button "Hab ich" across the card, and
+below it four buttons in two columns: "Austauschen", "Kaufen", "Nicht
+wiegen", "Weglassen".
+Must not: an explanation line under each answer (board 3B), answers as
+links (board 3C).
+
+### P2 – What each answer does to the line, the Vorrat, the nutrition and the shopping list
+Source: board 3A, 4A; user 2026-12-23 ("Hab ich" and "Austauschen" open the
+same page; after "Austauschen" the line is named after the pick, "statt
+…"); user 2026-12-23 ("Ja, zählt nicht": "Nicht wiegen" stays in the recipe
+and the steps, takes nothing from the Vorrat, does not count in the
+nutrition, the row says "zählt nicht mit"); CONTEXT.md "Austauschen",
+"Nicht wiegen"; spec 2026-10-31 §2.4 (held, taken at the end).
+Given: the line "800 g Spitzkohl" is open.
+| Answer       | Opens                         | Line afterwards                     | Vorrat                                                     | Nutrition                    | Shopping list |
+| ------------ | ----------------------------- | ----------------------------------- | ---------------------------------------------------------- | ---------------------------- | ------------- |
+| Hab ich      | "Welches nimmst du?" (P13)    | after a pick: "800 g Spitzkohl", "bereit" | the pick's amount is held for this cooking and taken at the end, as today | counts with the pick's values | nothing      |
+| Austauschen  | "Welches nimmst du?" (P13)    | after a pick: "800 g Chinakohl", "statt Spitzkohl" (P11) | as "Hab ich"                         | counts with the pick's values | nothing      |
+| Kaufen       | nothing                       | "800 g Spitzkohl", state as today (P30) | nothing held                                           | as today (P30)               | the line comes onto the shopping list ("Kommt auf die Einkaufsliste", board 4T), when and with which amount as today (P30) |
+| Nicht wiegen | nothing                       | "800 g Spitzkohl", "nicht gewogen" (P43) | nothing held or taken from my Vorrat, unless the line already has real stock (P43); the estimated food is used up by this cooking (P19) | counts with the estimate, "≈"; unknown until it comes (P43) | nothing  |
+| Weglassen    | nothing                       | "800 g Spitzkohl", "weggelassen"    | nothing held, nothing taken                                | does not count               | nothing       |
+And: a line set to "Nicht wiegen" goes into the pot: it stays in the recipe
+and in the steps. A line set to "Weglassen" does not go into the pot; its
+tile says "weggelassen" (K10).
+And: closing "Welches nimmst du?" without a pick leaves the line open and
+the card as it was.
+And: every answer holds for this cooking only.
+And: after an answer the card asks for the next open line, as today.
+And: what "Kaufen" does stands in P30. Since 2026-12-25 no line starts
+answered by itself; Salz, Pfeffer, Zucker, Wasser and a Prise start open
+(P31 retired, P43).
+Changed 2026-12-25 (P43): the row "Nicht wiegen" said "zählt nicht mit"
+and "does not count".
+
+### P3 – The top of "Vorbereiten": whole title, "Pause", "Noch 3 offen"
+Source: board 3A, 4A; session proposal 2026-12-23 ("8 von 11 geklärt"
+becomes "Noch 3 offen", "Später" becomes "Pause"); K19 (whole title);
+proposal 2026-12-23 (criteria) for the text after "Pause" without anything
+held (the notes of 2026-12-23 found that the text shows also when nothing is
+held).
+Then: the top bar shows the back arrow, the recipe's name in full as K19
+fixes it ("Zuweisen" in K19 is this page), and the button "Pause"; the menu
+with "Verwerfen" (D1) stays. Below it
+a bar with one segment per line, answered lines filled, and below the bar
+the number of open lines:
+| Lines | Answered | Text under the bar          |
+| ----- | -------- | --------------------------- |
+| 11    | 8        | "Noch 3 offen"              |
+| 11    | 10       | "Noch 1 offen"              |
+| 11    | 11, none with "Kaufen" | none; all segments filled; "Alles bereit" (P6) |
+A line counts as answered by any answer of P2; "Hab ich" and "Austauschen"
+only after a pick. No line counts as answered from the start; Salz,
+Pfeffer, Zucker, Wasser and a Prise are open until I answer them (changed
+2026-12-25, P43; P31 retired).
+"Pause" does what "Später" did. The text afterwards (the first row is
+today's text, as the notes of 2026-12-23 quote it):
+| The cooking holds of the Vorrat | Text                                   |
+| ------------------------------- | -------------------------------------- |
+| something                       | "Pausiert. Der Vorrat bleibt verplant." |
+| nothing                         | "Pausiert."                            |
+Must not: "8 von 11 geklärt", "Später", "Hack-Spitzkohl-Pfanne mit…".
+
+### P4 – Rows on "Vorbereiten" say "bereit", not "da"
+Source: board 3A; session proposal 2026-12-23 ("da" becomes "bereit"; "Im
+Rezept 500 g" on every row whose amount changed); proposal 2026-12-23
+(criteria) for a tap on a row.
+Under the card, the rows under "Alle Zutaten" show the amount, the name, a
+second line where one applies, and the state at the right:
+| Line                                         | Second line         | State             |
+| -------------------------------------------- | ------------------- | ----------------- |
+| 500 g Rinderhack, picked, changed to 400 g   | "Im Rezept 500 g"   | "bereit"          |
+| 240 g Reis (roh), picked                     | none                | "bereit"          |
+| 800 g Spitzkohl, swapped to Chinakohl (P11)  | "statt Spitzkohl"   | "bereit"          |
+| 1 Zwiebel, open                              | none                | "offen"           |
+| 2 TL Paprikapulver, "Nicht wiegen"           | none                | "nicht gewogen" (P43; was "zählt nicht mit") |
+| 1 TL Kümmel, "Weglassen"                     | none                | "weggelassen"     |
+| a line answered "Kaufen"                     | none                | as today          |
+The word "bereit" replaces only the state word "da" of a row. The stock
+texts "560 g da" (P14), "Aus dem Vorrat. 500 g da." (K18) and those of K20
+stay.
+A tap on a row: an open row brings its line onto the card; an answered row
+opens the sheet of P8. The rows here show no arrow (board 3A).
+Note: board 3A shows "Im Rezept 500 g" here and board 4A "Im Rezept 500 g,
+geändert auf 400 g" on "Alles bereit" (P7). Each page follows its board.
+Must not: "da" as the state of a row.
+
+### P5 – "Zutat hinzufügen" stands under the list
+Source: walkthrough F1 ("ich will stattdessen einen eintrag unter den
+zutaten mit ‚+ zutat hinzufügen'"), F10 ("das + oben ist immer noch
+überflüssig"); board 3A, 4A; session proposal 2026-12-23 (also on "Alles
+bereit"); cookbook_new T7, T8 (user decision 2026-12-04: comma and
+semicolon split a typed line, "Als eine Zeile" takes it back; T7's
+exceptions of 2026-12-25 hold here too), applied here
+as proposal 2026-12-23 (criteria).
+Then: the last row under "Alle Zutaten", on "Vorbereiten" and on "Alles
+bereit", is "Zutat hinzufügen" with a plus. The top bar has no "+".
+When: I tap it, type a line and add it.
+Then: the typed line becomes new lines of this cooking only; each is open.
+The count of P3 grows, and the card asks for them. Added from "Alles
+bereit", the page shows the card again.
+| Typed and added          | New lines of this cooking             | Text under the bar, 11 lines all answered before |
+| ------------------------ | ------------------------------------- | ------------------------------------------------ |
+| Zimt, Nelken; Muskat     | "Zimt", "Nelken", "Muskat"            | "Noch 3 offen"                                   |
+| Salz, Pfeffer; Muskat    | "Salz", "Pfeffer", "Muskat"           | "Noch 3 offen" (all three start open, P43) |
+| 0,5 l Milch              | "0,5 l Milch"                         | "Noch 1 offen"                                   |
+| 1,5 kg Mehl, 2 Eier      | "1,5 kg Mehl", "2 Eier"               | "Noch 2 offen"                                   |
+| Salz. Pfeffer            | "Salz. Pfeffer", open (P43)           | "Noch 1 offen"                                   |
+| Zimt. Nelken             | "Zimt. Nelken"                        | "Noch 1 offen"                                   |
+Changed 2026-12-24 (coordinator; P31 wins): the row "Salz. Pfeffer" said
+"Noch 1 offen"; a full stop does not split, and the app counts this text as
+not counted, so the line starts as "zählt nicht mit". The row "Zimt.
+Nelken" shows that a full stop does not split a counted line either.
+Changed 2026-12-25 (P43, P31 retired): "Salz, Pfeffer; Muskat" gives "Noch
+3 offen" and "Salz. Pfeffer" "Noch 1 offen" again, because these lines start
+open.
+The split follows T7; after a split, "Als eine Zeile" takes it back as in
+T8.
+Must not: a new line in the Original or the Fassung; a "+" in the top bar.
+
+### P6 – "Alles bereit" shows kcal with the three macros and "Kochen"
+Source: board 4A; user 2026-12-23 ("a": variant A of board 4); walkthrough
+F9 ("dann steht da alles bereit und eine nährwerttabelle etc. soweit so
+gut"); proposal 2026-12-23 (criteria) for "≈", for "1 Portion" and for the
+states not drawn; user 2026-12-23, search session #940 ("Fett,
+Kohlenhydrate und Eiweiß sollen appweit in der reihenfolge stehen"), which
+replaces board 4A's order E, K, F.
+Given: every line is answered, none with "Kaufen".
+Then: a card reads "Alles bereit"; below it one line with the kcal and
+"F", "KH", "E" with their grams per portion, in this order ("598 kcal F 25
+g KH 62 g E 34 g"), the numbers in the fixed macro colours; below it "pro Portion · 4
+Portionen" ("pro Portion · 1 Portion" for one); then the button "Kochen".
+And: while a value of the portion is estimated, "≈ " stands before the kcal,
+as the recipe page marks estimates (board 1).
+And: "Kochen" leads on to package 2's pages; where exactly is package 2's.
+The switch "Mit Anleitung" stays where it is today until package 2 moves it
+(source for both: proposal 2026-12-23, user may object).
+And: with a line answered "Kaufen", the page behaves as today (P30).
+
+### P7 – Rows on "Alles bereit" have a second line and an arrow
+Source: board 4A; user 2026-12-23 ("a": the rows have only an arrow, the
+actions come after a tap; against the recommendation B); session proposal
+2026-12-23 ("Im Rezept 500 g" on every changed row, "statt Spitzkohl", the
+Vorrat in the recipe's unit); board 2 "Bearbeiten" ("statt 500 g
+Rinderhack") for a swapped line with another amount, applied here as
+proposal 2026-12-23 (criteria).
+Each row shows the picture (see *picture*), the amount in bold before the name, a second
+line in muted text, and an arrow at the right; no state word at the right.
+| Line and what happened                                    | Row                 | Second line                               |
+| --------------------------------------------------------- | ------------------- | ----------------------------------------- |
+| 500 g Rinderhack, picked, amount changed to 400 g         | "400 g Rinderhack"  | "Im Rezept 500 g, geändert auf 400 g"     |
+| 800 g Spitzkohl, swapped to Chinakohl                     | "800 g Chinakohl"   | "statt Spitzkohl"                         |
+| 800 g Spitzkohl, swapped to Chinakohl, changed to 600 g   | "600 g Chinakohl"   | "statt 800 g Spitzkohl"                   |
+| 200 g Möhren, picked "Möhren"                             | "200 g Möhren"      | the stock as P10, e.g. "von 1.000 g"      |
+| 1 Zwiebel, picked "Zwiebel"                               | "1 Zwiebel"         | as P10, e.g. "etwa 100 g von 1.000 g"     |
+| 2 TL Paprikapulver, "Nicht wiegen"                        | "2 TL Paprikapulver" | "nicht gewogen" (P43; was "zählt nicht mit") |
+| 1 TL Kümmel, "Weglassen"                                  | "1 TL Kümmel", struck through and muted | "weggelassen"         |
+A changed amount names the recipe's amount and wins over the stock line.
+Phone only: whether the tap on a row is found (user 2026-12-23: watch it at
+the phone test; on 2026-12-05 it was not found).
+Must not: an "Austauschen" or "Doch nehmen" button on a row (board 4B).
+
+### P8 – A tap on a row opens a sheet with the actions for that line
+Source: board 4T (a picked line with a changed amount); user 2026-12-23
+("a"); session proposal 2026-12-23 ("Auswahl zurücknehmen" makes the line
+open again); proposal 2026-12-23 (criteria) for the other states, which no
+board draws.
+When: on "Alles bereit" I tap the row "400 g Rinderhack" (P7).
+Then: a sheet opens with the line's picture (see *picture*), "400 g Rinderhack" and the
+row's second line ("Im Rezept 500 g, geändert auf 400 g"), and the actions,
+each with its line below:
+| Action               | Line below it                       |
+| -------------------- | ----------------------------------- |
+| Menge ändern         | "Zurück auf 500 g geht auch hier", only when the amount was changed; else none |
+| Austauschen          | "Etwas anderes nehmen"              |
+| Auswahl zurücknehmen | "Die Zutat ist wieder offen"        |
+| Kaufen               | "Kommt auf die Einkaufsliste"       |
+| Nicht wiegen         | "Kommt rein, wir schätzen die Menge" (P43; was "Kommt rein, zählt nicht mit") |
+| Weglassen            | "Kommt nicht rein"                  |
+Which actions show, by the state of the line ("–": not shown):
+| Line                          | Menge ändern | Austauschen | Auswahl zurücknehmen | Kaufen | Nicht wiegen | Weglassen |
+| ----------------------------- | ------------ | ----------- | -------------------- | ------ | ------------ | --------- |
+| picked ("Hab ich")            | yes          | yes         | yes                  | yes    | yes          | yes       |
+| swapped                       | yes          | yes         | yes                  | yes    | yes          | yes       |
+| "Kaufen"                      | yes          | yes         | yes                  | –      | yes          | yes       |
+| "Nicht wiegen"                | yes          | yes         | yes                  | yes    | –            | yes       |
+| "weggelassen"                 | –            | yes         | yes                  | yes    | yes          | –         |
+Each action does what P2, P9, P11 and P12 say. "Kaufen", "Nicht wiegen" and
+"Weglassen" on a picked or swapped line release what it held.
+The same sheet opens for an answered row on "Vorbereiten" (P4).
+Closing the sheet changes nothing.
+
+### P9 – "Menge ändern", and back to the recipe's amount
+Source: walkthrough F6 ("ich weiß nicht mehr wie viel das originale rezept
+verlangt hat", idea "im rezept XXX g; geändert auf YYY g"), F5; board 4A,
+4T; A9 (2026-11-08, the user saw the stepper: "Gilt für dieses Kochen. Das
+Rezept bleibt, wie es ist."); proposal 2026-12-23 (criteria) for other
+portions and a said amount, as K10 counts "statt 4 EL".
+"Menge ändern" opens "Menge für dieses Kochen" as today, with the recipe's
+amount at the portions cooked as one of its choices (its text as today,
+"Rezept · 500 g"; proposal 2026-12-23 (criteria), following the build).
+| Recipe (4 portions) | Cooked for | Amount in this cooking            | Second line on "Alles bereit"            |
+| ------------------- | ---------- | --------------------------------- | ---------------------------------------- |
+| 500 g Rinderhack    | 4          | 400 g ("Menge ändern")            | "Im Rezept 500 g, geändert auf 400 g"    |
+| 500 g Rinderhack    | 4          | 400 g, then "Rezept · 500 g"      | the stock line (P10); no "Im Rezept"     |
+| 500 g Rinderhack    | 6          | 750 g (the portions only)         | the stock line; no "Im Rezept"           |
+| 500 g Rinderhack    | 6          | 700 g ("Menge ändern")            | "Im Rezept 750 g, geändert auf 700 g"    |
+| 2 EL Mayonnaise     | 4          | 3 EL, said in a step (K13)        | "Im Rezept 2 EL, geändert auf 3 EL"      |
+And: the amount holds for this cooking only.
+
+### P10 – The stock stands in the unit of the recipe line
+Source: board 4A ("von 1.000 g", "etwa 100 g von 1.000 g", "10 g Öl" with
+"von 670 g"); session proposal 2026-12-23 (the Vorrat in the recipe's unit;
+"frei" without what other cookings hold); A20; K10 and GF14 (1 ml counts as
+1 g in the Kochmodus); walkthrough 2026-12-16 own observation ("1 Zwiebel" /
+"1.000 g da", "10 g Öl" / "732 ml da"); proposal 2026-12-23 (criteria) for
+the rows no board shows.
+The second line names the free amount of the picked food (with what this
+line holds of it), in the unit of the line. When the line counts pieces and
+the food is kept by weight, it names the weight of one piece with "etwa".
+| Line               | Picked Vorrat food, free                          | Second line                 |
+| ------------------ | ------------------------------------------------- | --------------------------- |
+| 200 g Möhren       | Möhren, 1.000 g                                   | "von 1.000 g"               |
+| 10 g Öl            | Öl, 670 g                                         | "von 670 g"                 |
+| 10 g Öl            | Öl, 732 ml                                        | "von 732 g"                 |
+| 40 ml Sojasoße     | Sojasoße, 188 g                                   | "von 188 ml"                |
+| 1 Zwiebel          | Zwiebel, 1.000 g; one Zwiebel weighs 100 g as the Kochmodus counts it (K12, K17) | "etwa 100 g von 1.000 g" |
+| 2 Zwiebel          | the same                                          | "etwa 200 g von 1.000 g"    |
+| 1 Zwiebel          | Zwiebeln, 5 Stück                                 | "von 5 Stück"               |
+| 1 Zwiebel          | Zwiebel, 1.000 g; no weight of one known ("Gewicht fehlt", K17) | "von 1.000 g"  |
+| 200 g Möhren       | Möhren, 6 Stück                                   | "von 6 Stück"               |
+| 2 TL Paprikapulver | Paprikapulver, 50 g; the recipe gives 1 TL = 3 g   | "etwa 6 g von 50 g"         |
+Must not: "1.000 g da" under "1 Zwiebel"; "732 ml" under "10 g Öl".
+
+### P11 – "Austauschen" gives the line the pick's name, for this cooking only
+Source: walkthrough F7 ("ich habe aber chinakohl im vorrat und will es
+stattdessen nehmen"); user 2026-12-23 (after "Austauschen" the line is named
+after the pick, "statt …"; decided after the mock, for this cooking only);
+CONTEXT.md "Austauschen"; board 4A; K18 (asked, not guessed); proposal
+2026-12-23 (criteria) for the amounts when the units differ.
+Given: the line "800 g Spitzkohl".
+When: I tap "Austauschen" and pick "Chinakohl", kept in g, 850 g free.
+Then: the line is "800 g Chinakohl" with "statt Spitzkohl" (P4, P7); it
+takes 800 g of Chinakohl and counts with its values. Wherever this cooking
+names the line, it says "Chinakohl".
+And: the recipe still says "800 g Spitzkohl"; a new cooking of it starts
+with "Spitzkohl".
+And: "Hab ich" with the pick "Chinakohl" keeps the name "Spitzkohl" and
+shows no "statt".
+And: the new name is the pick's name as its row in "Welches nimmst du?"
+showed it.
+And: the new name stands at once after the pick, before anything else is
+answered, everywhere this cooking names the line (phone test 2026-12-25,
+user: "außerdem hab ich bei hörnhcnenudeln auf austauschen gedrückt und
+fusili genommen, da steht trotzdem hörnchennudeln"):
+| Line                   | "Austauschen", pick                 | Where                                   | Shows                                                   |
+| ---------------------- | ----------------------------------- | --------------------------------------- | ------------------------------------------------------- |
+| 250 g Hörnchennudeln   | "Fusilli Nudeln", 500 g, kept in g  | the sheet "Wie viel nimmst du?" (K18, P44), if it opens | its head names "250 g Fusilli Nudeln", "statt Hörnchennudeln" under it; never "Hörnchennudeln" as the line |
+| the same               | the same, the sheet answered | the card, while other lines are open | the card asks for the next open line; the row "250 g Fusilli Nudeln" with "statt Hörnchennudeln" (P4) |
+| the same               | the same                            | the rows under "Alle Zutaten" (P4)      | "250 g Fusilli Nudeln", "statt Hörnchennudeln"          |
+| the same               | the same                            | "Alles bereit" (P7) and the sheet of P8 | "250 g Fusilli Nudeln", "statt Hörnchennudeln"          |
+| the same               | the same                            | the tiles of the steps and "Mise en place" | "Fusilli Nudeln" (K39)                               |
+| the same               | the same, then "Austauschen" again, pick "Penne" | everywhere                   | "Penne", "statt Hörnchennudeln" (the recipe's name, never "statt Fusilli Nudeln") |
+| the same               | the same, then "Auswahl zurücknehmen" (P12) | everywhere                         | "250 g Hörnchennudeln", open, no "statt"                |
+Must not: the recipe's name of the line anywhere but in "statt …" after
+the pick, also not for a moment until the page is opened again.
+Amount of the line after "Austauschen":
+| Line             | Pick                          | Afterwards                                             |
+| ---------------- | ----------------------------- | ------------------------------------------------------ |
+| 800 g Spitzkohl  | Chinakohl, 850 g              | "800 g Chinakohl", nothing asked                       |
+| 800 g Spitzkohl  | Spitzkohl, 900 g (the same name) | "800 g Spitzkohl", no "statt Spitzkohl"             |
+| 200 ml Sahne     | Schmand, 200 g                | "200 ml Schmand", counted as 200 g, nothing asked      |
+| 1 Zwiebel        | Schalotten, 3 Stück           | "1 Schalotten", one piece, nothing asked               |
+| 1 Zwiebel        | Schalotten, 250 g             | "Wie viel nimmst du?" opens as K18                     |
+| 2 EL Sojasoße    | Würze, 188 g                  | "Wie viel nimmst du?" opens as K18                     |
+| 800 g Spitzkohl  | Chinakohl, 1 Stück            | "Wie viel nimmst du?" opens as K18, with "1 Stück · alles" (P44) |
+Closing "Wie viel nimmst du?" stores nothing (K18): the line stays as
+before "Austauschen", with its old name or its old pick (coordinator
+2026-12-25, user may object).
+And: "Austauschen" on a line that already has a pick releases the old pick
+and holds the new one.
+And: "Anderes nehmen" on a line swapped already shows the newest food's
+name with "statt <the recipe's name>", never the name of the earlier swap
+(coordinator 2026-12-25, user may object).
+Must not: an amount the app works out from a guessed weight of the pick;
+the new name in the Original or the Fassung.
+
+### P12 – "Auswahl zurücknehmen" makes the line open again
+Source: session proposal 2026-12-23 ("Auswahl zurücknehmen" makes the
+ingredient open again); board 4T ("Die Zutat ist wieder offen"); proposal
+2026-12-23 (criteria) for name and amount.
+When: I tap "Auswahl zurücknehmen" in the sheet of P8.
+Then: the line is open again, with the recipe's name and the recipe's
+amount at the portions cooked; what it held is released.
+And: "Alles bereit" gives way to the card, which asks for this line, with
+"Noch 1 offen".
+| Line before                                   | Afterwards                     |
+| --------------------------------------------- | ------------------------------ |
+| "400 g Rinderhack", picked, recipe 500 g      | "500 g Rinderhack", open       |
+| "800 g Chinakohl", "statt Spitzkohl"          | "800 g Spitzkohl", open        |
+| "2 TL Paprikapulver", "Nicht wiegen"          | open                           |
+| "1 TL Kümmel", "Weglassen"                    | open                           |
+| a line answered "Kaufen"                      | open; the shopping list as today when a "Kaufen" line gets another answer |
+| two picks for one line (P15)                  | open; both released            |
+
+### P13 – "Welches nimmst du?" is a sheet in the look of the new search
+Source: user 2026-12-23 (board 5 in the look of #940: "passt 5 mit der
+neuen Suche … können wir es angleichen?", then board 5 accepted); user
+2026-12-23 ("wollen wir es wie in der aktuelle app als ein sheet darstellen
+was man runter ziehen kann?"); board 5O, 5N, 5T; walkthrough F3 ("das soll
+angenehmer werden artikel aus dem vorrat/barcode/ anlegen etc.
+hinzufügen"), F4 ("dieses etwas anderes suchen verbirgt erst die anderen
+optionen"); session proposal 2026-12-23 ("Auswahl als Fenster": a
+magnifier in place of the back arrow); #940 K11, K13, K28.
+Opened by "Hab ich" and "Austauschen" (on the card and in the sheet of P8)
+and by "Zweite Packung" (P15), and wherever P26 says.
+Then: a sheet almost as high as the screen opens over the page, with a grip
+at its top. Below the grip: "Für 240 g Reis (roh)", the line's amount and
+name in this cooking. Then the search field: a magnifier at its left, the
+hint "Suchen" (K74), the microphone, and the scan button "Scannen"
+beside it (its states as #940 K11). Then the list (P14, P17). At the bottom,
+"Mit KI schätzen" and "Selbst eintragen" side by side, placed as #940 K13
+places them, except that with the keyboard open and too little room they
+give way to the hits (P32; changed 2026-12-23).
+And: no row has a plus (#940 K28).
+And: every food row is the food row "K2" of the new search #940. Source:
+for #940 the user chose K2 on 2026-12-24 ("nehmen k2"); for this sheet it
+is a proposal of 2026-12-24, user may object, following the user's wish of
+2026-12-23 to align the sheet with the new search (see Source above; the
+user's "nehmen k2" was not about this sheet, coordinator 2026-12-24).
+Description `side-session-notes/…/suche-940/zeile-k2.md` with the picture
+`bilder/Kcal-am-Bild.png`; its look and measures are #940's and are not
+repeated here:
+- at the left the picture, and directly under it the light bar with the
+  kcal ("58 kcal");
+- at the right, on the first line, the name, and at its right end the text
+  of this sheet: "560 g da" (accent colour), "nur 180 g da" (warning
+  colour), "typische Werte" or "für Risotto verplant" (grey) (P14, P17);
+- on the second line "F", "KH", "E" with their values in fixed columns, in
+  this order, each letter at its number;
+- no plus (#940 K28); at the right end of the second line the pack size
+  only for a brand hit ("500 g"), otherwise nothing (proposal 2026-12-24,
+  user may object; zeile-k2.md "Unten rechts dort").
+Changed 2026-12-24: before, the kcal stood with the macros in one line, as
+#940 K17 drew it then.
+Checked 2026-12-25 against the built search (#940 K19, K50, K85, K87):
+- a Vorrat food lacking a value shows "Nährwerte fehlen" in line 2 and its
+  known kcal in the bar (#940 K19); in this sheet it still shows its free
+  amount at the top right (unlike #940 K50, where such a row shows no
+  stock text), and a tap on the row picks it; the pencil of #940 K19 opens
+  the food to fill in its values (proposal 2026-12-25, user may object);
+- above text size 1.3 the name stands above the picture over the whole
+  width, as #940 K87 says;
+- this sheet is not the recipe search view of #940 K85 and K50 (K9,
+  K44), whose rows keep their old look; this sheet shows the row "K2"
+  (coordinator 2026-12-25);
+- the field has the magnifier and no back arrow, unlike the top bar of the
+  search; the sheet closes by pulling it down or by back (P21; coordinator
+  2026-12-25).
+The order kcal, F, KH, E. Source: User 2026-12-11, #350 ("auf
+deutschen prudkten wird kcal, fett kohlenhydrate und dann eiweiß
+angegeben"); fixed columns: User 2026-12-23, phone test #940; user
+2026-12-23, search session #940 ("Fett, Kohlenhydrate und Eiweiß sollen
+appweit in der reihenfolge stehen"). Board 5's order E, K, F does not hold.
+Note: the hint "Suchen" (K74; coordinator 2026-12-25, user may object;
+before it was board 5's "Welches nimmst du?", too long for the field on a
+phone) replaces, for this sheet, the hint "Lebensmittel suchen" of #940 K9
+(S56, a proposal there).
+Must not: "Etwas anderes suchen"; a separate search page that hides the
+Vorrat; a button "Egal, irgendeins"; a back arrow in the field.
+
+### P14 – Before typing: "Passt vielleicht", the plain food, "Alles im Vorrat"
+Source: board 5O, 5N; user 2026-12-23 (board 5 accepted; the card with the
+plain food takes the place of "Egal, irgendeins"); GF12, GF14 (raw first,
+the readings of a line); A20 and spec 2026-10-31 §2.4 ("verplant" is
+household-wide; it comes only from running or paused cookings, user
+2026-11-04); CONTEXT.md "Plan" (takes no stock); session proposal 2026-12-23
+("frei"); #940 K16 for the ways a food comes into the Vorrat; proposal
+2026-12-23 (criteria) for the rows no source names.
+When: the sheet opens and the field is empty.
+Then, from the top:
+1. the heading "Passt vielleicht" with "je 100 g/ml" at its right, and the
+   Vorrat foods that fit the line, only when at least one fits. Which foods
+   fit: by name, as the table below says, and not cooked food (P22); no word list decides
+   it.
+2. one framed card with the plain food of the line (the first reading of
+   GF14 the server knows, raw unless the line says otherwise), its kcal and
+   macros per 100 g or ml, and "typische Werte" where a Vorrat row has its
+   stock (at the top right of the row "K2", P13). When the server knows no
+   plain food for the line, or fails, or has not answered yet, there is no card and no error; the card comes in
+   when the answer does.
+3. the heading "Alles im Vorrat" with the sorting (P16) at its right, and
+   every other Vorrat food that has something left. A food under "Passt
+   vielleicht" does not stand here again.
+Under "Passt vielleicht" the foods with enough free for the line stand
+before those with too little (Langkornreis "560 g da" before Basmatireis
+"nur 180 g da"; coordinator 2026-12-25, user may object).
+A food stands under "Passt vielleicht" only when its name resembles the
+food of the line, never because of a word for how much, which measure, or
+how it is cut or prepared; when nothing resembles it, the part "Passt
+vielleicht" is missing. No word list. Source: phone test "Kochen und
+Fertig" 2026-12-25 (for Lauch it listed Band-Nudeln, Tilsiter, Milch twice
+and passierte Tomaten); coordinator 2026-12-25, user may object.
+| Line                                 | Vorrat                                                          | Passt vielleicht            |
+| ------------------------------------ | --------------------------------------------------------------- | --------------------------- |
+| 1 Stange Lauch, in Ringe geschnitten | Band-Nudeln, Tilsiter, Milch, Milch, passierte Tomaten          | missing, no heading         |
+| the same                             | Lauch, Band-Nudeln, Milch                                       | Lauch only                  |
+| 400 g passierte Tomaten              | passierte Tomaten, Milch                                        | passierte Tomaten only      |
+And: a Vorrat food also stands there when every word of the food in its
+own name (its name's food, read as the food of a line is read, so
+"Bio-Zitronen" is "Zitronen") is a word of the line, singular and plural alike; it comes after
+the foods that fit the line's food. Its brand counts only when the line's
+food is one or two words. Source: coordinator 2026-12-25, user may object.
+| Line                                | Vorrat                                  | Passt vielleicht    |
+| ----------------------------------- | --------------------------------------- | ------------------- |
+| Saft einer Zitrone                  | Zitronen, Milch                         | Zitronen            |
+| Abrieb einer Zitrone                | Bio-Zitronen, Milch 1 l                 | Bio-Zitronen        |
+| Butter für die Form                 | Butter, Backform                        | Butter              |
+| 1 Lauch in feinen Streifen          | Lauch, Putenstreifen, Speck Streifen    | Lauch               |
+| 200 g Philadelphia                  | Frischkäse (brand Philadelphia), Milch  | Frischkäse          |
+| 1 stange lauch in ringe geschnitten | Lauch, Tilsiter (brand Ringe)           | Lauch               |
+| 200 g (only an amount)              | Tilsiter 200 g                          | missing, no heading |
+Known limits, accepted (only a suggestion; every food stays under "Alles
+im Vorrat"): "Unbehandelte Zitronen" for "Saft einer Zitrone", and a food
+named only after a comma or in brackets, are not suggested.
+| Board | Line              | Passt vielleicht           | Card                          | Alles im Vorrat starts with |
+| ----- | ----------------- | -------------------------- | ----------------------------- | --------------------------- |
+| 5O    | 240 g Reis (roh)  | Langkornreis, Basmatireis  | "Reis, roh", "typische Werte" | "Reis von gestern, gekocht" |
+| 5N    | 800 g Spitzkohl   | none, no heading           | "Spitzkohl", "typische Werte" | "Reis von gestern, gekocht" |
+Each Vorrat row shows its free amount at the top right, at the end of its
+name (row "K2", P13; changed 2026-12-24):
+| Vorrat food            | Held by other cookings                       | Line needs | Text at the right                   |
+| ---------------------- | -------------------------------------------- | ---------- | ----------------------------------- |
+| Langkornreis, 800 g    | "Risotto", running, 240 g                    | 240 g      | "560 g da", accent colour            |
+| Basmatireis, 180 g     | none                                         | 240 g      | "nur 180 g da", warning colour       |
+| Langkornreis, 800 g    | "Risotto", paused, 240 g                     | 240 g      | "560 g da"                           |
+| Langkornreis, 800 g    | "Risotto" of another household member, on another phone, 240 g | 240 g | "560 g da"       |
+| Langkornreis, 800 g    | "Risotto", finished or discarded             | 240 g      | "800 g da"                           |
+| Langkornreis, 800 g    | a Plan for tomorrow, 300 g                   | 240 g      | "800 g da"                           |
+| Langkornreis, 800 g    | another line of this cooking, 100 g          | 240 g      | "700 g da"                           |
+| Langkornreis, 800 g    | this line itself, 240 g (opened by "Austauschen" on it) | 240 g | "800 g da"                    |
+| Reis, 300 g            | "Risotto", 300 g                             | 240 g      | "für Risotto verplant", grey (today's text; proposal 2026-12-23 (criteria), following the build) |
+Which Vorrat foods the list holds, by how they came into the Vorrat (rows as
+#940 K16; listed when something is left):
+| How the food came into the Vorrat                                  | Listed |
+| ------------------------------------------------------------------ | ------ |
+| a receipt scan                                                     | yes    |
+| "In den Vorrat" from the search, or a barcode scan into the Vorrat | yes    |
+| "Selbst eintragen" into the Vorrat                                 | yes    |
+| the rest after eating from a new pack, rest kept                   | yes    |
+| added by another member of my household                            | yes    |
+| a new pack picked for an earlier cooking, with a rest left         | yes    |
+| a plain food put into the Vorrat ("Reis, gekocht")                 | yes (as cooked, P22) |
+| "Mit KI schätzen" or a plain food for a recipe line, used up by that cooking | no |
+| the same, while that cooking still runs: for this cooking's other lines, and for another running or paused cooking | no; never on top, never "verplant" |
+| the same, the line's own current food, when "Austauschen" or "Menge ändern" opens the sheet on that line | no; the line keeps it until I pick another (P11) |
+| an estimated food I made real stock (P19's table: "Ändern" at home, or in the Vorrat) | yes |
+And: these rows hold under "Passt vielleicht", under "Alles im Vorrat" and
+for the hits of a word typed in the field. Source: phone test 2026-12-25
+(estimated foods of running cookings stood on top as "verplant"); the
+line's own food and typed hits: coordinator 2026-12-25, user may object.
+| bought on the shopping list and put into the Vorrat               | yes    |
+| eaten up, sorted out ("aussortiert") or deleted                    | no     |
+| a meal cooked in the Kochmodus ("Gulasch")                         | no; a cooked meal is no pack (as #940 K16) |
+
+### P15 – Too little free: take less, buy the rest, or a second food
+Source: spec 2026-10-31 §2.1 "Menge passt nicht" (user 2026-10-31: "Rest
+zuweisen", "150 g einkaufen" or "Nur 250 g nehmen"; one of them must be
+chosen); walkthrough F5 ("‚nur 400g nehmen' klingt schon mal gut"); A5 (a
+Vorrat food only once per line); board 5O ("nur 180 g da"); P9; proposal
+2026-12-23 (criteria) for the second sheet and the row.
+Given: the line "240 g Reis (roh)"; I pick "Basmatireis" with 180 g free.
+Then: the card says what is missing and offers the three choices of the
+spec, with today's texts: "Nur 180 g nehmen", "60 g kaufen", "Zweite
+Packung" (the spec named the last one "Rest zuweisen"; today's text stays,
+proposal 2026-12-23 (criteria)).
+| I tap            | Afterwards                                                               |
+| ---------------- | ------------------------------------------------------------------------ |
+| Nur 180 g nehmen | the line is 180 g; on "Alles bereit" "Im Rezept 240 g, geändert auf 180 g"; 180 g held |
+| 60 g kaufen      | the line stays 240 g; 180 g held; 60 g on the shopping list as today      |
+| Zweite Packung   | "Welches nimmst du?" opens again with "Für 60 g Reis (roh)", without Basmatireis; I pick "Langkornreis" (560 g free): the line takes 180 g Basmatireis and 60 g Langkornreis, both held |
+And: a line with two picks keeps its name ("Hab ich") and reads "von 740
+g" on "Alles bereit" (P10, the free amounts together).
+And: the line is not answered until one of the three is chosen (P3 counts
+it open).
+
+### P16 – "Alles im Vorrat" can be sorted
+Source: walkthrough F3 ("die vorrat liste bei ‚Welches nimmst du?' soll man
+sortieren können … eventuell sowas wie ‚zu letzt hinzugefügt'"); board 5O,
+5N (the control "Neu dazu"); caller 2026-12-23 (the choices "Neu dazu" and
+"A–Z"; no best-before date, so no such sorting); proposal 2026-12-23
+(criteria) for remembering and for ties.
+The control at the right of "Alles im Vorrat" offers:
+| Choice   | Order of "Alles im Vorrat"                                             |
+| -------- | ---------------------------------------------------------------------- |
+| Neu dazu | the food that came into the Vorrat last first; several packs of one food by the newest |
+| A–Z      | by the name the row shows, as the Vorrat page sorts A–Z                |
+"Came into the Vorrat" is the moment the food was put into the Vorrat,
+however it came; foods that came at the same moment stand A–Z:
+| How the foods came                                              | Order under "Neu dazu"                         |
+| --------------------------------------------------------------- | ---------------------------------------------- |
+| Möhren on Monday, then Chinakohl on Tuesday                     | Chinakohl, Möhren                              |
+| one receipt with Zwiebel, Möhren, Apfel, all at once            | Apfel, Möhren, Zwiebel                         |
+| a receipt from last week, scanned today, after Möhren yesterday | the receipt's foods first (put in today, not by the receipt's date) |
+| bought on the shopping list today, Möhren yesterday             | the bought food first                          |
+| Möhren from Monday, a second pack of Möhren added today         | Möhren as added today                          |
+| the rest of a pack kept after eating today, Möhren yesterday    | as when that pack came in, not today           |
+| added by another member of my household today                   | as when it was added                           |
+The first time, "Neu dazu" is chosen. My choice stays on this device for
+every later opening, also in later cookings, apart from the sorting of the
+Vorrat page.
+The sorting changes only "Alles im Vorrat", not "Passt vielleicht" and not
+the hits while typing.
+Must not: "Läuft bald ab" or any sorting by date of expiry.
+
+### P17 – While typing: my Vorrat, the plain foods, then brands
+Source: board 5T; user 2026-12-23 (board 5 in the look of #940); session
+notes 2026-12-23 ("Beim Tippen: Vorrat, allgemein, ‚Bestimmte Marke'
+(Reihenfolge aus #940)"); #940 K14, K15, K17, K20, K44; GF12 (raw first);
+P14 (free amount).
+When: I type "chinak".
+Then: first my Vorrat foods that contain the typed words (#940 K15), each
+with its free amount (P14, "850 g da"); then, in one framed card, up to
+three plain foods with "typische Werte", raw first (#940 K14, GF12); then
+the heading "Bestimmte Marke" with "je 100 g/ml" and the brand hits (#940
+K17, K20). Every row is the row "K2" of P13: the free amount or "typische
+Werte" at the top right; a brand hit's pack size at the bottom right, the
+other rows nothing there (changed 2026-12-24).
+And: the "x" empties the field and the list of P14 shows again.
+| I tap              | Afterwards                                       |
+| ------------------ | ------------------------------------------------ |
+| a Vorrat food      | it is the pick (P2, P11, K18, P15)               |
+| a plain food       | P18                                              |
+| a brand hit        | as the recipe search does with a product today   |
+
+### P18 – A tap on the plain food fills the line with what it needs
+Source: user 2026-12-23 (the card takes the place of "Egal, irgendeins":
+the cook sees "Reis, roh" before the tap); #940 K44 (what a tap on a plain
+food does, amounts as GF14, the cook asked when the weight of one piece is
+unknown); GF16 (card text).
+| Line              | Opened by   | I tap        | Afterwards                                                         |
+| ----------------- | ----------- | ------------ | ------------------------------------------------------------------ |
+| 240 g Reis (roh)  | Hab ich     | "Reis, roh"  | 240 g Reis, roh; the line keeps "Reis (roh)"; card "240 g eingetragen. Wir nehmen alles." |
+| 800 g Spitzkohl   | Austauschen | "Chinakohl"  | 800 g Chinakohl; the line reads "800 g Chinakohl", "statt Spitzkohl" |
+| 2 Scheiben Baguette, no weight of one known | Hab ich | "Baguette" | the page that asks how much opens (#940 K44)    |
+And: the food goes into the Vorrat as a new food and this cooking uses it
+up (#940 K44, S45); no AI is asked.
+Must not: the app taking the plain food for the line by itself.
+
+### P19 – "Mit KI schätzen" from "Hab ich" does what "Egal, irgendeins" did
+Source: user 2026-12-23 ("‚mit ki schätzen' auf aus ‚hab ich' heraus macht
+das gleiche wie das jetzige ‚Egal, irgendeins' ok?", answered yes: one tap
+fills the line at once with exactly what it needs, no further page; GF14
+and GF15 hold; the button "Egal, irgendeins" goes); GF16; proposal
+2026-12-23 (criteria) for the texts inside the sheet and for typed text.
+Given: the sheet was opened by "Hab ich" for "240 g Reis".
+When: I tap "Mit KI schätzen".
+Then: the line gets its food as GF14 says (the plain food first, else the
+AI estimate, GF15), with exactly what it needs, at once and without another
+page; the sheet closes; the card reads as GF16 says.
+And: while it works, "Wir suchen typische Werte …" stands in the sheet
+above the two buttons (GF16).
+And: when it fails, "Die Schätzung hat nicht geklappt. Bitte versuche es
+erneut." stands there (GF15); the sheet stays open and the line unchanged.
+And: a word typed in the field plays no part; the line is what counts.
+From "Austauschen" (source: proposal 2026-12-23, user may object; told to
+the user on 2026-12-23, no objection so far; the app does not know what
+comes in instead):
+| Sheet opened by "Austauschen" for "800 g Spitzkohl" | I tap "Mit KI schätzen" | Afterwards |
+| --------------------------------------------------- | ----------------------- | ---------- |
+| "Chinakohl" typed in the field                      | at once                 | "Chinakohl" is estimated as GF14 and GF15 say, for 800 g; the line reads "800 g Chinakohl", "statt Spitzkohl"; no further page |
+| nothing typed                                       | at once                 | the page "Mit KI schätzen" opens, as in the search (#940 K13); what I confirm there is the pick, named as confirmed, with "statt Spitzkohl" |
+| nothing typed; I leave that page without confirming | –                       | the sheet as before; the line unchanged |
+Errors and the text while it works stand in the sheet, as above.
+Lines in spoons and pieces: the line takes the whole estimated food at
+once; "Wie viel nimmst du?" (K18) never opens after a one-tap "Mit KI
+schätzen". Source: phone test 2026-12-25 ("2 EL Butter" → "Margarine" put
+in 30 g, then asked "Wie viel nimmst du? 30 g Margarine da"); P19 "at
+once, without another page".
+| Line              | Opened by, typed       | I tap "Mit KI schätzen" | Afterwards |
+| ----------------- | ---------------------- | ----------------------- | ---------- |
+| 2 EL Butter       | "Austauschen", "Margarine" | at once             | "2 EL Margarine", "statt Butter", the whole estimated food (e.g. 30 g); no "Wie viel nimmst du?" |
+| 2 EL Butter       | "Hab ich", nothing     | at once                 | "2 EL Butter", the whole estimated food; no "Wie viel nimmst du?" |
+| 3 Zehen Knoblauch | "Austauschen", "Schalotte" | at once             | "3 Zehen Schalotte", "statt Knoblauch", the whole estimated food; no "Wie viel nimmst du?" |
+| 3 Zehen Knoblauch | "Hab ich", nothing     | at once                 | "3 Zehen Knoblauch", the whole estimated food; no "Wie viel nimmst du?" |
+The same holds for "Nicht wiegen" (P43).
+And: a food made by "Mit KI schätzen" for this cooking follows the
+portions and "Menge ändern", also beyond its own amount, and never opens
+its line for too little stock. Source: review 2026-12-26, follows from
+P43, P19.
+What stays in the Vorrat (coordinator 2026-12-25, user may object; the
+existing mark that a food was never stocked, no new field):
+| The food came from                                                     | Afterwards (finished or discarded)                    |
+| ---------------------------------------------------------------------- | ----------------------------------------------------- |
+| "Nicht wiegen", or a one-tap "Mit KI schätzen" (from "Hab ich", or from "Austauschen" with a typed word) | used up by this cooking whatever was taken; after "Menge ändern" to half or a weight of 2 g nothing of it stays |
+| the page "Mit KI schätzen" confirmed, a scan, entered by hand, a pick from the search | real stock: the line takes what it needs, the rest stays (6 g of a 100 g jar: 94 g stay) |
+| an estimated food whose amount I change with "Ändern" on its card at home, or in the Vorrat | real stock from then on                              |
+
+### P20 – "Scannen" and "Selbst eintragen"
+Source: board 5O, 5N, 5T; walkthrough F3; session proposal 2026-12-23
+(search, scan and own entry always visible); #940 K11, K13; proposal
+2026-12-23 (criteria) for the results.
+| I tap            | and then                                                  | Afterwards                                           |
+| ---------------- | --------------------------------------------------------- | ---------------------------------------------------- |
+| Scannen          | scan a barcode of a food in my Vorrat with something free | that food is the pick                                |
+| Scannen          | scan a barcode of a product not in my Vorrat              | as the recipe search does with a scanned product today |
+| Scannen          | cancel                                                    | the sheet as before                                  |
+| Selbst eintragen | save a new food                                           | that food is the pick, as a food created for a line today |
+| Selbst eintragen | leave without saving                                      | the sheet as before                                  |
+Phone only: the scan needs the camera.
+
+### P21 – Pulling down changes nothing; errors stay in the sheet
+Source: user 2026-12-23 (a sheet one can pull down); session proposal
+2026-12-23 ("Auswahl als Fenster": pulling closes only when the list is at
+its top; with the keyboard open the sheet goes to the top; errors in the
+sheet, not as a snackbar; closing without a pick changes nothing).
+| I                                          | Afterwards                                        |
+| ------------------------------------------ | ------------------------------------------------- |
+| pull down, the list at its top             | the sheet closes; the line and the card unchanged |
+| pull down, the list scrolled               | the list scrolls up; the sheet stays              |
+| press the phone's back                     | as pulling down at the top                        |
+| tap the field                              | the keyboard opens; the sheet goes up to the top of the screen; the hits stay visible as P32 says |
+| a food cannot be put into the Vorrat       | "Wir konnten das Lebensmittel nicht in den Vorrat legen." in the sheet |
+| the search fails while I type              | the error of #940 K3, in the sheet                |
+Must not: a snackbar for an error of this sheet.
+Phone only: how pulling feels.
+
+### P22 – Cooked food is never suggested for a raw line
+Source: session proposal 2026-12-23 ("Gekochtes steht als ‚gekocht' da und
+nie unter ‚Passt vielleicht', wenn das Rezept roh meint (braucht #967)");
+GF14 (a recipe line means the raw form unless it says cooked; user
+2026-12-22); phone test #1093 (cooked rice counted for "240 g Reis"); the
+user's hard rule: no word lists.
+The app knows a food is cooked only from its data: a plain food whose form
+the server gives as cooked, or a Vorrat food that came from such a plain
+food. It reads no word of a name for it. Any other food counts as today.
+| Line                  | Vorrat food                                         | Under "Passt vielleicht" | Under "Alles im Vorrat" |
+| --------------------- | --------------------------------------------------- | ------------------------ | ----------------------- |
+| 240 g Reis (roh)      | "Reis, gekocht", from the plain food, 300 g         | no                       | yes                     |
+| 240 g Reis            | the same                                            | no                       | yes                     |
+| 240 g gekochter Reis  | the same                                            | as today's fit decides   | if not above            |
+| 240 g Reis            | "Langkornreis", a brand, its form unknown           | as today's fit decides   | if not above            |
+And: the card of P14 for a raw line shows the raw form ("Reis, roh"),
+never the cooked one.
+Open (coordinator 2026-12-25, user may object): the app stores no form
+(cooked or raw) for a Vorrat food, so the rows about Vorrat foods above
+wait for such a field, its own later work, not this package. What holds
+now: the card of P14 shows the raw form; a cooked Vorrat food is offered
+as today's fit decides, and the cook picks.
+Must not: a cooked food under "Passt vielleicht" or on the card for a raw
+line; a list of words such as "gekocht".
+
+### P23 – A Vorrat food changes while the sheet is open
+Source: A20 and spec 2026-10-31 §2.4 (holds come from every cooking of the
+household); proposal 2026-12-23 (criteria).
+| While the sheet is open, elsewhere in the household     | The sheet                                  |
+| ------------------------------------------------------- | ------------------------------------------ |
+| Langkornreis is eaten up                                | its row goes                               |
+| Langkornreis is deleted or sorted out                   | its row goes                               |
+| another cooking holds 300 g more of Langkornreis        | its free amount follows ("260 g da", or "nur … da") |
+| I tap Langkornreis just as it is gone                   | "Diesen Artikel gibt es nicht mehr im Vorrat." in the sheet; nothing changes; the sheet stays open |
+And: a pick that is eaten up elsewhere after I picked it shows "nur … da"
+at the end of cooking, as today (spec 2026-10-31 §2.4).
+
+### P24 – The line or the cooking changes on another device
+Source: R1 (a change of an ended cooking is refused); proposal 2026-12-23
+(criteria), with the app's text for a cooking that is gone, as today.
+| On the other device                                | Here                                          | Afterwards                                  |
+| -------------------------------------------------- | --------------------------------------------- | ------------------------------------------- |
+| the line is answered "Weglassen"                   | then I pick Langkornreis for it               | the later answer holds, on both devices     |
+| the line is answered while this card asks for it   | nothing                                       | the card moves on to the next open line     |
+| the line is removed                                | the sheet for it is open                      | "Diese Zutat gibt es in diesem Kochen nicht mehr." in the sheet; nothing is saved |
+| "Auswahl zurücknehmen" on a line                   | "Alles bereit" is open                        | the page shows the card for that line, "Noch 1 offen" |
+| the cooking is finished or discarded               | any                                           | "Dieses Kochen gibt es nicht mehr." with "Zum Kochbuch", as today |
+Phone only: two devices.
+
+### P25 – Offline
+Source: section "Jedes Kochen ist ein eigener Kochvorgang" (a change made
+offline waits on the device); #940 K3, GF13, GF15; proposal 2026-12-23
+(criteria).
+| Offline, I                                                     | Afterwards                                                    |
+| -------------------------------------------------------------- | ------------------------------------------------------------- |
+| pick a Vorrat food, or tap any answer of P2 or action of P8    | it holds here at once; the change waits and is sent once online |
+| tap "Zutat hinzufügen" and add a line                          | as online; the change waits                                   |
+| open "Welches nimmst du?"                                      | "Passt vielleicht" and "Alles im Vorrat" as online; no card with the plain food |
+| type a word                                                    | my Vorrat foods that fit, and the offline text of #940 K3      |
+| tap "Mit KI schätzen"                                          | "Die Schätzung hat nicht geklappt. Bitte versuche es erneut." in the sheet (GF15) |
+
+### P26 – Free cooking and every other way to "Welches nimmst du?"
+Source: proposal 2026-12-23, user may object (coordinator 2026-12-23: one
+card and one sheet in the whole Kochmodus).
+Free cooking ("Frei kochen") and every other place in the Kochmodus that
+asks for a food for a line get the same card (P1, P2) and the same sheet
+(P13 to P25). If package 2 opens the sheet from a cooking step, P13 to P25
+hold there too.
+Without a recipe:
+| Line in free cooking ("400 g Hack", said)  | I do                                 | Afterwards                          |
+| ------------------------------------------ | ------------------------------------ | ----------------------------------- |
+| "Menge ändern" to 300 g                    | –                                    | "300 g Hack"; no "Im Rezept …"      |
+| "Austauschen", pick "Rinderhack"           | –                                    | "400 g Rinderhack"; no "statt …"    |
+| "Auswahl zurücknehmen"                     | –                                    | open, as the line was said          |
+| the pencil of the open line                | –                                    | "Was hast du da?" opens first, as in a recipe (coordinator 2026-12-25, user may object) |
+
+### P27 (Look) – Text size 2.0
+Source: Look rules (`architecture/widgets-and-ui.md`: large text, light and
+dark); K20 (user 2026-12-17: a number and its unit never split); K19;
+#940 K38, K47 for the rows of the sheet; proposal 2026-12-23 (criteria).
+At text size 1.3 and 2.0, on a phone 360 dp wide, in light and dark:
+- the five answers of the card show their words whole; "Nicht wiegen" and
+  "Austauschen" never break inside a word; the buttons may stand one per
+  row;
+- every second line of P4 and P7 wraps between words, and its amounts keep
+  number and unit together: "Im Rezept 500 g, geändert auf 400 g", "etwa 100
+  g von 1.000 g", "statt 800 g Spitzkohl", "Noch 3 offen", "Für 240 g Reis
+  (roh)", "nur 180 g da";
+- the sheet of P8 scrolls when it is higher than the screen; nothing is cut;
+- the rows of "Welches nimmst du?" follow #940 K38 and K47 and, for the
+  row "K2" (P13), what #940 decides for large text; the text at the top
+  right ("nur 180 g da") may move under the name and is never cut
+  (zeile-k2.md, 2026-12-24).
+Phone only: whether it still reads well.
+
+### P28 – A "Nicht wiegen" line that is later weighed or picked counts again
+Source: agreement 2026-12-23 (package 2 shows "Nicht wiegen" also in
+"Wiegen"; weight, picks and what the line held go; weighed or picked later,
+the line counts again); user 2026-12-23 ("Ja, zählt nicht").
+| Line before                              | I do                                         | Afterwards                                               |
+| ---------------------------------------- | -------------------------------------------- | -------------------------------------------------------- |
+| "2 TL Paprikapulver", picked, 6 g held   | "Nicht wiegen" (P8)                          | "nicht gewogen"; the pick goes, the 6 g are released; the nutrition counts the line's estimate, "≈" (P43) |
+| "2 TL Paprikapulver", weighed 5 g        | "Nicht wiegen"                               | "nicht gewogen"; the weight goes; the estimate counts (P43) |
+| "Nicht wiegen"                           | "Austauschen" (P8), pick "Paprika edelsüß"  | swapped, counts, held (P11)                              |
+| "Nicht wiegen"                           | "Auswahl zurücknehmen"                       | open (P12)                                               |
+| "Nicht wiegen"                           | weigh 5 g in a step                          | counts with 5 g, as a weighed line counts today; no "nicht gewogen", no "≈" for it |
+| "Nicht wiegen"                           | pick a food in a step                        | counts with the pick, as a picked line counts today      |
+How a step shows and offers "Nicht wiegen" is package 2's.
+Changed 2026-12-25 (P43): the first two rows said "zählt nicht mit" and
+"the nutrition without it".
+
+### P29 – A cooking with a "Nicht wiegen" line stays usable in app version 3.11.1
+Source: `rezept-1028-stand-und-decisions.md` "Fallen" (the cooking's lines
+are read strictly; a new field breaks older versions in the same
+household), "Fassung am Kochvorgang" (in 3.11.1 a cooking it cannot read
+drops out, and starting the recipe there writes on the same cooking), and
+question 3 (storage proposal: the line stays left out, plus a list of the
+not weighed lines next to the content); caller 2026-12-23 ("the cooking
+must stay readable for the old app"); proposal 2026-12-23 (criteria) for
+what the old app shows.
+Given: in one household phone A has the new app and phone B 3.11.1. A sets
+"2 TL Paprikapulver" to "Nicht wiegen".
+Then on B: the cooking stands in "Läuft" and opens; B can go on cooking and
+finish. How B shows the line depends on whether its estimate has come
+(P43):
+| The line on A                                   | On B (3.11.1)                                                   | Meal when the cooking is finished, on A or on B |
+| ----------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------ |
+| "nicht gewogen", estimated food there           | an ordinary estimated food; it counts                           | counts the estimate                              |
+| "nicht gewogen", no estimate (on its way, offline, failed) | as 3.11.1 shows a left-out line ("weggelassen"); counts nothing | without Paprikapulver; on A its value is unknown, "≈" and F17's note |
+| On B (3.11.1) afterwards              | On A                                                     |
+| ------------------------------------- | -------------------------------------------------------- |
+| answer the line "Hab ich", pick Paprikapulver | picked, counts; it is no longer "Nicht wiegen"   |
+Changed 2026-12-25 (P43, coordinator): "Nicht wiegen" stores the estimated
+food as an assigned line, so 3.11.1 counts it once it is there; "weggelassen"
+on B holds only without an estimate.
+And: the same holds for every change of this section (a swap, a changed
+amount, "Auswahl zurücknehmen", an added line): B opens and continues the
+cooking. On B a swapped line may show under the recipe's name with its pick.
+And: a line the recipe itself leaves out is no "+ Salz" in the changes of
+a cooking stored by 3.11.1 (coordinator 2026-12-25, user may object).
+Must not: the cooking drops out on B; B starts a second cooking of the
+recipe over it.
+Test: a cooking stored by the new app with such a line is read by the strict
+reading of 3.11.1 without an error.
+Phone only: two app versions in one household.
+
+### P30 – A line answered "Kaufen" works as today
+Source: proposal 2026-12-23, user may object (coordinator 2026-12-23); board
+4T for the text "Kommt auf die Einkaufsliste".
+A line answered "Kaufen" keeps today's state, today's counting in the
+nutrition, and the moment and amount with which it reaches the shopping
+list. With such a line, the page after all lines are answered behaves as
+today, not as P6. This section changes nothing of it, except that "Kaufen"
+is one of the four buttons (P1) and an action of P8.
+
+### P31 – Salz, Pfeffer, Wasser and a Prise start as "zählt nicht mit"
+Retired 2026-12-25: the user reversed it on the phone ("zucker und salz und
+pfeffer ist auftomatisch auf zählt nicht mit. wir haben jetzt die option
+"nicht wiegen". der nutzer soll selbst entscheiden ob er es rauslästt oder
+nicht wiegt."). These lines start open like any line; see P43. The text
+below is kept for history only.
+Source: proposal 2026-12-23, user may object (coordinator 2026-12-23: stays
+as today; the existing list is not extended, the user's hard rule allows no
+new word lists).
+A line that the app counts today as not counted by its text (Salz, Pfeffer,
+Wasser, a Prise) starts as "zählt nicht mit". The card does not ask for it,
+and P3 counts it as answered. It behaves and reads like a line answered
+"Nicht wiegen" (P2, P4, P7, P28): nothing held, nothing in the nutrition,
+its row says "zählt nicht mit", and a tap on its row opens the sheet of P8
+with the actions of the row "Nicht wiegen".
+| Line             | Starts as          | A tap on its row, then                     | Afterwards                         |
+| ---------------- | ------------------ | ------------------------------------------ | ---------------------------------- |
+| Salz             | "zählt nicht mit"  | –                                          | the card does not ask for it       |
+| 1 Prise Salz     | "zählt nicht mit"  | "Austauschen", pick "Meersalz"             | "1 Prise Meersalz", "statt Salz", counts (P11) |
+| 200 ml Wasser    | "zählt nicht mit"  | "Auswahl zurücknehmen"                     | open; the card asks for it         |
+| Pfeffer          | "zählt nicht mit"  | "Weglassen"                                | "weggelassen"                      |
+And: a cooking saved "Ins Kochbuch" keeps such a line as a normal line of
+the new recipe, with its text, not as weggelassen; cooked again, it starts
+as "zählt nicht mit" again (coordinator 2026-12-24).
+Must not: a word added to the list for this section.
+
+### P32 – With the keyboard open, the hits stay visible
+Source: finding of the phone test of the new search #940, 2026-12-23,
+reported by the orchestrator (in today's recipe search no hit is visible
+while the keyboard is open); proposal 2026-12-23, user may object, for the
+sizes and the order in which parts give way.
+Given: a phone 360 x 640 dp; in "Welches nimmst du?" the keyboard is open
+(about 280 dp high).
+| Text size | Field                        | Expected                                                                 |
+| --------- | ---------------------------- | ------------------------------------------------------------------------ |
+| 1.0       | a typed word with hits       | the first hit stands whole above the keyboard                            |
+| 1.0       | a typed word with hits       | the list scrolls so that every hit, the last included, can be brought above the keyboard |
+| 2.0       | a typed word with hits       | at least the first hit's name can be brought above the keyboard by scrolling |
+| 1.0, 2.0  | empty (P14)                  | the same for the rows of "Passt vielleicht", the card and "Alles im Vorrat" |
+| 1.0, 2.0  | an error or the offline text (P21, P25) | the text can be brought above the keyboard                    |
+When room is short, parts give way in this order:
+1. "Mit KI schätzen" and "Selbst eintragen": they may scroll with the list
+   or stay under the keyboard while I type; they are back at the bottom when
+   the keyboard closes;
+2. then the line "Für 240 g Reis (roh)".
+The search field always stays visible.
+Note: for this sheet P32 takes the place of #940 K13's rows "directly
+above the keyboard" and its "Must not: the actions hidden while the keyboard
+is open"; K13's own row for text size 2.0 (the actions at the end of the
+hits) fits P32.
+Must not: the keyboard open and no hit to be seen or reached.
+Phone only: the real keyboard with its suggestion bar.
+
+**"Als Fassung merken?" on the end screen (P33 to P42)**
+
+Sources of P33 to P42, besides those of the section:
+
+- **Board S-Karte** = board `S-Karte` ("A mit einer Frage") of the draft of
+  package 2, https://claude.ai/artifact/7ShQM8fZP9z4g6tWaJBaEa: the card
+  "Als Fassung merken?" with "400 g Hack statt 500 g, ohne Kümmel. Das
+  Original bleibt, wie es ist." and the buttons "Merken" and "Nur dieses
+  Mal". The user chose this board on 2026-12-23 ("nehmen das hier") for the
+  end screen and for at most one card (K47, K48).
+- **Flow 31.10.** = board "Ablauf klickbar · Stand der Entscheidungen
+  31.10." of https://claude.ai/artifact/S1bKaH9L2hSoPwMnmoEp9R: after the
+  cooking "Als Fassung merken?", "Diesmal anders: + 50 g Sahne. Das
+  Original bleibt, wie es ist.", "Als Fassung merken", "Nur dieses Mal";
+  only when the cooking differs; never after free cooking.
+- **Notes "Als Fassung merken"** = section "„Als Fassung merken“ auf „Guten
+  Appetit“" of `rezept-1028-stand-und-decisions.md` (2026-12-23): what
+  counts as different (left out, added, swapped, another amount from 10 %
+  on, against the cooked Fassung scaled to the cooked portions, by what is
+  in the pot at the end) and what does not (only other portions, free
+  cooking). An agreement of the package 1 and package 2 sessions the user
+  has not seen: proposal, user may object. The 10 % are a start value for
+  the phone test.
+- **User 2026-10-29, 2026-10-31, 2026-12-23**: the Original never changes;
+  changes while cooking hold for this cooking and then stand under "Wie
+  letztes Mal"; "ändert man was am rezept ... entsteht eine kopie".
+- **cookbook_new Fn, Zn** = the criteria of
+  `lib/features/cookbook_new/CRITERIA.md`; they hold here where cited and are
+  not repeated.
+
+The example is the recipe of the section "Kochen und Fertig" (4 portions,
+"240 g Reis", "800 g Spitzkohl", "1 Zwiebel", "200 g Möhren", "10 g Öl",
+"500 g Hack", "2 Zehen Knoblauch", "2 TL Paprikapulver", "1 TL Kümmel",
+"40 ml Sojasoße"), cooked with the Original for 4, unless a row says
+otherwise. *The base* is the lines, amounts and steps the cooking started
+with (cookbook_new F22): the Original, an own Fassung, or "Wie letztes
+Mal", scaled to the portions the cooking has at the end.
+
+### P33 – What counts as a change of this cooking
+Source: notes "Als Fassung merken" (agreement 2026-12-23, user may object:
+left out, added, swapped, another amount from 10 % on, by what is in the
+pot at the end, typed, said or weighed alike, against the base; not only
+other portions); Flow 31.10. ("+ 50 g Sahne"); the parts and their words
+of cookbook_new F4. Lines in pieces or measures, weights on them, lines
+without an amount, "Nicht wiegen" (P43; the starting "zählt nicht mit" of
+P31 is retired),
+"Kaufen", "Hab ich" with another product, a second food, the words for
+pieces and measures: proposal 2026-12-24, user may object.
+Rule: a line is a change when, at "In den Vorrat legen" (K47), compared
+with the same line of the base:
+- it is weggelassen and was not weggelassen in the base, or it is in the
+  pot and was weggelassen in the base;
+- it is swapped ("Austauschen", P11) to another food;
+- it was added in this cooking and is not weggelassen;
+- its amount in the pot is 10 % or more above or below the base's amount
+  at the cooked portions. The amount in the pot is what the line ends with,
+  however it came: typed ("Menge ändern", P9), said or typed by weight
+  (K13, K51), weighed (K41), "Nur N nehmen" or "N kaufen" (P15); several
+  weights of one line add up. Amounts are compared in the line's own unit
+  (g with kg, ml with l). A line in pieces or in a measure ("1 Zwiebel",
+  "2 Zehen", "2 TL", "1 Prise") is compared only by its count in that unit;
+  a weight on such a line is never a change. A line whose text names no
+  amount ("etwas Petersilie") is never a change by its amount.
+What is not a change: other portions alone, a line of the base set to
+"Nicht wiegen" ("nicht gewogen", P43: it stays in the pot with its
+estimate; an added line stays a change), a line still on "Kaufen"
+(P30) with its base amount, "Hab ich" or "Mit KI schätzen" with any product
+(the line keeps its name, P19), a second food for the rest (P15), a change
+that was taken back ("Auswahl zurücknehmen", P12).
+Each change gives one part of *the card line* (P35), in the words of
+cookbook_new F4, in the order of the base's lines, added lines at the end;
+never "Für N".
+| In this cooking (Original for 4, unless said)                        | A change | Part of the card line                       |
+| -------------------------------------------------------------------- | -------- | ------------------------------------------- |
+| nothing changed                                                      | no       | –                                           |
+| Hack weighed 503 g                                                   | no       | –                                           |
+| Hack weighed 455 g (9 % less)                                        | no       | –                                           |
+| Hack weighed 450 g (exactly 10 % less)                               | yes      | "Hack 450 statt 500 g"                      |
+| Hack weighed 549 g (9.8 % more)                                      | no       | –                                           |
+| Hack weighed 550 g (exactly 10 % more)                               | yes      | "Hack 550 statt 500 g"                      |
+| Hack set to 400 g with "Menge ändern"                                | yes      | "Hack 400 statt 500 g"                      |
+| "400 g Hack" said                                                    | yes      | "Hack 400 statt 500 g"                      |
+| Hack weighed 300 g, then 100 g more said                             | yes      | "Hack 400 statt 500 g"                      |
+| Öl weighed 11 g                                                      | yes      | "Öl 11 statt 10 g"                          |
+| Reis: "Nur 180 g nehmen" (P15), no second food                       | yes      | "Reis 180 statt 240 g"                      |
+| Reis: 180 g of one food and 60 g of a second food (P15)              | no       | –                                           |
+| Reis: "60 g kaufen" (P15), the line stays 240 g                      | no       | –                                           |
+| Spitzkohl weighed 1,2 kg                                             | yes      | "Spitzkohl 1,2 kg statt 800 g" (cookbook_new R6)         |
+| cooked for 6, every amount as the base makes for 6 (Hack 750 g)     | no       | –                                           |
+| cooked for 6, Hack weighed 800 g (6.7 % more than 750 g)            | no       | –                                           |
+| cooked for 6, Hack weighed 825 g (10 % more)                         | yes      | "Hack 825 statt 750 g"                      |
+| Möhren weighed 210 g, then portions 4 → 6 (cookbook_new F16)         | yes      | "Möhren 210 statt 300 g"                    |
+| "1 Zwiebel" set to 2 with "Menge ändern"                             | yes      | "Zwiebel 2 statt 1"                         |
+| "1 Zwiebel" weighed 90 g                                             | no       | –                                           |
+| "2 Zehen Knoblauch", "3 Zehen Knoblauch" said                        | yes      | "Knoblauch 3 statt 2 Zehen"                 |
+| "2 TL Paprikapulver" weighed 5 g                                     | no       | –                                           |
+| "2 TL Paprikapulver" "Nicht wiegen" (P28)                            | no       | –                                           |
+| a recipe with "1 Prise Salz", set to "Nicht wiegen", "5 g Salz" said (K51) | no | – |
+| a recipe with "etwas Petersilie", weighed 30 g                       | no       | –                                           |
+| Kümmel "Weglassen"                                                   | yes      | "ohne Kümmel"                               |
+| Kümmel "Weglassen", then "Auswahl zurücknehmen" and "Hab ich"        | no       | –                                           |
+| Spitzkohl "Austauschen" to "Chinakohl", 800 g                        | yes      | "Chinakohl statt Spitzkohl"                 |
+| Hack "Austauschen" to "Hähnchenhack", 400 g                          | yes      | "400 g Hähnchenhack statt 500 g Hack"       |
+| Spitzkohl "Austauschen", then "Auswahl zurücknehmen"                 | no       | –                                           |
+| Hack "Hab ich" with the Vorrat food "Rinderhack 5 % Fett"            | no       | –                                           |
+| Reis "Mit KI schätzen" (P19)                                         | no       | –                                           |
+| Sojasoße "Kaufen", not weighed                                       | no       | –                                           |
+| "Zutat hinzufügen" "50 g Sahne" (P5)                                 | yes      | "+ Sahne"                                   |
+| "50 g Sahne" added by "Bearbeiten" (cookbook_new F16)                | yes      | "+ Sahne"                                   |
+| "50 g Sahne" added, then "Weglassen"                                 | no       | –                                           |
+| "50 g Sahne" added, then "Nicht wiegen"                              | yes      | "+ Sahne"                                   |
+| "5 g Zimt" said, no line has that name (K51: a new line)             | yes      | "+ Zimt"                                    |
+| Hack 400 g, Kümmel weggelassen, "50 g Sahne" added                   | yes      | "Hack 400 statt 500 g · ohne Kümmel · + Sahne" |
+
+### P34 – The card compares with the Fassung that was cooked
+Source: notes "Als Fassung merken" (against the cooked Fassung; not after
+free cooking; agreement 2026-12-23, user may object); Flow 31.10. (no card
+after free cooking); cookbook_new F19, F22, F23, F24. The rows "Wie letztes
+Mal", a deleted Fassung, a deleted recipe, 3.11.1, a Vorlage, two pots:
+proposal 2026-12-24, user may object.
+The card shows when the cooking has at least one change of P33 against its
+base. K48 decides what shows when it has none.
+| The cooking started with                                              | In this cooking                         | Card                    | The card line                     |
+| --------------------------------------------------------------------- | --------------------------------------- | ----------------------- | --------------------------------- |
+| the Original                                                          | as the Original                         | none (K48)              | –                                 |
+| the own Fassung "Mit Hähnchenhack" (500 g Hähnchenhack, no Kümmel)   | as that Fassung                         | none (K48), although it differs from the Original | – |
+| "Mit Hähnchenhack"                                                    | Hähnchenhack weighed 400 g              | "Als Fassung merken?"   | "Hähnchenhack 400 statt 500 g"    |
+| "Wie letztes Mal · 22. Dez." (6 portions, Hack 850 g, Kümmel weggelassen at the start, cookbook_new F22) | as it started | none (K48) | – |
+| "Wie letztes Mal · 22. Dez."                                          | Kümmel brought back ("Auswahl zurücknehmen", "Hab ich") | "Als Fassung merken?" | "+ Kümmel" |
+| the own Fassung "Ohne Kümmel" (the Original without Kümmel)           | Kümmel brought back, all else as the Fassung | none (K48): the cooking equals the Original, and nothing new can be kept (cookbook_new F12) | – |
+| "Mit Hähnchenhack", deleted by someone else meanwhile (F19)           | Hähnchenhack weighed 400 g              | "Als Fassung merken?"   | "Hähnchenhack 400 statt 500 g", against the lines it started with |
+| "Mit Hähnchenhack", deleted meanwhile                                 | as it started                           | none (K48)              | –                                 |
+| the Original, started in app version 3.11.1 and finished here (F23)   | Kümmel weggelassen                      | "Als Fassung merken?"   | "ohne Kümmel"                     |
+| the Original, two pots, two meals                                     | Kümmel weggelassen                      | one card for the whole cooking | "ohne Kümmel"              |
+| free cooking, also with "Ins Kochbuch" on                             | anything                                | never                   | –                                 |
+| a Vorlage put in the pot (F24)                                        | anything                                | never                   | –                                 |
+| the Original; the recipe was deleted while the cooking ran            | Kümmel weggelassen                      | never                   | –                                 |
+Must not: a card that compares with the Original when an own Fassung or
+"Wie letztes Mal" was cooked; a card for other portions alone.
+
+### P35 – What the card shows
+Source: board S-Karte (title, the line of changes, "Das Original bleibt,
+wie es ist.", "Merken", "Nur dieses Mal"); Flow 31.10. (the same title,
+sentence and "Nur dieses Mal"); K48 (where it stands). The card line in the
+words of F4 instead of the board's "400 g Hack statt 500 g, ohne Kümmel":
+proposal 2026-12-24, user may object (one way of writing changes in the
+app). The sentence on its own line: proposal 2026-12-24, user may object.
+Given: the cooking of the Original for 4 with Hack weighed 400 g and Kümmel
+weggelassen.
+When: I tap "In den Vorrat legen".
+Then: under "… liegt jetzt im Vorrat." (K47, K48) the card shows, from top
+to bottom: "Als Fassung merken?", "Hack 400 statt 500 g · ohne Kümmel",
+"Das Original bleibt, wie es ist.", and side by side "Merken" and "Nur
+dieses Mal".
+And: with many changes the card line shows all parts and wraps, with no
+"…" (as F4).
+Must not: a title "Guten Appetit" (K47); the card as a sheet or a dialog
+(K48); "Für N" on the card.
+
+### P36 – "Merken" keeps this cooking as a new own Fassung
+Source: board S-Karte ("Merken"); Flow 31.10. (there the tap saves at
+once, with no sheet and a name made by the app, "Fassung „Mit Sahne“
+gemerkt", and goes to the Kochbuch; the Original stays); notes "Fassungen: was schon feststeht" ("Am Ende kommt
+das Angebot „Als Fassung merken“"); cookbook_new F10, F11, F14 (the sheet
+"Als Fassung speichern", only "Als neue Fassung", the name field, the
+messages). That "Merken" opens the sheet of F14 instead of saving at once,
+the line under the card after saving, and no photo question after it:
+proposal 2026-12-24, user may object (open question to the user).
+Given: the card of P35.
+When: I tap "Merken".
+Then: the sheet "Als Fassung speichern" opens over the end screen as
+cookbook_new F14 says: the difference line of the new Fassung against the
+Original (F4), here "Hack 400 statt 500 g · ohne Kümmel"; the field "Name
+der Fassung" with "Fassung N" (F11); only "Als neue Fassung"; "Das
+Original bleibt, wie es ist.".
+| What I do in the sheet                                 | Afterwards                                                                                     |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------- |
+| "Als neue Fassung" with "Fassung 1", as it started     | the own Fassung "Fassung 1" is saved (P37); the sheet closes; in the card's place stands "„Fassung 1“ gespeichert. Das Original bleibt." |
+| type "Mit weniger Hack", then "Als neue Fassung"       | saved as "Mit weniger Hack"; "„Mit weniger Hack“ gespeichert. Das Original bleibt."            |
+| empty field, then "Als neue Fassung"                   | saved as "Fassung 1" (F11)                                                                     |
+| a name in use, "Original" or "Wie letztes Mal"         | nothing is saved; under the field "Diesen Namen hat schon eine Fassung." (F11)                 |
+| the scrim, back, or dragging the sheet down            | the sheet closes; nothing is saved; the card stands as before                                  |
+| the cooked own Fassung "Mit Hähnchenhack" with Hähnchenhack 400 g | the sheet shows "400 g Hähnchenhack statt 500 g Hack · ohne Kümmel" (F4 against the Original) and only "Als neue Fassung"; no "„Mit Hähnchenhack“ ändern" |
+And: the Original, the cooked own Fassung and every other Fassung keep
+their lines, amounts, portions and steps; "Wie letztes Mal" stays in the
+menu as this cooking (F7).
+And: after saving, no photo question takes the card's place (K48: at most
+one card).
+And: "Jetzt essen" and "Zum Kochbuch" stay where they are (K48).
+And: which Fassung the recipe page opens with next is cookbook_new F6, as
+it stands (here: the Fassung the cooking started with).
+And: the household sees the new Fassung in its menu (F10).
+
+### P37 – What the new Fassung holds
+Source: cookbook_new F14 (the values of that cooking without "≈", "pro
+Portion · zuletzt gekocht am …"), F7, Z7 (the AI only for new or swapped
+lines; the user's rule "AI per version", 2026-12-23); user 2026-12-23
+(every Fassung its own values). The portions, the amounts under 10 %, the
+steps, and the AI for a swapped line: proposal 2026-12-24, user may
+object.
+The new Fassung is the base with the changes of P33:
+| Line in this cooking                                | In the new Fassung                                          |
+| --------------------------------------------------- | ----------------------------------------------------------- |
+| as the base                                         | as the base, at the cooked portions                         |
+| Hack weighed 503 g (under 10 %)                     | "500 g Hack", the base's amount                             |
+| Hack weighed 400 g                                  | "400 g Hack"                                                |
+| Kümmel weggelassen                                  | no line "Kümmel"                                            |
+| Spitzkohl swapped to "Chinakohl", 800 g             | "800 g Chinakohl" in Spitzkohl's place                      |
+| "50 g Sahne" added                                  | "50 g Sahne" after the base's lines                         |
+| "2 TL Paprikapulver" "Nicht wiegen"                 | "2 TL Paprikapulver", as the base                           |
+| "1 Zwiebel" weighed 90 g                            | "1 Zwiebel"                                                 |
+| cooked for 6, Hack 825 g                            | 6 portions, "825 g Hack", the rest as the base makes for 6  |
+And: its steps are the base's steps.
+And: it shows this cooking's values without "≈", "pro Portion · zuletzt
+gekocht am <date of this cooking>", as F14 says, and the Kochbuch card the
+values of the Fassung cooked last (F7).
+And: the AI is never asked for its estimate; it is asked once for the step
+assignment when the cooking swapped or added a line (as Z7's rows for "Als
+Fassung merken" and for a swapped line), otherwise not; the lines keep
+their icons (I1, I2).
+And: for the lines that are a change by P33, "Merken" keeps the same as
+"Als Fassung merken" from "Wie letztes Mal" right after this cooking
+(F14).
+
+### P38 – "Nur dieses Mal", or leaving without a tap
+Source: board S-Karte and Flow 31.10. ("Nur dieses Mal"); user 2026-10-31
+(changes while cooking then stand under "Wie letztes Mal"); cookbook_new
+F14. What the screen shows afterwards: proposal 2026-12-24, user may
+object.
+| What I do                                                   | Afterwards                                                                  |
+| ----------------------------------------------------------- | --------------------------------------------------------------------------- |
+| tap "Nur dieses Mal"                                        | the card goes; nothing in its place; no photo question; nothing is saved    |
+| tap "Jetzt essen" or "Zum Kochbuch" without touching the card | as today; nothing is saved                                                |
+| press the phone's back, or close the app                    | as today; nothing is saved                                                  |
+And: in every row "Wie letztes Mal" is this cooking (F7), and the recipe
+page offers "Als Fassung merken" for it (F14) until the recipe is cooked
+again.
+And: the end screen never shows the card again for this cooking.
+
+### P39 – Two taps save one Fassung
+Source: proposal 2026-12-24, user may object (as every save button of the
+app).
+| I                                                         | Afterwards                                   |
+| --------------------------------------------------------- | -------------------------------------------- |
+| tap "Merken" twice quickly                                | one sheet opens                              |
+| tap "Als neue Fassung" twice quickly                      | one Fassung; one message                     |
+| tap "Nur dieses Mal" and "Merken" at once                 | the first tap holds; at most one sheet; no Fassung without "Als neue Fassung" |
+Must not: two Fassungen, "Fassung 1" and "Fassung 2", from one cooking by
+two taps.
+
+### P40 – Offline, and an error while saving
+Source: cookbook_new F20 (a save is kept on the phone, in the menu at once,
+the household sees it once online); P21 (errors stay in the sheet, no
+snackbar); the app's pattern "Wir konnten … nicht speichern."; proposal
+2026-12-24, user may object.
+| Situation                                                    | Afterwards                                                                 |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| offline, the card of P35                                     | the card shows as online                                                   |
+| offline, "Merken", "Als neue Fassung"                        | as online: saved on the phone, the message, in the menu at once with this cooking's values; the household sees it once my phone is online |
+| offline, the cooking added "50 g Sahne"                      | the same; the step assignment of Z7 is asked once the phone is online     |
+| the save is refused (for example the recipe was deleted in the meantime) | the sheet stays open; under its button "Wir konnten die Fassung nicht speichern."; the field keeps my name; "Als neue Fassung" can be tapped again |
+| then "Als neue Fassung" again, and it works                  | as P36; the error is gone                                                  |
+| the error, then I close the sheet                            | the card stands as before; nothing is saved                                |
+Must not: a snackbar for an error of the sheet; the card or the end screen
+gone because of the error.
+
+### P41 – Other devices in the household
+Source: R1 (a change of an ended cooking is refused); P24 ("Dieses Kochen
+gibt es nicht mehr."); cookbook_new F11, F14, F19; proposal 2026-12-24, user
+may object.
+| Situation                                                          | Afterwards                                                                 |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| phone A taps "In den Vorrat legen"; phone B had the cooking open   | the card shows only on A; B shows "Dieses Kochen gibt es nicht mehr." with "Zum Kochbuch", as today (P24) |
+| then B opens the recipe page                                       | B can keep this cooking with "Als Fassung merken" at "Wie letztes Mal" (F14) |
+| B saves "Fassung 1" that way, then A taps "Merken"                 | A's field starts with "Fassung 2" (F11); "Als neue Fassung" saves a second Fassung with the same lines |
+| A's sheet is open while B saves "Fassung 1"; A leaves "Fassung 1"  | nothing is saved; "Diesen Namen hat schon eine Fassung." (F11)             |
+| A saves; B has the recipe page open                                | the new Fassung appears in B's menu; B's shown Fassung stays (F19)         |
+Phone only: two devices.
+
+### P42 (Look) – The card at large text
+P42 (Look): At text scale 1.3 and 2.0, also 320 dp wide, in light and dark, the card shows "Als Fassung merken?", the card line and "Das Original bleibt, wie es ist." whole; they wrap between words and are never cut, with no "…"; a number and its unit never split ("Hack 400 statt 500 g"). "Merken" and "Nur dieses Mal" show their whole words and may stand one per row; each stays at least 48 dp high. The end screen scrolls above "Jetzt essen" and "Zum Kochbuch" so that the whole card can be reached. The sheet "Als Fassung speichern" follows F21 and scrolls when it is higher than the screen. Source: K49, K20, P27; cookbook_new F21; proposal 2026-12-24, user may object. Phone only: whether it still reads well.
+
+### P43 – "Nicht wiegen" counts the line's estimate; no line starts answered
+Source: user on the phone 2026-12-25 ("zucker und salz und pfeffer ist
+auftomatisch auf zählt nicht mit. wir haben jetzt die option "nicht
+wiegen". der nutzer soll selbst entscheiden ob er es rauslästt oder nicht
+wiegt. wenn er nicht wiegt wird es einfach von der ki vorgeschlagen wie
+jetzt auch."). It replaces "Ja, zählt nicht" of 2026-12-23 for what the
+line counts, and retires P31. That the estimate counts with "≈" and
+nothing is taken from the Vorrat: the coordinator's reading of the user's
+sentence, 2026-12-25, not yet confirmed by the user. The state word
+"nicht gewogen", the line under the action, the value source and the case
+without any estimate: proposal 2026-12-25, user may object.
+Rules:
+- Salz, Pfeffer, Zucker, Wasser and a Prise start open like any line; the
+  card asks for them and they count in "Noch N offen" (P3).
+- "Nicht wiegen" does what "Mit KI schätzen" does today (P19; #940 GF14
+  to GF16; the user: "wie jetzt auch"): the line gets the estimated food
+  (the plain food first, else the AI's estimate) with exactly what it
+  needs, used up by this cooking; nothing else is held or taken from my
+  Vorrat (except real stock the line already has, below).
+  Changed 2026-12-25 (coordinator): no estimate of its own, no new field.
+- The line is also in the existing list of not weighed lines. That list
+  decides that its row and tile say "nicht gewogen" and that nobody asks
+  to weigh it (K40, K41); the nutrition counts the estimated food, "≈".
+- The tap answers the line at once; the card moves on; the estimate comes
+  behind it. Until it comes, and when it fails or the phone is offline,
+  the line is stored as before this change (left out for the old app, in
+  the not weighed list), reads "nicht gewogen", and its value is unknown,
+  never 0: the values of "Alles bereit", the end screen and the meal carry
+  "≈" and the note of cookbook_new F17 ("Wir konnten die Nährwerte noch
+  nicht schätzen.") when no line has values, else "<line>: Nährwerte
+  fehlen" for each unknown line (below).
+- After a failure nothing asks again by itself; "Mit KI schätzen" stays
+  there for the line (in "Welches nimmst du?", P19).
+- A line without an amount of its own for which the page shows a
+  suggested amount (the recipe's estimated weight, "≈ 3 g Salz", K17) is
+  estimated for exactly that amount, the plain food first, else the AI, as
+  any other line (GF14, GF15); never the AI for a whole portion. A line
+  with no amount and no suggestion gets what "Mit KI schätzen" gives such
+  a line today (P19). Source: phone test 2026-12-25 (for "Salz" the
+  estimate never came); coordinator 2026-12-25, user may object.
+| Line, as the page shows it      | "Nicht wiegen", online                  | Row of "Vorbereiten" | Tile                         |
+| ------------------------------- | --------------------------------------- | -------------------- | ---------------------------- |
+| "≈ 3 g Salz" (no own amount)    | Salz, the plain food, 3 g, "≈"          | "≈ 3 g Salz", "nicht gewogen" (the amount not twice, K-tile rules above) | "Salz", "nicht gewogen · ≈ 3 g" |
+| the same, no plain food known   | the AI's estimate for 3 g, "≈"          | the same             | the same                     |
+| the same, offline               | unknown                                 | "≈ 3 g Salz", "nicht gewogen" | "Salz", "nicht gewogen" |
+| "Salz und Pfeffer", no suggestion | as P19 gives such a line today        | "Salz und Pfeffer", "nicht gewogen" | as P19 gives it |
+- "Weglassen" stays as it is: not in the pot, counts nothing.
+- What a recipe marks as left out on its own stays as it is.
+- A hand-picked food without a taken weight ("Gewicht fehlt") goes from
+  the line with "Nicht wiegen", and an estimate counts instead; one with a
+  taken weight follows the amount and the portions. A line without any
+  amount ("Salz und Pfeffer"): its estimate grows with the portions, before
+  and after it lands. Source: review 2026-12-26, follows from P43, P19.
+- On a line that already has real stock (P19's table), "Nicht wiegen"
+  takes from it what the line needs; the rest stays (coordinator
+  2026-12-25, user may object).
+- "Nicht wiegen" and "Weglassen", from the sheet of a row (P8) and from
+  "Wiegen" (K41), drop the part of the line that was to be bought (P30);
+  "Doch dazugeben" brings back the whole amount (coordinator 2026-12-25,
+  user may object).
+| Line                         | Situation                        | I do           | Row and tile    | Nutrition of the line                                  | Vorrat |
+| ---------------------------- | -------------------------------- | -------------- | --------------- | ------------------------------------------------------ | ------ |
+| 1 Prise Salz                 | –                                | nothing yet    | open ("offen")  | – (the card asks for it)                               | –      |
+| 1 TL Zucker                  | online, the plain food "Zucker" known | "Nicht wiegen" | "nicht gewogen" | the plain food for 1 TL, "≈" (GF14)               | nothing held or taken from my Vorrat |
+| 2 TL Paprikapulver           | online, no plain food            | "Nicht wiegen" | "nicht gewogen" | the AI's estimate for 2 TL, "≈" (GF15)                 | nothing from my Vorrat |
+| the same                     | while the estimate is on its way | "Nicht wiegen" | "nicht gewogen" | unknown, never 0; "≈" and F17's note; the card has moved on | nothing |
+| the same                     | offline, or the estimate failed  | "Nicht wiegen" | "nicht gewogen" | unknown, never 0; "≈" and F17's note; no second ask by itself | nothing |
+| Salz und Pfeffer (no amount) | online                           | "Nicht wiegen" | "nicht gewogen" | what P19 gives such a line today, "≈"                  | nothing |
+| Pfeffer                      | –                                | "Weglassen"    | "weggelassen"   | nothing                                                | nothing |
+| 1 Prise Salz, "Nicht wiegen" | –                                | weigh 2 g in a step | the weight | counts with 2 g, no "≈" (P28)                          | as a weighed line |
+And: on "Portionen", "Ansehen" lists the line among the estimated lines
+(K40).
+And: "Nicht wiegen" is no change for "Als Fassung merken?" (P33), before
+and after the estimate has come.
+And: once the estimate is there and has a weight, the line says how much
+we assume: "nicht gewogen · ≈ 5 g", the same wording on the rows of
+"Vorbereiten" and "Alles bereit", on the tiles (steps, "Mise en place"),
+in the view "Zutaten" and on "Portionen"; the weight in the tile's unit
+(K41). Without a weight, or while the estimate is on its way, only "nicht
+gewogen", no number. The column "Row and tile" above names the state; with
+a weight it reads as below. Source: user on the phone 2026-12-25 ("es
+steht nicht mehr wie viel geraten wird", "nicht wiegen soll sagen, dass
+wir schätzen"); the wording follows the built text "nicht gewogen ·
+ungefähr 5 g" with "≈" in place of "ungefähr", as the tiles write an
+estimate (K62); coordinator 2026-12-25, user may object.
+| Line             | Estimate                        | Shows                     |
+| ---------------- | ------------------------------- | ------------------------- |
+| 2 TL Paprikapulver | there, 5 g                    | "nicht gewogen · ≈ 5 g"   |
+| 1 Prise Salz     | there, with its weight (e.g. 1 g) | "nicht gewogen · ≈ 1 g" |
+| Salz und Pfeffer | there, but without a weight     | "nicht gewogen"           |
+| 2 TL Paprikapulver | offline, or on its way        | "nicht gewogen"           |
+And: in "Vorbereiten" and "Alles bereit" the way back is what the sheet of
+the row offers today (P8): "Auswahl zurücknehmen" makes the line open
+again; "Menge ändern", "Austauschen", "Kaufen" and "Weglassen" stand there
+too. The undo on a tile ("Doch wiegen") and its menu line "Wir schätzen
+das Gewicht" are package 2's, built in the session "Kochen und Fertig".
+Decided by the coordinator 2026-12-25, user may object:
+- A "nicht gewogen" line's value always carries "≈", also when its
+  estimate is a plain food; GF16 (no "≈") holds for a food the cook picked.
+- "≈" never stands before "–": when the only line is unknown, only F17's
+  note shows, no "0 kcal"; known lines plus an unknown one show
+  "≈ 200 kcal" and, in place of F17's note, one line per unknown food in
+  the existing text "<line>: Nährwerte fehlen" ("Salz: Nährwerte fehlen"),
+  on "Alles bereit", "Fertig gekocht" and the end screen. Changed
+  2026-12-25: phone test 2026-12-25 (F17's note beside shown kcal
+  contradicted them); the reuse of that text is a proposal, coordinator
+  2026-12-25, user may object.
+- An unknown value at the end: the end screen shows "≈" and the note as
+  above; the stored meal gets the known lines' values only; no new field.
+- An estimate that comes late never overrides a later answer: after
+  "Weglassen" the line stays "weggelassen", after "Auswahl zurücknehmen"
+  it stays open, after a pick or a weight that one stays.
+- A change of the line's amount ("Menge ändern") or of the portions while
+  the estimate is on its way, once or several times, does not drop it: as
+  long as the line is still "nicht gewogen" without a food, the estimate
+  lands and the line takes what it needs then, at the new amount and
+  portions. Another answer (a pick, a weight, "Kaufen", "Weglassen",
+  "Auswahl zurücknehmen", the line removed) drops it, and its food leaves
+  nothing in the Vorrat. Source: user 2026-12-26 ("Ja, immer").
+| Line, while the estimate is on its way          | Then                     | The line takes when the estimate lands |
+| ----------------------------------------------- | ------------------------ | -------------------------------------- |
+| "1 TL Zucker" added at 2 portions               | portions 3, then 4       | each change rounds the stored amount (1, 2, 3 TL): the line says "3 TL Zucker" and takes what 3 TL need; this holds when the two changes are applied one after the other ("Übernehmen" twice); changed from 2 to 4 portions in one go it is 2 TL |
+| "1 Handvoll Nüsse"                              | "Menge ändern" to 3      | counts three handfuls                  |
+| "1 TL Zucker"                                   | "Menge ändern" to 0      | counts nothing                         |
+| "2 Tassen Reis" at 2 portions                   | portions 4               | twice the estimate                     |
+| "2 TL Zucker" added                             | "Menge ändern" to 7 TL   | 7 TL Zucker                            |
+| recipe line "≈ 3 g Salz" at 2 portions          | portions 4               | 6 g Salz                               |
+| "2 TL Paprikapulver"                            | "Weglassen"              | nothing; "weggelassen"; nothing in the Vorrat |
+Each row holds the same whether the change comes before or after the
+estimate lands. Source of the rows "Handvoll", "0" and "Tassen": PR review
+2026-12-26, following the user's "Ja, immer".
+- Weighing the line at a step puts the weight on the estimated food: it
+  counts with that weight, no "≈", its state is the weight (K41, P28).
+  Without an estimate it behaves as today.
+- If 3.11.1 later estimates a line that is in the not weighed list, the
+  new app still reads it "nicht gewogen" and counts the food (accepted,
+  rare); if 3.11.1 picks a Vorrat item for it, the new app reads it as
+  picked.
+- "Wie letztes Mal" and the last cooking: an estimated line in the not
+  weighed list reads "nicht gewogen", not as taken.
+Settled, source: review 2026-12-25; coordinator 2026-12-25, user may
+object:
+- With two pots or more, "Fertig gekocht" shows "<line>: Nährwerte fehlen"
+  only at the pot whose lines include that line; a pot whose own lines all
+  have values shows no note; F17's note stands only at a pot with no values
+  at all. "Alles bereit" and the end screen speak of the whole cooking.
+- The estimate of a "nicht gewogen" line with a suggested amount follows the
+  portions like every other estimate: "≈ 3 g Salz" at 2 portions, "Nicht
+  wiegen", then 4 portions: 6 g; back to 2: 3 g. The same when the
+  suggestion stands only on the recipe.
+And: no new field and no rule change. In 3.11.1, once estimated, the line
+reads as an ordinary estimated food and counts there too; only without an
+estimate it reads "weggelassen" there and counts nothing (P29).
+And: a cooking stored before this change with lines that said "zählt
+nicht mit" stays readable: those lines read "nicht gewogen" and their
+value is unknown.
+And: a free cooking saved "Ins Kochbuch" keeps a "Nicht wiegen" line as an
+ingredient of the new recipe, not as left out.
+Must not: Salz, Pfeffer, Zucker, Wasser or a Prise answered without my
+tap; the line counted as 0 kcal; a word list for this rule; a second ask
+by itself after a failure.
+
+### P44 – "Wie viel nimmst du?": the amount comes first
+Source: user on the phone 2026-12-25 ("guck mal auf den screen. erst steht
+gramm links, dann rechts. das ist verwirrend", picture `u1.png`: "250 g
+Hörnchennudeln", "Fusilli Nudeln · 500 g da", "250 g · wie im Rezept",
+"Alles · 500 g"); proposal 2026-12-25, user may object (the amount always
+first).
+On the sheet "Wie viel nimmst du?" every amount stands before its words:
+| Part                    | Before                         | Now                              |
+| ----------------------- | ------------------------------ | -------------------------------- |
+| head (the line)         | "250 g Hörnchennudeln"         | "250 g Fusilli Nudeln", "statt Hörnchennudeln" after "Austauschen" (P11); else "250 g Hörnchennudeln" |
+| the picked food         | "Fusilli Nudeln · 500 g da"    | "500 g Fusilli Nudeln da"        |
+| answer with the recipe's amount | "250 g · wie im Rezept" | "250 g · wie im Rezept" (unchanged) |
+| answer "all of it"      | "Alles · 500 g"                | "500 g · alles"                  |
+| a food in pieces        | "Alles · 1 Stück"              | "1 Stück · alles"                |
+And: the order of the answers stays as K18 and K68 say.
+And: K18, K68, P11 and K20 use these texts.
+Other places in "Vorbereiten" where the amount stands after its words on
+the same screen (not changed here; listed for the user): "Nur 180 g
+nehmen" and "Es fehlen 1,5 kg" on the card (P15, K20) beside "60 g
+kaufen"; "Im Rezept 500 g, geändert auf 400 g" (P4, P7); "von 1.000 g"
+and "etwa 100 g von 1.000 g" (P10); "Rezept · 500 g" on "Menge für dieses
+Kochen" (P9); "Für 240 g Reis (roh)" is amount first (P13).
+Must not: the amount once before and once after the food on this sheet.
+
+### P45 – "Menge für dieses Kochen" has the keys of "Wiegen"
+Source: user on the phone 2026-12-25 ("wieso unterscheidet sich diese
+ansicht mit der ansicht wenn man wiegen will? wieso wird hier eine
+tastatur geöffnet und dort nicht?"; asked whether this sheet gets the big
+keys of "Wiegen": "Ja, gleiche Tasten"); phone test 2026-12-25 (500, then
+typed "400", became "50400"; the presets came only with the keyboard);
+K41 (the keys of "Wiegen"); coordinator 2026-12-25, user may object, for
+the rest and for the two rows marked proposal.
+Given: "Menge für dieses Kochen" opens, from "Menge ändern" on a row (P9),
+from "Für dieses Kochen ändern" (cookbook_new F16), or from "Andere Menge"
+in "Wie viel nimmst du?" where the line's unit counts the food ("400 g
+Hackfleisch", 500 g there); else "Andere Menge" opens "Wiegen" (K18).
+Then: the number, the keys 0 to 9 and ⌫, and the main button stand as in
+"Wiegen" (K41), in the same places, so both read as one kind of sheet; the
+phone's keyboard never opens.
+And: what stays as today: the kicker, the name, "Rezept: 500 g für 2", −
+and +, the presets "Vorhandenes" and "Rezept", visible from the start, the
+sentence that the recipe stays, "Übernehmen", and the rule for parts of a
+unit ("1/4 Zwiebel").
+And: whole numbers only, as today: no comma key; the unit stays beside the
+number; at most five digits, as today.
+| The sheet shows | I tap                 | Number afterwards                                  |
+| --------------- | --------------------- | -------------------------------------------------- |
+| 500 g           | 4, 0, 0               | 400 g (the first digit replaces the number shown)  |
+| 500 g           | 4, 0, 0, ⌫            | 40 g                                               |
+| 500 g           | ⌫                     | empty; "Übernehmen" off, as "Wiegen" with nothing typed (proposal: "Wiegen" always opens empty, so it gives no rule for a number shown) |
+| 500 g           | +                     | as today's + gives; a digit after it replaces that number again (proposal) |
+| 500 g           | "Rezept"              | the recipe's amount, as today                       |
+| 500 g           | 1, 2, 3, 4, 5, 6      | 12345 g (five digits at most)                      |
+| 500 g           | 0, 7                  | 7 g (no leading 0, as "Wiegen")                    |
+And: pulling it down or back changes nothing.
+And: on a phone of 360 x 640, also at text size 2.0, the whole sheet fits
+or scrolls, and "Übernehmen" can be reached.
+Must not: the phone's keyboard; a digit appended to the number shown
+before I typed ("50400"); a comma key.
 
 ## Erlaubnis für genaue Wecker beim Kochstart
 
@@ -700,7 +2135,10 @@ K20 (Look): In the ingredient cards of "Zuweisen", every label and button that h
 | 150 g kaufen           | "150 g" / "kaufen"                  | "150" / "g kaufen"           |
 | Es fehlen 1,5 kg       | "Es fehlen" / "1,5 kg"              | "Es fehlen 1,5" / "kg"       |
 | 400 ml da              | none needed, or "400 ml" / "da"     | "400" / "ml da"              |
-| Haferflocken · 500 g da | "Haferflocken ·" / "500 g da"      | "… 500" / "g da"             |
+| 500 g Haferflocken da  | "500 g" / "Haferflocken da"         | "500" / "g Haferflocken da"  |
+| 500 g · alles          | "500 g ·" / "alles"                 | "500" / "g · alles"          |
+Changed 2026-12-25 (P44): the row "Haferflocken · 500 g da" reads "500 g
+Haferflocken da".
 Source: User 2026-12-17, "A: ganz zeigen" (rule: number and unit never split); phone test 2026-12-19 (at text size 2.0 the button broke as "Nur 250 / g / nehmen").
 
 ## Rückfrage vor Datenverlust (Issue: #1091)
@@ -1126,7 +2564,7 @@ the timer row of K43 as a timer started there does, and counts down from
 And: the free timer starts beside a running timer of the step as the
 button under "Zutaten" does today (proposal 2026-12-24, user may object).
 Where the free timer sits: K58; how the timers look: K57; its name and
-its sheet: K66.
+its sheet: K68.
 And: what this list does not name stays as it is: the timer hint with
 "Erlauben" (W2) and the menu with "Verwerfen" (D1). The line "Gehört: …"
 goes when I go to another place (K56).
@@ -1139,7 +2577,7 @@ And: "Noch zu wiegen" in "Ansehen" on Portionen stays as today; only the
 steps lose it.
 Phone only: that the screen stays on.
 
-### K40 – A line set to "Nicht wiegen" says "zählt nicht mit"
+### K40 – A line set to "Nicht wiegen" says "nicht gewogen"
 Source: user 2026-12-23 through package 1 ("Ja, zählt nicht": "Nicht
 wiegen" beside "Weglassen"; the line stays in the recipe and the steps,
 takes nothing from the Vorrat, counts in no nutrition, its row says
@@ -1148,16 +2586,18 @@ Given: the example recipe; I answered "Nicht wiegen" for "2 TL
 Paprikapulver", in "Vorbereiten" or in "Wiegen" (K41).
 | Where                               | "2 TL Paprikapulver" shows                                                   |
 | ----------------------------------- | ---------------------------------------------------------------------------- |
-| its tile at step 4                  | "2 TL Paprikapulver" and "zählt nicht mit"; no weight, no "≈", never "wiegen" |
+| its tile at step 4                  | "2 TL Paprikapulver" and "nicht gewogen · ≈ 5 g" once estimated, "nicht gewogen" before (P43); never "wiegen" |
 | its tile on "Mise en place"         | the same                                                                     |
-| its row in the view "Zutaten" (K42) | "zählt nicht mit · Schritt 4", no button "Wiegen"                            |
-| "Ansehen" on Portionen              | neither under "Noch zu wiegen" nor among the estimated lines                 |
+| its row in the view "Zutaten" (K42) | "nicht gewogen · ≈ 5 g · Schritt 4" ("nicht gewogen · Schritt 4" before the estimate), no button "Wiegen" |
+| "Ansehen" on Portionen              | among the estimated lines, "nicht gewogen · ≈ 5 g", not under "Noch zu wiegen" |
+Changed 2026-12-25 (P43, coordinator, user may object): the tile said "no
+weight"; it now shows the assumed weight once the estimate has one.
 And: the sentence of step 4 still names it as in the recipe (K11).
-And: a line that the app counts as not counted by its text (Salz,
-Pfeffer, Wasser, a Prise) starts this way by itself, as package 1 keeps
-today's rule; its tile, its row and its sheet "Wiegen" look as those of
-a line set to "Nicht wiegen" (package 1, 2026-12-23; proposal 2026-12-23,
-user may object). No word is added to that list.
+Changed 2026-12-25 (user on the phone, P43): the state word was "zählt
+nicht mit" and the line counted in no nutrition; now it counts with its
+estimate ("≈") and reads "nicht gewogen". No line starts this way by
+itself any more (Salz, Pfeffer, Zucker, Wasser and a Prise start open,
+P31 retired).
 Must not: the line listed anywhere as still to weigh.
 
 ### K41 – "Wiegen" says the estimate in the tile's unit and offers "Weglassen" and "Nicht wiegen"
@@ -1182,8 +2622,8 @@ And: there is no key with the estimate beside the 0.
 | "2 EL Sojasoße" on a food kept in ml, "≈ 30 ml"       | "Wiegen ist freiwillig. Sonst rechnen wir mit ≈ 30 ml."    |
 | "40 ml Sojasoße" on a food kept in ml, its amount exact, no "≈" | "Hast du mehr oder weniger genommen?"           |
 | "400 g Hack", its weight known, no "≈"                | "Hast du mehr oder weniger genommen?"                     |
-| "2 TL Paprikapulver", "zählt nicht mit" (by "Nicht wiegen", K40) | "Wie viel hast du genommen?" (proposal 2026-12-23, user may object) |
-| "Salz", "zählt nicht mit" by itself (K40)             | "Wie viel hast du genommen?" (proposal 2026-12-23, user may object) |
+| "2 TL Paprikapulver", "nicht gewogen" (by "Nicht wiegen", K40) | "Wie viel hast du genommen?" (proposal 2026-12-23, user may object) |
+| "Salz", "nicht gewogen" (by "Nicht wiegen"; since 2026-12-25 no line starts so by itself, P43) | "Wie viel hast du genommen?" (proposal 2026-12-23, user may object) |
 | "Petersilie", "Gewicht fehlt"                         | "Wie viel hast du genommen?" (no amount to compare with; caller 2026-12-23, wins over the `Durchlauf`; proposal 2026-12-23, user may object) |
 | I type      | Main button          |
 | ----------- | -------------------- |
@@ -1194,7 +2634,7 @@ And: there is no key with the estimate beside the 0.
 | --------------------------------- | -------------------------------------------------------------------------- |
 | type 92 and tap "92 g übernehmen" | the line weighs 92 g; its tile shows it as K10 and K14 say                  |
 | tap "Weglassen"                   | the sheet closes; the tile shows "weggelassen"; the meal does not count the line; it takes nothing from the Vorrat at "In den Vorrat legen" |
-| tap "Nicht wiegen"                | the sheet closes; the tile shows "zählt nicht mit" (K40)                    |
+| tap "Nicht wiegen"                | the sheet closes; the tile shows "nicht gewogen" (K40, P43)                 |
 | close it                          | nothing changes                                                            |
 And: a tap on the tile of a left-out line opens the sheet with "Doch
 dazugeben" in the place of "Weglassen"; "Doch dazugeben" brings the line
@@ -1215,8 +2655,8 @@ last left out. When the line got another item in between, or was left
 out elsewhere (on "Portionen", in "Vorbereiten"), the earlier item is not
 brought back silently; "Welches nimmst du?" asks instead (proposal
 2026-12-23, user may object).
-And: a tap on the tile of a line that says "zählt nicht mit", by itself
-or by "Nicht wiegen", opens this sheet too: with "Wie viel hast du
+And: a tap on the tile of a line that says "nicht gewogen" (by "Nicht
+wiegen"; changed 2026-12-25, P43) opens this sheet too: with "Wie viel hast du
 genommen?", the number, the main button and "Weglassen", and without
 "Nicht wiegen", which holds already (proposal 2026-12-23, user may
 object).
@@ -1224,14 +2664,14 @@ And: on that sheet, a weight typed and taken over makes the line count
 again with that weight, and its tile shows the weight (source: package
 1's plan 2026-12-23, "wiegt oder wählt man danach etwas, zählt die Zeile
 wieder", and its P28; proposal, user may object).
-And: when the cooking knows no Vorrat item for such a line ("Salz" from
-the start), "Welches nimmst du?" asks right after the weight is taken
+And: when the cooking knows no Vorrat item for such a line ("Salz" set to
+"Nicht wiegen" before any pick), "Welches nimmst du?" asks right after the weight is taken
 over (proposal 2026-12-23, user may object):
 | Line                                         | I take over 5 g, then             | Afterwards                                                        |
 | -------------------------------------------- | --------------------------------- | ----------------------------------------------------------------- |
-| "Salz", "zählt nicht mit" from the start     | pick "Meersalz", an item kept in g or with a pack size | the line counts with 5 g of "Meersalz"                |
-| "Salz", "zählt nicht mit" from the start     | pick "Meersalz", an item counted in packs with no pack size | the tile shows "5 g"; "In den Vorrat legen" waits, and the page says "Salz: anderes Lebensmittel wählen oder entfernen" |
-| "Salz", "zählt nicht mit" from the start     | close the question without a pick | nothing changes: "zählt nicht mit"; "In den Vorrat legen" never waits for it |
+| "Salz", "Nicht wiegen", never picked         | pick "Meersalz", an item kept in g or with a pack size | the line counts with 5 g of "Meersalz"                |
+| "Salz", "Nicht wiegen", never picked         | pick "Meersalz", an item counted in packs with no pack size | the tile shows "5 g"; "In den Vorrat legen" waits, and the page says "Salz: anderes Lebensmittel wählen oder entfernen" |
+| "Salz", "Nicht wiegen", never picked         | close the question without a pick | nothing changes: "nicht gewogen"; "In den Vorrat legen" never waits for it |
 | "2 TL Paprikapulver", "Nicht wiegen" on my own pick, the cooking page open ever since | (no question) | the line counts with 5 g of my own pick from before |
 | the same, but the cooking page was closed and opened again since "Nicht wiegen" | the question asks; pick "Paprika edelsüß" | the line counts with 5 g of "Paprika edelsüß"; closing it changes nothing |
 And: in the row with the pack item and no pack size, nobody knows how much
@@ -1241,7 +2681,7 @@ line ("Welches nimmst du?", an item kept in g or with a pack size), "Nicht
 wiegen", "Weglassen", or removing the line; then "In den Vorrat legen" no
 longer waits for it and the text is gone (proposal 2026-12-24, user may
 object).
-And: a line that nobody weighed ("Salz", "etwas Öl", "zählt nicht mit")
+And: a line that nobody weighed ("Salz", "etwas Öl", "nicht gewogen")
 never makes "In den Vorrat legen" wait, whatever its item is counted in
 (proposal 2026-12-24, user may object).
 And: the app picks no item itself.
@@ -1283,7 +2723,7 @@ And: "Doch dazugeben" on the row of a left-out line brings the line back
 at once, as in the sheet "Wiegen" (K41), and asks which Vorrat item it
 is where the cooking no longer knows it (proposal 2026-12-23, user may
 object).
-And: the row of a line that says "zählt nicht mit" has no button
+And: the row of a line that says "nicht gewogen" has no button
 "Wiegen" (K40); a tap on its text does nothing new (proposal 2026-12-23,
 user may object).
 And: under the last ingredient of the list stands the button "Timer". It
@@ -1461,14 +2901,14 @@ legen"); the rule that the app never picks a Vorrat item; no word lists
 Rule, by "Sprechen" and by "Schreiben" alike, for an amount in g, kg, ml
 or l:
 - When exactly one line of this cooking has the said food as its name,
-  that line is meant, at any step, also when it says "zählt nicht mit" or
+  that line is meant, at any step, also when it says "nicht gewogen" or
   "weggelassen".
 - "Has the said food as its name" means: the line's food name, without
   its amount and measure, is the same word or words as the said food, not
   case sensitive. No similar name and no word list counts: "Salz" is not
   "Meersalz", and not the line "Salz, Pfeffer".
 - Such a line comes before a line with a similar name.
-- If that line says "zählt nicht mit" or "weggelassen", it is weighed as
+- If that line says "nicht gewogen" or "weggelassen", it is weighed as
   if I had typed the weight
   in the sheet "Wiegen" (K41): the open cooking page takes the item it
   knows from before (K41), else "Welches nimmst du?" asks; with a pick the
@@ -1483,15 +2923,15 @@ or l:
 - The recipe does not change.
 | Lines of this cooking                              | I say or type        | Afterwards                                                                 |
 | -------------------------------------------------- | -------------------- | -------------------------------------------------------------------------- |
-| "1 Prise Salz", "zählt nicht mit", no item         | say "5 g Salz"       | "Welches nimmst du?" asks; pick "Meersalz" (kept in g or with a pack size): the line counts with 5 g of it; no new line; a pack item with no size waits as in K41 |
+| "1 Prise Salz", "nicht gewogen" ("Nicht wiegen" before any pick), no item | say "5 g Salz" | "Welches nimmst du?" asks; pick "Meersalz" (kept in g or with a pack size): the line counts with 5 g of it; no new line; a pack item with no size waits as in K41 |
 | the same                                           | type "5 g Salz"      | the same as said                                                           |
-| the same                                           | say "5 g Salz", close the question without a pick | nothing changes: "zählt nicht mit"; no new line; "In den Vorrat legen" does not wait for it |
+| the same                                           | say "5 g Salz", close the question without a pick | nothing changes: "nicht gewogen"; no new line; "In den Vorrat legen" does not wait for it |
 | "1 Prise Salz", "Nicht wiegen" on my own pick, the cooking page open ever since | say "5 g Salz" | no question; the line counts with 5 g of my pick from before (K41) |
 | "Salz" twice (two lines "1 Prise Salz" and "1 TL Salz") | say "5 g Salz"  | as today                                                                  |
 | "1 Prise Salz" and "1 TL Meersalz"                 | say "5 g Salz"       | the line "1 Prise Salz" is meant, not "Meersalz"                            |
 | "Salz, Pfeffer" only                               | say "5 g Salz"       | as today ("Salz, Pfeffer" is not the name "Salz")                           |
 | "1 TL Kümmel", "weggelassen"                       | say "3 g Kümmel"     | the line comes back with 3 g, with the item the open page knows, else after "Welches nimmst du?"; closed without a pick, it stays "weggelassen" |
-| "1 Prise Salz", "zählt nicht mit"                  | say "1 TL Salz"      | as today (a measure, not a weight)                                          |
+| "1 Prise Salz", "nicht gewogen"                    | say "1 TL Salz"      | as today (a measure, not a weight)                                          |
 | no line with "Zimt"                                | say "5 g Zimt"       | as today: a new line "5 g Zimt"                                             |
 | "1 Zwiebel", its item "Zwiebel rot" kept in g, weighed 90 g | say "Zwiebel 20 g" | as today: the weights add up, 110 g                                 |
 And: the line "Gehört: …" shows as today, and goes when I go to another
@@ -1528,7 +2968,7 @@ K10):
 | was set to another amount, 600 g                    | "600 g Chinakohl", state "statt 800 g Spitzkohl" (as P7) |
 | "2 EL Mayonnaise" swapped for "Remoulade", then I said "3 EL Remoulade" | "3 EL Remoulade", state "statt 2 EL Mayonnaise" |
 | is "weggelassen"                                    | "weggelassen"                                     |
-| says "zählt nicht mit"                              | "zählt nicht mit"                                 |
+| says "nicht gewogen" (P43)                          | "nicht gewogen"                                   |
 | was swapped in free cooking (P26)                   | no "statt …"                                      |
 By "Sprechen" and "Schreiben":
 | Lines of this cooking                                  | I say or type        | Afterwards                                                     |
@@ -1706,11 +3146,11 @@ K58 (Look): On a step the free "Timer" is a filled button beside "1 Min starten"
 
 K59 (Look): In the view "Zutaten" the button "Timer" stands apart from the last ingredient, not stuck to it. Source: phone test 2026-12-24, user 2026-12-24, "Ja, so beheben".
 
-K60 (Look): On a tile (a step, "Mise en place") an ingredient that is left out ("weggelassen") is struck through, as on "Fertig gekocht". A line that only "zählt nicht mit" is not struck. Source: phone test 2026-12-24, user 2026-12-24, "Ja, so beheben".
+K60 (Look): On a tile (a step, "Mise en place") an ingredient that is left out ("weggelassen") is struck through, as on "Fertig gekocht". A line that only says "nicht gewogen" or "nicht gewogen · ≈ 5 g" (was "zählt nicht mit" until 2026-12-25, P43) is not struck. Source: phone test 2026-12-24, user 2026-12-24, "Ja, so beheben".
 
 K61 (Look): On "Worin kochst du?" the box "Ohne Topf" has the same rounding as the utensil tiles. Source: phone test 2026-12-24, user 2026-12-24, "Ja, so beheben".
 
-K62 (Look): An expression is not broken in the middle: "zählt nicht mit" on a tile, "≈ 160 g" on a tile and on "Wiegen", and "Ohne Topf" on the locked button "Wähl einen Topf oder „Ohne Topf“", which wraps before it and is not cut. Source: phone test 2026-12-24, user 2026-12-24, "Ja, so beheben".
+K62 (Look): An expression is not broken in the middle: "nicht gewogen" (was "zählt nicht mit" until 2026-12-25, P43) on a tile, "≈ 160 g" on a tile and on "Wiegen", "≈ 5 g" in "nicht gewogen · ≈ 5 g" (P43; at a narrow width or large text it may wrap only at "·", each part whole; changed 2026-12-25, coordinator, user may object), and "Ohne Topf" on the locked button "Wähl einen Topf oder „Ohne Topf“", which wraps before it and is not cut. Source: phone test 2026-12-24, user 2026-12-24, "Ja, so beheben".
 
 K63 (Look): The light part of the switch "Schritt | Zutaten" lies whole inside the frame of the switch, with its own rounding; nothing of it is cut. Each half stays at least as high as a finger needs. Source: phone test 2026-12-24 ("rechts abgeschnitten"), user 2026-12-24, "Ja, so beheben".
 
@@ -1763,3 +3203,25 @@ Must not: a new kind of time input (a wheel, a clock face).
 
 ### K67 (Look) – Two-line main buttons keep a margin
 K67 (Look): At text size 1.5 and 2.0, when a main button at the bottom of the cooking page wraps to two lines ("Fertig · Portionieren", "In den Vorrat legen"), its words keep a visible margin above and below inside the button and never touch its edge. Source: second phone test 2026-12-24 (both buttons touched the top and bottom edge at 1.5); proposal 2026-12-24, user may object.
+
+K68 (Look): On "Wie viel nimmst du?" without a "… · wie im Rezept" answer (a food kept by weight on a line counted otherwise, K18), the big main button is "Beim Kochen wiegen"; under it stand "Andere Menge" and then "500 g · alles" (P44; was "Alles · 500 g" until 2026-12-25) as quieter buttons. The texts and what each answer does stay as K18 says. A sheet with the recipe's amount stays as it is. Source: phone test "Kochen und Fertig" 2026-12-24, finding passed on by the orchestrator ("Alles · 500 g" as main button for "2 Zwiebeln"); proposal 2026-12-24, user may object.
+
+### K69 (Look) – The actions in the sheet of a row have icons
+K69 (Look): In the sheet of P8 every action has its icon in front of it: "Menge ändern" a pencil, "Austauschen" swap arrows, "Auswahl zurücknehmen" an undo arrow, "Kaufen" a cart, "Nicht wiegen" a scale, "Weglassen" an x. A line stands above each action, the action is bold over its muted line below, and the line's picture at the head is larger than in a row. The icons are decoration: a screen reader reads only the texts of an action. At text size 2.0 no text is cut and every action can be reached. Source: User 2026-12-25, "dieses menü hast du in der app verkackt, die icons fehlen" (comment on the mock of this sheet, board 4 "Alles bereit und eine Zutat ändern").
+
+### K70 (Look) – "Weglassen" has the icon x everywhere
+K70 (Look): Everywhere in the Kochmodus where "Weglassen" stands (the card of "Vorbereiten", the sheet of a row (K69), the sheet "Wiegen" (K41), a menu), it has the icon x in front of it. Source: coordinator 2026-12-25, user may object.
+
+K71 (Look): On "Vorbereiten" and "Alles bereit" every row whose text begins with its amount shows that amount in bold, also a swapped line ("2 EL Margarine") and a line with a weight (also one taken with "Wie viel nimmst du?"). The text of the row stays as it is. Source: phone test 2026-12-25 (the row "2 EL Margarine" was the only one without a bold amount).
+
+K72 (Look): While the values of a portion are estimated, the nutrition table on "Alles bereit" and on "Fertig gekocht" says so like the line with the values on "Alles bereit": in the column of the portion "≈" stands before the kJ and before the kcal ("≈ 4.778 kJ", "≈ 1.142 kcal"). The other values of that column carry "≈" too, as the table marks estimates; its column per 100 g stays as it is. Values that are not estimated carry none; no other nutrition table of the app changes. With two or more pots the "≈" is decided per pot, from that pot's own lines (review 2026-12-26). Source: phone test 2026-12-25 (the line said "≈ 1.142 kcal", the table the same without "≈", and no "≈" at the kJ). That the other values of the column carry "≈", and that a guessed weight also marks the table on "Fertig gekocht": proposal 2026-12-25 (small-fix), user may object.
+
+K73 (Look): In the menu of "Vorbereiten" and of a cooking step, "Verwerfen" has the trash icon in front of it. The icon is decoration: a screen reader reads only the word. Source: phone test 2026-12-25 (the user wants icons in menus). The trash icon, as "Entfernen" has in the menu of the recipe page: proposal 2026-12-25 (small-fix), user may object.
+
+K74 (Look): In "Welches nimmst du?" the hint of the empty field reads "Suchen" and stands whole on one line on a phone 360 wide, also at text size 1.3; the line above it already says what the food is for ("Für 400 g Hack"). Source: phone test 2026-12-25 (the hint "Welches nimmst du?" wrapped, and cut to one line it read "Welches nimm…"); coordinator 2026-12-25, user may object.
+
+K75 (Look): On "Was kommt dazu?" the button "Hinzufügen" is off while the field holds no text (also only spaces), and on as soon as it holds some. Source: phone test 2026-12-25 (the button looked active while the field was empty).
+
+K76 (Look): On "Fertig gekocht" a line whose amount is only suggested says "≈" before it ("≈ 3 g Salz"), as its row on "Vorbereiten" does, also while there is no estimate of its values and when it is left out. Source: phone test 2026-12-25 ("Salz 3 g" without "≈").
+
+K77 (Look): On the end screen "≈" stands before the kcal of one portion or piece ("4 Portionen · je ≈ 488 kcal") under the same condition as in the table of "Fertig gekocht" (K72): also when a weight is only guessed, and also when the cooking used the food up. Values that are not estimated carry none. With two or more pots the "≈" is decided per pot, from that pot's own lines (review 2026-12-26). Source: phone test 2026-12-25; coordinator 2026-12-25, user may object.

@@ -10,6 +10,7 @@ import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_line_text.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
+import 'package:yamt/features/recipes/domain/cook_weight.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
@@ -57,8 +58,10 @@ RecipeLastCookLine _keptLine(
   Map<String, PreparedMealComponent> foods, {
   int? index,
 }) {
+  // An estimated food of a "nicht gewogen" line is nothing the cook took.
+  final notWeighed = run.isNotWeighed(line.id);
   final taken = [
-    if (line.settlement case LineAssigned(:final takes))
+    if (line.settlement case LineAssigned(:final takes) when !notWeighed)
       for (final take in takes) ?foods[take.itemId],
   ];
   final changed = line.settlement is LineIgnored
@@ -73,9 +76,8 @@ RecipeLastCookLine _keptLine(
         ? null
         : {for (final food in taken) food.name}.join(', '),
     state: switch (line.settlement) {
+      _ when notWeighed => RecipeLastCookLineState.notWeighed,
       LineAssigned() => RecipeLastCookLineState.taken,
-      LineIgnored() when run.isNotWeighed(line.id) =>
-        RecipeLastCookLineState.notWeighed,
       LineIgnored() => RecipeLastCookLineState.omitted,
       LineOpen() || LineShopping() => null,
     },
@@ -101,7 +103,10 @@ _Amount? _changedAmount(
           selectedPortions: ofRecipe ? run.portions : 1,
           basePortions: ofRecipe ? run.basePortions : 1,
         );
-  final used = _weighedAmount(line, taken) ?? _setAmount(run, line, written);
+  final weighed = cookWeightIsAmount(written?.unit)
+      ? _weighedAmount(line, taken)
+      : null;
+  final used = weighed ?? _setAmount(run, line, written);
   if (used == null) return null;
   final asWritten =
       written != null &&
@@ -130,20 +135,16 @@ _Amount? _weighedAmount(CookRunLine line, List<PreparedMealComponent> taken) {
   return (amount: weighed, unit: first);
 }
 
-// The amount the cook set: on a recipe line scaled to the run's portions, on
-// an added one as it is.
+// The amount the cook set, at the run's portions.
 _Amount? _setAmount(
   CookRun run,
   CookRunLine line,
   TemplateIngredientRequirement? written,
 ) {
-  final (amount, portions) = (line.amount, line.amountPortions);
-  if (amount == null || portions == null) return null;
-  final scaled = line.origin == CookLineOrigin.recipe
-      ? amount * run.portions / portions
-      : amount;
+  final amount = line.amountAt(run.portions);
+  if (amount == null) return null;
   return (
-    amount: amount > 0 ? max(1, scaled.round()) : 0,
+    amount: amount > 0 ? max(1, amount.round()) : 0,
     unit: written?.unit ?? line.amountUnit ?? TemplateIngredientUnit.gram,
   );
 }

@@ -3382,10 +3382,8 @@
   "homeActionProgress": "Erfassen",
   "cookbookFreeCookingAction": "Frei kochen",
   "cookingIngredientsTitle": "Zutaten",
-  "cookingStockLeft": "{amount} da",
   "cookingAmountWithUnit": "{amount} {unit}",
   "cookingPieces": "{count} Stk.",
-  "cookingMissing": "fehlt",
   "cookingTypeAction": "Schreiben",
   "cookingTypeHint": "z. B. 200 g Reis",
   "cookingAddAction": "Hinzufügen",
@@ -3463,6 +3461,315 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "recipeVersionDiffSwap": "{food} statt {originalFood}",
+  "@recipeVersionDiffSwap": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      },
+      "originalFood": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionDiffSwapAmount": "{amount} {food} statt {originalAmount} {originalFood}",
+  "@recipeVersionDiffSwapAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "food": {
+        "type": "String"
+      },
+      "originalAmount": {
+        "type": "String"
+      },
+      "originalFood": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionDiffSwapNewAmount": "{amount} {food} statt {originalFood}",
+  "@recipeVersionDiffSwapNewAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "food": {
+        "type": "String"
+      },
+      "originalFood": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionDiffSwapOriginalAmount": "{food} statt {originalAmount} {originalFood}",
+  "@recipeVersionDiffSwapOriginalAmount": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      },
+      "originalAmount": {
+        "type": "String"
+      },
+      "originalFood": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionDiffAmount": "{food} {amount} statt {originalAmount} {unit}",
+  "@recipeVersionDiffAmount": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "originalAmount": {
+        "type": "String"
+      },
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionDiffAmountFull": "{food} {amount} statt {originalAmount}",
+  "@recipeVersionDiffAmountFull": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      },
+      "originalAmount": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionDiffWithout": "ohne {food}",
+  "@recipeVersionDiffWithout": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionDiffAdded": "+ {food}",
+  "@recipeVersionDiffAdded": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionDiffFor": "Für {count}",
+  "@recipeVersionDiffFor": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recipeVersionDiffStepsChanged": "Schritte geändert",
+  "recipeVersionDiffSameAsOriginal": "Wie das Original",
+  "recipeVersionOriginal": "Original",
+  "recipeVersionTitle": "Fassung",
+  "recipeVersionLastTime": "Wie letztes Mal · {date}",
+  "@recipeVersionLastTime": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionDelete": "Fassung löschen",
+  "recipeVersionLastTimeOmitted": "{food} (letztes Mal weggelassen)",
+  "@recipeVersionLastTimeOmitted": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionLastTimeName": "Wie letztes Mal",
+  "@recipeVersionLastTimeName": {
+    "description": "Name of the version made from the last cooking, shown without a date."
+  },
+  "recipeVersionOriginalAmount": "Original: {amount}",
+  "@recipeVersionOriginalAmount": {
+    "description": "Button in the question about an amount of the last cooking: takes back the Original's amount.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionKeepAmountQuestion": "Letztes Mal {amount} bei {portions, plural, =1{1 Portion} other{{portions} Portionen}}. So lassen?",
+  "@recipeVersionKeepAmountQuestion": {
+    "description": "Question when a 'like last time' version has an amount that differs from the Original, for the portions now shown.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "portions": {
+        "type": "int"
+      }
+    }
+  },
+  "recipeVersionKeepAmount": "Bei {amount} bleiben",
+  "@recipeVersionKeepAmount": {
+    "description": "Button that keeps the amount of the last cooking in the question about it.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionNameLabel": "Name der Fassung",
+  "@recipeVersionNameLabel": {
+    "description": "Label of the name field in the save sheet of a version."
+  },
+  "recipeVersionNameDefault": "Fassung {number}",
+  "@recipeVersionNameDefault": {
+    "description": "Default name of a new own version; number is the smallest free number.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "recipeVersionNameTaken": "Diesen Namen hat schon eine Fassung.",
+  "@recipeVersionNameTaken": {
+    "description": "Error under the name field when another version of the recipe has the same name."
+  },
+  "recipeVersionSaveTitle": "Als Fassung speichern",
+  "@recipeVersionSaveTitle": {
+    "description": "Title of the sheet that saves the changes of the recipe as a version."
+  },
+  "recipeVersionSaveAsNew": "Als neue Fassung",
+  "@recipeVersionSaveAsNew": {
+    "description": "Button that saves the changes as a new own version."
+  },
+  "recipeVersionKeepAsVersion": "Als Fassung merken",
+  "@recipeVersionKeepAsVersion": {
+    "description": "Button beside the version button on the recipe page: keeps the cooking's changes as a new own version."
+  },
+  "recipeVersionSaveChanges": "„{name}“ ändern",
+  "@recipeVersionSaveChanges": {
+    "description": "Button that saves the changes into the own version that is shown.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionSaved": "„{name}“ gespeichert. Das Original bleibt.",
+  "@recipeVersionSaved": {
+    "description": "Message after saving a new own version.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionChangedSaved": "„{name}“ gespeichert",
+  "@recipeVersionChangedSaved": {
+    "description": "Message after saving changes into an own version.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionOriginalStays": "Das Original bleibt, wie es ist.",
+  "@recipeVersionOriginalStays": {
+    "description": "Sentence in the save sheet and the card: the Original is not changed."
+  },
+  "recipeVersionSaveFailed": "Wir konnten die Fassung nicht speichern.",
+  "@recipeVersionSaveFailed": {
+    "description": "Error in the save sheet when a version could not be saved; the sheet stays open."
+  },
+  "recipeVersionDeleteQuestion": "„{name}“ löschen?",
+  "@recipeVersionDeleteQuestion": {
+    "description": "Title of the confirm dialog before deleting an own version.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionDeleteConsequence": "Wir löschen diese Fassung. Das Original bleibt.",
+  "@recipeVersionDeleteConsequence": {
+    "description": "Sentence in the confirm dialog before deleting an own version."
+  },
+  "recipeVersionDeleted": "„{name}“ gelöscht",
+  "@recipeVersionDeleted": {
+    "description": "Message after deleting an own version; it comes with an undo action.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeCookingEditTitle": "Für dieses Kochen ändern",
+  "@recipeCookingEditTitle": {
+    "description": "Title of the page to change portions and amounts for the running cooking only."
+  },
+  "recipeCookingEditSave": "Für dieses Kochen übernehmen",
+  "@recipeCookingEditSave": {
+    "description": "Button that applies the changes to the running cooking only."
+  },
+  "recipeCookingEditNote": "Das Original bleibt, wie es ist. Nach dem Kochen kannst du dir das als Fassung merken.",
+  "@recipeCookingEditNote": {
+    "description": "Whole box on the cooking edit page: the Original stays unchanged, and after cooking the cooking can be kept as a version."
+  },
+  "recipeChangedForCooking": "Für dieses Kochen geändert: {changes}",
+  "@recipeChangedForCooking": {
+    "description": "Line on the recipe page under the version button while a cooking runs: the changes made for this cooking only.",
+    "placeholders": {
+      "changes": {
+        "type": "String"
+      }
+    }
+  },
+  "recipePortionsHint": "{count, plural, =1{Mengen im Text gelten für 1 Portion. Du kochst {portions}.} other{Mengen im Text gelten für {count} Portionen. Du kochst {portions}.}}",
+  "@recipePortionsHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "portions": {
+        "type": "int"
+      }
+    }
+  },
+  "recipeRowReady": "bereit",
+  "recipeRowSwapped": "statt {food}",
+  "@recipeRowSwapped": {
+    "placeholders": {
+      "food": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeRowInRecipe": "Im Rezept {amount}",
+  "@recipeRowInRecipe": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeVersionGone": "„{name}“ gibt es nicht mehr.",
+  "@recipeVersionGone": {
+    "placeholders": {
+      "name": {
+        "type": "String"
       }
     }
   },
@@ -3903,18 +4210,7 @@
   "cookCountPortions": "Portionen",
   "cookCountPieces": "Stück",
   "cookToStock": "In den Vorrat legen",
-  "cookPickerHint": "Aus deinem Vorrat",
-  "cookPickerOrder": "Wir nehmen sie in der Reihenfolge der Nummern.",
   "cookPickerApply": "Übernehmen",
-  "kochmodusPickerStillMissing": "Es fehlen noch {amount}.",
-  "@kochmodusPickerStillMissing": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "kochmodusPickerKeep": "So lassen",
   "kochmodusEnteredPack": "{pack} eingetragen. Wir nehmen {need} davon, {rest} bleiben.",
   "@kochmodusEnteredPack": {
     "placeholders": {
@@ -4001,7 +4297,10 @@
     }
   },
   "macroGramsCarbsShort": "KH",
-  "recipeLineNotCounted": "zählt nicht mit",
+  "recipeLineNotCounted": "nicht gewogen",
+  "@recipeLineNotCounted": {
+    "description": "State of a line answered \"Nicht wiegen\": it counts with its estimated value, no weight."
+  },
   "kochmodusPickerHeld": "verplant",
   "kochmodusPickerHeldFor": "für {name} verplant",
   "@kochmodusPickerHeldFor": {
@@ -4031,8 +4330,18 @@
       }
     }
   },
-  "recipeEstimating": "Wir schätzen die Nährwerte …",
   "recipeNutritionPortionEstimated": "1 Portion · geschätzt",
+  "recipeNutritionPortionCooked": "1 Portion · zuletzt gekocht am {date}",
+  "@recipeNutritionPortionCooked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeNutritionPortionCooking": "1 Portion · dieses Kochen",
+  "recipeNutritionEstimating": "Nährwerte werden geschätzt …",
+  "recipeNutritionFailed": "Wir konnten die Nährwerte noch nicht schätzen.",
   "kochmodusWeighPotsAction": "{count, plural, =1{Topf wiegen} other{Töpfe wiegen}}",
   "@kochmodusWeighPotsAction": {
     "placeholders": {
@@ -4051,10 +4360,23 @@
       }
     }
   },
-  "kochmodusTakeAskAll": "Alles · {amount}",
-  "@kochmodusTakeAskAll": {
+  "kochmodusTakeAskAmountAll": "{amount} · alles",
+  "@kochmodusTakeAskAmountAll": {
+    "description": "Answer \"all of it\" on the sheet \"Wie viel nimmst du?\": the amount comes first.",
     "placeholders": {
       "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusTakeAskAmountFood": "{amount} {food} da",
+  "@kochmodusTakeAskAmountFood": {
+    "description": "Picked food on the sheet \"Wie viel nimmst du?\": the amount comes first, then the food and \"da\".",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "food": {
         "type": "String"
       }
     }
@@ -4081,15 +4403,39 @@
     }
   },
   "kochmodusPickerSuggested": "Passt vielleicht",
-  "kochmodusPickerAll": "Alles im Vorrat",
-  "kochmodusAssignKcalPerPortionEstimated": "Pro Portion · ≈ {kcal} kcal",
-  "@kochmodusAssignKcalPerPortionEstimated": {
+  "kochmodusPickerTypical": "typische Werte",
+  "@kochmodusPickerTypical": {
+    "description": "Heading of the typical values of a Vorrat food with a plain food on the pick sheet, shown above its macros."
+  },
+  "kochmodusPickerNewest": "Neu dazu",
+  "@kochmodusPickerNewest": {
+    "description": "Sort choice of \"Alles im Vorrat\": the food that came into the Vorrat last first."
+  },
+  "kochmodusPickerSortAZ": "A–Z",
+  "@kochmodusPickerSortAZ": {
+    "description": "Sort choice of \"Alles im Vorrat\": by the name, as the Vorrat page sorts A–Z."
+  },
+  "kochmodusPickerFor": "Für {amount} {name}",
+  "@kochmodusPickerFor": {
+    "description": "Line on the pick sheet naming the recipe line the pick is for; the amount comes first.",
     "placeholders": {
-      "kcal": {
-        "type": "int"
+      "amount": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
       }
     }
   },
+  "kochmodusPickerItemGone": "Diesen Artikel gibt es nicht mehr im Vorrat.",
+  "@kochmodusPickerItemGone": {
+    "description": "Message on the pick sheet when the chosen Vorrat item was deleted meanwhile."
+  },
+  "kochmodusLineGone": "Diese Zutat gibt es in diesem Kochen nicht mehr.",
+  "@kochmodusLineGone": {
+    "description": "Message when the line of the running cooking was removed by another device."
+  },
+  "kochmodusPickerAll": "Alles im Vorrat",
   "kochmodusNutritionPortionEstimated": "Portion · geschätzt",
   "kochmodusCardWeighWhileCooking": "Gewicht fehlt: beim Kochen wiegen",
   "kochmodusGuideAddedSettled": "Gerade dazu",
@@ -4148,7 +4494,8 @@
   "@recipePlannedKcal": {
     "placeholders": {
       "kcal": {
-        "type": "int"
+        "type": "int",
+        "format": "decimalPattern"
       }
     }
   },
@@ -4258,17 +4605,6 @@
   "kochmodusPotsShowAll": "Alle zeigen",
   "kochmodusPotsChooseHint": "Wähl einen Topf oder „Ohne\u00a0Topf“",
   "kochmodusAssignTitle": "Was hast du da?",
-  "kochmodusAssignProgress": "{settled} von {total} geklärt",
-  "@kochmodusAssignProgress": {
-    "placeholders": {
-      "settled": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "kochmodusAssignSettledTitle": "Alles bereit",
   "kochmodusAssignToBuy": "{count, plural, =1{Eine Zutat kommt auf die Einkaufsliste.} other{{count} Zutaten kommen auf die Einkaufsliste.}}",
   "@kochmodusAssignToBuy": {
@@ -4279,14 +4615,6 @@
     }
   },
   "kochmodusAssignAlmostTitle": "Fast alles da",
-  "kochmodusAssignKcalPerPortion": "Pro Portion · {kcal} kcal",
-  "@kochmodusAssignKcalPerPortion": {
-    "placeholders": {
-      "kcal": {
-        "type": "int"
-      }
-    }
-  },
   "kochmodusAssignAll": "Alle Zutaten",
   "kochmodusAssignReadyText": "{count, plural, =1{Eine Portion. Du kannst loslegen.} other{{count} Portionen. Du kannst loslegen.}}",
   "@kochmodusAssignReadyText": {
@@ -4298,21 +4626,87 @@
   },
   "kochmodusCardAsk": "Hast du das da?",
   "kochmodusCardReady": "Bereit",
-  "kochmodusCardNotCounted": "Zählt bei den Nährwerten nicht mit.",
   "kochmodusCardChangeAmount": "Menge ändern",
-  "kochmodusRowThere": "{amount} da",
-  "@kochmodusRowThere": {
+  "kochmodusCardOtherFood": "Etwas anderes nehmen",
+  "@kochmodusCardOtherFood": {
+    "description": "Action in the card's sheet: picks another food for the line (the field of a swap)."
+  },
+  "kochmodusCardUnpick": "Auswahl zurücknehmen",
+  "@kochmodusCardUnpick": {
+    "description": "Action in the card's sheet: the line becomes open again."
+  },
+  "kochmodusCardUnpicked": "Die Zutat ist wieder offen",
+  "@kochmodusCardUnpicked": {
+    "description": "Note after undoing the choice of a line."
+  },
+  "kochmodusCardNotWeighedNote": "Kommt rein, wir schätzen die Menge",
+  "@kochmodusCardNotWeighedNote": {
+    "description": "Second line of a row answered \"Nicht wiegen\": the line goes into the pot and counts with its estimated amount."
+  },
+  "kochmodusCardIgnoredNote": "Kommt nicht rein",
+  "@kochmodusCardIgnoredNote": {
+    "description": "Second line of a row that is left out ('Weglassen')."
+  },
+  "kochmodusCardBackToRecipe": "Zurück auf {amount} geht auch hier",
+  "@kochmodusCardBackToRecipe": {
+    "description": "Action hint in the sheet, only when the amount was changed for this cooking.",
     "placeholders": {
       "amount": {
         "type": "String"
       }
     }
   },
-  "kochmodusRowReady": "da",
+  "kochmodusRecipeAmountChanged": "Im Rezept {recipeAmount}, geändert auf {amount}",
+  "@kochmodusRecipeAmountChanged": {
+    "description": "Second line of a row whose amount was changed for this cooking; both amounts are written with their units.",
+    "placeholders": {
+      "recipeAmount": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusKeepVersionTitle": "Als Fassung merken?",
+  "@kochmodusKeepVersionTitle": {
+    "description": "Title of the card on the end screen that offers to keep this cooking as an own version."
+  },
+  "kochmodusKeepSaveAction": "Merken",
+  "@kochmodusKeepSaveAction": {
+    "description": "Button on the keep card: opens the save sheet for a new own version."
+  },
+  "kochmodusKeepOnlyThisTime": "Nur dieses Mal",
+  "@kochmodusKeepOnlyThisTime": {
+    "description": "Button on the keep card: nothing is saved."
+  },
+  "kochmodusStockOf": "von {total}",
+  "@kochmodusStockOf": {
+    "description": "Second line of a row: the free stock of the picked food, in the unit of the line.",
+    "placeholders": {
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusStockApprox": "etwa {amount} von {total}",
+  "@kochmodusStockApprox": {
+    "description": "Second line of a row when the line counts pieces and the stock is kept by weight: the weight of one piece, approximately.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
   "kochmodusRowShopping": "im Einkauf",
   "kochmodusRowIgnored": "weggelassen",
-  "kochmodusRowNotCounted": "zählt nicht mit",
-  "kochmodusRowNow": "jetzt",
+  "kochmodusRowNotCounted": "nicht gewogen",
+  "@kochmodusRowNotCounted": {
+    "description": "Row state of a line answered \"Nicht wiegen\": it counts with its estimated value, no weight."
+  },
   "kochmodusRowOpen": "offen",
   "kochmodusRowShort": "zu wenig da",
   "kochmodusRowUnclear": "Menge unklar",
@@ -4382,6 +4776,15 @@
     }
   },
   "kochmodusReadyRestOnList": "Rest kommt auf die Einkaufsliste",
+  "kochmodusReadyPerPortion": "pro Portion · {count, plural, =1{1 Portion} other{{count} Portionen}}",
+  "@kochmodusReadyPerPortion": {
+    "description": "Second line of the 'Alles bereit' card: the values per portion, with the portion count.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "kochmodusOnlyAvailable": "nur {amount} da",
   "@kochmodusOnlyAvailable": {
     "placeholders": {
@@ -4394,11 +4797,17 @@
   "kochmodusNutritionMissing": "Nährwerte fehlen",
   "kochmodusToWeigh": "Noch zu wiegen",
   "kochmodusWeightMissing": "Gewicht fehlt",
-  "kochmodusAssignAddLine": "Weitere Zutat",
   "kochmodusAssignWithGuide": "Mit Anleitung",
   "kochmodusAssignWithGuideSub": "Schritt für Schritt durch die Zubereitung",
   "kochmodusAssignLaterDone": "Pausiert. Der Vorrat bleibt verplant.",
-  "kochmodusAssignLater": "Später",
+  "kochmodusTopPauseAction": "Pause",
+  "@kochmodusTopPauseAction": {
+    "description": "Button at the top of the Vorbereiten page: does what 'Später' did."
+  },
+  "kochmodusPausedState": "Pausiert.",
+  "@kochmodusPausedState": {
+    "description": "Text after the pause button when no other line text is shown."
+  },
   "kochmodusAssignCook": "Kochen",
   "kochmodusAssignPause": "Erst einkaufen",
   "kochmodusPausedForShopping": "Steht auf der Einkaufsliste. Nach dem Einkauf: Weiter.",
@@ -4558,8 +4967,6 @@
   },
   "kochmodusTimerSheetHint": "Ein Tipp startet.",
   "kochmodusTimerOtherTime": "Andere Zeit",
-  "kochmodusPickerTitle": "Welches nimmst du?",
-  "kochmodusPickerSearchOther": "Etwas anderes suchen",
   "kochmodusTypeTitle": "Was kommt dazu?",
   "kochmodusVoiceHeard": "Gehört: {text}",
   "@kochmodusVoiceHeard": {
@@ -4658,11 +5065,13 @@
     }
   },
   "kochmodusEstimatesNote": "Wiegen ist freiwillig. Die Nährwerte rechnen mit dem, was aus dem Vorrat entnommen wird.",
-  "kochmodusEstimateRow": "nicht gewogen · ungefähr {grams} g",
+  "kochmodusEstimateRow": "nicht gewogen · ≈ {amount}",
   "@kochmodusEstimateRow": {
+    "description": "Sub line of an estimated line in the Prüfen sheet: \"not weighed\", then the estimated weight with \"≈\". {amount} is the finished weight text with its unit. The \"≈\", the amount and its unit never break apart; only the \"·\" may break.",
     "placeholders": {
-      "grams": {
-        "type": "int"
+      "amount": {
+        "type": "String",
+        "example": "5 g"
       }
     }
   },
@@ -4740,7 +5149,6 @@
       }
     }
   },
-  "kochmodusPickerNoHits": "Nichts gefunden",
   "kochmodusNutritionPer": "{kind, select, piece{Stück} other{Portion}}",
   "@kochmodusNutritionPer": {
     "placeholders": {
@@ -4940,9 +5348,20 @@
   "cookbookEditIngredientHint": "Nächste Zutat, z. B. 1 Zwiebel",
   "cookbookStepHintNext": "Nächster Schritt",
   "cookbookEditStepsOptional": "wenn du magst",
-  "recipeEditorEditTitle": "Rezept bearbeiten",
   "recipeEditorPhoto": "Foto",
   "recipeEditorEdit": "Bearbeiten",
+  "recipeEditNameLabel": "Name",
+  "@recipeEditNameLabel": {
+    "description": "Label of the name field on the recipe edit page."
+  },
+  "recipeEditNameShared": "Name und Foto gelten für alle Fassungen.",
+  "@recipeEditNameShared": {
+    "description": "Note under the name and photo on the recipe edit page: changing them never makes a new version."
+  },
+  "recipePortionsLabel": "Portionen",
+  "@recipePortionsLabel": {
+    "description": "Label of the portions row on the recipe page and the recipe edit page."
+  },
   "recipeEditorMissing": "{missing, select, both{Noch nötig: Name und eine Zutat} name{Noch nötig: Name} other{Noch nötig: eine Zutat}}",
   "@recipeEditorMissing": {
     "placeholders": {
@@ -4960,9 +5379,35 @@
   "recipeLinkFailedHint": "Manche Seiten verstecken ihr Rezept. Kopier den Text von der Seite und füg ihn ein – oder scanne oder tipp ihn.",
   "recipeLinkRetry": "Nochmal versuchen",
   "recipeLinkReading": "Rezept wird gelesen …",
-  "recipeLineFromStockChosen": "Aus deinem Vorrat gewählt",
   "recipeNutritionDetails": "Nährwerte im Detail",
   "recipeEstimateKcal": "≈ {kcal} kcal pro Portion · geschätzt",
+  "recipeValuesKcal": "≈ {kcal} kcal",
+  "@recipeValuesKcal": {
+    "placeholders": {
+      "kcal": {
+        "type": "int",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "recipeValuesNoteEstimated": "pro Portion · geschätzt, noch nie gekocht",
+  "recipeValuesNoteCooked": "pro Portion · zuletzt gekocht am {date}",
+  "@recipeValuesNoteCooked": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "recipeValuesNoteCookingOpen": "pro Portion · dieses Kochen, noch {count} offen",
+  "@recipeValuesNoteCookingOpen": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "recipeValuesNoteCooking": "pro Portion · dieses Kochen",
   "recipeEditorSharedKicker": "Geteilt",
   "recipeShareUnreadable": "Das konnten wir nicht lesen.",
   "recipeEditorLineRemoved": "Zeile entfernt",
@@ -4977,46 +5422,11 @@
     }
   },
   "recipeLinesReadyTitle": "Alles bereit",
-  "recipeLinesReady": "{count} bereit",
-  "@recipeLinesReady": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "recipeLinesShopping": "{count} im Einkauf",
   "@recipeLinesShopping": {
     "placeholders": {
       "count": {
         "type": "int"
-      }
-    }
-  },
-  "recipeLinesIgnored": "{count} weggelassen",
-  "@recipeLinesIgnored": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recipeLinesOpen": "{count} offen",
-  "@recipeLinesOpen": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "recipeLinesJoined": "{first} · {second}",
-  "@recipeLinesJoined": {
-    "placeholders": {
-      "first": {
-        "type": "String"
-      },
-      "second": {
-        "type": "String"
       }
     }
   },
@@ -5040,9 +5450,9 @@
   "@recipeLineIgnored": {
     "description": "Chip on a recipe ingredient line the user chose to ignore."
   },
-  "recipeCookNeedsAllLines": "Kochen startet, wenn jede Zutat bereit oder weggelassen ist.",
-  "@recipeCookNeedsAllLines": {
-    "description": "Hint on the recipe page explaining that cooking waits until every ingredient line is assigned or ignored."
+  "recipeLineSwapAction": "Austauschen",
+  "@recipeLineSwapAction": {
+    "description": "Action on an ingredient row (recipe edit page and cooking card): opens a field to type another food for this line."
   },
   "recipeFromListScan": "Scannen",
   "recipeFromListScanning": "Liste wird gelesen …",
@@ -5051,6 +5461,33 @@
   "recipeFromListSaveFailed": "Rezept konnte nicht gespeichert werden.",
   "cookbookCardEstimate": "≈ {kcal} kcal",
   "recipePrepareAction": "Vorbereiten",
+  "recipeContinuePreparing": "Weiter vorbereiten",
+  "recipeContinueCooking": "Weiter kochen",
+  "@recipeContinueCooking": {
+    "description": "Main button of the recipe page while a cooking runs in its steps; it continues the cooking where it stands."
+  },
+  "recipeContinueCookingStep": "Weiter kochen · Schritt {step}",
+  "@recipeContinueCookingStep": {
+    "description": "Main button of the recipe page while a cooking runs in its steps, with the step it continues at.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "recipeVersionButton": "{name} ▾",
+  "@recipeVersionButton": {
+    "description": "Version button on the recipe page, showing the name of the shown version with a dropdown mark.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "recipePageMenu": "Weitere Aktionen",
+  "@recipePageMenu": {
+    "description": "Accessible name of the \"⋯\" menu button in the recipe page head. Proposal, the user may object."
+  },
   "recipeFoodFor": "Für {ingredient}",
   "@recipeFoodFor": {
     "description": "Small kicker above the title of the product search page for a recipe line in the cook flow; the ingredient is the recipe line text and is shown uppercased.",

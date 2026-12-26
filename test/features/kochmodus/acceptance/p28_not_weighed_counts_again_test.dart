@@ -9,7 +9,7 @@ import '../../recipes/cook_run_version_fixtures.dart';
 const _paprika = 'line-0';
 
 // P28 and the domain part of P29: a line "Nicht wiegen" is a line that the
-// run leaves out and remembers as "zählt nicht mit" (`notWeighed`); a later
+// run leaves out and remembers as "nicht gewogen" (`notWeighed`); a later
 // weighing, pick or opening makes it count again.
 CookRun _run({LineSettlement settlement = const LineOpen(), int? weighed}) =>
     buildCookRun(
@@ -80,17 +80,19 @@ void main() {
     expect(changed.notWeighed, isEmpty);
   });
 
-  test('P28: "Auswahl zurücknehmen": the line is open, not "zählt nicht '
-      'mit"', () {
-    final changed = _notWeighed().withTakes(_paprika, const []);
+  test(
+    'P28: "Auswahl zurücknehmen": the line is open, not "nicht gewogen"',
+    () {
+      final changed = _notWeighed().withTakes(_paprika, const []);
 
-    expect(changed.lineOf(_paprika)!.settlement, const LineOpen());
-    expect(changed.isNotWeighed(_paprika), isFalse);
-    expect(changed.notWeighed, isEmpty);
-  });
+      expect(changed.lineOf(_paprika)!.settlement, const LineOpen());
+      expect(changed.isNotWeighed(_paprika), isFalse);
+      expect(changed.notWeighed, isEmpty);
+    },
+  );
 
   test('P28: weighing 5 g in a step: the line counts with 5 g, no longer '
-      '"zählt nicht mit"', () {
+      '"nicht gewogen"', () {
     final changed = _notWeighed().weigh(_paprika, 5);
 
     final line = changed.lineOf(_paprika)!;
@@ -109,7 +111,7 @@ void main() {
     expect(changed.lineOf(_paprika)!.settlement, isA<LineAssigned>());
   });
 
-  test('P28: "Weglassen" is not "zählt nicht mit": the line stays left out, '
+  test('P28: "Weglassen" is not "nicht gewogen": the line stays left out, '
       'without the mark', () {
     final changed = _notWeighed().settle(_paprika, const LineIgnored());
 
@@ -118,14 +120,14 @@ void main() {
     expect(changed.notWeighed, isEmpty);
   });
 
-  test('P28: a change of the amount keeps "zählt nicht mit"', () {
+  test('P28: a change of the amount keeps "nicht gewogen"', () {
     final changed = _notWeighed().withAmount(_paprika, 3);
 
     expect(changed.isNotWeighed(_paprika), isTrue);
     expect(changed.lineOf(_paprika)!.settlement, const LineIgnored());
   });
 
-  test('P28: undo of "Weglassen" brings "zählt nicht mit" back', () {
+  test('P28: undo of "Weglassen" brings "nicht gewogen" back', () {
     final run = _notWeighed();
     final before = run.lineOf(_paprika)!;
     final wasNotWeighed = run.isNotWeighed(_paprika);
@@ -143,7 +145,7 @@ void main() {
     expect(undone, run);
   });
 
-  test('P28: undo of "Austauschen" brings "zählt nicht mit" back', () {
+  test('P28: undo of "Austauschen" brings "nicht gewogen" back', () {
     final run = _notWeighed();
     final before = run.lineOf(_paprika)!;
 
@@ -176,7 +178,7 @@ void main() {
     expect(undone, run);
   });
 
-  test('P28: restoring a line that was not "zählt nicht mit" does not mark '
+  test('P28: restoring a line that was not "nicht gewogen" does not mark '
       'it', () {
     final run = _run();
     final before = run.lineOf(_paprika)!;
@@ -189,7 +191,7 @@ void main() {
     expect(undone, run);
   });
 
-  test('P28: a line that is not "zählt nicht mit" is not marked', () {
+  test('P28: a line that is not "nicht gewogen" is not marked', () {
     expect(_run().isNotWeighed(_paprika), isFalse);
     expect(_run().notWeighed, isEmpty);
   });

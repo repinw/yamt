@@ -12,6 +12,7 @@ import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
+import '../pick_window_keys.dart';
 import 'kochmodus_cooking_harness.dart';
 
 final InventoryItem _oil = stockItem('oil', 500).copyWith(name: 'Öl');
@@ -204,10 +205,7 @@ void main() {
 
       await say(tester, '5 g Salz');
 
-      expect(
-        find.text(harness.l10n(tester).kochmodusPickerTitle),
-        findsOneWidget,
-      );
+      expect(find.byKey(pickWindowKey), findsOneWidget);
       expect(await added(tester), isEmpty);
       expect((await stored(tester)).lineOf('salt')!.weighed, isNull);
       await close(tester);
@@ -341,6 +339,8 @@ void main() {
         find.byKey(KochmodusTypeSheet.fieldKey),
         '30 g Öl',
       );
+      // The button is on from the frame after the typing (K75).
+      await tester.pump();
       await tester.tap(find.byKey(KochmodusTypeSheet.addKey));
       await harness.idle(tester);
 
@@ -362,6 +362,8 @@ void main() {
         find.byKey(KochmodusTypeSheet.fieldKey),
         '200 g Reis, Eier',
       );
+      // The button is on from the frame after the typing (K75).
+      await tester.pump();
       await tester.tap(find.byKey(KochmodusTypeSheet.addKey));
       await harness.idle(tester);
 

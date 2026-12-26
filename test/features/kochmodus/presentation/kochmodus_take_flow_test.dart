@@ -9,16 +9,15 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_sh
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_assign_step.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_card_answers.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_entered_card.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_item_picker_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_take_sheet.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
-import '../../../helpers/look_text_checks.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
+import '../pick_window_keys.dart';
 import 'kochmodus_cooking_harness.dart';
 import 'kochmodus_page_harness.dart';
 
@@ -43,14 +42,16 @@ void main() {
   Future<void> open(
     WidgetTester tester,
     CookRun run,
-    List<InventoryItem> items,
-  ) async {
+    List<InventoryItem> items, {
+    Locale locale = const Locale('en'),
+  }) async {
     await harness.stock(tester, items);
     await harness.store(tester, run);
     await openPage(
       tester,
       harness,
       const KochmodusAssignPage(recipeId: 't1'),
+      locale: locale,
       routes: [
         GoRoute(
           path: AppRoutes.homeCookRun,
@@ -68,7 +69,7 @@ void main() {
 
   Future<void> pick(WidgetTester tester, String itemId) async {
     await tap(tester, KochmodusCardAnswers.haveKey);
-    await tap(tester, KochmodusItemPickerSheet.rowKey(itemId));
+    await tap(tester, pickRowKey(itemId));
   }
 
   Future<CookRunLine> lineA(WidgetTester tester) async =>
@@ -161,7 +162,7 @@ void main() {
       expect(find.byType(KochmodusAmountSheet), findsOneWidget);
     });
 
-    testWidgets('closing the amount sheet keeps the recipe amount', (
+    testWidgets('closing the amount sheet stores nothing (K18, P11)', (
       tester,
     ) async {
       await open(tester, chicken(), [_named('f', 'Hähnchenbrust', 500)]);
@@ -175,10 +176,12 @@ void main() {
       await harness.idle(tester);
 
       expect(find.byType(KochmodusAmountSheet), findsNothing);
-      expect(await takes(tester), {'f': 400});
+      expect((await lineA(tester)).settlement, isA<LineOpen>());
     });
 
-    testWidgets('closing the question keeps the recipe amount', (tester) async {
+    testWidgets('closing the question stores nothing (K18, P11)', (
+      tester,
+    ) async {
       await open(tester, chicken(), [_named('f', 'Hähnchenbrust', 500)]);
 
       await pick(tester, 'f');
@@ -186,7 +189,7 @@ void main() {
       await harness.idle(tester);
 
       expect(sheet, findsNothing);
-      expect(await takes(tester), {'f': 400});
+      expect((await lineA(tester)).settlement, isA<LineOpen>());
     });
   });
 
@@ -231,7 +234,8 @@ void main() {
       expect(await takes(tester), {'f': 400});
     });
 
-    testWidgets('closing the question keeps the own amount', (tester) async {
+    testWidgets('closing the question stores nothing: the own amount stays '
+        'as before the pick (K18, P11)', (tester) async {
       await open(tester, own(), [_named('f', 'Hähnchenbrust', 500)]);
 
       await pick(tester, 'f');
@@ -239,28 +243,29 @@ void main() {
       await harness.idle(tester);
 
       expect((await lineA(tester)).amount, 450);
-      expect(await takes(tester), {'f': 450});
+      expect((await lineA(tester)).settlement, isA<LineOpen>());
     });
   });
 
   group('a food that does not cover the line', () {
-    testWidgets('"400 g Mehl" on a food of 200 g keeps the picker open and '
-        'says what is missing', (tester) async {
+    testWidgets('"400 g Mehl" on a food of 200 g closes the window and the '
+        'card offers the three choices (P15)', (tester) async {
       await open(
         tester,
         _run([textLine('a', '400 g Mehl'), textLine('b', 'Milch')]),
         [_named('f', 'Mehl', 200)],
+        locale: const Locale('de'),
       );
 
       await pick(tester, 'f');
-      final l10n = harness.l10n(tester);
 
-      expect(find.byKey(KochmodusItemPickerSheet.missingKey), findsOneWidget);
-      expect(
-        paragraphOf(l10n.kochmodusPickerStillMissing('200 g')),
-        findsOneWidget,
-      );
-      expect((await lineA(tester)).settlement, isA<LineOpen>());
+      expect(find.byKey(pickWindowKey), findsNothing);
+      expect(textRead('Nur 200 g nehmen'), findsOneWidget);
+      expect(textRead('200 g kaufen'), findsOneWidget);
+      expect(textRead('Zweite Packung'), findsOneWidget);
+      // The line is not answered until one of the three is chosen (P15): P3
+      // still counts both lines open.
+      expect(find.text('Noch 2 offen'), findsOneWidget);
     });
   });
 
@@ -286,8 +291,10 @@ void main() {
       );
 
       await tap(tester, KochmodusCardAnswers.haveKey);
-      await tap(tester, KochmodusItemPickerSheet.rowKey('f'));
-      await tap(tester, KochmodusItemPickerSheet.rowKey('g'));
+      await tap(tester, pickRowKey('f'));
+      // P15: the second food comes by "Zweite Packung".
+      await tap(tester, KochmodusCardAnswers.secondPackKey);
+      await tap(tester, pickRowKey('g'));
 
       expect(sheet, findsNothing);
       expect(await takes(tester), {'f': 250, 'g': 150});
@@ -313,11 +320,8 @@ void main() {
       final l10n = harness.l10n(tester);
 
       expect(sheet, findsNothing);
-      expect(find.byType(KochmodusItemPickerSheet), findsNothing);
-      expect(
-        find.textContaining(l10n.kochmodusPickerStillMissing('1')),
-        findsNothing,
-      );
+      expect(find.byKey(pickWindowKey), findsNothing);
+      expect(find.textContaining('Nur '), findsNothing);
       expect(
         find.text(l10n.kochmodusEnteredFromStockWeigh('800${_nbsp}g')),
         findsOneWidget,

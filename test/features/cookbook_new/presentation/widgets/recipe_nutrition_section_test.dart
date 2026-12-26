@@ -56,7 +56,6 @@ RecipeView _view({bool estimated = true, bool perLine = false}) {
 Future<void> _pump(
   WidgetTester tester,
   RecipeView view, {
-  bool isEstimating = false,
   bool initiallyOpen = false,
 }) => tester.pumpWidget(
   MaterialApp(
@@ -65,11 +64,7 @@ Future<void> _pump(
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(
       body: SingleChildScrollView(
-        child: RecipeNutritionSection(
-          view: view,
-          isEstimating: isEstimating,
-          initiallyOpen: initiallyOpen,
-        ),
+        child: RecipeNutritionSection(view: view, initiallyOpen: initiallyOpen),
       ),
     ),
   ),
@@ -116,23 +111,7 @@ void main() {
     expect(find.byKey(RecipeLineNutritionSection.toggleKey), findsOneWidget);
   });
 
-  testWidgets('while the estimate is made the row stands and opens to the '
-      'wait text', (tester) async {
-    await _pump(tester, _view(estimated: false), isEstimating: true);
-
-    expect(toggle, findsOneWidget);
-    expect(label, findsNothing);
-
-    await tester.tap(toggle);
-    await tester.pump();
-
-    expect(find.text('Wir schätzen die Nährwerte …'), findsOneWidget);
-    expect(label, findsNothing);
-  });
-
-  testWidgets('without an estimate and none on the way there is no row', (
-    tester,
-  ) async {
+  testWidgets('without an estimate there is no row', (tester) async {
     await _pump(tester, _view(estimated: false));
 
     expect(toggle, findsNothing);

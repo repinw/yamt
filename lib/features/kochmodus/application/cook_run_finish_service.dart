@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show min;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
@@ -10,11 +11,13 @@ import 'package:yamt/features/inventory/data/cooked_meal_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_template_copy.dart';
 import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository_contract.dart';
+import 'package:yamt/features/kochmodus/application/cook_estimate_take.dart';
 import 'package:yamt/features/kochmodus/application/cook_finish_check.dart';
 import 'package:yamt/features/kochmodus/application/cook_finish_meals.dart';
 import 'package:yamt/features/kochmodus/application/cook_pot_use.dart';
@@ -81,7 +84,9 @@ class CookRunFinishService {
   /// it, once. Takes of 0 write nothing. An item the run added holds what the
   /// cook has at home, so it stays while a line holds it, also with a take of
   /// 0, and its rest stays in the Vorrat; one that no line and no other run
-  /// holds any more is deleted again. Free cooking with "Ins
+  /// holds any more is deleted again, as is one that never was stock
+  /// (`InventoryItem.neverStocked`), made by "Nicht wiegen". Free cooking with
+  /// "Ins
   /// Kochbuch" first saves the recipe `cookbook-<cookingId>` and deletes it
   /// again when the meals do not go in and the run is still there. Once the
   /// meals are in, they are the recipe's last cooking
@@ -109,39 +114,49 @@ class CookRunFinishService {
       throw StateError('Cook run $runId cannot finish yet: $blocks');
     }
     final now = _clock();
+    final filled = cookItemsWithEstimates(run, items);
     final totals = <String, int>{};
     final meals = <PreparedMeal>[];
     for (final MapEntry(key: potId, value: lines) in cookLinesByPot(
       run,
     ).entries) {
       final amounts = cookAmountsOf(lines);
-      meals.add(cookFinishMeal(run, potId, amounts, items, now));
+      meals.add(cookFinishMeal(run, potId, amounts, filled, now));
       for (final MapEntry(:key, :value) in amounts.entries) {
         totals[key] = (totals[key] ?? 0) + value;
       }
     }
+    // "Nicht wiegen" made a food only for this cooking
+    // (`InventoryItem.neverStocked`): taken from or not, it goes with it.
+    final gone = untouchedAddedItemIds(
+      run,
+      items,
+      used: {
+        for (final line in run.lines)
+          if (line.settlement case LineAssigned(:final takes))
+            for (final take in takes)
+              if (!(byId[take.itemId]?.neverStocked ?? false)) take.itemId,
+      },
+      runs: await _runs.watchAll().first,
+    );
+    // An estimate may be taken beyond its stock; the Vorrat gives what it has.
     final changes = [
       for (final MapEntry(:key, :value) in totals.entries)
-        cookStockChange(byId[key], value),
+        if (!gone.contains(key))
+          cookStockChange(
+            byId[key],
+            min(value, byId[key]?.availableAmount ?? value),
+          ),
     ];
     final inCookbook = run.kind == CookRunKind.free && run.toCookbook;
     if (inCookbook) {
-      await _saveRecipe(run, meals, totals, items, now);
+      await _saveRecipe(run, meals, totals, filled, now);
     }
     try {
       await _meals.addCookedMeals(
         meals: meals,
         changes: changes,
-        deleteItemIds: untouchedAddedItemIds(
-          run,
-          items,
-          used: {
-            for (final line in run.lines)
-              if (line.settlement case LineAssigned(:final takes))
-                for (final take in takes) take.itemId,
-          },
-          runs: await _runs.watchAll().first,
-        ),
+        deleteItemIds: gone,
         happenedAt: now,
         endedRun: run,
       );
@@ -191,8 +206,10 @@ class CookRunFinishService {
         .copyWith(
           recipeIngredients: [for (final line in run.lines) texts[line.id]!],
           ignoredRecipeIngredients: [
+            // "Nicht wiegen" goes into the pot: it is not left out.
             for (final line in run.lines)
-              if (line.settlement is LineIgnored) texts[line.id]!,
+              if (line.settlement is LineIgnored && !run.isNotWeighed(line.id))
+                texts[line.id]!,
           ],
           recipeIngredientAmountConversions: {
             for (final line in run.lines)

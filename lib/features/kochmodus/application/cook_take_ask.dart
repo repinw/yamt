@@ -1,4 +1,5 @@
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/kochmodus/application/cook_estimate.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
@@ -21,6 +22,26 @@ bool cookNeedInItemUnit(
   ) =>
     allowsDirectPieceInventoryMatch && !cookKeptByWeight(item),
 };
+
+/// What [line], which needs [need], takes without a question of [item], a food
+/// made for just this line (`InventoryItem.neverStocked`, P19) that holds
+/// [there] for it: its need (`whole` is `null`), or all of it where the line
+/// has no amount or [item] cannot say it. `null` when the cook may be asked:
+/// for any other food, and on a line the cook weighed.
+({int? whole})? cookTakeUnasked({
+  required CookRunLine line,
+  required TemplateIngredientRequirement? need,
+  required InventoryItem item,
+  required int there,
+}) {
+  if (!item.neverStocked || line.weighed != null) return null;
+  // Also one piece per measure, so "1/2 Handvoll" takes half a piece.
+  final counts =
+      need != null &&
+      (cookTakeFor(need, item, line.conversion) != null ||
+          cookEstimateAmount(need, item, line.conversion) != null);
+  return (whole: counts ? null : there);
+}
 
 /// Whether the cook is asked how much of [item] he takes ("Wie viel nimmst
 /// du?") once he picked it as the one food of [line], which needs [need]

@@ -93,6 +93,7 @@ class KochmodusView {
     required this.perPortion,
     required this.portionLabel,
     required this.guide,
+    required this.textPortions,
     required this.timers,
     required this.estimated,
     required this.portion,
@@ -181,14 +182,17 @@ class KochmodusView {
   /// The instructions of the guide, empty for free cooking.
   final List<KochmodusGuideLine> guide;
 
+  /// The portions that the amounts in the step texts are written for.
+  final int textPortions;
+
   /// The running timers, the soonest first.
   final List<CookTimer> timers;
 
   /// The assigned lines with only an estimated weight or none, which
   /// "Ansehen" on "Fertig gekocht" offers to weigh; not a line that weighing
   /// cannot help (`KochmodusLineView.needsOtherFood`), nor one that does not
-  /// count (`KochmodusLineView.notCounted`), nor one whose food left the
-  /// Vorrat (`KochmodusLineView.entryMissing`).
+  /// count by its text unless it is "nicht gewogen", nor one whose food left
+  /// the Vorrat (`KochmodusLineView.entryMissing`).
   final List<KochmodusLineView> estimated;
 
   /// "Portion": the meals and what keeps "In Vorrat" waiting.
@@ -218,6 +222,9 @@ class KochmodusView {
 
   /// Whether this is free cooking.
   bool get isFree => run.kind == CookRunKind.free;
+
+  /// Whether a "nicht gewogen" line has no estimated food: what is unknown.
+  bool get hasUnknownValue => ignored.any((line) => line.notCounted);
 
   /// Whether the run waits for the shopping.
   bool get paused => run.step == CookRunStep.paused;

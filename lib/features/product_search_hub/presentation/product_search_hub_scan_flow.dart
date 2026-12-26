@@ -10,6 +10,11 @@ import 'package:yamt/features/product_search_hub/presentation/'
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_search_coordinator.dart';
 
+/// Scans a barcode for a picker of its own; `null` when the cook leaves
+/// without one.
+Future<String?> scanProductSearchHubBarcode(BuildContext context) =>
+    openProductSearchHubBarcodeScanner(context: context);
+
 /// Scans a barcode into the search, which shows the hits for it; a scan never
 /// collects by itself (K51). A recipe line takes a Vorrat pack of the code, or
 /// the one catalog hit, without a tap.

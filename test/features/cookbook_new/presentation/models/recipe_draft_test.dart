@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
+import 'package:yamt/features/cookbook_new/presentation/controllers/shown_recipe.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_draft.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
@@ -31,19 +32,19 @@ PreparedMeal _recipe({
 void main() {
   group('RecipeDraft.waitsForEstimate', () {
     test('waits for a recipe with lines and no fitting estimate', () {
-      expect(const RecipeDraft().waitsForEstimate(_recipe()), isTrue);
+      expect(const RecipeDraft().waitsForEstimate(_shown(_recipe())), isTrue);
     });
 
     test('does not wait for a recipe whose estimate fits', () {
       expect(
-        const RecipeDraft().waitsForEstimate(_recipe(estimated: true)),
+        const RecipeDraft().waitsForEstimate(_shown(_recipe(estimated: true))),
         isFalse,
       );
     });
 
     test('does not wait for a Vorlage or a recipe without lines', () {
       expect(
-        const RecipeDraft().waitsForEstimate(_recipe(lines: const [])),
+        const RecipeDraft().waitsForEstimate(_shown(_recipe(lines: const []))),
         isFalse,
       );
     });
@@ -52,18 +53,18 @@ void main() {
       final recipe = _recipe();
       final draft = RecipeDraft(failedEstimates: {recipe.recipeEstimateKey});
 
-      expect(draft.waitsForEstimate(recipe), isFalse);
+      expect(draft.waitsForEstimate(_shown(recipe)), isFalse);
     });
 
     test('waits again for a new version of the lines or portions', () {
       final draft = RecipeDraft(failedEstimates: {_recipe().recipeEstimateKey});
 
       expect(
-        draft.waitsForEstimate(_recipe(lines: const ['300 g Pasta'])),
+        draft.waitsForEstimate(_shown(_recipe(lines: const ['300 g Pasta']))),
         isTrue,
       );
       expect(
-        draft.waitsForEstimate(_recipe().copyWith(totalPortions: 4)),
+        draft.waitsForEstimate(_shown(_recipe().copyWith(totalPortions: 4))),
         isTrue,
       );
     });
@@ -77,3 +78,6 @@ void main() {
     });
   });
 }
+
+ShownRecipe _shown(PreparedMeal recipe) =>
+    ShownRecipe(saved: recipe, recipe: recipe);

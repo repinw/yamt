@@ -16,7 +16,7 @@ void main() {
       (context) => KochmodusTakeSheet.show(
         context,
         line: '400 g Hähnchenbrust',
-        food: 'Hähnchenbrustfilet · 500 g da',
+        food: '500 g Hähnchenbrustfilet da',
         keep: keep,
         fromRecipe: fromRecipe,
         all: '500 g',

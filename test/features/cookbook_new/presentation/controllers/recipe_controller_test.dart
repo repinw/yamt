@@ -12,6 +12,7 @@ import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart'
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_controller.dart';
+import 'package:yamt/features/cookbook_new/presentation/controllers/shown_recipe.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/'
     'recipe_view.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
@@ -36,6 +37,7 @@ import '../../../../helpers/fake_prepared_meal_template_repository.dart';
 import '../../../../helpers/fake_recipe_assignment_client.dart';
 import '../../../../helpers/fake_recipe_estimate_client.dart';
 import '../../../../helpers/fake_vorrat_lists.dart';
+import '../../../kochmodus/kochmodus_fixtures.dart' show textLine;
 import '../../../recipes/cook_run_fixtures.dart';
 
 InventoryItem _item(String id, String name, {int amount = 2000}) =>
@@ -281,16 +283,27 @@ void main() {
     expect(view.lines.single.items.first.id, 'eggs');
   });
 
-  test('a recipe with a cook run is sized for the run portions', () async {
+  test('a recipe with a cook run shows the lines and base portions the '
+      'cooking started with, sized for its portions (F22)', () async {
     final container = _container(
       recipe: _recipe(),
-      runs: [buildCookRun(id: 'recipe-stew', recipeId: 'stew', portions: 6)],
+      runs: [
+        buildCookRun(
+          id: 'recipe-stew',
+          recipeId: 'stew',
+          portions: 6,
+          lines: [textLine('line-0', '500 g Hackfleisch')],
+        ),
+      ],
     );
 
     final view = (await _view(container))!;
 
     expect(view.portions, 6);
-    expect(view.lines.first.row.requirement?.amount, 1500);
+    expect(view.basePortions, 4);
+    // 500 g written for 4 portions, cooked for 6.
+    expect(view.lines.single.ingredient, '500 g Hackfleisch');
+    expect(view.lines.single.row.requirement?.amount, 750);
   });
 
   test('a cook run of another recipe does not size the recipe', () async {
@@ -630,7 +643,7 @@ void main() {
       final recipe = _recipe();
       final setup = estimating(recipe);
 
-      _controller(setup.container).estimateIfMissing(recipe);
+      _controller(setup.container).estimateIfMissing(_shown(recipe));
       await until(
         () => setup.templates.templates.single.recipeEstimate != null,
       );
@@ -650,7 +663,7 @@ void main() {
         );
         final setup = estimating(stale);
 
-        _controller(setup.container).estimateIfMissing(stale);
+        _controller(setup.container).estimateIfMissing(_shown(stale));
         await until(() => setup.client.calls == 1);
         await settle();
 
@@ -666,7 +679,7 @@ void main() {
       final estimated = recipe.copyWith(recipeEstimate: fitting(recipe));
       final setup = estimating(estimated);
 
-      _controller(setup.container).estimateIfMissing(estimated);
+      _controller(setup.container).estimateIfMissing(_shown(estimated));
       await settle();
 
       expect(setup.client.calls, 0);
@@ -680,7 +693,7 @@ void main() {
       );
       final setup = estimating(vorlage);
 
-      _controller(setup.container).estimateIfMissing(vorlage);
+      _controller(setup.container).estimateIfMissing(_shown(vorlage));
       await settle();
 
       expect(setup.client.calls, 0);
@@ -691,14 +704,14 @@ void main() {
       final recipe = _recipe();
       final setup = estimating(recipe)..client.failure = Exception('offline');
 
-      _controller(setup.container).estimateIfMissing(recipe);
+      _controller(setup.container).estimateIfMissing(_shown(recipe));
       await until(() => failed(setup.container).isNotEmpty);
 
       expect(failed(setup.container), {recipe.recipeEstimateKey});
       expect(
         setup.container
             .read(recipeControllerProvider('stew'))
-            .waitsForEstimate(recipe),
+            .waitsForEstimate(_shown(recipe)),
         isFalse,
       );
     });
@@ -710,7 +723,7 @@ void main() {
         client: FakeRecipeEstimateClient(noAnswer: true),
       );
 
-      _controller(setup.container).estimateIfMissing(recipe);
+      _controller(setup.container).estimateIfMissing(_shown(recipe));
       await until(() => failed(setup.container).isNotEmpty);
 
       expect(failed(setup.container), {recipe.recipeEstimateKey});
@@ -720,7 +733,7 @@ void main() {
       final recipe = _recipe();
       final setup = estimating(null);
 
-      _controller(setup.container).estimateIfMissing(recipe);
+      _controller(setup.container).estimateIfMissing(_shown(recipe));
       await until(() => failed(setup.container).isNotEmpty);
 
       expect(failed(setup.container), {recipe.recipeEstimateKey});
@@ -731,7 +744,7 @@ void main() {
       final recipe = _recipe();
       final setup = estimating(recipe)..client.hold();
 
-      _controller(setup.container).estimateIfMissing(recipe);
+      _controller(setup.container).estimateIfMissing(_shown(recipe));
       await until(() => setup.client.calls == 1);
       await setup.templates.save(
         recipe.copyWith(recipeIngredients: ['500 g Hackfleisch']),
@@ -746,10 +759,10 @@ void main() {
       final recipe = _recipe();
       final setup = estimating(recipe);
       final controller = _controller(setup.container)
-        ..estimateIfMissing(recipe)
-        ..estimateIfMissing(recipe);
+        ..estimateIfMissing(_shown(recipe))
+        ..estimateIfMissing(_shown(recipe));
       await until(() => setup.client.calls == 1);
-      controller.estimateIfMissing(recipe);
+      controller.estimateIfMissing(_shown(recipe));
       await settle();
 
       expect(setup.client.calls, 1);
@@ -758,7 +771,7 @@ void main() {
         recipeIngredients: ['500 g Hackfleisch', '300 g Karotten'],
       );
       await setup.templates.save(changed);
-      controller.estimateIfMissing(changed);
+      controller.estimateIfMissing(_shown(changed));
       await until(() => setup.client.calls == 2);
       await settle();
 
@@ -773,7 +786,7 @@ void main() {
         // Like the page does while it builds.
         ref
             .watch(recipeControllerProvider('stew').notifier)
-            .estimateIfMissing(recipe);
+            .estimateIfMissing(_shown(recipe));
         return 1;
       });
       final setup = estimating(
@@ -798,3 +811,6 @@ void main() {
     expect(await _view(container), isNull);
   });
 }
+
+ShownRecipe _shown(PreparedMeal recipe) =>
+    ShownRecipe(saved: recipe, recipe: recipe);

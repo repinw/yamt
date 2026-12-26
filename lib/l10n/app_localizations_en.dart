@@ -6640,11 +6640,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cookingIngredientsTitle => 'Ingredients';
 
   @override
-  String cookingStockLeft(String amount) {
-    return '$amount in stock';
-  }
-
-  @override
   String cookingAmountWithUnit(int amount, String unit) {
     return '$amount $unit';
   }
@@ -6653,9 +6648,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String cookingPieces(int count) {
     return '$count pcs';
   }
-
-  @override
-  String get cookingMissing => 'missing';
 
   @override
   String get cookingTypeAction => 'Type';
@@ -6904,6 +6896,222 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String recipeOriginalPortions(int count) {
     return 'Original for $count';
+  }
+
+  @override
+  String recipeVersionDiffSwap(String food, String originalFood) {
+    return '$food instead of $originalFood';
+  }
+
+  @override
+  String recipeVersionDiffSwapAmount(
+    String amount,
+    String food,
+    String originalAmount,
+    String originalFood,
+  ) {
+    return '$amount $food instead of $originalAmount $originalFood';
+  }
+
+  @override
+  String recipeVersionDiffSwapNewAmount(
+    String amount,
+    String food,
+    String originalFood,
+  ) {
+    return '$amount $food instead of $originalFood';
+  }
+
+  @override
+  String recipeVersionDiffSwapOriginalAmount(
+    String food,
+    String originalAmount,
+    String originalFood,
+  ) {
+    return '$food instead of $originalAmount $originalFood';
+  }
+
+  @override
+  String recipeVersionDiffAmount(
+    String food,
+    String amount,
+    String originalAmount,
+    String unit,
+  ) {
+    return '$food $amount instead of $originalAmount $unit';
+  }
+
+  @override
+  String recipeVersionDiffAmountFull(
+    String food,
+    String amount,
+    String originalAmount,
+  ) {
+    return '$food $amount instead of $originalAmount';
+  }
+
+  @override
+  String recipeVersionDiffWithout(String food) {
+    return 'without $food';
+  }
+
+  @override
+  String recipeVersionDiffAdded(String food) {
+    return '+ $food';
+  }
+
+  @override
+  String recipeVersionDiffFor(int count) {
+    return 'For $count';
+  }
+
+  @override
+  String get recipeVersionDiffStepsChanged => 'Steps changed';
+
+  @override
+  String get recipeVersionDiffSameAsOriginal => 'Same as the original';
+
+  @override
+  String get recipeVersionOriginal => 'Original';
+
+  @override
+  String get recipeVersionTitle => 'Version';
+
+  @override
+  String recipeVersionLastTime(String date) {
+    return 'Like last time · $date';
+  }
+
+  @override
+  String get recipeVersionDelete => 'Delete version';
+
+  @override
+  String recipeVersionLastTimeOmitted(String food) {
+    return '$food (left out last time)';
+  }
+
+  @override
+  String get recipeVersionLastTimeName => 'Like last time';
+
+  @override
+  String recipeVersionOriginalAmount(String amount) {
+    return 'Original: $amount';
+  }
+
+  @override
+  String recipeVersionKeepAmountQuestion(String amount, int portions) {
+    String _temp0 = intl.Intl.pluralLogic(
+      portions,
+      locale: localeName,
+      other: '$portions portions',
+      one: '1 portion',
+    );
+    return 'Last time $amount for $_temp0. Keep it?';
+  }
+
+  @override
+  String recipeVersionKeepAmount(String amount) {
+    return 'Keep $amount';
+  }
+
+  @override
+  String get recipeVersionNameLabel => 'Name of the version';
+
+  @override
+  String recipeVersionNameDefault(int number) {
+    return 'Version $number';
+  }
+
+  @override
+  String get recipeVersionNameTaken => 'A version already has this name.';
+
+  @override
+  String get recipeVersionSaveTitle => 'Save version';
+
+  @override
+  String get recipeVersionSaveAsNew => 'As new version';
+
+  @override
+  String get recipeVersionKeepAsVersion => 'Keep as version';
+
+  @override
+  String recipeVersionSaveChanges(String name) {
+    return 'Change “$name”';
+  }
+
+  @override
+  String recipeVersionSaved(String name) {
+    return '“$name” saved. The original stays.';
+  }
+
+  @override
+  String recipeVersionChangedSaved(String name) {
+    return '“$name” saved';
+  }
+
+  @override
+  String get recipeVersionOriginalStays => 'The original stays as it is.';
+
+  @override
+  String get recipeVersionSaveFailed => 'We could not save the version.';
+
+  @override
+  String recipeVersionDeleteQuestion(String name) {
+    return 'Delete “$name”?';
+  }
+
+  @override
+  String get recipeVersionDeleteConsequence =>
+      'We delete this version. The original stays.';
+
+  @override
+  String recipeVersionDeleted(String name) {
+    return '“$name” deleted';
+  }
+
+  @override
+  String get recipeCookingEditTitle => 'Change for this cooking';
+
+  @override
+  String get recipeCookingEditSave => 'Apply to this cooking';
+
+  @override
+  String get recipeCookingEditNote =>
+      'The original stays as it is. After cooking you can keep this as a version.';
+
+  @override
+  String recipeChangedForCooking(String changes) {
+    return 'Changed for this cooking: $changes';
+  }
+
+  @override
+  String recipePortionsHint(int count, int portions) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Amounts in the text are for $count portions. You\'re cooking $portions.',
+      one: 'Amounts in the text are for 1 portion. You\'re cooking $portions.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get recipeRowReady => 'ready';
+
+  @override
+  String recipeRowSwapped(String food) {
+    return 'instead of $food';
+  }
+
+  @override
+  String recipeRowInRecipe(String amount) {
+    return 'In the recipe $amount';
+  }
+
+  @override
+  String recipeVersionGone(String name) {
+    return '“$name” no longer exists.';
   }
 
   @override
@@ -8247,21 +8455,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cookToStock => 'Put into the stock';
 
   @override
-  String get cookPickerHint => 'From your stock';
-
-  @override
-  String get cookPickerOrder => 'We use them in the order of the numbers.';
-
-  @override
   String get cookPickerApply => 'Apply';
-
-  @override
-  String kochmodusPickerStillMissing(String amount) {
-    return '$amount still missing.';
-  }
-
-  @override
-  String get kochmodusPickerKeep => 'Leave it like this';
 
   @override
   String kochmodusEnteredPack(String pack, String need, String rest) {
@@ -8315,7 +8509,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get macroGramsCarbsShort => 'C';
 
   @override
-  String get recipeLineNotCounted => 'doesn\'t count';
+  String get recipeLineNotCounted => 'not weighed';
 
   @override
   String get kochmodusPickerHeld => 'planned';
@@ -8354,10 +8548,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recipeEstimating => 'We are estimating the nutrition …';
+  String get recipeNutritionPortionEstimated => '1 portion · estimated';
 
   @override
-  String get recipeNutritionPortionEstimated => '1 portion · estimated';
+  String recipeNutritionPortionCooked(String date) {
+    return '1 portion · last cooked on $date';
+  }
+
+  @override
+  String get recipeNutritionPortionCooking => '1 portion · this cooking';
+
+  @override
+  String get recipeNutritionEstimating => 'Nutrition is being estimated …';
+
+  @override
+  String get recipeNutritionFailed =>
+      'We could not estimate the nutrition yet.';
 
   @override
   String kochmodusWeighPotsAction(int count) {
@@ -8382,8 +8588,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String kochmodusTakeAskAll(String amount) {
-    return 'All of it · $amount';
+  String kochmodusTakeAskAmountAll(String amount) {
+    return '$amount · all of it';
+  }
+
+  @override
+  String kochmodusTakeAskAmountFood(String amount, String food) {
+    return '$amount $food here';
   }
 
   @override
@@ -8406,12 +8617,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusPickerSuggested => 'Might fit';
 
   @override
-  String get kochmodusPickerAll => 'Everything in stock';
+  String get kochmodusPickerTypical => 'typical values';
 
   @override
-  String kochmodusAssignKcalPerPortionEstimated(int kcal) {
-    return 'Per serving · ≈ $kcal kcal';
+  String get kochmodusPickerNewest => 'Newly added';
+
+  @override
+  String get kochmodusPickerSortAZ => 'A–Z';
+
+  @override
+  String kochmodusPickerFor(String amount, String name) {
+    return 'For $amount $name';
   }
+
+  @override
+  String get kochmodusPickerItemGone => 'This item is no longer in the Vorrat.';
+
+  @override
+  String get kochmodusLineGone =>
+      'This ingredient is no longer in this cooking.';
+
+  @override
+  String get kochmodusPickerAll => 'Everything in stock';
 
   @override
   String get kochmodusNutritionPortionEstimated => 'Portion · estimated';
@@ -8469,7 +8696,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String recipePlannedKcal(int kcal) {
-    return '$kcal kcal per portion';
+    final intl.NumberFormat kcalNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kcalString = kcalNumberFormat.format(kcal);
+
+    return '$kcalString kcal per portion';
   }
 
   @override
@@ -8626,11 +8858,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusAssignTitle => 'What do you have?';
 
   @override
-  String kochmodusAssignProgress(int settled, int total) {
-    return '$settled of $total sorted';
-  }
-
-  @override
   String get kochmodusAssignSettledTitle => 'All set';
 
   @override
@@ -8646,11 +8873,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kochmodusAssignAlmostTitle => 'Almost everything here';
-
-  @override
-  String kochmodusAssignKcalPerPortion(int kcal) {
-    return 'Per serving · $kcal kcal';
-  }
 
   @override
   String get kochmodusAssignAll => 'All ingredients';
@@ -8673,18 +8895,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusCardReady => 'Ready';
 
   @override
-  String get kochmodusCardNotCounted => 'Doesn\'t count toward the nutrition.';
-
-  @override
   String get kochmodusCardChangeAmount => 'Change amount';
 
   @override
-  String kochmodusRowThere(String amount) {
-    return '$amount here';
+  String get kochmodusCardOtherFood => 'Take something else';
+
+  @override
+  String get kochmodusCardUnpick => 'Undo choice';
+
+  @override
+  String get kochmodusCardUnpicked => 'The ingredient is open again';
+
+  @override
+  String get kochmodusCardNotWeighedNote => 'Goes in, we estimate the amount';
+
+  @override
+  String get kochmodusCardIgnoredNote => 'Does not go in';
+
+  @override
+  String kochmodusCardBackToRecipe(String amount) {
+    return 'Going back to $amount works here too';
   }
 
   @override
-  String get kochmodusRowReady => 'here';
+  String kochmodusRecipeAmountChanged(String recipeAmount, String amount) {
+    return 'In recipe $recipeAmount, changed to $amount';
+  }
+
+  @override
+  String get kochmodusKeepVersionTitle => 'Keep as version?';
+
+  @override
+  String get kochmodusKeepSaveAction => 'Keep';
+
+  @override
+  String get kochmodusKeepOnlyThisTime => 'Only this time';
+
+  @override
+  String kochmodusStockOf(String total) {
+    return 'of $total';
+  }
+
+  @override
+  String kochmodusStockApprox(String amount, String total) {
+    return 'about $amount of $total';
+  }
 
   @override
   String get kochmodusRowShopping => 'on the list';
@@ -8693,10 +8948,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusRowIgnored => 'left out';
 
   @override
-  String get kochmodusRowNotCounted => 'doesn\'t count';
-
-  @override
-  String get kochmodusRowNow => 'now';
+  String get kochmodusRowNotCounted => 'not weighed';
 
   @override
   String get kochmodusRowOpen => 'open';
@@ -8781,6 +9033,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusReadyRestOnList => 'The rest goes on the shopping list';
 
   @override
+  String kochmodusReadyPerPortion(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count portions',
+      one: '1 portion',
+    );
+    return 'per portion · $_temp0';
+  }
+
+  @override
   String kochmodusOnlyAvailable(String amount) {
     return 'only $amount left';
   }
@@ -8798,9 +9061,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusWeightMissing => 'Weight missing';
 
   @override
-  String get kochmodusAssignAddLine => 'Another ingredient';
-
-  @override
   String get kochmodusAssignWithGuide => 'With instructions';
 
   @override
@@ -8810,7 +9070,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusAssignLaterDone => 'Paused. The stock stays reserved.';
 
   @override
-  String get kochmodusAssignLater => 'Later';
+  String get kochmodusTopPauseAction => 'Pause';
+
+  @override
+  String get kochmodusPausedState => 'Paused.';
 
   @override
   String get kochmodusAssignCook => 'Cook';
@@ -8989,12 +9252,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusTimerOtherTime => 'Other time';
 
   @override
-  String get kochmodusPickerTitle => 'Which one do you take?';
-
-  @override
-  String get kochmodusPickerSearchOther => 'Search for something else';
-
-  @override
   String get kochmodusTypeTitle => 'What goes in?';
 
   @override
@@ -9090,8 +9347,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Weighing is optional. The nutrition uses what is taken from the stock.';
 
   @override
-  String kochmodusEstimateRow(int grams) {
-    return 'not weighed · about $grams g';
+  String kochmodusEstimateRow(String amount) {
+    return 'not weighed · ≈ $amount';
   }
 
   @override
@@ -9158,9 +9415,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String kochmodusUncounted(String food) {
     return '$food doesn\'t count yet: its weight is missing';
   }
-
-  @override
-  String get kochmodusPickerNoHits => 'Nothing found';
 
   @override
   String get kochmodusBlockLinesOpen => 'Settle the new lines first';
@@ -9512,13 +9766,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cookbookEditStepsOptional => 'if you like';
 
   @override
-  String get recipeEditorEditTitle => 'Edit recipe';
-
-  @override
   String get recipeEditorPhoto => 'Photo';
 
   @override
   String get recipeEditorEdit => 'Edit';
+
+  @override
+  String get recipeEditNameLabel => 'Name';
+
+  @override
+  String get recipeEditNameShared => 'Name and photo apply to all versions.';
+
+  @override
+  String get recipePortionsLabel => 'Portions';
 
   @override
   String recipeEditorMissing(String missing) {
@@ -9561,15 +9821,44 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipeLinkReading => 'Reading the recipe …';
 
   @override
-  String get recipeLineFromStockChosen => 'Chosen from your inventory';
-
-  @override
   String get recipeNutritionDetails => 'Nutrition in detail';
 
   @override
   String recipeEstimateKcal(int kcal) {
-    return '≈ $kcal kcal per serving · estimated';
+    final intl.NumberFormat kcalNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kcalString = kcalNumberFormat.format(kcal);
+
+    return '≈ $kcalString kcal per serving · estimated';
   }
+
+  @override
+  String recipeValuesKcal(int kcal) {
+    final intl.NumberFormat kcalNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kcalString = kcalNumberFormat.format(kcal);
+
+    return '≈ $kcalString kcal';
+  }
+
+  @override
+  String get recipeValuesNoteEstimated =>
+      'per serving · estimated, never cooked';
+
+  @override
+  String recipeValuesNoteCooked(String date) {
+    return 'per serving · last cooked on $date';
+  }
+
+  @override
+  String recipeValuesNoteCookingOpen(int count) {
+    return 'per serving · this cooking, $count still open';
+  }
+
+  @override
+  String get recipeValuesNoteCooking => 'per serving · this cooking';
 
   @override
   String get recipeEditorSharedKicker => 'Shared';
@@ -9592,28 +9881,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipeLinesReadyTitle => 'All ready';
 
   @override
-  String recipeLinesReady(int count) {
-    return '$count ready';
-  }
-
-  @override
   String recipeLinesShopping(int count) {
     return '$count on the shopping list';
-  }
-
-  @override
-  String recipeLinesIgnored(int count) {
-    return '$count left out';
-  }
-
-  @override
-  String recipeLinesOpen(int count) {
-    return '$count open';
-  }
-
-  @override
-  String recipeLinesJoined(String first, String second) {
-    return '$first · $second';
   }
 
   @override
@@ -9631,8 +9900,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recipeLineIgnored => 'left out';
 
   @override
-  String get recipeCookNeedsAllLines =>
-      'Cooking starts once every ingredient is ready or left out.';
+  String get recipeLineSwapAction => 'Swap';
 
   @override
   String get recipeFromListScan => 'Scan';
@@ -9651,11 +9919,35 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String cookbookCardEstimate(int kcal) {
-    return '≈ $kcal kcal';
+    final intl.NumberFormat kcalNumberFormat = intl.NumberFormat.decimalPattern(
+      localeName,
+    );
+    final String kcalString = kcalNumberFormat.format(kcal);
+
+    return '≈ $kcalString kcal';
   }
 
   @override
   String get recipePrepareAction => 'Prepare';
+
+  @override
+  String get recipeContinuePreparing => 'Continue preparing';
+
+  @override
+  String get recipeContinueCooking => 'Keep cooking';
+
+  @override
+  String recipeContinueCookingStep(int step) {
+    return 'Keep cooking · Step $step';
+  }
+
+  @override
+  String recipeVersionButton(String name) {
+    return '$name ▾';
+  }
+
+  @override
+  String get recipePageMenu => 'More actions';
 
   @override
   String recipeFoodFor(String ingredient) {
