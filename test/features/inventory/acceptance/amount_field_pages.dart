@@ -8,7 +8,7 @@ import 'acceptance_harness.dart' show settle;
 import 'combine_harness.dart';
 import 'meal_edit_harness.dart';
 
-// The two pages of K153 to K155 behind one handle: Kombinieren and the meal
+// The two pages of K158 to K155 behind one handle: Kombinieren and the meal
 // editor. Each step of the criteria runs on both, "with the foods of that
 // page": Kombinieren has "Reis" and "Linsen", the editor "Linsen" and
 // "Karotten". The field of a row is the one `TextField` inside the row, so the
@@ -201,7 +201,7 @@ class EditorPage extends AmountPage {
 List<AmountPage> bothPages() => [CombinePage(), EditorPage()];
 
 // ---------------------------------------------------------------------------
-// The look of K153: a filled field, as K119 says it.
+// The look of K158: a filled field, as K119 says it.
 
 /// The colours of K119.
 const lightLine = Color(0xFFC4C4BF);

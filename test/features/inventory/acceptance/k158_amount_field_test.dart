@@ -6,7 +6,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import '../../../helpers/app_font_test_utils.dart';
 import 'amount_field_pages.dart';
 
-// Source: K153 in the criteria of the inventory feature (#1062, user
+// Source: K158 in the criteria of the inventory feature (#1062, user
 // 2026-12-26): one amount field under the tapped row, on Kombinieren and in
 // the meal editor. Every step runs on both pages.
 
@@ -15,7 +15,7 @@ void _eachPage(
   Future<void> Function(WidgetTester tester, AmountPage page) body,
 ) {
   for (final page in bothPages()) {
-    testWidgets('K153: ${page.label}: $name', (tester) => body(tester, page));
+    testWidgets('K158: ${page.label}: $name', (tester) => body(tester, page));
   }
 }
 
@@ -152,7 +152,7 @@ void main() {
       ('dark', AppTheme.dark(), 1.15, darkLine, darkFocus),
     ]) {
       for (final page in bothPages()) {
-        testWidgets('K153: ${page.label}: $mode: the field is filled, corners '
+        testWidgets('K158: ${page.label}: $mode: the field is filled, corners '
             '12, a fine line, green with focus, red with an error', (
           tester,
         ) async {
@@ -172,7 +172,7 @@ void main() {
 
     for (final scale in [1.0, 2.0]) {
       for (final page in bothPages()) {
-        testWidgets('K153: ${page.label}: text size $scale: the unit stands on '
+        testWidgets('K158: ${page.label}: text size $scale: the unit stands on '
             'the line of the number at the right end of the field', (
           tester,
         ) async {
@@ -204,7 +204,7 @@ void main() {
   });
 
   for (final page in bothPages()) {
-    testWidgets('K153: ${page.label}: text size 2.0 on 360 x 640: nothing is '
+    testWidgets('K158: ${page.label}: text size 2.0 on 360 x 640: nothing is '
         'cut, the field stands above the keyboard', (tester) async {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1;

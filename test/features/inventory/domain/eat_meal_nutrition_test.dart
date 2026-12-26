@@ -297,6 +297,67 @@ void main() {
     expect(typedMealFoodAmount(rice, '800', hasOpenStock: true), 800);
   });
 
+  test('a typed amount is limited by the max a caller knows', () {
+    final rice = InventoryItem.create(
+      id: 'rice',
+      name: 'Rice',
+      entryDate: DateTime(2026, 10),
+      storeName: 'Store',
+      quantity: 1,
+      initialAmount: 500,
+      currentAmount: 250,
+      amountUnit: InventoryAmountUnit.gram,
+    );
+
+    expect(typedMealFoodAmount(rice, '150', max: 150), 150);
+    expect(typedMealFoodAmount(rice, '151', max: 150), isNull);
+    // 150,4 g rounds to 150 g but would log more than is left.
+    expect(typedMealFoodAmount(rice, '150,4', max: 150), isNull);
+    // The max replaces the stock of the food, also above it.
+    expect(typedMealFoodAmount(rice, '300', max: 400), 300);
+    expect(typedMealFoodAmount(rice, '401', max: 400), isNull);
+    expect(
+      typedMealFoodAmount(rice, '800', hasOpenStock: true, max: 400),
+      isNull,
+    );
+  });
+
+  group('mealFoodLabelAmount', () {
+    InventoryItem food(
+      InventoryAmountUnit unit, {
+      int initial = 500,
+      int scale = 1,
+    }) => InventoryItem.create(
+      id: 'f',
+      name: 'Food',
+      entryDate: DateTime(2026, 10),
+      storeName: 'Store',
+      quantity: 1,
+      initialAmount: initial,
+      currentAmount: initial,
+      amountUnit: unit,
+      amountScale: scale,
+    );
+
+    test('grams and milliliters count the label once per 100', () {
+      expect(mealFoodLabelAmount(food(InventoryAmountUnit.gram)), 100);
+      expect(mealFoodLabelAmount(food(InventoryAmountUnit.milliliter)), 100);
+    });
+
+    test('pieces without a piece weight count the label once per piece', () {
+      expect(
+        mealFoodLabelAmount(
+          food(InventoryAmountUnit.piece, initial: 5000, scale: 1000),
+        ),
+        1000,
+      );
+      expect(
+        mealFoodLabelAmount(food(InventoryAmountUnit.piece, initial: 0)),
+        1,
+      );
+    });
+  });
+
   group('ofPreparedMeal', () {
     final rice = labeledIngredientTestData(
       labeledFoodTestData(

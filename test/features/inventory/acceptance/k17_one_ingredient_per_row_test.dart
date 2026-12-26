@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'meal_edit_harness.dart';
 
 // Source: K17 in lib/features/inventory/CRITERIA.md (issue #903, bug 1).
-// Changed 2026-12-26 (#1062): the ruler is gone; the field of K153 takes
+// Changed 2026-12-26 (#1062): the ruler is gone; the field of K158 takes
 // its place.
 // Common setup: the rows "100 g Mehl" and "50 g Mehl" of a recipe, cooked
 // into a meal of 4 Portionen, both filled from the one Vorrat item "Mehl"
@@ -23,7 +23,7 @@ Future<void> _expectTwoIngredients(WidgetTester tester) async {
       findsOneWidget,
       reason: 'ingredient $index has its x',
     );
-    // ... and its own amount (K153: the field under the row).
+    // ... and its own amount (K158: the field under the row).
     await openAmountField(tester, index);
     expect(
       amountFieldOfRow(index),

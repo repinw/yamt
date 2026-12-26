@@ -14,11 +14,12 @@ import 'meal_edit_harness.dart';
 // How the meal came about, traced in the code:
 // - the cooking mode and the cookbook both build the finished meal with
 //   `buildPreparedMealFromVorlage` (tests 1 to 3);
-// - "In Vorrat" in Kombinieren and the meal editor's "+ Lebensmittel
-//   hinzufügen" build with `buildPreparedMealCreationResult` (tests 4 and 6).
-//   Both only offer foods counted in grams or milliliters today, so a food in
-//   pieces never reaches them by the screen; the test hands the builder the
-//   amount that the criterion names (question for criteria in the report);
+// - "In Vorrat" in Kombinieren builds with `buildPreparedMealCreationResult`
+//   (test 4); a food in pieces reaches it only as the page's own food, so
+//   the test hands the builder the amount of the page's food. The way from
+//   the eat page of the onion to the Kombinieren row is test 8. The meal
+//   editor's "+ Lebensmittel hinzufügen" offers only g and ml (changed
+//   2026-12-26);
 // - "Zeile füllen" is driven through the screen (test 5).
 
 VorlageFood _onions(double count) => (
@@ -140,19 +141,6 @@ void main() {
     expect(amountFieldOfRow(1), findsNothing, reason: 'a tap opens nothing');
     await saveEditor(tester);
     expect(app.meal.components.last.usedAmount, 1000);
-  });
-
-  testWidgets('K156: 2 onions, added in the meal editor: "Zwiebel 2 Stk"', (
-    tester,
-  ) async {
-    final app = await pumpMealEditFromInputs(
-      tester,
-      items: [onion(5)],
-      inputs: const [
-        PreparedMealItemInput(itemId: 'zwiebel', usedAmount: 2000),
-      ],
-    );
-    await _expectCount(tester, app, '2 Stk');
   });
 
   testWidgets('K156: the x of an onion works as today', (tester) async {

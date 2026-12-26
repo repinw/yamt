@@ -17,9 +17,10 @@ import 'unified_look_harness.dart' as look;
 // "Skyr" with 500 g, its link "Mit anderem Lebensmittel kombinieren", the
 // selection in the Vorrat, the check mark, Kombinieren.
 
-// "Skyr" has no portion. What "its default amount" is for the page's own food
-// is not a number in the criterion, so the tests of that row say what it must
-// not be: the 200 g that were entered (see the report, question for criteria).
+// "Skyr" has no portion and was never eaten, so its eat page starts with 1
+// "Gramm" (K110, last row of its table). That is "its default amount" for the
+// page's own food. A food that only joined the selection (a long press) starts
+// at 100 g, as "Haferflocken" does; the food of the long press opens the page.
 InventoryItem _skyr({int left = 500, double? serving}) =>
     stockFood('Skyr', id: 'skyr', left: left, initial: 500, serving: serving);
 final InventoryItem _hafer = stockFood('Haferflocken', id: 'hafer');
@@ -70,14 +71,6 @@ Future<void> _confirm(WidgetTester tester) async {
 
 Finder _row(String id) => find.byKey(Key('eat_ingredient_row_$id'));
 
-void _expectNotAmount(String id, String amount) {
-  expect(
-    find.descendant(of: _row(id), matching: find.text(amount)),
-    findsNothing,
-    reason: '"$id" is back at its default amount, not $amount',
-  );
-}
-
 void _expectAmount(String id, String amount) {
   final shown = [
     for (final text
@@ -92,6 +85,23 @@ void _expectAmount(String id, String amount) {
     findsOneWidget,
     reason: '"$id" counts $amount; the row shows $shown',
   );
+}
+
+/// Every text of the row [id], for the reasons of the failures.
+List<String?> _shownIn(String id) => [
+  for (final element
+      in find.descendant(of: _row(id), matching: find.byType(Text)).evaluate())
+    (element.widget as Text).data,
+];
+
+/// The kcal text of the row [id], as the row shows it.
+String? _kcalOf(String id) {
+  final texts = find
+      .descendant(of: _row(id), matching: find.byType(Text))
+      .evaluate()
+      .map((e) => norm((e.widget as Text).data ?? ''))
+      .where((text) => text.endsWith('kcal'));
+  return texts.isEmpty ? null : texts.first;
 }
 
 /// Opens Kombinieren from the eat page of "Skyr" with [amount] and "Hafer"
@@ -116,7 +126,9 @@ Future<void> _typeAmount(WidgetTester tester, String id, String text) async {
     tester,
     find.descendant(
       of: _row(id),
-      matching: find.text(id == 'hafer' ? 'Haferflocken' : 'Skyr'),
+      matching: find.text(
+        const {'hafer': 'Haferflocken', 'banane': 'Banane'}[id] ?? 'Skyr',
+      ),
     ),
   );
 }
@@ -160,13 +172,64 @@ void main() {
     _expectAmount('skyr', '300 g');
   });
 
+  testWidgets('K157: "Banane" 150 g with 30 g inedible: the row counts 150 g '
+      'with the values of 120 g; typing 20 counts 20 g whole; "In Vorrat" '
+      'works', (tester) async {
+    final items = [stockFood('Banane', id: 'banane', kcal: 100), _hafer];
+    await look.pumpVorratPage(
+      tester,
+      items: items,
+      repository: FakeInventoryItemRepository(items),
+    );
+    await tester.tap(look.rowOf('banane'));
+    await look.settle(tester);
+    await dockEnterAmount(tester, '150');
+    final inedible = find.byKey(const Key('eat_item_action_inedible'));
+    await tester.ensureVisible(inedible);
+    await tester.tap(inedible);
+    await look.settle(tester);
+    final field = find.byKey(
+      const Key('inventory_item_inedible_amount_dialog_field'),
+    );
+    await tester.ensureVisible(field);
+    await tester.enterText(field, '30');
+    await look.settle(tester);
+    await _tapCombineLink(tester);
+    await _toggle(tester, 'hafer');
+    await _confirm(tester);
+
+    _expectAmount('banane', '150 g');
+    expect(
+      _kcalOf('banane'),
+      '120 kcal',
+      reason: 'the values of 120 g; the row shows ${_shownIn('banane')}',
+    );
+
+    await _typeAmount(tester, 'banane', '20');
+
+    _expectAmount('banane', '20 g');
+    expect(
+      _kcalOf('banane'),
+      '20 kcal',
+      reason: 'the values of 20 g; the row shows ${_shownIn('banane')}',
+    );
+
+    await tester.tap(find.text('In Vorrat'));
+    await look.settle(tester);
+    expect(
+      find.byKey(EatCombineSection.addKey),
+      findsNothing,
+      reason: '"In Vorrat" does something: Kombinieren is closed',
+    );
+  });
+
   testWidgets('K157: the field on the eat page was empty: "Skyr" at its '
       'default amount', (tester) async {
     await _open(tester);
 
     await _toKombinieren(tester, amount: '');
 
-    _expectNotAmount('skyr', '200 g');
+    _expectAmount('skyr', '1 g');
   });
 
   testWidgets('K157: "Haferflocken" set to 60 g, then "+ Lebensmittel '
@@ -237,7 +300,8 @@ void main() {
     await _toggle(tester, 'hafer');
     await _confirm(tester);
 
-    _expectNotAmount('skyr', '200 g');
+    // The food that opened the page counts as the page's own food.
+    _expectAmount('skyr', '1 g');
     _expectAmount('hafer', '100 g');
   });
 
@@ -255,6 +319,42 @@ void main() {
     await _confirm(tester);
 
     // Nothing of the 200 g stays: they were more than the 150 g left.
-    _expectNotAmount('skyr', '200 g');
+    _expectAmount('skyr', '1 g');
+  });
+
+  testWidgets('K156: 1 onion as the page\'s own food: Kombinieren shows '
+      '"Zwiebel" 1 Stück and a tap on the row opens no field', (tester) async {
+    final items = [
+      stockFood('Zwiebel', id: 'zwiebel', unit: InventoryAmountUnit.piece),
+      _hafer,
+    ];
+    await look.pumpVorratPage(
+      tester,
+      items: items,
+      repository: FakeInventoryItemRepository(items),
+    );
+    await tester.tap(look.rowOf('zwiebel'));
+    await look.settle(tester);
+    await _tapCombineLink(tester);
+    await _toggle(tester, 'hafer');
+    await _confirm(tester);
+
+    expect(
+      find.descendant(of: _row('zwiebel'), matching: find.text('1 Stück')),
+      findsOneWidget,
+      reason:
+          '"Zwiebel" 1 Stück, not 1000 Stück; the row shows '
+          '${_shownIn('zwiebel')}',
+    );
+    expect(find.textContaining('000 Stück'), findsNothing);
+    await tester.tap(
+      find.descendant(of: _row('zwiebel'), matching: find.text('Zwiebel')),
+    );
+    await tester.pump(const Duration(seconds: 1));
+    expect(
+      find.byKey(EatCombineSection.amountFieldKey('zwiebel')),
+      findsNothing,
+      reason: 'a tap on a food in pieces opens nothing',
+    );
   });
 }

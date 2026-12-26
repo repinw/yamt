@@ -37,7 +37,7 @@ Future<MealEditApp> pumpLinsensuppe(
 }
 
 /// Taps the ingredient "Linsen" of the editor so that its amount field
-/// opens (K153).
+/// opens (K158).
 Future<void> openLinsenField(WidgetTester tester) =>
     openAmountField(tester, 0, name: 'Linsen');
 

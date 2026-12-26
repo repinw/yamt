@@ -11,7 +11,6 @@ import 'package:yamt/core/domain/app_update_status.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
-import 'package:yamt/core/widgets/keyboard_back_scope.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_from_items.dart';
@@ -38,6 +37,8 @@ import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_meal_stock_repository.dart';
 import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/household_members_overrides.dart';
+import '../../../helpers/system_back_test_utils.dart'
+    show withKeyboardBackScope;
 import '../../../helpers/memory_app_preferences.dart';
 import '../../../helpers/prepared_meal_service_fakes.dart';
 import 'acceptance_harness.dart';
@@ -188,24 +189,26 @@ Future<MealEditApp> pumpMealEditOf(
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
-      child: MaterialApp(
-        locale: const Locale('de'),
-        theme: theme,
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        // As the app has it: the first system back closes an open keyboard.
-        builder: (_, child) => KeyboardBackScope(child: child!),
-        home: Consumer(
-          builder: (context, ref, _) => Scaffold(
-            body: Center(
-              child: FilledButton(
-                key: mealEditOpenKey,
-                onPressed: () => PreparedMealDetailFlow.open(
-                  context: context,
-                  ref: ref,
-                  meal: ref.read(preparedMealsProvider).requireValue.single,
+      // As the app has it: the scope sits above the app, so the first system
+      // back closes an open keyboard.
+      child: withKeyboardBackScope(
+        MaterialApp(
+          locale: const Locale('de'),
+          theme: theme,
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Consumer(
+            builder: (context, ref, _) => Scaffold(
+              body: Center(
+                child: FilledButton(
+                  key: mealEditOpenKey,
+                  onPressed: () => PreparedMealDetailFlow.open(
+                    context: context,
+                    ref: ref,
+                    meal: ref.read(preparedMealsProvider).requireValue.single,
+                  ),
+                  child: const Text('open'),
                 ),
-                child: const Text('open'),
               ),
             ),
           ),

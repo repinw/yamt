@@ -582,9 +582,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a combined food takes typed grams, and its ruler follows', (
-    tester,
-  ) async {
+  testWidgets('a combined food takes typed grams', (tester) async {
     final results = <InventoryItemHubResult?>[];
     await tester.pumpWidget(
       _buildHarness(
