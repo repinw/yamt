@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import 'combine_harness.dart';
 import 'meal_edit_harness.dart';
@@ -145,9 +144,7 @@ void main() {
   });
 
   group('Kombinieren', () {
-    Future<CombineApp> open(WidgetTester tester) async {
-      return pumpCombine(tester);
-    }
+    Future<CombineApp> open(WidgetTester tester) => pumpCombine(tester);
 
     Future<void> type(WidgetTester tester, List<String> states) =>
         combineType(tester, 'reis', states);

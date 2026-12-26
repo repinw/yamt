@@ -322,7 +322,7 @@ void main() {
     _expectAmount('skyr', '1 g');
   });
 
-  testWidgets('K156: 1 onion as the page\'s own food: Kombinieren shows '
+  testWidgets("K156: 1 onion as the page's own food: Kombinieren shows "
       '"Zwiebel" 1 Stück and a tap on the row opens no field', (tester) async {
     final items = [
       stockFood('Zwiebel', id: 'zwiebel', unit: InventoryAmountUnit.piece),

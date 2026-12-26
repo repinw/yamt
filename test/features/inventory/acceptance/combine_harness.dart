@@ -58,7 +58,7 @@ InventoryItem _food(
 /// The app of the Kombinieren tests.
 class CombineApp {
   /// Creates it.
-  const CombineApp(this.container, this.results);
+  const new(this.container, this.results);
 
   /// The providers of the app.
   final ProviderContainer container;

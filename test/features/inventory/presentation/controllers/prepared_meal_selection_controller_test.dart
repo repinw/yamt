@@ -161,11 +161,14 @@ void main() {
     test('deselecting a food drops its amount and keeps the others', () {
       final container = open();
       final entered = {'a': amount(200), 'b': amount(60)};
-      final controller = container.read(
-        preparedMealSelectionControllerProvider.notifier,
-      )..startFrom(anchorItemId: 'a', itemIds: {'a', 'b'}, amounts: entered);
-
-      controller.toggleSelection('b');
+      final controller =
+          container.read(preparedMealSelectionControllerProvider.notifier)
+            ..startFrom(
+              anchorItemId: 'a',
+              itemIds: {'a', 'b'},
+              amounts: entered,
+            )
+            ..toggleSelection('b');
 
       expect(read(container).amounts.keys, ['a']);
       expect(read(container).amounts['a'], same(entered['a']));
@@ -178,15 +181,13 @@ void main() {
 
     test('selecting another food keeps the amounts', () {
       final container = open();
-      final controller =
-          container.read(preparedMealSelectionControllerProvider.notifier)
-            ..startFrom(
-              anchorItemId: 'a',
-              itemIds: {'a'},
-              amounts: {'a': amount(200)},
-            );
-
-      controller.toggleSelection('c');
+      container.read(preparedMealSelectionControllerProvider.notifier)
+        ..startFrom(
+          anchorItemId: 'a',
+          itemIds: {'a'},
+          amounts: {'a': amount(200)},
+        )
+        ..toggleSelection('c');
 
       expect(read(container).amounts.keys, ['a']);
     });
