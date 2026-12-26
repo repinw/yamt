@@ -9,6 +9,7 @@ import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_calculator.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_policy.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
+import 'package:yamt/features/inventory/domain/inventory_plan_pack.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
 /// One food of a meal on the item hub: its eaten nutrients and amount.
@@ -227,6 +228,19 @@ int? defaultMealFoodAmount(InventoryItem item) {
   return math.min(_defaultMealAmount, mealFoodMaxAmount(item));
 }
 
+/// The amount of [item] in stored units that its label counts once in a meal:
+/// 100 g or ml, also of pieces with a piece weight, else one piece. It is how
+/// `preparedMealNutritionFactor` counts.
+double mealFoodLabelAmount(InventoryItem item) {
+  if (item.amountUnit
+      case InventoryAmountUnit.gram || InventoryAmountUnit.milliliter) {
+    return 100;
+  }
+  final piece = item.usesAmountProgress ? item.amountScale : 1;
+  final grams = inventoryStockInConsumedUnit(item, piece)?.amount;
+  return grams == null || grams <= 0 ? piece.toDouble() : piece * 100 / grams;
+}
+
 /// Largest amount of [item] that a meal can take.
 int mealFoodMaxAmount(InventoryItem item, {bool hasOpenStock = false}) {
   if (hasOpenStock) {
@@ -237,20 +251,21 @@ int mealFoodMaxAmount(InventoryItem item, {bool hasOpenStock = false}) {
 
 /// Amount of [item] typed as [text] for a meal, read as the eat page reads
 /// it: grams and milliliters may have a decimal, and the stock takes them
-/// rounded to whole units. Null when [text] is no amount or more than
-/// [mealFoodMaxAmount].
+/// rounded to whole units. Null when [text] is no amount or more than [max],
+/// which is [mealFoodMaxAmount] unless the caller knows what is left.
 int? typedMealFoodAmount(
   InventoryItem item,
   String text, {
   bool hasOpenStock = false,
+  int? max,
 }) {
-  final max = mealFoodMaxAmount(item, hasOpenStock: hasOpenStock);
-  final calculator = InventoryItemEatCalculator(item: item, maxAmount: max);
+  final limit = max ?? mealFoodMaxAmount(item, hasOpenStock: hasOpenStock);
+  final calculator = InventoryItemEatCalculator(item: item, maxAmount: limit);
   final amount = calculator.parseInventoryAmount(text);
   // 37,4 g rounds to the last 37 g but would log more than is there.
   if (amount == null ||
-      amount > max ||
-      (calculator.parseEatenAmount(text) ?? 0) > max) {
+      amount > limit ||
+      (calculator.parseEatenAmount(text) ?? 0) > limit) {
     return null;
   }
   return amount;

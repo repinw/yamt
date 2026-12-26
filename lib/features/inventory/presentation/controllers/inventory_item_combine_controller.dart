@@ -77,10 +77,9 @@ class InventoryItemCombineController extends _$InventoryItemCombineController {
     return true;
   }
 
-  /// Sets the stock amount of the food of [itemId]. The ruler only exists for
-  /// foods counted in grams or milliliters, so the request keeps no portion
-  /// or inedible part.
-  void setAmount(String itemId, int amount) {
+  // Only foods counted in grams or milliliters take an amount, and the
+  // request then keeps no portion or inedible part.
+  void _setAmount(String itemId, int amount) {
     state = [
       for (final pick in state)
         if (pick.item.id != itemId || amount < 1)
@@ -92,7 +91,7 @@ class InventoryItemCombineController extends _$InventoryItemCombineController {
 
   /// Sets the amount of the food of [itemId] to the amount typed as [text].
   /// Returns false and keeps the amount when [text] is no amount the food
-  /// can take, as the ruler cannot go past the stock either.
+  /// can take.
   bool setAmountText(String itemId, String text) {
     final pick = state.where((pick) => pick.item.id == itemId).firstOrNull;
     final amount = pick == null
@@ -105,7 +104,7 @@ class InventoryItemCombineController extends _$InventoryItemCombineController {
     if (amount == null) {
       return false;
     }
-    setAmount(itemId, amount);
+    _setAmount(itemId, amount);
     return true;
   }
 
@@ -124,6 +123,14 @@ class InventoryItemCombineController extends _$InventoryItemCombineController {
       component: InventoryCombinedEatService.componentFor(pick.item, request),
       searchResult: pick.searchResult,
     );
+  }
+
+  /// Puts [pick] back as it was, in place of the food of the same item.
+  void putBack(InventoryCombinePick pick) {
+    state = [
+      for (final current in state)
+        if (current.item.id == pick.item.id) pick else current,
+    ];
   }
 
   /// Removes the food of [itemId].

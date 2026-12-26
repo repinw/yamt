@@ -7,11 +7,11 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_meal_edit_open_rows.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The framed box of the meal editor: the ingredients with a ruler each, the
+/// The framed box of the meal editor: the ingredients with their amounts, the
 /// rows no food fills, and the link that adds more foods from the stock.
 class PreparedMealEditRowsBox extends StatelessWidget {
   /// Creates the box. With [isLocked] the ingredients are fixed: no x, no
-  /// ruler, no link.
+  /// amount field, no link.
   const new({
     required this.rows,
     required this.openRowId,
@@ -29,7 +29,7 @@ class PreparedMealEditRowsBox extends StatelessWidget {
   /// The ingredients.
   final List<PreparedMealEditRow> rows;
 
-  /// The row whose ruler is open.
+  /// The row whose amount field is open.
   final int? openRowId;
 
   /// Whether the ingredients are fixed.
@@ -41,7 +41,7 @@ class PreparedMealEditRowsBox extends StatelessWidget {
   /// The ignored rows.
   final List<String> ignoredRows;
 
-  /// Opens or closes the ruler of the row with this id.
+  /// Opens or closes the amount field of the row with this id.
   final ValueChanged<int> onToggle;
 
   /// Takes the food of the row with this id out.

@@ -42,7 +42,7 @@ Future<PreparedMealEditResult?> showPreparedMealEditPage(
 }
 
 /// Meal editor, drawn like the eat page: picture and name, the ingredients
-/// with a ruler each, the rows no food fills, more foods from the stock, the
+/// with their amounts, the rows no food fills, more foods from the stock, the
 /// portions and the nutrition table of the edited meal.
 ///
 /// Removing an ingredient only takes its food out: its row shows as open
