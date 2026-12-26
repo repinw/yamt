@@ -2,6 +2,7 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
+import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 
 /// Defines prepared meal creation failure reason.
 enum PreparedMealCreationFailureReason {
@@ -146,12 +147,14 @@ extension PreparedMealComponentsChange on PreparedMeal {
   /// This meal with [components] and their nutrition totals, changed at
   /// [updatedAt]. The totals are summed from the components, never patched,
   /// so taking a food out again gives the same totals as before it came in.
+  /// A weight that is only the sum of the ingredients
+  /// ([PreparedMealRules.hasIngredientsSumWeight]) follows them.
   PreparedMeal withComponents(
     List<PreparedMealComponent> components,
     DateTime updatedAt,
   ) {
     final totals = components.nutritionTotals;
-    return copyWith(
+    final changed = copyWith(
       components: components,
       totalKcal: totals.totalKcal,
       totalProtein: totals.totalProtein,
@@ -159,5 +162,9 @@ extension PreparedMealComponentsChange on PreparedMeal {
       totalFat: totals.totalFat,
       updatedAt: updatedAt,
     );
+    // Asked of this meal, whose foods are still the old ones.
+    return hasIngredientsSumWeight
+        ? changed.copyWith(finalNetWeight: changed.ingredientsGrams)
+        : changed;
   }
 }
