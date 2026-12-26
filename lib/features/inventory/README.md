@@ -99,7 +99,8 @@ Other features may consume these public Inventory entry points:
   read, and it lays what it wrote over the list, so a reader never sees a
   stale list. The controller keeps it alive and keeps the undo state of a
   delete. Meals, the cooking mode and receipts still write items beside
-  this queue.
+  this queue; a meal change that moves stock writes them through
+  `MealStockRepository`.
 - `application/prepared_meals.dart`: `preparedMealsProvider`, the one live
   list of the Vorrat meals, the same way: every reader reads it, a retry is
   one `ref.invalidate` of it, and `PreparedMealsController` only writes. It
@@ -273,6 +274,15 @@ Other features may consume these public Inventory entry points:
   deletion of the run through `CookRunRepository.stageDelete`. More than 500
   writes throw before anything is written. Events are create-only, so the server refuses a second finish
   of the same cooking.
+- `data/meal_stock_repository.dart`: `saveStockChange` writes the changed and
+  deleted items and meals and the history events in one batch, so all of it
+  lands or nothing. It goes around the item and meal write queues, throws
+  while signed out or above 500 writes, and only logs a server rejection.
+  `PreparedMealWriter.saveMealsWithStock` works out what changed for create,
+  cooking a Vorlage, edit and its undo, filling a row, unassign, unbundle and
+  discard in the pot. Meal-only writes stay on `PreparedMealRepository`. A
+  share given back grows only the stock; the food keeps its own values
+  (K153).
 - `application/prepared_meal_template_writer.dart`: the one write door for
   cookbook templates. `addFromMeal` adds a cooked meal
   (`PreparedMealTemplateCopy.asTemplate`) for the "Ins Kochbuch" switch and
