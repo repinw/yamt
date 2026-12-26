@@ -9,9 +9,17 @@ import 'package:yamt/features/recipes/application/ingredient_exact_quantity.dart
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// What a tile says: the amount and name of its line ("4 EL Öl"), the weight
-/// under them, `null` where the amount says it already, and the state.
-typedef KochmodusTileTexts = ({String title, String? weight, String? state});
+/// What a tile says: the amount of its line ("4 EL"), `null` where it names
+/// none, the food's name ("Öl"), the weight under them, `null` where the
+/// amount says it already, and the state. `title` is amount and name as one
+/// line ("4 EL Öl"), as a row of "Zutaten" says them.
+typedef KochmodusTileTexts = ({
+  String title,
+  String? amount,
+  String name,
+  String? weight,
+  String? state,
+});
 
 /// The texts of the tile of [line].
 KochmodusTileTexts kochmodusTileTexts(
@@ -19,7 +27,14 @@ KochmodusTileTexts kochmodusTileTexts(
   KochmodusLineView line,
 ) {
   final (:weight, :state) = _weightAndState(l10n, line);
-  return (title: _title(l10n, line), weight: weight, state: state);
+  final (:amount, :name) = _amountAndName(l10n, line);
+  return (
+    title: amount == null ? name : l10n.cookAmountOf(amount, name),
+    amount: amount,
+    name: name,
+    weight: weight,
+    state: state,
+  );
 }
 
 /// The second line of "Wiegen" of [line]: the estimate the cooking counts
@@ -101,14 +116,15 @@ String? _replacedState(AppLocalizations l10n, KochmodusLineView line) {
   return old == null ? null : l10n.kochmodusTileReplacedState(old);
 }
 
-// The amount of the line in this cooking before its food, or the food alone:
-// without an amount, or where the only one is the recipe's rough weight, which
-// stands below.
-String _title(AppLocalizations l10n, KochmodusLineView line) {
+// The amount of the line in this cooking and its food; no amount where it has
+// none, or where the only one is the recipe's rough weight, which stands below.
+({String? amount, String name}) _amountAndName(
+  AppLocalizations l10n,
+  KochmodusLineView line,
+) {
   final (:amount, :name) = kochmodusCardTitle(l10n, line);
-  final food = keepNumbersWithUnits(name);
   final roughOnly = line.approxText && _weighed(line) == null;
-  return amount == null || roughOnly ? food : l10n.cookAmountOf(amount, food);
+  return (amount: roughOnly ? null : amount, name: keepNumbersWithUnits(name));
 }
 
 // What the cook weighed, where the amount is that weight.

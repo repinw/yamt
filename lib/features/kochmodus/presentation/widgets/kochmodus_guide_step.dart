@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
+import 'package:yamt/features/kochmodus/presentation/kochmodus_said_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_guide_index.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_place.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
@@ -18,9 +19,9 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The guide ("Kochhelfer"): "Schritt N von M" with the switch "Schritt |
 /// Zutaten", then the step ([KochmodusStepContent], swiped left and right to
-/// its neighbours) or every ingredient ([KochmodusStepLines]), then timers,
-/// voice and "Zurück" | "Nächster Schritt"; the last step ends with "Fertig ·
-/// Portionieren". "Zurück" on the first step shows the utensils.
+/// its neighbours) or every ingredient ([KochmodusStepLines]), then timers and
+/// one row: microphone, "Zurück", "Nächster Schritt"; the last step ends with
+/// "Fertig · Portionieren". "Zurück" on the first step shows the utensils.
 class KochmodusGuideStep extends StatefulWidget {
   /// Creates the guide of [view] for the cooking of [target].
   const new({
@@ -106,7 +107,14 @@ class _KochmodusGuideStepState extends State<KochmodusGuideStep> {
         ),
         Expanded(
           child: _listOpen
-              ? KochmodusStepLines(target: target, view: view)
+              ? KochmodusStepLines(
+                  target: target,
+                  view: view,
+                  // With this context, not the list's: the list goes when
+                  // another member moves the step while the cook types.
+                  onAdd: () =>
+                      unawaited(KochmodusSaidFlow.type(context, target, view)),
+                )
               : KochmodusStepPager(
                   index: index,
                   count: count,
@@ -124,31 +132,35 @@ class _KochmodusGuideStepState extends State<KochmodusGuideStep> {
           children: [
             if (view.timers.isNotEmpty)
               KochmodusTimerBar(target: target, timers: view.timers),
-            KochmodusVoiceBar(target: target, view: view),
-            KochmodusBackRow(
-              backKey: KochmodusGuideStep.backKey,
-              onBack: () => widget.onGo(
-                index > 0
-                    ? kochmodusCookingPlace(index - 1)
-                    : kochmodusUtensilsPlace,
-              ),
-              main: FilledButton(
-                key: last
-                    ? KochmodusGuideStep.portionKey
-                    : KochmodusGuideStep.nextKey,
-                onPressed: last
-                    ? () => unawaited(
-                        KochmodusActionFlow.run(
-                          context,
-                          target,
-                          (controller) => controller.toPortion(),
-                        ),
-                      )
-                    : () => widget.onGo(kochmodusCookingPlace(index + 1)),
-                style: KochmodusStepFoot.mainButtonStyle(context),
-                child: Text(
-                  last ? l10n.kochmodusToPortion : l10n.kochmodusGuideNext,
-                  textAlign: TextAlign.center,
+            KochmodusVoiceBar(
+              target: target,
+              view: view,
+              row: (microphone) => KochmodusBackRow(
+                leading: microphone,
+                backKey: KochmodusGuideStep.backKey,
+                onBack: () => widget.onGo(
+                  index > 0
+                      ? kochmodusCookingPlace(index - 1)
+                      : kochmodusUtensilsPlace,
+                ),
+                main: FilledButton(
+                  key: last
+                      ? KochmodusGuideStep.portionKey
+                      : KochmodusGuideStep.nextKey,
+                  onPressed: last
+                      ? () => unawaited(
+                          KochmodusActionFlow.run(
+                            context,
+                            target,
+                            (controller) => controller.toPortion(),
+                          ),
+                        )
+                      : () => widget.onGo(kochmodusCookingPlace(index + 1)),
+                  style: KochmodusStepFoot.mainButtonStyle(context),
+                  child: Text(
+                    last ? l10n.kochmodusToPortion : l10n.kochmodusGuideNext,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               ),
             ),

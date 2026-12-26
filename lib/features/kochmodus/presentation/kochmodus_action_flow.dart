@@ -1,21 +1,21 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/features/kochmodus/domain/line_note.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_said_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_timer_controller.dart';
-import 'package:yamt/features/kochmodus/presentation/kochmodus_estimate_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_line_assign_flow.dart';
+import 'package:yamt/features/kochmodus/presentation/kochmodus_line_menu_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_timer_names.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_change_sheet.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_line_menu_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_line_picture.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_texts.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_sheet.dart';
@@ -120,54 +120,36 @@ abstract final class KochmodusActionFlow {
     );
   }
 
-  /// "Wiegen" or "Ändern" of [line]: the sheet stores the grams, takes the
-  /// line out of this cooking ("Weglassen") or stops counting it ("Nicht
-  /// wiegen"). A left-out line comes back with "Doch dazugeben" or with grams,
-  /// and grams make a "nicht gewogen" line an ordinary one.
+  /// "Wiegen" or "Ändern" of [line]: the sheet stores the grams, and its
+  /// "Optionen" lead to the menu of the line (`KochmodusLineMenuFlow`). A
+  /// left-out line comes back with grams, and grams make a "nicht gewogen" line
+  /// an ordinary one.
   static Future<void> weigh(
     BuildContext context,
     KochmodusTarget target,
     KochmodusLineView line,
   ) async {
     final l10n = AppLocalizations.of(context)!;
-    final leftOut = line.settlement is LineIgnored && !line.notCounted;
     final answer = await KochmodusWeighSheet.showLine(
       context,
-      title: line.text,
+      title: splitLineNote(line.text).name,
       sub: kochmodusWeighQuestion(l10n, line),
       line: (
         picture: KochmodusLinePicture(line: line),
-        action: leftOut
-            ? l10n.kochmodusWeighAddBackAction
-            : l10n.kochmodusAssignIgnore,
-        notWeighed: line.notCounted ? null : l10n.kochmodusWeighNotWeighAction,
+        options: (sheet) =>
+            KochmodusLineMenuSheet.show(sheet, line, changeAmount: false),
       ),
     );
     if (answer == null || !context.mounted) return;
-    final grams = answer.typed;
-    if (answer.notWeighed || (grams == null && !leftOut)) {
-      final said = _said(context, target);
-      final app = Navigator.of(context, rootNavigator: true).context;
-      final asked = KochmodusEstimateFlow.toEstimate(
-        ProviderScope.containerOf(context, listen: false)
-            .read(kochmodusControllerProvider(target).notifier)
-            .viewWithoutRest(line.id),
-        line.id,
-      );
-      final stored = await run(
-        context,
-        target,
-        (controller) =>
-            said.leaveOut(controller, line.id, notWeighed: answer.notWeighed),
-      );
-      if (stored && answer.notWeighed && asked != null && app.mounted) {
-        unawaited(KochmodusEstimateFlow.estimate(app, target, asked));
-      }
+    if (answer.choice case final choice?) {
+      await KochmodusLineMenuFlow.choose(context, target, line, choice);
       return;
     }
+    final grams = answer.typed;
+    if (grams == null) return;
     if (line.settlement is LineIgnored) {
       await addBack(context, target, line, weighed: grams);
-    } else if (grams != null) {
+    } else {
       await run(
         context,
         target,

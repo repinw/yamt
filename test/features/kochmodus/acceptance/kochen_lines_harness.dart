@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show ThemeData;
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
@@ -17,8 +18,8 @@ import 'recipe_step_acceptance_harness.dart';
 /// A recipe of the one step "Alles zugeben." that uses every line, and its
 /// cooking: line `line-i` is [lines] at `i`, settled as [settlements] at `i`.
 /// With [mise] the cooking stands at "Mise en place" (stored at the pots),
-/// else at its step.
-Future<void> openLines(
+/// else at its step. Gives the id of the cooking.
+Future<String> openLines(
   WidgetTester tester,
   KochmodusCookingHarness harness, {
   required List<String> lines,
@@ -35,6 +36,10 @@ Future<void> openLines(
   List<StepLines>? stepLines,
   Map<String, String> swaps = const {},
   Map<int, CookRunLine Function(CookRunLine)> edits = const {},
+  Map<int, CookRoughWeight> roughWeights = const {},
+  double width = 800,
+  double? textScale,
+  ThemeData? theme,
 }) async {
   final recipe = assignedRecipe(
     ingredients: lines,
@@ -56,7 +61,12 @@ Future<void> openLines(
     lines: [
       for (var i = 0; i < lines.length; i++)
         (edits[i] ?? (CookRunLine line) => line)(
-          textLine('line-$i', lines[i], settlement: settlements[i]),
+          textLine(
+            'line-$i',
+            lines[i],
+            settlement: settlements[i],
+            roughWeight: roughWeights[i],
+          ),
         ),
     ],
   ).useGuide(on: withGuide).guideTo(0);
@@ -71,5 +81,13 @@ Future<void> openLines(
     run = run.withSwap(key, value);
   }
   await harness.store(tester, run);
-  await harness.pumpRun(tester, run.id, locale: const Locale('de'));
+  await harness.pumpRun(
+    tester,
+    run.id,
+    width: width,
+    textScale: textScale,
+    locale: const Locale('de'),
+    theme: theme,
+  );
+  return run.id;
 }

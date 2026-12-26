@@ -6,11 +6,8 @@ import '../../../helpers/item_icon_finders.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'recipe_step_acceptance_harness.dart';
 
-// "Tipp auf eine Zutat oder sag, was du nimmst. Ohne Wiegen schätzen wir das
-// Gewicht." (K10)
-const _hint =
-    'Tipp auf eine Zutat oder sag, was du nimmst. '
-    'Ohne Wiegen schätzen wir das Gewicht.';
+// The tip line that stood under the tiles until 2026-12-25 (K10, K85).
+const _hint = 'Tipp auf eine Zutat oder sag, was du nimmst.';
 
 void main() {
   late KochmodusCookingHarness harness;
@@ -65,11 +62,7 @@ void main() {
     expect(anyIconIn(find.byKey(tileKey('line-2'))), findsNothing);
     for (final MapEntry(key: id, value: name) in expected.entries) {
       final tile = find.byKey(tileKey(id));
-      expect(
-        find.descendant(of: tile, matching: textExactly(name)),
-        findsOneWidget,
-        reason: '$id amount and name',
-      );
+      expectTitle(tester, tile, name, reason: '$id amount and name');
       expect(
         joined(tester, tile),
         matches(RegExp(r'\d[\d.,]*\s*(g|ml)\b')),
@@ -79,11 +72,10 @@ void main() {
     await close(tester);
   });
 
-  testWidgets('K10: below the tiles reads the tip about tapping or '
-      'saying what you take', (tester) async {
+  testWidgets('K10: below the tiles stands no tip line (K85)', (tester) async {
     await openGuide(tester, harness, assignedRecipe(), 1);
 
-    expect(textExactly(_hint), findsOneWidget);
+    expect(find.textContaining(_hint), findsNothing);
     await close(tester);
   });
 

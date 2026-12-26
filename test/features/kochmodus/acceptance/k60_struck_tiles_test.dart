@@ -43,13 +43,23 @@ void main() {
         theme: AppTheme.light(),
       );
 
-      final title = tester.widget<Text>(
+      // The amount and the name stand in two texts (K10); both are struck
+      // or neither is.
+      final texts = tester.widgetList<Text>(
         find.descendant(
           of: find.byKey(tileKey('line-0')),
-          matching: textExactly(line),
+          matching: find.byType(Text),
         ),
       );
-      expect(title.style!.decoration == TextDecoration.lineThrough, struck);
+      final parts = splitTitle(line);
+      for (final part in [parts.amount, parts.name]) {
+        final text = texts.singleWhere((each) => textOf(each) == part);
+        expect(
+          text.style!.decoration == TextDecoration.lineThrough,
+          struck,
+          reason: '"$part"',
+        );
+      }
       await closePage(tester);
     });
   }

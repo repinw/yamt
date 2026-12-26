@@ -283,19 +283,9 @@ void main() {
       await open(tester, row);
       final tile = tileOf(tester);
 
-      // The amount and the name are one text.
-      expect(
-        find.descendant(of: tile, matching: textExactly(row.title)),
-        findsOneWidget,
-        reason:
-            'the tile reads "${row.title}"; it shows ${textsIn(tester, tile)}',
-      );
-      // Must not: the name alone, a plural formed by the tile.
-      expect(
-        find.descendant(of: tile, matching: textExactly(row.name)),
-        findsNothing,
-        reason: 'the name does not stand alone on the tile',
-      );
+      // The amount and the name stand in two texts, the amount first (K10).
+      expectTitle(tester, tile, row.title);
+      // Must not: a plural formed by the tile (checked below).
       final text = joined(tester, tile);
       expect(text, isNot(contains('Zwiebeln')));
       if (row.weight case final weight?) {
@@ -313,7 +303,10 @@ void main() {
         // left out: no weight, no "wiegen", no "≈".
         final rest = [
           for (final shown in textsIn(tester, tile))
-            if (shown != row.title && shown != row.state) shown,
+            if (shown != splitTitle(row.title).amount &&
+                shown != splitTitle(row.title).name &&
+                shown != row.state)
+              shown,
         ];
         expect(rest, isEmpty, reason: 'nothing else stands on the tile');
       }
@@ -333,11 +326,7 @@ void main() {
     await open(tester, row);
     final tile = tileOf(tester);
 
-    expect(
-      find.descendant(of: tile, matching: textExactly('90 g Zwiebel')),
-      findsOneWidget,
-      reason: 'the tile shows ${textsIn(tester, tile)}',
-    );
+    expectTitle(tester, tile, '90 g Zwiebel');
     final text = joined(tester, tile);
     expect(RegExp(r'90\s*g\b').allMatches(text), hasLength(1));
     expect(text, isNot(contains('≈')));
@@ -402,7 +391,7 @@ void main() {
       of: tile,
       matching: find.byWidgetPredicate(
         (widget) =>
-            widget is RichText && plain(widget.text.toPlainText()) == '2 EL Öl',
+            widget is RichText && plain(widget.text.toPlainText()) == '2 EL',
       ),
     );
     expect(title, findsOneWidget, reason: '${textsIn(tester, tile)}');
@@ -413,7 +402,9 @@ void main() {
         find.descendant(of: tile, matching: find.byType(RichText)),
       ))
         // The picture (its letter) is no text of the tile.
-        if (plain(rich.text.toPlainText()) != '2 EL Öl' &&
+        // The amount "2 EL" is the strong text; the name "Öl" stands with it.
+        if (plain(rich.text.toPlainText()) != '2 EL' &&
+            plain(rich.text.toPlainText()) != 'Öl' &&
             find
                 .ancestor(
                   of: find.byWidget(rich),
@@ -434,6 +425,24 @@ void main() {
         strong?.fontWeight?.value ?? 400,
         greaterThanOrEqualTo(other?.fontWeight?.value ?? 400),
         reason: 'not lighter than the weight or the state',
+      );
+    }
+    final nameStyle = styleOf(
+      tester.widget<RichText>(
+        find.descendant(
+          of: tile,
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is RichText && plain(widget.text.toPlainText()) == 'Öl',
+          ),
+        ),
+      ),
+    );
+    for (final other in others) {
+      expect(
+        nameStyle?.fontSize ?? 0,
+        greaterThanOrEqualTo(other?.fontSize ?? 0),
+        reason: 'the name is not smaller than the weight or the state',
       );
     }
     expect(
@@ -489,10 +498,19 @@ void main() {
         try {
           await open(tester, row, width: 320, textScale: scale);
           final tile = tileOf(tester);
-          final title = paragraphWhere(
-            (words) => words == row.title,
+          final parts = splitTitle(row.title);
+          final name = paragraphWhere(
+            (words) => words == parts.name,
             within: tile,
-            description: 'the amount and name "${row.title}"',
+            description: 'the name "${parts.name}"',
+          );
+          expect(name, findsOneWidget, reason: '${textsIn(tester, tile)}');
+          expectShownInFull(tester, name);
+          expectNotClipped(tester, name, 'the name');
+          final title = paragraphWhere(
+            (words) => words == parts.amount,
+            within: tile,
+            description: 'the amount "${parts.amount}"',
           );
           expect(title, findsOneWidget, reason: '${textsIn(tester, tile)}');
           final raw = tester
@@ -506,11 +524,9 @@ void main() {
                 'number and its unit or word are joined by a no-break '
                 'space in "$raw"',
           );
-          expectPartsOnOneLine(tester, title, [
-            row.title.split(' ').take(2).join(' '),
-          ]);
+          expectPartsOnOneLine(tester, title, [parts.amount]);
           expectShownInFull(tester, title);
-          expectNotClipped(tester, title, 'the amount and name');
+          expectNotClipped(tester, title, 'the amount');
           expectOnlyKnownErrors(errors);
         } finally {
           errors.stop();

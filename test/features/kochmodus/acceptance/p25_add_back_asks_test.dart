@@ -6,6 +6,7 @@ import '../pick_window_keys.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart' show stored;
 import 'kochen_lines_harness.dart';
+import 'line_menu_harness.dart';
 import 'p13_pick_harness.dart';
 import 'recipe_step_acceptance_harness.dart';
 
@@ -44,8 +45,8 @@ void main() {
     await open(tester);
     await tapTile(tester);
 
-    await tester.tap(inSheet(find.text('Doch dazugeben')));
-    await harness.idle(tester);
+    // K81: "Doch dazugeben" stands behind "Optionen".
+    await tapLineEntry(tester, harness, 'Doch dazugeben');
 
     expect(find.byKey(pickSheetKey), findsOneWidget);
     expect(find.byKey(pickWindowKey), findsWidgets);
@@ -58,8 +59,8 @@ void main() {
       'food I chose', (tester) async {
     await open(tester);
     await tapTile(tester);
-    await tester.tap(inSheet(find.text('Doch dazugeben')));
-    await harness.idle(tester);
+    // K81: "Doch dazugeben" stands behind "Optionen".
+    await tapLineEntry(tester, harness, 'Doch dazugeben');
 
     await tester.tap(pickOwn('hack').first);
     await harness.idle(tester);
@@ -73,8 +74,8 @@ void main() {
   testWidgets('K41: closing the window changes nothing', (tester) async {
     await open(tester);
     await tapTile(tester);
-    await tester.tap(inSheet(find.text('Doch dazugeben')));
-    await harness.idle(tester);
+    // K81: "Doch dazugeben" stands behind "Optionen".
+    await tapLineEntry(tester, harness, 'Doch dazugeben');
 
     await tester.tapAt(const Offset(10, 10));
     await harness.idle(tester);

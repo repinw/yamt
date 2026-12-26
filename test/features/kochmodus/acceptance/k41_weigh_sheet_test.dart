@@ -8,6 +8,7 @@ import '../kochmodus_fixtures.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart';
 import 'kochen_lines_harness.dart';
+import 'line_menu_harness.dart';
 import 'recipe_step_acceptance_harness.dart';
 
 // K41: the sheet "Wiegen" says the estimate in the tile's unit, takes the
@@ -65,9 +66,18 @@ void main() {
   final sheet = find.byType(BottomSheet);
   Finder inSheet(Finder finder) => find.descendant(of: sheet, matching: finder);
 
-  Future<void> openSheet(WidgetTester tester, int line) async {
-    await tester.tap(find.byKey(tileKey('line-$line')));
-    await harness.idle(tester);
+  Future<void> openSheet(
+    WidgetTester tester,
+    int line, {
+    bool mise = false,
+  }) async {
+    if (mise) {
+      // On "Bereitlegen" a tile opens its menu; "Menge ändern" opens "Wiegen".
+      await openWeighOnMise(tester, harness, 'line-$line');
+    } else {
+      await tester.tap(find.byKey(tileKey('line-$line')));
+      await harness.idle(tester);
+    }
     expect(sheet, findsOneWidget, reason: 'the sheet "Wiegen" opens');
   }
 
@@ -100,9 +110,14 @@ void main() {
       expect(inSheet(find.byIcon(Icons.backspace_rounded)), findsOneWidget);
       // No key that takes the estimate: "80 g" stands on no key.
       expect(inSheet(textExactly('80 g')), findsNothing);
-      expect(inSheet(find.text('Weglassen')), findsOneWidget);
-      expect(inSheet(find.text('Doch dazugeben')), findsNothing);
-      expect(inSheet(find.text('Nicht wiegen')), findsOneWidget);
+      // K81: the three stand behind "Optionen", the menu from here has no
+      // "Menge ändern".
+      expectOptionsBehindButton();
+      await openWeighOptions(tester, harness);
+      expect(offers('Menge ändern'), isFalse);
+      expect(offers('Nicht wiegen'), isTrue);
+      expect(offers('Weglassen'), isTrue);
+      expect(offers('Doch dazugeben'), isFalse);
     });
 
     for (final (line, text) in [
@@ -178,8 +193,7 @@ void main() {
       await open(tester);
       await openSheet(tester, 0);
 
-      await tester.tap(inSheet(find.text('Weglassen')));
-      await harness.idle(tester);
+      await tapLineEntry(tester, harness, 'Weglassen');
 
       expect(sheet, findsNothing);
       expect(
@@ -197,14 +211,13 @@ void main() {
         '"Weglassen", which brings the line back as it was', (tester) async {
       await open(tester);
       await openSheet(tester, 0);
-      await tester.tap(inSheet(find.text('Weglassen')));
-      await harness.idle(tester);
+      await tapLineEntry(tester, harness, 'Weglassen');
 
       await openSheet(tester, 0);
-      expect(inSheet(find.text('Doch dazugeben')), findsOneWidget);
-      expect(inSheet(find.text('Weglassen')), findsNothing);
-      await tester.tap(inSheet(find.text('Doch dazugeben')));
-      await harness.idle(tester);
+      await openWeighOptions(tester, harness);
+      expect(offers('Doch dazugeben'), isTrue);
+      expect(offers('Weglassen'), isFalse);
+      await tapLineEntry(tester, harness, 'Doch dazugeben');
 
       final line = (await stored(tester, harness)).lineOf('line-0')!;
       expect(line.settlement, isA<LineAssigned>());
@@ -235,7 +248,7 @@ void main() {
       await open(tester, mise: true);
       expect(onMise, findsOneWidget);
 
-      await openSheet(tester, 0);
+      await openSheet(tester, 0, mise: true);
 
       expect(
         inSheet(
@@ -243,7 +256,7 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(inSheet(find.text('Weglassen')), findsOneWidget);
+      expectOptionsBehindButton();
     });
 
     testWidgets('K41: the same sheet opens from "Wiegen" in the view '

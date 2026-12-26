@@ -18,7 +18,9 @@ import 'package:yamt/features/kitchen_utensils/application/kitchen_utensil_list_
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/features/kochmodus/application/cook_recipe_source.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_finish_service.dart';
+import 'package:yamt/features/kochmodus/application/cook_run_start_service.dart';
 import 'package:yamt/features/kochmodus/application/cook_takes.dart';
+import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_run_edits.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_view_builder.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
@@ -46,16 +48,6 @@ class KochmodusSources {
   bool _versionGone = false;
   // The Fassungen this page asked the step assignment for.
   final _asked = <String>{};
-
-  /// The recipe the page cooks, as its Fassung [version] has it when there is
-  /// one; `null` without a recipe.
-  PreparedMeal? get recipe => _recipe;
-
-  /// The Fassung the page cooks, `null` for the Original and a deleted one.
-  RecipeVersion? get version => _version;
-
-  /// The places of the lines that "Wie letztes Mal" leaves out.
-  Set<int> get omitted => _lastTime?.omitted ?? const {};
 
   /// Watches every source of [target] through the page's [ref]. [shown] is the
   /// run the page shows, `null` before there is one.
@@ -185,6 +177,17 @@ class KochmodusSources {
   // The household's runs but [run].
   Iterable<CookRun> _others(CookRun run) =>
       runs.where((other) => other.id != run.id);
+
+  /// The run a page of [target] starts from ([kochmodusDraft]): the recipe as
+  /// its Fassung has it, without the lines that "Wie letztes Mal" leaves out.
+  CookRun? draft(KochmodusTarget target, CookRunStartService start) =>
+      kochmodusDraft(
+        target,
+        _recipe,
+        _version,
+        start,
+        omitted: _lastTime?.omitted ?? const {},
+      );
 
   /// [run] with [lineId] taking from [itemIds] (`refillKochmodusTakes`).
   CookRun refillTakes(

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_haptic_feedback.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_place.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -48,11 +49,12 @@ class KochmodusPlaceBar extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
+      // Below, the touch areas of the places are gap enough.
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
-        AppSpacing.xs,
+        AppSpacing.xxs,
         AppSpacing.xl,
-        AppSpacing.xs,
+        0,
       ),
       child: Row(
         spacing: AppSpacing.xs,
@@ -140,40 +142,56 @@ class _PlaceState extends State<_Place> {
         ? (colors.card, colors.ink, colors.card)
         : (colors.paper, colors.muted, colors.rule);
     final faded = widget.onTap == null;
+    final label = Theme.of(context).textTheme.labelMedium;
     return MergeSemantics(
       child: Semantics(
         button: true,
         selected: widget.current,
         enabled: !faded,
-        child: Material(
-          color: fill,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            side: BorderSide(color: edge),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: AppInkWell(
-            onTap: widget.onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                minWidth: AppGraphit.buttonHeight,
-                minHeight: AppGraphit.buttonHeight,
+        // The place looks lower than its touch area: a tap just above or
+        // below it counts too.
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: AppHapticFeedback.wrap(widget.onTap),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical:
+                  (kMinInteractiveDimension - AppGraphit.compactHeight) / 2,
+            ),
+            child: Material(
+              color: fill,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(AppRadius.md),
+                side: BorderSide(color: edge),
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.md,
-                  vertical: AppSpacing.xs,
-                ),
-                child: Center(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Text(
-                    widget.label,
-                    semanticsLabel: widget.spoken,
-                    style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                      color: faded
-                          ? ink.withValues(alpha: AppOpacities.disabledContent)
-                          : ink,
+              clipBehavior: Clip.antiAlias,
+              child: AppInkWell(
+                onTap: widget.onTap,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    minWidth: AppGraphit.buttonHeight,
+                    minHeight: AppGraphit.compactHeight,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                      vertical: AppSpacing.tight,
+                    ),
+                    child: Center(
+                      widthFactor: 1,
+                      heightFactor: 1,
+                      child: Text(
+                        widget.label,
+                        semanticsLabel: widget.spoken,
+                        style: label?.copyWith(
+                          color: faded
+                              ? ink.withValues(
+                                  alpha: AppOpacities.disabledContent,
+                                )
+                              : ink,
+                        ),
+                      ),
                     ),
                   ),
                 ),

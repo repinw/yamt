@@ -7,7 +7,12 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.
 /// the drawn icon of the line's food ([RecipeLinePicture]).
 class KochmodusLinePicture extends StatelessWidget {
   /// Creates the picture of [line].
-  const new({required this.line, this.size = AppGraphit.rowTile, super.key});
+  const new({
+    required this.line,
+    this.size = AppGraphit.rowTile,
+    this.fillsFrame = false,
+    super.key,
+  });
 
   /// The line.
   final KochmodusLineView line;
@@ -15,11 +20,15 @@ class KochmodusLinePicture extends StatelessWidget {
   /// Edge length of the picture.
   final double size;
 
+  /// Passed on to [RecipeLinePicture.fillsFrame].
+  final bool fillsFrame;
+
   @override
   Widget build(BuildContext context) => RecipeLinePicture(
     line: line.namedText,
     icon: line.icon,
     chosen: line.pictureItem,
     size: size,
+    fillsFrame: fillsFrame,
   );
 }

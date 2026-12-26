@@ -13,6 +13,7 @@ import '../pick_window_keys.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart';
 import 'kochen_lines_harness.dart';
+import 'line_menu_harness.dart';
 import 'p13_pick_harness.dart' show PickSeams, pickOwn, pickSearchOverrides;
 import 'recipe_step_acceptance_harness.dart';
 
@@ -78,6 +79,11 @@ void main() {
   Finder tile(int i) => find.byKey(tileKey('line-$i'));
 
   Future<void> tapInSheet(WidgetTester tester, String text) async {
+    // These three stand behind "Optionen" (K80, K81), not under the keypad.
+    if (const ['Nicht wiegen', 'Weglassen', 'Doch dazugeben'].contains(text)) {
+      await tapLineEntry(tester, harness, text);
+      return;
+    }
     expect(inSheet(find.text(text)), findsOneWidget, reason: '"$text"');
     await tester.tap(inSheet(find.text(text)));
     await harness.idle(tester);
@@ -94,7 +100,12 @@ void main() {
     expect(text, isNot(contains('wiegen')));
     // K40, P28 (2026-12-26, "abziehen"): the kept pick takes the line's need,
     // 2 TL at 5 g to the spoon.
-    expect(text, contains('nicht gewogen · ≈ 10 g'));
+    // K88: one line with the dot, or "nicht gewogen" over "≈ 10 g".
+    expect(
+      RegExp(r'nicht gewogen( ·)?\s≈ 10 g').hasMatch(text),
+      isTrue,
+      reason: text,
+    );
   }
 
   group('K41: "Nicht wiegen" in the sheet', () {
@@ -103,7 +114,7 @@ void main() {
       await open(tester);
       await tester.tap(tile(0));
       await harness.idle(tester);
-      expect(inSheet(find.text('Weglassen')), findsOneWidget);
+      expectOptionsBehindButton();
 
       await tapInSheet(tester, 'Nicht wiegen');
 
@@ -112,17 +123,19 @@ void main() {
       await expectNotWeighed(tester);
     });
 
-    testWidgets('K41: on "Mise en place": "Nicht wiegen" does the same', (
-      tester,
-    ) async {
+    testWidgets('K80: on "Bereitlegen": "Nicht wiegen" in the menu of the '
+        'line does the same, and the tile says "nicht gewogen" too (K78, '
+        'P43)', (tester) async {
       await open(tester, mise: true);
-      await tester.tap(tile(0));
-      await harness.idle(tester);
+      await openLineMenuOnMise(tester, harness, 'line-0');
 
-      await tapInSheet(tester, 'Nicht wiegen');
+      await tapLineEntry(tester, harness, 'Nicht wiegen');
 
       expect(sheet, findsNothing);
-      expectNotCountedTile(tester);
+      final text = joined(tester, prepTile(0));
+      expect(text, contains('Paprikapulver'));
+      expect(text, contains('nicht gewogen'));
+      expect(text, isNot(contains('wiegen')));
       await expectNotWeighed(tester);
     });
 
@@ -178,8 +191,10 @@ void main() {
         inSheet(textExactly('Wie viel hast du genommen?')),
         findsOneWidget,
       );
-      expect(inSheet(find.text('Weglassen')), findsOneWidget);
-      expect(inSheet(find.text('Nicht wiegen')), findsNothing);
+      expectOptionsBehindButton();
+      await openWeighOptions(tester, harness);
+      expect(offers('Weglassen'), isTrue);
+      expect(offers('Nicht wiegen'), isFalse);
     });
 
     testWidgets('K41: the sheet of "Salz", which does not count by itself, '
@@ -192,8 +207,10 @@ void main() {
         inSheet(textExactly('Wie viel hast du genommen?')),
         findsOneWidget,
       );
-      expect(inSheet(find.text('Weglassen')), findsOneWidget);
-      expect(inSheet(find.text('Nicht wiegen')), findsNothing);
+      expectOptionsBehindButton();
+      await openWeighOptions(tester, harness);
+      expect(offers('Weglassen'), isTrue);
+      expect(offers('Nicht wiegen'), isFalse);
     });
 
     testWidgets('K41: a weight typed on that sheet makes the line count again '

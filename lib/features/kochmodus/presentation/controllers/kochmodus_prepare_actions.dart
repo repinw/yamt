@@ -34,10 +34,12 @@ extension KochmodusPrepareActions on KochmodusController {
   /// stays "nicht gewogen". Does nothing and returns `false` when the line no
   /// longer waits for it (`kochmodusAwaitsEstimate`); also when the write
   /// failed. The caller then takes the food out of the Vorrat again.
+  /// [onLanding] hears of the line as it is to be stored with the estimate.
   Future<bool> assignEstimate(
     String lineId,
     InventoryItem found, {
     required int portions,
+    void Function(CookRunLine line)? onLanding,
   }) async {
     var applied = false;
     final done = await change((run) {
@@ -50,7 +52,9 @@ extension KochmodusPrepareActions on KochmodusController {
             ItemTake(itemId: found.id, amount: max(1, scaled.round())),
           ])
           .withEstimateNotWeighed(lineId);
-      return refillTakes(next, lineId, [found.id], found: found);
+      final landed = refillTakes(next, lineId, [found.id], found: found);
+      onLanding?.call(landed.lineOf(lineId)!);
+      return landed;
     });
     return done && applied;
   }

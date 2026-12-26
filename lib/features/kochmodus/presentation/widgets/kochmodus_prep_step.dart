@@ -4,8 +4,8 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_place.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_prep_tiles.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_foot.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_tiles.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// "Mise en place": one tile per line of the cooking, every step of the
@@ -56,7 +56,7 @@ class KochmodusPrepStep extends StatelessWidget {
               ),
               if (view.lines.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xl),
-                KochmodusStepTiles(target: target, lines: view.lines),
+                KochmodusPrepTiles(target: target, lines: view.lines),
               ],
               if (view.run.steps.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.xl),

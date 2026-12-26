@@ -9152,8 +9152,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get kochmodusStepTilesTip =>
-      'Tap an ingredient or say what you take. Without weighing, we estimate the weight.';
+  String get kochmodusAddLine => 'Add ingredient';
 
   @override
   String get kochmodusTileWeighState => 'weigh';
@@ -9170,6 +9169,47 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get kochmodusRemoveLine => 'Remove';
+
+  @override
+  String get kochmodusLineOptions => 'Options';
+
+  @override
+  String kochmodusLineInRecipe(String amount) {
+    return 'In the recipe $amount';
+  }
+
+  @override
+  String get kochmodusLineChangeAmountNote => 'Weigh it or type it in';
+
+  @override
+  String get kochmodusLineNotWeighNote => 'We estimate the weight';
+
+  @override
+  String get kochmodusLineWeighAgain => 'Weigh after all';
+
+  @override
+  String get kochmodusLineWeighAgainNote => 'Back to how it was';
+
+  @override
+  String get kochmodusLineLeaveOutNote => 'Doesn’t go in';
+
+  @override
+  String get kochmodusLineAddBackNote => 'Goes back in';
+
+  @override
+  String kochmodusLineReadySemantics(String line) {
+    return '$line, ready';
+  }
+
+  @override
+  String kochmodusLineNotReadySemantics(String line) {
+    return '$line, not ready';
+  }
+
+  @override
+  String kochmodusLineOptionsSemantics(String line) {
+    return '$line, options';
+  }
 
   @override
   String kochmodusLineRemoved(String line) {

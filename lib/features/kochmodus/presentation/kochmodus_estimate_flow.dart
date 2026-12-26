@@ -14,6 +14,7 @@ import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_contr
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_pick_list.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_prepare_actions.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_run_edits.dart';
+import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_said_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_pick_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
@@ -36,13 +37,15 @@ typedef KochmodusEstimateAsk = ({KochmodusLineView line, int portions});
 abstract final class KochmodusEstimateFlow {
   const new _();
 
-  /// "Nicht wiegen" of the line [lineId] of the cooking of [target]: stores it
-  /// and starts its estimate. Returns whether it was stored.
+  /// "Nicht wiegen" of the line [lineId] of the cooking of [target]: stores it,
+  /// with [store] where the page keeps more of it, and starts its estimate.
+  /// Returns whether it was stored.
   static Future<bool> notWeigh(
     BuildContext context,
     KochmodusTarget target,
-    String lineId,
-  ) async {
+    String lineId, {
+    Future<bool> Function(KochmodusController controller)? store,
+  }) async {
     // The card moves on and the sheet closes; the app's own context stays.
     final app = Navigator.of(context, rootNavigator: true).context;
     final asked = toEstimate(
@@ -54,7 +57,7 @@ abstract final class KochmodusEstimateFlow {
     final stored = await KochmodusActionFlow.run(
       context,
       target,
-      (controller) => controller.notWeigh(lineId),
+      store ?? (controller) => controller.notWeigh(lineId),
     );
     if (stored && asked != null && app.mounted) {
       unawaited(estimate(app, target, asked));
@@ -148,9 +151,17 @@ abstract final class KochmodusEstimateFlow {
       );
       final item = added.item;
       if (item == null) return;
+      final said = container.read(
+        kochmodusSaidControllerProvider(target).notifier,
+      );
       final taken = await container
           .read(provider.notifier)
-          .assignEstimate(asked.line.id, item, portions: ask.portions);
+          .assignEstimate(
+            asked.line.id,
+            item,
+            portions: ask.portions,
+            onLanding: (line) => said.estimateLands(asked.line.id, line),
+          );
       if (!taken) {
         await PreparedMealPendingFoodFlow.remove(container, item.id);
       }

@@ -2639,6 +2639,9 @@ nicht mit" and the line counted in no nutrition; now it counts with its
 estimate ("≈") and reads "nicht gewogen". No line starts this way by
 itself any more (Salz, Pfeffer, Zucker, Wasser and a Prise start open,
 P31 retired).
+Changed 2026-12-26 (P28, user "abziehen"): a line on a food I chose keeps
+it with "Nicht wiegen" and takes what it needs from it; "takes nothing
+from the Vorrat" above holds only for a line without such a food.
 And: "Doch wiegen" in the menu of "Bereitlegen" and in "Optionen" of
 "Wiegen" takes "Nicht wiegen" back (K80, K81).
 Must not: the line listed anywhere as still to weigh.
@@ -3437,34 +3440,54 @@ is on "Nicht wiegen" (user 2026-12-25: "wenn man ein mal nicht wiegenb
 nimmt,. dann kann man es nicht rückgäng machen bzw es steht nicht mehr
 wie viel geraten wird"; the words "Doch wiegen" and "Wieder wie vorher":
 proposal 2026-12-25, user may object):
+What "Nicht wiegen" does to the line's food is P28's (user 2026-12-26,
+"abziehen"): with a food I chose, the line keeps it and takes what it
+needs from it; without one, it gets the estimated food of P43.
 "Doch wiegen" brings the line back as it was before "Nicht wiegen": its
-food, its taken weight or estimate, its swap, and its rest on the shopping
-list. The estimated food of "Nicht wiegen" goes and leaves nothing in the
-Vorrat; this holds after the estimate has landed and while it is on its
-way, and then the late estimate is dropped, as P43 says for another
-answer (caller 2026-12-26, following what the app does now; proposal
-2026-12-26, user may object):
+food, its taken weight or estimate, its amount, its swap, what is held of
+each pack, and its rest on the shopping list; the deduction of P28 is
+taken back. The estimated food of a line without a food I chose goes and
+leaves nothing in the Vorrat; this holds after the estimate has landed
+and while it is on its way, and then the late estimate is dropped, as P43
+says for another answer (caller 2026-12-26, following what the app does
+now; proposal 2026-12-26, user may object). While the page still knows
+how the line was:
 | Before "Nicht wiegen" the line had                    | After "Doch wiegen"                                  |
 | ----------------------------------------------------- | ---------------------------------------------------- |
-| its Vorrat item and the estimate "≈ 26 g", "wiegen"   | the same item, "≈ 26 g", "wiegen"                    |
-| its Vorrat item, weighed "120 g"                      | the same item, "120 g"                               |
+| "2 TL Paprikapulver" on my 100 g jar, "≈ 6 g", "wiegen", 6 g held | my jar, "≈ 6 g", "wiegen"; 6 g held, 94 g stay after cooking |
+| "1 Stange/n Lauch" on my 500 g pack, weighed "120 g"  | my pack, "120 g"; 120 g held, not the estimate that "Nicht wiegen" took; 380 g stay after cooking |
+| "400 g Rinderhackfleisch" on my two packs of 250 g, 250 g and 150 g held | both packs, "400 g"; again 250 g and 150 g held |
+| "2 TL Paprikapulver" on my 100 g jar, 6 g held, and the line "1 TL Paprikapulver" of the same cooking on the same jar, 3 g held | my jar, 6 g held for this line; the other line keeps its 3 g and its amount, unchanged; 91 g stay after cooking |
 | a swap to "Chinakohl" (K52)                           | still "Chinakohl", "statt Spitzkohl"                 |
 | 200 g of its amount on the shopping list (P30)        | the 200 g on the shopping list again                 |
 | no answer yet (open), e.g. answered "Nicht wiegen" in "Vorbereiten" | "Welches nimmst du?" opens at once on the same page; the app never picks; closing it without a pick leaves the line "nicht gewogen"; the line never becomes open, so I stay in the step (proposal 2026-12-26, user may object) |
-| any of these, the estimate already landed ("nicht gewogen · ≈ 5 g") | as before; the estimated food leaves nothing in the Vorrat |
-| any of these, the estimate still on its way           | as before; the late estimate is dropped              |
-| any of these, but the cooking page was closed and opened since, or the line changed since, here or on another phone, or the portions of the cooking changed since "Nicht wiegen" (also when changed back) | "Welches nimmst du?" opens; the app never picks; closing it without a pick leaves the line "nicht gewogen"; the old amount and the old rest on the shopping list do not come back |
-The portions in the last row: review 2026-12-26; proposal 2026-12-26,
-user may object.
+| no food I chose, the estimate already landed ("nicht gewogen · ≈ 5 g") | as before; the estimated food leaves nothing in the Vorrat |
+| no food I chose, the estimate still on its way        | as before; the late estimate is dropped              |
+And: where the page no longer knows how the line was (the cooking page was
+closed and opened since, the portions of the cooking changed since "Nicht
+wiegen", also when changed back, or the line changed since, here or on
+another phone), "Doch wiegen" goes by the food the line has now. A line
+with a food I chose comes back with that food without asking and reads
+"wiegen" with its estimate for the present amount and portions, not
+"nicht gewogen"; an earlier weight and an old rest on the shopping list do
+not come back. "Welches nimmst du?" opens only when the line has no food I
+chose (it was open, or has only the app's estimate, or none). Source:
+caller 2026-12-26; proposal 2026-12-26, user may object; the portions:
+review 2026-12-26.
+| The line now                                          | After "Doch wiegen"                                  |
+| ----------------------------------------------------- | ---------------------------------------------------- |
+| "2 TL Paprikapulver", "nicht gewogen" on my 100 g jar; weighed 5 g before "Nicht wiegen"; page closed and opened since | no question; my jar, "≈ 6 g", "wiegen"; the 5 g do not come back |
+| the same, the portions doubled since                  | no question; my jar, "≈ 12 g", "wiegen"              |
+| "400 g Rinderhackfleisch", "nicht gewogen" on my 250 g pack; 150 g on the shopping list before "Nicht wiegen"; page closed and opened since | no question; my pack, "wiegen" with its estimate for 400 g; the 150 g do not come back to the shopping list |
+| "Salz", "nicht gewogen" with only the estimated food of P43, or with none; it was open before, or its pick had "Gewicht fehlt" and went with "Nicht wiegen" (P28, "1 Handvoll Nüsse") | "Welches nimmst du?" opens; the app never picks; closing it without a pick leaves the line "nicht gewogen"; no old amount or shopping rest comes back |
 And: when removing the estimated food of "Nicht wiegen" fails, it does
 not stay in the Vorrat: finishing or discarding the cooking still
 deletes it (review 2026-12-26; proposal 2026-12-26, user may object).
 And: a line that was "nicht gewogen", then "Weglassen", then "Doch
-dazugeben" is "nicht gewogen" again, as today.
+dazugeben" is "nicht gewogen" again, as today, with the food it had: my
+jar stays my jar and takes what it needs again (P28).
 And: a left-out line keeps "Nicht wiegen" and "Doch dazugeben"; it shows
 no "Doch wiegen".
-And: whether "Nicht wiegen" takes from a food already chosen stays as
-P43, P19 and P28 say; this criterion adds nothing to it.
 And: a screen reader reads the text as a button that opens the options,
 e.g. "250 g Hörnchennudeln, Optionen".
 And: a tap on the text of a left-out line opens its menu too.

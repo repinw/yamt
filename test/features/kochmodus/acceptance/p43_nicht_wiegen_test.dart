@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
@@ -8,6 +7,7 @@ import '../kochmodus_fixtures.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart';
 import 'kochen_lines_harness.dart';
+import 'line_menu_harness.dart';
 import 'p13_pick_fixtures.dart';
 import 'p43_harness.dart';
 import 'recipe_step_acceptance_harness.dart';
@@ -299,13 +299,8 @@ void main() {
       await tester.tap(find.byKey(tileKey('line-0')));
       await harness.idle(tester);
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(BottomSheet),
-          matching: find.text('Nicht wiegen'),
-        ),
-      );
-      await harness.idle(tester);
+      // K81: "Nicht wiegen" stands behind "Optionen" of the sheet "Wiegen".
+      await tapLineEntry(tester, harness, 'Nicht wiegen');
 
       final text = joined(tester, find.byKey(tileKey('line-0')));
       expect(text, contains('nicht gewogen'));

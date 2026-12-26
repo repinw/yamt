@@ -1,9 +1,11 @@
 import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/text_measure.dart';
+import 'package:yamt/core/widgets/app_haptic_feedback.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -58,12 +60,7 @@ class KochmodusViewSwitch extends StatelessWidget {
         )
         .ceilToDouble();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.xs,
-        AppSpacing.xl,
-        AppSpacing.xs,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
       child: Wrap(
         alignment: WrapAlignment.spaceBetween,
         crossAxisAlignment: WrapCrossAlignment.center,
@@ -74,30 +71,37 @@ class KochmodusViewSwitch extends StatelessWidget {
             constraints: BoxConstraints(minWidth: width),
             child: Text(listOpen ? counted : progress, style: style),
           ),
-          Material(
-            type: MaterialType.transparency,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              side: BorderSide(color: colors.rule),
-            ),
-            clipBehavior: Clip.antiAlias,
-            // The halves stand under each other where large text needs it.
-            child: Wrap(
-              children: [
-                _Half(
-                  key: stepKey,
-                  label: l10n.kochmodusViewStep,
-                  chosen: !listOpen,
-                  onTap: () => onChanged(false),
+          // The frame is lower than the halves' touch areas.
+          Stack(
+            children: [
+              Positioned.fill(
+                top: _Half.inset,
+                bottom: _Half.inset,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    border: Border.all(color: colors.rule),
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
                 ),
-                _Half(
-                  key: ingredientsKey,
-                  label: l10n.cookingIngredientsTitle,
-                  chosen: listOpen,
-                  onTap: () => onChanged(true),
-                ),
-              ],
-            ),
+              ),
+              // The halves stand under each other where large text needs it.
+              Wrap(
+                children: [
+                  _Half(
+                    key: stepKey,
+                    label: l10n.kochmodusViewStep,
+                    chosen: !listOpen,
+                    onTap: () => onChanged(false),
+                  ),
+                  _Half(
+                    key: ingredientsKey,
+                    label: l10n.cookingIngredientsTitle,
+                    chosen: listOpen,
+                    onTap: () => onChanged(true),
+                  ),
+                ],
+              ),
+            ],
           ),
         ],
       ),
@@ -117,6 +121,10 @@ class _Half extends StatelessWidget {
   final bool chosen;
   final VoidCallback onTap;
 
+  // What the touch area of a half stands over and under the frame.
+  static const double inset =
+      (kMinInteractiveDimension - AppGraphit.compactHeight) / 2;
+
   @override
   Widget build(BuildContext context) {
     final colors = FoodLabelColors.of(context);
@@ -124,30 +132,47 @@ class _Half extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: chosen,
-        child: AppInkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          // The light part lies inside the frame; the frame is tapped too.
+        // The frame is lower than the touch area: a tap just above or below
+        // it counts too.
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          excludeFromSemantics: true,
+          onTap: AppHapticFeedback.wrap(onTap),
           child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.tight),
+            padding: const EdgeInsets.symmetric(vertical: inset),
+            // Keeps the press highlight inside the frame.
             child: Material(
-              color: chosen ? colors.ink : Colors.transparent,
-              borderRadius: BorderRadius.circular(AppRadius.sm),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  minHeight: kMinInteractiveDimension - AppSpacing.tight * 2,
-                ),
+              type: MaterialType.transparency,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              clipBehavior: Clip.antiAlias,
+              child: AppInkWell(
+                onTap: onTap,
+                // The light part lies inside the frame.
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                  ),
-                  child: Center(
-                    widthFactor: 1,
-                    heightFactor: 1,
-                    child: Text(
-                      label,
-                      style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                        color: chosen ? colors.paper : colors.muted,
+                  padding: const EdgeInsets.all(AppSpacing.xxs),
+                  child: Material(
+                    color: chosen ? colors.ink : Colors.transparent,
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        minHeight:
+                            AppGraphit.compactHeight - AppSpacing.xxs * 2,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSpacing.md,
+                        ),
+                        child: Center(
+                          widthFactor: 1,
+                          heightFactor: 1,
+                          child: Text(
+                            label,
+                            style: Theme.of(context).textTheme.labelMedium
+                                ?.copyWith(
+                                  color: chosen ? colors.paper : colors.muted,
+                                ),
+                          ),
+                        ),
                       ),
                     ),
                   ),

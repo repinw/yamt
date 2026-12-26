@@ -5,11 +5,9 @@
 // makes every text wider than a phone shows it.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_tiles.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/look_text_checks.dart';
@@ -89,13 +87,11 @@ void main() {
     ) async {
       await open(tester, line, food, grams: grams);
 
-      expect(
-        find.descendant(of: tile(), matching: textExactly(title)),
-        findsOneWidget,
-        reason: 'the tile shows ${textsIn(tester, tile())}',
-      );
+      expectTitle(tester, tile(), title);
+      final parts = splitTitle(title);
       expect(textsIn(tester, tile()), [
-        title,
+        parts.amount,
+        parts.name,
       ], reason: 'no weight line under "$title"');
       await closePage(tester);
     });
@@ -107,9 +103,9 @@ void main() {
     await open(tester, '1000 g Mehl', 'Mehl', grams: 1000);
 
     final texts = textsIn(tester, tile());
-    expect(texts, hasLength(1), reason: 'the tile shows $texts');
-    expect(texts.single, anyOf(startsWith('1000 g'), startsWith('1 kg')));
-    expect(texts.single, endsWith('Mehl'));
+    expect(texts, hasLength(2), reason: 'the tile shows $texts');
+    expect(texts.first, anyOf('1000 g', '1 kg'));
+    expect(texts.last, 'Mehl');
     await closePage(tester);
   });
 
@@ -117,11 +113,7 @@ void main() {
       'weight under it', (tester) async {
     await open(tester, '1 Zwiebel', 'Zwiebel', grams: 90, weighed: 90);
 
-    expect(
-      find.descendant(of: tile(), matching: textExactly('90 g Zwiebel')),
-      findsOneWidget,
-      reason: 'the tile shows ${textsIn(tester, tile())}',
-    );
+    expectTitle(tester, tile(), '90 g Zwiebel');
     expect(
       textsIn(tester, tile()).where((text) => text.contains('90')),
       hasLength(1),
@@ -135,11 +127,7 @@ void main() {
       'number', (tester) async {
     await open(tester, '3 Zwiebel', 'Zwiebel', grams: 3);
 
-    expect(
-      find.descendant(of: tile(), matching: textExactly('3 Zwiebel')),
-      findsOneWidget,
-      reason: 'the tile shows ${textsIn(tester, tile())}',
-    );
+    expectTitle(tester, tile(), '3 Zwiebel');
     expect(
       find.descendant(of: tile(), matching: textExactly('≈ 3 g')),
       findsOneWidget,
@@ -153,10 +141,7 @@ void main() {
   testWidgets('K10: a piece amount keeps its weight', (tester) async {
     await open(tester, '2 Zwiebel', 'Zwiebel', grams: 160);
 
-    expect(
-      find.descendant(of: tile(), matching: textExactly('2 Zwiebel')),
-      findsOneWidget,
-    );
+    expectTitle(tester, tile(), '2 Zwiebel');
     expect(
       find.descendant(of: tile(), matching: textExactly('≈ 160 g')),
       findsOneWidget,
@@ -169,11 +154,7 @@ void main() {
       "amount's number", (tester) async {
     await open(tester, '2 EL Öl', 'Öl', estimates: const {'2 EL Öl': 2});
 
-    expect(
-      find.descendant(of: tile(), matching: textExactly('2 EL Öl')),
-      findsOneWidget,
-      reason: 'the tile shows ${textsIn(tester, tile())}',
-    );
+    expectTitle(tester, tile(), '2 EL Öl');
     expect(joined(tester, tile()), contains('≈ 2 g'));
     await closePage(tester);
   });
@@ -181,22 +162,19 @@ void main() {
   testWidgets('K10: "1 Prise Salz" keeps its amount', (tester) async {
     await open(tester, '1 Prise Salz', 'Salz');
 
+    expectTitle(tester, tile(), '1 Prise Salz');
     expect(
-      find.descendant(of: tile(), matching: textExactly('1 Prise Salz')),
-      findsOneWidget,
-      reason: 'the tile shows ${textsIn(tester, tile())}',
-    );
-    expect(
-      find.descendant(of: tile(), matching: textExactly('Salz')),
-      findsNothing,
-      reason: 'the name does not stand alone',
+      textsIn(tester, tile()).where((text) => text.contains('Prise')),
+      hasLength(1),
+      reason: 'the old text is not the name: ${textsIn(tester, tile())}',
     );
     await closePage(tester);
   });
 
   // A long food name.
   for (final scale in [1.0, 1.3, 2.0]) {
-    testWidgets('K10: "Kichererbsennudeln" widens the tile and is not cut at '
+    testWidgets('K10, K78: "Kichererbsennudeln" shrinks to the column and is '
+        'not cut at '
         'text scale $scale', (tester) async {
       final errors = FlutterErrorLog();
       try {
@@ -230,17 +208,24 @@ void main() {
         expectShownInFull(tester, title);
         expectNotClipped(tester, title, 'the amount and name');
 
-        // The tile is wider than its column where the word needs it, and
-        // stays inside the tiles.
+        // K78: the column keeps its width, the word shrinks (it no longer
+        // widens the tile), and the tile stays inside the tiles.
         final tiles = tester.getSize(find.byType(KochmodusStepTiles)).width;
-        final columns = scale > kochmodusLargeText
-            ? AppGraphit.stepTileColumnsLargeText
-            : AppGraphit.stepTileColumns;
+        final columns = stepColumns(scale);
         final share = (tiles - AppSpacing.xs * (columns - 1)) / columns;
         expect(
           tester.getSize(tile()).width,
-          greaterThan(share + 0.5),
-          reason: 'the long name widens the tile',
+          closeTo(share, 0.5),
+          reason: 'the long name does not widen the tile',
+        );
+        final word = tester.getRect(title);
+        expect(
+          word.left,
+          greaterThanOrEqualTo(tester.getRect(tile()).left - 0.5),
+        );
+        expect(
+          word.right,
+          lessThanOrEqualTo(tester.getRect(tile()).right + 0.5),
         );
         expect(
           tester.getRect(tile()).right,

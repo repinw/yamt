@@ -8241,9 +8241,9 @@
       }
     }
   },
-  "kochmodusStepTilesTip": "Tap an ingredient or say what you take. Without weighing, we estimate the weight.",
-  "@kochmodusStepTilesTip": {
-    "description": "Tip under the ingredient tiles of a cooking step."
+  "kochmodusAddLine": "Add ingredient",
+  "@kochmodusAddLine": {
+    "description": "First row of the ingredients view of a cooking step; opens the typing sheet to add an ingredient."
   },
   "kochmodusTileWeighState": "weigh",
   "@kochmodusTileWeighState": {
@@ -8270,6 +8270,70 @@
   "kochmodusRemoveLine": "Remove",
   "@kochmodusRemoveLine": {
     "description": "Tooltip of the remove button of a line added while cooking (list row and guide chip)."
+  },
+  "kochmodusLineOptions": "Options",
+  "@kochmodusLineOptions": {
+    "description": "Label of the options menu button on an ingredient line in Mise en place and on the steps."
+  },
+  "kochmodusLineInRecipe": "In the recipe {amount}",
+  "@kochmodusLineInRecipe": {
+    "description": "Line under an ingredient in the options sheet: the amount the recipe asks for. amount is formatted with its unit.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusLineChangeAmountNote": "Weigh it or type it in",
+  "@kochmodusLineChangeAmountNote": {
+    "description": "Note under the Menge ändern option: the amount can be weighed or typed in."
+  },
+  "kochmodusLineNotWeighNote": "We estimate the weight",
+  "@kochmodusLineNotWeighNote": {
+    "description": "Note under the Nicht wiegen option: the ingredient is not weighed; we estimate its weight."
+  },
+  "kochmodusLineWeighAgain": "Weigh after all",
+  "@kochmodusLineWeighAgain": {
+    "description": "Button in the menu of an ingredient that was not weighed: starts weighing it again."
+  },
+  "kochmodusLineWeighAgainNote": "Back to how it was",
+  "@kochmodusLineWeighAgainNote": {
+    "description": "Note under the Doch wiegen option: the ingredient returns to its state before Nicht wiegen."
+  },
+  "kochmodusLineLeaveOutNote": "Doesn’t go in",
+  "@kochmodusLineLeaveOutNote": {
+    "description": "Note under the Weglassen option: the ingredient is left out of this cooking."
+  },
+  "kochmodusLineAddBackNote": "Goes back in",
+  "@kochmodusLineAddBackNote": {
+    "description": "Note under the Doch dazugeben option: the left-out ingredient goes back into the cooking."
+  },
+  "kochmodusLineReadySemantics": "{line}, ready",
+  "@kochmodusLineReadySemantics": {
+    "description": "Screen reader label of an ingredient line that is ready. line is the ingredient line text.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusLineNotReadySemantics": "{line}, not ready",
+  "@kochmodusLineNotReadySemantics": {
+    "description": "Screen reader label of an ingredient line that is not ready yet. line is the ingredient line text.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusLineOptionsSemantics": "{line}, options",
+  "@kochmodusLineOptionsSemantics": {
+    "description": "Screen reader label of the options menu button of an ingredient line. line is the ingredient line text.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
   },
   "kochmodusLineRemoved": "{line} removed",
   "@kochmodusLineRemoved": {

@@ -93,11 +93,7 @@ void main() {
       weighed: 30,
     );
 
-    expect(
-      find.descendant(of: tile(), matching: textExactly('30 g Olivenöl')),
-      findsOneWidget,
-      reason: 'the tile shows ${textsIn(tester, tile())}',
-    );
+    expectTitle(tester, tile(), '30 g Olivenöl');
     expect(
       textsIn(tester, tile()).where((text) => text.contains('30')),
       hasLength(1),
@@ -117,11 +113,7 @@ void main() {
       weighed: 180,
     );
 
-    expect(
-      find.descendant(of: tile(), matching: textExactly('180 g Milch')),
-      findsOneWidget,
-      reason: 'the tile shows ${textsIn(tester, tile())}',
-    );
+    expectTitle(tester, tile(), '180 g Milch');
     expect(
       textsIn(tester, tile()).where((text) => text.contains('180')),
       hasLength(1),
@@ -141,11 +133,7 @@ void main() {
       weighed: 10,
     );
 
-    expect(
-      find.descendant(of: tile(), matching: textExactly('10 g Öl')),
-      findsOneWidget,
-      reason: 'the tile shows ${textsIn(tester, tile())}',
-    );
+    expectTitle(tester, tile(), '10 g Öl');
     expect(
       textsIn(tester, tile()).where((text) => text.contains('etwas')),
       isEmpty,
@@ -169,11 +157,7 @@ void main() {
       take: 200,
     );
 
-    expect(
-      find.descendant(of: tile(), matching: textExactly('200 g Sahne')),
-      findsOneWidget,
-      reason: 'the tile shows ${textsIn(tester, tile())}',
-    );
+    expectTitle(tester, tile(), '200 g Sahne');
     expect(
       textsIn(tester, tile()).where((text) => text.contains('200')),
       hasLength(1),
@@ -216,11 +200,7 @@ void main() {
       weighed: 90,
     );
 
-    expect(
-      find.descendant(of: tile(), matching: textExactly('1 Zwiebel')),
-      findsOneWidget,
-      reason: 'the tile shows ${textsIn(tester, tile())}',
-    );
+    expectTitle(tester, tile(), '1 Zwiebel');
     expect(
       find.descendant(of: tile(), matching: textExactly('90 g')),
       findsOneWidget,

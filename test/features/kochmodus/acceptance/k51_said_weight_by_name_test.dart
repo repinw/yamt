@@ -11,6 +11,7 @@ import '../pick_window_keys.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart';
 import 'kochen_lines_harness.dart';
+import 'line_menu_harness.dart';
 import 'p13_pick_harness.dart' show PickSeams, pickOwn, pickSearchOverrides;
 import 'recipe_step_acceptance_harness.dart';
 
@@ -60,11 +61,11 @@ void main() {
   // The cook says or types [text] at the open cooking page.
   Future<void> tell(WidgetTester tester, _How how, String text) async {
     if (how == _How.say) {
-      await tapText(tester, harness, 'Sprechen');
+      await tapSpeak(tester, harness);
       harness.voice.say(text);
       await harness.idle(tester);
     } else {
-      await tapText(tester, harness, 'Schreiben');
+      await openTypingAtStep(tester, harness);
       await tester.enterText(find.byKey(KochmodusTypeSheet.fieldKey), text);
       // The button is on from the frame after the typing (K75).
       await tester.pump();
@@ -143,6 +144,8 @@ void main() {
         expect(question, findsOneWidget);
         await tester.tapAt(const Offset(5, 5));
         await harness.idle(tester);
+        // The typing leaves the view "Zutaten" open; the tile is on the step.
+        await tapText(tester, harness, 'Schritt');
 
         expect((await line(tester, 'line-0')).settlement, isA<LineIgnored>());
         expect(await lineCount(tester), 2, reason: 'no new line');
@@ -173,12 +176,7 @@ void main() {
         );
         await tester.tap(find.byKey(tileKey('line-0')));
         await harness.idle(tester);
-        await tester.tap(
-          find.descendant(
-            of: find.byType(BottomSheet),
-            matching: find.text('Nicht wiegen'),
-          ),
-        );
+        await tapLineEntry(tester, harness, 'Nicht wiegen');
         await harness.idle(tester);
 
         await tell(tester, how, '5 g Salz');
@@ -259,12 +257,7 @@ void main() {
         );
         await tester.tap(find.byKey(tileKey('line-0')));
         await harness.idle(tester);
-        await tester.tap(
-          find.descendant(
-            of: find.byType(BottomSheet),
-            matching: find.text('Weglassen'),
-          ),
-        );
+        await tapLineEntry(tester, harness, 'Weglassen');
         await harness.idle(tester);
 
         await tell(tester, how, '3 g Kümmel');

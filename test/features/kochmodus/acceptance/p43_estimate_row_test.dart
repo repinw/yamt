@@ -12,6 +12,7 @@ import '../kochmodus_fixtures.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart';
 import 'kochen_lines_harness.dart';
+import 'line_menu_harness.dart';
 import 'p43_harness.dart';
 import 'recipe_step_acceptance_harness.dart';
 import 'vorbereiten_harness.dart';
@@ -212,25 +213,31 @@ void main() {
     Finder tile() => find.byKey(tileKey('line-0'));
 
     for (final mise in [false, true]) {
-      testWidgets('K40: the tile ${mise ? 'on "Mise en place"' : 'at a step'} '
+      testWidgets('K40: the tile ${mise ? 'on "Bereitlegen"' : 'at a step'} '
           'says "2 TL Paprikapulver" and "nicht gewogen · ≈ 5 g", never '
           '"wiegen"', (tester) async {
         await open(tester, mise: mise);
 
-        final text = joined(tester, tile());
+        final text = joined(tester, mise ? prepTile(0) : tile());
         expect(text, contains('Paprikapulver'));
-        expect(text, contains(_withWeight));
+        // K88: on a tile the state is one line with the dot, or "nicht
+        // gewogen" over "≈ 5 g" without it.
+        expect(
+          RegExp(r'nicht gewogen( ·)?\s≈ 5 g').hasMatch(text),
+          isTrue,
+          reason: text,
+        );
         expect(text, isNot(contains('wiegen')));
         expect(text, isNot(contains('Gewicht fehlt')));
       });
 
-      testWidgets('K40: the tile ${mise ? 'on "Mise en place"' : 'at a step'} '
+      testWidgets('K40: the tile ${mise ? 'on "Bereitlegen"' : 'at a step'} '
           'of an estimate without a weight says only "nicht gewogen"', (
         tester,
       ) async {
         await open(tester, mise: mise, grams: 0);
 
-        final text = joined(tester, tile());
+        final text = joined(tester, mise ? prepTile(0) : tile());
         expect(text, contains('nicht gewogen'));
         expect(text, isNot(contains('≈')));
         expect(text, isNot(contains('wiegen')));

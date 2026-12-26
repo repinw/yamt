@@ -8,6 +8,7 @@ import '../kochmodus_fixtures.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart';
 import 'kochen_lines_harness.dart';
+import 'line_menu_harness.dart';
 import 'p13_pick_harness.dart'
     show PickQueries, PickSeams, pickOwn, pickSearchOverrides;
 import 'p43_harness.dart';
@@ -91,8 +92,7 @@ void main() {
     // "Nicht wiegen" from the sheet "Wiegen": the pick stays, nothing is asked.
     await tester.tap(tile);
     await harness.idle(tester);
-    await tester.tap(inSheet(find.text('Nicht wiegen')));
-    await harness.idle(tester);
+    await tapLineEntry(tester, harness, 'Nicht wiegen');
     expect(queries.estimates, isEmpty);
     expect((await stored(tester, harness)).isNotWeighed('line-0'), isTrue);
 

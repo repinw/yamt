@@ -9235,8 +9235,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get kochmodusStepTilesTip =>
-      'Tipp auf eine Zutat oder sag, was du nimmst. Ohne Wiegen schätzen wir das Gewicht.';
+  String get kochmodusAddLine => 'Zutat dazu';
 
   @override
   String get kochmodusTileWeighState => 'wiegen';
@@ -9253,6 +9252,47 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get kochmodusRemoveLine => 'Entfernen';
+
+  @override
+  String get kochmodusLineOptions => 'Optionen';
+
+  @override
+  String kochmodusLineInRecipe(String amount) {
+    return 'Im Rezept $amount';
+  }
+
+  @override
+  String get kochmodusLineChangeAmountNote => 'Auf der Waage oder eintippen';
+
+  @override
+  String get kochmodusLineNotWeighNote => 'Wir schätzen das Gewicht';
+
+  @override
+  String get kochmodusLineWeighAgain => 'Doch wiegen';
+
+  @override
+  String get kochmodusLineWeighAgainNote => 'Wieder wie vorher';
+
+  @override
+  String get kochmodusLineLeaveOutNote => 'Kommt nicht rein';
+
+  @override
+  String get kochmodusLineAddBackNote => 'Kommt wieder rein';
+
+  @override
+  String kochmodusLineReadySemantics(String line) {
+    return '$line, liegt bereit';
+  }
+
+  @override
+  String kochmodusLineNotReadySemantics(String line) {
+    return '$line, liegt nicht bereit';
+  }
+
+  @override
+  String kochmodusLineOptionsSemantics(String line) {
+    return '$line, Optionen';
+  }
 
   @override
   String kochmodusLineRemoved(String line) {

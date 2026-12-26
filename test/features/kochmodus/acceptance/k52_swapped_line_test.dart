@@ -20,6 +20,7 @@ import '../presentation/kochmodus_cooking_harness.dart';
 import '../presentation/kochmodus_page_harness.dart';
 import 'kochen_harness.dart';
 import 'kochen_lines_harness.dart';
+import 'line_menu_harness.dart';
 import 'p13_pick_harness.dart' show PickSeams, pickOwn, pickSearchOverrides;
 import 'recipe_step_acceptance_harness.dart';
 
@@ -114,11 +115,11 @@ void main() {
 
   Future<void> tell(WidgetTester tester, _How how, String text) async {
     if (how == _How.say) {
-      await tapText(tester, harness, 'Sprechen');
+      await tapSpeak(tester, harness);
       harness.voice.say(text);
       await harness.idle(tester);
     } else {
-      await tapText(tester, harness, 'Schreiben');
+      await openTypingAtStep(tester, harness);
       await tester.enterText(find.byKey(KochmodusTypeSheet.fieldKey), text);
       // The button is on from the frame after the typing (K75).
       await tester.pump();
@@ -135,15 +136,17 @@ void main() {
         '"statt Spitzkohl"', (tester) async {
       await open(tester, mise: true);
 
+      // On "Bereitlegen" the amount and the name stand on two lines (K78).
+      final text = joined(tester, prepTile(0));
+      expect(text, matches(RegExp(r'800\s*g\s+Chinakohl')));
       expect(
-        find.descendant(of: tile(0), matching: textExactly('800 g Chinakohl')),
+        find.descendant(
+          of: prepTile(0),
+          matching: textExactly('statt Spitzkohl'),
+        ),
         findsOneWidget,
       );
-      expect(
-        find.descendant(of: tile(0), matching: textExactly('statt Spitzkohl')),
-        findsOneWidget,
-      );
-      expect(withoutOld(tester, tile(0)), isNot(contains('Spitzkohl')));
+      expect(withoutOld(tester, prepTile(0)), isNot(contains('Spitzkohl')));
     });
 
     for (final at in [0, 1]) {
@@ -152,13 +155,7 @@ void main() {
         await open(tester);
         if (at == 1) await tapText(tester, harness, 'Nächster Schritt');
 
-        expect(
-          find.descendant(
-            of: tile(0),
-            matching: textExactly('800 g Chinakohl'),
-          ),
-          findsOneWidget,
-        );
+        expectTitle(tester, tile(0), '800 g Chinakohl');
         expect(
           find.descendant(
             of: tile(0),
@@ -240,7 +237,7 @@ void main() {
       await open(tester);
       await tester.tap(tile(0));
       await harness.idle(tester);
-      await tester.tap(inSheet(find.text('Weglassen')));
+      await tapLineEntry(tester, harness, 'Weglassen');
       await harness.idle(tester);
 
       await tapText(tester, harness, 'Zutaten');
@@ -354,10 +351,7 @@ void main() {
         },
       );
 
-      expect(
-        find.descendant(of: tile(0), matching: textExactly('600 g Chinakohl')),
-        findsOneWidget,
-      );
+      expectTitle(tester, tile(0), '600 g Chinakohl');
       expect(
         find.descendant(
           of: tile(0),
@@ -392,10 +386,7 @@ void main() {
 
       await tell(tester, _How.say, '3 EL Remoulade');
 
-      expect(
-        find.descendant(of: tile(0), matching: textExactly('3 EL Remoulade')),
-        findsOneWidget,
-      );
+      expectTitle(tester, tile(0), '3 EL Remoulade');
       expect(
         find.descendant(
           of: tile(0),
@@ -431,7 +422,7 @@ void main() {
       );
       await tester.tap(tile(0));
       await harness.idle(tester);
-      await tester.tap(inSheet(find.text('Nicht wiegen')));
+      await tapLineEntry(tester, harness, 'Nicht wiegen');
       await harness.idle(tester);
 
       final text = joined(tester, tile(0));
@@ -551,19 +542,16 @@ void main() {
     await open(tester);
     await tester.tap(tile(0));
     await harness.idle(tester);
-    await tester.tap(inSheet(find.text('Weglassen')));
+    await tapLineEntry(tester, harness, 'Weglassen');
     await harness.idle(tester);
     await tester.tap(tile(0));
     await harness.idle(tester);
 
-    await tester.tap(inSheet(find.text('Doch dazugeben')));
+    await tapLineEntry(tester, harness, 'Doch dazugeben');
     await harness.idle(tester);
 
     expect((await stored(tester, harness)).swapOf('line-0'), 'Chinakohl');
-    expect(
-      find.descendant(of: tile(0), matching: textExactly('800 g Chinakohl')),
-      findsOneWidget,
-    );
+    expectTitle(tester, tile(0), '800 g Chinakohl');
     expect(
       find.descendant(of: tile(0), matching: textExactly('statt Spitzkohl')),
       findsOneWidget,
