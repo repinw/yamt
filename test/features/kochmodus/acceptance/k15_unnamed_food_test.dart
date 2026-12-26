@@ -32,11 +32,7 @@ void main() {
       ('line-4', '2 EL Mayonnaise'),
     ]) {
       final tile = find.byKey(tileKey(id));
-      expect(
-        find.descendant(of: tile, matching: textExactly(name)),
-        findsOneWidget,
-        reason: id,
-      );
+      expectTitle(tester, tile, name, reason: id);
       expect(
         joined(tester, tile),
         matches(RegExp(r'\d[\d.,]*\s*(g|ml)\b')),

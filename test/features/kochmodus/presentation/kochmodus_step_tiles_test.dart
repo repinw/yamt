@@ -7,6 +7,7 @@ import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 
 import '../../../helpers/item_icon_finders.dart';
+import '../acceptance/line_menu_harness.dart';
 import '../acceptance/recipe_step_acceptance_harness.dart';
 import 'kochmodus_cooking_harness.dart';
 import 'kochmodus_page_harness.dart';
@@ -54,19 +55,9 @@ void main() {
       ('line-4', '2 EL Mayonnaise', 'M'),
     ]) {
       expect(letterIn(tile(id), letter), findsOneWidget, reason: id);
-      expect(
-        find.descendant(of: tile(id), matching: textExactly(name)),
-        findsOneWidget,
-        reason: id,
-      );
+      expectTitle(tester, tile(id), name, reason: id);
     }
-    expect(
-      find.text(
-        'Tipp auf eine Zutat oder sag, was du nimmst. '
-        'Ohne Wiegen schätzen wir das Gewicht.',
-      ),
-      findsOneWidget,
-    );
+    expect(find.textContaining('Tipp auf eine Zutat'), findsNothing);
     await close(tester);
   });
 
@@ -116,8 +107,12 @@ void main() {
     await harness.idle(tester);
 
     expect(find.byKey(KochmodusWeighSheet.confirmKey), findsOneWidget);
-    expect(find.text('Doch dazugeben'), findsOneWidget);
-    expect(find.text('Weglassen'), findsNothing);
+    // K81: the entries stand behind "Optionen", "Doch dazugeben" in the place
+    // of "Weglassen".
+    expectOptionsBehindButton();
+    await openWeighOptions(tester, harness);
+    expect(offers('Doch dazugeben'), isTrue);
+    expect(offers('Weglassen'), isFalse);
     await close(tester);
   });
 

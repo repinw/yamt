@@ -1,24 +1,24 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_keypad.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_line_menu_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pad_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// What the sheet of a line adds to the keypad: the line's picture beside its
-/// title, and under the main button `action` ("Weglassen" or "Doch
-/// dazugeben") and `notWeighed` ("Nicht wiegen"), `null` where that holds
-/// already.
+/// title, and at its right "Optionen", which `options` answers with what the
+/// cook picked in the menu of the line, `null` when the menu was closed.
 typedef KochmodusWeighLine = ({
   Widget picture,
-  String action,
-  String? notWeighed,
+  Future<KochmodusLineChoice?> Function(BuildContext sheet) options,
 });
 
-/// How the sheet was answered: with the number `typed`, or with a button
-/// under the main one, then `typed` is `null` and `notWeighed` says whether
-/// it was "Nicht wiegen".
-typedef KochmodusWeighAnswer = ({int? typed, bool notWeighed});
+/// How the sheet was answered: with the number `typed`, or with the `choice`
+/// of the menu of the line, then `typed` is `null`.
+typedef KochmodusWeighAnswer = ({int? typed, KochmodusLineChoice? choice});
 
 /// What the number typed on [KochmodusWeighSheet] is.
 enum KochmodusPadUse {
@@ -47,11 +47,8 @@ class KochmodusWeighSheet extends StatefulWidget {
   /// Key of the confirm button.
   static const confirmKey = ValueKey<String>('kochmodus-weigh-confirm');
 
-  /// Key of "Weglassen" or "Doch dazugeben", on the sheet of a line.
-  static const actionKey = ValueKey<String>('kochmodus-weigh-action');
-
-  /// Key of "Nicht wiegen", on the sheet of a line.
-  static const notWeighedKey = ValueKey<String>('kochmodus-weigh-not');
+  /// Key of "Optionen", on the sheet of a line.
+  static const optionsKey = ValueKey<String>('kochmodus-weigh-options');
 
   /// Key of the key for [digit].
   static ValueKey<String> digitKey(int digit) =>
@@ -179,6 +176,11 @@ class _KochmodusWeighSheetState extends State<KochmodusWeighSheet> {
                   children: head,
                 ),
               ),
+              FilledButton.tonal(
+                key: KochmodusWeighSheet.optionsKey,
+                onPressed: () => unawaited(_options(line)),
+                child: Text(l10n.kochmodusLineOptions),
+              ),
             ],
           ),
       ],
@@ -199,30 +201,18 @@ class _KochmodusWeighSheetState extends State<KochmodusWeighSheet> {
       confirmKey: KochmodusWeighSheet.confirmKey,
       confirmLabel: _confirmLabel(l10n, number),
       onConfirm: _value.isEmpty ? null : () => _close(number),
-      below: line == null
-          ? null
-          : Wrap(
-              alignment: WrapAlignment.center,
-              spacing: AppSpacing.xs,
-              children: [
-                TextButton(
-                  key: KochmodusWeighSheet.actionKey,
-                  onPressed: () => _close(null),
-                  child: Text(line.action),
-                ),
-                if (line.notWeighed case final label?)
-                  TextButton(
-                    key: KochmodusWeighSheet.notWeighedKey,
-                    onPressed: () => _close(null, notWeighed: true),
-                    child: Text(label),
-                  ),
-              ],
-            ),
     );
   }
 
-  void _close(int? typed, {bool notWeighed = false}) =>
-      Navigator.of(context).pop((typed: typed, notWeighed: notWeighed));
+  void _close(int? typed, {KochmodusLineChoice? choice}) =>
+      Navigator.of(context).pop((typed: typed, choice: choice));
+
+  // What the menu answers closes this sheet too; closed without an answer, the
+  // typed number stays.
+  Future<void> _options(KochmodusWeighLine line) async {
+    final choice = await line.options(context);
+    if (choice != null && mounted) _close(null, choice: choice);
+  }
 
   String _confirmLabel(AppLocalizations l10n, int number) {
     if (widget.line != null) {

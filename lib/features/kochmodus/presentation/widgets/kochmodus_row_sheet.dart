@@ -5,6 +5,7 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_amount_text.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_line_picture.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_sheet_action.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -151,41 +152,17 @@ class KochmodusRowSheet extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.md),
           for (final action in KochmodusRowAction.values)
-            if (_offers(action)) _Action(action, _texts(l10n, action)),
+            if (_offers(action))
+              if (_texts(l10n, action) case (final title, final below))
+                KochmodusSheetAction(
+                  key: ValueKey<String>('kochmodus-row-${action.name}'),
+                  icon: action.icon,
+                  title: title,
+                  note: below,
+                  onTap: () => Navigator.of(context).pop(action),
+                ),
         ],
       ),
-    );
-  }
-}
-
-class _Action extends StatelessWidget {
-  const new(this.action, this.texts);
-
-  final KochmodusRowAction action;
-
-  // The action and the line below it.
-  final (String, String?) texts;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = FoodLabelColors.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    return ListTile(
-      key: ValueKey<String>('kochmodus-row-${action.name}'),
-      contentPadding: EdgeInsets.zero,
-      minTileHeight: AppGraphit.sheetActionRowHeight,
-      horizontalTitleGap: AppSpacing.md,
-      shape: Border(top: BorderSide(color: colors.rule)),
-      // Decoration only: the text stays the action's one name.
-      leading: Icon(action.icon, color: colors.ink),
-      title: Text(texts.$1),
-      titleTextStyle: textTheme.titleMedium?.copyWith(color: colors.ink),
-      subtitle: switch (texts.$2) {
-        final below? => Text(below),
-        null => null,
-      },
-      subtitleTextStyle: textTheme.bodyMedium?.copyWith(color: colors.muted),
-      onTap: () => Navigator.of(context).pop(action),
     );
   }
 }

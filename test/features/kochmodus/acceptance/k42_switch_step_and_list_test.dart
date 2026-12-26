@@ -3,6 +3,7 @@ import 'dart:ui' show Tristate;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_sheet.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_voice_bar.dart';
 
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart';
@@ -21,8 +22,7 @@ void main() {
     KochmodusCookingHarness harness,
     String said,
   ) async {
-    await tester.tap(find.text('Sprechen'));
-    await harness.idle(tester);
+    await tapSpeak(tester, harness);
     harness.voice.say(said);
     await harness.idle(tester);
   }
@@ -161,12 +161,9 @@ void main() {
         ...numbered(7),
         'Portionen',
       ]);
-      for (final text in [
-        'Sprechen',
-        'Schreiben',
-        'Zurück',
-        'Nächster Schritt',
-      ]) {
+      expect(find.byKey(KochmodusVoiceBar.speakKey), findsOneWidget);
+      expect(find.text('Schreiben'), findsNothing);
+      for (final text in ['Zurück', 'Nächster Schritt']) {
         expect(find.text(text), findsOneWidget, reason: text);
       }
     });

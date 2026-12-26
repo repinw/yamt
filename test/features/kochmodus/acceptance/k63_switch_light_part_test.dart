@@ -17,16 +17,18 @@ void main() {
   });
 
   void expectWholeInside(WidgetTester tester, Key half) {
+    // The frame: the bordered box that stands with the halves in the switch.
     final frame = tester.getRect(
       find
-          .ancestor(
-            of: find.byKey(half),
+          .descendant(
+            of: find
+                .ancestor(of: find.byKey(half), matching: find.byType(Stack))
+                .first,
             matching: find.byWidgetPredicate(
               (widget) =>
-                  widget is Material &&
-                  widget.shape is RoundedRectangleBorder &&
-                  (widget.shape! as RoundedRectangleBorder).side !=
-                      BorderSide.none,
+                  widget is DecoratedBox &&
+                  widget.decoration is BoxDecoration &&
+                  (widget.decoration as BoxDecoration).border != null,
             ),
           )
           .first,

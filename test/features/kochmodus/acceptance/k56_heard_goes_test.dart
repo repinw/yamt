@@ -22,7 +22,7 @@ void main() {
   // line "Salz", so it becomes a new line of the cooking.
   Future<void> sayAt(WidgetTester tester, {int at = 0}) async {
     await openExample(tester, harness, at: at, width: 1600);
-    await tapText(tester, harness, 'Sprechen');
+    await tapSpeak(tester, harness);
     harness.voice.say('5 g Salz');
     await harness.idle(tester);
     expect(heard, findsOneWidget, reason: 'it is heard');

@@ -4,11 +4,9 @@
 // lines under one step, the second one left out.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_tiles.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_timer_bar.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/look_text_checks.dart';
@@ -59,9 +57,7 @@ void main() {
         // more (with the real font the word fits the share at text scale
         // 1.0).
         final tiles = tester.getSize(find.byType(KochmodusStepTiles)).width;
-        final columns = scale > kochmodusLargeText
-            ? AppGraphit.stepTileColumnsLargeText
-            : AppGraphit.stepTileColumns;
+        final columns = stepColumns(scale);
         final share = (tiles - AppSpacing.xs * (columns - 1)) / columns;
         expect(widthOf('line-0'), moreOrLessEquals(share, epsilon: 0.5));
         expect(widthOf('line-1'), greaterThanOrEqualTo(share - 0.5));

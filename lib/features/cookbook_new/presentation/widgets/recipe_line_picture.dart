@@ -25,6 +25,7 @@ class RecipeLinePicture extends ConsumerWidget {
     this.icon,
     this.chosen,
     this.size = AppGraphit.rowTile,
+    this.fillsFrame = false,
     super.key,
   });
 
@@ -39,6 +40,9 @@ class RecipeLinePicture extends ConsumerWidget {
 
   /// Edge length of the picture.
   final double size;
+
+  /// Passed on to [AppItemPicture.fillsFrame].
+  final bool fillsFrame;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -59,6 +63,7 @@ class RecipeLinePicture extends ConsumerWidget {
         name: item?.name ?? food,
         icon: shown,
         imageUrl: url,
+        fillsFrame: fillsFrame,
       ),
     );
     // A picture, not text: large text does not make it larger.

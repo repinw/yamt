@@ -3,6 +3,7 @@ import 'dart:ui' show Tristate;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_voice_bar.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
@@ -329,6 +330,25 @@ Future<void> tapText(
   expect(find.text(text), findsWidgets, reason: 'the text "$text"');
   await tester.tap(find.text(text).first);
   await harness.idle(tester);
+}
+
+/// A tap on the small microphone "Sprechen" at a step (K85, 2026-12-25).
+Future<void> tapSpeak(
+  WidgetTester tester,
+  KochmodusCookingHarness harness,
+) async {
+  expect(find.byKey(KochmodusVoiceBar.speakKey), findsOneWidget);
+  await tester.tap(find.byKey(KochmodusVoiceBar.speakKey));
+  await harness.idle(tester);
+}
+
+/// Opens the typing at a step: the view "Zutaten", then "Zutat dazu" (K86).
+Future<void> openTypingAtStep(
+  WidgetTester tester,
+  KochmodusCookingHarness harness,
+) async {
+  await tapText(tester, harness, 'Zutaten');
+  await tapText(tester, harness, 'Zutat dazu');
 }
 
 // --- Where I am ---

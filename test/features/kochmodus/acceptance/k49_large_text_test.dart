@@ -144,8 +144,7 @@ void main() {
             textScale: scale,
           );
 
-          await tester.tap(find.text('Sprechen'));
-          await harness.idle(tester);
+          await tapSpeak(tester, harness);
 
           expectWhole(
             tester,

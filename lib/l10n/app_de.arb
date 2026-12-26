@@ -4866,11 +4866,50 @@
       }
     }
   },
-  "kochmodusStepTilesTip": "Tipp auf eine Zutat oder sag, was du nimmst. Ohne Wiegen schätzen wir das Gewicht.",
+  "kochmodusAddLine": "Zutat dazu",
   "kochmodusTileWeighState": "wiegen",
   "kochmodusTileReplacedState": "statt {amount}",
   "kochmodusTileEstimate": "≈ {amount}",
   "kochmodusRemoveLine": "Entfernen",
+  "kochmodusLineOptions": "Optionen",
+  "kochmodusLineInRecipe": "Im Rezept {amount}",
+  "@kochmodusLineInRecipe": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusLineChangeAmountNote": "Auf der Waage oder eintippen",
+  "kochmodusLineNotWeighNote": "Wir schätzen das Gewicht",
+  "kochmodusLineWeighAgain": "Doch wiegen",
+  "kochmodusLineWeighAgainNote": "Wieder wie vorher",
+  "kochmodusLineLeaveOutNote": "Kommt nicht rein",
+  "kochmodusLineAddBackNote": "Kommt wieder rein",
+  "kochmodusLineReadySemantics": "{line}, liegt bereit",
+  "@kochmodusLineReadySemantics": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusLineNotReadySemantics": "{line}, liegt nicht bereit",
+  "@kochmodusLineNotReadySemantics": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "kochmodusLineOptionsSemantics": "{line}, Optionen",
+  "@kochmodusLineOptionsSemantics": {
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
   "kochmodusLineRemoved": "{line} entfernt",
   "@kochmodusLineRemoved": {
     "placeholders": {

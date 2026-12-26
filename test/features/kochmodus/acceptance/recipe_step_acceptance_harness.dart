@@ -254,3 +254,39 @@ List<(String, TextStyle?)> styledChars(InlineSpan text) {
   walk(text, null);
   return chars;
 }
+
+/// The amount and the name of a tile title such as "2 EL Öl" or "3 Zwiebel":
+/// the number with its unit, and the rest.
+({String amount, String name}) splitTitle(String title) {
+  final match = RegExp(
+    r'^([\d.,]+(?:\s(?:g|kg|ml|l|EL|TL|Prise|Dose|Stange/n))?)\s(.+)$',
+  ).firstMatch(plain(title));
+  expect(match, isNotNull, reason: '"$title" is an amount and a name');
+  return (amount: match![1]!, name: match[2]!);
+}
+
+/// That the tile reads [title]: since K10 (changed 2026-12) the amount and the
+/// name stand in two Texts, the amount first, then the name, before anything
+/// else of the tile.
+void expectTitle(
+  WidgetTester tester,
+  Finder tile,
+  String title, {
+  String? reason,
+}) {
+  final parts = splitTitle(title);
+  final texts = textsIn(tester, tile);
+  expect(texts.take(2).toList(), [
+    parts.amount,
+    parts.name,
+  ], reason: reason ?? 'the tile reads "$title"; it shows $texts');
+}
+
+/// How many tiles stand in a row at a step (K78, changed 2026-12-25): four at
+/// text size 1.0 (three on a phone narrower than 360), three at 1.3, two from
+/// 1.5.
+int stepColumns(double textScale, {double width = 411}) {
+  if (textScale >= 1.5) return 2;
+  if (textScale > 1.0) return 3;
+  return width < 360 ? 3 : 4;
+}

@@ -14,6 +14,7 @@ import '../pick_window_keys.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import '../presentation/kochmodus_page_harness.dart';
 import 'kochen_harness.dart';
+import 'line_menu_harness.dart';
 import 'p13_pick_harness.dart';
 import 'recipe_step_acceptance_harness.dart';
 
@@ -199,14 +200,8 @@ void main() {
         await tapPlace(tester, harness, '1');
         await tester.tap(find.byKey(tileKey('line-0')));
         await harness.idle(tester);
-        final sheet = find.byType(BottomSheet);
-        expect(
-          find.descendant(of: sheet, matching: find.text(way)),
-          findsOneWidget,
-          reason: 'a way out: "$way"',
-        );
-        await tester.tap(find.descendant(of: sheet, matching: find.text(way)));
-        await harness.idle(tester);
+        // A way out stands behind "Optionen": "$way".
+        await tapLineEntry(tester, harness, way);
 
         await tapPlace(tester, harness, 'Portionen');
 

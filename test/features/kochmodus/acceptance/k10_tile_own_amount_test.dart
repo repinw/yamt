@@ -70,14 +70,13 @@ void main() {
   Finder tile() => find.byKey(tileKey('line-0'));
 
   void expectTile(WidgetTester tester, String title) {
+    expectTitle(tester, tile(), title);
+    final parts = splitTitle(title);
     expect(
-      find.descendant(of: tile(), matching: textExactly(title)),
-      findsOneWidget,
-      reason: 'the tile shows ${textsIn(tester, tile())}',
-    );
-    expect(
-      textsIn(tester, tile()).where((text) => text.contains(title)),
-      hasLength(1),
+      textsIn(tester, tile()).where(
+        (text) => text.contains(parts.amount) || text.contains(parts.name),
+      ),
+      hasLength(2),
       reason: 'the tile shows ${textsIn(tester, tile())}',
     );
   }

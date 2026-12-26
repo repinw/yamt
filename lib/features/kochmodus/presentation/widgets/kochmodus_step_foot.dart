@@ -50,13 +50,15 @@ class KochmodusStepFoot extends StatelessWidget {
 }
 
 /// "Zurück" beside the main button of a place; without [onBack] the main
-/// button stands alone.
+/// button stands alone. A [leading] microphone stands first; where large text
+/// leaves no room for the three, it stands above the two.
 class KochmodusBackRow extends StatelessWidget {
-  /// Creates the row of "Zurück" and [main].
+  /// Creates the row of [leading], "Zurück" and [main].
   const new({
     required this.main,
     required this.onBack,
     this.backKey,
+    this.leading,
     super.key,
   });
 
@@ -69,20 +71,39 @@ class KochmodusBackRow extends StatelessWidget {
   /// The key of "Zurück".
   final Key? backKey;
 
+  /// What stands before "Zurück".
+  final Widget? leading;
+
   @override
-  Widget build(BuildContext context) => Row(
-    spacing: AppSpacing.xs,
-    children: [
-      if (onBack != null)
-        OutlinedButton(
-          key: backKey,
-          onPressed: onBack,
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, AppGraphit.buttonHeight),
-          ),
-          child: Text(AppLocalizations.of(context)!.kochmodusGuideBack),
-        ),
-      Expanded(child: main),
-    ],
-  );
+  Widget build(BuildContext context) {
+    final back = onBack == null
+        ? null
+        : OutlinedButton(
+            key: backKey,
+            onPressed: onBack,
+            style: OutlinedButton.styleFrom(
+              minimumSize: const Size(0, AppGraphit.buttonHeight),
+            ),
+            child: Text(AppLocalizations.of(context)!.kochmodusGuideBack),
+          );
+    final leading = this.leading;
+    final widthPerTextScale =
+        MediaQuery.sizeOf(context).width /
+        MediaQuery.textScalerOf(context).scale(1);
+    final above = widthPerTextScale < AppGraphit.oneRowFootWidth;
+    final row = Row(
+      spacing: AppSpacing.xs,
+      children: [
+        if (!above) ?leading,
+        ?back,
+        Expanded(child: main),
+      ],
+    );
+    if (leading == null || !above) return row;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.xs,
+      children: [leading, row],
+    );
+  }
 }

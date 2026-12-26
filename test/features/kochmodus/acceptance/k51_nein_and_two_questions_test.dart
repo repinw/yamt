@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
@@ -9,6 +8,7 @@ import '../pick_window_keys.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart';
 import 'kochen_lines_harness.dart';
+import 'line_menu_harness.dart';
 import 'p13_pick_harness.dart' show PickSeams, pickOwn, pickSearchOverrides;
 import 'recipe_step_acceptance_harness.dart';
 
@@ -49,7 +49,7 @@ void main() {
   );
 
   Future<void> say(WidgetTester tester, String text) async {
-    await tapText(tester, harness, 'Sprechen');
+    await tapSpeak(tester, harness);
     harness.voice.say(text);
     await harness.idle(tester);
   }
@@ -116,12 +116,7 @@ void main() {
     );
     await tester.tap(find.byKey(tileKey('line-0')));
     await harness.idle(tester);
-    await tester.tap(
-      find.descendant(
-        of: find.byType(BottomSheet),
-        matching: find.text('Nicht wiegen'),
-      ),
-    );
+    await tapLineEntry(tester, harness, 'Nicht wiegen');
     await harness.idle(tester);
     await say(tester, '5 g Salz');
     expect(question, findsNothing);

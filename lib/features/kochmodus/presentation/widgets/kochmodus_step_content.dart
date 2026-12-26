@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kochmodus/domain/cook_duration.dart';
@@ -53,8 +54,15 @@ class KochmodusStepContent extends StatelessWidget {
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final muted = textTheme.bodySmall?.copyWith(color: colors.muted);
-    final sentenceStyle = textTheme.headlineSmall?.copyWith(color: colors.ink);
     final step = view.guide[index];
+    final sentenceStyle =
+        (step.text.length > AppGraphit.longSentenceLength
+                ? textTheme.titleLarge?.copyWith(
+                    fontSize: AppGraphit.longSentenceSize,
+                    height: AppGraphit.longSentenceLineHeight,
+                  )
+                : textTheme.headlineSmall)
+            ?.copyWith(color: colors.ink);
     final run = view.run;
     // The text of a step keeps the recipe's amounts.
     final portionsHint =
@@ -77,7 +85,13 @@ class KochmodusStepContent extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Padding(
-                padding: AppInsets.page,
+                // Little room above: the switch leaves some already.
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.xl,
+                  AppSpacing.xs,
+                  AppSpacing.xl,
+                  AppSpacing.xl,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -97,12 +111,6 @@ class KochmodusStepContent extends StatelessWidget {
                     if (step.uses.isNotEmpty) ...[
                       const SizedBox(height: AppSpacing.xl),
                       KochmodusStepTiles(target: target, lines: step.uses),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        l10n.kochmodusStepTilesTip,
-                        style: Theme.of(context).textTheme.bodySmall
-                            ?.copyWith(color: colors.muted),
-                      ),
                     ],
                     const SizedBox(height: AppSpacing.xl),
                     Wrap(

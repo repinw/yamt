@@ -15,6 +15,7 @@ import '../kochmodus_fixtures.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart';
 import 'kochen_lines_harness.dart';
+import 'line_menu_harness.dart';
 import 'recipe_step_acceptance_harness.dart';
 
 const _photo = 'https://example.test/nudeln.jpg';
@@ -114,7 +115,7 @@ void main() {
     (tester) async {
       await open(tester, mise: true);
 
-      expectPictures(tester, tile);
+      expectPictures(tester, prepTile);
       await drainImageCache(tester);
     },
   );

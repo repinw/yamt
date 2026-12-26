@@ -4,7 +4,6 @@
 // left out, and a grey "T" once "Test Curry" was chosen.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show BottomSheet;
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/core/widgets/app_image_placeholder.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -16,6 +15,7 @@ import '../kochmodus_fixtures.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart';
 import 'kochen_lines_harness.dart';
+import 'line_menu_harness.dart';
 import 'recipe_step_acceptance_harness.dart';
 
 const _photo = 'https://example.test/curry.jpg';
@@ -54,7 +54,11 @@ void main() {
     await pumpUntil(tester, () => server.askedNames.isNotEmpty);
     await harness.idle(tester);
     if (where == 'list') await tapText(tester, harness, 'Zutaten');
-    return where == 'list' ? row(0) : tile(0);
+    return switch (where) {
+      'list' => row(0),
+      'mise' => prepTile(0),
+      _ => tile(0),
+    };
   }
 
   InventoryItem curry({String? photo, String? icon}) {
@@ -158,22 +162,17 @@ void main() {
       ownIcon: 'gewuerz',
       item: curry(),
     );
-    final sheet = find.byType(BottomSheet);
     expect(iconIn(place, 'gewuerz'), findsOneWidget);
 
     await tester.tap(place);
     await harness.idle(tester);
-    await tester.tap(
-      find.descendant(of: sheet, matching: find.text('Weglassen')),
-    );
+    await tapLineEntry(tester, harness, 'Weglassen');
     await harness.idle(tester);
     expect(iconIn(tile(0), 'gewuerz'), findsOneWidget, reason: 'left out');
 
     await tester.tap(tile(0));
     await harness.idle(tester);
-    await tester.tap(
-      find.descendant(of: sheet, matching: find.text('Doch dazugeben')),
-    );
+    await tapLineEntry(tester, harness, 'Doch dazugeben');
     await harness.idle(tester);
 
     expect(iconIn(tile(0), 'gewuerz'), findsOneWidget, reason: 'brought back');

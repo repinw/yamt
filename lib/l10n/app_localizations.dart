@@ -14453,11 +14453,11 @@ abstract class AppLocalizations {
   /// **'{food} · {weight}'**
   String kochmodusCookLineSub(String food, String weight);
 
-  /// Tip under the ingredient tiles of a cooking step.
+  /// First row of the ingredients view of a cooking step; opens the typing sheet to add an ingredient.
   ///
   /// In en, this message translates to:
-  /// **'Tap an ingredient or say what you take. Without weighing, we estimate the weight.'**
-  String get kochmodusStepTilesTip;
+  /// **'Add ingredient'**
+  String get kochmodusAddLine;
 
   /// State under an ingredient tile whose weight is still an estimate.
   ///
@@ -14482,6 +14482,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove'**
   String get kochmodusRemoveLine;
+
+  /// Label of the options menu button on an ingredient line in Mise en place and on the steps.
+  ///
+  /// In en, this message translates to:
+  /// **'Options'**
+  String get kochmodusLineOptions;
+
+  /// Line under an ingredient in the options sheet: the amount the recipe asks for. amount is formatted with its unit.
+  ///
+  /// In en, this message translates to:
+  /// **'In the recipe {amount}'**
+  String kochmodusLineInRecipe(String amount);
+
+  /// Note under the Menge ändern option: the amount can be weighed or typed in.
+  ///
+  /// In en, this message translates to:
+  /// **'Weigh it or type it in'**
+  String get kochmodusLineChangeAmountNote;
+
+  /// Note under the Nicht wiegen option: the ingredient is not weighed; we estimate its weight.
+  ///
+  /// In en, this message translates to:
+  /// **'We estimate the weight'**
+  String get kochmodusLineNotWeighNote;
+
+  /// Button in the menu of an ingredient that was not weighed: starts weighing it again.
+  ///
+  /// In en, this message translates to:
+  /// **'Weigh after all'**
+  String get kochmodusLineWeighAgain;
+
+  /// Note under the Doch wiegen option: the ingredient returns to its state before Nicht wiegen.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to how it was'**
+  String get kochmodusLineWeighAgainNote;
+
+  /// Note under the Weglassen option: the ingredient is left out of this cooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Doesn’t go in'**
+  String get kochmodusLineLeaveOutNote;
+
+  /// Note under the Doch dazugeben option: the left-out ingredient goes back into the cooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Goes back in'**
+  String get kochmodusLineAddBackNote;
+
+  /// Screen reader label of an ingredient line that is ready. line is the ingredient line text.
+  ///
+  /// In en, this message translates to:
+  /// **'{line}, ready'**
+  String kochmodusLineReadySemantics(String line);
+
+  /// Screen reader label of an ingredient line that is not ready yet. line is the ingredient line text.
+  ///
+  /// In en, this message translates to:
+  /// **'{line}, not ready'**
+  String kochmodusLineNotReadySemantics(String line);
+
+  /// Screen reader label of the options menu button of an ingredient line. line is the ingredient line text.
+  ///
+  /// In en, this message translates to:
+  /// **'{line}, options'**
+  String kochmodusLineOptionsSemantics(String line);
 
   /// SnackBar after a line is removed on the Portion step; it offers Rückgängig to bring the line back.
   ///

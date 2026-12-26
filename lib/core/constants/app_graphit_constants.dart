@@ -34,14 +34,78 @@ abstract final class AppGraphit {
   /// da?".
   static const double cardSymbol = 64;
 
-  /// Edge length of the symbol in a tile of a cooking step.
-  static const double stepTileSymbol = 36;
+  /// How many tiles of a line stand in one row, on a step of a cooking and on
+  /// "Mise en place".
+  static const int stepTileColumns = 3;
 
-  /// How many tiles of a cooking step stand in one row.
-  static const int stepTileColumns = 4;
+  /// Columns of the tiles under a step at the normal text size.
+  static const int stepTileColumnsAtStep = 4;
 
-  /// How many tiles of a cooking step stand in one row at a large text.
+  /// Width of a phone from which [stepTileColumnsAtStep] fit.
+  static const double fourColumnsMinWidth = 360;
+
+  /// Height to the eye of a place in the bar and of "Schritt | Zutaten"; their
+  /// touch areas stay higher.
+  static const double compactHeight = 36;
+
+  /// Screen width per text scale from which the microphone fits in the row of
+  /// "Zurück" and the main button of a step.
+  static const double oneRowFootWidth = 270;
+
+  /// Characters up to which a step's sentence stands large.
+  static const int longSentenceLength = 120;
+
+  /// Text size of a longer sentence.
+  static const double longSentenceSize = 20;
+
+  /// Line height of a longer sentence.
+  static const double longSentenceLineHeight = 1.3;
+
+  /// How many of those tiles stand in one row at a large text.
   static const int stepTileColumnsLargeText = 2;
+
+  /// Edge length of the round picture on such a tile.
+  static const double tilePicture = 64;
+
+  /// Gap between that picture and the outer edge of its ring.
+  static const double tileRingGap = 4;
+
+  /// Line width of the ring around the picture.
+  static const double tileRingWidth = 1.5;
+
+  /// Line width of the ring of a ticked line.
+  static const double tileRingTickedWidth = 2.5;
+
+  /// Edge length of the circle that ticks a line, at the upper right of its
+  /// picture.
+  static const double tileTickCircle = 24;
+
+  /// How far that circle reaches right of the ring.
+  static const double tileTickCircleOutset = 4;
+
+  /// How far that circle reaches above the ring.
+  static const double tileTickCircleLift = 2;
+
+  /// Line width of the circle while the line is not ticked.
+  static const double tileTickCircleWidth = 2;
+
+  /// The tick inside the circle.
+  static const double tileTick = 16;
+
+  /// Space above and below a tile, inside its tap area.
+  static const double tilePadding = 6;
+
+  /// Font size of the amount on a tile, the strongest text there.
+  static const double tileAmountSize = 15;
+
+  /// Line height of the texts of a tile.
+  static const double tileLineHeight = 1.25;
+
+  /// Gap between the first text of a tile and the arrow that says it opens.
+  static const double tileArrowGap = 1;
+
+  /// Opacity of the tile of a line that is left out.
+  static const double leftOutTileOpacity = 0.45;
 
   /// Edge length of the framed picture in a Vorrat row.
   static const double stockRowPicture = 42;

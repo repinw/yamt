@@ -16,6 +16,7 @@ import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_page_
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_run_edits.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_said_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_sources.dart';
+import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_ticked_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
@@ -49,12 +50,13 @@ class KochmodusController extends _$KochmodusController {
   @override
   FutureOr<KochmodusView?> build(KochmodusTarget target) {
     final runRepository = ref.watch(cookRunRepositoryProvider);
-    ref.onDispose(runRepository.rejected.listen(_onRejected).cancel);
     final start = ref.watch(cookRunStartServiceProvider);
-    // The end screen's card lasts as long as this page's controller.
-    ref.listen(kochmodusKeepControllerProvider(target), (_, _) {});
-    // What was said for "nein" lasts as long as this page's controller.
-    ref.listen(kochmodusSaidControllerProvider(target), (_, _) {});
+    // The end screen's card, "nein" and the ticks last as long as this page.
+    ref
+      ..onDispose(runRepository.rejected.listen(_onRejected).cancel)
+      ..listen(kochmodusKeepControllerProvider(target), (_, _) {})
+      ..listen(kochmodusSaidControllerProvider(target), (_, _) {})
+      ..listen(kochmodusTickedControllerProvider(target), (_, _) {});
     // The stream may lack a run it had: the repository says whether it is gone.
     final wasThere = _sources.runs.any((run) => run.id == target.cookRunId);
     _sources.watch(ref, target, _stored ?? _draft);
@@ -62,13 +64,7 @@ class KochmodusController extends _$KochmodusController {
     final stored = runs.firstWhereOrNull((run) => run.id == target.cookRunId);
     // The first build binds the page: to the stored run, else a draft.
     if (!state.hasValue && stored == null && _draft == null) {
-      _draft = kochmodusDraft(
-        target,
-        _sources.recipe,
-        _sources.version,
-        start,
-        omitted: _sources.omitted,
-      );
+      _draft = _sources.draft(target, start);
     }
     if (stored != null) {
       _stored = stored;

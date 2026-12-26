@@ -1,10 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart';
-import 'recipe_step_acceptance_harness.dart';
+import 'line_menu_harness.dart';
 
 void main() {
   late KochmodusCookingHarness harness;
@@ -60,11 +61,11 @@ void main() {
       await openMise(tester, ignored: {kuemmel});
 
       // "1 Zwiebel" has one tile, although two steps use it.
-      expect(allTiles, findsNWidgets(kochenLines.length));
+      expect(allPrepTiles, findsNWidgets(kochenLines.length));
       // Reading order: top to bottom, and left to right in a row.
       var last = const Offset(-1, -1);
       for (var i = 0; i < kochenLines.length; i++) {
-        final tile = find.byKey(tileKey('line-$i'));
+        final tile = prepTile(i);
         expect(tile, findsOneWidget, reason: kochenLines[i]);
         final at = tester.getTopLeft(tile);
         final after =
@@ -90,30 +91,43 @@ void main() {
       }
     });
 
-    testWidgets('K36: a tap on a tile opens "Wiegen" for that line', (
-      tester,
-    ) async {
+    testWidgets('K36, K80: a tap on the text of a tile opens the menu of '
+        'that line, and "Menge ändern" opens "Wiegen" for it', (tester) async {
       await openMise(tester);
       expect(find.text('Wiegen'), findsNothing);
 
-      await tester.tap(find.byKey(tileKey('line-2')));
-      await harness.idle(tester);
+      await openLineMenuOnMise(tester, harness, 'line-2');
+      expect(find.text('Wiegen'), findsNothing);
+      await tapLineEntry(tester, harness, 'Menge ändern');
 
       expect(find.text('Wiegen'), findsOneWidget);
     });
 
+    testWidgets('K79: a tap on the picture of a tile opens no sheet and no '
+        'menu', (tester) async {
+      await openMise(tester);
+
+      await tester.tap(prepPicture(2));
+      await harness.idle(tester);
+
+      expect(find.byType(BottomSheet), findsNothing);
+      expect(lineMenu, findsNothing);
+    });
+
     testWidgets('K36: the tip line "Tipp auf eine Zutat …" does not stand on '
-        '"Mise en place", but it does on a step', (tester) async {
+        '"Mise en place"', (tester) async {
       await openMise(tester);
       expect(onMise, findsOneWidget);
       expect(find.textContaining('Tipp auf eine Zutat'), findsNothing);
     });
 
-    testWidgets('K36: the tip line stands on a step', (tester) async {
+    testWidgets('K36: the tip line stands on no step either (K85)', (
+      tester,
+    ) async {
       final recipe = kochenRecipe();
       await openKochen(tester, harness, recipe, kochenRun(recipe, at: 3));
 
-      expect(find.textContaining('Tipp auf eine Zutat'), findsOneWidget);
+      expect(find.textContaining('Tipp auf eine Zutat'), findsNothing);
     });
 
     testWidgets('K36: one main button "Alles liegt bereit" leads to '
@@ -130,7 +144,7 @@ void main() {
       await openMise(tester, recipe: noStepsRecipe());
 
       expect(onMise, findsOneWidget);
-      expect(allTiles, findsNWidgets(kochenLines.length));
+      expect(allPrepTiles, findsNWidgets(kochenLines.length));
       expect(find.text('So geht’s'), findsNothing);
     });
 
@@ -140,7 +154,7 @@ void main() {
       await openMise(tester, withGuide: false);
 
       expect(onMise, findsOneWidget);
-      expect(allTiles, findsNWidgets(kochenLines.length));
+      expect(allPrepTiles, findsNWidgets(kochenLines.length));
       expect(find.text('So geht’s'), findsOneWidget);
     });
   });

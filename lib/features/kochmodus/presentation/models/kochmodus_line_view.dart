@@ -224,6 +224,10 @@ class KochmodusLineView {
   /// there.
   final int? shortBy;
 
+  /// Whether the line is left out of this cooking ("weggelassen"), not one
+  /// that is only "nicht gewogen".
+  bool get leftOut => line.settlement is LineIgnored && !notCounted;
+
   /// Whether this cooking takes another food than the line's own.
   bool get swapped => namedText != line.text;
 

@@ -6,6 +6,7 @@ import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import '../kochmodus_fixtures.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_lines_harness.dart';
+import 'line_menu_harness.dart';
 import 'recipe_step_acceptance_harness.dart';
 
 void main() {
@@ -44,7 +45,7 @@ void main() {
             ],
             mise: mise,
           );
-          final tile = find.byKey(tileKey('line-0'));
+          final tile = mise ? prepTile(0) : find.byKey(tileKey('line-0'));
 
           final state = find.descendant(
             of: tile,
@@ -83,15 +84,20 @@ void main() {
         mise: mise,
       );
 
+      // P43, K40, K78: on "Bereitlegen" such a tile says "nicht gewogen" too,
+      // like at a step.
       for (final mise in [false, true]) {
         testWidgets(
-          'K40: ${mise ? 'on "Mise en place"' : 'at a step'} each tile '
+          'K40, K78: ${mise ? 'on "Bereitlegen"' : 'at a step'} each tile '
           'says "nicht gewogen", with no weight and no "wiegen"',
           (tester) async {
             await open(tester, mise: mise);
 
             for (var i = 0; i < lines.length; i++) {
-              final text = joined(tester, find.byKey(tileKey('line-$i')));
+              final text = joined(
+                tester,
+                mise ? prepTile(i) : find.byKey(tileKey('line-$i')),
+              );
               expect(text, contains('nicht gewogen'), reason: lines[i]);
               expect(text, isNot(contains('wiegen')), reason: lines[i]);
               expect(text, isNot(contains('≈')), reason: lines[i]);

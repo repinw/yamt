@@ -2,6 +2,7 @@ import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_voice_bar.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 
 import '../presentation/kochmodus_cooking_harness.dart';
@@ -22,34 +23,29 @@ void main() {
 
   group('K39: a step', () {
     testWidgets('K39: step 4 from top to bottom: progress with the switch, '
-        'sentence, tiles, tip, timer, "Danach", buttons', (tester) async {
+        'sentence, tiles, timer, "Danach", foot row', (tester) async {
       await openExample(tester, harness, at: 3, ignored: {kuemmel});
 
       final progress = find.text('Schritt 4 von 7');
       final sentence4 = sentence(kochenSteps[3]);
-      final tip = find.text(
-        'Tipp auf eine Zutat oder sag, was du nimmst. Ohne Wiegen schätzen '
-        'wir das Gewicht.',
-      );
       final timer = find.text('2 Min starten');
       final next = danach('Spitzkohl und Möhren dazu, 10 Minuten garen.');
       expect(progress, findsOneWidget);
       expect(sentence4, findsOneWidget);
-      expect(tip, findsOneWidget);
       expect(timer, findsOneWidget);
       expect(next, findsOneWidget);
       final order = [
         top(tester, progress),
         top(tester, sentence4),
         top(tester, find.byKey(tileKey('line-2'))),
-        top(tester, tip),
         top(tester, timer),
         top(tester, next),
-        top(tester, find.text('Sprechen')),
+        top(tester, find.byKey(KochmodusVoiceBar.speakKey)),
         top(tester, find.text('Nächster Schritt')),
       ];
       expect(order, orderedEquals([...order]..sort()));
-      expect(find.text('Schreiben'), findsOneWidget);
+      expect(find.text('Schreiben'), findsNothing);
+      expect(find.byKey(KochmodusVoiceBar.speakKey), findsOneWidget);
       expect(find.text('Zurück'), findsOneWidget);
     });
 
@@ -106,7 +102,7 @@ void main() {
         expect(danach(text), findsOneWidget);
         expect(
           top(tester, danach(text)),
-          lessThan(top(tester, find.text('Sprechen'))),
+          lessThan(top(tester, find.byKey(KochmodusVoiceBar.speakKey))),
           reason: '"Danach" stands above the buttons',
         );
       });
