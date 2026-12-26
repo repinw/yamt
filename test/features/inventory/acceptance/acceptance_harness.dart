@@ -19,6 +19,7 @@ import 'package:yamt/features/calories/domain/calorie_entry_delete_result.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
@@ -40,6 +41,7 @@ import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';
+import '../../../helpers/fake_meal_stock_repository.dart';
 import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/fake_shopping_shelf_choice_repository.dart';
 import '../../../helpers/household_members_overrides.dart';
@@ -243,6 +245,9 @@ Future<VorratAcceptance> pumpVorrat(
       calorieLogRepositoryProvider.overrideWithValue(diary),
       plannedEntryRepositoryProvider.overrideWithValue(plans),
       preparedMealRepositoryProvider.overrideWithValue(meals),
+      mealStockRepositoryProvider.overrideWithValue(
+        FakeMealStockRepository(items: vorrat, meals: meals),
+      ),
       shoppingListRepositoryProvider.overrideWithValue(shopping),
       shoppingShelfChoiceRepositoryProvider.overrideWithValue(shelves),
       appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),

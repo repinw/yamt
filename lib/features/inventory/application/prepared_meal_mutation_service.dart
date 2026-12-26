@@ -15,6 +15,7 @@ import 'package:yamt/features/inventory/application/prepared_meal_writer.dart';
 import 'package:yamt/features/inventory/application/recipe_last_cook_service.dart';
 import 'package:yamt/features/inventory/data/inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
@@ -39,7 +40,7 @@ PreparedMealMutationService preparedMealMutationService(Ref ref) {
     queue: ref.watch(preparedMealMutationQueueProvider),
     meals: ref.watch(preparedMealRepositoryProvider),
     inventory: ref.watch(inventoryItemRepositoryProvider),
-    activity: ref.watch(inventoryActivityEventRepositoryProvider),
+    stock: ref.watch(mealStockRepositoryProvider),
     actor: ref.watch(inventoryActivityActorProvider),
     ingredientParser: ref.watch(templateIngredientParserProvider),
     clock: ref.watch(clockProvider),
@@ -50,30 +51,34 @@ PreparedMealMutationService preparedMealMutationService(Ref ref) {
 /// Creates and changes Vorrat meals.
 ///
 /// A failed read or write throws; the callers decide what the user sees.
-/// Each mutation reads the stored meals and the Vorrat, changes them, writes
-/// only the meals it changed, and writes the Vorrat back when the meal write
-/// fails. Mutations run one after the other, and the stock a mutation takes
-/// or returns lands in the Vorrat history.
+/// Each mutation reads the stored meals and the Vorrat, changes them and
+/// writes only what it changed. A mutation that moves stock writes the meals,
+/// the Vorrat items and the history in one batch. Mutations run one after the
+/// other.
 class PreparedMealMutationService {
   /// Creates the mutations.
   new({
     required this._queue,
     required PreparedMealRepository meals,
+    required MealStockRepository stock,
     required this._inventory,
-    required this._activity,
-    required this._actor,
+    required InventoryActivityActor? actor,
     required this._ingredientParser,
     required DateTime Function() clock,
     required this._lastCook,
     String Function()? newId,
   }) : _writer = PreparedMealWriter(
          meals: meals,
+         stock: stock,
+         actor: actor,
          clock: clock,
          logName: _logName,
          newId: newId,
        ),
        _potWriter = PreparedMealWriter(
          meals: meals,
+         stock: stock,
+         actor: actor,
          clock: clock,
          logName: _logName,
          newMealsInPot: true,
@@ -81,8 +86,6 @@ class PreparedMealMutationService {
        );
 
   final InventoryItemRepository _inventory;
-  final InventoryActivityEventRepository _activity;
-  final InventoryActivityActor? _actor;
   final TemplateIngredientParser _ingredientParser;
   final RecipeLastCookService _lastCook;
   final PreparedMealWriter _writer;
@@ -100,15 +103,15 @@ class PreparedMealMutationService {
     required List<PreparedMealItemInput> items,
     String? imageAssetId,
     bool startInPot = false,
-  }) => _create(
-    (inventory) =>
+  }) => _queue.enqueue(
+    () =>
         PreparedMealCreation(writer: startInPot ? _potWriter : _writer)
             .createPreparedMeal(
               name: name,
               totalPortions: totalPortions,
               items: items,
               imageAssetId: imageAssetId,
-              inventoryRepository: inventory,
+              inventoryRepository: _inventory,
             ),
   );
 
@@ -122,25 +125,24 @@ class PreparedMealMutationService {
     int? totalPortions,
     List<PreparedMealItemInput>? items,
     List<String> deletedRows = const <String>[],
-  }) => _change(
-    (inventory) =>
-        PreparedMealEditing(writer: _writer).updatePreparedMealDetails(
-          mealId: mealId,
-          name: name,
-          imageChanged: imageChanged,
-          imageAssetId: imageAssetId,
-          totalPortions: totalPortions,
-          items: items,
-          deletedRows: deletedRows,
-          inventoryRepository: inventory,
-        ),
+  }) => _queue.enqueue(
+    () => PreparedMealEditing(writer: _writer).updatePreparedMealDetails(
+      mealId: mealId,
+      name: name,
+      imageChanged: imageChanged,
+      imageAssetId: imageAssetId,
+      totalPortions: totalPortions,
+      items: items,
+      deletedRows: deletedRows,
+      inventoryRepository: _inventory,
+    ),
   );
 
   /// Puts the meal back as [previous] was before an edit.
-  Future<bool> restorePreparedMeal(PreparedMeal previous) => _change(
-    (inventory) => PreparedMealEditing(
+  Future<bool> restorePreparedMeal(PreparedMeal previous) => _queue.enqueue(
+    () => PreparedMealEditing(
       writer: _writer,
-    ).restorePreparedMeal(previous: previous, inventoryRepository: inventory),
+    ).restorePreparedMeal(previous: previous, inventoryRepository: _inventory),
   );
 
   /// Fills the open row [ingredient] with the Vorrat items [inventoryItemIds].
@@ -148,13 +150,13 @@ class PreparedMealMutationService {
     required String mealId,
     required String ingredient,
     required List<String> inventoryItemIds,
-  }) => _change(
-    (inventory) =>
+  }) => _queue.enqueue(
+    () =>
         PreparedMealOpenRows(writer: _writer).fillPreparedMealPendingIngredient(
           mealId: mealId,
           ingredient: ingredient,
           inventoryItemIds: inventoryItemIds,
-          inventoryRepository: inventory,
+          inventoryRepository: _inventory,
           ingredientParser: _ingredientParser,
         ),
   );
@@ -165,13 +167,13 @@ class PreparedMealMutationService {
     required String ingredient,
     required String itemId,
     required int usedAmount,
-  }) => _change(
-    (inventory) => PreparedMealPendingItemFill(writer: _writer).fill(
+  }) => _queue.enqueue(
+    () => PreparedMealPendingItemFill(writer: _writer).fill(
       mealId: mealId,
       ingredient: ingredient,
       itemId: itemId,
       usedAmount: usedAmount,
-      inventoryRepository: inventory,
+      inventoryRepository: _inventory,
     ),
   );
 
@@ -179,7 +181,7 @@ class PreparedMealMutationService {
   Future<bool> ignorePreparedMealPendingIngredient({
     required String mealId,
     required String ingredient,
-  }) => _run(
+  }) => _queue.enqueue(
     () => PreparedMealOpenRows(writer: _writer)
         .ignorePreparedMealPendingIngredient(
           mealId: mealId,
@@ -191,7 +193,7 @@ class PreparedMealMutationService {
   Future<bool> unignorePreparedMealPendingIngredient({
     required String mealId,
     required String ingredient,
-  }) => _run(
+  }) => _queue.enqueue(
     () => PreparedMealOpenRows(writer: _writer)
         .unignorePreparedMealPendingIngredient(
           mealId: mealId,
@@ -204,20 +206,19 @@ class PreparedMealMutationService {
   Future<bool> unassignPreparedMealComponent({
     required String mealId,
     required PreparedMealComponent component,
-  }) => _change(
-    (inventory) => PreparedMealOpenRows(writer: _writer)
-        .unassignPreparedMealComponent(
-          mealId: mealId,
-          component: component,
-          inventoryRepository: inventory,
-        ),
+  }) => _queue.enqueue(
+    () => PreparedMealOpenRows(writer: _writer).unassignPreparedMealComponent(
+      mealId: mealId,
+      component: component,
+      inventoryRepository: _inventory,
+    ),
   );
 
   /// Throws away [discardedPortions] of a meal.
   Future<bool> throwAwayPreparedMeal({
     required String mealId,
     required num discardedPortions,
-  }) => _run(
+  }) => _queue.enqueue(
     () => PreparedMealDiscard(writer: _writer).throwAwayPreparedMeal(
       mealId: mealId,
       discardedPortions: discardedPortions,
@@ -225,9 +226,9 @@ class PreparedMealMutationService {
   );
 
   /// Gives the remaining ingredients of a meal back to the Vorrat.
-  Future<bool> unbundlePreparedMeal(String mealId) => _change(
-    (inventory) => PreparedMealEditing(writer: _writer)
-        .unbundlePreparedMeal(mealId: mealId, inventoryRepository: inventory),
+  Future<bool> unbundlePreparedMeal(String mealId) => _queue.enqueue(
+    () => PreparedMealEditing(writer: _writer)
+        .unbundlePreparedMeal(mealId: mealId, inventoryRepository: _inventory),
   );
 
   /// Stores a weighing of the pot of [mealId]: [PreparedMealWeighing.weighPot].
@@ -273,27 +274,4 @@ class PreparedMealMutationService {
     }
     unawaited(_lastCook.changePortions(mealId: mealId, portions: portions));
   });
-
-  Future<PreparedMealCreationResult> _create(
-    Future<PreparedMealCreationResult> Function(InventoryItemRepository)
-    operation,
-  ) => _queue.enqueue(() => _tracked(operation, (result) => result.isSuccess));
-
-  Future<bool> _change(
-    Future<bool> Function(InventoryItemRepository) operation,
-  ) => _run(() => _tracked(operation, (saved) => saved));
-
-  Future<bool> _run(Future<bool> Function() operation) =>
-      _queue.enqueue(operation);
-
-  Future<T> _tracked<T>(
-    Future<T> Function(InventoryItemRepository) operation,
-    bool Function(T) succeeded,
-  ) => _writer.trackStock(
-    inventory: _inventory,
-    activity: _activity,
-    actor: _actor,
-    operation: operation,
-    succeeded: succeeded,
-  );
 }

@@ -29,6 +29,7 @@ import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
@@ -46,6 +47,7 @@ import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';
+import '../../../helpers/fake_meal_stock_repository.dart';
 import '../../../helpers/household_members_overrides.dart';
 import '../../../helpers/memory_app_preferences.dart';
 import '../../../helpers/prepared_meal_service_fakes.dart';
@@ -232,6 +234,9 @@ Future<SplitWorld> pumpSplit(
       firebaseAuthProvider.overrideWithValue(auth),
       inventoryItemRepositoryProvider.overrideWithValue(vorrat),
       preparedMealRepositoryProvider.overrideWithValue(storedMeals),
+      mealStockRepositoryProvider.overrideWithValue(
+        FakeMealStockRepository(items: vorrat, meals: storedMeals),
+      ),
       preparedMealCalorieEntryCommitStoreProvider.overrideWithValue(
         _MealCommitStore(storedMeals, diary, () => clock.now),
       ),

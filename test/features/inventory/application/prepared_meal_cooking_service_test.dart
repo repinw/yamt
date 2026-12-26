@@ -11,6 +11,7 @@ import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
+import '../../../helpers/fake_meal_stock_repository.dart';
 import '../../../helpers/inventory_item_whole_list_writes.dart';
 
 final _now = DateTime.utc(2026, 10, 1, 18);
@@ -243,29 +244,22 @@ void main() {
     expect(meals.saved.single.finalNetWeight, 1180);
   });
 
-  test(
-    'restores the Vorrat and rethrows when saving the meal throws',
-    () async {
-      final meals = _FakeMealRepository(throwsOnSave: true);
-      final items = _FakeInventoryRepository([_rice()]);
-      final service = _service(meals, items, _FakeActivityRepository());
-
-      await expectLater(_cook(service, 'Reis'), throwsStateError);
-
-      expect(items.items.single.currentAmount, 1000);
-    },
-  );
-
-  test('restores the Vorrat when the meal cannot be saved', () async {
-    final meals = _FakeMealRepository(saves: false);
+  test('when the write fails, the caller sees it and the Vorrat, the meals '
+      'and the history stay', () async {
+    final meals = _FakeMealRepository();
     final items = _FakeInventoryRepository([_rice()]);
     final activity = _FakeActivityRepository();
-    final service = _service(meals, items, activity);
+    final service = _service(
+      meals,
+      items,
+      activity,
+      failure: StateError('offline'),
+    );
 
-    final result = await _cook(service, 'Reis');
+    await expectLater(_cook(service, 'Reis'), throwsStateError);
 
-    expect(result.isSuccess, isFalse);
     expect(items.items.single.currentAmount, 1000);
+    expect(meals.saved, isEmpty);
     expect(activity.events, isEmpty);
   });
 
@@ -285,12 +279,17 @@ void main() {
 PreparedMealCookingService _service(
   _FakeMealRepository meals,
   _FakeInventoryRepository items,
-  _FakeActivityRepository activity,
-) {
+  _FakeActivityRepository activity, {
+  Object? failure,
+}) {
   return PreparedMealCookingService(
     mealRepository: meals,
     inventoryRepository: items,
-    activityRepository: activity,
+    stockRepository: FakeMealStockRepository(
+      items: items,
+      meals: meals,
+      activity: activity,
+    )..failure = failure,
     actor: const InventoryActivityActor(userId: 'cook', displayName: 'Cook'),
     clock: () => _now,
   );
@@ -348,14 +347,8 @@ InventoryItem _rice() {
 }
 
 class _FakeMealRepository implements PreparedMealRepository {
-  new({
-    this.saves = true,
-    this.throwsOnSave = false,
-    this.throwsOnRead = false,
-  });
+  new({this.throwsOnRead = false});
 
-  final bool saves;
-  final bool throwsOnSave;
   final bool throwsOnRead;
   List<PreparedMeal> saved = const [];
   int saveCount = 0;
@@ -386,13 +379,8 @@ class _FakeMealRepository implements PreparedMealRepository {
 
   Future<bool> _saveAll(List<PreparedMeal> meals) async {
     saveCount += 1;
-    if (throwsOnSave) {
-      throw StateError('offline');
-    }
-    if (saves) {
-      saved = meals;
-    }
-    return saves;
+    saved = meals;
+    return true;
   }
 
   @override

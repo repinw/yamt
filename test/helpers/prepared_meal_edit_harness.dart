@@ -11,6 +11,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
+import 'fake_meal_stock_repository.dart';
 import 'fake_prepared_meal_repository.dart';
 import 'no_last_cook.dart';
 import 'prepared_meal_service_fakes.dart';
@@ -95,7 +96,7 @@ class EditWorld {
     queue: SerializedMutationQueue(),
     meals: _meals,
     inventory: _items,
-    activity: NoActivityEvents(),
+    stock: FakeMealStockRepository(items: _items, meals: _meals),
     actor: null,
     ingredientParser: const TemplateIngredientParser(),
     clock: () => editedAt,

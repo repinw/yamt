@@ -11,6 +11,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
+import '../../../helpers/fake_meal_stock_repository.dart';
 import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/no_last_cook.dart';
 import '../../../helpers/prepared_meal_service_fakes.dart';
@@ -98,17 +99,21 @@ void main() {
       expect(world.stock('rice'), 850);
     });
 
-    test('the stock goes back when the meal cannot be saved', () async {
-      final world = _World(meal: _cookedMeal(), mealWrites: const [false]);
+    test('when the write fails, the caller sees it and the Vorrat and the '
+        'meal stay', () async {
+      final world = _World(meal: _cookedMeal())
+        ..stockWrites.failure = StateError('write failed');
+      final before = world.meal;
 
-      expect(
-        await world.service.unassignPreparedMealComponent(
+      await expectLater(
+        world.service.unassignPreparedMealComponent(
           mealId: 'pan',
-          component: world.meal.components.single,
+          component: before.components.single,
         ),
-        isFalse,
+        throwsStateError,
       );
       expect(world.stock('rice'), 850);
+      expect(world.meal, before);
     });
   });
 
@@ -339,11 +344,7 @@ class _World {
     required PreparedMeal meal,
     int chickenGrams = 500,
     String chickenName = 'Hähnchen',
-    List<bool> mealWrites = const [true],
-  }) : _meals = FakePreparedMealRepository(
-         meals: [meal],
-         writeResults: mealWrites,
-       ),
+  }) : _meals = FakePreparedMealRepository(meals: [meal]),
        _items = StoredInventoryItems([
          // The rice of the meal is already taken from the Vorrat.
          _item('rice', 'Reis', grams: 850, kcal: 130.3),
@@ -352,6 +353,11 @@ class _World {
 
   final FakePreparedMealRepository _meals;
   final StoredInventoryItems _items;
+
+  late final stockWrites = FakeMealStockRepository(
+    items: _items,
+    meals: _meals,
+  );
 
   PreparedMeal get meal => _meals.meals.single;
 
@@ -364,7 +370,7 @@ class _World {
     queue: SerializedMutationQueue(),
     meals: _meals,
     inventory: _items,
-    activity: NoActivityEvents(),
+    stock: stockWrites,
     actor: null,
     ingredientParser: const TemplateIngredientParser(),
     clock: () => _now,

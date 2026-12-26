@@ -66,13 +66,13 @@ class PreparedMealOpenRows {
           ...currentMeal.components,
           ...fillResult.components,
         ], _writer.buildNow());
-    return await _writer.saveMealsWithStock(
-      inventoryRepository: inventoryRepository,
+    await _writer.saveMealsWithStock(
       previousItems: currentItems,
       nextItems: fillResult.nextItems,
       previousMeals: currentMeals,
       nextMeals: nextMeals,
     );
+    return true;
   }
 
   /// Ignores the open row [ingredient]: it stays on the meal, counts for
@@ -123,8 +123,7 @@ class PreparedMealOpenRows {
             component.openRow,
           ],
         );
-    return await _writer.saveMealsWithStock(
-      inventoryRepository: inventoryRepository,
+    await _writer.saveMealsWithStock(
       previousItems: currentItems,
       nextItems: restoreItemsFromPreparedMeal(
         currentItems: currentItems,
@@ -133,6 +132,7 @@ class PreparedMealOpenRows {
       previousMeals: currentMeals,
       nextMeals: nextMeals,
     );
+    return true;
   }
 
   /// Saves the meal [mealId] as [change] makes it; false when [change]

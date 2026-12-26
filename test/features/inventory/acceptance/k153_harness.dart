@@ -1,7 +1,9 @@
 // Shared setup of the acceptance tests of K153 (lib/features/inventory/
 // CRITERIA.md): the real providers on a fake Firestore of one household, so
 // the tests do not depend on how the meal services write. They read the
-// results back through the repositories.
+// results back through the repositories. A meal change commits one batch in
+// the background and fake_cloud_firestore applies it over several async
+// steps, so each read waits for the event queue first.
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,10 +19,12 @@ import 'package:yamt/features/inventory/application/'
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/food_estimate_level_change.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
+import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
@@ -107,14 +111,38 @@ InventoryItem linsenDalAtNormal({int grams = 500}) {
 }
 
 /// "Linsen-Dal" as the real change to "reichhaltig" makes it.
-InventoryItem linsenDalAtRich({int grams = 500}) => linsenDalAtNormal(
-  grams: grams,
-).withFoodEstimateLevel(FoodEstimateLevel.rich);
+InventoryItem linsenDalAtRich({int grams = 500}) =>
+    linsenDalAtNormal(grams: grams)
+        .withFoodEstimateLevel(FoodEstimateLevel.rich);
+
+/// The real stock repository that lets the fake Firestore finish the batch
+/// before the mutation returns, as a pump after each mutation does.
+class _SettledMealStock extends MealStockRepository {
+  new({required super.scope});
+
+  @override
+  Future<void> saveStockChange({
+    required List<InventoryItem> items,
+    required List<String> deletedItemIds,
+    required List<PreparedMeal> meals,
+    required List<String> deletedMealIds,
+    required List<InventoryActivityEvent> events,
+  }) async {
+    await super.saveStockChange(
+      items: items,
+      deletedItemIds: deletedItemIds,
+      meals: meals,
+      deletedMealIds: deletedMealIds,
+      events: events,
+    );
+    await pumpEventQueue();
+  }
+}
 
 /// What the Vorrat holds and the meal says after one scenario step.
 class MealStage {
   /// Creates the stage.
-  MealStage._(this.container);
+  new _(this.container);
 
   /// The providers of the app over the fake Firestore.
   final ProviderContainer container;
@@ -146,6 +174,10 @@ class MealStage {
           cipher: cipher,
         )),
         inventoryActivityActorProvider.overrideWithValue(null),
+        mealStockRepositoryProvider.overrideWith(
+          (ref) =>
+              _SettledMealStock(scope: ref.watch(householdDataScopeProvider)),
+        ),
         clockProvider.overrideWithValue(() => DateTime.utc(2026, 12, 26, 12)),
       ],
     );
@@ -153,11 +185,7 @@ class MealStage {
     final stage = MealStage._(container);
     await stage._items.save(linsenDalAtNormal());
     await stage._items.save(
-      _pack(
-        id: karottenId,
-        name: 'Karotten',
-        nutrition: _karottenNutrition,
-      ),
+      _pack(id: karottenId, name: 'Karotten', nutrition: _karottenNutrition),
     );
     return stage;
   }
@@ -192,6 +220,7 @@ class MealStage {
       ],
     );
     expect(result.isSuccess, isTrue, reason: 'the meal is cooked');
+    await pumpEventQueue();
     return (await meal())!;
   }
 
@@ -200,6 +229,7 @@ class MealStage {
   Future<void> changeDalToRich() async {
     final dal = await item(dalId);
     await _items.save(dal!.withFoodEstimateLevel(FoodEstimateLevel.rich));
+    await pumpEventQueue();
   }
 
   /// Eats [portions] portions of the meal.
@@ -221,6 +251,7 @@ class MealStage {
 
   /// The Vorrat item [id] as stored, or null.
   Future<InventoryItem?> item(String id) async {
+    await pumpEventQueue();
     for (final item in await _items.readAll()) {
       if (item.id == id) return item;
     }
@@ -229,6 +260,7 @@ class MealStage {
 
   /// The meal "Linsensuppe" as stored, or null when it is gone.
   Future<PreparedMeal?> meal() async {
+    await pumpEventQueue();
     final meals = await _meals.readAll();
     return meals.isEmpty ? null : meals.single;
   }

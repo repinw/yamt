@@ -11,6 +11,7 @@ import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
@@ -41,6 +42,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/inventory/acceptance/eat_dock_handles.dart';
 import '../../test/features/shoppinglist/support/fake_shopping_list_repository.dart';
+import '../../test/helpers/fake_meal_stock_repository.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
 import '../../test/support/prepared_meal_test_data.dart';
 
@@ -287,6 +289,9 @@ Widget _detailHarness({
       clockProvider.overrideWithValue(() => DateTime(2026, 10, 10, 12)),
       inventoryItemRepositoryProvider.overrideWithValue(items),
       preparedMealRepositoryProvider.overrideWithValue(meals),
+      mealStockRepositoryProvider.overrideWithValue(
+        FakeMealStockRepository(items: items, meals: meals),
+      ),
     ],
   );
   addTearDown(container.dispose);

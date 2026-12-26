@@ -151,13 +151,13 @@ class PreparedMealEditing {
       return false;
     }
 
-    return await _writer.saveMealsWithStock(
-      inventoryRepository: inventoryRepository,
+    await _writer.saveMealsWithStock(
       previousItems: currentItems,
       nextItems: buildResult.nextItems,
       previousMeals: currentMeals,
       nextMeals: [...currentMeals]..[mealIndex] = buildResult.preparedMeal,
     );
+    return true;
   }
 
   PreparedMealBuildResult? _tryBuildPreparedMealEdit({
@@ -252,13 +252,13 @@ class PreparedMealEditing {
       _writer.logMessage('Could not restore a prepared meal: ${error.reason}.');
       return false;
     }
-    return await _writer.saveMealsWithStock(
-      inventoryRepository: inventoryRepository,
+    await _writer.saveMealsWithStock(
       previousItems: currentItems,
       nextItems: built.nextItems,
       previousMeals: currentMeals,
       nextMeals: [...currentMeals]..[mealIndex] = built.preparedMeal,
     );
+    return true;
   }
 
   /// Restores all remaining ingredients from a prepared meal back to inventory.
@@ -283,12 +283,12 @@ class PreparedMealEditing {
         if (!deletedItemIds.contains(item.id)) item,
     ];
 
-    return await _writer.saveMealsWithStock(
-      inventoryRepository: inventoryRepository,
+    await _writer.saveMealsWithStock(
       previousItems: currentItems,
       nextItems: restoredItems,
       previousMeals: currentMeals,
       nextMeals: [...currentMeals]..removeAt(mealIndex),
     );
+    return true;
   }
 }

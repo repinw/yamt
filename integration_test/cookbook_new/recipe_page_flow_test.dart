@@ -36,6 +36,7 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_template_repository.dart';
@@ -69,6 +70,7 @@ import '../../test/features/kochmodus/kochmodus_fixtures.dart';
 import '../../test/features/recipes/cook_run_fixtures.dart';
 import '../../test/features/shoppinglist/support/fake_shopping_list_repository.dart';
 import '../../test/helpers/fake_cook_run_repository.dart';
+import '../../test/helpers/fake_meal_stock_repository.dart';
 import '../../test/helpers/fake_prepared_meal_template_repository.dart';
 import '../../test/helpers/fake_recipe_assignment_client.dart';
 import '../../test/helpers/fake_recipe_estimate_client.dart';
@@ -1166,6 +1168,9 @@ Widget _app({
         templates ?? FakePreparedMealTemplateRepository(templates: [_recipe]),
       ),
       inventoryItemRepositoryProvider.overrideWithValue(inventory),
+      mealStockRepositoryProvider.overrideWithValue(
+        FakeMealStockRepository(items: inventory, meals: meals),
+      ),
       inventoryActivityEventRepositoryProvider.overrideWithValue(
         _FakeActivityRepository(),
       ),

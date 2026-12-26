@@ -26,6 +26,7 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_template_repository.dart';
@@ -40,6 +41,7 @@ import 'package:yamt/features/kitchen_utensils/data/'
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../test/helpers/fake_meal_stock_repository.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
 import '../../test/helpers/soft_keyboard_test_utils.dart';
 
@@ -443,15 +445,17 @@ Widget _app({
   );
   addTearDown(router.dispose);
 
+  final vorrat = inventory ?? _riceInventory();
   final container = ProviderContainer(
     overrides: [
       preparedMealRepositoryProvider.overrideWithValue(meals),
+      mealStockRepositoryProvider.overrideWithValue(
+        FakeMealStockRepository(items: vorrat, meals: meals),
+      ),
       preparedMealTemplateRepositoryProvider.overrideWithValue(
         templates ?? _FakeTemplateRepository(),
       ),
-      inventoryItemRepositoryProvider.overrideWithValue(
-        inventory ?? _riceInventory(),
-      ),
+      inventoryItemRepositoryProvider.overrideWithValue(vorrat),
       inventoryActivityEventRepositoryProvider.overrideWithValue(
         _FakeActivityRepository(),
       ),

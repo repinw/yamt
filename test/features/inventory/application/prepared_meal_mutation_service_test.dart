@@ -1,22 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/utils/serialized_mutation_queue.dart';
-import 'package:yamt/features/inventory/application/prepared_meal_creation.dart';
 import 'package:yamt/features/inventory/application/'
     'prepared_meal_mutation_models.dart';
 import 'package:yamt/features/inventory/application/'
     'prepared_meal_mutation_service.dart';
-import 'package:yamt/features/inventory/application/prepared_meal_writer.dart';
-import 'package:yamt/features/inventory/data/'
-    'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
-import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_pot_weighing.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
+import '../../../helpers/fake_meal_stock_repository.dart';
 import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/inventory_item_whole_list_writes.dart';
 import '../../../helpers/no_last_cook.dart';
@@ -96,52 +92,6 @@ void main() {
     });
 
     test(
-      'a rollback keeps an item that another device wrote meanwhile',
-      () async {
-        final harness = _WorkflowHarness(saveMealsResults: <bool>[false]);
-        final milk = _measuredItem(
-          id: 'milk',
-          name: 'Milk',
-          currentAmount: 1000,
-          initialAmount: 1000,
-          initialQuantity: 1,
-        );
-        final inventoryRepository = _FakeInventoryItemRepository(
-          items: <InventoryItem>[
-            _measuredItem(
-              id: 'rice',
-              name: 'Rice',
-              currentAmount: 200,
-              initialAmount: 200,
-              initialQuantity: 1,
-            ),
-          ],
-        )..writtenByOtherDevice = milk;
-
-        final result = await harness
-            .mutations(inventory: inventoryRepository)
-            .createPreparedMeal(
-              name: 'Rice Bowl',
-              totalPortions: 2,
-              items: const <PreparedMealItemInput>[
-                PreparedMealItemInput(itemId: 'rice', usedAmount: 100),
-              ],
-            );
-
-        expect(result.isSuccess, isFalse);
-        final stored = await inventoryRepository.storedItems();
-        expect(
-          stored.map((item) => item.id),
-          unorderedEquals(['rice', 'milk']),
-        );
-        expect(
-          stored.singleWhere((item) => item.id == 'rice').currentAmount,
-          200,
-        );
-      },
-    );
-
-    test(
       'createPreparedMeal returns invalid input before touching repository',
       () async {
         final harness = _WorkflowHarness();
@@ -159,16 +109,16 @@ void main() {
           result.failureReason,
           PreparedMealCreationFailureReason.invalidInput,
         );
-        // Only the read that remembers the stock for the history.
-        expect(inventoryRepository.readCount, 1);
+        // No read of the Vorrat remembers the stock for the history any more.
+        expect(inventoryRepository.readCount, 0);
         expect(harness.meals.readCount, 0);
       },
     );
 
     test(
-      'createPreparedMeal restores inventory when meal save fails',
+      'createPreparedMeal throws when the write fails and writes nothing',
       () async {
-        final harness = _WorkflowHarness(saveMealsResults: <bool>[false]);
+        final harness = _WorkflowHarness();
         final inventoryRepository = _FakeInventoryItemRepository(
           items: <InventoryItem>[
             _measuredItem(
@@ -181,24 +131,28 @@ void main() {
           ],
         );
 
-        final result = await harness
-            .mutations(inventory: inventoryRepository)
-            .createPreparedMeal(
-              name: 'Rice Bowl',
-              totalPortions: 2,
-              items: const <PreparedMealItemInput>[
-                PreparedMealItemInput(itemId: 'rice', usedAmount: 100),
-              ],
-            );
-
-        expect(result.isSuccess, isFalse);
-        expect(
-          result.failureReason,
-          PreparedMealCreationFailureReason.mealSaveFailed,
+        await expectLater(
+          harness
+              .mutations(
+                inventory: inventoryRepository,
+                stockFailure: StateError('write failed'),
+              )
+              .createPreparedMeal(
+                name: 'Rice Bowl',
+                totalPortions: 2,
+                items: const <PreparedMealItemInput>[
+                  PreparedMealItemInput(itemId: 'rice', usedAmount: 100),
+                ],
+              ),
+          throwsStateError,
         );
-        expect(harness.meals.writeCount, 1);
-        expect(inventoryRepository.saveCount, 2);
-        expect(inventoryRepository.lastSavedItems.single.currentAmount, 200);
+
+        expect(harness.meals.meals, isEmpty);
+        expect(inventoryRepository.saveCount, 0);
+        expect(
+          (await inventoryRepository.storedItems()).single.currentAmount,
+          200,
+        );
       },
     );
 
@@ -336,8 +290,8 @@ void main() {
             );
 
         expect(saved, isTrue);
-        // Only the read that remembers the stock for the history.
-        expect(inventoryRepository.readCount, 1);
+        // No read of the Vorrat remembers the stock for the history any more.
+        expect(inventoryRepository.readCount, 0);
         expect(inventoryRepository.saveCount, 0);
         expect(harness.meals.meals.single.name, 'Updated Rice Bowl');
       },
@@ -548,10 +502,9 @@ void main() {
       },
     );
 
-    test('fillPreparedMealPendingIngredient restores inventory '
-        'when meal save fails', () async {
+    test('fillPreparedMealPendingIngredient throws when the write fails '
+        'and changes neither the Vorrat nor the meal', () async {
       final harness = _WorkflowHarness(
-        saveMealsResults: <bool>[false],
         meals: <PreparedMeal>[
           _meal(
             id: 'meal-1',
@@ -575,18 +528,29 @@ void main() {
         ],
       );
 
-      final saved = await harness
-          .mutations(inventory: inventoryRepository)
-          .fillPreparedMealPendingIngredient(
-            mealId: 'meal-1',
-            ingredient: '100 g rice',
-            inventoryItemIds: const <String>['rice'],
-          );
+      final before = harness.meals.meals;
 
-      expect(saved, isFalse);
-      expect(harness.meals.writeCount, 1);
-      expect(inventoryRepository.saveCount, 2);
-      expect(inventoryRepository.lastSavedItems.single.currentAmount, 150);
+      await expectLater(
+        harness
+            .mutations(
+              inventory: inventoryRepository,
+              stockFailure: StateError('write failed'),
+            )
+            .fillPreparedMealPendingIngredient(
+              mealId: 'meal-1',
+              ingredient: '100 g rice',
+              inventoryItemIds: const <String>['rice'],
+            ),
+        throwsStateError,
+      );
+
+      expect(harness.meals.writeCount, 0);
+      expect(harness.meals.meals, before);
+      expect(inventoryRepository.saveCount, 0);
+      expect(
+        (await inventoryRepository.storedItems()).single.currentAmount,
+        150,
+      );
     });
 
     test('ignorePreparedMealPendingIngredient saves updated meal', () async {
@@ -979,46 +943,51 @@ void main() {
           .unbundlePreparedMeal('missing');
 
       expect(saved, isFalse);
-      // Only the read that remembers the stock for the history.
-      expect(inventoryRepository.readCount, 1);
+      // No read of the Vorrat remembers the stock for the history any more.
+      expect(inventoryRepository.readCount, 0);
     });
 
-    test(
-      'unbundlePreparedMeal restores inventory when meal save fails',
-      () async {
-        final sourceItem = _measuredItem(
-          id: 'rice',
-          name: 'Rice',
-          currentAmount: 200,
-          initialAmount: 200,
-          initialQuantity: 1,
-        );
-        final harness = _WorkflowHarness(
-          saveMealsResults: <bool>[false],
-          meals: <PreparedMeal>[
-            _meal(
-              id: 'meal-1',
-              name: 'Rice Bowl',
-              totalPortions: 4,
-              remainingPortions: 2,
-              components: <PreparedMealComponent>[
-                _component(item: sourceItem, usedAmount: 200, totalKcal: 200),
-              ],
-            ),
-          ],
-        );
-        final inventoryRepository = _FakeInventoryItemRepository();
+    test('unbundlePreparedMeal throws when the write fails and changes '
+        'nothing', () async {
+      final sourceItem = _measuredItem(
+        id: 'rice',
+        name: 'Rice',
+        currentAmount: 200,
+        initialAmount: 200,
+        initialQuantity: 1,
+      );
+      final harness = _WorkflowHarness(
+        meals: <PreparedMeal>[
+          _meal(
+            id: 'meal-1',
+            name: 'Rice Bowl',
+            totalPortions: 4,
+            remainingPortions: 2,
+            components: <PreparedMealComponent>[
+              _component(item: sourceItem, usedAmount: 200, totalKcal: 200),
+            ],
+          ),
+        ],
+      );
+      final inventoryRepository = _FakeInventoryItemRepository();
 
-        final saved = await harness
-            .mutations(inventory: inventoryRepository)
-            .unbundlePreparedMeal('meal-1');
+      final before = harness.meals.meals;
 
-        expect(saved, isFalse);
-        expect(harness.meals.writeCount, 1);
-        expect(inventoryRepository.saveCount, 2);
-        expect(inventoryRepository.lastSavedItems, isEmpty);
-      },
-    );
+      await expectLater(
+        harness
+            .mutations(
+              inventory: inventoryRepository,
+              stockFailure: StateError('write failed'),
+            )
+            .unbundlePreparedMeal('meal-1'),
+        throwsStateError,
+      );
+
+      expect(harness.meals.writeCount, 0);
+      expect(harness.meals.meals, before);
+      expect(inventoryRepository.saveCount, 0);
+      expect(await inventoryRepository.storedItems(), isEmpty);
+    });
   });
 }
 
@@ -1032,23 +1001,19 @@ class _WorkflowHarness {
   final FakePreparedMealRepository meals;
   var _ids = 0;
 
-  /// The creation part alone, for the template creation that only the
-  /// cooking service uses.
-  PreparedMealCreation creation() => PreparedMealCreation(
-    writer: PreparedMealWriter(
-      meals: meals,
-      clock: () => DateTime(2026, 4, 19),
-      logName: 'test',
-      newId: () => 'generated-id',
-    ),
-  );
-
-  PreparedMealMutationService mutations({InventoryItemRepository? inventory}) {
+  /// The meal service over [inventory]. With [stockFailure], a stock change
+  /// throws before it writes anything.
+  PreparedMealMutationService mutations({
+    InventoryItemRepository? inventory,
+    Object? stockFailure,
+  }) {
+    final items = inventory ?? _FakeInventoryItemRepository();
     return PreparedMealMutationService(
       queue: SerializedMutationQueue(),
       meals: meals,
-      inventory: inventory ?? _FakeInventoryItemRepository(),
-      activity: _FakeActivityRepository(),
+      inventory: items,
+      stock: FakeMealStockRepository(items: items, meals: meals)
+        ..failure = stockFailure,
       actor: null,
       ingredientParser: const TemplateIngredientParser(),
       clock: () => DateTime(2026, 4, 19),
@@ -1066,9 +1031,6 @@ class _FakeInventoryItemRepository with InventoryItemWholeListWrites {
   int readCount = 0;
   int saveCount = 0;
   List<InventoryItem> lastSavedItems = const <InventoryItem>[];
-
-  /// An item that another device writes right after this one's first write.
-  InventoryItem? writtenByOtherDevice;
 
   @override
   Stream<List<InventoryItem>> watchAll() {
@@ -1092,11 +1054,6 @@ class _FakeInventoryItemRepository with InventoryItemWholeListWrites {
     _items
       ..clear()
       ..addAll(items);
-    final other = writtenByOtherDevice;
-    if (other != null) {
-      writtenByOtherDevice = null;
-      _items.add(other);
-    }
     return true;
   }
 
@@ -1105,15 +1062,6 @@ class _FakeInventoryItemRepository with InventoryItemWholeListWrites {
     _items.addAll(items);
     return true;
   }
-}
-
-class _FakeActivityRepository implements InventoryActivityEventRepository {
-  @override
-  Stream<List<InventoryActivityEvent>> watchRecent({int limit = 0}) =>
-      const Stream<List<InventoryActivityEvent>>.empty();
-
-  @override
-  Future<bool> appendAll(List<InventoryActivityEvent> events) async => true;
 }
 
 PreparedMeal _meal({

@@ -116,4 +116,4 @@ final class PreparedMealMutationServiceProvider
 }
 
 String _$preparedMealMutationServiceHash() =>
-    r'd731251c5f38f867b700db9057d7a85f606dc8e5';
+    r'0d6ac2d89401461842b34d7867d176b55606db57';

@@ -19,9 +19,9 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_kitchen_utensil_repository.dart';
+import '../../../helpers/fake_meal_stock_repository.dart';
 import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/no_last_cook.dart';
-import '../../../helpers/prepared_meal_service_fakes.dart';
 import '../../kochmodus/application/cook_services_harness.dart';
 import '../../kochmodus/kochmodus_fixtures.dart';
 import '../../recipes/cook_run_fixtures.dart';
@@ -228,11 +228,12 @@ void main() {
     ))!;
 
     final meals = FakePreparedMealRepository(meals: [meal]);
+    final vorrat = FakeInventoryItemRepository(const []);
     final mutations = PreparedMealMutationService(
       queue: SerializedMutationQueue(),
       meals: meals,
-      inventory: FakeInventoryItemRepository(const []),
-      activity: NoActivityEvents(),
+      inventory: vorrat,
+      stock: FakeMealStockRepository(items: vorrat, meals: meals),
       actor: null,
       ingredientParser: const TemplateIngredientParser(),
       clock: () => _now,
