@@ -1,3 +1,12 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Runs a hub action on top of the hub and returns whether it changed the
+/// item. A changed item closes the hub, except after a shopping list add.
+typedef InventoryItemHubActionRunner = Future<bool> Function(
+  BuildContext hubContext,
+  InventoryItemHubAction,
+);
+
 /// Actions of the item hub: the lines of its item card, and its trash
 /// button.
 enum InventoryItemHubAction {

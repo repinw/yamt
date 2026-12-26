@@ -11,7 +11,7 @@ import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
 import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_items_controller.dart';
-import 'package:yamt/features/inventory/presentation/controllers/prepared_meal_selection_controller.dart';
+import 'package:yamt/features/inventory/presentation/inventory_combine_pick_flow.dart';
 import 'package:yamt/features/inventory/presentation/inventory_combined_eat_flow.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_eat_flow.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_page.dart';
@@ -32,14 +32,16 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// to the shopping list keeps the hub open.
 abstract final class InventoryItemHubFlow {
   /// Opens the hub for [item]. [initialPicks] and the catalog foods
-  /// [initialFoods] join the meal right away. [onDismissed] runs when the
-  /// user closes the hub without eating, combining, or a finished action.
+  /// [initialFoods] join the meal right away, the stock foods with their
+  /// [initialAmounts]. [onDismissed] runs when the user closes the hub
+  /// without eating, combining, or a finished action.
   static Future<void> open({
     required BuildContext context,
     required WidgetRef ref,
     required InventoryItem item,
     List<InventoryItem> initialPicks = const <InventoryItem>[],
     List<InventoryMealFoodPick> initialFoods = const <InventoryMealFoodPick>[],
+    Map<String, InventoryEnteredAmount> initialAmounts = const {},
     VoidCallback? onDismissed,
   }) async {
     final pageMessenger = ScaffoldMessenger.of(context);
@@ -54,6 +56,7 @@ abstract final class InventoryItemHubFlow {
           item: item,
           initialPicks: initialPicks,
           initialFoods: initialFoods,
+          initialAmounts: initialAmounts,
           onAction: (hubContext, action) async {
             final changed = await _run(
               hubContext,
@@ -74,22 +77,8 @@ abstract final class InventoryItemHubFlow {
     switch (result) {
       case null:
         if (!closedByAction) onDismissed?.call();
-      case InventoryItemHubCombine(:final picks, :final includesItem):
-        ref
-            .read(preparedMealSelectionControllerProvider.notifier)
-            .startFrom(
-              anchorItemId: item.id,
-              itemIds: {
-                if (includesItem) item.id,
-                for (final pick in picks)
-                  if (pick.searchResult == null) pick.item.id,
-              },
-              catalogFoods: [
-                for (final pick in picks)
-                  if (pick.searchResult case final result?)
-                    (result: result, request: pick.request),
-              ],
-            );
+      case final InventoryItemHubCombine combine:
+        InventoryCombinePickFlow.select(ref, item.id, combine);
       case InventoryItemHubEat(:final request):
         final started = await InventoryItemEatFlow.startEat(
           context: context,

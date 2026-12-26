@@ -71,7 +71,8 @@ Future<void> _openSelectionAsMeal({
         if (item.id != hubItem.id) item,
     ],
     initialFoods: selection.catalogFoods,
-    // Closing the hub keeps the selection, catalog amounts included (#728).
+    initialAmounts: selection.amounts,
+    // Closing the hub keeps the selection, amounts included (#728).
     onDismissed: () => selectionController.restore(selection),
   );
 }
