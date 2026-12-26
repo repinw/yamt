@@ -8,7 +8,6 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/device/screen_wake_lock.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_state_views.dart';
-import 'package:yamt/features/cookbook_new/domain/combined_meal.dart';
 import 'package:yamt/features/cookbook_new/domain/cooked_pot.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'cooked_meal_controller.dart';
@@ -28,6 +27,7 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cooked_meal_summary.dart';
 import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/inventory/presentation/'
     'prepared_meal_detail_flow.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_gone_flow.dart';
