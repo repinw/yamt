@@ -908,9 +908,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   rows, each with its own amount and x. There is no ruler: a tap on a row
   or its amount opens one number field with the number selected, and the
   row and the totals follow what is typed. A wrong or empty entry returns
-  the food to its amount from when the field opened and says "Bitte gültige
-  Zahlen eingeben."; more than there is says "Nur noch 150 g da." (with the
-  real amount). The typed text stays. Pieces show as pieces ("1 Stk"), and
+  the food to its amount from when the field opened. A wrong one says "Bitte
+  gültige Zahlen eingeben.", more than there is "Nur noch 150 g da." (with
+  the real amount), and the typed text stays; an empty field says nothing. Pieces show as pieces ("1 Stk"), and
   a tap on them opens no field. Removing an
   ingredient only takes its food out, like its x on the detail page: the
   ingredient comes back as an open row. Saving never fills an open row by
