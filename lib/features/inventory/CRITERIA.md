@@ -491,6 +491,38 @@ Given: the common setup, and the meal was weighed at 800 g.
 | a Vorrat food added with "+ Lebensmittel hinzufügen" | 800 g              |
 Then: "Gewicht ändern" is still offered, so I can weigh again.
 Must not: the weight is dropped or recomputed from the ingredients.
+K24 is about weighed meals; a combined meal whose weight is only the sum of its ingredients follows K159 (added 2026-12-26).
+
+### K159 – A combined meal that was never weighed keeps the sum of its ingredients as its weight
+Source: phone test of #1062 on 2026-12-26 (bug: the editor showed "gesamt 270 g" and 986 kcal, after saving the meal still weighed 240 g on the Vorrat row and in "Portion (240 g)", and the table counted 411 instead of 365 kcal per 100 g); order of the orchestrator 2026-12-26; the rows are a session proposal 2026-12-26, user may object.
+Rule: a meal combined from Vorrat foods ("Mit anderem Lebensmittel kombinieren" → "In Vorrat" → "In den Vorrat") that was never weighed has the sum of its ingredients as its weight, and keeps it after every change of its ingredients: in the meal editor, with the x of an ingredient on the meal's page, and through "Zutat ergänzen" → "Zeile füllen" (changed 2026-12-26, order of the orchestrator; session proposal, user may object). Never weighed means: no pot was weighed at "Gekocht", no "Gewicht ändern", not from the cooking mode, no longer "Im Topf". A weighed meal keeps its weight (K24).
+Given: "Reis" 80 g, "Butter" 60 g and "Zwiebel" 100 g combined that way, 1 portion, never weighed; the meal weighs 240 g (with "Butter" at 90 g it has 986 kcal). All portions are still there. I edit the meal in the meal editor and save.
+| What I do before saving                                                | Meal weight after saving, everywhere (Vorrat row, "Portion (… g)", the table per 100 g) |
+| ---------------------------------------------------------------------- | ---------------------------------------------- |
+| "Butter" from 60 g to 90 g                                             | 270 g; the table counts 365 kcal per 100 g (986 kcal / 270 g) |
+| the same, with 2 portions                                              | 270 g, "Portion (135 g)"                         |
+| "Zwiebel" removed (x), 50 g "Käse" from the Vorrat added               | 190 g (80 + 60 + 50)                             |
+| 200 ml "Milch" added                                                   | no weight in grams: as a meal combined with a food in ml today, the Vorrat row counts portions, not grams, the eat page has the field "Portion" and no "Gramm" (K111, "never weighed"), and "Gewicht ändern" is not offered |
+| after the row above, a second edit: "Milch" removed (x)                | 240 g again                                      |
+| one "Ei" in Stück added                                                | no weight in grams, as with "Milch"              |
+| only the name changed                                                  | 240 g                                            |
+| only the portions changed to 2                                         | 240 g, "Portion (120 g)"                         |
+| "Butter" to 90 g, then "Rückgängig" right after the save (K25)         | 240 g                                            |
+Weighed meals, same foods, "Butter" from 60 g to 90 g (K24):
+| How the meal got its weight                                            | Meal weight after saving                         |
+| ---------------------------------------------------------------------- | ------------------------------------------------ |
+| a pot weighed at "Gekocht", 300 g                                      | 300 g                                            |
+| "Gewicht ändern" to 300 g                                              | 300 g                                            |
+| "Gewicht ändern" to 240 g, the same as the sum                         | 240 g (it was weighed)                           |
+| "Stück" picked at "Gekocht" (served in pieces, no weight)              | no weight; pieces have none                      |
+On the meal's page, without the meal editor (source: order of the orchestrator 2026-12-26; session proposal, user may object). Same setup, "Butter" at 60 g:
+| What I do on the meal's page                                                                 | Meal weight after it                |
+| -------------------------------------------------------------------------------------------- | ----------------------------------- |
+| the x of "Butter" in the box "Zutaten" ("Zuordnung entfernen"); its row is open again, as today | 180 g                            |
+| then that open row filled again through "Zutat ergänzen" → "Zeile füllen" with 60 g "Butter" from the Vorrat | 240 g               |
+| both steps on a meal weighed with a pot at "Gekocht", 300 g (K24)                            | 300 g after each step               |
+Meals saved before this fix with a wrong weight (240 g while the ingredients add up to 270 g) are not changed by the app, also not by a later edit, because their weight is no longer the sum; "Gewicht ändern" corrects them.
+Must not: the editor shows one "gesamt" and the saved meal another; a weighed weight replaced by the sum.
 
 ### K25 – "Rückgängig" after an edit restores the meal as before the edit
 Source: decided by the session under the user's rule of 2026-12-10 that small gaps are decided and reported (2026-12-10); user may object.
