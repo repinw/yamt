@@ -4350,9 +4350,11 @@ item kept in pieces. I open its meal editor.
 | 1 onion, cooked in the cooking mode and finished with "Gericht fertigstellen" | "Zwiebel 1 Stk"  |
 | half an onion, the same way                                              | "Zwiebel 0,5 Stk" |
 | 1 onion, cooked again from the recipe page of the cookbook               | "Zwiebel 1 Stk"   |
-| 1 onion, combined with Kombinieren and put in the Vorrat ("In Vorrat")   | "Zwiebel 1 Stk"   |
+| 1 onion as the page's own food: Kombinieren started from the eat page of "Zwiebel", put in the Vorrat ("In Vorrat") | "Zwiebel 1 Stk" |
 | 1 onion, filling an open row with "Zutat ergänzen" → "Zeile füllen"      | "Zwiebel 1 Stk"   |
-| 2 onions, added in the meal editor with "+ Lebensmittel hinzufügen"      | "Zwiebel 2 Stk"   |
+Not a way in: "+ Lebensmittel hinzufügen" in the meal editor and the foods
+added on Kombinieren offer only foods in g or ml, as today (changed
+2026-12-26: the row "2 onions, added in the meal editor" is dropped).
 And: a tap on the row or the amount of a food in pieces opens nothing, on
 both pages, as today; its x works as today.
 And: saving the meal without a change to "Zwiebel" keeps exactly its
@@ -4380,5 +4382,12 @@ tap "Mit anderem Lebensmittel kombinieren".
 | before I confirm, "Skyr" drops to 150 g in the Vorrat                          | "Skyr" at its default amount                                          |
 And: a deselected food forgets its amount; ending the selection forgets all
 amounts.
+And, for an inedible part (review finding 2026-12-26; proposal 2026-12-26,
+user may object; the other foods of a meal have no inedible part either):
+"Banane" 150 g, 30 g of it inedible, comes into Kombinieren as the page's
+own food with the values of 120 g. When I type 20 into its row there, 20 g
+count whole and the inedible part is gone: the row shows the values of
+20 g, and "In Vorrat" works.
 Must not: an entered amount is written to the Vorrat by this; "Skyr" comes
-back with 500 g after I entered 200 g.
+back with 500 g after I entered 200 g; a button that does nothing and
+shows no message.
