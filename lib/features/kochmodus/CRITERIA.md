@@ -81,11 +81,14 @@ When: I am at step 2 (the place "2" in the bar, K30).
 Then: below the sentence stand four tiles, one each for "1 Zwiebel", "1 Dose
 Thunfisch", "1 Dose Mais", "2 EL Mayonnaise", and none for "200 g Nudeln".
 And: each tile shows a symbol, then the line's amount in this cooking
-before the food's name as one text ("1 Zwiebel", "1 Dose Thunfisch", "1 Dose
-Mais", "2 EL Mayonnaise"), then a weight (or "Gewicht fehlt" when there is
-no estimate, K17), and a state.
-And: below the tiles reads "Tipp auf eine Zutat oder sag, was du nimmst.
-Ohne Wiegen schätzen wir das Gewicht."
+bold on its own line and the food's name below it ("1" over "Zwiebel",
+"1 Dose" over "Thunfisch", "1 Dose" over "Mais", "2 EL" over
+"Mayonnaise"), then a weight (or "Gewicht fehlt" when there is no
+estimate, K17), and a state (changed 2026-12-25: before, amount and name
+stood as one text; see "Amount and name on the tile").
+And: below the tiles stands no tip line. Changed 2026-12-25 (K85;
+proposal 2026-12-25, user may object): before, "Tipp auf eine Zutat oder
+sag, was du nimmst. Ohne Wiegen schätzen wir das Gewicht." stood there.
 And: a step to which the AI assigned no line shows no tile.
 Phone only: that two similar symbols stay apart by the text under them.
 Changed 2026-12-22 (#967, see the section note): "each tile shows a
@@ -104,6 +107,18 @@ the wording rules below. Where marked "proposal", session choice
   the recipe's own portions. It is worded as the ingredient list words a
   line's amount; no plural is formed ("2 Zwiebel", "2 Dose Mais").
 - Amount and name are the strongest text on the tile.
+- Changed 2026-12-25 (user 2026-12-25, "A", tiles with a round picture,
+  "amount bold, name below"; mocks N1 to N4): the "Text on the tile" of the
+  table below stands on two lines: the amount bold on the first ("400 g",
+  "2 EL", "1"), the food's name on the second ("Rinderhackfleisch", "Öl",
+  "Zwiebel"). Where the line has no amount, the name stands alone. A
+  bracket at the end of the name stands below it (K82). Layout and
+  columns: K78.
+- The amount is only the number and a unit the app already knows; no unit
+  word is added for this (no word lists). A unit word the app does not
+  know stays with the name: "1 Stange/n Lauch" shows "1" bold over
+  "Stange/n Lauch". A text whose amount the app cannot read stays whole as
+  the name (proposal 2026-12-25, user may object).
 - A line without an amount of its own ("Petersilie"), and a line whose only
   amount is the recipe's estimated weight, show the name alone.
 - Under it stand the weight and the state, as K12, K13, K17 fix them.
@@ -165,7 +180,8 @@ with "30 ml" under it; "10 g etwas Öl"; "5 g 1 Prise Salz"; "20 g etwas
 Öl"; "2 etwas Öl"; "90 g Zwiebel" for a line whose Vorrat item counts pieces.
 Look (proposal, user may object): number and unit never break apart ("4 EL"
 / "Öl" is allowed, "4" / "EL Öl" is not); nothing on the tile is cut at
-text scale 1.3 and 2.0; a tile may grow wider as in K28.
+text scale 1.3 and 2.0. Changed 2026-12-25: a tile no longer grows wider
+for a long word; the word shrinks inside its column (K78).
 Phone only: whether the tiles get too crowded.
 
 ### K11 – The sentence of a step reads exactly as in the recipe
@@ -265,8 +281,9 @@ Then: the sheet "Wiegen" opens for the line "1 Zwiebel".
 | ----------------------------- | ------------------------------------------ |
 | type 90 g and confirm         | "1 Zwiebel" with "90 g" without "≈" under it (K10: no Vorrat item, the count stays); the line's weight is 90 g |
 And: an amount in spoons or pieces, such as 3 EL instead of "2 EL
-Mayonnaise", I give by Sprechen or Schreiben ("3 EL Mayo", K13), not in
-this sheet.
+Mayonnaise", I give by Sprechen or by typing ("3 EL Mayo", K13), not in
+this sheet; on a step the typing is "Zutat dazu" in the view "Zutaten"
+(K86, changed 2026-12-25).
 
 ### K15 – A step that does not name its food keeps its sentence
 Source: user decision 2026-12-04 (answer to criteria question 2: the
@@ -2463,12 +2480,16 @@ once ("1 Zwiebel" once, although two steps use it), in the order of the
 ingredient list, each with the text, weight and state it has on a step
 (K10, K12, K17, K40): "400 g Hack" with "statt 500 g", "1 Zwiebel" with
 "≈ 80 g" and "wiegen", "1 TL Kümmel" with "weggelassen" (the `Durchlauf`
-shows it; board `W1` leaves it out).
+shows it; board `W1` leaves it out). Columns, picture, tick and menu:
+K78 to K80 (changed 2026-12-25).
 And: under "So geht’s" stand all seven steps, numbered 1 to 7, each
 sentence exactly as in the recipe (K11).
 And: one main button, "Alles liegt bereit", leads to "Worin kochst du?"
 (K32).
-And: a tap on a tile opens "Wiegen" for that line (K41), as on a step.
+And: a tap on a tile's picture ticks it (K79); a tap on its text opens
+the menu of K80, whose "Menge ändern" opens "Wiegen" (K41). Changed
+2026-12-25: before, a tap anywhere on the tile opened "Wiegen", as on a
+step.
 | Cooking                                 | "Mise en place"                                      |
 | --------------------------------------- | ---------------------------------------------------- |
 | the first cooking of the recipe         | shows                                                |
@@ -2479,8 +2500,8 @@ And: a tap on a tile opens "Wiegen" for that line (K41), as on a step.
 And: there is no animation.
 And: the tip line "Tipp auf eine Zutat oder sag, was du nimmst. Ohne
 Wiegen schätzen wir das Gewicht." does not stand on "Mise en place",
-because one cannot speak there; it stays on the steps (K10, K39)
-(proposal 2026-12-23, user may object).
+because one cannot speak there (proposal 2026-12-23, user may object);
+since 2026-12-25 it is gone from the steps too (K10, K85).
 Phone only: whether the page reads well at the stove.
 
 ### K37 – Without numbered steps the bar shows one place "Kochen"
@@ -2548,12 +2569,13 @@ Then, from top to bottom:
 - the tiles "1 Zwiebel" (≈ 80 g, wiegen), "2 Zehen Knoblauch" (≈ 6 g,
   wiegen), "2 TL Paprikapulver" (≈ 10 g, wiegen), "1 TL Kümmel"
   (weggelassen);
-- "Tipp auf eine Zutat oder sag, was du nimmst. Ohne Wiegen schätzen wir
-  das Gewicht." (K10);
 - the time button "2 Min starten";
 - above the buttons: "Danach: Spitzkohl und Möhren dazu, 10 Minuten
   garen.";
-- "Sprechen", "Schreiben", "Zurück", "Nächster Schritt".
+- one row: the small microphone button "Sprechen", "Zurück", "Nächster
+  Schritt" (K85).
+Changed 2026-12-25 (user 2026-12-25, K85): the tip line under the tiles
+and "Schreiben" are gone from the step.
 | At                                  | Above the buttons                                                          |
 | ----------------------------------- | -------------------------------------------------------------------------- |
 | step 1                              | "Danach: Spitzkohl in Streifen schneiden, Zwiebel würfeln, Möhren raspeln." |
@@ -2587,8 +2609,9 @@ And: what this list does not name stays as it is: the timer hint with
 "Erlauben" (W2) and the menu with "Verwerfen" (D1). The line "Gehört: …"
 goes when I go to another place (K56).
 Must not, on a step: "Noch zu wiegen" with its chips; "Bildschirm bleibt
-an"; the list icon; examples before a tap on "Sprechen" or "Schreiben"
-(K44); "Tipp auf die Zeit startet einen Timer.".
+an"; the list icon; examples before a tap on "Sprechen" (K44); "Tipp auf
+die Zeit startet einen Timer."; "Schreiben"; the tip "Tipp auf eine Zutat
+oder sag, …".
 And (Look): "wiegen" on a tile is not in the warning colour; it stands in
 the colour of the other small text on the tile.
 And: "Noch zu wiegen" in "Ansehen" on Portionen stays as today; only the
@@ -2616,6 +2639,8 @@ nicht mit" and the line counted in no nutrition; now it counts with its
 estimate ("≈") and reads "nicht gewogen". No line starts this way by
 itself any more (Salz, Pfeffer, Zucker, Wasser and a Prise start open,
 P31 retired).
+And: "Doch wiegen" in the menu of "Bereitlegen" and in "Optionen" of
+"Wiegen" takes "Nicht wiegen" back (K80, K81).
 Must not: the line listed anywhere as still to weigh.
 
 ### K41 – "Wiegen" says the estimate in the tile's unit and offers "Weglassen" and "Nicht wiegen"
@@ -2631,8 +2656,13 @@ Given: the example recipe at step 4; I tap the tile "1 Zwiebel" (≈ 80 g,
 wiegen).
 Then: the sheet "Wiegen" opens with the line's picture, "1 Zwiebel" and
 "Wiegen ist freiwillig. Sonst rechnen wir mit ≈ 80 g."
-And: below stand the number in g, the keys 0 to 9 and ⌫, the main
-button, "Weglassen" and "Nicht wiegen".
+And: below stand the number in g, the keys 0 to 9 and ⌫ and the main
+button. "Austauschen" (added 2026-12-26), "Nicht wiegen" and "Weglassen"
+(or "Doch dazugeben") stand behind the button "Optionen" at the top (K81), no longer under the keypad
+(changed 2026-12-25; user 2026-12-25 for "Optionen"; proposal 2026-12-25,
+user may object, that they stand only there).
+And: the title is the line's text without a bracket at its end (K82):
+"300 g Paprikaschote(n), rote", not "… (klein gewürfelt)".
 And: there is no key with the estimate beside the 0.
 | Line, tile                                            | Second line of the sheet                                  |
 | ----------------------------------------------------- | --------------------------------------------------------- |
@@ -2651,12 +2681,12 @@ And: there is no key with the estimate beside the 0.
 | In the sheet I                    | Afterwards                                                                 |
 | --------------------------------- | -------------------------------------------------------------------------- |
 | type 92 and tap "92 g übernehmen" | the line weighs 92 g; its tile shows it as K10 and K14 say                  |
-| tap "Weglassen"                   | the sheet closes; the tile shows "weggelassen"; the meal does not count the line; it takes nothing from the Vorrat at "In den Vorrat legen" |
-| tap "Nicht wiegen"                | the sheet closes; the tile shows "nicht gewogen" (K40, P43)                 |
+| tap "Optionen", then "Weglassen"  | the sheet closes; the tile shows "weggelassen"; the meal does not count the line; it takes nothing from the Vorrat at "In den Vorrat legen" |
+| tap "Optionen", then "Nicht wiegen" | the sheet closes; the tile shows "nicht gewogen" (K40, P43)               |
 | close it                          | nothing changes                                                            |
-And: a tap on the tile of a left-out line opens the sheet with "Doch
-dazugeben" in the place of "Weglassen"; "Doch dazugeben" brings the line
-back as it was before it was left out.
+And: a tap on the tile of a left-out line opens the sheet; its "Optionen"
+offer "Doch dazugeben" in the place of "Weglassen"; "Doch dazugeben"
+brings the line back as it was before it was left out.
 And: where the cooking no longer knows the Vorrat item the line had
 before, "Doch dazugeben" asks which one it is ("Welches nimmst du?"); the
 app never picks one (proposal 2026-12-23, user may object; the rule that
@@ -2674,10 +2704,11 @@ out elsewhere (on "Portionen", in "Vorbereiten"), the earlier item is not
 brought back silently; "Welches nimmst du?" asks instead (proposal
 2026-12-23, user may object).
 And: a tap on the tile of a line that says "nicht gewogen" (by "Nicht
-wiegen"; changed 2026-12-25, P43) opens this sheet too: with "Wie viel hast du
-genommen?", the number, the main button and "Weglassen", and without
-"Nicht wiegen", which holds already (proposal 2026-12-23, user may
-object).
+wiegen"; changed 2026-12-25, P43) opens this sheet too: with "Wie viel
+hast du genommen?", the number and the main button; its "Optionen" offer
+"Austauschen", "Doch wiegen" in the place of "Nicht wiegen", and
+"Weglassen" (K80, K81;
+proposal 2026-12-23, user may object).
 And: on that sheet, a weight typed and taken over makes the line count
 again with that weight, and its tile shows the weight (source: package
 1's plan 2026-12-23, "wiegt oder wählt man danach etwas, zählt die Zeile
@@ -2705,8 +2736,8 @@ never makes "In den Vorrat legen" wait, whatever its item is counted in
 And: the app picks no item itself.
 And: "Weglassen" and "Nicht wiegen" hold for this cooking only: after "In
 den Vorrat legen" the recipe still has "1 Zwiebel" as before.
-And: the same sheet opens from a tile on "Mise en place" (K36) and from
-"Wiegen" in the view "Zutaten" (K42).
+And: the same sheet opens from "Menge ändern" in the menu of a tile on
+"Mise en place" (K36, K80) and from "Wiegen" in the view "Zutaten" (K42).
 Must not: "Etwa 80 g"; an estimate in g for a tile that says ml; the
 recipe loses or changes a line by "Weglassen" or "Nicht wiegen".
 
@@ -2733,9 +2764,10 @@ and under it its state and the steps that use it:
 | a line no step uses, "1 Prise Muskat"  | its state only, no "Schritt"   | as its state needs  |
 And: a tap on "Schritt" shows step 4 again; the bar marks "4" all the
 time.
-And: the bar, "Sprechen", "Schreiben", "Zurück" and "Nächster Schritt"
-stay as on the step, and the bar keeps "1" to "7": the view "Zutaten" is
-not "Mit Anleitung" off (K37).
+And: the bar and the foot row ("Sprechen" as a microphone, "Zurück",
+"Nächster Schritt", K85) stay as on the step, and the bar keeps "1" to
+"7": the view "Zutaten" is not "Mit Anleitung" off (K37).
+And: the first row of the list is "Zutat dazu" (K86; changed 2026-12-25).
 And: lines said or typed while cooking stand in the list too.
 And: "Doch dazugeben" on the row of a left-out line brings the line back
 at once, as in the sheet "Wiegen" (K41), and asks which Vorrat item it
@@ -2781,13 +2813,17 @@ Given: the example recipe at step 4.
 | I do                   | Shows                                                                                   |
 | ---------------------- | --------------------------------------------------------------------------------------- |
 | nothing                | no examples                                                                             |
-| tap "Sprechen"         | the button reads "Wir hören zu"; above it "Sag zum Beispiel „weiter“, „Timer 5 Minuten“ oder „200 g Reis“." |
+| tap "Sprechen"         | the microphone stands in the accent colour; above the foot row "Sag zum Beispiel „weiter“, „Timer 5 Minuten“ oder „200 g Reis“." |
 | tap "Sprechen" again   | no examples; we stop listening                                                          |
-| tap "Schreiben"        | the typing opens with "Schreib zum Beispiel „200 g Reis“ oder „3 EL Öl“."                |
+| tap "Zutat dazu" in the view "Zutaten" (K86) | the typing opens with "Schreib zum Beispiel „200 g Reis“ oder „3 EL Öl“."    |
+Changed 2026-12-25 (K85): "Sprechen" is a small microphone button on a
+step; while we listen, it stands in the accent colour instead of reading
+"Wir hören zu", and the examples stand above the foot row. On a step there
+is no "Schreiben"; the typing opens from "Zutat dazu".
 And: on the cooking list ("Kochen", K37) the examples also show only
 after the tap; their text there is the one the list has today.
-And: on the cooking list too, the button reads "Wir hören zu" while we
-listen, without "…", so both places say the same (proposal 2026-12-23,
+And: on the cooking list, which keeps its word buttons (K85), the button
+reads "Wir hören zu" while we listen, without "…" (proposal 2026-12-23,
 user may object).
 Must not: an example that takes something away ("- 100 g Mais"), while
 typing cannot do that.
@@ -3139,7 +3175,7 @@ Replaced 2026-12-24 (second phone test): before, each timer had its own
 card, the time large with the name under it.
 Given: at step 2 a 1-minute timer runs, and a free timer from step 1 runs
 with 5:44 left.
-Then: one rounded card at the bottom, above "Sprechen" and "Schreiben",
+Then: one rounded card at the bottom, above the foot row (K85),
 holds both timers, one flat row each, with a thin rule between the rows.
 And: each row shows, on one line from left to right: the time ("0:58"),
 the name beside it ("Schritt 2"), then "+1 Min" and "Stopp".
@@ -3243,3 +3279,314 @@ K75 (Look): On "Was kommt dazu?" the button "Hinzufügen" is off while the field
 K76 (Look): On "Fertig gekocht" a line whose amount is only suggested says "≈" before it ("≈ 3 g Salz"), as its row on "Vorbereiten" does, also while there is no estimate of its values and when it is left out. Source: phone test 2026-12-25 ("Salz 3 g" without "≈").
 
 K77 (Look): On the end screen "≈" stands before the kcal of one portion or piece ("4 Portionen · je ≈ 488 kcal") under the same condition as in the table of "Fertig gekocht" (K72): also when a weight is only guessed, and also when the cooking used the food up. Values that are not estimated carry none. With two or more pots the "≈" is decided per pot, from that pot's own lines (review 2026-12-26). Source: phone test 2026-12-25; coordinator 2026-12-25, user may object.
+
+## Bereitlegen neu (#321, 2026-12-25)
+
+Sources of this section: finding 2026-12-25 ("die icons sind alle
+verrutscht", picture `kochen-bereitlegen-verrutscht.png`); user
+2026-12-25: "okay A und man kann auf die icons drücken und bekommt eine
+umrandund. das ist quasi eine optionale checkliste."; "2 sieht halt sexy
+aus mit dem rahmen und dem kreis. machen wir 2."; in the steps a tap on an
+ingredient opens "Wiegen" ("fand es beim kochen aber hilfreich"), on
+"Bereitlegen" a menu; "außerdem will ich beim wiegen menü ein optionen
+knopf haben … ohne kaufen und ohne zurücknehmen"; "lass den kleinen pfeil
+nach rechts drin statt drei punkte. dann passt es." Mocks N1 to N4 on the
+canvas page "Bereitlegen neu" (they still show three dots; the arrow "›"
+wins). Choices of the session: marked "proposal 2026-12-25, user may
+object".
+
+The example of this section: "Hackpfanne mit Hörnchennudeln und Gemüse"
+with the lines "400 g Rinderhackfleisch" (recipe 500 g), "250 g
+Hörnchennudeln", "1000 ml Gemüsebrühe", "1 Stange/n Lauch (in feine
+Streifen geschnitten)", "300 g Paprikaschote(n), rote (klein gewürfelt)",
+"30 g Tomatenmark", "2 EL Pflanzenöl", "1 Prise(n) Zucker", "Salz und
+Pfeffer, schwarzer", "Paprikapulver, edelsüßes", "Crème fraîche" (≈ 100 g)
+and "Petersilie (frische, gehackt)"; step 1 "Hack im Öl krümelig braten,
+Lauch und Paprika zugeben und 5 Minuten mitbraten." uses Rinderhackfleisch,
+Pflanzenöl, Lauch and Paprikaschote.
+
+### K78 – Tiles stand in equal columns with a round picture
+Source: user 2026-12-25 ("A": three columns, round picture with a ring;
+the steps look the same); finding 2026-12-25 ("verrutscht"). Two columns
+at large text, shrinking, and which states each place shows: proposal
+2026-12-25, user may object.
+Given: the example on "Bereitlegen" and at step 1.
+Then: the tiles stand in columns of equal width, as many as the table
+below says; the pictures of a
+column stand exactly below each other, whatever the length of the names.
+And: each tile shows, from top to bottom: the line's picture, round, in a
+ring; the amount bold; the food's name; a bracket from the end of the name
+small and grey (K82); then weight and state.
+And: the picture in the ring is round, with nothing of a square frame left
+inside the ring, in light and in dark; also for a line that shows only its
+letter (proposal 2026-12-25, user may object).
+| Text size          | Columns on "Bereitlegen" | Columns at a step |
+| ------------------ | ------------------------ | ----------------- |
+| 1.0                | 3                        | 4; 3 on a phone narrower than 360 |
+| 1.3                | 3                        | 3                 |
+| 1.5 or 2.0         | 2                        | 2                 |
+(A step at 1.3, and with fewer than 360 wide: proposal 2026-12-25, user
+may object, so that names stay readable.)
+Changed 2026-12-25 (user 2026-12-25 on variant A: "kann man 4 spalten rein
+bringen?"; that "Mise en place" keeps three: proposal 2026-12-25, user may
+object): a step had three columns like "Bereitlegen". With four, picture
+and amount are as big as with three; a long word shrinks to stay whole.
+And: a word wider than its column ("Rinderhackfleisch" at 2.0) shrinks
+until it fits; the column keeps its width, the word never breaks, and the
+pictures stay in line.
+Which states show:
+| Line                                        | On "Bereitlegen"         | At a step                    |
+| ------------------------------------------- | ------------------------ | ---------------------------- |
+| "400 g Rinderhackfleisch", recipe 500 g      | "statt 500 g"            | "statt 500 g"                |
+| "2 EL Pflanzenöl", estimated                 | "≈ 20 ml", "wiegen"      | "≈ 20 ml", "wiegen"          |
+| "Petersilie", no estimate                    | "Gewicht fehlt"          | "Gewicht fehlt"              |
+| "1 TL Kümmel", left out                      | "weggelassen", struck (K60) | "weggelassen", struck     |
+| "Salz und Pfeffer, schwarzer", answered "Nicht wiegen", estimate without a weight | "nicht gewogen" | "nicht gewogen" |
+| "Crème fraîche", on "Nicht wiegen", estimate ≈ 100 g | "nicht gewogen · ≈ 100 g" | "nicht gewogen · ≈ 100 g" |
+| "1 Prise(n) Zucker", on "Nicht wiegen", estimate on its way or without a weight | "nicht gewogen" | "nicht gewogen" |
+Changed 2026-12-26 (user on the phone 2026-12-25, "es steht nicht mehr
+wie viel geraten wird"; P43): a "nicht gewogen" tile on "Bereitlegen"
+says the same as at a step; before, "Bereitlegen" showed nothing under
+the name, and lines like Salz started as "zählt nicht mit" by themselves.
+And: no line is open (unanswered) on "Bereitlegen" or at a step: a
+cooking with an open line goes back to "Vorbereiten" first (as on master,
+caller 2026-12-26).
+And: at a step the tiles have no circle, no tick and no "›"; a tap
+anywhere on a tile opens "Wiegen" at once, as today (K14, K41).
+Must not: a picture that stands further left or right than the others of
+its column; a tile wider than its column.
+Phone only: that the columns look calm with real photos.
+
+### K79 – On "Bereitlegen" a tap on the picture ticks it off
+Source: user 2026-12-25 ("man kann auf die icons drücken und bekommt eine
+umrandund. das ist quasi eine optionale checkliste"; variant 2, ring and
+circle). What is kept, the left-out line and the screen reader: proposal
+2026-12-25, user may object.
+Given: the example on "Bereitlegen".
+| I do                                              | The tile "250 g Hörnchennudeln"                              |
+| ------------------------------------------------- | ------------------------------------------------------------ |
+| nothing                                           | its ring plain; an empty circle at the picture's upper right  |
+| tap its picture                                   | the ring green; the circle green with a tick                  |
+| tap its picture again                             | ring and circle as before, no tick                            |
+| tick it, go to step 1, come back to "Bereitlegen" | still ticked                                                  |
+| tick it, close the cooking page, open it again    | not ticked                                                    |
+| tick it on my phone                               | another phone of the household sees no tick                   |
+And: "Alles liegt bereit" works at any time, with all, some or no tiles
+ticked; the ticks change nothing in the cooking.
+And: a left-out line ("weggelassen") has no circle; a tap on its picture
+does nothing. When I leave out a ticked line, its tick goes; after "Doch
+dazugeben" it is not ticked.
+And: a line that says "nicht gewogen" can be ticked like any other.
+And: a screen reader reads the picture as a switch that says whether the
+ingredient lies ready, e.g. "250 g Hörnchennudeln, liegt bereit" or "…,
+liegt nicht bereit".
+Must not: the tick stored with the cooking; a tap on the picture that
+opens a sheet or a menu.
+Phone only: that picture and text are not too close to tap apart.
+
+### K80 – On "Bereitlegen" the text with "›" opens the menu of the line
+Source: user 2026-12-25 (the small arrow "›" in place of three dots; the
+menu without "Kaufen" and "Auswahl zurücknehmen"); mock N2 (head, entries
+and their small lines); user 2026-12-25 for "Nicht wiegen" (the small
+line) and for taking it back; user 2026-12-25 for "Austauschen" (the menu
+as on the picture, only "ohne kaufen und ohne zurücknehmen"; added
+2026-12-26, now that "Welches nimmst du?" has landed). A line that
+"Wiegen" cannot open: proposal 2026-12-25, user may object.
+Given: the example on "Bereitlegen".
+Then: amount and name of each tile carry a small arrow "›"; a tap on the
+text opens the menu of that line.
+And: the menu shows at its top the line's picture, as title what the tile
+says now, with the amount of this cooking and without the bracket ("400 g
+Rinderhackfleisch", "250 g Hörnchennudeln", "1 Stange/n Lauch"), and a
+close button "×".
+And: under the title stands "Im Rezept 500 g" only when the recipe's
+amount differs from the one in the title (Rinderhackfleisch); otherwise
+nothing, since it would repeat the title: no small line for
+Hörnchennudeln, "1 Stange/n Lauch" or a line without an amount (proposal
+2026-12-25, user may object; mock N2 showed it always).
+And: the small line names the recipe's amount as the recipe writes it.
+When that amount is a bare number whose unit word stands in the name
+(K10), it says the recipe's text without the bracket (caller 2026-12-25;
+proposal 2026-12-25, user may object):
+| Line in the recipe                                  | This cooking  | Small line under the title     |
+| --------------------------------------------------- | ------------- | ------------------------------ |
+| "500 g Rinderhackfleisch"                           | 400 g         | "Im Rezept 500 g"              |
+| "1 Stange/n Lauch (in feine Streifen geschnitten)"  | weighed 120 g | "Im Rezept 1 Stange/n Lauch", never "Im Rezept 1" |
+| "2 Zwiebeln"                                        | weighed 150 g | "Im Rezept 2 Zwiebeln"         |
+| "250 g Hörnchennudeln"                              | 250 g         | none                           |
+| Line                                        | Entries, in this order                                    |
+| ------------------------------------------- | --------------------------------------------------------- |
+| "250 g Hörnchennudeln"                      | "Menge ändern", "Austauschen", "Nicht wiegen", "Weglassen" |
+| "1 TL Kümmel", left out                     | "Menge ändern", "Austauschen", "Nicht wiegen", "Doch dazugeben" |
+| "Crème fraîche", on "Nicht wiegen"          | "Menge ändern", "Austauschen", "Doch wiegen", "Weglassen" |
+| "Salz und Pfeffer, schwarzer", answered "Nicht wiegen", estimate without a weight | "Menge ändern", "Austauschen", "Doch wiegen", "Weglassen" |
+| a line that "Wiegen" cannot open today (its Vorrat item is gone, or it takes nothing and cannot follow a weight, K41) | "Austauschen", "Nicht wiegen", "Weglassen" |
+| Entry            | Its small line                 | A tap                                                     |
+| ---------------- | ------------------------------ | --------------------------------------------------------- |
+| "Menge ändern"   | "Auf der Waage oder eintippen" | the menu closes and "Wiegen" of the line opens (K41)      |
+| "Austauschen"    | "Etwas anderes nehmen"         | as "Austauschen" in the sheet of P8 (P11, P13): "Welches nimmst du?" opens; after a pick the tile shows the new name and "statt …" (K52); closing it without a pick changes nothing |
+| "Nicht wiegen"   | "Wir schätzen das Gewicht"     | as "Nicht wiegen" in K41; the line shows as K40 says      |
+| "Doch wiegen"    | "Wieder wie vorher"            | the line is again as before "Nicht wiegen" (below)        |
+| "Weglassen"      | "Kommt nicht rein"             | as "Weglassen" in K41: the tile shows "weggelassen"       |
+| "Doch dazugeben" | "Kommt wieder rein"            | as "Doch dazugeben" in K41                                |
+And: the small line under "Nicht wiegen" is "Wir schätzen das Gewicht"
+(user 2026-12-25: "nicht wiegen soll sagen, das wir schätzen"); it
+replaces "Kommt rein, zählt nicht mit".
+And: "Doch wiegen" stands in the place of "Nicht wiegen" on a line that
+is on "Nicht wiegen" (user 2026-12-25: "wenn man ein mal nicht wiegenb
+nimmt,. dann kann man es nicht rückgäng machen bzw es steht nicht mehr
+wie viel geraten wird"; the words "Doch wiegen" and "Wieder wie vorher":
+proposal 2026-12-25, user may object):
+"Doch wiegen" brings the line back as it was before "Nicht wiegen": its
+food, its taken weight or estimate, its swap, and its rest on the shopping
+list. The estimated food of "Nicht wiegen" goes and leaves nothing in the
+Vorrat; this holds after the estimate has landed and while it is on its
+way, and then the late estimate is dropped, as P43 says for another
+answer (caller 2026-12-26, following what the app does now; proposal
+2026-12-26, user may object):
+| Before "Nicht wiegen" the line had                    | After "Doch wiegen"                                  |
+| ----------------------------------------------------- | ---------------------------------------------------- |
+| its Vorrat item and the estimate "≈ 26 g", "wiegen"   | the same item, "≈ 26 g", "wiegen"                    |
+| its Vorrat item, weighed "120 g"                      | the same item, "120 g"                               |
+| a swap to "Chinakohl" (K52)                           | still "Chinakohl", "statt Spitzkohl"                 |
+| 200 g of its amount on the shopping list (P30)        | the 200 g on the shopping list again                 |
+| no answer yet (open), e.g. answered "Nicht wiegen" in "Vorbereiten" | "Welches nimmst du?" opens at once on the same page; the app never picks; closing it without a pick leaves the line "nicht gewogen"; the line never becomes open, so I stay in the step (proposal 2026-12-26, user may object) |
+| any of these, the estimate already landed ("nicht gewogen · ≈ 5 g") | as before; the estimated food leaves nothing in the Vorrat |
+| any of these, the estimate still on its way           | as before; the late estimate is dropped              |
+| any of these, but the cooking page was closed and opened since, or the line changed since, here or on another phone, or the portions of the cooking changed since "Nicht wiegen" (also when changed back) | "Welches nimmst du?" opens; the app never picks; closing it without a pick leaves the line "nicht gewogen"; the old amount and the old rest on the shopping list do not come back |
+The portions in the last row: review 2026-12-26; proposal 2026-12-26,
+user may object.
+And: when removing the estimated food of "Nicht wiegen" fails, it does
+not stay in the Vorrat: finishing or discarding the cooking still
+deletes it (review 2026-12-26; proposal 2026-12-26, user may object).
+And: a line that was "nicht gewogen", then "Weglassen", then "Doch
+dazugeben" is "nicht gewogen" again, as today.
+And: a left-out line keeps "Nicht wiegen" and "Doch dazugeben"; it shows
+no "Doch wiegen".
+And: whether "Nicht wiegen" takes from a food already chosen stays as
+P43, P19 and P28 say; this criterion adds nothing to it.
+And: a screen reader reads the text as a button that opens the options,
+e.g. "250 g Hörnchennudeln, Optionen".
+And: a tap on the text of a left-out line opens its menu too.
+And: the menu follows K69 and K70: every action has its icon in front of
+it ("Menge ändern" a pencil, "Austauschen" swap arrows, "Nicht wiegen" a
+scale, "Doch wiegen" the scale too, "Weglassen" an x); a screen reader
+reads only the texts. K69 and K70 name no icon for "Doch wiegen"; the
+scale: proposal 2026-12-26, user may object.
+And: "Austauschen" is offered on every line, also a left-out and a
+"nicht gewogen" one, as the sheet of P8 offers it.
+Must not: "Kaufen", "Auswahl zurücknehmen".
+
+### K81 – "Wiegen" of a line has a button "Optionen"
+Source: user 2026-12-25 ("beim wiegen menü ein optionen knopf … ohne
+kaufen und ohne zurücknehmen"; in the steps a tap goes straight to
+"Wiegen"); mock N4. That "Nicht wiegen" and "Weglassen" stand only there:
+proposal 2026-12-25, user may object.
+Given: at step 1 I tap the tile "300 g Paprikaschote(n), rote".
+Then: "Wiegen" opens at once, with the title "300 g Paprikaschote(n),
+rote" and the button "Optionen" at its top right.
+When: I tap "Optionen".
+Then: the menu of K80 opens without "Menge ändern": for this line
+"Austauschen", "Nicht wiegen" and "Weglassen"; for a line on "Nicht
+wiegen" "Austauschen", "Doch wiegen" and "Weglassen", with the same small
+lines and icons as in K80 ("Austauschen" added 2026-12-26).
+And: an entry does what K80 says, and the sheet "Wiegen" closes with it;
+a number typed before is not taken over.
+And: closing the menu with "×" leaves "Wiegen" open with what I typed.
+| Keypad                                                 | "Optionen" |
+| ------------------------------------------------------ | ---------- |
+| "Wiegen" of a line, from a step, "Mise en place" or "Zutaten" | yes |
+| weighing a pot on "Fertig gekocht"                     | no         |
+| "Schätzung ändern"                                     | no         |
+| "Andere Zeit" of a timer (K66)                         | no         |
+Must not: "Weglassen", "Doch dazugeben" or "Nicht wiegen" under the
+keypad.
+
+### K82 – A bracket at the end of a name stands below it
+Source: mocks N1 to N4 ("Lauch" over "in feine Streifen geschnitten");
+the rule by form: proposal 2026-12-25, user may object; no word list.
+Rule: when the food's name ends with a space, "(", text and ")", that
+bracket stands small and grey below the name, without the brackets; the
+name stands without it. A bracket with no space before it stays in the
+name. The title of "Wiegen" and the head of the menu use the name without
+the bracket.
+| Name in the recipe                             | Name               | Below it, small and grey |
+| ---------------------------------------------- | ------------------ | ------------------------ |
+| Lauch (in feine Streifen geschnitten)          | Lauch              | in feine Streifen geschnitten |
+| Paprikaschote(n), rote (klein gewürfelt)       | Paprikaschote(n), rote | klein gewürfelt      |
+| Petersilie (frische, gehackt)                  | Petersilie         | frische, gehackt         |
+| Paprikaschote(n)                               | Paprikaschote(n)   | nothing                  |
+| Tomaten (geschält) aus der Dose                | Tomaten (geschält) aus der Dose | nothing (the bracket is not at the end) |
+| Crème fraîche                                  | Crème fraîche      | nothing                  |
+| Zwiebel ()                                     | Zwiebel ()         | nothing (an empty bracket stays) |
+And: on a tile, "1 Stange/n Lauch (in feine Streifen geschnitten)" shows
+"1" bold, then "Stange/n Lauch" (an unknown unit word stays with the name,
+K10), then "in feine Streifen geschnitten" small and grey.
+And: the sentence of a step and the recipe are not changed (K11).
+
+### K83 (Look) – Real names stand in calm columns
+K83 (Look): On a phone 411 wide at text size 1.0, "Bereitlegen" with "400 g Rinderhackfleisch", "250 g Hörnchennudeln", "1 Stange/n Lauch (in feine Streifen geschnitten)", "300 g Paprikaschote(n), rote (klein gewürfelt)", "Salz und Pfeffer, schwarzer" (no amount) and "Crème fraîche" shows three columns; the left edges of the pictures of each column are equal to the pixel; every name stands whole, broken only between words, none cut and no "…"; "Rinderhackfleisch" and "Hörnchennudeln" each fit their column on one line or shrink, never break; "1 Stange/n Lauch" shows "1" bold over "Stange/n Lauch" (K10); the arrow "›" stands after the text and does not push it out of its column; no circle lies over the next column. Source: finding 2026-12-25 ("verrutscht"); user 2026-12-25 ("A", variant 2, the arrow); proposal 2026-12-25, user may object, for the details. Phone only: how it looks with the user's own photos.
+
+## Aufgeräumter Kochschritt (#321, 2026-12-25)
+
+Sources of this section: user 2026-12-25: "Die Kochschinken mit der
+Anleitung sind komplett voll, da muss man irgendwie aufräumen. Vielleicht
+die schrittanzeige oben kleiner und schreiben weg und sprachen als kleinem
+Knopf irgendwo." ("Kochschinken" read as Kochschritte); "Mit den großen
+Icons kommte icj easy beim Kochen wiegen und gramm angeben."; on the
+canvas for variant A: "a gefällt mir ansonsten gut" and "kann man 4
+spalten rein bringen?". Mock: board `K-Spalten` of the canvas "Kochen und
+Fertig", columns 2 to 4 (`kochen-schritt-a-vier-spalten.png`).
+"Schreiben" in older criteria (K13, K51, K52) means the typing sheet; on
+a step it now opens from "Zutat dazu" (K86).
+
+### K84 (Look) – The bar and the switch are lower
+K84 (Look): On every place of the cooking page the bar of places is lower than before and its text smaller; each place keeps a touch area at least 48 high, and K49 still holds (whole words, the bar scrolls). The switch "Schritt | Zutaten" is lower in the same way, each half with a touch area at least 48 high; "Schritt 1 von 4" stays beside it. Source: user 2026-12-25 ("die schrittanzeige oben kleiner"); mock `K-Spalten`.
+
+### K85 – The foot of a step is one row with a small microphone
+Source: user 2026-12-25 ("schreiben weg und sprachen als kleinem Knopf
+irgendwo"); mock `K-Spalten`. The tip line gone: proposal 2026-12-25,
+user may object.
+Given: the example recipe at step 4.
+Then: the foot is one row: a small microphone button, "Zurück", "Nächster
+Schritt" (on the last step "Fertig · Portionieren", K32).
+And: there is no "Schreiben" on a step, and no tip "Tipp auf eine Zutat
+oder sag, …" under the tiles.
+And: a screen reader reads the microphone as "Sprechen".
+And: where the row does not fit (large text on a narrow phone, e.g. 360
+wide at 1.5), the microphone stands above "Zurück" and the main button,
+so that no word breaks (proposal 2026-12-25, user may object).
+| I do                         | Afterwards                                                      |
+| ---------------------------- | --------------------------------------------------------------- |
+| tap the microphone           | it stands in the accent colour; we listen; the examples of K44 stand above the row |
+| say "200 g Reis"             | as today (K13, K51); "Gehört: 200 g Reis" stands above the row, as today (K56) |
+| tap the microphone again     | we stop listening; the examples go; the microphone looks as before |
+And: the view "Zutaten" has the same foot row (K42).
+And: cooking without steps (the cooking list, K37) keeps "Sprechen" and
+"Schreiben" as today (proposal 2026-12-25, user may object).
+Must not: "Schreiben" or the tip line on a step.
+
+### K86 – "Zutat dazu" in the view "Zutaten" opens the typing
+Source: user 2026-12-25 ("schreiben weg"); mock `K-Spalten`, column 4
+("Zutat dazu" with a plus); proposal 2026-12-25, user may object, that
+the typing moves here.
+Given: the example recipe at step 4; I tap "Zutaten".
+Then: the first row of the list is "Zutat dazu" with a plus, above the
+ingredients.
+When: I tap it.
+Then: the same typing sheet opens as "Schreiben" opened, with "Schreib zum
+Beispiel „200 g Reis“ oder „3 EL Öl“." (K44).
+| I type          | Afterwards                                                    |
+| --------------- | ------------------------------------------------------------- |
+| "3 EL Mayo" (recipe of K13) | as K13: the line "2 EL Mayonnaise" reads "3 EL Mayonnaise", "statt 2 EL" |
+| "5 g Salz"      | as K51: the line of exactly that name                         |
+| "100 g Mais", no line and no item of a line of that name | a new line, as "Schreiben" made one before |
+| "weiter", "zurück", "Timer 5 Minuten", "nein" | as the typing understood it before |
+And: the row reads "Zutat dazu" also on a screen reader, as a button.
+Must not: a second typing sheet with other rules.
+
+### K87 (Look) – A long step sentence is one size smaller
+K87 (Look): A step sentence longer than 120 characters stands one text size smaller than a short one; a sentence of up to 120 characters stands as today. "Das Öl in einer großen Pfanne erhitzen und das Hackfleisch darin krümelig braten. Lauch, Paprika und Tomatenmark zugeben und 5 Minuten mitbraten. Mit der Gemüsebrühe ablöschen und die Hörnchennudeln dazugeben." (more than 120 characters) is smaller; "Crème fraîche unterrühren und mit Petersilie bestreuen." is as today. Both still follow the user's text size, and the sentence reads exactly as in the recipe (K11). Source: user 2026-12-25 ("komplett voll, da muss man irgendwie aufräumen"); mock `K-Spalten`; the limit of 120: proposal 2026-12-25, user may object.
+
+### K88 (Look) – "nicht gewogen · ≈ 3 g" never breaks at the dot
+K88 (Look): On a tile (a step or "Bereitlegen"), "nicht gewogen · ≈ 3 g" stands on one line, or breaks as "nicht gewogen" over "≈ 3 g" without the dot; no line ever begins or ends with "·". This holds at text size 1.0, 1.3 and 2.0, in three and in four columns. "nicht gewogen" and "≈ 3 g" each stay whole (K62). Source: finding from the phone test of #1028, 2026-12-26; the way it breaks: proposal 2026-12-26, user may object.
