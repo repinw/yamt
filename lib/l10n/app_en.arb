@@ -1329,7 +1329,7 @@
   "eatPageAll": "All",
   "eatPageRecentMark": "Last",
   "@eatPageRecentMark": {
-    "description": "Ruler chip name for the amount eaten last time, e.g. Last 80 g."
+    "description": "Name of the portion list row for the amount eaten last time, e.g. Last 80 g."
   },
   "eatPageMark": "{label} ({amount})",
   "@eatPageMark": {

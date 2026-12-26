@@ -2146,7 +2146,7 @@ abstract class AppLocalizations {
   /// **'All'**
   String get eatPageAll;
 
-  /// Ruler chip name for the amount eaten last time, e.g. Last 80 g.
+  /// Name of the portion list row for the amount eaten last time, e.g. Last 80 g.
   ///
   /// In en, this message translates to:
   /// **'Last'**
