@@ -362,7 +362,8 @@ of it. It replaces the meal templates list.
 - The food weight is the pot on the scale minus the empty utensil. A cooked
   meal without weighing stores no weight and no empty pot weight; a combined
   meal (one without rows) stores the sum of its ingredients when all are in
-  grams, unless the cook weighs it instead.
+  grams, unless the cook weighs it instead. The rule for that sum lives in
+  the inventory's `prepared_meal_rules.dart`.
 - A Vorlage takes each food's own amount for the portions chosen from the
   Vorrat items it was combined from; what they lack stays an open row on the
   saved meal.
