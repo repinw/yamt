@@ -16,6 +16,7 @@ import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
@@ -36,6 +37,7 @@ import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/inventory/acceptance/eat_dock_handles.dart';
+import '../../test/helpers/fake_meal_stock_repository.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
 
 const _openKey = Key('open_meal_detail');
@@ -345,6 +347,9 @@ class _World {
         firebaseFirestoreProvider.overrideWith((ref) => null),
         preparedMealRepositoryProvider.overrideWithValue(_meals),
         inventoryItemRepositoryProvider.overrideWithValue(_items),
+        mealStockRepositoryProvider.overrideWithValue(
+          FakeMealStockRepository(items: _items, meals: _meals),
+        ),
         inventoryActivityEventRepositoryProvider.overrideWithValue(
           _NoActivity(),
         ),

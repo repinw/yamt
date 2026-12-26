@@ -4,9 +4,9 @@ import 'package:yamt/core/data/firestore_atomic_replace_service.dart';
 import 'package:yamt/core/data/firestore_offline_writes.dart';
 import 'package:yamt/core/data/sealed_collection.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
-import 'package:yamt/features/household/data/household_key_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_migration.dart';
+import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
@@ -30,12 +30,6 @@ CookedMealRepository cookedMealRepository(Ref ref) {
 
 /// One stock change of a cooked meal: the item before and after cooking.
 typedef CookedStockChange = ({InventoryItem before, InventoryItem after});
-
-typedef _Collections = ({
-  SealedCollection items,
-  SealedCollection meals,
-  SealedCollection events,
-});
 
 /// Writes cooked meals together with the stock they take, in one batch.
 class CookedMealRepository {
@@ -83,7 +77,7 @@ class CookedMealRepository {
     if (writes > defaultMaxFirestoreBatchOperations) {
       throw StateError('Cook run ${endedRun.id} needs $writes writes.');
     }
-    final collections = _collectionsOf(scope);
+    final collections = stockCollectionsOf(scope);
     final batch = scope.firestore.batch();
     await _stageStockChanges(
       batch,
@@ -117,31 +111,9 @@ class CookedMealRepository {
     return scope;
   }
 
-  _Collections _collectionsOf(HouseholdDataScope scope) {
-    final household = scope.firestore
-        .collection('households')
-        .doc(scope.householdId);
-    return (
-      items: SealedCollection(
-        household.collection('inventory_items'),
-        cipher: scope.cipher,
-        plaintextFields: inventoryItemPlaintextFields,
-      ),
-      meals: SealedCollection(
-        household.collection('prepared_meals'),
-        cipher: scope.cipher,
-      ),
-      events: SealedCollection(
-        household.collection('inventory_activity_events'),
-        cipher: scope.cipher,
-        plaintextFields: inventoryActivityEventPlaintextFields,
-      ),
-    );
-  }
-
   Future<void> _stageStockChanges(
     WriteBatch batch,
-    _Collections collections,
+    StockCollections collections,
     List<CookedStockChange> changes,
     DateTime happenedAt, {
     required String cookingId,

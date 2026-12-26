@@ -20,6 +20,7 @@ import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -33,6 +34,7 @@ import 'package:yamt/features/inventory/presentation/prepared_meal_detail_flow.d
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';
+import '../../../helpers/fake_meal_stock_repository.dart';
 import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/household_members_overrides.dart';
 import '../../../helpers/memory_app_preferences.dart';
@@ -255,6 +257,13 @@ Future<DiscardWorld> pumpDiscardFree(
       firebaseAuthProvider.overrideWithValue(auth),
       inventoryItemRepositoryProvider.overrideWithValue(vorrat),
       preparedMealRepositoryProvider.overrideWithValue(storedMeals),
+      mealStockRepositoryProvider.overrideWithValue(
+        FakeMealStockRepository(
+          items: vorrat,
+          meals: storedMeals,
+          activity: activity,
+        ),
+      ),
       inventoryActivityEventRepositoryProvider.overrideWithValue(
         activity ?? NoActivityEvents(),
       ),

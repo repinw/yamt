@@ -7,6 +7,7 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
+import '../../../helpers/fake_meal_stock_repository.dart';
 import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/inventory_item_whole_list_writes.dart';
 
@@ -14,8 +15,8 @@ final _now = DateTime.utc(2026, 10, 1, 19);
 
 void main() {
   test('uses the chosen amount for a row without an amount', () async {
-    final harness = _Harness(saves: true);
     final items = _FakeInventoryRepository([_salt()]);
+    final harness = _Harness(items: items);
 
     final filled = await harness.fill.fill(
       mealId: 'pan',
@@ -34,32 +35,37 @@ void main() {
     expect(items.items.single.currentAmount, 495);
   });
 
-  test('restores the Vorrat when the meal cannot be saved', () async {
-    final harness = _Harness(saves: false);
+  test('writes nothing when the write fails: the caller sees the failure, '
+      'the Vorrat and the meal stay', () async {
     final items = _FakeInventoryRepository([_salt()]);
+    final harness = _Harness(items: items)
+      ..stock.failure = StateError('write failed');
 
-    final filled = await harness.fill.fill(
-      mealId: 'pan',
-      ingredient: 'Salz',
-      itemId: 'salt',
-      usedAmount: 5,
-      inventoryRepository: items,
+    await expectLater(
+      harness.fill.fill(
+        mealId: 'pan',
+        ingredient: 'Salz',
+        itemId: 'salt',
+        usedAmount: 5,
+        inventoryRepository: items,
+      ),
+      throwsStateError,
     );
 
-    expect(filled, isFalse);
     expect(items.items.single.currentAmount, 500);
     expect(harness.stored.single.pendingRecipeIngredients, hasLength(2));
   });
 
   test('fails for a row that is not open', () async {
-    final harness = _Harness(saves: true);
+    final items = _FakeInventoryRepository([_salt()]);
+    final harness = _Harness(items: items);
 
     final filled = await harness.fill.fill(
       mealId: 'pan',
       ingredient: 'Pfeffer',
       itemId: 'salt',
       usedAmount: 5,
-      inventoryRepository: _FakeInventoryRepository([_salt()]),
+      inventoryRepository: items,
     );
 
     expect(filled, isFalse);
@@ -87,9 +93,9 @@ InventoryItem _salt() {
 }
 
 class _Harness {
-  new({required this.saves});
+  new({required this.items});
 
-  final bool saves;
+  final _FakeInventoryRepository items;
   List<PreparedMeal> meals = [
     PreparedMeal(
       id: 'pan',
@@ -107,15 +113,16 @@ class _Harness {
     ),
   ];
 
-  late final _repository = FakePreparedMealRepository(
-    meals: meals,
-    writeResults: [saves],
-  );
+  late final _repository = FakePreparedMealRepository(meals: meals);
+
+  late final stock = FakeMealStockRepository(items: items, meals: _repository);
 
   PreparedMealPendingItemFill get fill {
     return PreparedMealPendingItemFill(
       writer: PreparedMealWriter(
         meals: _repository,
+        stock: stock,
+        actor: null,
         clock: () => _now,
         logName: 'test',
         newId: () => 'id',

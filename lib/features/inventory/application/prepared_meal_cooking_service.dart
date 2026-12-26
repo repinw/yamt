@@ -13,6 +13,7 @@ import 'package:yamt/features/inventory/application/'
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
@@ -28,7 +29,7 @@ PreparedMealCookingService preparedMealCookingService(Ref ref) {
   return PreparedMealCookingService(
     mealRepository: ref.watch(preparedMealRepositoryProvider),
     inventoryRepository: ref.watch(inventoryItemRepositoryProvider),
-    activityRepository: ref.watch(inventoryActivityEventRepositoryProvider),
+    stockRepository: ref.watch(mealStockRepositoryProvider),
     actor: ref.watch(inventoryActivityActorProvider),
     clock: ref.watch(clockProvider),
   );
@@ -44,37 +45,30 @@ class PreparedMealCookingService {
   const new({
     required this._mealRepository,
     required this._inventoryRepository,
-    required this._activityRepository,
+    required this._stockRepository,
     required this._actor,
     required this._clock,
   });
 
   final PreparedMealRepository _mealRepository;
   final InventoryItemRepository _inventoryRepository;
-  final InventoryActivityEventRepository _activityRepository;
+  final MealStockRepository _stockRepository;
   final InventoryActivityActor? _actor;
   final DateTime Function() _clock;
 
   /// Puts a meal from the Vorlage [vorlage] for [portions] portions in the
   /// pot, with the amounts of [foods] taken from their Vorrat items; what
   /// they cannot supply stays open on the meal. A repository failure is
-  /// rethrown after the Vorrat is restored.
+  /// rethrown; then nothing is written.
   Future<PreparedMealCreationResult> cookVorlage({
     required PreparedMeal vorlage,
     required int portions,
     required List<VorlageFood> foods,
-  }) => _writer.trackStock(
-    inventory: _inventoryRepository,
-    activity: _activityRepository,
-    actor: _actor,
-    operation: (inventory) =>
-        PreparedMealCreation(writer: _writer).createPreparedMealFromVorlage(
-          vorlage: vorlage,
-          totalPortions: portions,
-          foods: foods,
-          inventoryRepository: inventory,
-        ),
-    succeeded: (result) => result.isSuccess,
+  }) => PreparedMealCreation(writer: _writer).createPreparedMealFromVorlage(
+    vorlage: vorlage,
+    totalPortions: portions,
+    foods: foods,
+    inventoryRepository: _inventoryRepository,
   );
 
   /// Marks the meal [mealId] as cooked: it makes [totalPortions] portions, or
@@ -130,21 +124,15 @@ class PreparedMealCookingService {
     if (!meal.isInPot) {
       throw StateError('Meal $mealId is not in the pot.');
     }
-    final discarded = await _writer.trackStock(
-      inventory: _inventoryRepository,
-      activity: _activityRepository,
-      actor: _actor,
-      operation: (inventory) =>
-          PreparedMealEditing(writer: _writer).unbundlePreparedMeal(
-            mealId: mealId,
-            inventoryRepository: inventory,
-            deletedItemIds: {
-              for (final component in meal.components)
-                if (component.isAddedForMeal) component.inventoryItemId,
-            },
-          ),
-      succeeded: (saved) => saved,
-    );
+    final discarded = await PreparedMealEditing(writer: _writer)
+        .unbundlePreparedMeal(
+          mealId: mealId,
+          inventoryRepository: _inventoryRepository,
+          deletedItemIds: {
+            for (final component in meal.components)
+              if (component.isAddedForMeal) component.inventoryItemId,
+          },
+        );
     if (!discarded) {
       throw StateError('Meal $mealId could not be discarded.');
     }
@@ -152,6 +140,8 @@ class PreparedMealCookingService {
 
   PreparedMealWriter get _writer => PreparedMealWriter(
     meals: _mealRepository,
+    stock: _stockRepository,
+    actor: _actor,
     clock: _clock,
     logName: _logName,
     newMealsInPot: true,

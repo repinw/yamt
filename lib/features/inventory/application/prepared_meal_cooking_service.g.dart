@@ -63,4 +63,4 @@ final class PreparedMealCookingServiceProvider
 }
 
 String _$preparedMealCookingServiceHash() =>
-    r'16b5cef5ceed35855b18e9207864aea0ea0d23ac';
+    r'26a3310570d09b76f11e57b089111c9ee82c56e4';

@@ -1,24 +1,22 @@
 import 'dart:developer' show log;
 
-import 'package:collection/collection.dart';
 import 'package:uuid/uuid.dart';
-import 'package:yamt/features/inventory/application/'
-    'prepared_meal_stock_activity.dart';
-import 'package:yamt/features/inventory/data/'
-    'inventory_activity_event_repository.dart';
-import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
 /// Reads and writes Vorrat meals for the meal mutations: one meal document
-/// per change, stock restored when the meal write fails.
+/// per change, or the meals together with their stock in one batch.
 class PreparedMealWriter {
-  /// Creates the writer. With `newMealsInPot`, meals that a change adds
+  /// Creates the writer. The history of a stock change names [_actor] and is
+  /// left out without one. With `newMealsInPot`, meals that a change adds
   /// start in the pot.
   new({
     required this._meals,
+    required this._stock,
+    required this._actor,
     required this._clock,
     required this._logName,
     this._newMealsInPot = false,
@@ -26,6 +24,8 @@ class PreparedMealWriter {
   }) : _newId = newId ?? const Uuid().v4;
 
   final PreparedMealRepository _meals;
+  final MealStockRepository _stock;
+  final InventoryActivityActor? _actor;
   final DateTime Function() _clock;
   final String _logName;
   final bool _newMealsInPot;
@@ -40,112 +40,37 @@ class PreparedMealWriter {
     required List<PreparedMeal> previousMeals,
     required List<PreparedMeal> nextMeals,
   }) {
-    final previousIds = {for (final meal in previousMeals) meal.id};
     return _meals.saveChanges(
       previous: previousMeals,
-      next: [
-        for (final meal in nextMeals)
-          if (_newMealsInPot && !previousIds.contains(meal.id))
-            meal.copyWith(inPot: true)
-          else
-            meal,
-      ],
+      next: _withPotState(previousMeals, nextMeals),
     );
   }
 
-  /// Writes the Vorrat as [nextItems], then the meals as [nextMeals]. When
-  /// the meal write fails, the Vorrat goes back to [previousItems]. Returns
-  /// whether both writes worked.
-  Future<bool> saveMealsWithStock({
-    required InventoryItemRepository inventoryRepository,
+  /// Writes what [nextItems] and [nextMeals] change against the previous
+  /// lists, and the Vorrat history of the stock change, in one batch. Throws
+  /// when that fails; then nothing is written.
+  Future<void> saveMealsWithStock({
     required List<InventoryItem> previousItems,
     required List<InventoryItem> nextItems,
     required List<PreparedMeal> previousMeals,
     required List<PreparedMeal> nextMeals,
-  }) async {
-    if (!await inventoryRepository.saveChanges(
-      previous: previousItems,
-      next: nextItems,
-    )) {
-      return false;
-    }
-    if (await saveMeals(previousMeals: previousMeals, nextMeals: nextMeals)) {
-      return true;
-    }
-    await restoreInventory(
-      inventoryRepository: inventoryRepository,
-      writtenItems: nextItems,
-      previousItems: previousItems,
+  }) {
+    final items = _changes(previousItems, nextItems, (item) => item.id);
+    final meals = _changes(
+      previousMeals,
+      _withPotState(previousMeals, nextMeals),
+      (meal) => meal.id,
     );
-    return false;
-  }
-
-  /// Writes [previousItems] back after a failed meal write. Only the items
-  /// that [writtenItems] changed go back, so items that another device wrote
-  /// meanwhile stay.
-  Future<void> restoreInventory({
-    required InventoryItemRepository inventoryRepository,
-    required List<InventoryItem> writtenItems,
-    required List<InventoryItem> previousItems,
-  }) async {
-    try {
-      await inventoryRepository.saveChanges(
-        previous: writtenItems,
-        next: previousItems,
-      );
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to restore inventory after a prepared meal rollback.',
-        name: _logName,
-        error: error,
-        stackTrace: stackTrace,
-      );
-    }
-  }
-
-  /// Runs [operation] on a Vorrat that remembers its last write. Records the
-  /// stock change in the history when [succeeded] says the change went
-  /// through, and writes the Vorrat back when [operation] throws.
-  Future<T> trackStock<T>({
-    required InventoryItemRepository inventory,
-    required InventoryActivityEventRepository activity,
-    required InventoryActivityActor? actor,
-    required Future<T> Function(InventoryItemRepository inventory) operation,
-    required bool Function(T result) succeeded,
-  }) async {
-    final beforeItems = await inventory.readAllForChange();
-    final tracking = PreparedMealStockTrackingRepository(
-      delegate: inventory,
-      initialItems: beforeItems,
+    final actor = _actor;
+    return _stock.saveStockChange(
+      items: items.saved,
+      deletedItemIds: items.deletedIds,
+      meals: meals.saved,
+      deletedMealIds: meals.deletedIds,
+      events: actor == null
+          ? const <InventoryActivityEvent>[]
+          : _stockEvents(actor, previousItems, nextItems),
     );
-    final T result;
-    try {
-      result = await operation(tracking);
-    } on Object {
-      // A meal write that throws leaves the Vorrat already changed.
-      if (!const ListEquality<InventoryItem>().equals(
-        tracking.latestItems,
-        beforeItems,
-      )) {
-        await restoreInventory(
-          inventoryRepository: inventory,
-          writtenItems: tracking.latestItems,
-          previousItems: beforeItems,
-        );
-      }
-      rethrow;
-    }
-    if (succeeded(result)) {
-      await recordPreparedMealStockActivity(
-        actor: actor,
-        activityRepository: activity,
-        beforeItems: beforeItems,
-        afterItems: tracking.latestItems,
-        buildId: buildId,
-        logName: _logName,
-      );
-    }
-    return result;
   }
 
   /// A new id for a saved meal or event.
@@ -156,4 +81,94 @@ class PreparedMealWriter {
 
   /// Writes one log message.
   void logMessage(String message) => log(message, name: _logName);
+
+  List<PreparedMeal> _withPotState(
+    List<PreparedMeal> previousMeals,
+    List<PreparedMeal> nextMeals,
+  ) {
+    final previousIds = {for (final meal in previousMeals) meal.id};
+    return [
+      for (final meal in nextMeals)
+        if (_newMealsInPot && !previousIds.contains(meal.id))
+          meal.copyWith(inPot: true)
+        else
+          meal,
+    ];
+  }
+
+  /// One history event per item whose stock differs between [beforeItems]
+  /// and [afterItems].
+  List<InventoryActivityEvent> _stockEvents(
+    InventoryActivityActor actor,
+    List<InventoryItem> beforeItems,
+    List<InventoryItem> afterItems,
+  ) {
+    final beforeById = {for (final item in beforeItems) item.id: item};
+    final afterById = {for (final item in afterItems) item.id: item};
+    final events = <InventoryActivityEvent>[];
+    final happenedAt = buildNow();
+
+    for (final itemId in {...beforeById.keys, ...afterById.keys}) {
+      final beforeItem = beforeById[itemId];
+      final afterItem = afterById[itemId];
+      final beforeAmount = beforeItem == null ? 0 : _stockAmount(beforeItem);
+      final afterAmount = afterItem == null ? 0 : _stockAmount(afterItem);
+      final delta = afterAmount - beforeAmount;
+      if (delta == 0) {
+        continue;
+      }
+
+      final eventItem = delta < 0 ? beforeItem : afterItem;
+      if (eventItem == null) {
+        continue;
+      }
+
+      events.add(
+        InventoryActivityEvent.fromStockChange(
+          id: buildId(),
+          type: delta < 0
+              ? InventoryActivityEventType.itemUsedInPreparedMeal
+              : InventoryActivityEventType.itemReturnedFromPreparedMeal,
+          actor: actor,
+          item: eventItem,
+          amount: delta.abs(),
+          beforeQuantity: beforeItem?.quantity,
+          afterQuantity: afterItem?.quantity,
+          beforeCurrentAmount: beforeItem?.currentAmount,
+          afterCurrentAmount: afterItem?.currentAmount,
+          happenedAt: happenedAt,
+        ),
+      );
+    }
+
+    return events;
+  }
+}
+
+/// The entries of [next] that differ from [previous], and the ids of
+/// [previous] that [next] leaves out.
+({List<T> saved, List<String> deletedIds}) _changes<T>(
+  List<T> previous,
+  List<T> next,
+  String Function(T entry) idOf,
+) {
+  final before = {for (final entry in previous) idOf(entry): entry};
+  final nextIds = {for (final entry in next) idOf(entry)};
+  return (
+    saved: [
+      for (final entry in next)
+        if (before[idOf(entry)] != entry) entry,
+    ],
+    deletedIds: [
+      for (final id in before.keys)
+        if (!nextIds.contains(id)) id,
+    ],
+  );
+}
+
+int _stockAmount(InventoryItem item) {
+  if (item.usesAmountProgress) {
+    return item.currentAmount;
+  }
+  return item.quantity;
 }

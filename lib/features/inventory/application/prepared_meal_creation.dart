@@ -46,7 +46,6 @@ class PreparedMealCreation {
         inputs: items,
       );
       return await _persistCreatedMeal(
-        inventoryRepository: inventoryRepository,
         currentMeals: currentMeals,
         currentItems: currentItems,
         creationResult: creationResult,
@@ -73,7 +72,6 @@ class PreparedMealCreation {
     final currentItems = await inventoryRepository.readAllForChange();
     try {
       return await _persistCreatedMeal(
-        inventoryRepository: inventoryRepository,
         currentMeals: currentMeals,
         currentItems: currentItems,
         creationResult: buildPreparedMealFromVorlage(
@@ -91,39 +89,17 @@ class PreparedMealCreation {
   }
 
   Future<PreparedMealCreationResult> _persistCreatedMeal({
-    required InventoryItemRepository inventoryRepository,
     required List<PreparedMeal> currentMeals,
     required List<InventoryItem> currentItems,
     required PreparedMealBuildResult creationResult,
   }) async {
-    final nextItems = creationResult.nextItems;
     final preparedMeal = creationResult.preparedMeal;
-    final inventorySaved = await inventoryRepository.saveChanges(
-      previous: currentItems,
-      next: nextItems,
-    );
-    if (!inventorySaved) {
-      return const PreparedMealCreationResult.failure(
-        PreparedMealCreationFailureReason.inventorySaveFailed,
-      );
-    }
-
-    final nextMeals = [...currentMeals, preparedMeal];
-    final mealsSaved = await _writer.saveMeals(
-      previousMeals: currentMeals,
-      nextMeals: nextMeals,
-    );
-    if (mealsSaved) {
-      return PreparedMealCreationResult.success(preparedMeal.id);
-    }
-
-    await _writer.restoreInventory(
-      inventoryRepository: inventoryRepository,
-      writtenItems: nextItems,
+    await _writer.saveMealsWithStock(
       previousItems: currentItems,
+      nextItems: creationResult.nextItems,
+      previousMeals: currentMeals,
+      nextMeals: [...currentMeals, preparedMeal],
     );
-    return const PreparedMealCreationResult.failure(
-      PreparedMealCreationFailureReason.mealSaveFailed,
-    );
+    return PreparedMealCreationResult.success(preparedMeal.id);
   }
 }

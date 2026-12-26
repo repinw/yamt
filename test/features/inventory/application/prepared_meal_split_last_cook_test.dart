@@ -17,8 +17,8 @@ import 'package:yamt/features/recipes/data/recipe_last_cook_repository.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';
+import '../../../helpers/fake_meal_stock_repository.dart';
 import '../../../helpers/fake_prepared_meal_repository.dart';
-import '../../../helpers/prepared_meal_service_fakes.dart';
 import '../../recipes/last_cook/last_cook_harness.dart';
 
 // The repository whose writes fail, as when the server refuses.
@@ -58,19 +58,22 @@ void main() {
   PreparedMealMutationService mutations(
     FakePreparedMealRepository meals, {
     RecipeLastCookRepository? repository,
-  }) => PreparedMealMutationService(
-    queue: SerializedMutationQueue(),
-    meals: meals,
-    inventory: FakeInventoryItemRepository(const []),
-    activity: NoActivityEvents(),
-    actor: null,
-    ingredientParser: const TemplateIngredientParser(),
-    clock: () => DateTime.utc(2026, 12, 23, 12),
-    lastCook: RecipeLastCookService(
-      repository: repository ?? h.repository,
-      clock: () => h.now,
-    ),
-  );
+  }) {
+    final vorrat = FakeInventoryItemRepository(const []);
+    return PreparedMealMutationService(
+      queue: SerializedMutationQueue(),
+      meals: meals,
+      inventory: vorrat,
+      stock: FakeMealStockRepository(items: vorrat, meals: meals),
+      actor: null,
+      ingredientParser: const TemplateIngredientParser(),
+      clock: () => DateTime.utc(2026, 12, 23, 12),
+      lastCook: RecipeLastCookService(
+        repository: repository ?? h.repository,
+        clock: () => h.now,
+      ),
+    );
+  }
 
   test('LK2: "Anders teilen" into 5 changes the portions of the last '
       'cooking, the sum stays', () async {

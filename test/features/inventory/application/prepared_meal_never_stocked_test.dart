@@ -8,6 +8,7 @@ import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
+import '../../../helpers/fake_meal_stock_repository.dart';
 import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/prepared_meal_edit_harness.dart';
 import '../../../helpers/prepared_meal_service_fakes.dart';
@@ -136,7 +137,7 @@ void main() {
     final service = PreparedMealCookingService(
       mealRepository: meals,
       inventoryRepository: items,
-      activityRepository: NoActivityEvents(),
+      stockRepository: FakeMealStockRepository(items: items, meals: meals),
       actor: const InventoryActivityActor(userId: 'cook', displayName: 'Cook'),
       clock: () => editedAt,
     );

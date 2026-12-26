@@ -9,8 +9,8 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';
+import '../../../helpers/fake_meal_stock_repository.dart';
 import '../../../helpers/fake_prepared_meal_repository.dart';
-import '../../../helpers/prepared_meal_service_fakes.dart';
 import '../../recipes/last_cook/last_cook_harness.dart';
 
 void main() {
@@ -39,11 +39,13 @@ void main() {
         portions: 4,
       ),
     );
+    final meals = FakePreparedMealRepository(meals: [soup()]);
+    final vorrat = FakeInventoryItemRepository(const []);
     final service = PreparedMealMutationService(
       queue: SerializedMutationQueue(),
-      meals: FakePreparedMealRepository(meals: [soup()]),
-      inventory: FakeInventoryItemRepository(const []),
-      activity: NoActivityEvents(),
+      meals: meals,
+      inventory: vorrat,
+      stock: FakeMealStockRepository(items: vorrat, meals: meals),
       actor: null,
       ingredientParser: const TemplateIngredientParser(),
       clock: () => DateTime.utc(2026, 12, 23, 12),

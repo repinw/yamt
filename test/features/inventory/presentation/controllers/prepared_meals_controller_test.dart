@@ -10,6 +10,7 @@ import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
@@ -19,6 +20,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/presentation/controllers/prepared_meals_controller.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 
+import '../../../../helpers/fake_meal_stock_repository.dart';
 import '../../../../helpers/inventory_item_whole_list_writes.dart';
 import '../../../calories/support/fake_calories_repositories.dart';
 import '../../../shoppinglist/support/fake_shopping_list_repository.dart';
@@ -83,7 +85,7 @@ class _FakeInventoryItemRepository with InventoryItemWholeListWrites {
 }
 
 class _FakePreparedMealRepository implements PreparedMealRepository {
-  new({required List<PreparedMeal> initialMeals, this.throwOnSave = false})
+  new({required List<PreparedMeal> initialMeals})
     : _meals = List<PreparedMeal>.from(initialMeals);
 
   final StreamController<List<PreparedMeal>> _controller =
@@ -91,7 +93,6 @@ class _FakePreparedMealRepository implements PreparedMealRepository {
   List<PreparedMeal> _meals;
   List<PreparedMeal> savedMeals = const <PreparedMeal>[];
   bool saveShouldFail = false;
-  bool throwOnSave;
 
   /// Holds every save until it completes.
   Completer<void>? saveGate;
@@ -134,9 +135,6 @@ class _FakePreparedMealRepository implements PreparedMealRepository {
     }
     if (saveShouldFail) {
       return false;
-    }
-    if (throwOnSave) {
-      throw Exception('prepared-meal-save-failed');
     }
     _meals = List<PreparedMeal>.from(meals);
     savedMeals = List<PreparedMeal>.from(meals);
@@ -361,6 +359,13 @@ void main() {
           preparedMealRepositoryProvider.overrideWithValue(
             preparedMealRepository,
           ),
+          mealStockRepositoryProvider.overrideWithValue(
+            FakeMealStockRepository(
+              items: inventoryRepository,
+              meals: preparedMealRepository,
+              activity: activityRepository,
+            ),
+          ),
           calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
           inventoryActivityActorProvider.overrideWithValue(_testActor),
           inventoryActivityEventRepositoryProvider.overrideWithValue(
@@ -411,7 +416,7 @@ void main() {
   );
 
   test(
-    'createPreparedMeal restores inventory when prepared meal save throws',
+    'createPreparedMeal fails and writes nothing when the stock write throws',
     () async {
       final originalItems = [
         _item(id: 'rice', name: 'Rice'),
@@ -422,7 +427,6 @@ void main() {
       );
       final preparedMealRepository = _FakePreparedMealRepository(
         initialMeals: const <PreparedMeal>[],
-        throwOnSave: true,
       );
       final calorieLogRepository = FakeCalorieLogRepository();
       addTearDown(inventoryRepository.dispose);
@@ -436,6 +440,12 @@ void main() {
           ),
           preparedMealRepositoryProvider.overrideWithValue(
             preparedMealRepository,
+          ),
+          mealStockRepositoryProvider.overrideWithValue(
+            FakeMealStockRepository(
+              items: inventoryRepository,
+              meals: preparedMealRepository,
+            )..failure = Exception('stock-write-failed'),
           ),
           calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
         ],
@@ -461,58 +471,12 @@ void main() {
         result.failureReason,
         PreparedMealCreationFailureReason.mealSaveFailed,
       );
-      // Two items written, then both written back.
-      expect(inventoryRepository.saveHistory, hasLength(4));
-      expect(inventoryRepository.savedItems[0].currentAmount, 300);
-      expect(inventoryRepository.savedItems[1].currentAmount, 250);
+      // Nothing is written halfway: no item, no meal.
+      expect(inventoryRepository.saveHistory, isEmpty);
+      expect(preparedMealRepository.savedMeals, isEmpty);
       expect(container.read(preparedMealsProvider).asData?.value, isEmpty);
     },
   );
-
-  test('createPreparedMeal still succeeds when activity save fails', () async {
-    final inventoryRepository = _FakeInventoryItemRepository(
-      initialItems: [_item(id: 'rice', name: 'Rice')],
-    );
-    final preparedMealRepository = _FakePreparedMealRepository(
-      initialMeals: const <PreparedMeal>[],
-    );
-    final calorieLogRepository = FakeCalorieLogRepository();
-    final activityRepository = _FakeInventoryActivityEventRepository()
-      ..appendShouldFail = true;
-    addTearDown(inventoryRepository.dispose);
-    addTearDown(preparedMealRepository.dispose);
-    addTearDown(calorieLogRepository.dispose);
-
-    final container = ProviderContainer(
-      overrides: [
-        inventoryItemRepositoryProvider.overrideWithValue(inventoryRepository),
-        preparedMealRepositoryProvider.overrideWithValue(
-          preparedMealRepository,
-        ),
-        calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
-        inventoryActivityActorProvider.overrideWithValue(_testActor),
-        inventoryActivityEventRepositoryProvider.overrideWithValue(
-          activityRepository,
-        ),
-      ],
-    );
-    addTearDown(container.dispose);
-    final subscription = _keepControllerAlive(container);
-    addTearDown(subscription.close);
-
-    await container.read(preparedMealsProvider.future);
-    final result = await container
-        .read(preparedMealsControllerProvider.notifier)
-        .createPreparedMeal(
-          name: 'Rice bowl',
-          totalPortions: 2,
-          items: const [PreparedMealItemInput(itemId: 'rice', usedAmount: 100)],
-        );
-
-    expect(result.isSuccess, isTrue);
-    expect(preparedMealRepository.savedMeals, hasLength(1));
-    expect(activityRepository.events, isEmpty);
-  });
 
   test(
     'fillPreparedMealPendingIngredient keeps the remaining requirement',
@@ -557,6 +521,13 @@ void main() {
           ),
           preparedMealRepositoryProvider.overrideWithValue(
             preparedMealRepository,
+          ),
+          mealStockRepositoryProvider.overrideWithValue(
+            FakeMealStockRepository(
+              items: inventoryRepository,
+              meals: preparedMealRepository,
+              activity: activityRepository,
+            ),
           ),
           calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
           inventoryActivityActorProvider.overrideWithValue(_testActor),
@@ -624,6 +595,12 @@ void main() {
           preparedMealRepositoryProvider.overrideWithValue(
             preparedMealRepository,
           ),
+          mealStockRepositoryProvider.overrideWithValue(
+            FakeMealStockRepository(
+              items: inventoryRepository,
+              meals: preparedMealRepository,
+            ),
+          ),
           calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
         ],
       );
@@ -671,6 +648,12 @@ void main() {
         preparedMealRepositoryProvider.overrideWithValue(
           preparedMealRepository,
         ),
+        mealStockRepositoryProvider.overrideWithValue(
+          FakeMealStockRepository(
+            items: inventoryRepository,
+            meals: preparedMealRepository,
+          ),
+        ),
         calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
       ],
     );
@@ -717,6 +700,12 @@ void main() {
         inventoryItemRepositoryProvider.overrideWithValue(inventoryRepository),
         preparedMealRepositoryProvider.overrideWithValue(
           preparedMealRepository,
+        ),
+        mealStockRepositoryProvider.overrideWithValue(
+          FakeMealStockRepository(
+            items: inventoryRepository,
+            meals: preparedMealRepository,
+          ),
         ),
         calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
       ],
@@ -771,6 +760,12 @@ void main() {
           preparedMealRepositoryProvider.overrideWithValue(
             preparedMealRepository,
           ),
+          mealStockRepositoryProvider.overrideWithValue(
+            FakeMealStockRepository(
+              items: inventoryRepository,
+              meals: preparedMealRepository,
+            ),
+          ),
           calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
         ],
       );
@@ -818,6 +813,12 @@ void main() {
           preparedMealRepositoryProvider.overrideWithValue(
             preparedMealRepository,
           ),
+          mealStockRepositoryProvider.overrideWithValue(
+            FakeMealStockRepository(
+              items: inventoryRepository,
+              meals: preparedMealRepository,
+            ),
+          ),
           calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
         ],
       );
@@ -831,6 +832,10 @@ void main() {
           .updatePreparedMealDetails(
             mealId: existingMeal.id,
             name: 'Updated lunch box',
+            totalPortions: 4,
+            items: const [
+              PreparedMealItemInput(itemId: 'rice', usedAmount: 150),
+            ],
           );
 
       expect(saved, isFalse);
@@ -863,6 +868,13 @@ void main() {
         inventoryItemRepositoryProvider.overrideWithValue(inventoryRepository),
         preparedMealRepositoryProvider.overrideWithValue(
           preparedMealRepository,
+        ),
+        mealStockRepositoryProvider.overrideWithValue(
+          FakeMealStockRepository(
+            items: inventoryRepository,
+            meals: preparedMealRepository,
+            activity: activityRepository,
+          ),
         ),
         calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
         inventoryActivityActorProvider.overrideWithValue(_testActor),
@@ -923,6 +935,13 @@ void main() {
           preparedMealRepositoryProvider.overrideWithValue(
             preparedMealRepository,
           ),
+          mealStockRepositoryProvider.overrideWithValue(
+            FakeMealStockRepository(
+              items: inventoryRepository,
+              meals: preparedMealRepository,
+              activity: activityRepository,
+            ),
+          ),
           calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
           inventoryActivityActorProvider.overrideWithValue(_testActor),
           inventoryActivityEventRepositoryProvider.overrideWithValue(
@@ -974,6 +993,12 @@ void main() {
         preparedMealRepositoryProvider.overrideWithValue(
           preparedMealRepository,
         ),
+        mealStockRepositoryProvider.overrideWithValue(
+          FakeMealStockRepository(
+            items: inventoryRepository,
+            meals: preparedMealRepository,
+          ),
+        ),
         calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
       ],
     );
@@ -1021,6 +1046,12 @@ void main() {
           ),
           preparedMealRepositoryProvider.overrideWithValue(
             preparedMealRepository,
+          ),
+          mealStockRepositoryProvider.overrideWithValue(
+            FakeMealStockRepository(
+              items: inventoryRepository,
+              meals: preparedMealRepository,
+            ),
           ),
           calorieLogRepositoryProvider.overrideWithValue(calorieLogRepository),
           preparedMealReminderPlanServiceProvider.overrideWithValue(reminders),
@@ -1118,6 +1149,12 @@ void main() {
           ),
           preparedMealRepositoryProvider.overrideWithValue(
             preparedMealRepository,
+          ),
+          mealStockRepositoryProvider.overrideWithValue(
+            FakeMealStockRepository(
+              items: inventoryRepository,
+              meals: preparedMealRepository,
+            ),
           ),
           shoppingListRepositoryProvider.overrideWithValue(list),
         ],

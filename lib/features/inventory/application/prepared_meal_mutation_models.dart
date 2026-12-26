@@ -18,9 +18,6 @@ enum PreparedMealCreationFailureReason {
   missingNutrition,
 
   /// Documented member.
-  inventorySaveFailed,
-
-  /// Documented member.
   mealSaveFailed,
 }
 

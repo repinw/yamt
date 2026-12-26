@@ -18,6 +18,7 @@ import 'package:yamt/features/calories/presentation/calorie_entry_editor_page.da
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
+import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -47,6 +48,7 @@ import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/fake_meal_stock_repository.dart';
 import '../../../helpers/inventory_item_whole_list_writes.dart';
 import '../../../helpers/look_text_checks.dart';
 import '../../calories/support/fake_calories_repositories.dart';
@@ -533,6 +535,9 @@ Future<_RecordingPreparedMealRepository> _openMealEditor(
     repository,
     overrides: <Override>[
       preparedMealRepositoryProvider.overrideWithValue(mealRepository),
+      mealStockRepositoryProvider.overrideWithValue(
+        FakeMealStockRepository(items: repository, meals: mealRepository),
+      ),
     ],
   );
   await tester.pumpAndSettle();
@@ -1496,6 +1501,9 @@ void main() {
       includeHomeShellChrome: true,
       overrides: <Override>[
         preparedMealRepositoryProvider.overrideWithValue(mealRepository),
+        mealStockRepositoryProvider.overrideWithValue(
+          FakeMealStockRepository(items: repository, meals: mealRepository),
+        ),
         firebaseAuthProvider.overrideWithValue(auth),
       ],
       extraRoutes: [

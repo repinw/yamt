@@ -63,12 +63,12 @@ class PreparedMealPendingItemFill {
       for (final component in built.preparedMeal.components)
         component.copyWith(pendingRecipeIngredient: ingredient.trim()),
     ], _writer.buildNow());
-    return await _writer.saveMealsWithStock(
-      inventoryRepository: inventoryRepository,
+    await _writer.saveMealsWithStock(
       previousItems: currentItems,
       nextItems: built.nextItems,
       previousMeals: currentMeals,
       nextMeals: nextMeals,
     );
+    return true;
   }
 }
