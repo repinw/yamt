@@ -7,7 +7,7 @@ import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// One food of a meal on the item hub: name, amount and calories.
-/// Tapping it opens [ruler] under the row, with [amountField] above it.
+/// Tapping it opens [amountField] under the row.
 class EatCombineFoodRow extends StatelessWidget {
   /// Creates the row.
   const new({
@@ -16,11 +16,7 @@ class EatCombineFoodRow extends StatelessWidget {
     required this.isOpen,
     required this.onTap,
     this.kcal,
-    this.ruler,
     this.amountField,
-    this.onAmountTap,
-    this.amountKey,
-    this.errorText,
     this.onRemove,
     this.removeKey,
     super.key,
@@ -35,27 +31,14 @@ class EatCombineFoodRow extends StatelessWidget {
   /// Calories of the amount.
   final String? kcal;
 
-  /// Whether [ruler] shows.
+  /// Whether [amountField] shows.
   final bool isOpen;
 
   /// Called when the row is tapped.
   final VoidCallback onTap;
 
-  /// Amount control, or null when the amount is set elsewhere.
-  final Widget? ruler;
-
-  /// Field to type the amount, shown above [ruler].
+  /// Field to type the amount, or null when the amount stays as it is.
   final Widget? amountField;
-
-  /// Called when the amount is tapped, to type it. Null leaves the amount
-  /// to the tap of the whole row.
-  final VoidCallback? onAmountTap;
-
-  /// Key of the tappable amount.
-  final Key? amountKey;
-
-  /// Why the amount is not valid, shown under the row.
-  final String? errorText;
 
   /// Removes the food from the meal, or null for the hub's own item.
   final VoidCallback? onRemove;
@@ -71,16 +54,14 @@ class EatCombineFoodRow extends StatelessWidget {
     final style = textTheme.bodyMedium?.copyWith(color: colors.ink);
     final kcalText = kcal;
     final remove = onRemove;
-    final ruler = this.ruler;
     final amountField = this.amountField;
-    final errorText = this.errorText;
     final amountText = Text(
       amount,
       style: context
           .graphitNumberOn(textTheme.titleMedium)
           ?.copyWith(
             color: colors.ink,
-            decoration: ruler == null ? null : TextDecoration.underline,
+            decoration: amountField == null ? null : TextDecoration.underline,
             decorationStyle: TextDecorationStyle.dashed,
             decorationColor: colors.muted,
           ),
@@ -88,14 +69,13 @@ class EatCombineFoodRow extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: isOpen ? colors.paper : null,
         border: Border(bottom: BorderSide(color: colors.ink)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AppInkWell(
-            onTap: ruler == null ? null : onTap,
+            onTap: amountField == null ? null : onTap,
             child: ConstrainedBox(
               constraints: const BoxConstraints(
                 minHeight: AppSizes.minTapTarget,
@@ -115,24 +95,7 @@ class EatCombineFoodRow extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (onAmountTap == null)
-                      amountText
-                    else
-                      AppInkWell(
-                        key: amountKey,
-                        onTap: onAmountTap,
-                        child: ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minWidth: AppSizes.minTapTarget,
-                            minHeight: AppSizes.minTapTarget,
-                          ),
-                          child: Align(
-                            alignment: Alignment.centerRight,
-                            widthFactor: 1,
-                            child: amountText,
-                          ),
-                        ),
-                      ),
+                    amountText,
                     if (kcalText != null) Text(kcalText, style: style),
                     if (remove != null)
                       IconButton(
@@ -146,24 +109,10 @@ class EatCombineFoodRow extends StatelessWidget {
               ),
             ),
           ),
-          if (isOpen && ruler != null)
+          if (isOpen && amountField != null)
             Padding(
               padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: AppSpacing.xs,
-                children: [?amountField, ruler],
-              ),
-            ),
-          if (errorText != null)
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-              child: Text(
-                errorText,
-                style: textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              ),
+              child: amountField,
             ),
         ],
       ),

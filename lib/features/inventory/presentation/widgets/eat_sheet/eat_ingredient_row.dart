@@ -124,7 +124,7 @@ class EatIngredientRow extends StatelessWidget {
     final end = [_amount(context), ?_remove(context)];
 
     return ColoredBox(
-      color: ingredient.isOpen ? colors.paper : colors.card,
+      color: colors.card,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

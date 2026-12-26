@@ -7,7 +7,6 @@ import 'package:yamt/features/inventory/application/prepared_meal_mutation_model
 import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 import 'package:yamt/features/inventory/domain/eat_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/inventory_plan_pack.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 
 /// What the meal editor saves: the name, a changed picture, the portions,
@@ -58,11 +57,12 @@ class PreparedMealEditRow {
     required this.unit,
     required this.amount,
     required this.maxAmount,
+    required this.item,
     required this._baseFacts,
     required this._baseAmount,
     required this._startAmount,
     required this._freeStock,
-    this._takesStock = true,
+    this.takesStock = true,
   });
 
   /// Row of the food at [index] of the meal's foods. [available] is what the
@@ -87,6 +87,7 @@ class PreparedMealEditRow {
           (snapshot.neverStocked
               ? mealFoodMaxAmount(snapshot, hasOpenStock: true)
               : available),
+      item: snapshot,
       baseFacts: component.nutritionFacts,
       baseAmount: component.usedAmount.toDouble(),
       startAmount: snapshot.neverStocked ? 0 : component.usedAmount,
@@ -95,11 +96,10 @@ class PreparedMealEditRow {
     );
   }
 
-  /// Row of a stock item that joins the meal with [amount], or null when
-  /// the item has no nutrition values. [id] must differ from the id of every
-  /// other row of the editor. [reach] is what the item can give the row when
-  /// the editor removed all its rows before (see [stockReach]); it replaces
-  /// the live stock, which does not hold what those rows took.
+  /// Row of a stock item that joins the meal with [amount], null without
+  /// nutrition values. [id] differs from every other row's id. [reach] is
+  /// what the item can give when the editor removed all its rows before (see
+  /// [stockReach]); it replaces the live stock, which lacks what they took.
   static PreparedMealEditRow? ofItem(
     InventoryItem item,
     int amount,
@@ -121,26 +121,12 @@ class PreparedMealEditRow {
       unit: unit,
       amount: amount,
       maxAmount: freeStock,
-      baseFacts: EatNutrition.fromPer100(nutrition, _per100).eaten,
-      // As [preparedMealNutritionFactor] counts it: per 100 g or ml, also of
-      // pieces with a piece weight, else the label once per piece.
-      baseAmount: unit == InventoryAmountUnit.piece
-          ? _pieceBaseAmount(item)
-          : _per100,
+      item: item,
+      baseFacts: EatNutrition.fromPer100(nutrition, 100).eaten,
+      baseAmount: mealFoodLabelAmount(item),
       startAmount: 0,
       freeStock: freeStock,
     );
-  }
-
-  static const _per100 = 100.0;
-
-  // The stock amount the label counts for, of an item kept in pieces.
-  static double _pieceBaseAmount(InventoryItem item) {
-    final piece = item.usesAmountProgress ? item.amountScale : 1;
-    final grams = inventoryStockInConsumedUnit(item, piece)?.amount;
-    return grams == null || grams <= 0
-        ? piece.toDouble()
-        : piece * _per100 / grams;
   }
 
   /// Identity of the row in the editor. A Vorrat item can fill several rows,
@@ -170,21 +156,25 @@ class PreparedMealEditRow {
   /// item at their current amounts (see [PreparedMealEditRows.sharingStock]).
   final int maxAmount;
 
+  /// The food as it lies in the Vorrat, or the meal's copy of it.
+  final InventoryItem item;
   final NutritionFacts _baseFacts;
   final double _baseAmount;
 
-  // What the meal already took of the item for this row, what the stock still
-  // holds of it for all its rows, and whether this row takes from it at all.
+  // What the meal took for this row, and the free stock for all its rows.
   final int _startAmount;
   final int _freeStock;
-  final bool _takesStock;
+
+  /// Whether the row takes from the Vorrat: a food made only for a cooking
+  /// does not.
+  final bool takesStock;
 
   /// What the Vorrat item can give this row if no other row of the editor
   /// takes any: what the meal took of it plus the free stock.
   int get stockReach => _startAmount + _freeStock;
 
-  /// Whether the amount can change on a ruler: only grams and milliliters.
-  bool get hasRuler => _consumedUnit != null && maxAmount > 0;
+  /// Whether the amount can be typed: only grams and milliliters.
+  bool get takesTypedAmount => _consumedUnit != null && maxAmount > 0;
 
   /// This row with [amount], kept between one and [maxAmount].
   PreparedMealEditRow withAmount(int amount) =>
@@ -200,11 +190,12 @@ class PreparedMealEditRow {
       unit: unit,
       amount: amount ?? this.amount,
       maxAmount: maxAmount ?? this.maxAmount,
+      item: item,
       baseFacts: _baseFacts,
       baseAmount: _baseAmount,
       startAmount: _startAmount,
       freeStock: freeStock ?? _freeStock,
-      takesStock: _takesStock,
+      takesStock: takesStock,
     );
   }
 
@@ -267,13 +258,13 @@ extension PreparedMealEditRows on List<PreparedMealEditRow> {
   List<PreparedMealEditRow> sharingStock() => [
     for (final row in this)
       row._copy(
-        maxAmount: !row._takesStock
+        maxAmount: !row.takesStock
             ? null
             : row._startAmount +
                   row._freeStock -
                   where(
                     (other) =>
-                        other._takesStock &&
+                        other.takesStock &&
                         other.id != row.id &&
                         other.itemId == row.itemId,
                   ).fold(

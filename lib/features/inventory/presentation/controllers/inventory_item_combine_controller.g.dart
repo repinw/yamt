@@ -77,7 +77,7 @@ final class InventoryItemCombineControllerProvider
 }
 
 String _$inventoryItemCombineControllerHash() =>
-    r'48e62b924d49d147a9f8797b0035eacace0c361c';
+    r'8f319bef95592ab34dd20c3c606defd422bc8299';
 
 /// Foods picked on the item hub of [hubItemId] to log together with it.
 ///
