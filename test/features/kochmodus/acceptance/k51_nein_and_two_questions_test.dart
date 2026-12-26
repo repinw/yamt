@@ -130,7 +130,8 @@ void main() {
     await say(tester, 'nein');
 
     final run = await stored(tester, harness);
-    expect(run.lineOf('line-0')!.settlement, isA<LineIgnored>());
+    // P28 (2026-12-26, "abziehen"): "Nicht wiegen" keeps the pick.
+    expect(run.lineOf('line-0')!.settlement, isA<LineAssigned>());
     expect(run.isNotWeighed('line-0'), isTrue);
     expect(
       joined(tester, find.byKey(tileKey('line-0'))),

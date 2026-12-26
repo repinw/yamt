@@ -50,8 +50,8 @@ mixin CookRunContents {
   bool isNotWeighed(String lineId) => notWeighed.contains(lineId);
 
   /// Whether the line [lineId] stays "nicht gewogen" when it takes [takes]: it
-  /// takes its estimated food and these are the same items again. Another item
-  /// is an ordinary pick.
+  /// takes food and these are the same items again, such as for a new amount.
+  /// Another item is an ordinary pick.
   bool keepsEstimate(String lineId, List<ItemTake> takes) =>
       isNotWeighed(lineId) &&
       lines.any(
@@ -106,17 +106,15 @@ mixin CookRunContents {
 /// ignored line is one when [ids] names it, or without [ids] (a cooking stored
 /// by an older app) when its text does not count in the nutrition, such as a
 /// pinch of salt ([cookLineNotCounted]). An assigned line is one when [ids]
-/// names it and it takes only from foods it put into the Vorrat itself: its
-/// estimate, not a pick from the Vorrat.
+/// names it: it takes its estimate or the food the cook chose (P28). A food
+/// app 3.11.1 picked for such a line keeps the mark too.
 Set<String> cookNotWeighed(List<CookRunLine> lines, [Set<String>? ids]) =>
     Set.unmodifiable({
       for (final line in lines)
         if (switch (line.settlement) {
           LineIgnored() =>
             ids?.contains(line.id) ?? cookLineNotCounted(line.text),
-          LineAssigned(:final takes) =>
-            (ids?.contains(line.id) ?? false) &&
-                takes.every((take) => line.addedItemIds.contains(take.itemId)),
+          LineAssigned() => ids?.contains(line.id) ?? false,
           LineOpen() || LineShopping() => false,
         })
           line.id,

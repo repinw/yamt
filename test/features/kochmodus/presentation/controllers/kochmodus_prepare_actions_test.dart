@@ -26,8 +26,8 @@ void main() {
 
   // Without an estimate (the page has no server here) the line is stored as
   // before the estimate (P43): left out and marked.
-  test('P28: notWeigh drops the pick and the weight, marks the line, '
-      'releases the Vorrat', () async {
+  test('P28 (changed 2026-12-26, "abziehen"): notWeigh keeps the pick and '
+      'takes the need from it, drops the weight, marks the line', () async {
     await harness.cook.start(
       buildCookRun(
         lines: [
@@ -41,9 +41,9 @@ void main() {
     await harness.settle();
 
     final run = await stored();
-    expect(run.lineOf('a')!.settlement, const LineIgnored());
+    expect(run.lineOf('a')!.settlement, assigned({'hack': 500}));
     expect(run.isNotWeighed('a'), isTrue);
-    expect(run.reservations, isEmpty);
+    expect(run.reservations, {'hack': 500});
   });
 
   test('P12: unpick opens the line with the recipe name and amount and '

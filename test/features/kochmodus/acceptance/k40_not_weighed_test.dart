@@ -92,7 +92,9 @@ void main() {
     expect(text, contains('Paprikapulver'));
     expect(text, contains('nicht gewogen'));
     expect(text, isNot(contains('wiegen')));
-    expect(text, isNot(contains('≈')));
+    // K40, P28 (2026-12-26, "abziehen"): the kept pick takes the line's need,
+    // 2 TL at 5 g to the spoon.
+    expect(text, contains('nicht gewogen · ≈ 10 g'));
   }
 
   group('K41: "Nicht wiegen" in the sheet', () {
@@ -125,7 +127,9 @@ void main() {
     });
 
     testWidgets('K41: from "Zutaten": "Nicht wiegen" says "nicht gewogen · '
-        'Schritt 1" and takes the button "Wiegen" away', (tester) async {
+        '≈ 10 g · Schritt 1" and takes the button "Wiegen" away', (
+      tester,
+    ) async {
       await open(tester);
       await tapText(tester, harness, 'Zutaten');
       final row = find.byKey(const ValueKey<String>('line-0'));
@@ -137,7 +141,7 @@ void main() {
       expect(
         find.descendant(
           of: row,
-          matching: textExactly('nicht gewogen · Schritt 1'),
+          matching: textExactly('nicht gewogen · ≈ 10 g · Schritt 1'),
         ),
         findsOneWidget,
       );

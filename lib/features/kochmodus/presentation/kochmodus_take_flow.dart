@@ -4,6 +4,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/widgets/stock_amount_text.dart';
 import 'package:yamt/features/kochmodus/application/cook_line_amount.dart';
 import 'package:yamt/features/kochmodus/application/cook_take_ask.dart';
+import 'package:yamt/features/kochmodus/application/cook_takes.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
@@ -66,7 +67,12 @@ abstract final class KochmodusTakeFlow {
     }
     final item = items.single;
     final food = view.items[item.id] ?? item;
-    final there = view.stockLeftOf(line, food);
+    final there = cookAvailableFor(
+      view.pickedRun(line),
+      line.line,
+      food,
+      view.otherReservations,
+    );
     if (cookTakeUnasked(
           line: line.line,
           need: line.need,

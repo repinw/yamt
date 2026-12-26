@@ -57,12 +57,11 @@ extension KochmodusActions on KochmodusController {
   Future<bool> settle(String lineId, LineSettlement settlement) =>
       change((run) => run.settle(lineId, settlement).withoutRest(lineId));
 
-  /// Takes the line [lineId] from the Vorrat items [itemIds] in that order,
-  /// after its amount [own] and the weight [weighed] in grams ("Wiegen"), in
-  /// the same change. With [swap] the line is called so for this cooking
-  /// (`kochmodusSwapped`), and with [whole] it takes that much of the first
-  /// item alone (`kochmodusWithWholeTake`). Without items it opens again.
-  /// Fails when all of them left the Vorrat since the cook picked them.
+  /// Takes the line [lineId] from the Vorrat items [itemIds] the cook picked,
+  /// in that order, after [own], [weighed] ("Wiegen") and [swap]
+  /// (`kochmodusPicked`), in the same change; with [whole] it takes that
+  /// much of the first item alone (`kochmodusWithWholeTake`). Without items
+  /// it opens again. Fails when all of them left the Vorrat meanwhile.
   Future<bool> assignItems(
     String lineId,
     List<String> itemIds, {
@@ -71,9 +70,8 @@ extension KochmodusActions on KochmodusController {
     String? swap,
     int? whole,
   }) => change((run) {
-    final amounted = kochmodusWithOwn(run, lineId, own, weighed);
-    final swapped = kochmodusSwapped(amounted, lineId, swap);
-    final refilled = refillTakes(swapped, lineId, itemIds);
+    final picked = kochmodusPicked(run, lineId, own, weighed, swap);
+    final refilled = refillTakes(picked, lineId, itemIds);
     if (itemIds.isNotEmpty && refilled.lineOf(lineId)?.settlement is LineOpen) {
       throw StateError('The items picked for $lineId are gone.');
     }
@@ -83,15 +81,14 @@ extension KochmodusActions on KochmodusController {
   });
 
   /// Takes the food [found] that search, barcode or AI just put into the
-  /// Vorrat for the line [lineId], after its amount [own] and the weight
-  /// [weighed] in grams in the same change: the line names it first and takes
-  /// from it what it needs, at most what the cook has (see `cookTakesFor`);
-  /// its other items give only what is still missing, or leave the line when
-  /// it takes the found food [alone]
-  /// ("Anderes nehmen"). Discard deletes the food again, and so does finish
-  /// once no line holds it. What the cook weighed is the total, so a weighed
-  /// line splits it over its items again, the new first. [swap] and [whole]
-  /// as for `assignItems`.
+  /// Vorrat for the line [lineId], after [own], [weighed] and [swap] as for
+  /// `assignItems`: the line names it first and takes from it what it needs,
+  /// at most what the cook has (see `cookTakesFor`); its other items give only
+  /// what is still missing, or leave the line when it takes the found food
+  /// [alone] ("Anderes nehmen"). Discard deletes the food again, and so does
+  /// finish once no line holds it. What the cook weighed is the total, so a
+  /// weighed line splits it over its items again, the new first. [whole] as
+  /// for `assignItems`.
   Future<bool> assignFound(
     String lineId,
     InventoryItem found, {
@@ -101,11 +98,7 @@ extension KochmodusActions on KochmodusController {
     String? swap,
     int? whole,
   }) => change((run) {
-    final amounted = kochmodusSwapped(
-      kochmodusWithOwn(run, lineId, own, weighed),
-      lineId,
-      swap,
-    );
+    final amounted = kochmodusPicked(run, lineId, own, weighed, swap, found.id);
     final refilled = refillTakes(
       amounted.addedItem(lineId, found.id),
       lineId,

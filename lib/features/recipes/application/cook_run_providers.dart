@@ -32,7 +32,7 @@ Future<CookRun?> recipeCookRun(Ref ref, String recipeId) async {
 
 /// What all cook runs together take from each Vorrat item, by item id.
 /// The open run counts here too: the cooking page sums the other runs
-/// itself with `reservationsOf` over [cookRuns] without its own id.
+/// itself from [cookRuns] without its own id.
 @riverpod
 Stream<Map<String, int>> cookRunReservations(Ref ref) {
   // One map per list that changes what the runs take; a stream of its own

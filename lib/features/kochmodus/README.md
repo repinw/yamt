@@ -194,6 +194,9 @@ or a meal without a recipe.
   fact: it is limited by the run's own other lines, not by other runs'
   reservations, and what the items cannot hold goes onto the last item so the
   stock check names it.
+- A "nicht gewogen" line's take gives way to every line that is not, in the
+  same cooking (`cookReservedFor`) and in others (`cookFirmTakes`): a weight
+  and a hand pick count as if it held nothing.
 - While a pot waits for its weight and that is the first reason on "Fertig
   gekocht", the main button says "Topf wiegen" ("Töpfe wiegen" for several) and
   opens the weighing of that pot (`KochmodusPortionView.potToWeigh`,
@@ -455,8 +458,10 @@ or a meal without a recipe.
   eintragen".
 - "Nicht wiegen" (`KochmodusEstimateFlow.notWeigh`,
   `KochmodusController.notWeigh`) answers the line at once: it goes into the
-  pot, nothing is held or taken from the Vorrat, and it counts with the
-  line's estimate, shown with "≈". The estimate comes behind the answer, as
+  pot and counts with "≈". A line that has a food the cook chose keeps it and
+  takes the needed amount from it (a 100 g jar, 6 g needed: 94 g stay). Without
+  a chosen food nothing is held or taken from the Vorrat, and the line's
+  estimate counts. The estimate comes behind the answer, as
   "Mit KI schätzen" gives it: the plain food of the line, else the AI's
   estimate, with what the line needs (for a line without an amount of its own the
   amount the page suggests, "≈ 3 g": the recipe's estimated weight for this
@@ -473,9 +478,10 @@ or a meal without a recipe.
   could not estimate them yet. Once it is there, the
   row says "nicht gewogen · ≈ 5 g" (in ml for a food kept in ml,
   `kochmodusNotWeighedText`). The line stays in the existing list
-  `CookRun.notWeighed` (`recipes`), and stays "nicht gewogen" while it takes
-  only its estimated food (`cookNotWeighed`, `keepsEstimate`); an own pick,
-  a weight, or "Auswahl zurücknehmen" ends it. No line starts answered:
+  `CookRun.notWeighed` (`recipes`), and stays "nicht gewogen" with the kept
+  pick or its estimated food (`cookNotWeighed`, `keepsEstimate`); only picking
+  a food again by hand (`kochmodusPicked`), a weight, or "Auswahl zurücknehmen"
+  ends it. No line starts answered:
   salt, pepper, water, and a pinch are asked like any other line, and
   `cookLineNotCounted` only reads cookings of older apps. The card says
   "Kommt rein, wir schätzen die Menge".

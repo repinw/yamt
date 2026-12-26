@@ -1670,8 +1670,10 @@ and feature description docs. This is product-facing; architecture rules stay in
   "Nicht wiegen", and "Weglassen". "Austauschen" opens the same window
   as "Hab ich"; the food the cook picks gives the line its name for this
   cooking ("Chinakohl", "statt Spitzkohl"), and the recipe never changes.
-  "Nicht wiegen" lets the ingredient go into the pot without taking anything
-  from the Vorrat. It counts with an estimate, "≈": the row says "nicht
+  "Nicht wiegen" lets the ingredient go into the pot. With a food the cook
+  chose for it, the ingredient keeps it and takes the needed amount from it (a
+  100 g jar, 6 g needed: 94 g stay); without one, nothing comes from the Vorrat.
+  It counts with "≈": the row says "nicht
   gewogen" and, once the estimate is there, "nicht gewogen · ≈ 5 g". The
   estimate comes a moment later (the plain food of the ingredient, else an AI
   estimate); without a connection it stays unknown, and the note names the
@@ -1934,8 +1936,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   typing), also for one the cook left out or one that is "nicht gewogen". The sheet
   says the estimate in the unit of the tile ("Wiegen ist freiwillig. Sonst
   rechnen wir mit ≈ 80 g.") or asks what the cook took, and offers "Weglassen",
-  "Nicht wiegen" ("nicht gewogen": the ingredient stays in the recipe, takes
-  nothing from the Vorrat, and counts with an estimate, "≈"), and for a left-out ingredient "Doch
+  "Nicht wiegen" ("nicht gewogen": the ingredient stays in the recipe, takes its
+  amount from the food the cook chose, or nothing without one, and counts
+  with "≈"), and for a left-out ingredient "Doch
   dazugeben", which asks "Welches nimmst du?" where the cooking no longer knows
   the food. Both hold for this cooking only; the recipe stays as it is. Under the tiles of a step, not on "Bereitlegen": "Tipp auf eine Zutat oder sag, was du nimmst. Ohne
   Wiegen schätzen wir das Gewicht." A step without an assigned ingredient, or

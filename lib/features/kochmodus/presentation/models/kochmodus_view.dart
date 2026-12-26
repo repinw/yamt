@@ -7,6 +7,8 @@ import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_portion_view.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
+import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
 /// The stored places of the cooking page, in their order. A recipe's lines are
@@ -99,6 +101,7 @@ class KochmodusView {
     required this.portion,
     required this.items,
     required this.otherReservations,
+    required this.allReservations,
     this.holders = const {},
     this.rejected = 0,
   });
@@ -201,8 +204,23 @@ class KochmodusView {
   /// The Vorrat items by id.
   final Map<String, InventoryItem> items;
 
-  /// What the other runs of the household take from each item, by id.
+  /// What the other runs of the household hold of each item next to a line
+  /// that is not "nicht gewogen", by id (`cookFirmTakes`).
   final Map<String, int> otherReservations;
+
+  /// Every take of the other runs, by item id: what they hold next to a
+  /// "nicht gewogen" line.
+  final Map<String, int> allReservations;
+
+  /// What the other runs hold of each item next to [line], by id.
+  Map<String, int> otherReservationsFor(CookRunLine line) =>
+      run.isNotWeighed(line.id) ? allReservations : otherReservations;
+
+  /// [run] as a pick by hand for [line] leaves it: the pick ends "nicht
+  /// gewogen" (`kochmodusPicked`), so it counts as a line that is not, next to
+  /// [otherReservations].
+  CookRun pickedRun(KochmodusLineView line) =>
+      run.settle(line.id, line.line.settlement);
 
   /// The name of another run that takes something of each item, by id, for
   /// "für Pfannkuchen verplant".
@@ -218,7 +236,7 @@ class KochmodusView {
   /// the row counts it: its stock less what the other runs and the run's other
   /// lines take (`cookAvailableFor`).
   int stockLeftOf(KochmodusLineView line, InventoryItem item) =>
-      cookAvailableFor(run, line.line, item, otherReservations);
+      cookAvailableFor(run, line.line, item, otherReservationsFor(line.line));
 
   /// Whether this is free cooking.
   bool get isFree => run.kind == CookRunKind.free;
@@ -273,27 +291,3 @@ class KochmodusView {
   /// Whether "Kochen" shows the guide ("Kochhelfer") instead of the list.
   bool get showGuide => run.withGuide && run.steps.isNotEmpty;
 }
-
-/// The tab that shows the run on [step]; a run that has not cooked yet
-/// shows "Bereitlegen" or "Utensilien".
-KochmodusStep kochmodusStepOf(CookRunStep step) => switch (step) {
-  CookRunStep.pots ||
-  CookRunStep.assign ||
-  CookRunStep.paused => KochmodusStep.pots,
-  CookRunStep.cook => KochmodusStep.cook,
-  CookRunStep.portion => KochmodusStep.portion,
-};
-
-/// The step to store when the cook opens the tab [step] of the stored [run],
-/// also going back from "Portionen" to "Kochen", so "Läuft" says where the
-/// cook is and the cooking opens there again. `null` to store nothing: while
-/// the run is paused or not stored, and on a look at "Utensilien" or
-/// "Bereitlegen" once it cooks.
-CookRunStep? kochmodusStepToStore(CookRun? run, KochmodusStep step) =>
-    switch ((run?.step, step)) {
-      (null || CookRunStep.paused, _) => null,
-      (CookRunStep.cook || CookRunStep.portion, KochmodusStep.pots) => null,
-      (_, KochmodusStep.pots) => CookRunStep.pots,
-      (_, KochmodusStep.cook) => CookRunStep.cook,
-      (_, KochmodusStep.portion) => CookRunStep.portion,
-    };

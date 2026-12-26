@@ -69,20 +69,18 @@ void main() {
     expect(w.sheet, findsOneWidget);
   });
 
-  testWidgets('P28: "Nicht wiegen" on a picked line: "nicht gewogen", the '
-      'pick goes, what it held is released', (tester) async {
+  testWidgets('P28 (changed 2026-12-26, "abziehen"): "Nicht wiegen" on a '
+      'picked line: "nicht gewogen", the pick stays and takes what the line '
+      'needs (400 g)', (tester) async {
     final v = await _act(tester, _picked(), 'Nicht wiegen');
 
     final run = await v.stored();
-    // The estimate has come (P43): the line is the estimated food.
-    expect(run.lineOf('l')!.settlement, isA<LineAssigned>());
+    final line = run.lineOf('l')!;
+    expect(line.settlement, isA<LineAssigned>());
     expect(run.isNotWeighed('l'), isTrue);
-    // The pick's hold is released; only the estimated food is held.
-    expect(
-      run.reservations.keys,
-      everyElement(isIn(run.lineOf('l')!.addedItemIds)),
-    );
-    expect(run.reservations.containsKey('hack'), isFalse);
+    expect((line.settlement as LineAssigned).takes.single.itemId, 'hack');
+    expect((line.settlement as LineAssigned).takes.single.amount, 400);
+    expect(run.reservations, {'hack': 400});
     expect(v.textsOf(v.row('l')), anyElement(startsWith('nicht gewogen')));
   });
 

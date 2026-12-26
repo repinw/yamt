@@ -5,7 +5,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/features/cookbook_new/domain/ingredient_input_split.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
-import 'package:yamt/features/kochmodus/application/cook_takes.dart';
 import 'package:yamt/features/kochmodus/application/cooking_edit.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_run_edits.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_sources.dart';
@@ -14,6 +13,7 @@ import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart'
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/cook_run_holds.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/recipes_exceptions.dart';
 
@@ -49,7 +49,10 @@ class KochmodusCookingEditController extends _$KochmodusCookingEditController {
         _sources.runs.firstWhereOrNull((run) => run.id == runId) ?? _stored;
     _stock = (
       items: items,
-      otherReservations: cookOtherReservations(_sources.runs, runId),
+      // Only a line that is not "nicht gewogen" is checked here.
+      otherReservations: cookFirmTakes(
+        _sources.runs.where((run) => run.id != runId),
+      ),
       parser: parser,
       refill: _sources.refillTakes,
     );

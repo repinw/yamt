@@ -72,7 +72,7 @@ class KochmodusSaidController extends _$KochmodusSaidController {
     String lineId, {
     bool notWeighed = false,
   }) {
-    final items = cooking.viewWithoutRest(lineId)?.items ?? const {};
+    final view = cooking.viewWithoutRest(lineId);
     return cooking.change((stored) {
       // Neither way leaves anything of the line to buy.
       final run = stored.withoutRest(lineId);
@@ -81,7 +81,12 @@ class KochmodusSaidController extends _$KochmodusSaidController {
       final counts = line.settlement is! LineIgnored;
       final wasNotWeighed = run.isNotWeighed(lineId);
       final left = notWeighed
-          ? cookWithoutWeighing(run, lineId, items)
+          ? cookWithoutWeighing(
+              run,
+              lineId,
+              view?.items ?? const {},
+              view?.allReservations ?? const {},
+            )
           : counts || wasNotWeighed
           ? run.settle(lineId, const LineIgnored())
           : run;

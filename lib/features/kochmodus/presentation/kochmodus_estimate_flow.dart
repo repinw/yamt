@@ -69,7 +69,12 @@ abstract final class KochmodusEstimateFlow {
   static KochmodusEstimateAsk? toEstimate(KochmodusView? view, String lineId) {
     final line = view?.lines.firstWhereOrNull((each) => each.id == lineId);
     if (view == null || line == null) return null;
-    final after = cookWithoutWeighing(view.run, lineId, view.items);
+    final after = cookWithoutWeighing(
+      view.run,
+      lineId,
+      view.items,
+      view.allReservations,
+    );
     return after.lineOf(lineId)?.settlement is LineAssigned
         ? null
         : (line: line, portions: view.run.portions);

@@ -132,7 +132,7 @@ void main() {
     );
     final food = _jar(100);
 
-    final run = cookWithoutWeighing(picked, 'a', {food.id: food});
+    final run = cookWithoutWeighing(picked, 'a', {food.id: food}, const {});
 
     expect(run.isNotWeighed('a'), isTrue);
     expect(run.reservations, {'jar': 6}, reason: 'what the line needs');
@@ -208,7 +208,7 @@ void main() {
         addedItemIds: const ['w'],
       ),
     );
-    final answered = cookWithoutWeighing(picked, 'a', {'w': walnuts});
+    final answered = cookWithoutWeighing(picked, 'a', {'w': walnuts}, const {});
     // What `assignEstimate` stores when the estimate comes.
     final run = answered
         .addedItem('a', 'est')
@@ -255,5 +255,76 @@ void main() {
     await harness.settle();
 
     await expectGone('left after discarding');
+  });
+
+  // P28 (user 2026-12-26, "abziehen"): "Nicht wiegen" on a picked line keeps
+  // the pick and takes the line's need from it.
+  group('P28: finishing a "Nicht wiegen" line that kept my pick', () {
+    // My real jar of [stock] g (not an estimate), 100 kcal per 100 g.
+    InventoryItem realJar(int stock) => stockItem('jar', stock);
+
+    CookRun notWeighed(InventoryItem food, {List<String> added = const []}) =>
+        cookWithoutWeighing(
+          _run(
+            textLine(
+              'a',
+              '6 g Paprikapulver',
+              settlement: assigned({'jar': 6}),
+              addedItemIds: added,
+            ),
+          ),
+          'a',
+          {food.id: food},
+          const {},
+        );
+
+    for (final (label, added) in [
+      ('my jar from the Vorrat', const <String>[]),
+      ('a scanned food added for the line', const ['jar']),
+    ]) {
+      test('$label of 100 g: 94 g are left, the meal counts 6 g of it, the '
+          'jar is not deleted', () async {
+        final food = realJar(100);
+        final run = notWeighed(food, added: added);
+
+        await finish(run, [food]);
+
+        expect(await kcalOfMeal(run), closeTo(6, 0.5));
+        final left = await harness.storedItem('jar');
+        expect(left, isNotNull, reason: 'a jar of mine is no estimate');
+        expect(left!.currentAmount, 94);
+      });
+    }
+
+    test('only 4 g of the jar free, 6 g needed: finishing works, the meal '
+        'counts 6 g, the jar is 0 and never below', () async {
+      final food = realJar(4);
+      final run = notWeighed(food);
+
+      await finish(run, [food]);
+
+      expect(await kcalOfMeal(run), closeTo(6, 0.5));
+      final left = await harness.storedItem('jar');
+      expect(left?.currentAmount ?? 0, 0);
+    });
+
+    test('stock that another cooking holds is not taken', () async {
+      final food = realJar(10);
+      final other = buildCookRun(
+        id: 'recipe-t2',
+        recipeId: 't2',
+        lines: [
+          textLine('o', '6 g Paprikapulver', settlement: assigned({'jar': 6})),
+        ],
+      );
+      final run = notWeighed(food);
+      await harness.stock([food]);
+      await harness.start(other);
+
+      await finish(run, [food]);
+
+      final left = await harness.storedItem('jar');
+      expect(left!.currentAmount, 6, reason: 'the 6 g of the other cooking');
+    });
   });
 }

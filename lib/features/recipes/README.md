@@ -74,9 +74,9 @@ Other features may consume these public Recipes entry points:
 - A run can hold swaps of a line for another food (`CookRun.withSwap`); the
   "Austauschen" of `kochmodus` sets them.
 - `CookRun.notWeighed` holds the lines answered "Nicht wiegen" (`cookNotWeighed`):
-  an ignored line, or an assigned line that takes only foods it put into the
-  Vorrat itself (its estimate). Taking the same items again keeps it
-  (`keepsEstimate`); a weight or another pick ends it. A cooking never starts
+  an ignored line, or an assigned line (the pick the cook chose, kept, or
+  its estimate). Taking the same items again keeps it (`keepsEstimate`); a
+  weight, a pick by hand, or "Auswahl zurücknehmen" ends it. A cooking never starts
   with such a line. `cookLineNotCounted` is only the rule for cookings of
   older apps that stored no ids.
 - A run has one id per recipe, so every create stores a random plaintext

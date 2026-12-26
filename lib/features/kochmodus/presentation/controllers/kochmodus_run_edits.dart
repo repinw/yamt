@@ -125,6 +125,35 @@ CookRun kochmodusSwapped(CookRun run, String lineId, String? name) {
       : run.withSwap(lineId, food);
 }
 
+/// [run] as a food picked by hand for the line [lineId] finds it, before it is
+/// taken from: the line counts again (P28), also where the pick is the food it
+/// kept, with the cook's [own] amount and [weighed] grams (`kochmodusWithOwn`)
+/// and called [swap] (`kochmodusSwapped`). A line that takes [recounted]
+/// already stays "nicht gewogen": only the amount of that new food changed.
+CookRun kochmodusPicked(
+  CookRun run,
+  String lineId,
+  ({int? amount, TemplateIngredientUnit? unit})? own,
+  int? weighed,
+  String? swap, [
+  String? recounted,
+]) {
+  final line = run.lineOf(lineId);
+  final counted = switch (line?.settlement) {
+    null => run,
+    _ when !run.isNotWeighed(lineId) => run,
+    LineAssigned(:final takes)
+        when takes.any((take) => take.itemId == recounted) =>
+      run,
+    final settlement => run.settle(lineId, settlement),
+  };
+  return kochmodusSwapped(
+    kochmodusWithOwn(counted, lineId, own, weighed),
+    lineId,
+    swap,
+  );
+}
+
 /// [run] with the line [lineId] taking [amount] of the item [itemId] alone:
 /// all of it, when the line's unit cannot say how much that is; `null` leaves
 /// the takes as they are.

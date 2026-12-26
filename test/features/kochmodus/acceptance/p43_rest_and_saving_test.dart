@@ -21,8 +21,8 @@ CookRun _withRest() => kochmodusWithRest(
 );
 
 void main() {
-  testWidgets('P43, P2: "Nicht wiegen" on a line with an own amount and a '
-      'rest: the late estimate covers the whole amount, no rest, nothing on '
+  testWidgets('P43, P2, P28: "Nicht wiegen" on a line with an own amount '
+      'and a rest: my pick covers the whole amount, no rest, nothing on '
       'the shopping list', (tester) async {
     final e = await Estimating.open(
       tester,
@@ -41,11 +41,12 @@ void main() {
     final line = run.lineOf('l')!;
     expect(line.settlement, isA<LineAssigned>());
     expect((line.settlement as LineAssigned).takes.single.amount, 240);
-    expect(takenItemIds(line), isNot(contains('basmati')));
+    // P28 (2026-12-26, "abziehen"): my Basmatireis stays on the line.
+    expect(takenItemIds(line), ['basmati']);
     expect(run.isNotWeighed('l'), isTrue);
     expect(run.lineOf('l-rest'), isNull);
     expect(run.shoppingCount, 0);
-    expect(run.reservations.keys, isNot(contains('basmati')));
+    expect(run.reservations.keys, contains('basmati'));
   });
 
   testWidgets('K18: a new food from the search is still saving when the '

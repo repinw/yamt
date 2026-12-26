@@ -623,7 +623,7 @@ Given: the line "800 g Spitzkohl" is open.
 | Hab ich      | "Welches nimmst du?" (P13)    | after a pick: "800 g Spitzkohl", "bereit" | the pick's amount is held for this cooking and taken at the end, as today | counts with the pick's values | nothing      |
 | Austauschen  | "Welches nimmst du?" (P13)    | after a pick: "800 g Chinakohl", "statt Spitzkohl" (P11) | as "Hab ich"                         | counts with the pick's values | nothing      |
 | Kaufen       | nothing                       | "800 g Spitzkohl", state as today (P30) | nothing held                                           | as today (P30)               | the line comes onto the shopping list ("Kommt auf die Einkaufsliste", board 4T), when and with which amount as today (P30) |
-| Nicht wiegen | nothing                       | "800 g Spitzkohl", "nicht gewogen" (P43) | nothing held or taken from my Vorrat, unless the line already has real stock (P43); the estimated food is used up by this cooking (P19) | counts with the estimate, "≈"; unknown until it comes (P43) | nothing  |
+| Nicht wiegen | nothing                       | "800 g Spitzkohl", "nicht gewogen" (P43) | with a food I chose for the line: it stays, and the line takes what it needs from it (P28); else nothing held or taken from my Vorrat, and the estimated food is used up by this cooking (P19) | counts with the estimate, "≈"; unknown until it comes (P43) | nothing  |
 | Weglassen    | nothing                       | "800 g Spitzkohl", "weggelassen"    | nothing held, nothing taken                                | does not count               | nothing       |
 And: a line set to "Nicht wiegen" goes into the pot: it stays in the recipe
 and in the steps. A line set to "Weglassen" does not go into the pot; its
@@ -1088,6 +1088,8 @@ And: a line with two picks keeps its name ("Hab ich") and reads "von 740
 g" on "Alles bereit" (P10, the free amounts together).
 And: the line is not answered until one of the three is chosen (P3 counts
 it open).
+And: a "nicht gewogen" line is excepted: it asks nothing (P28; proposal
+2026-12-26, user may object).
 
 ### P16 – "Alles im Vorrat" can be sorted
 Source: walkthrough F3 ("die vorrat liste bei ‚Welches nimmst du?' soll man
@@ -1327,16 +1329,29 @@ Phone only: whether it still reads well.
 
 ### P28 – A "Nicht wiegen" line that is later weighed or picked counts again
 Source: agreement 2026-12-23 (package 2 shows "Nicht wiegen" also in
-"Wiegen"; weight, picks and what the line held go; weighed or picked later,
-the line counts again); user 2026-12-23 ("Ja, zählt nicht").
+"Wiegen"; the weight goes; weighed or picked later, the line counts
+again); user 2026-12-23 ("Ja, zählt nicht"); user 2026-12-26 ("abziehen":
+a pick stays).
 | Line before                              | I do                                         | Afterwards                                               |
 | ---------------------------------------- | -------------------------------------------- | -------------------------------------------------------- |
-| "2 TL Paprikapulver", picked, 6 g held   | "Nicht wiegen" (P8)                          | "nicht gewogen"; the pick goes, the 6 g are released; the nutrition counts the line's estimate, "≈" (P43) |
-| "2 TL Paprikapulver", weighed 5 g        | "Nicht wiegen"                               | "nicht gewogen"; the weight goes; the estimate counts (P43) |
+| "2 TL Paprikapulver", picked (my 100 g jar), 6 g held | "Nicht wiegen" (P8)             | "nicht gewogen · ≈ 6 g"; the line keeps my jar and takes 6 g from it; 94 g stay after cooking; the nutrition is that of my jar, "≈" |
+| "2 TL Paprikapulver", picked, weighed 5 g | "Nicht wiegen"                              | "nicht gewogen · ≈ 6 g"; the weight goes, the pick stays, the line takes what it needs (6 g) |
+| "2 TL Paprikapulver", weighed 5 g, no pick | "Nicht wiegen"                             | "nicht gewogen"; the weight goes; the estimate counts (P43) |
+| "1 Handvoll Nüsse", picked, "Gewicht fehlt" | "Nicht wiegen"                            | the pick goes; an estimate counts (P43) |
+| "2 TL Paprikapulver", picked, "Nicht wiegen" | "Menge ändern" to 4 TL, or double the portions | "nicht gewogen · ≈ 12 g"; takes 12 g from my jar |
+| "2 TL Paprikapulver", picked, "Nicht wiegen" | "Auswahl zurücknehmen"                     | open; the jar is released, as for every pick (P12) |
+| "2 TL Paprikapulver", picked, "Nicht wiegen", only 4 g of my jar free, 6 g needed (also after more portions) | – | nothing asks; the line stays answered ("nicht gewogen · ≈ 6 g", not open); the meal counts 6 g with my jar's values, "≈"; after cooking the jar is empty, never below 0; stock another cooking holds is not taken (proposal 2026-12-26, user may object: who does not weigh gets no question about a rough amount, as with an estimate today) |
+| "2 TL Paprikapulver", picked, "Nicht wiegen", too little free because another cooking holds the rest of my jar | – | the other cooking keeps its amount and does not read "zu wenig da"; this line takes only what is free (proposal 2026-12-26, user may object) |
 | "Nicht wiegen"                           | "Austauschen" (P8), pick "Paprika edelsüß"  | swapped, counts, held (P11)                              |
 | "Nicht wiegen"                           | "Auswahl zurücknehmen"                       | open (P12)                                               |
 | "Nicht wiegen"                           | weigh 5 g in a step                          | counts with 5 g, as a weighed line counts today; no "nicht gewogen", no "≈" for it |
 | "Nicht wiegen"                           | pick a food in a step                        | counts with the pick, as a picked line counts today      |
+Known limit (accepted 2026-12-26): in the row with too little at home,
+"Auflösen" of the meal (inventory K60) gives back the full counted amount
+(6 g), not the 4 g that were there.
+Changed 2026-12-26: user 2026-12-26 ("abziehen": with a food I chose,
+"Nicht wiegen" keeps it and takes the line's need from it); before, the
+pick went and the 6 g were released.
 How a step shows and offers "Nicht wiegen" is package 2's.
 Changed 2026-12-25 (P43): the first two rows said "zählt nicht mit" and
 "the nutrition without it".
@@ -1361,7 +1376,7 @@ finish. How B shows the line depends on whether its estimate has come
 | "nicht gewogen", no estimate (on its way, offline, failed) | as 3.11.1 shows a left-out line ("weggelassen"); counts nothing | without Paprikapulver; on A its value is unknown, "≈" and F17's note |
 | On B (3.11.1) afterwards              | On A                                                     |
 | ------------------------------------- | -------------------------------------------------------- |
-| answer the line "Hab ich", pick Paprikapulver | picked, counts; it is no longer "Nicht wiegen"   |
+| answer the line "Hab ich", pick Paprikapulver | "nicht gewogen" with Paprikapulver; amount and nutrition right; the row says "nicht gewogen" until I answer the line again (P43; changed 2026-12-26, proposal, user may object) |
 Changed 2026-12-25 (P43, coordinator): "Nicht wiegen" stores the estimated
 food as an assigned line, so 3.11.1 counts it once it is there; "weggelassen"
 on B holds only without an estimate.
@@ -1857,7 +1872,10 @@ estimate lands. Source of the rows "Handvoll", "0" and "Tassen": PR review
 - If 3.11.1 later estimates a line that is in the not weighed list, the
   new app still reads it "nicht gewogen" and counts the food (accepted,
   rare); if 3.11.1 picks a Vorrat item for it, the new app reads it as
-  picked.
+  "nicht gewogen" with that food: the amount and the nutrition are right,
+  only the row says "nicht gewogen" until I answer the line again (a kept
+  pick with "Nicht wiegen" is stored alike, P28; proposal 2026-12-26, user
+  may object; rare: a second phone on the old app).
 - "Wie letztes Mal" and the last cooking: an estimated line in the not
   weighed list reads "nicht gewogen", not as taken.
 Settled, source: review 2026-12-25; coordinator 2026-12-25, user may
@@ -2672,8 +2690,8 @@ over (proposal 2026-12-23, user may object):
 | "Salz", "Nicht wiegen", never picked         | pick "Meersalz", an item kept in g or with a pack size | the line counts with 5 g of "Meersalz"                |
 | "Salz", "Nicht wiegen", never picked         | pick "Meersalz", an item counted in packs with no pack size | the tile shows "5 g"; "In den Vorrat legen" waits, and the page says "Salz: anderes Lebensmittel wählen oder entfernen" |
 | "Salz", "Nicht wiegen", never picked         | close the question without a pick | nothing changes: "nicht gewogen"; "In den Vorrat legen" never waits for it |
-| "2 TL Paprikapulver", "Nicht wiegen" on my own pick, the cooking page open ever since | (no question) | the line counts with 5 g of my own pick from before |
-| the same, but the cooking page was closed and opened again since "Nicht wiegen" | the question asks; pick "Paprika edelsüß" | the line counts with 5 g of "Paprika edelsüß"; closing it changes nothing |
+| "2 TL Paprikapulver", "Nicht wiegen" on my own pick that takes something | (no question) | the line counts with 5 g of my own pick, which it kept (P28); a pick with "Gewicht fehlt" went with "Nicht wiegen" (P28, P43), so there the question asks, as for a line never picked |
+| the same, the cooking page closed and opened again since "Nicht wiegen" | (no question) | the same: the pick stayed with the line (P28; changed 2026-12-26, user "abziehen"; before, the question asked) |
 And: in the row with the pack item and no pack size, nobody knows how much
 of a pack 5 g are, so the 5 g are not left out without a word (before, they
 were missing silently). Each of these lets me finish: another food for the
@@ -2926,7 +2944,7 @@ or l:
 | "1 Prise Salz", "nicht gewogen" ("Nicht wiegen" before any pick), no item | say "5 g Salz" | "Welches nimmst du?" asks; pick "Meersalz" (kept in g or with a pack size): the line counts with 5 g of it; no new line; a pack item with no size waits as in K41 |
 | the same                                           | type "5 g Salz"      | the same as said                                                           |
 | the same                                           | say "5 g Salz", close the question without a pick | nothing changes: "nicht gewogen"; no new line; "In den Vorrat legen" does not wait for it |
-| "1 Prise Salz", "Nicht wiegen" on my own pick, the cooking page open ever since | say "5 g Salz" | no question; the line counts with 5 g of my pick from before (K41) |
+| "1 Prise Salz", "Nicht wiegen" on my own pick that takes something (also after the cooking page was closed and opened again) | say "5 g Salz" | no question; the line counts with 5 g of my pick, which it kept (K41, P28); a pick with "Gewicht fehlt" went with "Nicht wiegen" (P28, P43), so there "Welches nimmst du?" asks as in the first row |
 | "Salz" twice (two lines "1 Prise Salz" and "1 TL Salz") | say "5 g Salz"  | as today                                                                  |
 | "1 Prise Salz" and "1 TL Meersalz"                 | say "5 g Salz"       | the line "1 Prise Salz" is meant, not "Meersalz"                            |
 | "Salz, Pfeffer" only                               | say "5 g Salz"       | as today ("Salz, Pfeffer" is not the name "Salz")                           |

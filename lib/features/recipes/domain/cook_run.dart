@@ -184,7 +184,7 @@ class CookRun with CookRunContents {
   final String? versionId;
 
   /// The "nicht gewogen" lines ("Nicht wiegen"), waiting for their estimate
-  /// or taking their estimated food ([cookNotWeighed]).
+  /// or taking their estimate or kept food ([cookNotWeighed]).
   @override
   @JsonKey(includeFromJson: false, includeToJson: false)
   final Set<String> notWeighed;

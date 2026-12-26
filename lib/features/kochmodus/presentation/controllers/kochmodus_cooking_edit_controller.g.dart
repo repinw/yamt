@@ -63,7 +63,7 @@ final class KochmodusCookingEditControllerProvider
 }
 
 String _$kochmodusCookingEditControllerHash() =>
-    r'35601ecdf23f77f01534b950d54a7b2bc3bf235d';
+    r'9a6f79fbea4de72274936a74fd9bf26fa79ac1bf';
 
 /// Holds the changes of "Für dieses Kochen ändern" of the cooking [runId]
 /// until the cook takes them. The state is `null` when there is no such run.

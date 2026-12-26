@@ -20,6 +20,7 @@ import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_done_
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_line_view_builder.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_portion_builder.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
+import 'package:yamt/features/kochmodus/presentation/models/kochmodus_stored_step.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/domain/cook_line_not_counted.dart';
@@ -51,6 +52,7 @@ KochmodusView buildKochmodusView({
   required Map<String, int> otherReservations,
   required List<KitchenUtensil> utensils,
   required TemplateIngredientParser parser,
+  Map<String, int>? allReservations,
   Map<String, String> holders = const {},
   int rejected = 0,
   RecipeAiAssignment? assignment,
@@ -78,7 +80,9 @@ KochmodusView buildKochmodusView({
         byId,
         blocks,
         potOf[line.id],
-        otherReservations,
+        run.isNotWeighed(line.id)
+            ? allReservations ?? otherReservations
+            : otherReservations,
         recipeIcons: recipeIcons,
         recipeWeight: recipeWeights[line.text],
         recipeConversion: recipeConversions[line.text],
@@ -178,6 +182,7 @@ KochmodusView buildKochmodusView({
     portion: portion,
     items: byId,
     otherReservations: otherReservations,
+    allReservations: allReservations ?? otherReservations,
     holders: holders,
   );
 }
