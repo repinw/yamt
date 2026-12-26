@@ -59,30 +59,26 @@ PreparedMealBuildResult buildPreparedMealEditResult({
     totalPortions: totalPortions,
     remainingPortions: nextRemainingPortions,
   );
-  final nutritionTotals = components.nutritionTotals;
 
   return PreparedMealBuildResult(
     nextItems: nextItems,
-    preparedMeal: currentMeal.copyWith(
-      name: trimmedName,
-      imageAssetId: imageChanged
-          ? normalizeOptionalImageAssetId(imageAssetId)
-          : currentMeal.imageAssetId,
-      totalPortions: totalPortions,
-      remainingPortions: nextRemainingPortions,
-      // A weighing counts grams per portion left; new portions void it.
-      potWeighing: totalPortions == currentMeal.totalPortions
-          ? currentMeal.potWeighing
-          : null,
-      totalKcal: nutritionTotals.totalKcal,
-      totalProtein: nutritionTotals.totalProtein,
-      totalCarbs: nutritionTotals.totalCarbs,
-      totalFat: nutritionTotals.totalFat,
-      pendingRecipeIngredients: rowsMeal.pendingRecipeIngredients,
-      ignoredPendingRecipeIngredients: rowsMeal.ignoredPendingRecipeIngredients,
-      updatedAt: now,
-      components: components,
-    ),
+    preparedMeal: currentMeal
+        .withComponents(components, now)
+        .copyWith(
+          name: trimmedName,
+          imageAssetId: imageChanged
+              ? normalizeOptionalImageAssetId(imageAssetId)
+              : currentMeal.imageAssetId,
+          totalPortions: totalPortions,
+          remainingPortions: nextRemainingPortions,
+          // A weighing counts grams per portion left; new portions void it.
+          potWeighing: totalPortions == currentMeal.totalPortions
+              ? currentMeal.potWeighing
+              : null,
+          pendingRecipeIngredients: rowsMeal.pendingRecipeIngredients,
+          ignoredPendingRecipeIngredients:
+              rowsMeal.ignoredPendingRecipeIngredients,
+        ),
   );
 }
 

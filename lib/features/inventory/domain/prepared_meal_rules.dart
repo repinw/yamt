@@ -76,6 +76,21 @@ extension PreparedMealRules on PreparedMeal {
       ? perHundredAmountBasis
       : null;
 
+  /// Whether the meal's weight is only the sum of its ingredients
+  /// ([ingredientsGrams]), so that it follows them when they change. That is
+  /// a meal without recipe ingredients that is out of the pot, in portions,
+  /// not from the cooking mode, never weighed in a pot, and whose weight is
+  /// that sum. No weight counts as the sum while an ingredient is not in
+  /// grams.
+  bool get hasIngredientsSumWeight =>
+      recipeIngredients.isEmpty &&
+      !isInPot &&
+      !isServedInPieces &&
+      fromCookingMode != true &&
+      potWeighing == null &&
+      potTareWeight == null &&
+      finalNetWeight == ingredientsGrams;
+
   /// Whether every portion of the meal is there, up to a rounding rest
   /// ([preparedMealPortionRest]).
   bool get hasEveryPortion => _coversEveryPortion(remainingPortions);
