@@ -26,6 +26,7 @@ import 'package:yamt/features/recipes/application/cook_run_providers.dart';
 import 'package:yamt/features/recipes/application/recipe_last_cook_providers.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/cook_run_holds.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 
 /// What the cooking page reads besides its own run: the household's runs, the
@@ -181,6 +182,10 @@ class KochmodusSources {
     );
   }
 
+  // The household's runs but [run].
+  Iterable<CookRun> _others(CookRun run) =>
+      runs.where((other) => other.id != run.id);
+
   /// [run] with [lineId] taking from [itemIds] (`refillKochmodusTakes`).
   CookRun refillTakes(
     CookRun run,
@@ -192,7 +197,9 @@ class KochmodusSources {
     lineId,
     itemIds,
     items: _items,
-    otherReservations: cookOtherReservations(runs, run.id),
+    otherReservations: run.isNotWeighed(lineId)
+        ? reservationsOf(_others(run))
+        : cookFirmTakes(_others(run)),
     parser: _parser,
     recipeWeights: _recipeWeights,
     found: found,
@@ -225,7 +232,8 @@ class KochmodusSources {
     guide: guide,
     textPortions: _textPortions(run),
     items: _items,
-    otherReservations: cookOtherReservations(runs, run.id),
+    otherReservations: cookFirmTakes(_others(run)),
+    allReservations: reservationsOf(_others(run)),
     holders: kochmodusItemHolders(runs, run.id),
     utensils: _utensils,
     parser: _parser,

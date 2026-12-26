@@ -14,11 +14,16 @@ import 'package:yamt/features/recipes/domain/cook_run_rest.dart';
 /// (`KochmodusController.change`) and returns whether it worked.
 extension KochmodusPrepareActions on KochmodusController {
   /// "Nicht wiegen" of the line [lineId] (`cookWithoutWeighing`); where it
-  /// keeps no estimate, one comes behind (`assignEstimate`).
+  /// keeps no food, an estimate comes behind (`assignEstimate`).
   Future<bool> notWeigh(String lineId) {
-    final items = viewWithoutRest(lineId)?.items ?? const {};
+    final view = viewWithoutRest(lineId);
     return change(
-      (run) => cookWithoutWeighing(run.withoutRest(lineId), lineId, items),
+      (run) => cookWithoutWeighing(
+        run.withoutRest(lineId),
+        lineId,
+        view?.items ?? const {},
+        view?.allReservations ?? const {},
+      ),
     );
   }
 

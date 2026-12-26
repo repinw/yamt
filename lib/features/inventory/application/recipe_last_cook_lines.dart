@@ -58,11 +58,15 @@ RecipeLastCookLine _keptLine(
   Map<String, PreparedMealComponent> foods, {
   int? index,
 }) {
-  // An estimated food of a "nicht gewogen" line is nothing the cook took.
+  // A food made only for the cooking, the estimate of a "nicht gewogen" line,
+  // is nothing the cook took; a food such a line kept is.
   final notWeighed = run.isNotWeighed(line.id);
   final taken = [
-    if (line.settlement case LineAssigned(:final takes) when !notWeighed)
-      for (final take in takes) ?foods[take.itemId],
+    if (line.settlement case LineAssigned(:final takes))
+      for (final take in takes)
+        if (foods[take.itemId] case final food?
+            when !(notWeighed && food.sourceItemSnapshot.neverStocked))
+          food,
   ];
   final changed = line.settlement is LineIgnored
       ? null

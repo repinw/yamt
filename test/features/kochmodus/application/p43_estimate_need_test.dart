@@ -7,6 +7,7 @@ import 'package:yamt/features/kochmodus/application/cook_takes.dart';
 import 'package:yamt/features/kochmodus/application/cooking_edit.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_view_builder.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_estimate_flow.dart';
+import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
@@ -243,7 +244,7 @@ void main() {
           ],
         );
 
-        final after = cookWithoutWeighing(run, 'a', {'w': walnuts});
+        final after = cookWithoutWeighing(run, 'a', {'w': walnuts}, const {});
 
         expect(after.isNotWeighed('a'), isTrue);
         expect(
@@ -276,7 +277,7 @@ void main() {
         ],
       );
 
-      final after = cookWithoutWeighing(run, 'a', {'w': entered});
+      final after = cookWithoutWeighing(run, 'a', {'w': entered}, const {});
 
       expect(after.isNotWeighed('a'), isTrue);
       expect(after.lineOf('a')!.settlement, isA<LineIgnored>());
@@ -345,7 +346,7 @@ void main() {
             ),
           ],
         );
-        final marked = cookWithoutWeighing(picked, 'a', {'w': rice});
+        final marked = cookWithoutWeighing(picked, 'a', {'w': rice}, const {});
         expect(_take(marked), 300);
 
         final four = _amount(marked, 4, rice);
@@ -479,5 +480,191 @@ void main() {
     ));
 
     expect(after.lineOf('z')!.amount, 1);
+  });
+
+  // P28 (user 2026-12-26, "abziehen"): "Nicht wiegen" on a line that already
+  // has a food the cook chose keeps it and takes the line's need from it.
+  group('P28: "Nicht wiegen" keeps the pick and takes what the line needs', () {
+    // My jar of [stock] g of Paprikapulver, real stock.
+    InventoryItem jar(int stock, {String id = 'jar'}) =>
+        stockItem(id, stock).copyWith(name: 'Paprikapulver');
+
+    // "[text]" picked with [takes] (item id -> take), cooked for 2 as written.
+    CookRun picked(
+      String text,
+      Map<String, int> takes, {
+      List<String> added = const [],
+      int? weighed,
+      CookLineConversion? conversion,
+    }) => buildCookRun(
+      portions: 2,
+      basePortions: 2,
+      lines: [
+        textLine(
+          'a',
+          text,
+          settlement: assigned(takes),
+          addedItemIds: added,
+          weighed: weighed,
+          conversion: conversion,
+        ),
+      ],
+    );
+
+    int take(CookRun run, [String id = 'jar']) =>
+        (run.lineOf('a')!.settlement as LineAssigned).takes
+            .where((take) => take.itemId == id)
+            .fold(0, (sum, take) => sum + take.amount);
+
+    KochmodusView viewOf(CookRun run, List<InventoryItem> items) =>
+        buildKochmodusView(
+          run: run,
+          saved: true,
+          ended: false,
+          busy: false,
+          reopened: false,
+          finished: null,
+          tab: null,
+          items: items,
+          otherReservations: const {},
+          utensils: const [],
+          parser: _parser,
+        );
+
+    for (final (label, added) in [
+      ('a food from the Vorrat', const <String>[]),
+      ('a scanned food added for the line', const ['jar']),
+    ]) {
+      test('$label, "6 g Paprikapulver" of a 100 g jar: the line keeps the '
+          'jar, takes 6 g, "nicht gewogen", the page asks no estimate', () {
+        final food = jar(100);
+        final run = picked('6 g Paprikapulver', {'jar': 6}, added: added);
+
+        final after = cookWithoutWeighing(run, 'a', {'jar': food}, const {});
+
+        expect(after.isNotWeighed('a'), isTrue);
+        expect(after.lineOf('a')!.settlement, isA<LineAssigned>());
+        expect(take(after), 6);
+        expect(after.reservations, {'jar': 6});
+        expect(
+          KochmodusEstimateFlow.toEstimate(viewOf(after, [food]), 'a'),
+          isNull,
+        );
+      });
+    }
+
+    test('"2 TL Paprikapulver" with 3 g to the spoon: the same', () {
+      final food = jar(100);
+      final run = picked(
+        '2 TL Paprikapulver',
+        {'jar': 6},
+        conversion: const CookLineConversion(
+          amountPerPiece: 3,
+          unit: TemplateIngredientUnit.gram,
+        ),
+      );
+
+      final after = cookWithoutWeighing(run, 'a', {'jar': food}, const {});
+
+      expect(after.isNotWeighed('a'), isTrue);
+      expect(take(after), 6);
+      expect(
+        KochmodusEstimateFlow.toEstimate(viewOf(after, [food]), 'a'),
+        isNull,
+      );
+    });
+
+    test('picked and weighed 5 g, then "Nicht wiegen": the weight goes, the '
+        'line takes 6 g', () {
+      final food = jar(100);
+      final run = picked('6 g Paprikapulver', {'jar': 5}, weighed: 5);
+
+      final after = cookWithoutWeighing(run, 'a', {'jar': food}, const {});
+
+      expect(after.lineOf('a')!.weighed, isNull);
+      expect(after.isNotWeighed('a'), isTrue);
+      expect(take(after), 6);
+    });
+
+    test('"Menge ändern" to 12 g and back: 12 g, then 6 g from the jar', () {
+      final food = jar(100);
+      final kept = cookWithoutWeighing(
+        picked('6 g Paprikapulver', {'jar': 6}),
+        'a',
+        {'jar': food},
+        const {},
+      );
+
+      final doubled = _amount(kept, 12, food);
+      final back = _amount(doubled, 6, food);
+
+      expect(take(doubled), 12);
+      expect(doubled.isNotWeighed('a'), isTrue);
+      expect(take(back), 6);
+    });
+
+    test('doubled portions and back: 12 g, then 6 g from the jar', () {
+      final food = jar(100);
+      final kept = cookWithoutWeighing(
+        picked('6 g Paprikapulver', {'jar': 6}),
+        'a',
+        {'jar': food},
+        const {},
+      );
+
+      final doubled = _portions(kept, 4, food);
+      final back = _portions(doubled, 2, food);
+
+      expect(take(doubled), 12);
+      expect(take(back), 6);
+    });
+
+    test('only 4 g of the jar free, 6 g needed: no question, the line stays '
+        'answered and takes the 6 g', () {
+      final food = jar(4);
+      final run = picked('6 g Paprikapulver', {'jar': 4});
+
+      final after = cookWithoutWeighing(run, 'a', {'jar': food}, const {});
+
+      expect(after.lineOf('a')!.settlement, isA<LineAssigned>());
+      expect(after.isNotWeighed('a'), isTrue);
+      expect(take(after), 6);
+      expect(
+        KochmodusEstimateFlow.toEstimate(viewOf(after, [food]), 'a'),
+        isNull,
+      );
+    });
+
+    test('"1 Handvoll Nüsse" picked in grams, whose need cannot be said: the '
+        'pick goes, an estimate is asked for (as before)', () {
+      final nuts = stockItem('nuts', 200).copyWith(name: 'Walnüsse');
+      final run = picked('1 Handvoll Nüsse', {'nuts': 0});
+
+      final after = cookWithoutWeighing(run, 'a', {'nuts': nuts}, const {});
+
+      expect(after.lineOf('a')!.settlement, const LineIgnored());
+      expect(after.isNotWeighed('a'), isTrue);
+      expect(after.reservations, isEmpty);
+      expect(
+        KochmodusEstimateFlow.toEstimate(viewOf(after, [nuts]), 'a'),
+        isNotNull,
+      );
+    });
+
+    test('two picks on one line (4 g and 2 g): both stay, together 6 g', () {
+      final a = jar(100);
+      final b = jar(100, id: 'jar2');
+      final run = picked('6 g Paprikapulver', {'jar': 4, 'jar2': 2});
+
+      final after = cookWithoutWeighing(run, 'a', {
+        'jar': a,
+        'jar2': b,
+      }, const {});
+
+      expect(after.isNotWeighed('a'), isTrue);
+      expect(take(after) + take(after, 'jar2'), 6);
+      expect(take(after), greaterThan(0));
+      expect(take(after, 'jar2'), greaterThan(0));
+    });
   });
 }

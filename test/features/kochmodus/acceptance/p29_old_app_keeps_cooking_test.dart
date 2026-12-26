@@ -86,7 +86,7 @@ void main() {
 
   test('P29: after 3.11.1 changed the cooking, the new app reads it: an '
       'untouched line is still "nicht gewogen", a line that 3.11.1 '
-      'assigned counts', () async {
+      'assigned is "nicht gewogen" with that food (P28, 2026-12-26)', () async {
     final run = versionedRun().withNotWeighed('line-0');
     await household.runs.create(run);
     await household.runs.pending;
@@ -104,11 +104,11 @@ void main() {
 
     final read = (await household.runs.load(run.id))!;
     expect(read.lineOf('line-0')!.settlement, assignedByOldApp);
-    expect(read.isNotWeighed('line-0'), isFalse);
+    expect(read.isNotWeighed('line-0'), isTrue);
     expect(read.lineOf('line-2')!.settlement, const LineIgnored());
     expect(read.isNotWeighed('line-2'), isTrue);
     expect(read.versionId, 'v-1');
-    expect(read.notWeighed, {'line-2'});
+    expect(read.notWeighed, {'line-0', 'line-2'});
   });
 
   test('P29: the same holds when the new app watches all runs', () async {
@@ -128,7 +128,8 @@ void main() {
     final runs = await household.runs.watchAll().first;
 
     expect(runs, hasLength(1));
-    expect(runs.single.isNotWeighed('line-0'), isFalse);
+    expect(runs.single.isNotWeighed('line-0'), isTrue);
+    expect(runs.single.lineOf('line-0')!.settlement, assignedByOldApp);
     expect(runs.single.isNotWeighed('line-2'), isTrue);
   });
 
@@ -153,12 +154,16 @@ void main() {
     );
     await household.runs.pending;
 
-    expect(changed.isNotWeighed('line-0'), isFalse);
+    expect(changed.isNotWeighed('line-0'), isTrue);
+    expect(changed.lineOf('line-0')!.settlement, assignedByOldApp);
     expect(changed.isNotWeighed('line-2'), isTrue);
     final raw = (await rawRun(household, run.id))!;
     expect(raw['version_id'], 'v-1');
     expect(raw.containsKey('not_weighed'), isTrue);
-    expect((await household.runs.load(run.id))!.notWeighed, {'line-2'});
+    expect((await household.runs.load(run.id))!.notWeighed, {
+      'line-0',
+      'line-2',
+    });
   });
 
   test('F23: a cooking started in 3.11.1 (no Fassung field) is a cooking of '

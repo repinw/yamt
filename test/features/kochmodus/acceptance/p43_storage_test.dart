@@ -131,7 +131,7 @@ void main() {
 
     test('P29: 3.11.1 answers the line "Hab ich" with a pick from the Vorrat '
         '(the estimate stays in the line as a stale added food): the new app '
-        'reads a picked line, no longer "nicht gewogen"', () async {
+        'reads "nicht gewogen" with that food (P28, 2026-12-26)', () async {
       final run = await _seed(household);
       final payload = await storedPayload(household, run.id);
       final lines = [
@@ -146,39 +146,36 @@ void main() {
 
       final read = (await household.runs.load(run.id))!;
       expect(read.lineOf('line-0')!.settlement, assignedByOldApp);
-      expect(read.isNotWeighed('line-0'), isFalse);
+      expect(read.isNotWeighed('line-0'), isTrue);
     });
 
-    test(
-      'P29: 3.11.1 picks a food for a line that had no estimate yet '
-      '(left out, in `not_weighed`): the new app reads a picked line',
-      () async {
-        final waiting = _run(
-          line: textLine(
-            'line-0',
-            '2 TL Paprikapulver',
-            settlement: const LineIgnored(),
-          ),
-        );
-        final run = await _seed(household, run: waiting);
-        expect(run.isNotWeighed('line-0'), isTrue);
-        final payload = await storedPayload(household, run.id);
-        final lines = [
-          for (final line in payload['lines'] as List<dynamic>)
-            if ((line as Map<String, dynamic>)['id'] == 'line-0')
-              {...line, 'settlement': assignedByOldApp.toJson()}
-            else
-              line,
-        ];
+    test('P29: 3.11.1 picks a food for a line that had no estimate yet '
+        '(left out, in `not_weighed`): the new app reads "nicht gewogen" with '
+        'that food (P28, 2026-12-26)', () async {
+      final waiting = _run(
+        line: textLine(
+          'line-0',
+          '2 TL Paprikapulver',
+          settlement: const LineIgnored(),
+        ),
+      );
+      final run = await _seed(household, run: waiting);
+      expect(run.isNotWeighed('line-0'), isTrue);
+      final payload = await storedPayload(household, run.id);
+      final lines = [
+        for (final line in payload['lines'] as List<dynamic>)
+          if ((line as Map<String, dynamic>)['id'] == 'line-0')
+            {...line, 'settlement': assignedByOldApp.toJson()}
+          else
+            line,
+      ];
 
-        await updateLike3111(household, run.id, {...payload, 'lines': lines});
+      await updateLike3111(household, run.id, {...payload, 'lines': lines});
 
-        expect(
-          (await household.runs.load(run.id))!.isNotWeighed('line-0'),
-          isFalse,
-        );
-      },
-    );
+      final read = (await household.runs.load(run.id))!;
+      expect(read.isNotWeighed('line-0'), isTrue);
+      expect(read.lineOf('line-0')!.settlement, assignedByOldApp);
+    });
   });
 
   group('P43, P28: what an answer does to an estimated line', () {

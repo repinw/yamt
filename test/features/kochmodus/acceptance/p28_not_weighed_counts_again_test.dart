@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_run_edits.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
@@ -29,7 +30,9 @@ CookRun _notWeighed() => _run().withNotWeighed(_paprika);
 const _take = ItemTake(itemId: 'paprika-edelsuess', amount: 6);
 
 void main() {
-  test('P28: "Nicht wiegen" on a picked line: it counts nothing, the pick and '
+  test('P28: `withNotWeighed` itself (used when the pick cannot be kept, '
+      'e.g. "1 Handvoll Nüsse" of a food in grams; `cookWithoutWeighing` '
+      'keeps a pick otherwise, 2026-12-26): it counts nothing, the pick and '
       'the 6 g held go', () {
     final run = _run(settlement: LineAssigned(const [_take]));
     expect(reservationsOf([run]), {'paprika-edelsuess': 6});
@@ -221,5 +224,64 @@ void main() {
       ),
       marked,
     );
+  });
+
+  group('P28: a "nicht gewogen" line that kept a pick (2026-12-26)', () {
+    // As "Nicht wiegen" leaves a line that holds its pick (`withNotWeighed`
+    // would drop the pick).
+    CookRun kept() =>
+        _run(settlement: LineAssigned(const [_take]))
+            .withEstimateNotWeighed(_paprika);
+
+    test('it is "nicht gewogen" with its food', () {
+      final run = kept();
+
+      expect(run.isNotWeighed(_paprika), isTrue);
+      expect(run.lineOf(_paprika)!.settlement, LineAssigned(const [_take]));
+      expect(reservationsOf([run]), {'paprika-edelsuess': 6});
+    });
+
+    test('picking or swapping another food by hand clears the mark', () {
+      final changed = kept().withTakes(_paprika, const [
+        ItemTake(itemId: 'other', amount: 6),
+      ]);
+
+      expect(changed.isNotWeighed(_paprika), isFalse);
+      expect(changed.notWeighed, isEmpty);
+      expect(
+        changed.lineOf(_paprika)!.settlement,
+        LineAssigned(const [ItemTake(itemId: 'other', amount: 6)]),
+      );
+    });
+
+    test('a new amount of the same food keeps the mark', () {
+      final changed = kept().withTakes(_paprika, const [
+        ItemTake(itemId: 'paprika-edelsuess', amount: 12),
+      ]);
+
+      expect(changed.isNotWeighed(_paprika), isTrue);
+    });
+
+    test('picking the kept food again by hand clears the mark; changing only '
+        'its amount (`recounted`) keeps it', () {
+      final again = kochmodusPicked(kept(), _paprika, null, null, null);
+      final amount = kochmodusPicked(
+        kept(),
+        _paprika,
+        null,
+        null,
+        null,
+        'paprika-edelsuess',
+      );
+
+      expect(again.isNotWeighed(_paprika), isFalse);
+      expect(amount.isNotWeighed(_paprika), isTrue);
+    });
+
+    test('weighing it clears the mark', () {
+      final changed = kept().weigh(_paprika, 5);
+
+      expect(changed.isNotWeighed(_paprika), isFalse);
+    });
   });
 }

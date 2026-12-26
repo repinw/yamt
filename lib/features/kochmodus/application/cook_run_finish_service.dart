@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' show min;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
@@ -11,7 +10,6 @@ import 'package:yamt/features/inventory/data/cooked_meal_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_template_copy.dart';
 import 'package:yamt/features/kitchen_utensils/data/kitchen_utensil_repository.dart';
@@ -27,6 +25,7 @@ import 'package:yamt/features/kochmodus/domain/cook_pot_split.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/cook_run_holds.dart';
 import 'package:yamt/features/recipes/domain/recipes_exceptions.dart';
 
 part 'cook_run_finish_service.g.dart';
@@ -126,6 +125,7 @@ class CookRunFinishService {
         totals[key] = (totals[key] ?? 0) + value;
       }
     }
+    final runs = await _runs.watchAll().first;
     // "Nicht wiegen" made a food only for this cooking
     // (`InventoryItem.neverStocked`): taken from or not, it goes with it.
     final gone = untouchedAddedItemIds(
@@ -137,16 +137,17 @@ class CookRunFinishService {
             for (final take in takes)
               if (!(byId[take.itemId]?.neverStocked ?? false)) take.itemId,
       },
-      runs: await _runs.watchAll().first,
+      runs: runs,
     );
-    // An estimate may be taken beyond its stock; the Vorrat gives what it has.
+    final given = cookStockTaken(
+      run,
+      byId,
+      totals,
+      cookFirmTakes(runs.where((other) => other.id != run.id)),
+    );
     final changes = [
-      for (final MapEntry(:key, :value) in totals.entries)
-        if (!gone.contains(key))
-          cookStockChange(
-            byId[key],
-            min(value, byId[key]?.availableAmount ?? value),
-          ),
+      for (final MapEntry(:key, :value) in given.entries)
+        if (!gone.contains(key)) cookStockChange(byId[key], value),
     ];
     final inCookbook = run.kind == CookRunKind.free && run.toCookbook;
     if (inCookbook) {

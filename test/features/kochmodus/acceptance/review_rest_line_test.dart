@@ -53,9 +53,8 @@ void main() {
   });
 
   testWidgets('P2, P43: "Nicht wiegen" on the row sheet of a line with a '
-      'rest: the estimate stays and takes the whole need, no rest, nothing '
-      'on the shopping list, nothing reserved of my Basmatireis, "Alles '
-      'bereit"', (tester) async {
+      'rest: my Basmatireis stays and takes the whole need, no rest, nothing '
+      'on the shopping list, "Alles bereit"', (tester) async {
     final e = await Estimating.open(
       tester,
       run: _withRest(),
@@ -68,11 +67,12 @@ void main() {
     final line = run.lineOf('l')!;
     expect(line.settlement, isA<LineAssigned>());
     expect(run.isNotWeighed('l'), isTrue);
-    expect(takenItemIds(line), isNot(contains('basmati')));
+    // P28 (2026-12-26, "abziehen"): my Basmatireis stays on the line.
+    expect(takenItemIds(line), ['basmati']);
     expect((line.settlement as LineAssigned).takes.single.amount, 240);
     expect(run.lineOf(_rest), isNull, reason: 'the rest is gone');
     expect(run.shoppingCount, 0, reason: 'nothing for the shopping list');
-    expect(run.reservations.keys, isNot(contains('basmati')));
+    expect(run.reservations.keys, contains('basmati'));
     expect(e.flat(find.byType(MaterialApp)), contains('Alles bereit'));
   });
 

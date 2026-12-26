@@ -63,9 +63,10 @@ void main() {
     });
   }
 
-  testWidgets('P43: "Nicht wiegen" at a step, a weight typed and a food '
-      'picked, then the estimate comes: the weight and the pick stay, no '
-      'food of the estimate is in the Vorrat', (tester) async {
+  testWidgets('P43, P28 (2026-12-26, "abziehen"): "Nicht wiegen" at a step '
+      'keeps my pick, no estimate is asked; a weight typed after it uses '
+      'that pick without a question: the weight and the pick stay, no food '
+      'of an estimate is in the Vorrat', (tester) async {
     final queries = PickQueries()..estimateGate = Completer<void>();
     addTearDown(() {
       if (!queries.estimateGate!.isCompleted) queries.estimateGate!.complete();
@@ -87,26 +88,22 @@ void main() {
         find.descendant(of: sheet, matching: finder);
     final tile = find.byKey(tileKey('line-0'));
 
-    // "Nicht wiegen" from the sheet "Wiegen": the estimate is asked and waits.
+    // "Nicht wiegen" from the sheet "Wiegen": the pick stays, nothing is asked.
     await tester.tap(tile);
     await harness.idle(tester);
     await tester.tap(inSheet(find.text('Nicht wiegen')));
     await harness.idle(tester);
-    expect(queries.estimates, hasLength(1));
+    expect(queries.estimates, isEmpty);
     expect((await stored(tester, harness)).isNotWeighed('line-0'), isTrue);
 
-    // 5 g typed; the app asks which food, the cook picks his own.
+    // 5 g typed; the kept pick is used without a question (K41).
     await tester.tap(tile);
     await harness.idle(tester);
     await tester.tap(inSheet(find.text('5')));
     await tester.pump();
     await tester.tap(inSheet(find.text('5 g übernehmen')));
     await harness.idle(tester);
-    // The window asks which food when the line knows none; then he picks.
-    if (pickOwn('paprika').evaluate().isNotEmpty) {
-      await tester.tap(pickOwn('paprika'));
-      await harness.idle(tester);
-    }
+    expect(pickOwn('paprika'), findsNothing, reason: 'no question');
 
     queries.estimateGate!.complete();
     await harness.idle(tester);

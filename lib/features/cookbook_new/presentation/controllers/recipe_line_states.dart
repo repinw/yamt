@@ -9,6 +9,7 @@ import 'package:yamt/features/recipes/application/cook_run_providers.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/cook_run_holds.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
@@ -121,15 +122,28 @@ List<RecipeLineState> recipeAddedLineStates(Ref ref, String recipeId) {
   ];
 }
 
-// The Vorrat items by id, and what all cook runs together hold of them.
-(Map<String, InventoryItem>, Map<String, int>) _stockOf(Ref ref) => (
-  {
+// The Vorrat items by id, and what all cook runs together hold of them, without
+// their "nicht gewogen" takes: those give way to every line that shows its
+// stock here.
+(Map<String, InventoryItem>, Map<String, int>) _stockOf(Ref ref) {
+  final items = {
     for (final item
         in ref.watch(inventoryItemsProvider).value ?? const <InventoryItem>[])
       item.id: item,
-  },
-  ref.watch(cookRunReservationsProvider).value ?? const <String, int>{},
-);
+  };
+  final runs = ref.watch(cookRunsProvider).value ?? const <CookRun>[];
+  final taken = reservationsOf(runs);
+  final firm = cookFirmTakes(runs);
+  final all =
+      ref.watch(cookRunReservationsProvider).value ?? const <String, int>{};
+  return (
+    items,
+    {
+      for (final MapEntry(:key, :value) in all.entries)
+        key: value - (taken[key] ?? 0) + (firm[key] ?? 0),
+    },
+  );
+}
 
 // The line's stock is what is left for this cooking, as "Was hast du da?"
 // counts it: the items' stock less what all cook runs together take of them

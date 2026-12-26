@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
+import 'package:yamt/features/recipes/domain/cook_run_line.dart';
+import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
 import '../kochmodus_fixtures.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
@@ -203,12 +205,22 @@ void main() {
   });
 
   group('P43: "Nicht wiegen" in the sheet of a row (P8, P28)', () {
-    testWidgets('P43: a picked line, "Nicht wiegen": the pick goes, what it '
-        'held is released, the line gets the estimated food', (tester) async {
+    testWidgets('P28 (changed 2026-12-26, "abziehen"): a picked line, "Nicht '
+        'wiegen": the pick stays, the line takes 6 g of my jar, the row says '
+        '"nicht gewogen · ≈ 6 g"', (tester) async {
       final e = await Estimating.open(
         tester,
         run: vorbereitenRun([
-          pickedLine('p', '2 TL Paprikapulver', 'paprika-vorrat', 6),
+          pickedLine(
+            'p',
+            '2 TL Paprikapulver',
+            'paprika-vorrat',
+            6,
+            conversion: const CookLineConversion(
+              amountPerPiece: 3,
+              unit: TemplateIngredientUnit.gram,
+            ),
+          ),
         ]),
         stock: [food('paprika-vorrat', 'Paprikapulver', 100)],
       );
@@ -218,11 +230,12 @@ void main() {
       final run = await e.stored();
       final line = run.lineOf('p')!;
       expect(line.settlement, isA<LineAssigned>());
-      expect(takenItemIds(line), isNot(contains('paprika-vorrat')));
-      expect(line.addedItemIds, takenItemIds(line));
-      expect(run.reservations.keys, isNot(contains('paprika-vorrat')));
+      expect(takenItemIds(line), ['paprika-vorrat']);
+      expect((line.settlement as LineAssigned).takes.single.amount, 6);
+      expect(run.reservations, {'paprika-vorrat': 6});
       expect(run.isNotWeighed('p'), isTrue);
-      expect(e.textsOf(e.row('p')), saysWeightRow);
+      expect(e.queries.estimates, isEmpty, reason: 'no estimate is asked');
+      expect(e.textsOf(e.row('p')), contains('nicht gewogen · ≈ 6 g'));
     });
 
     testWidgets('P43: "Nicht wiegen" then, before the estimate comes, '
@@ -267,14 +280,12 @@ void main() {
   });
 
   group('P43: "Nicht wiegen" in the sheet "Wiegen" of a step (K41)', () {
-    testWidgets('P43: the tile says "nicht gewogen" at once; the estimate '
-        'gives the line its food, nothing is taken from my Vorrat', (
-      tester,
-    ) async {
+    testWidgets('P43, P28 (2026-12-26, "abziehen"): the tile says "nicht '
+        'gewogen" at once; the line keeps my pick and takes from it, no '
+        'estimate is asked', (tester) async {
+      final queries = PickQueries();
       final harness = await KochmodusCookingHarness.open();
-      harness.extraOverrides = pickSearchOverrides(
-        PickSeams(queries: PickQueries()),
-      );
+      harness.extraOverrides = pickSearchOverrides(PickSeams(queries: queries));
       await openLines(
         tester,
         harness,
@@ -302,10 +313,11 @@ void main() {
       final run = await stored(tester, harness);
       final line = run.lineOf('line-0')!;
       expect(line.settlement, isA<LineAssigned>());
-      expect(takenItemIds(line), isNot(contains('paprika')));
-      expect(line.addedItemIds, takenItemIds(line));
+      expect(takenItemIds(line), ['paprika']);
+      expect(line.addedItemIds, isEmpty, reason: 'no food of an estimate');
       expect(run.isNotWeighed('line-0'), isTrue);
-      expect(run.reservations.keys, isNot(contains('paprika')));
+      expect(run.reservations.keys, contains('paprika'));
+      expect(queries.estimates, isEmpty, reason: 'no estimate is asked');
     });
   });
 }

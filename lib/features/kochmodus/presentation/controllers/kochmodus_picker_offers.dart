@@ -137,13 +137,15 @@ KochmodusOffer _offer(
   KochmodusLineView line,
   InventoryItem item,
 ) {
-  // A weight is a fact: its take ignores the other runs (`cookTakesFor`).
+  // Counted as the pick will be. A weight is a fact: its take ignores the
+  // other runs (`cookTakesFor`).
+  final run = view.pickedRun(line);
   final weighed = cookWeighedTake(line.line, [item]);
   final others = weighed == null
       ? view.otherReservations
       : const <String, int>{};
-  final reserved = cookReservedFor(view.run, line.line, item, others);
-  final available = cookAvailableFor(view.run, line.line, item, others);
+  final reserved = cookReservedFor(run, line.line, item, others);
+  final available = cookAvailableFor(run, line.line, item, others);
   final take = cookTakeFor(line.need, item, line.line.conversion)?.amount;
   // A guessed weight (`cookTakeGuessed`) lacks nothing while some is left:
   // a guessed spoon takes what is there, at most its spoons' weight,

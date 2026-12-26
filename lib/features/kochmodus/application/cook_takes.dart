@@ -35,9 +35,8 @@ import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dar
 /// that from all [items] in order, added ones too. A weight is a fact: the
 /// food is in the pot. So each item gives its stock less what the other lines
 /// of [run] take, whatever other runs reserve (as in `cookFinishBlocks`), and
-/// what the items cannot hold goes onto the last one, where `CookStockShort`
-/// asks the cook to correct it. An item not needed stays with 0, so a later
-/// mention or clearing the weight can fill from it again.
+/// the rest goes onto the last one, where `CookStockShort` asks the cook to
+/// correct it. An item not needed stays with 0, to fill from again.
 List<ItemTake> cookTakesFor({
   required CookRun run,
   required CookRunLine line,
@@ -71,9 +70,10 @@ List<ItemTake> cookTakesFor({
         ),
     ];
   }
-  // A "nicht gewogen" line's estimate grows with the line.
-  if (items.length == 1 && cookTakeIsEstimate(run, line, items.single)) {
-    return [cookEstimateTake(line, need, items.single)];
+  int free(InventoryItem item) =>
+      cookAvailableFor(run, line, item, otherReservations);
+  if (cookEstimateTakes(run, line, need, items, free) case final takes?) {
+    return takes;
   }
   final reference = items.firstWhere(
     (item) => cookTakeFor(need, item, line.conversion) != null,
@@ -150,9 +150,10 @@ bool _staysChosen(
 }
 
 /// What the other runs ([otherReservations], by item id) and the other
-/// lines of [run] take of [item], next to [line]. Another line's take above
-/// the whole stock does not count: `CookStockShort` holds that line back until
-/// the cook corrects it, so its weight must not starve the lines next to it.
+/// lines of [run] take of [item], next to [line]. A "nicht gewogen" line's
+/// take gives way to a line that is not. Another line's take above the whole
+/// stock does not count: `CookStockShort` holds that line back until the cook
+/// corrects it, so its weight must not starve the lines next to it.
 int cookReservedFor(
   CookRun run,
   CookRunLine line,
@@ -162,7 +163,8 @@ int cookReservedFor(
     (otherReservations[item.id] ?? 0) +
     [
       for (final other in run.lines)
-        if (other.id != line.id)
+        if (other.id != line.id &&
+            (run.isNotWeighed(line.id) || !run.isNotWeighed(other.id)))
           if (other.settlement case LineAssigned(:final takes))
             for (final take in takes)
               if (take.itemId == item.id && take.amount <= item.availableAmount)
@@ -279,10 +281,6 @@ bool cookTakeGuessed(
         cookKeptByWeight(item) &&
         !cookLineNotCounted(line.text) &&
         cookLineAmountKind(line) == CookLineAmountKind.other);
-
-/// What the runs of [runs] other than [runId] take of each item, by item id.
-Map<String, int> cookOtherReservations(List<CookRun> runs, String runId) =>
-    reservationsOf(runs.where((run) => run.id != runId));
 
 /// The name of a run of [runs] other than [runId] that takes something of
 /// each item, by item id: the first such run with a name. Free cooking has

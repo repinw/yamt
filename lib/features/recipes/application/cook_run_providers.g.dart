@@ -212,14 +212,14 @@ final class RecipeCookRunFamily extends $Family
 
 /// What all cook runs together take from each Vorrat item, by item id.
 /// The open run counts here too: the cooking page sums the other runs
-/// itself with `reservationsOf` over [cookRuns] without its own id.
+/// itself from [cookRuns] without its own id.
 
 @ProviderFor(cookRunReservations)
 final cookRunReservationsProvider = CookRunReservationsProvider._();
 
 /// What all cook runs together take from each Vorrat item, by item id.
 /// The open run counts here too: the cooking page sums the other runs
-/// itself with `reservationsOf` over [cookRuns] without its own id.
+/// itself from [cookRuns] without its own id.
 
 final class CookRunReservationsProvider
     extends
@@ -231,7 +231,7 @@ final class CookRunReservationsProvider
     with $FutureModifier<Map<String, int>>, $StreamProvider<Map<String, int>> {
   /// What all cook runs together take from each Vorrat item, by item id.
   /// The open run counts here too: the cooking page sums the other runs
-  /// itself with `reservationsOf` over [cookRuns] without its own id.
+  /// itself from [cookRuns] without its own id.
   CookRunReservationsProvider._()
     : super(
         from: null,
