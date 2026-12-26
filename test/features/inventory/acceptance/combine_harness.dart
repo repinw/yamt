@@ -17,7 +17,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../../helpers/auth_user_data_key_session.dart';
 
 // The kitchen of "Mit anderem Lebensmittel kombinieren" (Kombinieren), as
-// the acceptance tests of K149 and K153 to K155 need it: the item hub of
+// the acceptance tests of K149 and K158 to K155 need it: the item hub of
 // "Haferflocken" with the picked foods "Reis" and "Linsen", in German.
 
 /// Key of the button that opens the hub.
@@ -28,7 +28,7 @@ const combineMealToDiaryKey = Key(
   'inventory_item_amount_dialog_add_more_button',
 );
 
-/// The foods of the criteria K153: "Reis" 125 g, "Linsen" 80 g.
+/// The foods of the criteria K158: "Reis" 125 g, "Linsen" 80 g.
 const combineRiceStock = 250;
 const combineLentilStock = 80;
 
@@ -162,7 +162,7 @@ Future<CombineApp> pumpCombine(
   // "Reis" starts with 125 g, as the criteria say.
   container
       .read(inventoryItemCombineControllerProvider('oats').notifier)
-      .setAmount('reis', 125);
+      .setAmountText('reis', '125');
   await tester.pumpAndSettle();
   return CombineApp(container, results);
 }

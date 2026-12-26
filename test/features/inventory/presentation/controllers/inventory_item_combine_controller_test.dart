@@ -73,6 +73,34 @@ void main() {
     expect(container.read(_provider).single.request.inventoryAmount, 137);
   });
 
+  test('puts a pick back as it was, in place of the food of its item', () {
+    final notifier = container.read(_provider.notifier)
+      ..add(_item('rice'), _request(150))
+      ..add(_item('apple'), _request(100));
+    final before = container.read(_provider).first;
+
+    expect(notifier.setAmountText('rice', '40'), isTrue);
+    expect(container.read(_provider).first.request.inventoryAmount, 40);
+    notifier.putBack(before);
+
+    final picks = container.read(_provider);
+    expect(picks.map((pick) => pick.item.id), ['rice', 'apple']);
+    expect(picks.first.request.inventoryAmount, 150);
+    expect(picks.first.component.totalKcal, 300);
+    expect(picks.last.request.inventoryAmount, 100);
+  });
+
+  test('putBack of a food that is no longer on the list adds nothing', () {
+    final notifier = container.read(_provider.notifier)
+      ..add(_item('rice'), _request(150));
+    final before = container.read(_provider).single;
+    notifier
+      ..remove('rice')
+      ..putBack(before);
+
+    expect(container.read(_provider), isEmpty);
+  });
+
   test('removes a food', () {
     container.read(_provider.notifier)
       ..add(_item('rice'), _request(150))

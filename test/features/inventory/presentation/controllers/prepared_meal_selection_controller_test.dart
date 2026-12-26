@@ -7,6 +7,8 @@ import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'prepared_meal_selection_controller.dart';
+import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_result.dart'
+    show InventoryEnteredAmount;
 import 'package:yamt/features/inventory/presentation/models/inventory_meal_food_pick.dart';
 
 InventoryMealFoodPick _catalogFood(String name, {bool nutrition = true}) => (
@@ -114,6 +116,109 @@ void main() {
     expect(read().isSelectionMode, isFalse);
     expect(read().anchorItemId, isNull);
     expect(read().catalogFoods, isEmpty);
+  });
+
+  group('entered amounts (K157)', () {
+    InventoryEnteredAmount amount(int grams) => (
+      input: null,
+      request: InventoryItemEatRequest(
+        inventoryAmount: grams,
+        loggedAt: DateTime(2026, 10, 15, 12),
+        mealType: MealType.lunch,
+      ),
+    );
+
+    ProviderContainer open() {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      return container;
+    }
+
+    PreparedMealSelectionState read(ProviderContainer container) =>
+        container.read(preparedMealSelectionControllerProvider);
+
+    test('startFrom keeps the amounts for the selected foods', () {
+      final container = open();
+      final entered = {'a': amount(200), 'b': amount(60)};
+
+      container
+          .read(preparedMealSelectionControllerProvider.notifier)
+          .startFrom(anchorItemId: 'a', itemIds: {'a', 'b'}, amounts: entered);
+
+      expect(read(container).amounts, entered);
+    });
+
+    test('a selection that starts without amounts has none', () {
+      final container = open();
+
+      container
+          .read(preparedMealSelectionControllerProvider.notifier)
+          .enterSelection('a');
+
+      expect(read(container).amounts, isEmpty);
+    });
+
+    test('deselecting a food drops its amount and keeps the others', () {
+      final container = open();
+      final entered = {'a': amount(200), 'b': amount(60)};
+      final controller = container.read(
+        preparedMealSelectionControllerProvider.notifier,
+      )..startFrom(anchorItemId: 'a', itemIds: {'a', 'b'}, amounts: entered);
+
+      controller.toggleSelection('b');
+
+      expect(read(container).amounts.keys, ['a']);
+      expect(read(container).amounts['a'], same(entered['a']));
+
+      // Selected again, it has no amount: its default amount applies.
+      controller.toggleSelection('b');
+      expect(read(container).selectedItemIds, {'a', 'b'});
+      expect(read(container).amounts.keys, ['a']);
+    });
+
+    test('selecting another food keeps the amounts', () {
+      final container = open();
+      final controller =
+          container.read(preparedMealSelectionControllerProvider.notifier)
+            ..startFrom(
+              anchorItemId: 'a',
+              itemIds: {'a'},
+              amounts: {'a': amount(200)},
+            );
+
+      controller.toggleSelection('c');
+
+      expect(read(container).amounts.keys, ['a']);
+    });
+
+    test('ending the selection forgets every amount', () {
+      final container = open();
+      container.read(preparedMealSelectionControllerProvider.notifier)
+        ..startFrom(
+          anchorItemId: 'a',
+          itemIds: {'a'},
+          amounts: {'a': amount(200)},
+        )
+        ..clearSelection();
+
+      expect(read(container).amounts, isEmpty);
+    });
+
+    test('restore brings the amounts back with the selection', () {
+      final container = open();
+      final entered = {'a': amount(200), 'b': amount(60)};
+      final controller = container.read(
+        preparedMealSelectionControllerProvider.notifier,
+      )..startFrom(anchorItemId: 'a', itemIds: {'a', 'b'}, amounts: entered);
+      final selection = read(container);
+
+      controller
+        ..clearSelection()
+        ..restore(selection);
+
+      expect(read(container).amounts, selection.amounts);
+      expect(read(container).amounts['b'], same(entered['b']));
+    });
   });
 
   test('restore brings back a cleared selection (#728)', () {

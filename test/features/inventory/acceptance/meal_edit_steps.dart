@@ -37,7 +37,7 @@ Finder get editorRows => find.byType(EatCombineFoodRow);
 Finder editorRow(int index) => editorRows.at(index);
 
 /// Taps the row [index] (the ingredient [name]) so that its amount field
-/// opens under it (K153).
+/// opens under it (K158).
 Future<void> openAmountField(
   WidgetTester tester,
   int index, {
@@ -107,7 +107,7 @@ String? messageUnderRow(WidgetTester tester, int index) {
   return tester.widget<Text>(texts.first).data;
 }
 
-/// Closes the open row [index] with a tap on it (K153).
+/// Closes the open row [index] with a tap on it (K158).
 Future<void> closeRow(WidgetTester tester, int index, {String name = 'Mehl'}) =>
     openAmountField(tester, index, name: name);
 

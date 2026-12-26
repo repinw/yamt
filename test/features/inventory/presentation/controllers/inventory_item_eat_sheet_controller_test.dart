@@ -259,4 +259,30 @@ void main() {
 
     expect(container.read(provider).loggedAt, DateTime(2026, 5, 10, 12, 30));
   });
+
+  test('a typed amount empties the inedible part and its errors', () {
+    final (:container, :provider) = _setUp(_gramItem());
+    final controller = container.read(provider.notifier)
+      ..setAmountText('120')
+      ..setInedibleAmountText('abc')
+      ..submit(InventoryItemEatSheetIntent.logOnly);
+    expect(
+      container.read(provider).errors,
+      contains(InventoryItemEatSheetError.invalidInedibleAmount),
+    );
+
+    controller.setAmountText('20');
+
+    final state = container.read(provider);
+    expect(state.inedibleAmountText, '');
+    expect(state.isInedibleExpanded, isFalse);
+    expect(
+      state.errors,
+      isNot(contains(InventoryItemEatSheetError.invalidInedibleAmount)),
+    );
+    expect(
+      state.errors,
+      isNot(contains(InventoryItemEatSheetError.inedibleTooLarge)),
+    );
+  });
 }

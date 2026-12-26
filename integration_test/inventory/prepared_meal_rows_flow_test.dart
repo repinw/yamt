@@ -34,6 +34,7 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'prepared_meal_edit_open_rows.dart';
 import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/'
     'prepared_meal_pending_fill_sheet.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_combine_food_row.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/inventory/acceptance/eat_dock_handles.dart';
@@ -156,6 +157,40 @@ void main() {
       tester,
       find.byKey(EatMealIngredientsBox.unassignKey('rice')),
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('an amount typed into the row of the editor is saved with the '
+      'meal and its stock (K158)', (tester) async {
+    final world = _World();
+    await tester.pumpWidget(world.app());
+    await _openDetail(tester);
+    expect(world.stock('rice'), 850);
+
+    await _tap(tester, find.byKey(const Key('eat_meal_action_edit')));
+    await _pumpUntilFound(tester, find.byKey(PreparedMealEditPage.saveKey));
+    await _tap(
+      tester,
+      find.descendant(
+        of: find.byType(EatCombineFoodRow),
+        matching: find.text('Reis'),
+      ),
+    );
+    final field = find.descendant(
+      of: find.byType(EatCombineFoodRow),
+      matching: find.byType(TextField),
+    );
+    expect(field, findsOneWidget, reason: 'the tapped row opens its field');
+    await tester.enterText(field, '100');
+    await _settle(tester);
+    expect(find.byType(Slider), findsNothing, reason: 'no ruler (K149)');
+    await _tap(tester, find.byKey(PreparedMealEditPage.saveKey));
+
+    await _pumpUntil(tester, () => world.stock('rice') == 900);
+    final rice = world.meal.components.firstWhere(
+      (c) => c.inventoryItemId == 'rice',
+    );
+    expect(rice.usedAmount, 100);
     expect(tester.takeException(), isNull);
   });
 

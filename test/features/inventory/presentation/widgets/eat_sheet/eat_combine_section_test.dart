@@ -198,7 +198,7 @@ void main() {
     expect(find.text(_invalidAmount), findsNothing);
   });
 
-  testWidgets('a tap on the row opens the field with the keyboard (K153); a '
+  testWidgets('a tap on the row opens the field with the keyboard (K158); a '
       'decimal stays as typed, the stock takes whole grams', (tester) async {
     await _openHub(tester);
 

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -126,7 +127,15 @@ Future<void> pumpVorratPage(
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: theme ?? AppTheme.light(),
-        home: const Scaffold(body: InventoryPage(includeHomeShellChrome: true)),
+        // Some flows of the page ("In Vorrat" of Kombinieren) read the router.
+        home: InheritedGoRouter(
+          goRouter: GoRouter(
+            routes: [GoRoute(path: '/', builder: (_, _) => const SizedBox())],
+          ),
+          child: const Scaffold(
+            body: InventoryPage(includeHomeShellChrome: true),
+          ),
+        ),
       ),
     ),
   );
