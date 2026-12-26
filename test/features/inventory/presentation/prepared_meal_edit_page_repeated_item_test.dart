@@ -13,8 +13,6 @@ import 'package:yamt/features/inventory/presentation/prepared_meal_edit_page.dar
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_combine_food_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_ruler.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'prepared_meal_edit_open_rows.dart';
 
 import '../../../helpers/prepared_meal_edit_harness.dart';
@@ -64,13 +62,13 @@ List<String> _shownOpenRows(WidgetTester tester) {
   ];
 }
 
-/// Opens the ruler of the row whose x is [_remove] of [occurrence] and drags
-/// it to its end at [toRight], else to its start.
-Future<void> _dragRuler(
+/// Opens the row whose x is [_remove] of [occurrence] and types [amount]
+/// into the field under it.
+Future<void> _typeAmount(
   WidgetTester tester,
-  int occurrence, {
-  required bool toRight,
-}) async {
+  int occurrence,
+  String amount,
+) async {
   final row = find.ancestor(
     of: _remove(occurrence),
     matching: find.byType(EatCombineFoodRow),
@@ -79,12 +77,10 @@ Future<void> _dragRuler(
     tester,
     find.descendant(of: row, matching: find.byType(AppInkWell)).first,
   );
-  final slider = find.descendant(
-    of: row,
-    matching: find.byKey(EatRuler.sliderKey),
-  );
-  await tester.ensureVisible(slider);
-  await tester.drag(slider, Offset(toRight ? 3000 : -3000, 0));
+  final field = find.descendant(of: row, matching: find.byType(TextField));
+  expect(field, findsOneWidget, reason: 'the row has its amount field');
+  await tester.ensureVisible(field);
+  await tester.enterText(field, amount);
   await tester.pumpAndSettle();
 }
 
@@ -119,12 +115,12 @@ void main() {
     expect(built.pendingRecipeIngredients, ['100 g Mehl']);
   });
 
-  testWidgets('the ruler of one row leaves the amount of the other alone', (
+  testWidgets('the field of one row leaves the amount of the other alone', (
     tester,
   ) async {
     final results = await openMealEditor(tester, _meal(), [_flour]);
 
-    await _dragRuler(tester, 0, toRight: false);
+    await _typeAmount(tester, 0, '1');
 
     expect(find.text('100 g'), findsNothing);
     expect(find.text('50 g'), findsOne);
@@ -162,12 +158,13 @@ void main() {
     expect(built.components.single.pendingRecipeIngredient, isNull);
   });
 
-  testWidgets('#903: the rulers of two rows of one item together never '
+  testWidgets('#903: the amounts of two rows of one item together never '
       'reach more than the stock holds', (tester) async {
     final results = await openMealEditor(tester, _meal(), [_flour]);
 
-    await _dragRuler(tester, 0, toRight: true);
-    await _dragRuler(tester, 1, toRight: true);
+    // The first takes all it can (100 + 850 g), the second cannot take more.
+    await _typeAmount(tester, 0, '950');
+    await _typeAmount(tester, 1, '1000');
     await tapEditor(tester, find.byKey(PreparedMealEditPage.saveKey));
 
     // The pack holds 850 g and the meal took 150 g of it: 1000 g at most.

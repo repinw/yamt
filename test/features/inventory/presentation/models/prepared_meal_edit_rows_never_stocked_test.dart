@@ -41,7 +41,6 @@ void main() {
       expect(rows.single.maxAmount, greaterThan(6));
       expect(rows.single.withAmount(20).amount, 20);
       expect(rows.single.withAmount(10).amount, 10);
-      expect(rows.single.hasRuler, isTrue);
     });
 
     test('K60: the values follow the new amount', () {

@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'acceptance_harness.dart' show settle;
 import 'meal_edit_harness.dart';
 
 // Source: K28 in lib/features/inventory/CRITERIA.md (issue #903). Raising an
@@ -20,8 +19,8 @@ void main() {
     );
     await openEditor(tester);
     await removeEditorRow(tester, 1);
-    await openRuler(tester, 0);
-    await moveRuler(tester, 200);
+    await openAmountField(tester, 0);
+    await typeAmount(tester, 0, '200');
 
     await saveEditor(tester);
 
@@ -48,11 +47,8 @@ void main() {
     expect(app.stock('reis'), 300);
     expect(app.meal.pendingRecipeIngredients, ['200 g Reis']);
     await openEditor(tester);
-    await tester.tap(
-      find.descendant(of: editorRow(0), matching: find.text('Reis')),
-    );
-    await settle(tester);
-    await moveRuler(tester, 500);
+    await openAmountField(tester, 0, name: 'Reis');
+    await typeAmount(tester, 0, '500');
 
     await saveEditor(tester);
 

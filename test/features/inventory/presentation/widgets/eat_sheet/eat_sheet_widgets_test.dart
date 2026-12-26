@@ -13,22 +13,11 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_ruler.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_sheet_hero_image.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../acceptance/eat_head_handles.dart';
-
-EatRulerMark _mark(String label, double value, List<String> taps) {
-  return EatRulerMark(
-    label: label,
-    value: value,
-    isSelected: false,
-    onPressed: () => taps.add(label),
-  );
-}
 
 const EatPageTopRow _topRow = (close: SizedBox(), when: SizedBox(), plan: null);
 
@@ -120,64 +109,6 @@ void main() {
     );
 
     expect(find.text('fallback'), findsOneWidget);
-  });
-
-  testWidgets('ruler lists every mark in the given order', (tester) async {
-    final taps = <String>[];
-    await tester.pumpWidget(
-      _TestApp(
-        child: EatRuler(
-          value: 0,
-          max: 1000,
-          step: 25,
-          marks: [
-            _mark('All', 1000, taps),
-            _mark('Large slice 40', 40, taps),
-            _mark('Slice 30', 30, taps),
-          ],
-          onChanged: (_) {},
-        ),
-      ),
-    );
-
-    final lefts = [
-      for (final label in ['All', 'Large slice 40', 'Slice 30'])
-        tester.getTopLeft(find.text(label)),
-    ];
-    for (final (index, left) in lefts.indexed.skip(1)) {
-      final previous = lefts[index - 1];
-      expect(
-        left.dy > previous.dy || left.dx > previous.dx,
-        isTrue,
-        reason: 'marks keep their order without overlapping',
-      );
-    }
-
-    await tester.tap(find.text('All'));
-    expect(taps, ['All']);
-  });
-
-  testWidgets('ruler snaps to its step and to the maximum', (tester) async {
-    final values = <double>[];
-    await tester.pumpWidget(
-      _TestApp(
-        child: EatRuler(
-          value: 0,
-          max: 183,
-          step: 5,
-          marks: const [],
-          onChanged: values.add,
-        ),
-      ),
-    );
-
-    final slider = find.byKey(EatRuler.sliderKey);
-    final rect = tester.getRect(slider);
-    await tester.tapAt(rect.centerLeft + Offset(rect.width * 0.5, 0));
-    await tester.tapAt(rect.centerRight - const Offset(1, 0));
-
-    expect(values.first % 5, 0);
-    expect(values.last, 183);
   });
 
   testWidgets('page scaffold logs to the diary, or plans a later day', (

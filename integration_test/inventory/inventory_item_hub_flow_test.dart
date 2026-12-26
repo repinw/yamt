@@ -41,8 +41,6 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_meal_table.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_missing_values_hint.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_item_row/inventory_item_amount_input_dialog.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -613,7 +611,6 @@ void main() {
 
     await tester.enterText(field, '137');
     await _pumpVisibleStep(tester);
-    expect(_rulerValue(tester), 137);
     expect(
       find.descendant(
         of: find.byKey(ValueKey<String>('eat_ingredient_row_${_rice.id}')),
@@ -621,30 +618,18 @@ void main() {
       ),
       findsOneWidget,
     );
+    expect(find.byType(Slider), findsNothing, reason: 'no ruler (K149)');
 
-    // The ruler moves the typed amount, and the field follows.
-    final ruler = find.byKey(EatRuler.sliderKey);
-    await tester.ensureVisible(ruler);
-    await _pumpVisibleStep(tester);
-    await tester.drag(ruler, const Offset(-80, 0));
-    await _pumpVisibleStep(tester);
-    final dragged = _rulerValue(tester).round();
-    expect(dragged, lessThan(137));
-    expect(_fieldText(tester, field), '$dragged');
-
-    // Dragging the ruler is a tap beside the field, which closes the
-    // keyboard (#827); a tap on the field opens it again.
-    expect(tester.widget<TextField>(field).focusNode?.hasFocus, isFalse);
-    await tester.ensureVisible(field);
-    await _pumpVisibleStep(tester);
-    await tester.tap(field);
-    await _pumpVisibleStep(tester);
-    expect(tester.widget<TextField>(field).focusNode?.hasFocus, isTrue);
-
-    // More than the 250 g in stock keeps the amount.
+    // More than the 250 g in stock keeps the amount from opening (K155).
     await tester.enterText(field, '300');
     await _pumpVisibleStep(tester);
-    expect(_rulerValue(tester).round(), dragged);
+    expect(
+      find.descendant(
+        of: find.byKey(ValueKey<String>('eat_ingredient_row_${_rice.id}')),
+        matching: find.text('100 g'),
+      ),
+      findsOneWidget,
+    );
 
     await tester.enterText(field, '137');
     await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -731,12 +716,4 @@ void main() {
     expect(actions, [InventoryItemHubAction.reanalyze]);
     expect(tester.takeException(), isNull);
   });
-}
-
-double _rulerValue(WidgetTester tester) {
-  return tester.widget<Slider>(find.byKey(EatRuler.sliderKey)).value;
-}
-
-String? _fieldText(WidgetTester tester, Finder field) {
-  return tester.widget<TextField>(field).controller?.text;
 }

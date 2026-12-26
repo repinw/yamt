@@ -11,15 +11,20 @@ import 'package:yamt/core/domain/app_update_status.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/widgets/keyboard_back_scope.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
+import 'package:yamt/features/inventory/application/prepared_meal_from_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_from_vorlage.dart';
+import 'package:yamt/features/inventory/application/'
+    'prepared_meal_mutation_models.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
+import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
@@ -85,6 +90,8 @@ Future<MealEditApp> pumpMealEdit(
   int? netWeight,
   String? imageUrl,
   List<Override> overrides = const [],
+  InventoryAmountUnit unit = InventoryAmountUnit.gram,
+  ThemeData? theme,
 }) async {
   final now = acceptanceNow;
   final built = buildPreparedMealFromVorlage(
@@ -109,16 +116,17 @@ Future<MealEditApp> pumpMealEdit(
       for (final row in rows)
         (
           name: row.name,
-          unit: InventoryAmountUnit.gram,
+          unit: unit,
           amount: row.grams.toDouble(),
           itemIds: row.from,
         ),
     ],
   );
-  final vorrat = FakeInventoryItemRepository(built.nextItems);
   final cooked = built.preparedMeal;
-  final meals = _StreamingMeals([
-    cooked.copyWith(
+  return pumpMealEditOf(
+    tester,
+    vorratItems: built.nextItems,
+    meal: cooked.copyWith(
       recipeIngredients: [...cooked.recipeIngredients, ...openRows],
       pendingRecipeIngredients: [
         ...cooked.pendingRecipeIngredients,
@@ -127,7 +135,24 @@ Future<MealEditApp> pumpMealEdit(
       finalNetWeight: netWeight,
       imageUrl: imageUrl ?? cooked.imageUrl,
     ),
-  ]);
+    overrides: overrides,
+    theme: theme,
+  );
+}
+
+/// Opens the app with the Vorrat [vorratItems] and the one ready-made [meal],
+/// as pumpMealEdit does after it cooked a meal. For meals that came into
+/// being another way than the cooking of a recipe.
+Future<MealEditApp> pumpMealEditOf(
+  WidgetTester tester, {
+  required List<InventoryItem> vorratItems,
+  required PreparedMeal meal,
+  List<Override> overrides = const [],
+  ThemeData? theme,
+}) async {
+  final now = acceptanceNow;
+  final vorrat = FakeInventoryItemRepository(vorratItems);
+  final meals = _StreamingMeals([meal]);
   final auth = _MockFirebaseAuth();
   final user = _MockUser();
   when(() => user.uid).thenReturn('user-1');
@@ -165,8 +190,11 @@ Future<MealEditApp> pumpMealEdit(
       container: container,
       child: MaterialApp(
         locale: const Locale('de'),
+        theme: theme,
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        // As the app has it: the first system back closes an open keyboard.
+        builder: (_, child) => KeyboardBackScope(child: child!),
         home: Consumer(
           builder: (context, ref, _) => Scaffold(
             body: Center(
@@ -235,3 +263,80 @@ class _MockUser extends Mock implements User;
 /// A Vorrat pack of [name] in grams.
 InventoryItem flour(String id, int grams, {String name = 'Mehl'}) =>
     pack(id, grams, name: name);
+
+/// A Vorrat item "Zwiebel" kept in pieces, [pieces] of 5 left, stored the
+/// way the app stores pieces: thousandths (`amountScale` 1000).
+InventoryItem onion(num pieces) => pack('zwiebel', 0, name: 'Zwiebel').copyWith(
+  amountUnit: InventoryAmountUnit.piece,
+  amountScale: inventoryPieceAmountScale,
+  initialAmount: 5 * inventoryPieceAmountScale,
+  currentAmount: (pieces * inventoryPieceAmountScale).round(),
+  weight: '5 Stk',
+);
+
+/// Cooks a meal from the foods [foods] (units and fractions allowed) with the
+/// builder that the cooking mode and the cookbook use for a finished meal
+/// (`buildPreparedMealFromVorlage`), then opens the app.
+Future<MealEditApp> pumpMealEditFromFoods(
+  WidgetTester tester, {
+  required List<InventoryItem> items,
+  required List<VorlageFood> foods,
+  List<String> openRows = const [],
+}) {
+  final now = acceptanceNow;
+  final built = buildPreparedMealFromVorlage(
+    currentItems: items,
+    preparedMealId: 'meal-1',
+    now: now,
+    vorlage: PreparedMeal(
+      id: 'vorlage',
+      name: 'Gulasch',
+      totalPortions: 4,
+      remainingPortions: 4,
+      totalKcal: 0,
+      totalProtein: 0,
+      totalCarbs: 0,
+      totalFat: 0,
+      createdAt: now,
+      updatedAt: now,
+      components: const [],
+    ),
+    totalPortions: 4,
+    foods: foods,
+  );
+  return pumpMealEditOf(
+    tester,
+    vorratItems: built.nextItems,
+    meal: built.preparedMeal.copyWith(
+      recipeIngredients: [...built.preparedMeal.recipeIngredients, ...openRows],
+      pendingRecipeIngredients: [
+        ...built.preparedMeal.pendingRecipeIngredients,
+        ...openRows,
+      ],
+    ),
+  );
+}
+
+/// Cooks a meal of [inputs] with the builder of "In Vorrat" in Kombinieren
+/// and of the meal editor (`buildPreparedMealCreationResult`), then opens the
+/// app.
+Future<MealEditApp> pumpMealEditFromInputs(
+  WidgetTester tester, {
+  required List<InventoryItem> items,
+  required List<PreparedMealItemInput> inputs,
+}) {
+  final built = buildPreparedMealCreationResult(
+    currentItems: items,
+    preparedMealId: 'meal-1',
+    now: acceptanceNow,
+    name: 'Gulasch',
+    imageAssetId: null,
+    totalPortions: 4,
+    inputs: inputs,
+  );
+  return pumpMealEditOf(
+    tester,
+    vorratItems: built.nextItems,
+    meal: built.preparedMeal,
+  );
+}

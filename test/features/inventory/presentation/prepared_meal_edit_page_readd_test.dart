@@ -8,8 +8,6 @@ import 'package:yamt/features/inventory/presentation/inventory_combine_pick_page
 import 'package:yamt/features/inventory/presentation/prepared_meal_edit_page.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_combine_food_row.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_ruler.dart';
 
 import '../../../helpers/prepared_meal_edit_harness.dart';
 import 'prepared_meal_edit_page_harness.dart';
@@ -49,12 +47,12 @@ void main() {
         tester,
         find.descendant(of: row, matching: find.byType(AppInkWell)).first,
       );
-      final slider = find.descendant(
-        of: row,
-        matching: find.byKey(EatRuler.sliderKey),
-      );
-      await tester.ensureVisible(slider);
-      await tester.drag(slider, const Offset(3000, 0));
+      // The most the added flour reaches: what the removed foods held plus
+      // the free stock, typed into the field under the row.
+      final field = find.descendant(of: row, matching: find.byType(TextField));
+      expect(field, findsOneWidget, reason: 'the row has its amount field');
+      await tester.ensureVisible(field);
+      await tester.enterText(field, '1000');
       await tester.pumpAndSettle();
       await tapEditor(tester, find.byKey(PreparedMealEditPage.saveKey));
 

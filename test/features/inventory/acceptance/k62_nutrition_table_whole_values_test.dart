@@ -500,7 +500,7 @@ void main() {
           expect(
             shape.numberTop,
             closeTo(small.numberTop, 0.5),
-            reason: 'the ruler does not jump when the amount is $grams g',
+            reason: 'the table does not jump when the amount is $grams g',
           );
         }
       });

@@ -8,8 +8,6 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_meal_ingredients_box.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_meal_portions_row.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/'
     'prepared_meal_pending_fill_sheet.dart';
 
@@ -38,24 +36,80 @@ Finder get editorRows => find.byType(EatCombineFoodRow);
 /// The row [index] of the editor.
 Finder editorRow(int index) => editorRows.at(index);
 
-/// Taps the row [index] so that its ruler opens.
-Future<void> openRuler(WidgetTester tester, int index) async {
+/// Taps the row [index] (the ingredient [name]) so that its amount field
+/// opens under it (K153).
+Future<void> openAmountField(
+  WidgetTester tester,
+  int index, {
+  String name = 'Mehl',
+}) async {
   await tester.tap(
-    find.descendant(of: editorRow(index), matching: find.text('Mehl')),
+    find.descendant(of: editorRow(index), matching: find.text(name)),
   );
   await settle(tester);
 }
 
-/// Moves the open ruler to [grams], the way the slider reports it.
-Future<void> moveRuler(WidgetTester tester, int grams) async {
-  final slider = tester.widget<Slider>(find.byKey(EatRuler.sliderKey));
-  slider.onChanged!(grams.toDouble());
+/// The one number field under the row [index]: the field of its amount. The
+/// keys of the field are the builder's business, so the tests find the only
+/// `TextField` inside the row.
+Finder amountFieldOfRow(int index) =>
+    find.descendant(of: editorRow(index), matching: find.byType(TextField));
+
+/// The text in the amount field under the row [index].
+String amountFieldText(WidgetTester tester, int index) =>
+    tester.widget<TextField>(amountFieldOfRow(index)).controller!.text;
+
+/// Types [text] into the open amount field of the row [index] in one go.
+Future<void> typeAmount(WidgetTester tester, int index, String text) async {
+  final field = amountFieldOfRow(index);
+  expect(field, findsOneWidget, reason: 'row $index has its amount field');
+  await tester.enterText(field, text);
   await settle(tester);
 }
 
-/// The most the open ruler reaches.
-double openRulerMax(WidgetTester tester) =>
-    tester.widget<Slider>(find.byKey(EatRuler.sliderKey)).max;
+/// What the field holds after each digit of [text]: "151" gives "1", "15",
+/// "151".
+List<String> digitByDigit(String text) => [
+  for (var i = 1; i <= text.length; i++) text.substring(0, i),
+];
+
+/// Types each of [states] into the open amount field of the row [index], one
+/// after the other without closing it, as the keyboard does: "1", "15",
+/// "151". An empty string is the field after the last digit was deleted.
+Future<void> typeStates(
+  WidgetTester tester,
+  int index,
+  List<String> states,
+) async {
+  final field = amountFieldOfRow(index);
+  expect(field, findsOneWidget, reason: 'row $index has its amount field');
+  await tester.showKeyboard(field);
+  for (final state in states) {
+    tester.testTextInput.enterText(state);
+    await tester.pump();
+  }
+  await settle(tester);
+}
+
+/// The text of the message under the row [index], or null when it shows
+/// none: "Bitte gültige Zahlen eingeben." or "Nur noch 150 g da." (K155).
+String? messageUnderRow(WidgetTester tester, int index) {
+  final texts = find.descendant(
+    of: editorRow(index),
+    matching: find.byWidgetPredicate(
+      (widget) =>
+          widget is Text &&
+          ((widget.data ?? '') == 'Bitte gültige Zahlen eingeben.' ||
+              (widget.data ?? '').startsWith('Nur noch ')),
+    ),
+  );
+  if (texts.evaluate().isEmpty) return null;
+  return tester.widget<Text>(texts.first).data;
+}
+
+/// Closes the open row [index] with a tap on it (K153).
+Future<void> closeRow(WidgetTester tester, int index, {String name = 'Mehl'}) =>
+    openAmountField(tester, index, name: name);
 
 /// Taps the x of the editor row [index] (any occurrence key of [itemId]).
 Future<void> removeEditorRow(

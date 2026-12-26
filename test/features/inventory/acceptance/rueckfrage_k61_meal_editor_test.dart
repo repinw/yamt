@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_edit_page.dart';
 
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
+import '../../../helpers/system_back_test_utils.dart' show openTestKeyboard;
 import 'acceptance_harness.dart' show settle;
 import 'meal_edit_harness.dart';
 import 'rueckfrage_harness.dart';
@@ -19,8 +20,8 @@ Future<void> _rename(WidgetTester tester) =>
     typeMealName(tester, 'Linsensuppe scharf');
 
 Future<void> _to250(WidgetTester tester) async {
-  await openLinsenRuler(tester);
-  await setRuler(tester, 250);
+  await openLinsenField(tester);
+  await typeLinsen(tester, 250);
 }
 
 Future<void> _removeKarotten(WidgetTester tester) async {
@@ -32,7 +33,7 @@ Future<void> _removeKarotten(WidgetTester tester) async {
 
 Future<void> _to250AndBack(WidgetTester tester) async {
   await _to250(tester);
-  await setRuler(tester, 200);
+  await typeLinsen(tester, 200);
 }
 
 /// The ways out of the editor: its X and system back.
@@ -140,6 +141,35 @@ void main() {
       expect(amountInRow(0, '250 g'), findsOneWidget);
     });
   }
+
+  testWidgets('K61: system back with the keyboard open first closes only the '
+      'keyboard, the next back asks', (tester) async {
+    await pumpLinsensuppe(tester);
+    await openEditor(tester);
+    await _to250(tester);
+    expect(
+      tester.widget<TextField>(amountFieldOfRow(0)).focusNode!.hasFocus,
+      isTrue,
+      reason: 'the keyboard is open after typing',
+    );
+    // The view reports the open keyboard, as a device does.
+    await openTestKeyboard(tester);
+
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+
+    expect(find.byType(PreparedMealEditPage), findsOneWidget);
+    expect(questionIsOpen(), isFalse, reason: 'the first back is no leave');
+    final field = amountFieldOfRow(0);
+    if (field.evaluate().isNotEmpty) {
+      expect(tester.widget<TextField>(field).focusNode!.hasFocus, isFalse);
+    }
+
+    await tester.binding.handlePopRoute();
+    await settle(tester);
+
+    _expectQuestion(tester);
+  });
 
   testWidgets('K61: saving closes the editor without a question', (
     tester,

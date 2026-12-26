@@ -2,8 +2,6 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_ruler.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'prepared_meal_edit_header.dart';
 
 import 'acceptance_harness.dart' show settle;
@@ -38,21 +36,14 @@ Future<MealEditApp> pumpLinsensuppe(
   return app;
 }
 
-/// Taps the ingredient "Linsen" of the editor so that its ruler opens.
-Future<void> openLinsenRuler(WidgetTester tester) async {
-  await tester.tap(
-    find.descendant(of: editorRow(0), matching: find.text('Linsen')),
-  );
-  await settle(tester);
-}
+/// Taps the ingredient "Linsen" of the editor so that its amount field
+/// opens (K153).
+Future<void> openLinsenField(WidgetTester tester) =>
+    openAmountField(tester, 0, name: 'Linsen');
 
-/// Sets the open ruler to [grams].
-Future<void> setRuler(WidgetTester tester, int grams) async {
-  tester.widget<Slider>(find.byKey(EatRuler.sliderKey)).onChanged!(
-    grams.toDouble(),
-  );
-  await settle(tester);
-}
+/// Types [grams] into the open amount field of "Linsen".
+Future<void> typeLinsen(WidgetTester tester, int grams) =>
+    typeAmount(tester, 0, '$grams');
 
 /// Types [name] into the name field of the meal editor.
 Future<void> typeMealName(WidgetTester tester, String name) async {
