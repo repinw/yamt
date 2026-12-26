@@ -1739,8 +1739,16 @@ and feature description docs. This is product-facing; architecture rules stay in
   the other only to a later place, and not at all once its own cook moved it by
   hand. "Bereitlegen" says "Mise en place": one tile per ingredient of this cooking,
   each once, with its amount, weight and state as on a step, and under "So
-  geht’s" all steps of the recipe. "Alles liegt bereit" leads on to
-  "Utensilien".
+  geht’s" all steps of the recipe. The tiles stand in equal columns (two at
+  large text) with a round picture in a ring. A tap on the picture ticks the
+  ingredient off as ready, a second tap takes the tick away; the ticks are a
+  checklist for the cook, last while the cooking page is open, and are neither
+  saved nor shown to the household. A tap on the text, which ends in an arrow,
+  opens a menu with "Menge ändern", "Nicht wiegen" and "Weglassen" ("Doch
+  dazugeben" for a left-out ingredient; "Austauschen" too; "Doch wiegen" in place of "Nicht
+  wiegen" for one that is "nicht gewogen", which shows the same words as on a
+  step). A left-out ingredient has no tick. "Alles
+  liegt bereit" leads on to "Utensilien".
 - "Utensilien" (the kitchen utensils the cook uses, new ones can be added under
   "Topf oder Pfanne hinzufügen", with a short "Hinzufügen" button; a
   new pot is chosen at once) asks "Worin kochst du?" with the utensils as
@@ -1925,9 +1933,12 @@ and feature description docs. This is product-facing; architecture rules stay in
   amounts of this cooking stand on the tiles under it. When other portions are
   cooked than the recipe is written for, a hint above the sentence says the
   amounts in the text are for the recipe's portions.
-  Under the sentence stands one tile per assigned ingredient with its picture
-  and, as its title and its strongest text, the amount of this cooking with the
-  food's name ("4 EL Öl"). Under the title stand its weight and state small:
+  Under the sentence stands one tile per assigned ingredient, in the same
+  columns as on "Bereitlegen" but without tick and arrow, with its round
+  picture and under it the amount of this cooking bold and the food's name
+  ("4 EL" over "Öl"). A bracket at the end of the name ("Lauch (in Ringen)")
+  stands small below it. A long word shrinks to fit its column. Under that
+  stand its weight and state small:
   "≈ 80 g" and "wiegen" while the weight is a guess, "statt 2 EL" when the cook
   said another amount than the recipe's. A weight that repeats the amount is
   left out. An ingredient without any
@@ -1937,13 +1948,24 @@ and feature description docs. This is product-facing; architecture rules stay in
   "Wiegen" for that ingredient (grams; other amounts go through speaking or
   typing), also for one the cook left out or one that is "nicht gewogen". The sheet
   says the estimate in the unit of the tile ("Wiegen ist freiwillig. Sonst
-  rechnen wir mit ≈ 80 g.") or asks what the cook took, and offers "Weglassen",
-  "Nicht wiegen" ("nicht gewogen": the ingredient stays in the recipe, takes its
-  amount from the food the cook chose, or nothing without one, and counts
-  with "≈"), and for a left-out ingredient "Doch
-  dazugeben", which asks "Welches nimmst du?" where the cooking no longer knows
-  the food. Both hold for this cooking only; the recipe stays as it is. Under the tiles of a step, not on "Bereitlegen": "Tipp auf eine Zutat oder sag, was du nimmst. Ohne
-  Wiegen schätzen wir das Gewicht." A step without an assigned ingredient, or
+  rechnen wir mit ≈ 80 g.") or asks what the cook took. Its button "Optionen"
+  opens the menu with "Austauschen", "Nicht wiegen" ("nicht gewogen": the
+  ingredient stays in the recipe, takes its amount from the food the cook
+  chose, or nothing without one, and counts with "≈"; on such an ingredient
+  "Doch wiegen" brings the ingredient back as it was, the deduction included;
+  where the cooking no longer knows how it was but the ingredient still has a
+  chosen food, it comes back with that food for the present amount, without
+  asking; only without a chosen food "Welches nimmst du?" opens, and closing it
+  leaves the ingredient "nicht gewogen") and
+  "Weglassen", for a left-out ingredient "Doch dazugeben", which asks "Welches
+  nimmst du?" where the cooking no longer knows
+  the food. Both hold for this cooking only; the recipe stays as it is. The foot of a step is one row: a small microphone, "Zurück" and "Nächster
+  Schritt"; on a narrow phone at large text the microphone stands above them.
+  A step has no "Schreiben" and no tip line: the view "Zutaten" starts with
+  "Zutat dazu", which opens the typing. The tiles of a step stand in four
+  columns on a phone at least 360 wide (else three); a step sentence of more
+  than 120 characters is one size smaller, and the bar of places and the
+  switch "Schritt | Zutaten" are lower. A step without an assigned ingredient, or
   of a recipe without its assignment yet, shows no tile. "wiegen" on a tile
   reads like the other small text, not as a warning. A step has no "Noch zu
   wiegen". Above the buttons, "Danach: …" says what comes next: the next
@@ -1964,8 +1986,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   or Android may let the timer ring late, a hint with "Erlauben" stands under
   the times. Lines added while cooking sit under "Gerade dazu".
 - The cook can speak or type what else goes into the pot. The examples show
-  only after a tap on "Sprechen" ("Sag zum Beispiel „weiter“, „Timer 5 Minuten“
-  oder „200 g Reis“.") or "Schreiben". A said or typed
+  only after a tap on the microphone ("Sag zum Beispiel „weiter“, „Timer 5
+  Minuten“ oder „200 g Reis“.") or, on the cooking list, "Sprechen" or
+  "Schreiben". On a step the cook types through "Zutat dazu". A said or typed
   weight ("30 g Öl", "Öl 30 Gramm", "1,5 kg Mehl") counts for the assigned
   ingredient with that name instead of adding a line; a second mention adds
   up, but an amount in the measure of the ingredient ("3 EL Mayo" for "2 EL
