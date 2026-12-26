@@ -15,15 +15,12 @@ import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_from_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_from_vorlage.dart';
-import 'package:yamt/features/inventory/application/'
-    'prepared_meal_mutation_models.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
-import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
@@ -37,10 +34,10 @@ import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_meal_stock_repository.dart';
 import '../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../helpers/household_members_overrides.dart';
-import '../../../helpers/system_back_test_utils.dart'
-    show withKeyboardBackScope;
 import '../../../helpers/memory_app_preferences.dart';
 import '../../../helpers/prepared_meal_service_fakes.dart';
+import '../../../helpers/system_back_test_utils.dart'
+    show withKeyboardBackScope;
 import 'acceptance_harness.dart';
 
 export 'meal_edit_steps.dart';
@@ -93,7 +90,7 @@ Future<MealEditApp> pumpMealEdit(
   List<Override> overrides = const [],
   InventoryAmountUnit unit = InventoryAmountUnit.gram,
   ThemeData? theme,
-}) async {
+}) {
   final now = acceptanceNow;
   final built = buildPreparedMealFromVorlage(
     currentItems: items,
