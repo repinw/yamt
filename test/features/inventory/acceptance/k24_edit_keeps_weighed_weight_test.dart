@@ -45,8 +45,8 @@ Future<void> _expectWeightKept(WidgetTester tester, MealEditApp app) async {
 void main() {
   testWidgets('K24: the 100 g "Mehl" to 120 g keeps 800 g', (tester) async {
     final app = await _weighedMeal(tester);
-    await openRuler(tester, 0);
-    await moveRuler(tester, 120);
+    await openAmountField(tester, 0);
+    await typeAmount(tester, 0, '120');
 
     await saveEditor(tester);
 

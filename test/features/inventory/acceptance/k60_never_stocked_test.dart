@@ -1,7 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_ruler.dart';
 
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import 'acceptance_harness.dart' show settle;
@@ -79,15 +77,11 @@ void main() {
 
   testWidgets('K60: "Bearbeiten", Paprikapulver set lower and saved: '
       'nothing of Paprikapulver comes into the Vorrat', (tester) async {
-    // The ruler moves in steps of 5 g, so a pinch of 3 g could only go to 0.
+    // A pinch of 12 g is typed down to 5 g.
     final app = await pumpGulasch(tester, paprikaGrams: 12);
     await openEditor(tester);
-    await tester.tap(
-      find.descendant(of: editorRow(2), matching: find.text('Paprikapulver')),
-    );
-    await settle(tester);
-    tester.widget<Slider>(find.byKey(EatRuler.sliderKey)).onChanged!(5);
-    await settle(tester);
+    await openAmountField(tester, 2, name: 'Paprikapulver');
+    await typeAmount(tester, 2, '5');
 
     await saveEditor(tester);
 

@@ -10,7 +10,6 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_page.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_result.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_combine_section.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ruler.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../../../helpers/auth_user_data_key_session.dart';
@@ -137,10 +136,6 @@ TextField _field(WidgetTester tester, String itemId) {
   );
 }
 
-double _rulerValue(WidgetTester tester) {
-  return tester.widget<Slider>(find.byKey(EatRuler.sliderKey)).value;
-}
-
 /// The row of the food [name] ("Rice": the Vorrat item "rice").
 Finder _rowOf(String name) =>
     find.byKey(Key('eat_ingredient_row_${name.toLowerCase()}'));
@@ -194,38 +189,27 @@ void main() {
     final field = _field(tester, 'rice');
     expect(field.focusNode!.hasFocus, isTrue);
     expect(field.controller!.text, '100');
-    expect(_rulerValue(tester), 100);
 
     await _type(tester, '137');
 
     expect(_inRow('Rice', '137 g'), findsOneWidget);
     expect(_inRow('Rice', '274 kcal'), findsOneWidget);
-    expect(_rulerValue(tester), 137);
     expect(_mealKcal(tester), kcalBefore + 74);
     expect(find.text(_invalidAmount), findsNothing);
   });
 
-  testWidgets('the field and the ruler follow each other', (tester) async {
+  testWidgets('a tap on the row opens the field with the keyboard (K153); a '
+      'decimal stays as typed, the stock takes whole grams', (tester) async {
     await _openHub(tester);
 
-    // Tapping the row opens the ruler and the field, without the keyboard.
     await _tap(tester, find.text('Rice'));
-    expect(_field(tester, 'rice').focusNode!.hasFocus, isFalse);
+    expect(_field(tester, 'rice').focusNode!.hasFocus, isTrue);
+    expect(find.byType(Slider), findsNothing, reason: 'no ruler (K149)');
 
-    await tester.drag(find.byKey(EatRuler.sliderKey), const Offset(200, 0));
-    await tester.pumpAndSettle();
-
-    final dragged = _rulerValue(tester).round();
-    expect(dragged, greaterThan(100));
-    expect(_field(tester, 'rice').controller!.text, '$dragged');
-    expect(_inRow('Rice', '$dragged g'), findsOneWidget);
-
-    // A decimal stays as typed; the stock takes whole grams.
     await _enter(tester, 'rice', '37,5');
 
     expect(_field(tester, 'rice').controller!.text, '37,5');
     expect(_inRow('Rice', '38 g'), findsOneWidget);
-    expect(_rulerValue(tester), 38);
   });
 
   testWidgets('an amount the food cannot take shows an error and keeps the '
@@ -239,29 +223,22 @@ void main() {
 
     expect(_inRow('Rice', _invalidAmount), findsOneWidget);
     expect(_inRow('Rice', '100 g'), findsOneWidget);
-    expect(_rulerValue(tester), 100);
 
     await _type(tester, '0');
     expect(_inRow('Rice', _invalidAmount), findsOneWidget);
 
-    // A cleared field waits for the next number.
+    // K155: an emptied field shows no text and the amount from opening.
     await _type(tester, '');
     expect(find.text(_invalidAmount), findsNothing);
+    expect(_inRow('Rice', '100 g'), findsOneWidget);
 
     await _type(tester, 'abc');
     expect(_inRow('Rice', _invalidAmount), findsOneWidget);
 
-    // The ruler sets a valid amount again.
-    await tester.drag(find.byKey(EatRuler.sliderKey), const Offset(200, 0));
-    await tester.pumpAndSettle();
-    final dragged = _rulerValue(tester).round();
-    expect(find.text(_invalidAmount), findsNothing);
-    expect(_field(tester, 'rice').controller!.text, '$dragged');
-
+    // A number the food takes again clears the text.
     await _enter(tester, 'rice', '250');
     expect(find.text(_invalidAmount), findsNothing);
     expect(_inRow('Rice', '250 g'), findsOneWidget);
-    expect(_rulerValue(tester), 250);
 
     await _tap(tester, find.byKey(_mealToDiaryKey));
 
@@ -282,7 +259,6 @@ void main() {
 
     expect(_inRow('Rice', _invalidAmount), findsOneWidget);
     expect(_field(tester, 'rice').controller!.text, '300');
-    expect(_rulerValue(tester), 100);
 
     await _tap(tester, find.byKey(_mealToDiaryKey));
 
@@ -303,7 +279,6 @@ void main() {
 
     expect(_inRow('Oats', '137 g'), findsOneWidget);
     expect(_inRow('Oats', '274 kcal'), findsOneWidget);
-    expect(_rulerValue(tester), 137);
 
     // More than the 500 g in stock is refused once the meal is confirmed,
     // as on the eat page.
@@ -312,7 +287,6 @@ void main() {
 
     expect(results, isEmpty);
     expect(_inRow('Oats', _invalidAmount), findsOneWidget);
-    expect(_rulerValue(tester), 500);
 
     await _tap(tester, find.byKey(EatCombineSection.amountKey('oats')));
     await _type(tester, '137');

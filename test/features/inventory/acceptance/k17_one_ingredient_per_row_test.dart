@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_ruler.dart';
 
 import 'meal_edit_harness.dart';
 
 // Source: K17 in lib/features/inventory/CRITERIA.md (issue #903, bug 1).
+// Changed 2026-12-26 (#1062): the ruler is gone; the field of K153 takes
+// its place.
 // Common setup: the rows "100 g Mehl" and "50 g Mehl" of a recipe, cooked
 // into a meal of 4 Portionen, both filled from the one Vorrat item "Mehl"
 // that held 200 g.
@@ -23,19 +23,20 @@ Future<void> _expectTwoIngredients(WidgetTester tester) async {
       findsOneWidget,
       reason: 'ingredient $index has its x',
     );
-    // ... and its own ruler.
-    await openRuler(tester, index);
+    // ... and its own amount (K153: the field under the row).
+    await openAmountField(tester, index);
     expect(
-      find.byKey(EatRuler.sliderKey),
+      amountFieldOfRow(index),
       findsOneWidget,
-      reason: 'ingredient $index has its ruler',
+      reason: 'ingredient $index has its own amount field',
     );
+    expect(amountFieldText(tester, index), index == 0 ? '100' : '50');
   }
 }
 
 void main() {
   testWidgets('K17: both rows filled while cooking: two ingredients "Mehl", '
-      '100 g and 50 g, each with its ruler and x', (tester) async {
+      '100 g and 50 g, each with its own amount and x', (tester) async {
     await pumpMealEdit(
       tester,
       items: [flour('mehl', 200)],

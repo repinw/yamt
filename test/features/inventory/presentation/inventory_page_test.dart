@@ -39,7 +39,6 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_item_
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_detail_sections.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_portions_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_table.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ruler.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_home_shell_top_chrome.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/inventory_entry_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/inventory_selection_catalog_sliver.dart';
@@ -1156,10 +1155,14 @@ void main() {
     expect(find.byKey(EatMealTable.tableKey), findsOneWidget);
 
     await _tapVisible(tester, find.text('Rice'));
-    await tester.drag(find.byKey(EatRuler.sliderKey), const Offset(-200, 0));
+    await tester.enterText(
+      find.byKey(EatCombineSection.amountFieldKey('c')),
+      '150',
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('100 g'), findsOneWidget);
+    expect(find.text('150 g'), findsOneWidget);
   });
 
   testWidgets('item hub starts a meal from its item card', (tester) async {

@@ -1,8 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'combine_harness.dart';
 import 'eat_dock_handles.dart';
 import 'eat_dock_harness.dart';
+import 'meal_edit_harness.dart';
 
 // Source: K149 in lib/features/inventory/CRITERIA.md, section "Essen-Seite:
 // Menge sofort offen, ohne Regler" (#1062).
@@ -60,5 +62,39 @@ void main() {
     _expectNoRuler(tester);
     expect(find.textContaining('Gewicht pro Stück'), findsNothing);
     expect(find.textContaining('Stückgröße'), findsNothing);
+  });
+
+  // Changed 2026-12-26 (#1062): no page of the app has an amount ruler.
+  testWidgets('K149: Kombinieren has no ruler, also with a row open', (
+    tester,
+  ) async {
+    await pumpCombine(tester);
+    await combineTap(
+      tester,
+      find.descendant(of: combineRow('linsen'), matching: find.text('Linsen')),
+    );
+
+    expect(combineField('linsen'), findsOneWidget, reason: 'the field opens');
+    expect(find.byType(Slider), findsNothing, reason: 'no amount ruler');
+    expect(find.byKey(const Key('eat_page_amount_slider')), findsNothing);
+  });
+
+  testWidgets('K149: the meal editor has no ruler, also with a row open', (
+    tester,
+  ) async {
+    await pumpMealEdit(
+      tester,
+      items: [flour('mehl', 200)],
+      rows: [
+        (name: 'Mehl', grams: 100, from: ['mehl']),
+        (name: 'Mehl', grams: 50, from: ['mehl']),
+      ],
+    );
+    await openEditor(tester);
+    await openAmountField(tester, 0);
+
+    expect(amountFieldOfRow(0), findsOneWidget, reason: 'the field opens');
+    expect(find.byType(Slider), findsNothing, reason: 'no amount ruler');
+    expect(find.byKey(const Key('eat_page_amount_slider')), findsNothing);
   });
 }

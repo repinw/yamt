@@ -27,8 +27,8 @@ void main() {
         '50 g, no open row', (tester) async {
       final app = await _pump(tester);
       await openEditor(tester);
-      await openRuler(tester, 0);
-      await moveRuler(tester, 120);
+      await openAmountField(tester, 0);
+      await typeAmount(tester, 0, '120');
 
       await saveEditor(tester);
 
@@ -91,8 +91,8 @@ void main() {
         'save works, 0 g left', (tester) async {
       final app = await _pump(tester);
       await openEditor(tester);
-      await openRuler(tester, 0);
-      await moveRuler(tester, 150);
+      await openAmountField(tester, 0);
+      await typeAmount(tester, 0, '150');
 
       await saveEditor(tester);
 
@@ -101,20 +101,21 @@ void main() {
     });
 
     testWidgets('K20: 100 g one to 151 g or more: not reachable, the two '
-        'together stay at 200 g', (tester) async {
+        'together stay at 200 g at most', (tester) async {
       final app = await _pump(tester);
       await openEditor(tester);
-      await openRuler(tester, 0);
+      await openAmountField(tester, 0);
 
-      expect(openRulerMax(tester), lessThanOrEqualTo(150));
-      await moveRuler(tester, 151);
-      await moveRuler(tester, 200);
-
-      expect(amountInRow(0, '150 g'), findsOneWidget);
+      // K155: a number the food cannot take leaves the amount before typing.
+      await typeAmount(tester, 0, '151');
+      expect(amountInRow(0, '100 g'), findsOneWidget);
+      await typeAmount(tester, 0, '200');
+      expect(amountInRow(0, '100 g'), findsOneWidget);
       expect(amountInRow(1, '50 g'), findsOneWidget);
+
       await saveEditor(tester);
-      expect(storedIngredients(app), ['150 g Mehl', '50 g Mehl']);
-      expect(app.stock('mehl'), 0);
+      expect(storedIngredients(app), ['100 g Mehl', '50 g Mehl']);
+      expect(app.stock('mehl'), 50);
     });
 
     testWidgets('K20: 50 g one removed, then 100 g one to 200 g: allowed, the '
@@ -122,9 +123,9 @@ void main() {
       final app = await _pump(tester);
       await openEditor(tester);
       await removeEditorRow(tester, 1);
-      await openRuler(tester, 0);
+      await openAmountField(tester, 0);
 
-      await moveRuler(tester, 200);
+      await typeAmount(tester, 0, '200');
 
       expect(amountInRow(0, '200 g'), findsOneWidget);
       await saveEditor(tester);
@@ -139,11 +140,11 @@ void main() {
         '200 g together', (tester) async {
       final app = await _pump(tester);
       await openEditor(tester);
-      await openRuler(tester, 0);
-      await moveRuler(tester, 50);
-      await openRuler(tester, 1);
+      await openAmountField(tester, 0);
+      await typeAmount(tester, 0, '50');
+      await openAmountField(tester, 1);
 
-      await moveRuler(tester, 150);
+      await typeAmount(tester, 1, '150');
 
       expect(amountInRow(0, '50 g'), findsOneWidget);
       expect(amountInRow(1, '150 g'), findsOneWidget);
