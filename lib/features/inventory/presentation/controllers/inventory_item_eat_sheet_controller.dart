@@ -96,14 +96,20 @@ class InventoryItemEatSheetController
     state = withAmount(state, amount, inPieces: inPieces);
   }
 
-  /// Sets the amount in the unit of the food to what [text] says.
+  /// Sets the amount in the unit of the food to what [text] says, typed into
+  /// the food's row in a meal. It counts whole: the meal shows no inedible
+  /// part, so one kept from the eat page would block the meal unseen.
   void setAmountText(String text) {
     state = state.copyWith(
       portion: () => null,
       numberText: text,
       didEditAmount: true,
+      inedibleAmountText: '',
+      isInedibleExpanded: false,
       errors: _without(const {
         InventoryItemEatSheetError.invalidInventoryAmount,
+        InventoryItemEatSheetError.invalidInedibleAmount,
+        InventoryItemEatSheetError.inedibleTooLarge,
       }),
     );
   }
