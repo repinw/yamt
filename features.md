@@ -921,7 +921,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   deletes the row from the meal; a meal keeps at least one ingredient or
   open row. "Rückgängig" after saving puts the meal back with its
   ingredients, rows and stock. Once portions are eaten, only name and
-  picture change.
+  picture change. A combined meal that was never weighed weighs the sum of
+  its ingredients, also after editing, after the x and after "Zeile
+  füllen"; a weighed one keeps its weight.
 - Global food item matching and serving suggestions for future adds.
 
 ## Receipt Scanner And Review

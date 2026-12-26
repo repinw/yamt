@@ -574,7 +574,10 @@ already documented as a reusable presentation surface.
   the first portion is gone. Sheets, the Kochbuch, the diary picker, plan
   accept and the commit store ask it instead of combining the meal's flags.
   `withPortionsTaken` is the one portion change: eating, throwing away and
-  taking portions back all go through it. `withWeightLeft` is the one
+  taking portions back all go through it. `ingredientsGrams` (the sum of a
+  combined meal's ingredients) and `hasIngredientsSumWeight` (the weight is
+  only that sum, so `withComponents` recomputes it when the foods change)
+  live here too. `withWeightLeft` is the one
   change of the meal's weight after "Gekocht": the grams of food left with
   the portions left when the cook weighed (the weight dialog's meal, so an
   eat in between does not move them), and the whole meal scaled from them;
