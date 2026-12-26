@@ -91,9 +91,6 @@ class InventoryItemEatSheetController
   /// Counts the unit itself; the amount stays.
   void pickUnit() => state = withUnit(state);
 
-  /// Sets the whole amount a ruler points at.
-  void pickRulerAmount(double amount) => pickAmount(amount.roundToDouble());
-
   /// Sets the amount to [amount] of the unit, or to that many pieces.
   void pickAmount(double amount, {bool inPieces = false}) {
     state = withAmount(state, amount, inPieces: inPieces);

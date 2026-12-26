@@ -8,12 +8,6 @@ import 'package:yamt/features/inventory/domain/inventory_item_eat_calculator.dar
 /// set to the eaten amount afterwards, so any amount may be eaten.
 const _openStockLimit = 1000000;
 
-/// Ruler range for grams and milliliters without a package size.
-const _weightRulerRange = 1000;
-
-/// Ruler range for pieces without a package size.
-const _pieceRulerRange = 10;
-
 /// Calculator for eating a newly picked [item] without a stock limit.
 ///
 /// A gram or milliliter unit is kept even when the product has no package
@@ -35,7 +29,7 @@ InventoryItemEatCalculator openStockEatCalculator(InventoryItem item) {
         amountScale: scale,
       ),
       maxAmount: _openStockLimit,
-      rulerMaxAmount: math.max(stock, _weightRulerRange * scale),
+      hasOpenStock: true,
       // Without a package size the stock counts pieces, not a package.
       packageAmount: stock > 0 && item.usesAmountProgress ? stock : null,
     );
@@ -47,13 +41,13 @@ InventoryItemEatCalculator openStockEatCalculator(InventoryItem item) {
         currentAmount: _openStockLimit,
       ),
       maxAmount: _openStockLimit,
-      rulerMaxAmount: math.max(stock, _pieceRulerRange * item.amountScale),
+      hasOpenStock: true,
     );
   }
   return InventoryItemEatCalculator(
     item: item.copyWith(quantity: _openStockLimit),
     maxAmount: _openStockLimit,
-    rulerMaxAmount: math.max(stock, _pieceRulerRange),
+    hasOpenStock: true,
   );
 }
 

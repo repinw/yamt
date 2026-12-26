@@ -1,5 +1,5 @@
-/// Sizes of the food label look: thick outlines, label rules, the ruler
-/// slider and the tilted image tile.
+/// Sizes of the food label look: thick outlines, label rules and the tilted
+/// image tile.
 abstract final class AppFoodLabel {
   /// Edge length of the tilted image tile.
   static const double imageTile = 76;
@@ -10,9 +10,6 @@ abstract final class AppFoodLabel {
   /// Icon inside the image tile when there is no image, as a share of the
   /// tile edge.
   static const double imageFallbackIconShare = 40 / imageTile;
-
-  /// Step of the amount ruler of a food in a meal.
-  static const double mealRulerStep = 5;
 
   /// Width of the picture piece in the head of an eat page.
   static const double headPicture = 112;
@@ -91,19 +88,7 @@ abstract final class AppFoodLabel {
   /// Gap between the per-100 and the eaten column of the nutrition label.
   static const double labelColumnGap = 8;
 
-  /// Height of the tick band of the ruler.
-  static const double rulerTicks = 26;
-
-  /// Number of tick gaps on the ruler.
-  static const int rulerTickCount = 18;
-
-  /// Every n-th tick is a long one.
-  static const int rulerLongTickEvery = 3;
-
-  /// Width of the notch that shows a mark on the ruler.
-  static const double rulerMarkTick = 3;
-
-  /// Height of a round choice chip, such as a ruler mark.
+  /// Height of a round choice chip.
   static const double chip = 34;
 
   /// Width of a small number field inside a line of text.
@@ -120,12 +105,6 @@ abstract final class AppFoodLabel {
 
   /// Letter spacing of the brand line.
   static const double brandTracking = 1.6;
-
-  /// Opacity of the slider's touch halo.
-  static const double sliderOverlayAlpha = 0.24;
-
-  /// Height of the slider track.
-  static const double sliderTrack = 4;
 
   /// Length of one dash of a dashed line.
   static const double dash = 6;
