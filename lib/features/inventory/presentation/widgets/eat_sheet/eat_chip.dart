@@ -3,9 +3,9 @@ import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 
-/// Small round choice of the eat page, such as a ruler mark or a piece
-/// size: a pill on the tile surface, filled with ink when selected. The tap
-/// target reaches 48 pixels around the visible pill.
+/// Small round choice of the eat page, such as a piece size: a pill on the tile
+/// surface, filled with ink when selected. The tap target reaches 48 pixels
+/// around the visible pill.
 class EatChip extends StatelessWidget {
   /// Creates the chip.
   const new({

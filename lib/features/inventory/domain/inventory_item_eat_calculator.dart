@@ -7,14 +7,12 @@ import 'package:yamt/features/inventory/domain/inventory_item_eat_policy.dart';
 class InventoryItemEatCalculator {
   /// Creates the calculator for [item] with at most [maxAmount] to eat.
   ///
-  /// [rulerMaxAmount] sets the range of the amount ruler when it differs
-  /// from [maxAmount], which marks a stock without a real limit.
-  /// [packageAmount] is the size of one package when whole packages can be
-  /// picked.
+  /// [hasOpenStock] marks a stock without a real limit. [packageAmount] is the
+  /// size of one package when whole packages can be picked.
   const new({
     required this.item,
     required this.maxAmount,
-    this.rulerMaxAmount,
+    this.hasOpenStock = false,
     this.packageAmount,
   });
 
@@ -24,24 +22,18 @@ class InventoryItemEatCalculator {
   /// Maximum inventory amount that may be eaten.
   final int maxAmount;
 
-  /// Range of the amount ruler for a stock without a real limit.
-  final int? rulerMaxAmount;
+  /// Whether the stock does not limit the amount, as for a newly picked
+  /// product whose stock is set to the eaten amount afterwards.
+  final bool hasOpenStock;
 
   /// Size of one package in inventory units, or null when whole packages
   /// cannot be picked.
   final int? packageAmount;
 
-  /// Whether the stock does not limit the amount, as for a newly picked
-  /// product whose stock is set to the eaten amount afterwards.
-  bool get hasOpenStock => rulerMaxAmount != null;
-
   /// Whether the eat page counts the stock in pieces. A newly picked food
   /// without any unit is not: it is eaten in grams or milliliters.
   bool get countsPieces =>
       fixedCalorieUnit == null && !(hasOpenStock && item.amountUnit == null);
-
-  /// Largest value of the amount ruler, in inventory units.
-  int get rulerMax => rulerMaxAmount ?? maxAmount;
 
   /// Whether a non-edible amount, such as a peel, can reduce calories for
   /// this item: only a food measured in grams has one.

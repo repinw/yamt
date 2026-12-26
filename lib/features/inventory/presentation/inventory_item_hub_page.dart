@@ -157,7 +157,7 @@ class _InventoryItemHubPageState extends ConsumerState<InventoryItemHubPage> {
             picks: picks,
             includesHub: includesHub,
           );
-    final hasMealRuler = inventoryItemUsesFixedCalorieUnit(_item);
+    final hasRowField = inventoryItemUsesFixedCalorieUnit(_item);
     final aiFood = meal == null && _item.productSnapshot.aiEstimate != null;
     return InventoryItemEatSheetBody(
       // A new item starts a new eat page, see [_takeItem].
@@ -192,8 +192,8 @@ class _InventoryItemHubPageState extends ConsumerState<InventoryItemHubPage> {
             )
           : null,
       offersPlanDays: true,
-      // In a meal the hub item's row carries its ruler.
-      showAmount: meal == null || (includesHub && !hasMealRuler),
+      // In a meal the hub item's row carries its amount field.
+      showAmount: meal == null || (includesHub && !hasRowField),
       showsInedibleLink: false,
       onCompleteValues: picks.isEmpty
           ? () => _run(InventoryItemHubAction.edit)
