@@ -3,6 +3,7 @@ import 'package:meta/meta.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/inventory/application/inventory_combined_eat_service.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_policy.dart';
+import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_result.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_meal_food_pick.dart';
 
 part 'prepared_meal_selection_controller.g.dart';
@@ -16,6 +17,7 @@ class PreparedMealSelectionState {
     this.bindRequestToken = 0,
     this.anchorItemId,
     this.catalogFoods = const <InventoryMealFoodPick>[],
+    this.amounts = const <String, InventoryEnteredAmount>{},
   });
 
   /// The selected item ids.
@@ -31,6 +33,10 @@ class PreparedMealSelectionState {
   /// Foods found in the catalog that join the meal next to the selected
   /// stock items.
   final List<InventoryMealFoodPick> catalogFoods;
+
+  /// The amounts entered for selected stock items before the selection,
+  /// which their meal starts with again.
+  final Map<String, InventoryEnteredAmount> amounts;
 
   /// Whether selection mode.
   bool get isSelectionMode =>
@@ -48,12 +54,14 @@ class PreparedMealSelectionState {
     Set<String>? selectedItemIds,
     int? bindRequestToken,
     List<InventoryMealFoodPick>? catalogFoods,
+    Map<String, InventoryEnteredAmount>? amounts,
   }) {
     return PreparedMealSelectionState(
       selectedItemIds: selectedItemIds ?? this.selectedItemIds,
       bindRequestToken: bindRequestToken ?? this.bindRequestToken,
       anchorItemId: anchorItemId,
       catalogFoods: catalogFoods ?? this.catalogFoods,
+      amounts: amounts ?? this.amounts,
     );
   }
 
@@ -70,6 +78,10 @@ class PreparedMealSelectionState {
             const ListEquality<InventoryMealFoodPick>().equals(
               other.catalogFoods,
               catalogFoods,
+            ) &&
+            const MapEquality<String, InventoryEnteredAmount>().equals(
+              other.amounts,
+              amounts,
             );
   }
 
@@ -80,6 +92,7 @@ class PreparedMealSelectionState {
       bindRequestToken,
       anchorItemId,
       const ListEquality<InventoryMealFoodPick>().hash(catalogFoods),
+      const MapEquality<String, InventoryEnteredAmount>().hash(amounts),
     );
   }
 }
@@ -106,17 +119,20 @@ class PreparedMealSelectionController
   }
 
   /// Starts the selection from the eat page of [anchorItemId] with the foods
-  /// of its meal: the stock items [itemIds] and the [catalogFoods] (#654).
+  /// of its meal: the stock items [itemIds], with the [amounts] entered for
+  /// them, and the [catalogFoods] (#654).
   void startFrom({
     required String anchorItemId,
     required Set<String> itemIds,
     List<InventoryMealFoodPick> catalogFoods = const <InventoryMealFoodPick>[],
+    Map<String, InventoryEnteredAmount> amounts = const {},
   }) {
     state = PreparedMealSelectionState(
       selectedItemIds: itemIds,
       bindRequestToken: state.bindRequestToken,
       anchorItemId: anchorItemId,
       catalogFoods: catalogFoods,
+      amounts: amounts,
     );
   }
 
@@ -155,10 +171,13 @@ class PreparedMealSelectionController
       return;
     }
     final nextSelection = Set<String>.from(state.selectedItemIds);
+    var amounts = state.amounts;
     if (!nextSelection.add(trimmedItemId)) {
       nextSelection.remove(trimmedItemId);
+      // A deselected food forgets its amount.
+      amounts = {...amounts}..remove(trimmedItemId);
     }
-    state = state.copyWith(selectedItemIds: nextSelection);
+    state = state.copyWith(selectedItemIds: nextSelection, amounts: amounts);
   }
 
   /// Clear selection.
@@ -179,6 +198,7 @@ class PreparedMealSelectionController
       bindRequestToken: state.bindRequestToken,
       anchorItemId: previous.anchorItemId,
       catalogFoods: previous.catalogFoods,
+      amounts: previous.amounts,
     );
   }
 

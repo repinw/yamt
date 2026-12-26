@@ -9,6 +9,7 @@ import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_policy.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_combine_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_controller.dart';
+import 'package:yamt/features/inventory/presentation/inventory_combine_pick_flow.dart';
 import 'package:yamt/features/inventory/presentation/models/eat_hub_meal_nutrition.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_eat_sheet_result.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_action.dart';
@@ -25,13 +26,6 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory
 import 'package:yamt/features/shoppinglist/application/shopping_list_operations.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Runs a hub action on top of the hub and returns whether it changed the
-/// item. A changed item closes the hub, except after a shopping list add.
-typedef InventoryItemHubActionRunner = Future<bool> Function(
-  BuildContext hubContext,
-  InventoryItemHubAction,
-);
-
 /// Item hub: the eat page of a stock item plus the item's own actions.
 ///
 /// Pops with an [InventoryItemHubResult]: the entered amount, or a meal of
@@ -45,6 +39,7 @@ class InventoryItemHubPage extends ConsumerStatefulWidget {
     required this.onAction,
     this.initialPicks = const <InventoryItem>[],
     this.initialFoods = const <InventoryMealFoodPick>[],
+    this.initialAmounts = const <String, InventoryEnteredAmount>{},
     super.key,
   });
 
@@ -57,6 +52,9 @@ class InventoryItemHubPage extends ConsumerStatefulWidget {
   /// Foods found in the catalog that join the meal on open, with their
   /// entered amounts.
   final List<InventoryMealFoodPick> initialFoods;
+
+  /// The amounts entered before for the stock item and [initialPicks].
+  final Map<String, InventoryEnteredAmount> initialAmounts;
 
   /// Runs a picked action.
   final InventoryItemHubActionRunner onAction;
@@ -84,19 +82,17 @@ class _InventoryItemHubPageState extends ConsumerState<InventoryItemHubPage> {
   @override
   void initState() {
     super.initState();
-    if (widget.initialPicks.isEmpty && widget.initialFoods.isEmpty) {
-      return;
-    }
     // Riverpod refuses changes while the first frame builds.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      final combine = ref.read(
-        inventoryItemCombineControllerProvider(_item.id).notifier,
+      InventoryCombinePickFlow.resume(
+        ref: ref,
+        item: _item,
+        names: eatPortionNames(AppLocalizations.of(context)!),
+        picks: widget.initialPicks,
+        foods: widget.initialFoods,
+        entered: widget.initialAmounts,
       );
-      widget.initialPicks.forEach(combine.addWithDefaultAmount);
-      for (final (:result, :request) in widget.initialFoods) {
-        combine.add(result.item, request, searchResult: result);
-      }
     });
   }
 

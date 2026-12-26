@@ -3,6 +3,7 @@ import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dar
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
+import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_state.dart';
 
 /// A food picked to log together with the hub's item.
 ///
@@ -14,6 +15,13 @@ typedef InventoryCombinePick = ({
   InventoryItemEatRequest request,
   CalorieEntryBundleComponent component,
   InventoryReceiptManualProductResult? searchResult,
+});
+
+/// What was entered for a food of a meal that goes on in the selection mode:
+/// the whole input of the hub item's page, or the amount of a row.
+typedef InventoryEnteredAmount = ({
+  InventoryItemEatSheetState? input,
+  InventoryItemEatRequest? request,
 });
 
 /// What the item hub closed with.
@@ -62,7 +70,10 @@ final class InventoryItemHubMeal extends InventoryItemHubResult {
 @immutable
 final class InventoryItemHubCombine extends InventoryItemHubResult {
   /// Creates the result.
-  const new({required this.picks, required this.includesItem});
+  const new({required this.picks, required this.includesItem, this.input});
+
+  /// What the page of the hub's item had entered, if it stays in the meal.
+  final InventoryItemEatSheetState? input;
 
   /// The foods already picked on the hub.
   final List<InventoryCombinePick> picks;
