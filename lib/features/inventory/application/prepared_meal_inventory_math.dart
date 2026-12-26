@@ -237,21 +237,21 @@ InventoryItem _buildRestoredSnapshotItem({
   return sourceItem.copyWith(quantity: amountToRestore);
 }
 
+/// [item] with the share back. It keeps its own values; only its stock grows.
 InventoryItem _restoreInventoryItemAmount({
   required InventoryItem item,
   required InventoryItem sourceItem,
   required int amountToRestore,
 }) {
-  if (sourceItem.usesAmountProgress) {
-    final nextCurrentAmount = item.currentAmount + amountToRestore;
-    return item.copyWith(
-      currentAmount: nextCurrentAmount,
-      quantity: sourceItem.quantityForAmount(nextCurrentAmount),
-      nutrition: sourceItem.nutrition,
-    );
+  // [amountToRestore] counts as [sourceItem] did when the meal took it.
+  if (!sourceItem.usesAmountProgress) {
+    return item.copyWith(quantity: item.quantity + amountToRestore);
   }
+  final nextCurrentAmount = item.currentAmount + amountToRestore;
+  // An item that no longer counts an amount has no packages to derive from it.
+  final packages = item.usesAmountProgress ? item : sourceItem;
   return item.copyWith(
-    quantity: item.quantity + amountToRestore,
-    nutrition: sourceItem.nutrition,
+    currentAmount: nextCurrentAmount,
+    quantity: packages.quantityForAmount(nextCurrentAmount),
   );
 }
