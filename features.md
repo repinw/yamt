@@ -782,7 +782,10 @@ and feature description docs. This is product-facing; architecture rules stay in
   anderem Lebensmittel kombinieren" in the Item card and "+ Lebensmittel
   hinzufügen" under the meal's rows close the hub, and the Vorrat continues
   the meal in its selection mode with the hub's item and the foods picked so
-  far already selected. Amounts entered on the hub are not kept. In the
+  far already selected. Amounts entered on the eat page or in Kombinieren
+  are kept on the way through the selection; a food deselected, or the end
+  of the selection, drops its amount, and so does an amount above the
+  stock, which gives the default. In the
   selection mode the Vorrat search field still filters the list, and a row
   below it ("„Reis“ im Katalog suchen") searches the catalog for the typed
   text; a food found there joins the selection with the amount entered on
@@ -792,11 +795,12 @@ and feature description docs. This is product-facing; architecture rules stay in
   and stock, counted in grams or milliliters, join the meal; others stay
   out with "Dieses Lebensmittel hat keine Nährwerte zum Zusammenrechnen."
   The search text is cleared when the selection ends. Stock items
-  join with 100 g or ml; tapping a food's row opens a "Menge" field and a
-  ruler for its amount, which follow each other. Tapping the amount itself
-  opens them with the field ready to type, such as 137 g. A picked food
-  refuses a typed amount that is no number or more than its stock ("Bitte
-  gültige Zahlen eingeben.") and keeps its amount; the hub item's own row
+  join with 100 g or ml. There is no ruler: a tap on a food's row or its
+  amount opens one number field with the number selected, so typing
+  replaces it, such as 137 g. A picked food refuses a typed amount that is
+  no number or more than its stock ("Bitte gültige Zahlen eingeben.") and
+  goes back to its amount from when the field opened; an empty field does
+  the same. The typed text stays. The hub item's own row
   checks its amount like its eat page when the meal is confirmed.
   The hub then shows all foods' images side by side in its header (the rows
   carry no images), the meal name, and one
@@ -897,11 +901,17 @@ and feature description docs. This is product-facing; architecture rules stay in
   If the row cannot be filled, the added food is removed again.
 - Editing a meal opens the meal editor, drawn like the eat page: picture
   (tap for camera, gallery or remove) and name, one row per ingredient with
-  a ruler for its amount and a remove button, the open and ignored rows,
+  an amount and a remove button, the open and ignored rows,
   "+ Lebensmittel hinzufügen" (stock foods only, 100 g or ml each), the
   portions and the nutrition label of the edited meal (minimums as on the
   item hub). Two ingredients from the same Vorrat item stay two separate
-  rows, each with its own amount and x. Removing an
+  rows, each with its own amount and x. There is no ruler: a tap on a row
+  or its amount opens one number field with the number selected, and the
+  row and the totals follow what is typed. A wrong or empty entry returns
+  the food to its amount from when the field opened and says "Bitte gültige
+  Zahlen eingeben."; more than there is says "Nur noch 150 g da." (with the
+  real amount). The typed text stays. Pieces show as pieces ("1 Stk"), and
+  a tap on them opens no field. Removing an
   ingredient only takes its food out, like its x on the detail page: the
   ingredient comes back as an open row. Saving never fills an open row by
   itself, neither with a food added through "+ Lebensmittel hinzufügen" nor
@@ -1500,7 +1510,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   meal's detail page for open rows, as the Kochbuch's "Offen" cards do.
   Saving a diary entry for a meal in the pot fails as well. Once no row is
   open, the meal can be planned from its detail page as a share of the pot
-  (the ruler counts in "Topf"; the whole pot is 1). Accepting such a plan
+  (the amount counts in "Topf"; the whole pot is 1). Accepting such a plan
   after "Gekocht" eats the same share of the cooked portions; before
   "Gekocht" the check button says to mark the meal as cooked first.
 - The eat page of a meal weighed in its pot at "Gekocht" has a "Topf auf der
@@ -1518,8 +1528,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   the meal's energy, fat, carbs and protein per 100 g of what is left, also
   after a weighing on the page. A meal not weighed after cooking has no such
   column: cooking changes the weight, so the raw ingredients' weights would
-  give wrong values. For a pot meal the largest ruler mark is "Rest" (accent
-  when picked): it takes everything in the pot, the header says "Rest", and
+  give wrong values. For a pot meal the last row of the portion list is
+  "Rest": it takes everything in the pot, the header says "Rest", and
   a note says the sum is right without a scale.
 - A card under "Offen" says "Im Topf seit …" (with "· N Zeilen offen" when
   rows are open) and "Weiter" opens the "Gekocht" page; the time becomes the

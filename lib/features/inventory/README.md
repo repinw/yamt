@@ -491,8 +491,11 @@ already documented as a reusable presentation surface.
   portion list (`EatDockPortionField`, last row "+ Neue Portion" or, for a cooked meal, "Anders teilen", with
   `EatDockNewPortion`), the optional bin, and the main button. The diary's
   entry and plan pages build their own and take their portions from
-  `domain/eat_portion.dart` (`EatPortion`). The eat page has no amount ruler; `EatRuler` with `EatRulerMark` stays only for the
-  rows of a combined meal and the meal editor.
+  `domain/eat_portion.dart` (`EatPortion`). There is no amount ruler anywhere: the rows of a combined meal
+  and of the meal editor open `eat_row_amount_field.dart`, one number field.
+  The Vorrat selection keeps the amounts entered before Kombinieren
+  (`InventoryCombinePickFlow`, the selection state) and drops them for a
+  deselected food or at the end of the selection.
 - `presentation/widgets/eat_sheet/`: `InventoryItemEatSheetBody` (the eat
   page for one item, with header overrides, a custom second action, an
   optional trash button ("Aussortieren": the amount only, no reason), and a selection callback),
