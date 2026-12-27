@@ -24,6 +24,9 @@ StatefulShellRoute buildHomeShellRoute() {
               header: const ReceiptDraftResumeHint(),
               openMealId:
                   state.uri.queryParameters[AppRoutes.homeInventoryMealParam],
+              openedAfterCooking: state.uri.queryParameters.containsKey(
+                AppRoutes.homeInventoryAfterCookingParam,
+              ),
             ),
           ),
         ],

@@ -18,8 +18,9 @@ typedef AppHintAction = ({String label, VoidCallback onPressed});
 /// A hint at the top of a page: an icon column on the left, the text on its
 /// right, and up to two buttons in a wrapping row below the text.
 ///
-/// The first button is the main action, the second is tonal. While [busy] a
-/// spinner stands in the place of the icon.
+/// The first button is the main action, the second is tonal; with
+/// [quietActions] both are tonal. While [busy] a spinner stands in the place
+/// of the icon.
 class AppHintCard extends StatelessWidget {
   /// Creates a hint with [text].
   const new({
@@ -28,6 +29,8 @@ class AppHintCard extends StatelessWidget {
     this.tone = AppHintTone.info,
     this.busy = false,
     this.actions = const [],
+    this.actionKeys = const [],
+    this.quietActions = false,
     super.key,
   });
 
@@ -59,6 +62,14 @@ class AppHintCard extends StatelessWidget {
   /// The buttons, at most two.
   final List<AppHintAction> actions;
 
+  /// Keys of the buttons in the order of [actions]. A button without one has
+  /// [actionKey].
+  final List<Key> actionKeys;
+
+  /// Whether the first button is tonal too, so no button competes with the
+  /// main button of the page.
+  final bool quietActions;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -69,6 +80,8 @@ class AppHintCard extends StatelessWidget {
       isError: isError,
       busy: busy,
       actions: actions,
+      actionKeys: actionKeys,
+      quietActions: quietActions,
     );
     if (!isError) {
       return AppCard(child: body);
@@ -90,6 +103,8 @@ class _HintBody extends StatelessWidget {
     required this.isError,
     required this.busy,
     required this.actions,
+    required this.actionKeys,
+    required this.quietActions,
   });
 
   final String text;
@@ -97,6 +112,8 @@ class _HintBody extends StatelessWidget {
   final bool isError;
   final bool busy;
   final List<AppHintAction> actions;
+  final List<Key> actionKeys;
+  final bool quietActions;
 
   @override
   Widget build(BuildContext context) {
@@ -147,9 +164,12 @@ class _HintBody extends StatelessWidget {
                   children: [
                     for (var i = 0; i < actions.length; i++)
                       _HintButton(
-                        index: i,
+                        buttonKey:
+                            actionKeys.elementAtOrNull(i) ??
+                            AppHintCard.actionKey(i),
                         action: actions[i],
                         isError: isError,
+                        isTonal: i > 0 || quietActions,
                       ),
                   ],
                 ),
@@ -163,28 +183,30 @@ class _HintBody extends StatelessWidget {
 
 class _HintButton extends StatelessWidget {
   const new({
-    required this.index,
+    required this.buttonKey,
     required this.action,
     required this.isError,
+    required this.isTonal,
   });
 
-  final int index;
+  final Key buttonKey;
   final AppHintAction action;
   final bool isError;
+  final bool isTonal;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final label = Text(action.label);
-    if (index > 0) {
+    if (isTonal) {
       return FilledButton.tonal(
-        key: AppHintCard.actionKey(index),
+        key: buttonKey,
         onPressed: action.onPressed,
         child: label,
       );
     }
     return FilledButton(
-      key: AppHintCard.actionKey(index),
+      key: buttonKey,
       onPressed: action.onPressed,
       style: isError
           ? FilledButton.styleFrom(

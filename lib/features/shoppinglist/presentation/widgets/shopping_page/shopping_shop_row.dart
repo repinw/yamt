@@ -2,11 +2,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_shopping_constants.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_flights.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_line_cut.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_picture.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_picture_spot.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_syllable_name.dart';
@@ -128,7 +128,7 @@ class ShoppingShopRow extends StatelessWidget {
   /// name would have to break there.
   double? _nameWidth(BuildContext context, double width, TextStyle? style) {
     final theme = Theme.of(context);
-    final amountMeasure = shoppingMeasure(
+    final amountMeasure = lineMeasure(
       context,
       context.graphitRegularNumberOn(
         theme.textTheme.titleLarge?.copyWith(
@@ -138,7 +138,7 @@ class ShoppingShopRow extends StatelessWidget {
     );
     final left = width - amountMeasure.width(amount) - AppSpacing.md;
     amountMeasure.dispose();
-    final nameMeasure = shoppingMeasure(context, style);
+    final nameMeasure = lineMeasure(context, style);
     final fits = item.name
         .split(' ')
         .every((word) => nameMeasure.width(word) <= left);

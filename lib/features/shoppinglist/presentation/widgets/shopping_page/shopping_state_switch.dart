@@ -3,9 +3,9 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_shopping_constants.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_line_cut.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The switch between "Zuhause" and "Im Laden".
@@ -21,7 +21,7 @@ class ShoppingStateSwitch extends StatelessWidget {
 
   /// How high the switch is at the text size of the phone.
   static double heightOf(BuildContext context) {
-    final measure = shoppingMeasure(
+    final measure = lineMeasure(
       context,
       Theme.of(context).textTheme.labelLarge,
     );
@@ -35,7 +35,7 @@ class ShoppingStateSwitch extends StatelessWidget {
   /// How wide the switch is at the text size of the phone.
   static double widthOf(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final measure = shoppingMeasure(
+    final measure = lineMeasure(
       context,
       Theme.of(context).textTheme.labelLarge,
     );

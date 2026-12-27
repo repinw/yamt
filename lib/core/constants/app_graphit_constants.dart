@@ -165,26 +165,44 @@ abstract final class AppGraphit {
   /// the action button.
   static const double navWordGap = 4;
 
-  /// Edge length of one square in a line of stock squares, one per food.
-  static const double stockSquare = 8;
-
-  /// Most squares in a line of stock squares; longer lists show only text.
-  static const int stockSquareMaxCount = 10;
-
   /// Edge length of a letter tile that stands for one food of a meal.
   static const double letterTile = 34;
 
-  /// Width of a tile in a horizontal strip, such as a Vorlage.
-  static const double stripTileWidth = 156;
+  /// Least width of the picture with its kcal bar in a recipe row of the
+  /// Kochbuch.
+  static const double recipeRowPictureWidth = 68;
 
-  /// Width of the tile that starts a new entry at the head of a strip.
-  static const double stripStartTileWidth = 136;
+  /// Height of the picture above the kcal bar in such a row.
+  static const double recipeRowPictureHeight = 44;
 
-  /// Size of the spinner where a recipe card's estimate will stand.
-  static const double recipeCardSpinner = 12;
+  /// Height of the kcal bar in such a row.
+  static const double recipeRowBarHeight = 20;
 
-  /// Stroke of the spinner on a recipe card.
-  static const double recipeCardSpinnerStroke = 1.5;
+  /// Width of a card in a row of the Kochbuch.
+  static const double cookbookCardWidth = 264;
+
+  /// Width of such a card with large text.
+  static const double cookbookCardLargeTextWidth = 312;
+
+  /// Least width of the picture with its kcal bar at the left of such a card.
+  static const double cookbookCardPictureWidth = 100;
+
+  /// Least height of the picture above the kcal bar on such a card.
+  static const double cookbookCardPictureHeight = 82;
+
+  /// Height of the kcal bar on such a card.
+  static const double cookbookCardBarHeight = 24;
+
+  /// Least height of such a card.
+  static const double cookbookCardHeight =
+      cookbookCardPictureHeight + cookbookCardBarHeight;
+
+  /// Least room for a recipe name beside its picture; a long kcal text at
+  /// large text on a narrow phone gives way to it.
+  static const double cookbookNameMinWidth = 120;
+
+  /// Width of the tile "Neue Vorlage" at the head of the row "Vorlagen".
+  static const double cookbookNewTemplateWidth = 108;
 
   /// Smallest height of a Vorrat row.
   static const double stockRowMinHeight = 70;
@@ -211,6 +229,16 @@ abstract final class AppGraphit {
   /// Opacity of a disabled button.
   static const double disabledOpacity = 0.7;
 
+  /// How much of the shorter side of a recipe picture its ingredients take.
+  static const double recipePictureIngredientsShare = 0.75;
+
+  /// Opacity of the dark scrim at the lower edge of a photo with text on it.
+  static const double photoScrimOpacity = 0.92;
+
+  /// Opacity of the background of a button on a photo: dark enough for a
+  /// light sign to read on a white photo.
+  static const double photoButtonOpacity = 0.72;
+
   /// Height of the recipe photo at the top of the recipe page.
   static const double recipeHeroHeight = 268;
 
@@ -226,12 +254,6 @@ abstract final class AppGraphit {
 
   /// Width to height of the picture at the top of a recipe idea.
   static const double recipeIdeaPictureAspectRatio = 16 / 9;
-
-  /// Opacity of the dark scrim at the lower edge of a photo with text on it.
-  static const double photoScrimOpacity = 0.92;
-
-  /// Opacity of the background of a button on a photo.
-  static const double photoButtonOpacity = 0.5;
 
   /// Duration of a state change, such as a progress segment filling.
   static const Duration stateChange = Duration(milliseconds: 240);

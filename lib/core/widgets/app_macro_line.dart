@@ -8,15 +8,15 @@ import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Kcal with protein, carbs and fat in one line: "120 kcal · E 3 · K 12 ·
-/// F 4".
+/// Kcal with fat, carbs and protein in one line: "120 kcal · F 4 · K 12 ·
+/// E 3". Where the kcal show elsewhere, the line holds the macros only.
 ///
 /// The kcal show rounded, the macros with up to one decimal in the locale. The
 /// numbers of the three macros show in their fixed colours; the letters and
 /// the dots keep the text colour. No pill, box or border.
 ///
-/// The line wraps only between its groups, so "120 kcal", "E 3", "K 12" and
-/// "F 4" never split. A line never starts or ends with a dot: where the line
+/// The line wraps only between its groups, so "120 kcal", "F 4", "K 12" and
+/// "E 3" never split. A line never starts or ends with a dot: where the line
 /// wraps, the dot at the break does not show. A group wider than the line
 /// stands alone on its line.
 class AppMacroLine extends StatelessWidget {
@@ -26,12 +26,11 @@ class AppMacroLine extends StatelessWidget {
     required this.protein,
     required this.carbs,
     required this.fat,
-    this.kcalText,
     super.key,
   });
 
-  /// Energy in kcal.
-  final double kcal;
+  /// Energy in kcal; `null` leaves them out of the line.
+  final double? kcal;
 
   /// Protein in grams.
   final double protein;
@@ -41,10 +40,6 @@ class AppMacroLine extends StatelessWidget {
 
   /// Fat in grams.
   final double fat;
-
-  /// The kcal as text, such as "≈ 120 kcal" for an estimate; `null` for
-  /// "120 kcal".
-  final String? kcalText;
 
   @override
   Widget build(BuildContext context) {
@@ -75,15 +70,16 @@ class AppMacroLine extends StatelessWidget {
       Localizations.localeOf(context).toLanguageTag(),
     );
     final macros = [
-      (l10n.diaryDashboardMacroProteinShort, protein, accents.protein),
-      (l10n.diaryDashboardMacroCarbsShort, carbs, accents.carbs),
       (l10n.diaryDashboardMacroFatShort, fat, accents.fat),
+      (l10n.diaryDashboardMacroCarbsShort, carbs, accents.carbs),
+      (l10n.diaryDashboardMacroProteinShort, protein, accents.protein),
     ];
     return [
-      TextSpan(
-        text: keepTogether(kcalText ?? l10n.commonKcalValue(kcal.round())),
-        style: numberStyle,
-      ),
+      if (kcal case final kcal?)
+        TextSpan(
+          text: keepTogether(l10n.commonKcalValue(kcal.round())),
+          style: numberStyle,
+        ),
       for (final (letter, grams, color) in macros)
         TextSpan(
           children: [

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_shopping_constants.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_line_cut.dart';
@@ -89,7 +90,7 @@ class ShoppingTrayHeading extends StatelessWidget {
       color: colors.secondary,
       onTap: onMore,
     );
-    final measure = shoppingMeasure(context, theme.textTheme.labelLarge);
+    final measure = lineMeasure(context, theme.textTheme.labelLarge);
     final oneLine = [...labels.values, label].fold(
       AppSpacing.md * (labels.length - 1) + AppSpacing.xs,
       (width, text) => width + measure.width(text),
@@ -124,7 +125,7 @@ class ShoppingTrayHeading extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       child: LayoutBuilder(
         builder: (context, room) {
-          final measure = shoppingMeasure(context, style);
+          final measure = lineMeasure(context, style);
           final line = shoppingOneLine(
             AppLocalizations.of(context)!.shoppingTrayOkAdds(item),
             room.maxWidth,

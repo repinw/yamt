@@ -6,13 +6,22 @@ import 'package:yamt/core/utils/initial_of.dart';
 /// hairline and the muted first letter of [name], the same everywhere.
 ///
 /// It fills the space its parent gives it. A letter too large for that space
-/// gets smaller, so it is never cut.
+/// gets smaller, so it is never cut. Without [surface], the letter alone
+/// stands on the surface its parent draws.
 class AppImagePlaceholder extends StatelessWidget {
   /// Creates the placeholder for the item called [name].
-  const new({required this.name, this.fillsFrame = false, super.key});
+  const new({
+    required this.name,
+    this.surface = true,
+    this.fillsFrame = false,
+    super.key,
+  });
 
   /// The name whose first letter the placeholder shows.
   final String name;
+
+  /// Whether the placeholder draws its own surface.
+  final bool surface;
 
   /// Passed on to [AppImageSurface.fillsFrame].
   final bool fillsFrame;
@@ -20,20 +29,20 @@ class AppImagePlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return AppImageSurface(
-      fillsFrame: fillsFrame,
-      child: Center(
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            initialOf(name),
-            style: theme.textTheme.titleMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
-            ),
+    final letter = Center(
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Text(
+          initialOf(name),
+          style: theme.textTheme.titleMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
       ),
     );
+    return surface
+        ? AppImageSurface(fillsFrame: fillsFrame, child: letter)
+        : letter;
   }
 }
 

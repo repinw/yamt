@@ -32,10 +32,21 @@ abstract final class AppRoutes {
   /// page opens over it.
   static const homeInventoryMealParam = 'meal';
 
-  /// Builds the Vorrat path that opens the page of the meal [mealId].
-  static String homeInventoryMealPath(String mealId) => Uri(
+  /// Query parameter of [homeInventory] that says the meal of
+  /// [homeInventoryMealParam] was just cooked.
+  static const homeInventoryAfterCookingParam = 'cooked';
+
+  /// Builds the Vorrat path that opens the page of the meal [mealId], with
+  /// [afterCooking] right from the end of its cooking.
+  static String homeInventoryMealPath(
+    String mealId, {
+    bool afterCooking = false,
+  }) => Uri(
     path: homeInventory,
-    queryParameters: {homeInventoryMealParam: mealId},
+    queryParameters: {
+      homeInventoryMealParam: mealId,
+      if (afterCooking) homeInventoryAfterCookingParam: 'true',
+    },
   ).toString();
 
   /// Product search hub route.

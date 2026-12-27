@@ -3,7 +3,7 @@ import 'dart:math' as math;
 /// The fewest letters before and after a break.
 const _fewest = 3;
 
-/// The most lines a name is wrapped into.
+/// The most lines a name is wrapped into unless it has to show whole.
 const _maxLines = 2;
 
 final _spaces = RegExp(r'\s+');
@@ -13,7 +13,7 @@ final _onlyDashes = RegExp(r'^[-–—]+$');
 final _beforeEllipsis = RegExp(r'[\p{L}\p{M}\p{N}\)\]\}]$', unicode: true);
 
 /// Breaks words between syllables with TeX hyphenation patterns, and wraps
-/// names into two lines at those breaks.
+/// names into lines at those breaks.
 class SyllableSplitter {
   /// Creates a splitter from the break patterns of a language in TeX
   /// notation, separated by white space: the letters of a pattern with, as
@@ -42,16 +42,17 @@ class SyllableSplitter {
     required double Function(String text) measure,
   }) => measure(text) <= width ? text : _cut(text, width, measure);
 
-  /// The lines of [name], at most two, none wider than [width] unless one
-  /// part alone is, as [measure] tells the width of a text. A word that fits
-  /// on a line of its own stays whole; a broken one ends its line with a
-  /// hyphen; a name that needs more lines ends the second one in "…", after
-  /// at least one letter and no punctuation. A dash that would stand on a
-  /// line of its own falls away.
+  /// The lines of [name], at most two unless [allLines], none wider than
+  /// [width] unless one part alone is, as [measure] tells the width of a text.
+  /// A word that fits on a line of its own stays whole; a broken one ends its
+  /// line with a hyphen; a name that needs more than two lines ends the second
+  /// one in "…", after at least one letter and no punctuation. A dash that
+  /// would stand on a line of its own falls away.
   List<String> linesOf(
     String name, {
     required double width,
     required double Function(String text) measure,
+    bool allLines = false,
   }) {
     final lines = <String>[];
     var line = '';
@@ -92,7 +93,7 @@ class SyllableSplitter {
     if (!lines.every(_onlyDashes.hasMatch)) {
       lines.removeWhere(_onlyDashes.hasMatch);
     }
-    return lines.length <= _maxLines
+    return allLines || lines.length <= _maxLines
         ? lines
         : [lines.first, _cut(lines[1], width, measure)];
   }

@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/constants/app_shopping_constants.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_state_views.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_item_icons_controller.dart';
@@ -16,7 +17,6 @@ import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_pag
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_shelf_cleanup.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_flights.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_line_cut.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_page_body.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_state_switch.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -183,7 +183,7 @@ class _ShoppingListPageState extends ConsumerState<ShoppingListPage> {
     final scaler = MediaQuery.textScalerOf(context)
         .clamp(maxScaleFactor: AppShopping.barTitleMaxTextScale);
     double widthOf(String text, TextStyle? style) {
-      final measure = shoppingMeasure(context, style, textScaler: scaler);
+      final measure = lineMeasure(context, style, textScaler: scaler);
       final width = measure.width(text);
       measure.dispose();
       return width;

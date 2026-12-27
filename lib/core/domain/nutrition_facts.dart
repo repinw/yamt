@@ -18,6 +18,20 @@ class NutritionFacts {
     this.salt,
   });
 
+  /// Creates nutrition facts with the value [valueOf] gives each nutrient.
+  factory fromNutrients(double? Function(Nutrient nutrient) valueOf) =>
+      NutritionFacts(
+        kcal: valueOf(Nutrient.kcal),
+        fat: valueOf(Nutrient.fat),
+        saturatedFat: valueOf(Nutrient.saturatedFat),
+        polyunsaturatedFat: valueOf(Nutrient.polyunsaturatedFat),
+        carbs: valueOf(Nutrient.carbs),
+        sugar: valueOf(Nutrient.sugar),
+        fiber: valueOf(Nutrient.fiber),
+        protein: valueOf(Nutrient.protein),
+        salt: valueOf(Nutrient.salt),
+      );
+
   /// Energy in kcal.
   final double? kcal;
 
@@ -46,20 +60,11 @@ class NutritionFacts {
   final double? salt;
 
   /// These facts multiplied by [factor].
-  NutritionFacts scaled(double factor) {
-    double? scale(double? value) => value == null ? null : value * factor;
-    return NutritionFacts(
-      kcal: scale(kcal),
-      fat: scale(fat),
-      saturatedFat: scale(saturatedFat),
-      polyunsaturatedFat: scale(polyunsaturatedFat),
-      carbs: scale(carbs),
-      sugar: scale(sugar),
-      fiber: scale(fiber),
-      protein: scale(protein),
-      salt: scale(salt),
-    );
-  }
+  NutritionFacts scaled(double factor) =>
+      NutritionFacts.fromNutrients((nutrient) {
+        final value = nutrient.of(this);
+        return value == null ? null : value * factor;
+      });
 }
 
 /// One nutrient of [NutritionFacts].

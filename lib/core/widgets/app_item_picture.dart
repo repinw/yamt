@@ -15,7 +15,8 @@ import 'package:yamt/core/widgets/app_image_placeholder.dart';
 ///
 /// It fills the space its parent gives it and only draws: it never asks the
 /// server for an icon. It adds nothing to the semantics, because the name
-/// stands beside it.
+/// stands beside it. Without [surface], the drawing or the letter stands on
+/// the surface its parent draws, as in a picture of several items.
 class AppItemPicture extends StatelessWidget {
   /// Creates the picture of the item called [name].
   const new({
@@ -25,6 +26,7 @@ class AppItemPicture extends StatelessWidget {
     this.imageBytes,
     this.iconRadius = AppRadius.md,
     this.fillsFrame = false,
+    this.surface = true,
     super.key,
   });
 
@@ -49,6 +51,9 @@ class AppItemPicture extends StatelessWidget {
   /// corners of their own and no hairline.
   final bool fillsFrame;
 
+  /// Whether the drawing or the letter has its own surface.
+  final bool surface;
+
   /// The key of the drawing of [icon], which is there once it shows.
   static Key iconKey(String icon) => ValueKey('item-icon-$icon');
 
@@ -59,6 +64,7 @@ class AppItemPicture extends StatelessWidget {
       icon: icon,
       radius: iconRadius,
       fillsFrame: fillsFrame,
+      surface: surface,
     );
     final url = normalizeProductImageUrl(imageUrl);
     return ExcludeSemantics(
@@ -133,6 +139,7 @@ class _Drawing extends ConsumerWidget {
     required this.icon,
     required this.radius,
     required this.fillsFrame,
+    required this.surface,
   });
 
   /// A drawing of 34 in a space of 44, as in the mock.
@@ -142,10 +149,15 @@ class _Drawing extends ConsumerWidget {
   final String? icon;
   final double radius;
   final bool fillsFrame;
+  final bool surface;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final letter = AppImagePlaceholder(name: name, fillsFrame: fillsFrame);
+    final letter = AppImagePlaceholder(
+      name: name,
+      surface: surface,
+      fillsFrame: fillsFrame,
+    );
     final icon = this.icon;
     if (icon == null) return letter;
     final svg = ref.watch(itemIconDrawingsProvider).value?[icon];
@@ -155,10 +167,8 @@ class _Drawing extends ConsumerWidget {
       excludeFromSemantics: true,
       placeholderBuilder: (_) => letter,
       errorBuilder: (_, _, _) => letter,
-      imageBuilder: (_, drawing) => AppImageSurface(
-        radius: radius,
-        fillsFrame: fillsFrame,
-        child: FractionallySizedBox(
+      imageBuilder: (_, drawing) {
+        final shown = FractionallySizedBox(
           widthFactor: _share,
           heightFactor: _share,
           child: Center(
@@ -168,8 +178,15 @@ class _Drawing extends ConsumerWidget {
               child: drawing,
             ),
           ),
-        ),
-      ),
+        );
+        return surface
+            ? AppImageSurface(
+                radius: radius,
+                fillsFrame: fillsFrame,
+                child: shown,
+              )
+            : shown;
+      },
     );
   }
 }

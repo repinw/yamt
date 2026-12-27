@@ -3,11 +3,11 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_shopping_constants.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_flights.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_line_cut.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_picture.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_picture_spot.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_syllable_name.dart';
@@ -83,13 +83,13 @@ class ShoppingShopFoot extends StatelessWidget {
             ?.resolve(Directionality.of(context))
             .horizontal ??
         AppSpacing.xxxl * 2;
-    final label = shoppingMeasure(
+    final label = lineMeasure(
       context,
       buttonStyle?.textStyle?.resolve(const {}) ?? theme.textTheme.labelLarge,
     );
     final button = label.width(l10n.shoppingShopAdd) + padding;
     label.dispose();
-    final words = shoppingMeasure(context, theme.textTheme.bodyMedium);
+    final words = lineMeasure(context, theme.textTheme.bodyMedium);
     final least = last == null
         ? l10n.shoppingShopHint.split(' ').map(words.width).reduce(max)
         : AppShopping.footPicture +
