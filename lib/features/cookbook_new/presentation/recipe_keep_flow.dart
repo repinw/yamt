@@ -2,12 +2,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
-import 'package:yamt/features/cookbook_new/application/recipe_versions.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_version_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/shown_recipe.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_difference_text.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_save_sheet.dart';
+import 'package:yamt/features/inventory/application/recipe_versions.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// "Als Fassung merken" of "Wie letztes Mal": asks for the name and saves the

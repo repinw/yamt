@@ -51,9 +51,7 @@ class RecipeAsyncView<T extends Object> extends ConsumerWidget {
         retryButtonKey: retryKey,
         message: l10n.recipeLoadFailed,
         retryLabel: l10n.inventoryRetryAction,
-        onRetry: () => ref
-            .read(cookbookControllerProvider(l10n.localeName).notifier)
-            .retry(),
+        onRetry: () => ref.read(cookbookControllerProvider.notifier).retry(),
       ),
       loading: () => const AppLoadingView(),
     );

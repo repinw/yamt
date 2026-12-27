@@ -1,22 +1,13 @@
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_editor_draft.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_editor_controller.dart';
+import 'package:yamt/features/inventory/presentation/widgets/recipe_photo_source_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
-
-/// Where the recipe photo comes from.
-enum RecipePhotoSource {
-  /// Taken with the camera.
-  camera,
-
-  /// Picked from the files.
-  files,
-}
 
 /// What the cook does in the recipe editor with a controller call and a
 /// message: scan, paste, photo, removing a line with its undo, and saving.
@@ -99,7 +90,7 @@ abstract final class RecipeEditorFlow {
   }) async {
     final l10n = AppLocalizations.of(context)!;
     final messenger = ScaffoldMessenger.of(context);
-    final source = await _choosePhotoSource(
+    final source = await showRecipePhotoSourceSheet(
       context,
       canUseCamera: canUseCamera,
     );
@@ -171,36 +162,5 @@ abstract final class RecipeEditorFlow {
     } else {
       context.pushReplacement(AppRoutes.homeRecipePath(recipeId));
     }
-  }
-
-  static Future<RecipePhotoSource?> _choosePhotoSource(
-    BuildContext context, {
-    required bool canUseCamera,
-  }) {
-    final l10n = AppLocalizations.of(context)!;
-    return showModalBottomSheet<RecipePhotoSource>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (canUseCamera)
-              ListTile(
-                leading: const Icon(Icons.photo_camera_rounded),
-                title: Text(l10n.preparedMealImageCameraAction),
-                onTap: () =>
-                    Navigator.of(context).pop(RecipePhotoSource.camera),
-              ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_rounded),
-              title: Text(l10n.preparedMealAddImageAction),
-              onTap: () => Navigator.of(context).pop(RecipePhotoSource.files),
-            ),
-            const SizedBox(height: AppSpacing.xs),
-          ],
-        ),
-      ),
-    );
   }
 }

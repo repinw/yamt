@@ -2,10 +2,10 @@ import 'dart:math' show max;
 
 import 'package:yamt/features/cookbook_new/domain/last_time.dart';
 import 'package:yamt/features/cookbook_new/domain/last_time_parts.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_difference.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_difference_reading.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_version_edit.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/recipe_difference.dart';
+import 'package:yamt/features/inventory/domain/recipe_difference_reading.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';

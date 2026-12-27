@@ -9,17 +9,17 @@ part of 'recipe_controller.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// Holds the chosen Fassung and portions of the recipe [recipeId], cooks a
-/// Vorlage, and plans it.
+/// Vorlage, and plans it; a recipe is planned by `RecipePlanController`.
 
 @ProviderFor(RecipeController)
 final recipeControllerProvider = RecipeControllerFamily._();
 
 /// Holds the chosen Fassung and portions of the recipe [recipeId], cooks a
-/// Vorlage, and plans it.
+/// Vorlage, and plans it; a recipe is planned by `RecipePlanController`.
 final class RecipeControllerProvider
     extends $NotifierProvider<RecipeController, RecipeDraft> {
   /// Holds the chosen Fassung and portions of the recipe [recipeId], cooks a
-  /// Vorlage, and plans it.
+  /// Vorlage, and plans it; a recipe is planned by `RecipePlanController`.
   RecipeControllerProvider._({
     required RecipeControllerFamily super.from,
     required String super.argument,
@@ -64,10 +64,10 @@ final class RecipeControllerProvider
   }
 }
 
-String _$recipeControllerHash() => r'a7c44de9e702d88e62bf398aaef6fbcaa920e751';
+String _$recipeControllerHash() => r'abc7b86de33e6ac51728e6b4b00388da87789154';
 
 /// Holds the chosen Fassung and portions of the recipe [recipeId], cooks a
-/// Vorlage, and plans it.
+/// Vorlage, and plans it; a recipe is planned by `RecipePlanController`.
 
 final class RecipeControllerFamily extends $Family
     with
@@ -88,7 +88,7 @@ final class RecipeControllerFamily extends $Family
       );
 
   /// Holds the chosen Fassung and portions of the recipe [recipeId], cooks a
-  /// Vorlage, and plans it.
+  /// Vorlage, and plans it; a recipe is planned by `RecipePlanController`.
 
   RecipeControllerProvider call(String recipeId) =>
       RecipeControllerProvider._(argument: recipeId, from: this);
@@ -98,7 +98,7 @@ final class RecipeControllerFamily extends $Family
 }
 
 /// Holds the chosen Fassung and portions of the recipe [recipeId], cooks a
-/// Vorlage, and plans it.
+/// Vorlage, and plans it; a recipe is planned by `RecipePlanController`.
 
 abstract class _$RecipeController extends $Notifier<RecipeDraft> {
   late final _$args = ref.$arg as String;

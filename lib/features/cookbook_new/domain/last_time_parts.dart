@@ -1,8 +1,8 @@
 import 'package:yamt/core/domain/nutrition_facts.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_difference_reading.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_line_scaling.dart';
 import 'package:yamt/features/inventory/domain/cook_line_food.dart';
+import 'package:yamt/features/inventory/domain/recipe_difference_reading.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
+import 'package:yamt/features/inventory/domain/recipe_line_scaling.dart';
 import 'package:yamt/features/recipes/domain/cook_weight.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';

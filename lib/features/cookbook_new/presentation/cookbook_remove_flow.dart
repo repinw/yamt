@@ -47,7 +47,7 @@ abstract final class CookbookRemoveFlow {
     final messenger = ScaffoldMessenger.of(context);
     final container = ProviderScope.containerOf(context, listen: false);
     CookbookController controller() =>
-        container.read(cookbookControllerProvider(l10n.localeName).notifier);
+        container.read(cookbookControllerProvider.notifier);
     if (closePage) {
       // A second tap while the page closes removes nothing more.
       final route = ModalRoute.of(context);
@@ -60,9 +60,13 @@ abstract final class CookbookRemoveFlow {
     }
 
     final removed = await controller().remove(template);
-    // Its last cookings go and come back with it, without holding either up.
+    // Its last cookings and its AI picture go and come back with it, without
+    // holding the removal up.
     final restoreLastCooks = removed
         ? controller().removeLastCooks(template.id)
+        : null;
+    final restoreAiPicture = removed
+        ? controller().removeAiPicture(template.id)
         : null;
     if (!messenger.mounted) {
       return removed;
@@ -78,10 +82,13 @@ abstract final class CookbookRemoveFlow {
       l10n.cookbookRemovedMessage(template.name),
       key: snackBarKey,
       // Read again: the controller of the remove may be gone by now.
-      onUndo: () {
+      onUndo: () async {
+        // The tries of its picture are back before the recipe, so no second
+        // picture is paid for.
+        await restoreAiPicture?.call();
         final restored = controller().restore(template);
         unawaited(restoreLastCooks?.call());
-        return restored;
+        return await restored;
       },
     );
     return true;

@@ -3,15 +3,19 @@ import 'dart:developer' show log;
 import 'dart:typed_data';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:uuid/uuid.dart';
+import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/ai_chef/data/ai_chef_image_generator.dart';
 import 'package:yamt/features/ai_chef/data/ai_chef_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_assignments_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_view_builder.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_template_writer.dart';
+import 'package:yamt/features/inventory/application/recipe_picture_service.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
+import 'package:yamt/features/recipes/data/recipe_ai_picture_repository.dart';
 
 part 'recipe_idea_controller.g.dart';
 
@@ -42,12 +46,18 @@ class RecipeIdeaController extends _$RecipeIdeaController {
   Future<PreparedMeal?> _save() async {
     final templates = ref.read(preparedMealTemplateRepositoryProvider);
     final covers = ref.read(aiChefRepositoryProvider);
+    final writer = ref.read(preparedMealTemplateWriterProvider);
+    final aiPictures = ref.read(recipeAiPictureRepositoryProvider);
+    final pictures = ref.read(recipePictureServiceProvider);
+    final now = ref.read(clockProvider)();
     final link = ref.keepAlive();
     final PreparedMeal saved;
     try {
-      saved = await ref
-          .read(preparedMealTemplateWriterProvider)
-          .addFromMeal(idea.recipe);
+      final recipeId = const Uuid().v4();
+      // The try of its picture is queued before the recipe: a phone that sees
+      // the recipe sees the try and pays for no second picture.
+      await aiPictures.startSaved(recipeId, now);
+      saved = await writer.addFromMeal(idea.recipe, id: recipeId);
     } on Object catch (error, stackTrace) {
       log(
         'Saving the recipe idea failed.',
@@ -67,6 +77,8 @@ class RecipeIdeaController extends _$RecipeIdeaController {
         saved.id,
         templates: templates,
         covers: covers,
+        aiPictures: aiPictures,
+        pictures: pictures,
       ).whenComplete(link.close),
     );
     return saved;
@@ -79,6 +91,8 @@ class RecipeIdeaController extends _$RecipeIdeaController {
     String recipeId, {
     required PreparedMealTemplateRepository templates,
     required FirebaseAiChefRepository covers,
+    required RecipeAiPictureRepository aiPictures,
+    required RecipePictureService pictures,
   }) async {
     bool has(List<PreparedMeal> all) =>
         all.any((template) => template.id == recipeId);
@@ -91,10 +105,8 @@ class RecipeIdeaController extends _$RecipeIdeaController {
         return;
       }
       final url = await covers.saveCover(recipeId: recipeId, bytes: bytes);
-      await templates.update(
-        recipeId,
-        (latest) => latest.copyWith(imageUrl: url),
-      );
+      await aiPictures.saveUrl(recipeId, url);
+      await pictures.setAiPicture(recipeId, url);
     } on Object catch (error, stackTrace) {
       log(
         'Adding the picture to the recipe idea failed.',

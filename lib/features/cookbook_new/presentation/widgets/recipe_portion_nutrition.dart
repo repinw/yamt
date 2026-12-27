@@ -76,6 +76,8 @@ class RecipePortionNutrition extends ConsumerWidget {
           ),
           unknownEaten: l10n.eatPageMealUnknownValue,
           listed: _listed,
+          // Some food of the cooking did not give these.
+          atLeast: shown.lastCook?.atLeast ?? const {},
           isApproximate: portion?.estimated ?? false,
         ),
         eatenHeader: note,

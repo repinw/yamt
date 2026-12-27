@@ -60,8 +60,9 @@ class CookedMealController extends _$CookedMealController {
   }
 
   /// Saves the cooked [meal] as a cookbook template; a recipe has its last
-  /// cooking at once. Returns whether the template was saved.
-  Future<bool> addToCookbook(PreparedMeal meal) async {
+  /// cooking at once. [recipeId] is its id when the caller needs it. Returns
+  /// whether the template was saved.
+  Future<bool> addToCookbook(PreparedMeal meal, {String? recipeId}) async {
     final link = ref.keepAlive();
     // Keeps the page's save button off until the template is written.
     state = const AsyncLoading();
@@ -69,7 +70,7 @@ class CookedMealController extends _$CookedMealController {
       final lastCooks = ref.read(recipeLastCookServiceProvider);
       final recipe = await ref
           .read(preparedMealTemplateWriterProvider)
-          .addFromMeal(meal);
+          .addFromMeal(meal, id: recipeId);
       // Without ingredient lines it is a Vorlage, which has no last cooking.
       if (recipe.recipeIngredients.isNotEmpty) {
         await lastCooks.recordSavedMeal(recipe: recipe, meal: meal);

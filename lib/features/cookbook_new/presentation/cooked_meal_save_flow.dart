@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:uuid/uuid.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'cooked_meal_controller.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/recipe_photo_origin.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Saves the "Gekocht" step and closes its page.
@@ -21,7 +23,10 @@ abstract final class CookedMealSaveFlow {
   /// [toCookbook] the cooked meal also becomes a cookbook template. A failed
   /// cooking stays on the page and says so; a failed template only says so,
   /// because the meal is in the Vorrat.
-  static Future<void> save({
+  ///
+  /// A new recipe without an own photo leaves the page open and returns the
+  /// cooked meal and the recipe's id, so that the page asks for the photo.
+  static Future<({PreparedMeal meal, String recipeId})?> save({
     required BuildContext context,
     required WidgetRef ref,
     required PreparedMeal meal,
@@ -43,16 +48,27 @@ abstract final class CookedMealSaveFlow {
       name: name,
     );
     if (!context.mounted) {
-      return;
+      return null;
     }
     if (cooked == null) {
       messenger.showAppSnackBar(
         l10n.cookingSaveFailed,
         tone: AppSnackBarTone.error,
       );
-      return;
+      return null;
     }
-    final inCookbook = toCookbook && await controller.addToCookbook(cooked);
+    final recipeId = const Uuid().v4();
+    final inCookbook =
+        toCookbook &&
+        await controller.addToCookbook(cooked, recipeId: recipeId);
+    // The new recipe is the meal as it is: a Vorlage without lines, or with
+    // the meal's photo, has nothing to ask.
+    if (context.mounted &&
+        inCookbook &&
+        cooked.recipeIngredients.isNotEmpty &&
+        !cooked.hasOwnPhoto) {
+      return (meal: cooked, recipeId: recipeId);
+    }
     // The cooked meal may close the page meanwhile; the result still shows.
     if (context.mounted) {
       context.pop();
@@ -70,5 +86,6 @@ abstract final class CookedMealSaveFlow {
             : l10n.cookedSaved(cooked.name),
       );
     }
+    return null;
   }
 }

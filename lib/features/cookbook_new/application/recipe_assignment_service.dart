@@ -6,12 +6,12 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_ai_runs.dart';
 import 'package:yamt/features/cookbook_new/application/vorlage_as_recipe.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
-import 'package:yamt/features/cookbook_new/data/recipe_version_repository.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_template_repository.dart';
+import 'package:yamt/features/inventory/data/recipe_version_repository.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
 part 'recipe_assignment_service.g.dart';

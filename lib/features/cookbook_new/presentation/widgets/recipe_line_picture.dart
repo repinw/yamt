@@ -16,7 +16,8 @@ import 'package:yamt/features/inventory/domain/recipe_line_icon.dart';
 /// drawn icon of the line's food, also for a chosen item without a picture of
 /// its own, else the letter. The user's own choice for that name is its drawn
 /// icon. A food the cook did not choose never shows its photo. The recipe page
-/// and the Kochmodus show their lines with it.
+/// and the Kochmodus show their lines with it, and the recipe picture its
+/// ingredients, without their own [surface].
 class RecipeLinePicture extends ConsumerWidget {
   /// Creates the picture of the ingredient [line], for whose food the recipe
   /// stores [icon], and the Vorrat item the cook [chosen] for it.
@@ -26,6 +27,7 @@ class RecipeLinePicture extends ConsumerWidget {
     this.chosen,
     this.size = AppGraphit.rowTile,
     this.fillsFrame = false,
+    this.surface = true,
     super.key,
   });
 
@@ -43,6 +45,9 @@ class RecipeLinePicture extends ConsumerWidget {
 
   /// Passed on to [AppItemPicture.fillsFrame].
   final bool fillsFrame;
+
+  /// Whether the drawing or the letter has its own surface.
+  final bool surface;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,6 +69,7 @@ class RecipeLinePicture extends ConsumerWidget {
         icon: shown,
         imageUrl: url,
         fillsFrame: fillsFrame,
+        surface: surface,
       ),
     );
     // A picture, not text: large text does not make it larger.

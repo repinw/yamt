@@ -5,6 +5,7 @@ import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/utils/product_image_url.dart';
+import 'package:yamt/core/widgets/app_image_placeholder.dart';
 import 'package:yamt/core/widgets/app_item_picture.dart';
 import 'package:yamt/core/widgets/product_image_collage.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
@@ -17,15 +18,12 @@ import 'package:yamt/features/recipes/domain/cook_run.dart';
 /// its first letter.
 class CookbookMealPicture extends ConsumerWidget {
   /// Creates the picture of [meal] with the edge length [size].
-  /// Without [showInitial], a missing photo leaves the plain background.
   new({
     required PreparedMeal meal,
     this.size = double.infinity,
-    this.background,
-    this.borderRadius,
-    bool showInitial = true,
+    this.fillsFrame = false,
     super.key,
-  }) : label = showInitial ? meal.name : null,
+  }) : label = meal.name,
        imageAssetId = meal.imageAssetId,
        imageUrl = meal.imageUrl,
        componentImageUrls = [
@@ -43,12 +41,10 @@ class CookbookMealPicture extends ConsumerWidget {
        imageAssetId = run.imageAssetId,
        imageUrl = run.imageUrl,
        componentImageUrls = const [],
-       borderRadius = null,
-       background = null;
+       fillsFrame = false;
 
-  /// The name whose first letter stands in for a missing photo; `null`
-  /// for none.
-  final String? label;
+  /// The name whose first letter stands in for a missing photo.
+  final String label;
 
   /// The stored photo.
   final String? imageAssetId;
@@ -62,12 +58,9 @@ class CookbookMealPicture extends ConsumerWidget {
   /// Edge length; [double.infinity] fills the parent.
   final double size;
 
-  /// The plain color under the picture; `null` for the calm surface of the
-  /// theme.
-  final Color? background;
-
-  /// The corners; `null` for [AppRadius.md].
-  final BorderRadius? borderRadius;
+  /// Whether the picture fills a frame that has its own corners and hairline,
+  /// such as a card: then it has no round corners and no hairline of its own.
+  final bool fillsFrame;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -75,16 +68,19 @@ class CookbookMealPicture extends ConsumerWidget {
     final imageBytes = imageRef == null
         ? null
         : ref.watch(localImageBytesProvider(imageRef)).asData?.value;
-    final label = this.label;
     final hasImage =
         imageBytes != null ||
         normalizeProductImageUrl(imageUrl) != null ||
         productCollageImageUrls(componentImageUrls).isNotEmpty;
-    if (!hasImage && label != null) {
-      final placeholder = AppItemPicture(
-        name: label,
-        icon: ref.watch(
-          itemIconsProvider.select((known) => known.shownIcon(label, null)),
+    if (!hasImage) {
+      final placeholder = AppImageSurface(
+        fillsFrame: fillsFrame,
+        child: AppItemPicture(
+          name: label,
+          icon: ref.watch(
+            itemIconsProvider.select((known) => known.shownIcon(label, null)),
+          ),
+          surface: false,
         ),
       );
       return size.isFinite
@@ -97,8 +93,9 @@ class CookbookMealPicture extends ConsumerWidget {
       imageUrl: imageUrl,
       componentImageUrls: componentImageUrls,
       size: size,
-      borderRadius: borderRadius ?? BorderRadius.circular(AppRadius.md),
-      background: background,
+      borderRadius: fillsFrame
+          ? BorderRadius.zero
+          : BorderRadius.circular(AppRadius.md),
     );
   }
 }

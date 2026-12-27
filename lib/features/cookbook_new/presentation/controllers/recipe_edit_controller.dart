@@ -4,18 +4,18 @@ import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_draft_service.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_version_service.dart';
-import 'package:yamt/features/cookbook_new/data/recipe_version_repository.dart';
 import 'package:yamt/features/cookbook_new/domain/ingredient_input_split.dart';
 import 'package:yamt/features/cookbook_new/domain/last_time_kept.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_edit_draft.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_editor_state.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/shown_recipe.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_image_picker.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_template_repository.dart';
+import 'package:yamt/features/inventory/data/recipe_version_repository.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 
 part 'recipe_edit_controller.g.dart';

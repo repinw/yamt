@@ -44,9 +44,13 @@ class RecipePortionsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final onChanged = this.onChanged;
+    final colors = FoodLabelColors.of(context);
     return Material(
-      color: FoodLabelColors.of(context).tile,
-      borderRadius: BorderRadius.circular(AppRadius.md),
+      color: colors.tile,
+      shape: RoundedRectangleBorder(
+        side: BorderSide(color: colors.rule),
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: kMinInteractiveDimension),
         child: Row(

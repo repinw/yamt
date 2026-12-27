@@ -57,9 +57,8 @@ abstract final class RecipeIdeaFlow {
     messenger.showAppSnackBar(
       l10n.aiChefSaveSuccess,
       key: savedSnackBarKey,
-      onUndo: () => container
-          .read(cookbookControllerProvider(l10n.localeName).notifier)
-          .remove(saved),
+      onUndo: () =>
+          container.read(cookbookControllerProvider.notifier).remove(saved),
     );
   }
 }

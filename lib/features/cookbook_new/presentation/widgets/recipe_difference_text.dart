@@ -1,4 +1,4 @@
-import 'package:yamt/features/cookbook_new/domain/recipe_difference.dart';
+import 'package:yamt/features/inventory/domain/recipe_difference.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 const _separator = ' · ';

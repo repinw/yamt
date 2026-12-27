@@ -1,9 +1,9 @@
 import 'package:yamt/features/cookbook_new/domain/last_time.dart';
 import 'package:yamt/features/cookbook_new/domain/last_time_parts.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_difference_reading.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_version_edit.dart';
+import 'package:yamt/features/inventory/domain/recipe_difference_reading.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 
 /// What of "Wie letztes Mal" becomes a Fassung: its lines without those left
 /// out.

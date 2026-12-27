@@ -59,4 +59,4 @@ final class RecipeDraftServiceProvider
 }
 
 String _$recipeDraftServiceHash() =>
-    r'950e0a551668c4b8bae908b981b6befdba21e1d1';
+    r'adb115ed4bee3615dd8d1bde96540f404c14a1b4';

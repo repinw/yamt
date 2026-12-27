@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_difference.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_edit_row.dart';
+import 'package:yamt/features/inventory/domain/recipe_difference.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// One ingredient line of "Bearbeiten": its picture, the amount as a button,

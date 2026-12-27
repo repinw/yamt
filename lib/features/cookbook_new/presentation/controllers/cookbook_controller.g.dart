@@ -8,96 +8,45 @@ part of 'cookbook_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Holds the Kochbuch overview and rebuilds it when cook runs, templates,
-/// meals, or the Vorrat change.
+/// Holds the Kochbuch overview and rebuilds it when cook runs, templates, or
+/// meals change.
 
 @ProviderFor(CookbookController)
-final cookbookControllerProvider = CookbookControllerFamily._();
+final cookbookControllerProvider = CookbookControllerProvider._();
 
-/// Holds the Kochbuch overview and rebuilds it when cook runs, templates,
-/// meals, or the Vorrat change.
+/// Holds the Kochbuch overview and rebuilds it when cook runs, templates, or
+/// meals change.
 final class CookbookControllerProvider
     extends $AsyncNotifierProvider<CookbookController, CookbookOverview> {
-  /// Holds the Kochbuch overview and rebuilds it when cook runs, templates,
-  /// meals, or the Vorrat change.
-  CookbookControllerProvider._({
-    required CookbookControllerFamily super.from,
-    required String super.argument,
-  }) : super(
-         retry: null,
-         name: r'cookbookControllerProvider',
-         isAutoDispose: true,
-         dependencies: null,
-         $allTransitiveDependencies: null,
-       );
+  /// Holds the Kochbuch overview and rebuilds it when cook runs, templates, or
+  /// meals change.
+  CookbookControllerProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'cookbookControllerProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
 
   @override
   String debugGetCreateSourceHash() => _$cookbookControllerHash();
 
-  @override
-  String toString() {
-    return r'cookbookControllerProvider'
-        ''
-        '($argument)';
-  }
-
   @$internal
   @override
   CookbookController create() => CookbookController();
-
-  @override
-  bool operator ==(Object other) {
-    return other is CookbookControllerProvider && other.argument == argument;
-  }
-
-  @override
-  int get hashCode {
-    return argument.hashCode;
-  }
 }
 
 String _$cookbookControllerHash() =>
-    r'1d72383d76d65054079c59d6bf1352aaa9df5853';
+    r'e85074a1bfbbd8e82d60f1980ebb69a49c258428';
 
-/// Holds the Kochbuch overview and rebuilds it when cook runs, templates,
-/// meals, or the Vorrat change.
-
-final class CookbookControllerFamily extends $Family
-    with
-        $ClassFamilyOverride<
-          CookbookController,
-          AsyncValue<CookbookOverview>,
-          CookbookOverview,
-          FutureOr<CookbookOverview>,
-          String
-        > {
-  CookbookControllerFamily._()
-    : super(
-        retry: null,
-        name: r'cookbookControllerProvider',
-        dependencies: null,
-        $allTransitiveDependencies: null,
-        isAutoDispose: true,
-      );
-
-  /// Holds the Kochbuch overview and rebuilds it when cook runs, templates,
-  /// meals, or the Vorrat change.
-
-  CookbookControllerProvider call(String localeCode) =>
-      CookbookControllerProvider._(argument: localeCode, from: this);
-
-  @override
-  String toString() => r'cookbookControllerProvider';
-}
-
-/// Holds the Kochbuch overview and rebuilds it when cook runs, templates,
-/// meals, or the Vorrat change.
+/// Holds the Kochbuch overview and rebuilds it when cook runs, templates, or
+/// meals change.
 
 abstract class _$CookbookController extends $AsyncNotifier<CookbookOverview> {
-  late final _$args = ref.$arg as String;
-  String get localeCode => _$args;
-
-  FutureOr<CookbookOverview> build(String localeCode);
+  FutureOr<CookbookOverview> build();
   @$mustCallSuper
   @override
   WhenComplete runBuild() {
@@ -111,6 +60,6 @@ abstract class _$CookbookController extends $AsyncNotifier<CookbookOverview> {
               Object?,
               Object?
             >;
-    return element.handleCreate(ref, () => build(_$args));
+    return element.handleCreate(ref, build);
   }
 }

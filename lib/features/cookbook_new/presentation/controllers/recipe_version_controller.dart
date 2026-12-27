@@ -5,8 +5,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_version_service.dart';
 import 'package:yamt/features/cookbook_new/domain/last_time.dart';
 import 'package:yamt/features/cookbook_new/domain/last_time_kept.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/inventory/application/recipe_last_cook_service.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 
 part 'recipe_version_controller.g.dart';

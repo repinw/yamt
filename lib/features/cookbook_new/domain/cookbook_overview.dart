@@ -5,23 +5,6 @@ import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 
-/// A saved Vorlage or recipe with the stock state of each of its foods.
-@immutable
-class CookbookEntry {
-  /// Creates the entry for [meal] with one stock flag per food.
-  const new({required this.meal, required this.inStock});
-
-  /// The saved template.
-  final PreparedMeal meal;
-
-  /// Whether the Vorrat holds each food of a Vorlage, in the order of the
-  /// foods. Empty for a recipe, which claims nothing about the Vorrat.
-  final List<bool> inStock;
-
-  /// Number of foods of a Vorlage that the Vorrat does not hold.
-  int get missingCount => inStock.where((isInStock) => !isInStock).length;
-}
-
 /// A cook run of the household as "Läuft" lists it.
 @immutable
 class CookbookRun {
@@ -52,8 +35,8 @@ int? cookStepNumber(CookRun run) =>
     ? run.guideStep + 1
     : null;
 
-/// Everything the Kochbuch shows: running cook runs, meals still in the pot,
-/// Vorlagen combined from the Vorrat, and recipes.
+/// What the Kochbuch shows above its recipes: running cook runs, meals still
+/// in the pot, and Vorlagen combined from the Vorrat.
 @immutable
 class CookbookOverview {
   /// Creates the overview.
@@ -61,43 +44,26 @@ class CookbookOverview {
     required this.runs,
     required this.openMeals,
     required this.templates,
-    required this.recipes,
   });
 
-  /// Sorts saved [savedTemplates] into Vorlagen and recipes, picks the
+  /// Picks the Vorlagen of [savedTemplates] and the
   /// meals in [meals] that are still in the pot or have open rows, and lists
   /// the household's cook runs [runs] in their order. [userId] is the
   /// signed-in member; [now] tells the timers still running from the rung.
   ///
-  /// A template with recipe ingredients is a recipe; one without is a Vorlage
-  /// combined from Vorrat foods. [isInStock] tells whether the Vorrat holds a
-  /// food of a Vorlage by its name. A recipe is never matched against the
-  /// Vorrat.
+  /// A template with recipe ingredients is a recipe and left out here; one
+  /// without is a Vorlage combined from Vorrat foods.
   factory fromMeals({
     required List<CookRun> runs,
     required String? userId,
     required DateTime now,
     required List<PreparedMeal> savedTemplates,
     required List<PreparedMeal> meals,
-    required bool Function(String food) isInStock,
   }) {
-    final templates = <CookbookEntry>[];
-    final recipes = <CookbookEntry>[];
-    for (final template in savedTemplates) {
-      if (template.recipeIngredients.isEmpty) {
-        templates.add(
-          CookbookEntry(
-            meal: template,
-            inStock: [
-              for (final component in template.components)
-                isInStock(component.name),
-            ],
-          ),
-        );
-      } else {
-        recipes.add(CookbookEntry(meal: template, inStock: const []));
-      }
-    }
+    final templates = [
+      for (final template in savedTemplates)
+        if (template.recipeIngredients.isEmpty) template,
+    ];
     final openMeals = meals.where((meal) => meal.isOpen).toList()
       ..sort((left, right) => right.createdAt.compareTo(left.createdAt));
     return CookbookOverview(
@@ -114,7 +80,6 @@ class CookbookOverview {
       ]),
       openMeals: List.unmodifiable(openMeals),
       templates: List.unmodifiable(templates),
-      recipes: List.unmodifiable(recipes),
     );
   }
 
@@ -126,8 +91,5 @@ class CookbookOverview {
   final List<PreparedMeal> openMeals;
 
   /// Vorlagen combined from Vorrat foods.
-  final List<CookbookEntry> templates;
-
-  /// Recipes from a link, a photo, or the AI.
-  final List<CookbookEntry> recipes;
+  final List<PreparedMeal> templates;
 }
