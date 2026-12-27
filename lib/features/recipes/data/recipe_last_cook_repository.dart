@@ -5,7 +5,6 @@ import 'package:yamt/core/data/firestore_offline_writes.dart';
 import 'package:yamt/core/data/sealed_collection.dart';
 import 'package:yamt/core/utils/log_failure.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
-import 'package:yamt/features/recipes/domain/newest_last_cook.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 
 part 'recipe_last_cook_repository.g.dart';
@@ -66,11 +65,6 @@ class RecipeLastCookRepository {
       yield const <RecipeLastCook>[];
     }
   }
-
-  /// Watches the last cooking of each recipe, of whichever version was cooked
-  /// last, by recipe id.
-  Stream<Map<String, RecipeLastCook>> watchNewestPerRecipe() =>
-      watchAll().map(newestLastCookPerRecipe);
 
   /// Loads the last cooking of the version [versionId] of the recipe
   /// [recipeId], `null` for the original, from the local cache first.
@@ -136,18 +130,28 @@ class RecipeLastCookRepository {
   /// Writes [last] in place of the one of its recipe and version.
   Future<void> save(RecipeLastCook last) => restore([last]);
 
-  /// Deletes the last cookings of every version of the recipe [recipeId] and
-  /// returns them for [restore]. It asks the server for them and reads the
-  /// local cache offline.
-  Future<List<RecipeLastCook>> deleteOfRecipe(String recipeId) async {
-    final collection = _require();
-    final removed = [
-      for (final last in await _openAll(
-        collection,
-        await collection.reference.get(),
-      ))
+  /// Loads the last cookings of every version of the recipe [recipeId]. It
+  /// asks the server for them and reads the local cache offline.
+  Future<List<RecipeLastCook>> loadOfRecipe(String recipeId) async {
+    final collection = _collection;
+    if (collection == null) {
+      return const <RecipeLastCook>[];
+    }
+    final lastCooks = await _openAll(
+      collection,
+      await collection.reference.get(),
+    );
+    return [
+      for (final last in lastCooks)
         if (last.recipeId == recipeId) last,
     ];
+  }
+
+  /// Deletes the last cookings of every version of the recipe [recipeId] and
+  /// returns them for [restore]. It reads them as [loadOfRecipe] does.
+  Future<List<RecipeLastCook>> deleteOfRecipe(String recipeId) async {
+    final collection = _require();
+    final removed = await loadOfRecipe(recipeId);
     if (removed.isNotEmpty) {
       final batch = collection.reference.firestore.batch();
       for (final last in removed) {

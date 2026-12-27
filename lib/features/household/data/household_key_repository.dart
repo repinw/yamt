@@ -43,6 +43,7 @@ const householdEncryptedCollections = <String>[
   'cook_runs',
   'recipe_last_cooks',
   'recipe_versions',
+  'recipe_ai_pictures',
 ];
 
 /// Storage folders under `households/{householdId}` that hold household

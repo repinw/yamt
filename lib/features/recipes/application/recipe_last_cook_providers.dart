@@ -31,3 +31,14 @@ Future<RecipeLastCook?> recipeLastCook(
     (last) => last.recipeId == recipeId && last.versionId == versionId,
   );
 }
+
+/// The recipe whose last cooking made the meal [mealId]; `null` for every
+/// other meal, such as one of an older cooking or a combined one.
+@riverpod
+String? recipeOfLastCookedMeal(Ref ref, String mealId) => ref
+    .watch(recipeLastCooksProvider)
+    .value
+    ?.firstWhereOrNull(
+      (last) => last.meals.any((meal) => meal.mealId == mealId),
+    )
+    ?.recipeId;
