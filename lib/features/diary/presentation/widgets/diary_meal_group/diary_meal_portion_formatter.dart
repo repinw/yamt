@@ -74,20 +74,28 @@ String _formatCount(double count, NumberFormat format) {
   return format.format(count);
 }
 
-/// The amount of a meal plan as the meal is now: a share of the pot while it
-/// is in the pot ("½ Topf"), else its portions of the cooked meal. Null
-/// without the meal, so the row keeps the stored amount.
+/// The amount of a recipe plan in portions ("1 Portion"). For a meal plan,
+/// the amount as the meal is now: a share of the pot while it is in the pot
+/// ("½ Topf"), else its portions of the cooked meal. Null without the meal,
+/// so the row keeps the stored amount.
 String? diaryPlanPortionText(
   AppLocalizations l10n,
   CalorieEntry plan,
   PreparedMeal? meal,
 ) {
+  final format = NumberFormat.decimalPattern(l10n.localeName)
+    ..maximumFractionDigits = 2;
+  if (plan.bundleSourceTemplateId != null && plan.bundleComponents.isEmpty) {
+    final portions = plan.bundleConsumedPortions ?? 1;
+    return l10n.inventoryEatSheetPortionsHeader(
+      portions,
+      formatQuickChipAmount(portions, format.format),
+    );
+  }
   if (meal == null || plan.bundleSourcePreparedMealId != meal.id) {
     return null;
   }
   final share = preparedMealPlanShare(plan, meal);
-  final format = NumberFormat.decimalPattern(l10n.localeName)
-    ..maximumFractionDigits = 2;
   final amount = formatQuickChipAmount(share, format.format);
   return meal.isInPot
       ? l10n.inventoryEatSheetAmountWithUnit(amount, l10n.eatPagePotUnit)

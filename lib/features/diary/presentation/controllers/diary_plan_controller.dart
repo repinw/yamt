@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
@@ -6,11 +8,15 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/calories/application/calorie_day_log_service.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_edits.dart';
+import 'package:yamt/features/calories/domain/planned_recipe_cooking.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_plan_accept_service.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_quick_eat_data_providers.dart';
+import 'package:yamt/features/inventory/application/recipe_plan_linker.dart';
+import 'package:yamt/features/inventory/application/recipe_plan_take_service.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_pack.dart';
+import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
 part 'diary_plan_controller.g.dart';
 
@@ -116,6 +122,41 @@ class DiaryPlanController extends _$DiaryPlanController {
     return result;
   }
 
+  /// The meals of [cooking] with at least one portion or piece left. Returns
+  /// null when they cannot be read.
+  Future<List<PreparedMeal>?> mealsToTake(PlannedRecipeCooking cooking) =>
+      _using(
+        inventoryQuickEatInventoryProvider.future,
+        (load) => _guard(() async {
+          final meals = (await load).meals;
+          return [
+            for (final meal in meals)
+              if (cooking.mealIds.contains(meal.id) &&
+                  meal.remainingPortions >= 1)
+                meal,
+          ];
+        }),
+      );
+
+  /// Eats [taken] of the cooked meals for [plan]. Returns null when it
+  /// failed; the plan then stays. The plan counts as accepted like after
+  /// [accept].
+  Future<InventoryPlanAcceptResult?> acceptTaken(
+    CalorieEntry plan,
+    List<TakenMeal> taken,
+  ) async {
+    _accepted.add(plan.id);
+    final entry = await _using(
+      recipePlanTakeServiceProvider,
+      (service) => _guard(() => service.accept(plan, taken)),
+    );
+    if (entry == null) {
+      _accepted.remove(plan.id);
+      return null;
+    }
+    return (entry: entry, missedStock: false);
+  }
+
   /// Eats [plans] one after another, skipping those that are eaten or
   /// being eaten elsewhere. Returns the eaten ones with their entries, and
   /// how many failed; a plan that fails stays.
@@ -143,6 +184,13 @@ class DiaryPlanController extends _$DiaryPlanController {
 
   /// Whether [plan] is being eaten or was eaten, so a second tap waits.
   bool isAccepted(CalorieEntry plan) => _accepted.contains(plan.id);
+
+  /// Takes [plan] to eat it, so it counts as accepted from now on. Returns
+  /// false when it is being eaten or was eaten already.
+  bool take(CalorieEntry plan) => _accepted.add(plan.id);
+
+  /// Gives back [plan], which was taken and not eaten.
+  void release(CalorieEntry plan) => _accepted.remove(plan.id);
 
   final _accepted = <String>{};
 
@@ -203,6 +251,12 @@ class DiaryPlanController extends _$DiaryPlanController {
     );
     if (ref.mounted) {
       state = result;
+      // A new, deleted or restored plan moves the portions of a cooking.
+      if (!result.hasError) {
+        unawaited(
+          _using(recipePlanLinkerProvider.notifier, (linker) => linker.link()),
+        );
+      }
     }
     return !result.hasError;
   }

@@ -5,6 +5,7 @@ import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_delete_result.dart';
+import 'package:yamt/features/calories/domain/calorie_entry_recipe_links.dart';
 import 'package:yamt/features/diary/presentation/controllers/'
     'diary_entry_change_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/'

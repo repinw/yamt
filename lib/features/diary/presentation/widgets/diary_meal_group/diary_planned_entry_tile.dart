@@ -2,8 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_dashed_frame_painter.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_dashed_frame_painter.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_entry_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -78,13 +78,23 @@ class DiaryPlannedEntryTile extends StatelessWidget {
                             : l10n.caloriesCombinedFoodCount(
                                 combinedFoods.length,
                               ),
-                        // Too few portions left matters more than the
-                        // meal prep mark.
-                        tag: isShort
-                            ? const _ShortTag()
-                            : plan.isPreparedMeal
-                            ? const _MealPrepTag()
-                            : null,
+                        // A recipe says where its values come from. Else
+                        // too few portions left matters more than the meal
+                        // prep mark.
+                        tag: switch (plan.recipeRow) {
+                          DiaryRecipeRow.estimated => _PlanTag(
+                            l10n.diaryPlanRowEstimatedNotCooked,
+                          ),
+                          DiaryRecipeRow.cooked => _PlanTag(
+                            l10n.diaryPlanRowCookedInStock,
+                          ),
+                          DiaryRecipeRow.plain => null,
+                          null when isShort => const _ShortTag(),
+                          null when plan.isPreparedMeal => _PlanTag(
+                            l10n.diaryPlanMealPrepTag,
+                          ),
+                          null => null,
+                        },
                       ),
                     ),
                   ),
@@ -113,7 +123,7 @@ class DiaryPlannedEntryTile extends StatelessWidget {
             child: IgnorePointer(
               child: CustomPaint(
                 key: DiaryMealsSectionKeys.planFrame(plan.id),
-                painter: DiaryDashedFramePainter(
+                painter: AppDashedFramePainter(
                   color: FoodLabelColors.of(context).plan,
                   radius: AppRadius.md,
                 ),
@@ -125,14 +135,16 @@ class DiaryPlannedEntryTile extends StatelessWidget {
   }
 }
 
-/// Marks a plan that eats portions of a prepared meal.
-class _MealPrepTag extends StatelessWidget {
-  const new();
+/// A line under a plan in the plan color, such as the meal prep mark.
+class _PlanTag extends StatelessWidget {
+  const new(this.text);
+
+  final String text;
 
   @override
   Widget build(BuildContext context) {
     return Text(
-      AppLocalizations.of(context)!.diaryPlanMealPrepTag,
+      text,
       style: Theme.of(context).textTheme.labelSmall
           ?.copyWith(color: FoodLabelColors.of(context).plan),
     );

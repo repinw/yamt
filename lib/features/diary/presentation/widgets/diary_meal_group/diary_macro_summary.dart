@@ -9,7 +9,7 @@ import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Protein, carbs and fat of an entry in three fixed columns with whole
+/// Fat, carbs and protein of an entry in three fixed columns with whole
 /// grams: a muted letter, then the number in its macro colour, with a thin
 /// line between the columns. Every row stands its columns at the same place,
 /// whatever "Makros immer bunt" says.
@@ -56,9 +56,9 @@ class DiaryMacroSummary extends StatelessWidget {
         measureTextWidth(context, text, style, textScaler: scaler);
     final minNumber = widthOf('000', numberStyle);
     final letters = [
-      (l10n.caloriesProteinShortLetter, protein),
-      (l10n.caloriesCarbsShortLetter, carbs),
       (l10n.caloriesFatShortLetter, fat),
+      (l10n.caloriesCarbsShortLetter, carbs),
+      (l10n.caloriesProteinShortLetter, protein),
     ];
     return 2 * (2 * AppSpacing.xs + AppSizes.hairline) +
         [
@@ -83,9 +83,9 @@ class DiaryMacroSummary extends StatelessWidget {
       textScaler: scaler,
     );
     final macros = [
-      (l10n.caloriesProteinShortLetter, protein, accents.protein),
-      (l10n.caloriesCarbsShortLetter, carbs, accents.carbs),
       (l10n.caloriesFatShortLetter, fat, accents.fat),
+      (l10n.caloriesCarbsShortLetter, carbs, accents.carbs),
+      (l10n.caloriesProteinShortLetter, protein, accents.protein),
     ];
     final separatorKeys = [
       DiaryMealsSectionKeys.macroSeparatorFirst,
@@ -96,9 +96,9 @@ class DiaryMacroSummary extends StatelessWidget {
     // line at its own size; the rows give the line room, so it keeps its size.
     return Semantics(
       label: l10n.macroGramsSemanticLabel(
-        protein.round(),
-        carbs.round(),
         fat.round(),
+        carbs.round(),
+        protein.round(),
       ),
       child: ExcludeSemantics(
         child: FittedBox(

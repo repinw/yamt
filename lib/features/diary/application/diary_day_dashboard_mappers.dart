@@ -1,6 +1,7 @@
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_models.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/calorie_entry_recipe_links.dart';
 import 'package:yamt/features/diary/application/diary_nutrition_bars_data.dart';
 import 'package:yamt/features/diary/domain/diary_macro_targets.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
@@ -102,5 +103,18 @@ DiaryMealEntry _mealEntryFrom(CalorieEntry entry) {
     portionLabel: hasAmount ? entry.portionLabel : null,
     nutritionPending: entry.nutritionPending,
     nutritionEstimated: entry.nutritionEstimated,
+    recipeRow: _recipeRowOf(entry),
   );
+}
+
+// A recipe plan lists no foods; a Vorlage does.
+DiaryRecipeRow? _recipeRowOf(CalorieEntry entry) {
+  if (entry.bundleSourceTemplateId == null ||
+      entry.bundleComponents.isNotEmpty) {
+    return null;
+  }
+  if (entry.isRecipePlanLinked) return DiaryRecipeRow.cooked;
+  return entry.nutritionEstimated
+      ? DiaryRecipeRow.estimated
+      : DiaryRecipeRow.plain;
 }

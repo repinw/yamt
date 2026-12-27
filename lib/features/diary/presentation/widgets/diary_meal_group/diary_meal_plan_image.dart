@@ -9,9 +9,9 @@ import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/initial_of.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
+import 'package:yamt/core/widgets/app_dashed_frame_painter.dart';
 import 'package:yamt/core/widgets/app_item_picture.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_dashed_frame_painter.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_keys.dart';
 
 /// A plan in the image row: a small pale picture inside a dashed frame in the
@@ -101,7 +101,7 @@ class _DiaryMealPlanImageState extends ConsumerState<DiaryMealPlanImage> {
       dimension: AppMealView.thumbSize,
       child: CustomPaint(
         key: DiaryMealBarKeys.imageFrame(plan.id),
-        painter: DiaryDashedFramePainter(color: color, radius: AppRadius.sm),
+        painter: AppDashedFramePainter(color: color, radius: AppRadius.sm),
         child: Center(
           // A plan is pale and small inside its frame: it is not eaten yet.
           child: picture != null
