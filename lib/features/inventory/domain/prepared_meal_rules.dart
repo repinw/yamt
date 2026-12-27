@@ -95,12 +95,16 @@ extension PreparedMealRules on PreparedMeal {
   num get consumedPortions => math.max(0, totalPortions - remainingPortions);
 
   /// The meal made into [portions] portions, as the meal editor saves it:
-  /// what was eaten stays eaten. A weighing counts grams per portion left,
-  /// so a new number of portions voids it.
+  /// what was eaten stays eaten. While every portion is there, a weighing
+  /// stays and counts the new portions, as with [withPortionsSplit]. With
+  /// portions eaten, a new number of portions voids it.
   PreparedMeal withTotalPortions(int portions) => copyWith(
     totalPortions: portions,
-    remainingPortions: portions - consumedPortions,
-    potWeighing: portions == totalPortions ? potWeighing : null,
+    // Every portion there stays every portion, without a rounding rest.
+    remainingPortions: hasEveryPortion ? portions : portions - consumedPortions,
+    potWeighing: portions == totalPortions
+        ? potWeighing
+        : (hasEveryPortion ? _weighingDividedInto(portions) : null),
   );
 
   /// What the whole meal weighs, also with portions eaten, once the meal
@@ -110,7 +114,8 @@ extension PreparedMealRules on PreparedMeal {
   /// ([hasIngredientsSumWeight]).
   double? editedWholeWeight(int portions) {
     // Asked of this meal, not of the one with new portions, as the save
-    // does: a voided weighing must not turn the weight into a sum.
+    // does: new portions can void the weighing, which must not turn the
+    // weight into a sum.
     if (hasIngredientsSumWeight) {
       return null;
     }
@@ -181,20 +186,25 @@ extension PreparedMealRules on PreparedMeal {
   PreparedMeal withPortionsSplit(int portions, DateTime at) => copyWith(
     totalPortions: portions,
     remainingPortions: portions,
-    potWeighing: switch (potWeighing) {
-      final weighing? => PreparedMealPotWeighing(
-        netWeight: weighing.netWeight,
-        weighedAt: weighing.weighedAt,
-        // Every portion weighed stays every portion, without a rounding
-        // rest.
-        remainingPortions: _coversEveryPortion(weighing.remainingPortions)
-            ? portions
-            : weighing.remainingPortions * portions / totalPortions,
-      ),
-      null => null,
-    },
+    potWeighing: _weighingDividedInto(portions),
     updatedAt: at,
   );
+
+  /// The weighing of a meal with every portion there, once it makes
+  /// [portions] portions: the same grams of food for the new portions.
+  PreparedMealPotWeighing? _weighingDividedInto(int portions) =>
+      switch (potWeighing) {
+        final weighing? => PreparedMealPotWeighing(
+          netWeight: weighing.netWeight,
+          weighedAt: weighing.weighedAt,
+          // Every portion weighed stays every portion, without a rounding
+          // rest.
+          remainingPortions: _coversEveryPortion(weighing.remainingPortions)
+              ? portions
+              : weighing.remainingPortions * portions / totalPortions,
+        ),
+        null => null,
+      };
 
   /// The meal with [grams] of food left at [at], as the pot weighs it on
   /// the eat page: grams per portion and per 100 g count from the weighing,
