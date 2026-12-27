@@ -155,6 +155,10 @@ class _MealStore implements PreparedMealCalorieEntryCommitStore {
   }
 
   @override
+  Future<bool> saveEntryAndRetakePreparedMeals({required CalorieEntry entry}) =>
+      commitEntryAndPreparedMeal(entry: entry);
+
+  @override
   Future<bool> commitEntryAndPreparedMeal({required CalorieEntry entry}) =>
       throw UnimplementedError();
 }

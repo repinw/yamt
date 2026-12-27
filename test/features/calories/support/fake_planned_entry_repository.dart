@@ -54,6 +54,13 @@ class FakePlannedEntryRepository extends PlannedEntryRepository {
   }
 
   @override
+  Future<void> updatePlannedEntry(CalorieEntry entry) async {
+    if (plans.any((plan) => plan.id == entry.id)) {
+      await savePlannedEntry(entry);
+    }
+  }
+
+  @override
   Future<void> deletePlannedEntry(String entryId) async {
     _throwIfFailing();
     plans.removeWhere((plan) => plan.id == entryId);

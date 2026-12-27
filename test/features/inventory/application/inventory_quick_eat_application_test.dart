@@ -29,6 +29,10 @@ class _FakeCommitStore implements PreparedMealCalorieEntryCommitStore {
   final committed = <CalorieEntry>[];
 
   @override
+  Future<bool> saveEntryAndRetakePreparedMeals({required CalorieEntry entry}) =>
+      commitEntryAndPreparedMeal(entry: entry);
+
+  @override
   Future<bool> commitEntryAndPreparedMeal({required CalorieEntry entry}) async {
     committed.add(entry);
     return true;

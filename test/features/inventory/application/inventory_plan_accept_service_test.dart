@@ -17,7 +17,6 @@ import 'package:yamt/features/inventory/application/'
     'inventory_plan_accept_service.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_quick_eat_application.dart';
-import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_eat_outcome.dart';
 import 'package:yamt/features/inventory/domain/inventory_exceptions.dart';
@@ -25,7 +24,6 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
-import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 
 import '../../calories/support/fake_planned_entry_repository.dart';
 
@@ -34,8 +32,6 @@ class _MockEatService extends Mock implements InventoryEatService;
 class _MockQuickEat extends Mock implements InventoryQuickEatApplication;
 
 class _MockDeleteService extends Mock implements InventoryEntryDeleteService;
-
-class _MockTemplates extends Mock implements PreparedMealTemplateRepository;
 
 final _planDay = DateTime(2026, 10, 6, 8);
 
@@ -116,49 +112,14 @@ CalorieEntry _mealPlan() => CalorieEntry.bundle(
   updatedAt: _planDay,
 );
 
-/// A recipe of two portions with 200 g oats.
-PreparedMeal _recipe({Map<String, List<String>> assignments = const {}}) =>
-    PreparedMeal(
-      id: 'recipe-1',
-      name: 'Porridge',
-      totalPortions: 2,
-      remainingPortions: 2,
-      totalKcal: 0,
-      totalProtein: 0,
-      totalCarbs: 0,
-      totalFat: 0,
-      createdAt: DateTime(2026, 10, 5),
-      updatedAt: DateTime(2026, 10, 5),
-      components: const <PreparedMealComponent>[],
-      recipeIngredients: const ['200 g Oats'],
-      recipeIngredientAssignments: assignments,
-    );
-
-/// [_recipe] with the AI's estimate of 450 kcal per portion, made for its
-/// lines and two portions.
-PreparedMeal _estimatedRecipe({
-  Map<String, List<String>> assignments = const {},
-  List<String> lines = const ['200 g Oats'],
-}) => _recipe(assignments: assignments).copyWith(
-  recipeEstimate: RecipeEstimate(
-    kcal: 450,
-    protein: 20,
-    carbs: 60,
-    fat: 10,
-    portions: 2,
-    linesKey: recipeLinesKey(lines),
-    createdAt: DateTime(2026, 10, 6),
-  ),
-);
-
-/// A plan of one of four portions of [_recipe] that counts its estimate.
+/// A plan of one of four portions of a recipe that counts its estimate.
 CalorieEntry _recipeEstimatePlan() => _recipeReminder().copyWith(
   nutritionPending: false,
   nutritionEstimated: true,
   totalKcal: 450,
 );
 
-/// A reminder of one of four portions of [_recipe].
+/// A reminder of one of four portions of a recipe.
 CalorieEntry _recipeReminder() => _mealPlan().copyWith(
   bundleSourcePreparedMealId: null,
   bundleSourceTemplateId: 'recipe-1',
@@ -168,7 +129,6 @@ CalorieEntry _recipeReminder() => _mealPlan().copyWith(
 
 void main() {
   late FakePlannedEntryRepository plans;
-  late _MockTemplates templates;
   late _MockEatService eatService;
   late _MockQuickEat quickEat;
   late _MockDeleteService deleter;
@@ -193,7 +153,6 @@ void main() {
     eatService = _MockEatService();
     quickEat = _MockQuickEat();
     deleter = _MockDeleteService();
-    templates = _MockTemplates();
     saved = [];
     final container = ProviderContainer(
       overrides: [
@@ -203,7 +162,6 @@ void main() {
         inventoryEatServiceProvider.overrideWithValue(eatService),
         inventoryQuickEatApplicationProvider.overrideWithValue(quickEat),
         inventoryEntryDeleteServiceProvider.overrideWithValue(deleter),
-        preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
         calorieEntrySaverProvider.overrideWithValue((
           entry, {
           scannedSourceRef,
@@ -333,7 +291,8 @@ void main() {
     ).called(1);
   });
 
-  test('an eaten up meal logs the plan without portions', () async {
+  test('RP8: a linked plan whose meal has no portion left logs without '
+      'portions', () async {
     final result = await service.accept(
       _mealPlan(),
       items: const [],
@@ -455,28 +414,18 @@ void main() {
     expect(saved, isEmpty);
   });
 
-  test('a recipe reminder takes the values of its matched recipe without '
-      'stock', () async {
-    when(() => templates.readAll()).thenAnswer(
-      (_) async => [
-        _recipe(
-          assignments: const {
-            '200 g Oats': ['oats-1'],
-          },
-        ),
-      ],
-    );
-
+  test('RP6: a recipe plan that is not linked counts its own values and takes '
+      'no stock', () async {
     final result = await service.accept(
-      _recipeReminder(),
+      _recipeEstimatePlan(),
       items: [_oats(id: 'oats-1')],
       meals: const [],
     );
 
     expect(result.missedStock, isFalse);
     final entry = saved.single;
-    // 400 g oats for four portions, one of them: 100 g at 400 kcal.
-    expect(entry.totalKcal, closeTo(400, 0.01));
+    expect(entry.totalKcal, 450);
+    expect(entry.nutritionEstimated, isTrue);
     expect(entry.nutritionPending, isFalse);
     expect(entry.bundleSourceTemplateId, 'recipe-1');
     expect(entry.loggedAt, _planDay);
@@ -486,181 +435,52 @@ void main() {
         request: any(named: 'request'),
       ),
     );
-  });
-
-  test('a recipe reminder takes the best match of an ingredient without a '
-      'saved item and its planned portions', () async {
-    when(() => templates.readAll()).thenAnswer((_) async => [_recipe()]);
-
-    await service.accept(
-      _recipeReminder().copyWith(bundleConsumedPortions: 2),
-      items: [_oats(id: 'oats-2', currentAmount: 100)],
-      meals: const [],
-    );
-
-    // Two of four portions of 400 g oats, though the pack holds 100 g.
-    expect(saved.single.totalKcal, closeTo(800, 0.01));
-  });
-
-  test('a recipe reminder waits while an ingredient has no item', () async {
-    when(() => templates.readAll()).thenAnswer((_) async => [_recipe()]);
-
-    await expectLater(
-      service.accept(_recipeReminder(), items: const [], meals: const []),
-      throwsA(isA<PlanNutritionPendingException>()),
-    );
-    expect(saved, isEmpty);
-    expect(plans.plans.map((plan) => plan.id), contains('plan-2'));
-  });
-
-  test('a recipe reminder takes the recipe estimate while an ingredient '
-      'has no item', () async {
-    when(() => templates.readAll())
-        .thenAnswer((_) async => [_estimatedRecipe()]);
-
-    final result = await service.accept(
-      _recipeReminder(),
-      items: const [],
-      meals: const [],
-    );
-
-    expect(result.missedStock, isFalse);
-    final entry = saved.single;
-    expect(entry.totalKcal, 450);
-    expect(entry.nutritionPending, isFalse);
-    expect(entry.nutritionEstimated, isTrue);
-    expect(entry.bundleSourceTemplateId, 'recipe-1');
     verifyNever(
-      () => eatService.eat(
-        item: any(named: 'item'),
-        request: any(named: 'request'),
+      () => quickEat.consumePreparedMeal(
+        meal: any(named: 'meal'),
+        consumedPortions: any(named: 'consumedPortions'),
+        mealType: any(named: 'mealType'),
+        loggedDay: any(named: 'loggedDay'),
       ),
     );
   });
 
-  test('an estimated plan takes the Vorrat values once its ingredients have '
-      'items', () async {
-    when(() => templates.readAll()).thenAnswer(
-      (_) async => [
-        _estimatedRecipe(
-          assignments: const {
-            '200 g Oats': ['oats-1'],
-          },
-        ),
-      ],
-    );
-
+  test('RP6: the Vorrat does not change the values of a recipe plan', () async {
     await service.accept(
       _recipeEstimatePlan(),
-      items: [_oats(id: 'oats-1')],
+      items: [_oats(id: 'oats-1', currentAmount: 10)],
       meals: const [],
     );
 
-    final entry = saved.single;
-    // 400 g oats for four portions, one of them: 100 g at 400 kcal.
-    expect(entry.totalKcal, closeTo(400, 0.01));
-    expect(entry.nutritionEstimated, isFalse);
-    expect(entry.nutritionPending, isFalse);
+    expect(saved.single.totalKcal, 450);
+    expect(saved.single.nutritionEstimated, isTrue);
   });
 
-  test('an estimated plan keeps its own values while the estimate no longer '
-      'fits and no item counts', () async {
-    when(() => templates.readAll()).thenAnswer(
-      (_) async => [
-        _estimatedRecipe(lines: const ['300 g Oats']),
-      ],
-    );
+  test(
+    'a recipe plan whose values are not there yet cannot be eaten',
+    () async {
+      await expectLater(
+        service.accept(_recipeReminder(), items: const [], meals: const []),
+        throwsA(isA<PlanNutritionPendingException>()),
+      );
+      expect(saved, isEmpty);
+      expect(plans.plans.map((plan) => plan.id), contains('plan-2'));
+    },
+  );
 
-    await service.accept(
-      _recipeEstimatePlan(),
-      items: const [],
-      meals: const [],
-    );
+  test(
+    'a recipe plan of a recipe that is gone counts its own values',
+    () async {
+      await service.accept(
+        _recipeEstimatePlan(),
+        items: const [],
+        meals: const [],
+      );
 
-    final entry = saved.single;
-    expect(entry.totalKcal, 450);
-    expect(entry.nutritionEstimated, isTrue);
-    expect(entry.nutritionPending, isFalse);
-    expect(entry.bundleSourceTemplateId, 'recipe-1');
-  });
-
-  test('an estimated plan keeps its own values while the estimate no longer '
-      'fits and its items give no kcal', () async {
-    when(() => templates.readAll()).thenAnswer(
-      // The line names no amount, so its item takes nothing.
-      (_) async => [
-        _estimatedRecipe().copyWith(recipeIngredients: const ['Oats']),
-      ],
-    );
-
-    await service.accept(
-      _recipeEstimatePlan(),
-      items: [_oats(id: 'oats-1')],
-      meals: const [],
-    );
-
-    final entry = saved.single;
-    expect(entry.totalKcal, 450);
-    expect(entry.nutritionEstimated, isTrue);
-    expect(entry.nutritionPending, isFalse);
-  });
-
-  test('an estimated plan of a removed recipe keeps its own values', () async {
-    when(() => templates.readAll()).thenAnswer((_) async => const []);
-
-    await service.accept(
-      _recipeEstimatePlan(),
-      items: const [],
-      meals: const [],
-    );
-
-    final entry = saved.single;
-    expect(entry.totalKcal, 450);
-    expect(entry.nutritionEstimated, isTrue);
-  });
-
-  test('an estimated plan of a recipe with nothing to eat keeps its own '
-      'values', () async {
-    when(() => templates.readAll()).thenAnswer(
-      (_) async => [
-        _recipe().copyWith(ignoredRecipeIngredients: const ['200 g Oats']),
-      ],
-    );
-
-    await service.accept(
-      _recipeEstimatePlan(),
-      items: const [],
-      meals: const [],
-    );
-
-    final entry = saved.single;
-    expect(entry.totalKcal, 450);
-    expect(entry.nutritionEstimated, isTrue);
-  });
-
-  test('a reminder of a recipe with nothing to eat cannot be eaten', () async {
-    when(() => templates.readAll()).thenAnswer(
-      (_) async => [
-        _recipe().copyWith(ignoredRecipeIngredients: const ['200 g Oats']),
-      ],
-    );
-
-    await expectLater(
-      service.accept(_recipeReminder(), items: const [], meals: const []),
-      throwsA(isA<PlanAcceptFailedException>()),
-    );
-    expect(saved, isEmpty);
-  });
-
-  test('a reminder of a removed recipe cannot be eaten', () async {
-    when(() => templates.readAll()).thenAnswer((_) async => const []);
-
-    await expectLater(
-      service.accept(_recipeReminder(), items: const [], meals: const []),
-      throwsA(isA<PlanSourceGoneException>()),
-    );
-    expect(saved, isEmpty);
-  });
+      expect(saved.single.totalKcal, 450);
+      expect(saved.single.bundleSourceTemplateId, 'recipe-1');
+    },
+  );
 
   test('a failed eat keeps the plan', () async {
     when(
