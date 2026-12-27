@@ -15,9 +15,7 @@ import 'data_harness.dart';
 /// Offers [need] the way the planner does and adds it on the dialog's yes.
 Future<void> _addFromPlan(WidgetTester tester, ShoppingPlanNeed need) async {
   final context = tester.element(find.byType(Scaffold).first);
-  unawaited(
-    ShoppingPlanNeedsFlow.offer(context, [need], isCancelled: () => false),
-  );
+  unawaited(ShoppingPlanNeedsFlow.offer(context, [need]));
   await settle(tester);
   await tester.tap(find.byKey(ShoppingPlanNeedsDialog.addKey));
   await settle(tester);

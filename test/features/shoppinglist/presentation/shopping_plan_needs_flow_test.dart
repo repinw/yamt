@@ -25,7 +25,6 @@ void main() {
 
   Future<Future<bool> Function()> offer(
     WidgetTester tester, {
-    bool offerNeverAsk = false,
     FakeShoppingListRepository? repository,
   }) async {
     Future<bool>? answer;
@@ -42,12 +41,8 @@ void main() {
           home: Scaffold(
             body: Builder(
               builder: (context) => TextButton(
-                onPressed: () => answer = ShoppingPlanNeedsFlow.offer(
-                  context,
-                  needs,
-                  isCancelled: () => false,
-                  offerNeverAsk: offerNeverAsk,
-                ),
+                onPressed: () =>
+                    answer = ShoppingPlanNeedsFlow.offer(context, needs),
                 child: const Text('open'),
               ),
             ),
@@ -63,25 +58,13 @@ void main() {
   testWidgets('"Don\'t ask again" closes the question and reports it', (
     tester,
   ) async {
-    final answer = await offer(tester, offerNeverAsk: true);
+    final answer = await offer(tester);
 
     await tester.tap(find.byKey(ShoppingPlanNeedsDialog.neverAskKey));
     await tester.pumpAndSettle();
 
     expect(await answer(), isTrue);
     expect(find.byType(ShoppingPlanNeedsDialog), findsNothing);
-  });
-
-  testWidgets('the question offers no "Don\'t ask again" by default', (
-    tester,
-  ) async {
-    final answer = await offer(tester);
-
-    expect(find.byType(ShoppingPlanNeedsDialog), findsOneWidget);
-    expect(find.byKey(ShoppingPlanNeedsDialog.neverAskKey), findsNothing);
-    await tester.tap(find.byKey(ShoppingPlanNeedsDialog.skipKey));
-    await tester.pumpAndSettle();
-    expect(await answer(), isFalse);
   });
 
   testWidgets('an added need carries the planned meal it is for', (

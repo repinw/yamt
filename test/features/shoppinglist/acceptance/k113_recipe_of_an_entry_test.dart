@@ -57,8 +57,8 @@ Future<FakeShoppingListRepository> _putMealRow(
 }
 
 /// The needs of a plan: the planned recipe [recipe] lacks [ingredient]
-/// (a recipe plan: the seam is `inventoryShoppingPlanNeeds`, as the dialog
-/// after planning and the reminder build their needs).
+/// (a recipe plan: the seam is `inventoryShoppingPlanNeeds`, as the reminder
+/// builds its needs).
 List<ShoppingPlanNeed> _recipeNeeds(String recipe, String ingredient) {
   final day = DateTime(2026, 11, 18, 19);
   final plan = CalorieEntry.bundle(
@@ -128,23 +128,11 @@ InventoryPlanDemand _demand({
   unstockedIngredientsByPlanId: unstocked,
 );
 
-/// Offers [needs] the way the dialog after planning does ([reminder] false)
-/// or the reminder of a short plan does ([reminder] true), and answers yes:
+/// Offers [needs] the way the reminder of a short plan does and answers yes:
 /// the seam is `ShoppingPlanNeedsFlow.offer`.
-Future<void> _offer(
-  WidgetTester tester,
-  List<ShoppingPlanNeed> needs, {
-  required bool reminder,
-}) async {
+Future<void> _offer(WidgetTester tester, List<ShoppingPlanNeed> needs) async {
   final context = tester.element(find.byType(Scaffold).first);
-  unawaited(
-    ShoppingPlanNeedsFlow.offer(
-      context,
-      needs,
-      isCancelled: () => false,
-      offerNeverAsk: reminder,
-    ),
-  );
+  unawaited(ShoppingPlanNeedsFlow.offer(context, needs));
   await settle(tester);
   await tester.tap(find.byKey(ShoppingPlanNeedsDialog.addKey));
   await settle(tester);
@@ -426,45 +414,17 @@ void main() {
   });
 
   group('K113: from the plan', () {
-    testWidgets('K113: the dialog of missing ingredients after I plan the '
-        'recipe "Lasagne" -> Lasagne', (tester) async {
-      await pumpListPage(tester, stored: [storedEntry('Milch')]);
-
-      await _offer(tester, _recipeNeeds(_lasagne, 'Zwiebeln'), reminder: false);
-
-      await expectUnderChips(
-        tester,
-        'Zwiebeln',
-        under: {_lasagne},
-        pageChips: {_lasagne},
-      );
-    });
-
     testWidgets('K113: the reminder of a short plan, for the planned recipe '
         '"Lasagne" -> Lasagne', (tester) async {
       await pumpListPage(tester, stored: [storedEntry('Milch')]);
 
-      await _offer(tester, _recipeNeeds(_lasagne, 'Zwiebeln'), reminder: true);
+      await _offer(tester, _recipeNeeds(_lasagne, 'Zwiebeln'));
 
       await expectUnderChips(
         tester,
         'Zwiebeln',
         under: {_lasagne},
         pageChips: {_lasagne},
-      );
-    });
-
-    testWidgets('K113: the dialog for a planned food that is no recipe, '
-        '"Skyr" for breakfast -> none', (tester) async {
-      await pumpListPage(tester, stored: [storedEntry('Milch')]);
-
-      await _offer(tester, _foodNeeds('Skyr'), reminder: false);
-
-      await expectUnderChips(
-        tester,
-        'Skyr',
-        under: const {},
-        pageChips: const {},
       );
     });
 
@@ -472,7 +432,7 @@ void main() {
         '"Skyr" -> none', (tester) async {
       await pumpListPage(tester, stored: [storedEntry('Milch')]);
 
-      await _offer(tester, _foodNeeds('Skyr'), reminder: true);
+      await _offer(tester, _foodNeeds('Skyr'));
 
       await expectUnderChips(
         tester,

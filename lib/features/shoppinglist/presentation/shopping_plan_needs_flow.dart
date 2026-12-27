@@ -11,15 +11,11 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// the list without the tap.
 abstract final class ShoppingPlanNeedsFlow {
   /// Shows the question for [needs]; does nothing when they are empty.
-  /// Adds nothing once [isCancelled] says the plan behind them is gone.
-  /// With [offerNeverAsk], the question offers "Nicht mehr fragen"; returns
-  /// whether the user picked it.
+  /// Returns whether the user picked "Nicht mehr fragen".
   static Future<bool> offer(
     BuildContext context,
-    List<ShoppingPlanNeed> needs, {
-    required bool Function() isCancelled,
-    bool offerNeverAsk = false,
-  }) async {
+    List<ShoppingPlanNeed> needs,
+  ) async {
     if (needs.isEmpty) {
       return false;
     }
@@ -28,11 +24,10 @@ abstract final class ShoppingPlanNeedsFlow {
     final container = ProviderScope.containerOf(context, listen: false);
     final answer = await showDialog<ShoppingPlanNeedsAnswer>(
       context: context,
-      builder: (_) =>
-          ShoppingPlanNeedsDialog(needs: needs, offerNeverAsk: offerNeverAsk),
+      builder: (_) => ShoppingPlanNeedsDialog(needs: needs),
     );
     final picked = answer?.picked ?? const [];
-    if (picked.isEmpty || isCancelled()) {
+    if (picked.isEmpty) {
       return answer?.neverAsk ?? false;
     }
     // Keeps the list alive while the adds run, also when no page shows it.

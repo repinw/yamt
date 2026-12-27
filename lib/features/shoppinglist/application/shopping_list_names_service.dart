@@ -2,7 +2,6 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
-import 'package:yamt/features/shoppinglist/application/shopping_list_operations.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_list_writer.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_suggestions.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
@@ -27,11 +26,6 @@ class ShoppingListNamesService {
 
   static const _addition = ShoppingListAddition();
   static const _uuid = Uuid();
-
-  /// The products on the list now, read fresh, so it works also when no
-  /// page shows the list.
-  Future<Set<String>> listedKeys() async =>
-      computeActiveShoppingListItemKeys(await _repository.readAll());
 
   /// Whether the product [name] is on the household list and still to buy,
   /// in any brand.
