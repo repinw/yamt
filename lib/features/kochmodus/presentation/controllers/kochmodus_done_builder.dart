@@ -1,6 +1,6 @@
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
-import 'package:yamt/features/kochmodus/application/cook_finish_meals.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_finish_service.dart';
+import 'package:yamt/features/kochmodus/application/cook_run_meal.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_portion_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_view.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
@@ -31,6 +31,7 @@ KochmodusDone kochmodusDone(
         ),
     ],
     inCookbook: finished.inCookbook,
+    recipeId: finished.recipeId,
   );
 }
 
