@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/cookbook_new/application/recipe_versions.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
+import 'package:yamt/features/inventory/application/recipe_versions.dart';
 import 'package:yamt/features/kitchen_utensils/application/kitchen_utensil_list_provider.dart';
 import 'package:yamt/features/kochmodus/application/cook_recipe_source.dart';
 import 'package:yamt/features/kochmodus/application/cooking_edit.dart';

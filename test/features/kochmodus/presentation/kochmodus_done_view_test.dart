@@ -1,7 +1,9 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/widgets/macro_grams.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_view_builder.dart';
@@ -30,8 +32,9 @@ Future<AppLocalizations> _pump(
   WidgetTester tester,
   List<PreparedMeal> meals, {
   bool inCookbook = false,
+  double textScale = 1,
 }) async {
-  final finished = (meals: meals, inCookbook: inCookbook);
+  final finished = (meals: meals, inCookbook: inCookbook, recipeId: null);
   final view = buildKochmodusView(
     run: buildCookRun(),
     saved: false,
@@ -51,6 +54,11 @@ Future<AppLocalizations> _pump(
         locale: const Locale('en'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, app) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(textScale)),
+          child: app!,
+        ),
         home: Scaffold(
           body: KochmodusDoneView(
             target: const KochmodusTarget.run('r'),
@@ -86,7 +94,10 @@ void main() {
     final l10n = await _pump(tester, [_meal()]);
 
     // 800 kcal in 4 portions.
-    expect(find.text(l10n.kochmodusDonePortionsKcal(4, '200')), findsOneWidget);
+    expect(
+      find.text(keepNumbersWithUnits(l10n.kochmodusDonePortionsKcal(4, '200'))),
+      findsOneWidget,
+    );
     expect(find.text(l10n.kochmodusDoneMealInStock('Eintopf')), findsOneWidget);
     for (final grams in ['10 g', '20 g', '5 g']) {
       expect(_spanStyle(tester, grams), isNotNull, reason: grams);
@@ -99,7 +110,10 @@ void main() {
     final l10n = await _pump(tester, [_meal()]);
 
     final order = [
-      _at(tester, l10n.kochmodusDonePortionsKcal(4, '200')),
+      _at(
+        tester,
+        keepNumbersWithUnits(l10n.kochmodusDonePortionsKcal(4, '200')),
+      ),
       _at(tester, '5 g'),
       _at(tester, '20 g'),
       _at(tester, '10 g'),
@@ -135,7 +149,10 @@ void main() {
       _meal(name: 'Kekse', portions: 8, inPieces: true),
     ]);
 
-    expect(find.text(l10n.kochmodusDonePiecesKcal(8, '100')), findsOneWidget);
+    expect(
+      find.text(keepNumbersWithUnits(l10n.kochmodusDonePiecesKcal(8, '100'))),
+      findsOneWidget,
+    );
     expect(find.text(l10n.kochmodusDonePieces(8, 'Kekse')), findsOneWidget);
     expect(find.textContaining('portion'), findsNothing);
   });
@@ -143,7 +160,10 @@ void main() {
   testWidgets('K47: one portion says "1 portion · … kcal"', (tester) async {
     final l10n = await _pump(tester, [_meal(portions: 1)]);
 
-    expect(find.text(l10n.kochmodusDonePortionsKcal(1, '800')), findsOneWidget);
+    expect(
+      find.text(keepNumbersWithUnits(l10n.kochmodusDonePortionsKcal(1, '800'))),
+      findsOneWidget,
+    );
   });
 
   testWidgets('K47: without a known weight there are no grams', (tester) async {
@@ -152,7 +172,10 @@ void main() {
     expect(find.text(l10n.kochmodusDoneInEachPortion), findsNothing);
     expect(find.text(l10n.kochmodusDoneInOnePortion), findsNothing);
     // It begins with the count and the kcal.
-    expect(find.text(l10n.kochmodusDonePortionsKcal(4, '200')), findsOneWidget);
+    expect(
+      find.text(keepNumbersWithUnits(l10n.kochmodusDonePortionsKcal(4, '200'))),
+      findsOneWidget,
+    );
   });
 
   testWidgets('K46: meals begun with "Danach in Dosen" name no container', (
@@ -169,13 +192,27 @@ void main() {
       _meal(name: 'Kekse', portions: 8, inPieces: true, kcal: 400),
     ]);
 
-    expect(find.text(l10n.kochmodusDonePortionsKcal(4, '200')), findsOneWidget);
-    expect(find.text(l10n.kochmodusDonePiecesKcal(8, '50')), findsOneWidget);
+    expect(
+      find.text(keepNumbersWithUnits(l10n.kochmodusDonePortionsKcal(4, '200'))),
+      findsOneWidget,
+    );
+    expect(
+      find.text(keepNumbersWithUnits(l10n.kochmodusDonePiecesKcal(8, '50'))),
+      findsOneWidget,
+    );
     expect(find.text(l10n.kochmodusDoneMealInStock('Eintopf')), findsOneWidget);
     expect(find.text(l10n.kochmodusDonePieces(8, 'Kekse')), findsOneWidget);
     expect(
-      _at(tester, l10n.kochmodusDonePortionsKcal(4, '200')).dy,
-      lessThan(_at(tester, l10n.kochmodusDonePiecesKcal(8, '50')).dy),
+      _at(
+        tester,
+        keepNumbersWithUnits(l10n.kochmodusDonePortionsKcal(4, '200')),
+      ).dy,
+      lessThan(
+        _at(
+          tester,
+          keepNumbersWithUnits(l10n.kochmodusDonePiecesKcal(8, '50')),
+        ).dy,
+      ),
     );
   });
 
@@ -193,5 +230,37 @@ void main() {
     expect(find.text(l10n.kochmodusDonePortions(4, 'Eintopf')), findsOneWidget);
     expect(find.byType(MacroGrams), findsNothing);
     expect(find.textContaining('kcal'), findsNothing);
+  });
+
+  testWidgets('K49: at text scale 2 the kcal of one portion never splits from '
+      '"kcal"', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    for (var width = 280.0; width <= 480; width += 10) {
+      tester.view.physicalSize = Size(width, 1600);
+      await _pump(tester, [_meal(kcal: 1952)], textScale: 2);
+
+      final line = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.textContaining('488'),
+          matching: find.byType(RichText),
+        ),
+      );
+      final text = line.text.toPlainText();
+      // The line of the box of the characters from [start] to [end].
+      double top(int start, int end) => line
+          .getBoxesForSelection(
+            TextSelection(baseOffset: start, extentOffset: end),
+          )
+          .first
+          .top;
+      final number = text.indexOf('488');
+      final unit = text.indexOf('kcal');
+      expect(
+        top(unit, unit + 4),
+        top(number, number + 3),
+        reason: 'at width $width "$text" breaks between number and unit',
+      );
+    }
   });
 }

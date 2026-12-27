@@ -3,8 +3,8 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/cookbook_new/data/recipe_version_repository.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
+import 'package:yamt/features/inventory/data/recipe_version_repository.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'p33_harness.dart';
