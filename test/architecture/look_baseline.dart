@@ -58,16 +58,12 @@ const lookBaseline = <String, Map<String, int>>{
         1,
     'lib/features/ai_chef/presentation/widgets/ai_chef_sheet/ai_chef_setup_view.dart':
         1,
-    'lib/features/cookbook_new/presentation/widgets/cookbook_stock_line.dart':
-        1,
-    // Approved exception (user 2026-12-19, "Max. 3 Zeilen", CRITERIA B9): the
-    // name of a Vorlage tile in the row "Ohne Rezept" ends with "…" after 3
-    // lines, so one long name does not make the whole row tall.
-    'lib/features/cookbook_new/presentation/widgets/cookbook_template_tile.dart':
-        1,
+    // Approved exception (user 2026-12-19, "Max. 3 Zeilen", CRITERIA B30): the
+    // name of a Vorlage card ends with "…" after 3 lines, so one long name
+    // does not make the whole row tall.
+    'lib/features/cookbook_new/presentation/widgets/cookbook_card.dart': 1,
     'lib/features/cookbook_new/presentation/widgets/cooked_meal_pot_section.dart':
         1,
-    'lib/features/cookbook_new/presentation/widgets/recipe_hero.dart': 1,
     'lib/features/cookbook_new/presentation/widgets/recipe_idea_sheet.dart': 1,
     'lib/features/diary/presentation/widgets/diary_budget_card/diary_budget_macro_column.dart':
         1,

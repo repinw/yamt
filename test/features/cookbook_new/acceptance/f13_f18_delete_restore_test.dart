@@ -7,7 +7,7 @@ import 'package:yamt/features/cookbook_new/presentation/controllers/cookbook_con
 import 'version_harness.dart';
 
 Future<void> _listen(ProviderContainer container) async {
-  final provider = cookbookControllerProvider('de');
+  final provider = cookbookControllerProvider;
   final subscription = container.listen(provider, (_, _) {});
   addTearDown(subscription.close);
   while (container.read(provider).isLoading) {
@@ -60,9 +60,7 @@ void main() {
       name: 'Fassung 1',
     );
     await app.settle();
-    final controller = app.container.read(
-      cookbookControllerProvider('de').notifier,
-    );
+    final controller = app.container.read(cookbookControllerProvider.notifier);
 
     expect(await controller.remove(recipe), isTrue);
     await app.settle();
@@ -84,9 +82,7 @@ void main() {
         ),
     ];
     await app.settle();
-    final controller = app.container.read(
-      cookbookControllerProvider('de').notifier,
-    );
+    final controller = app.container.read(cookbookControllerProvider.notifier);
 
     expect(await controller.remove(recipe), isTrue);
     await app.settle();
@@ -111,7 +107,7 @@ void main() {
     ];
     await app.settle();
 
-    final provider = cookbookControllerProvider('de');
+    final provider = cookbookControllerProvider;
     expect(await app.container.read(provider.notifier).remove(recipe), isTrue);
     await app.settle();
     expect(await app.stored(), isEmpty);
@@ -126,9 +122,7 @@ void main() {
   test('F18: removing a recipe without Fassungen works as before', () async {
     final app = await VersionApp.open(recipes: [recipe]);
     await _listen(app.container);
-    final controller = app.container.read(
-      cookbookControllerProvider('de').notifier,
-    );
+    final controller = app.container.read(cookbookControllerProvider.notifier);
 
     expect(await controller.remove(recipe), isTrue);
     expect(app.templates.templates, isEmpty);

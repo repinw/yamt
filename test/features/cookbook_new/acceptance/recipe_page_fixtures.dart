@@ -2,8 +2,8 @@
 // are chosen so that every shown number is whole: per portion the Original
 // has 400 kcal, 40 g protein, 20 g carbs, and 10 g fat (the macros are a
 // tenth, a twentieth, and a fortieth of the kcal, as `estimateOf` makes them).
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';

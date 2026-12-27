@@ -6,8 +6,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter/services.dart';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -23,6 +23,7 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/router/app_route_definitions.dart';
 import 'package:yamt/core/router/app_route_observer.dart';
 import 'package:yamt/core/router/app_router.dart';
+import 'package:yamt/features/ai_chef/data/ai_chef_image_generator.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/data/ingredient_list_scan_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
@@ -158,8 +159,11 @@ class CookbookAcceptance {
   static Future<CookbookAcceptance> open({
     List<PreparedMeal> recipes = const [],
     List<InventoryItem> stock = const [],
+    FakeFirebaseFirestore? firestore,
   }) async {
-    final acceptance = CookbookAcceptance._(await CookHarness.open());
+    final acceptance = CookbookAcceptance._(
+      await CookHarness.open(firestore: firestore),
+    );
     acceptance.kitchen.templates = FakePreparedMealTemplateRepository(
       templates: recipes,
     );
@@ -220,10 +224,26 @@ class CookbookAcceptance {
       const MethodChannel('plugins.flutter.io/path_provider'),
       (call) async => Directory.systemTemp.path,
     );
+    // No acceptance test may reach the real AI image generator: a test that
+    // needs one brings its own through [extraOverrides].
+    var reachedRealAi = false;
+    addTearDown(() {
+      if (reachedRealAi) {
+        fail('A test reached the real AI image generator.');
+      }
+    });
     final navigatorKey = GlobalKey<NavigatorState>();
     final observer = RouteObserver<ModalRoute<void>>();
     container = ProviderContainer(
-      overrides: [
+      overrides: withExtraOverrides([
+        aiChefImageGeneratorProvider.overrideWithValue(
+          AiChefImageGenerator(
+            imageBytesClient: (prompt) async {
+              reachedRealAi = true;
+              throw StateError('No real AI in an acceptance test.');
+            },
+          ),
+        ),
         authStateChangesProvider.overrideWith(
           (ref) => Stream.value(FakeSignedInUser('uid-1')),
         ),
@@ -277,8 +297,7 @@ class CookbookAcceptance {
             routes: buildAppRoutes(ref),
           ),
         ),
-        ...extraOverrides,
-      ],
+      ], extraOverrides),
     );
     addTearDown(container.dispose);
     router = container.read(appRouterProvider);
@@ -415,6 +434,18 @@ class CookbookAcceptance {
     unawaited(router.push<void>(AppRoutes.homeRecipePath(recipeId)));
     await settle(tester);
   }
+}
+
+/// [base] with every override of [extra] taking the place of the one of the
+/// same provider (a container refuses two overrides of one provider).
+List<Override> withExtraOverrides(List<Override> base, List<Override> extra) {
+  // Of two extras of one provider the later one counts.
+  final last = {for (final override in extra) override.origin: override};
+  return [
+    for (final override in base)
+      if (!last.containsKey(override.origin)) override,
+    ...last.values,
+  ];
 }
 
 /// The button or tool named [label] by its tooltip, else by its text.

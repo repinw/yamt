@@ -240,9 +240,8 @@ void main() {
     expect(find.text('Fat'), findsOneWidget);
   });
 
-  testWidgets('a hero without a picture is not forced to the hero height', (
-    tester,
-  ) async {
+  testWidgets('R8/BI1: a hero without a photo is as tall as one with a '
+      'photo', (tester) async {
     final recipe = preparedMealTestData(id: 'pan').copyWith(
       name: 'Pan',
       imageUrl: null,
@@ -254,7 +253,7 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(
       tester.getSize(find.byType(RecipeHero)).height,
-      lessThan(AppGraphit.recipeHeroHeight),
+      greaterThanOrEqualTo(AppGraphit.recipeHeroHeight),
     );
   });
 }

@@ -2,11 +2,16 @@ import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
+import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/session_shutdown_controller.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/domain/cookbook_overview.dart';
+import 'package:yamt/features/cookbook_new/domain/cookbook_recipe_order.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'cookbook_controller.dart';
+import 'package:yamt/features/cookbook_new/presentation/controllers/'
+    'cookbook_sorted_recipes.dart';
+import 'package:yamt/features/household/application/household_data_scope.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
@@ -16,7 +21,6 @@ import 'package:yamt/features/inventory/data/'
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
-import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 
 import '../../../../helpers/fake_cook_run_repository.dart';
@@ -24,21 +28,9 @@ import '../../../../helpers/fake_prepared_meal_repository.dart';
 import '../../../../helpers/fake_prepared_meal_template_repository.dart';
 import '../../../../helpers/fake_signed_in_user.dart';
 import '../../../../helpers/fake_vorrat_lists.dart';
+import '../../../../helpers/memory_app_preferences.dart';
 import '../../../../support/prepared_meal_test_data.dart';
 import '../../../recipes/cook_run_fixtures.dart';
-
-InventoryItem _item(String name) {
-  return InventoryItem.create(
-    id: name,
-    name: name,
-    entryDate: DateTime.utc(2026, 9, 29),
-    storeName: 'Store',
-    quantity: 1,
-    initialAmount: 500,
-    currentAmount: 500,
-    amountUnit: InventoryAmountUnit.gram,
-  );
-}
 
 ProviderContainer _container({
   required List<PreparedMeal> templates,
@@ -81,6 +73,8 @@ ProviderContainer _repositoryContainer({
         (ref) => Stream.value(FakeSignedInUser('uid-1')),
       ),
       cookRunRepositoryProvider.overrideWithValue(FakeCookRunRepository()),
+      householdDataScopeProvider.overrideWithValue(null),
+      appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
       preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
       preparedMealRepositoryProvider.overrideWithValue(meals),
       // A retry listens again, so the list comes from a stream that takes
@@ -100,7 +94,7 @@ Future<CookbookOverview> _overview(
   ProviderContainer container, {
   bool Function(CookbookOverview overview)? until,
 }) async {
-  final provider = cookbookControllerProvider('en');
+  final provider = cookbookControllerProvider;
   final subscription = container.listen(provider, (_, _) {});
   addTearDown(subscription.close);
   bool settled() {
@@ -116,6 +110,24 @@ Future<CookbookOverview> _overview(
     await Future<void>.delayed(Duration.zero);
   }
   return container.read(provider).requireValue;
+}
+
+Future<List<CookbookRecipe>> _recipes(
+  ProviderContainer container, {
+  bool Function(List<CookbookRecipe> recipes)? until,
+}) async {
+  final subscription = container.listen(
+    cookbookSortedRecipesProvider,
+    (_, _) {},
+  );
+  addTearDown(subscription.close);
+  while (true) {
+    final recipes = container.read(cookbookSortedRecipesProvider);
+    if (recipes != null && (until?.call(recipes) ?? true)) {
+      return recipes;
+    }
+    await Future<void>.delayed(Duration.zero);
+  }
 }
 
 /// A recipe with everything a template can store.
@@ -139,51 +151,6 @@ PreparedMeal _fullRecipe() =>
     );
 
 void main() {
-  test('never matches recipe ingredients against the Vorrat', () async {
-    final recipe = preparedMealTestData(id: 'pasta').copyWith(
-      recipeIngredients: const ['200 g Pasta', 'Salt'],
-      recipeIngredientAssignments: const {
-        '200 g Pasta': ['Pasta'],
-      },
-    );
-    final container = _container(
-      templates: [recipe],
-      meals: const [],
-      items: [_item('Pasta'), _item('Salt')],
-    );
-
-    final overview = await _overview(container);
-
-    expect(overview.recipes.single.inStock, isEmpty);
-  });
-
-  test('B6: claims nothing for the lines that a cook run assigned', () async {
-    final recipe = preparedMealTestData(id: 't1')
-        .copyWith(recipeIngredients: const ['500 g Beans', '1 Onion']);
-    final container = _container(
-      templates: [recipe],
-      meals: const [],
-      items: [_item('Beans')],
-      runs: [
-        buildCookRun(
-          lines: [
-            cookLine(
-              'line-0',
-              settlement: LineAssigned(const [
-                ItemTake(itemId: 'Beans', amount: 500),
-              ]),
-            ),
-            cookLine('line-1'),
-          ],
-        ),
-      ],
-    );
-
-    final overview = await _overview(container);
-
-    expect(overview.recipes.single.inStock, isEmpty);
-  });
-
   test('lists the household runs', () async {
     final container = _container(
       templates: const [],
@@ -211,7 +178,7 @@ void main() {
     final overview = await _overview(container);
 
     expect(overview.openMeals.single.id, 'free');
-    expect(overview.recipes, isEmpty);
+    expect(overview.templates, isEmpty);
   });
 
   test('remove deletes the stored recipe and restore brings it back with '
@@ -236,16 +203,13 @@ void main() {
     ).copyWith(inPot: true);
     final meals = FakePreparedMealRepository(meals: [cooked]);
     final container = _repositoryContainer(templates: templates, meals: meals);
-    expect((await _overview(container)).recipes.single.meal, recipe);
-    final controller = container.read(
-      cookbookControllerProvider('en').notifier,
-    );
+    await _overview(container);
+    expect((await _recipes(container)).single.meal, recipe);
+    final controller = container.read(cookbookControllerProvider.notifier);
 
     expect(await controller.remove(recipe), isTrue);
-    final removed = await _overview(
-      container,
-      until: (overview) => overview.recipes.isEmpty,
-    );
+    await _recipes(container, until: (recipes) => recipes.isEmpty);
+    final removed = await _overview(container);
 
     expect(await templates.readAll(), isEmpty);
     // The Vorrat meal cooked from the recipe stays as it was.
@@ -254,13 +218,13 @@ void main() {
     expect(meals.writeCount, 0);
 
     expect(await controller.restore(recipe), isTrue);
-    final restored = await _overview(
+    final restored = await _recipes(
       container,
-      until: (overview) => overview.recipes.isNotEmpty,
+      until: (recipes) => recipes.isNotEmpty,
     );
 
     expect(await templates.readAll(), [recipe]);
-    expect(restored.recipes.single.meal, recipe);
+    expect(restored.single.meal, recipe);
   });
 
   test('a failed remove or restore returns false', () async {
@@ -272,9 +236,7 @@ void main() {
       meals: FakePreparedMealRepository(),
     );
     await _overview(container);
-    final controller = container.read(
-      cookbookControllerProvider('en').notifier,
-    );
+    final controller = container.read(cookbookControllerProvider.notifier);
 
     expect(await controller.remove(_fullRecipe()), isFalse);
     expect(await controller.restore(_fullRecipe()), isFalse);
@@ -288,12 +250,10 @@ void main() {
       meals: FakePreparedMealRepository(),
     );
     await _overview(container);
-    final controller = container.read(
-      cookbookControllerProvider('en').notifier,
-    );
+    final controller = container.read(cookbookControllerProvider.notifier);
     // The page is gone: the overview listener of _overview closes, the
     // provider disposes.
-    container.invalidate(cookbookControllerProvider('en'));
+    container.invalidate(cookbookControllerProvider);
     await Future<void>.delayed(Duration.zero);
 
     expect(await controller.restore(_fullRecipe()), isTrue);
@@ -308,23 +268,21 @@ void main() {
       templates: templates,
       meals: FakePreparedMealRepository(),
     );
-    expect((await _overview(container)).recipes, isEmpty);
+    await _overview(container);
+    expect(await _recipes(container), isEmpty);
     // The connection gives up for good; a template arrives that the ended
     // stream never reports.
     await templates.endWatchers();
     templates.templates = [_fullRecipe()];
     await Future<void>.delayed(Duration.zero);
-    expect(
-      container.read(cookbookControllerProvider('en')).requireValue.recipes,
-      isEmpty,
-    );
+    expect(container.read(cookbookSortedRecipesProvider), isEmpty);
 
-    container.read(cookbookControllerProvider('en').notifier).retry();
-    final reloaded = await _overview(
+    container.read(cookbookControllerProvider.notifier).retry();
+    final reloaded = await _recipes(
       container,
-      until: (overview) => overview.recipes.isNotEmpty,
+      until: (recipes) => recipes.isNotEmpty,
     );
 
-    expect(reloaded.recipes.single.meal, _fullRecipe());
+    expect(reloaded.single.meal, _fullRecipe());
   });
 }

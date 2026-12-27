@@ -9,6 +9,7 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/closed_day_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
+import 'package:yamt/features/cookbook_new/domain/cookbook_recipe_order.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/'
     'cookbook_remove_flow.dart';
@@ -18,15 +19,11 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_open_meal_card.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_recipe_card.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_recipe_grid.dart';
+    'cookbook_recipe_row.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_running_section.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_template_strip.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_template_tile.dart';
+    'cookbook_sort_button.dart';
 import 'package:yamt/features/home/home_page.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
@@ -35,8 +32,10 @@ import 'package:yamt/features/inventory/data/'
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/inventory/presentation/'
     'inventory_combine_pick_page.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_plan_days_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/'
     'prepared_meal_template_name_sheet.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
@@ -177,6 +176,18 @@ class _Inventory with InventoryItemWholeListWrites {
   Future<bool> appendAll(List<InventoryItem> items) => replaceItems(items);
 }
 
+// Keys of the Kochbuch page (cookbook_new CRITERIA B26, B27, B30): the switch
+// button "Vorlagen", the tile "Neue Vorlage" and a card of the row.
+const _templatesSwitch = ValueKey<String>('cookbook-switch-templates');
+const _newTemplate = ValueKey<String>('cookbook-new-template');
+Key _card(String id) => ValueKey<String>('cookbook-card-$id');
+
+/// Chooses the row "Vorlagen" of the page.
+Future<void> _showVorlagen(WidgetTester tester) async {
+  await tester.tap(find.byKey(_templatesSwitch));
+  await tester.pumpAndSettle();
+}
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
@@ -203,17 +214,18 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Recipes'), findsOneWidget);
+    expect(find.byKey(CookbookSortButton.buttonKey), findsOneWidget);
     // The old open meal sits under "In progress" now.
     expect(find.text('In progress'), findsOneWidget);
     expect(find.byType(CookbookOpenMealCard), findsOneWidget);
     expect(find.text('Chicken with rice'), findsOneWidget);
     expect(find.text('In stock · 2 rows open'), findsOneWidget);
-    expect(find.text('Rice bowl'), findsOneWidget);
     expect(find.text('One-pan pasta'), findsOneWidget);
-    // Only the rice bowl is matched against the Vorrat; a recipe shows no
-    // stock line without a cook run that assigned a line.
-    expect(find.text('1 missing'), findsOneWidget);
+    // A card claims nothing about the Vorrat (B6, B27).
+    expect(find.text('1 missing'), findsNothing);
+    await _showVorlagen(tester);
+    expect(find.text('Rice bowl'), findsOneWidget);
+    expect(find.text('1 missing'), findsNothing);
 
     // Center the card, so the dock does not cover it.
     await Scrollable.ensureVisible(
@@ -229,12 +241,46 @@ void main() {
     // A Vorlage opens the recipe page too.
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    final vorlage = find.byKey(CookbookTemplateTile.tileKey('bowl'));
+    await _showVorlagen(tester);
+    final vorlage = find.byKey(_card('bowl'));
     await Scrollable.ensureVisible(tester.element(vorlage), alignment: 0.3);
     await tester.pumpAndSettle();
     await tester.tap(vorlage);
     await tester.pumpAndSettle();
     expect(find.text('Recipe page'), findsOneWidget);
+  });
+
+  testWidgets('the heart marks a favourite at once, and its card joins and '
+      'leaves "Favoriten"', (tester) async {
+    final templates = FakePreparedMealTemplateRepository(
+      templates: [recipe, template],
+    );
+    await tester.pumpWidget(_app(templates: templates, meals: const []));
+    await tester.pumpAndSettle();
+    const heart = ValueKey<String>('cookbook-recipe-heart-pasta');
+    const favourites = ValueKey<String>('cookbook-switch-favourites');
+
+    expect(
+      find.byKey(const ValueKey<String>('cookbook-free-cooking')),
+      findsOneWidget,
+    );
+    expect(find.byKey(favourites), findsOneWidget);
+    await Scrollable.ensureVisible(tester.element(find.byKey(heart)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(heart));
+    await tester.pumpAndSettle();
+    expect(
+      templates.templates.firstWhere((t) => t.id == 'pasta').isPinned,
+      isTrue,
+    );
+
+    await tester.tap(find.byKey(favourites));
+    await tester.pumpAndSettle();
+    expect(find.byKey(_card('pasta')), findsOneWidget);
+
+    await tester.tap(find.byKey(heart));
+    await tester.pumpAndSettle();
+    expect(find.byKey(_card('pasta')), findsNothing);
   });
 
   testWidgets('removes a recipe and a Vorlage by long press and brings the '
@@ -244,8 +290,8 @@ void main() {
     );
     await tester.pumpWidget(_app(templates: templates, meals: [openMeal]));
     await tester.pumpAndSettle();
-    final recipeCard = find.byKey(CookbookRecipeCard.cardKey('pasta'));
-    final templateTile = find.byKey(CookbookTemplateTile.tileKey('bowl'));
+    final recipeCard = find.byKey(CookbookRecipeRow.rowKey('pasta'));
+    final templateTile = find.byKey(_card('bowl'));
     final snackBar = find.byKey(CookbookRemoveFlow.snackBarKey);
 
     // Center the card, so the dock does not cover it.
@@ -272,6 +318,7 @@ void main() {
     expect(recipeCard, findsOneWidget);
     expect(templates.templates, unorderedEquals([recipe, template]));
 
+    await _showVorlagen(tester);
     await Scrollable.ensureVisible(
       tester.element(templateTile),
       alignment: 0.3,
@@ -289,45 +336,73 @@ void main() {
     expect(snackBar, findsOneWidget);
   });
 
-  testWidgets('plans a Vorlage and a recipe by long press', (tester) async {
-    final plans = FakePlannedEntryRepository();
-    await tester.pumpWidget(
-      _app(
-        templates: FakePreparedMealTemplateRepository(
-          templates: [recipe, template],
+  testWidgets(
+    'plans a Vorlage by its day picker and a recipe by the sheet of the '
+    'eat page',
+    (tester) async {
+      final plans = FakePlannedEntryRepository();
+      final estimated = recipe.copyWith(
+        recipeEstimate: RecipeEstimate(
+          kcal: 520,
+          protein: 18,
+          carbs: 70,
+          fat: 16,
+          portions: recipe.totalPortions,
+          linesKey: recipeLinesKey(recipe.recipeIngredients),
+          createdAt: DateTime.utc(2026, 10),
         ),
-        meals: const [],
-        plans: plans,
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpWidget(
+        _app(
+          templates: FakePreparedMealTemplateRepository(
+            templates: [estimated, template],
+          ),
+          meals: const [],
+          plans: plans,
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    Future<void> plan(Finder card) async {
-      // Center the card, so the dock does not cover it.
-      await Scrollable.ensureVisible(tester.element(card), alignment: 0.3);
-      await tester.pumpAndSettle();
-      await tester.longPress(card);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(CookbookEntryInkWell.planKey));
-      await tester.pumpAndSettle();
+      Future<void> openPlan(Finder card) async {
+        // Center the card, so the dock does not cover it.
+        await Scrollable.ensureVisible(tester.element(card), alignment: 0.3);
+        await tester.pumpAndSettle();
+        await tester.longPress(card);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(CookbookEntryInkWell.planKey));
+        await tester.pumpAndSettle();
+      }
+
+      await _showVorlagen(tester);
+      await openPlan(find.byKey(_card('bowl')));
       await tester.tap(find.text('OK'));
       await tester.pumpAndSettle();
       expect(find.byKey(RecipePlanFlow.snackBarKey), findsOneWidget);
-    }
 
-    await plan(find.byKey(CookbookTemplateTile.tileKey('bowl')));
-    await plan(find.byKey(CookbookRecipeCard.cardKey('pasta')));
+      await openPlan(find.byKey(CookbookRecipeRow.rowKey('pasta')));
+      expect(find.byType(EatPlanDaysSheet), findsOneWidget);
+      // The clock stands on 2026-10-02.
+      await tester.tap(
+        find.byKey(EatPlanDaysSheet.dayKey(DateTime(2026, 10, 2))),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(EatPlanDaysSheet.confirmKey));
+      await tester.pumpAndSettle();
+      expect(find.byKey(RecipePlanFlow.snackBarKey), findsOneWidget);
 
-    final [vorlage, pasta] = plans.plans;
-    // The Vorlage keeps its own values; the pasta lacks tomato sauce, so it
-    // is a reminder without kcal.
-    expect(vorlage.bundleSourceTemplateId, 'bowl');
-    expect(vorlage.nutritionPending, isFalse);
-    expect(vorlage.totalKcal, greaterThan(0));
-    expect(pasta.bundleSourceTemplateId, 'pasta');
-    expect(pasta.nutritionPending, isTrue);
-    expect(pasta.totalKcal, 0);
-  });
+      final [vorlage, pasta] = plans.plans;
+      // The Vorlage keeps its own values; the recipe counts its estimate, not
+      // Vorrat foods found by name.
+      expect(vorlage.bundleSourceTemplateId, 'bowl');
+      expect(vorlage.nutritionPending, isFalse);
+      expect(vorlage.totalKcal, greaterThan(0));
+      expect(pasta.bundleSourceTemplateId, 'pasta');
+      expect(pasta.nutritionPending, isFalse);
+      expect(pasta.nutritionEstimated, isTrue);
+      expect(pasta.totalKcal, 520);
+      expect(pasta.bundleConsumedPortions, 1);
+    },
+  );
 
   testWidgets('saves foods picked from the Vorrat as a new template and '
       'leaves the Vorrat as it is', (tester) async {
@@ -360,7 +435,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(CookbookTemplateStrip.createKey));
+    await _showVorlagen(tester);
+    await tester.tap(find.byKey(_newTemplate));
     await tester.pumpAndSettle();
     // A food without a full label cannot be added up into a template.
     expect(find.byKey(const ValueKey('combine_pick_row_apple')), findsNothing);
@@ -387,31 +463,44 @@ void main() {
     expect(find.text('Template saved.'), findsOneWidget);
   });
 
-  testWidgets('an empty Kochbuch offers "Add a recipe"; with one the button '
-      'is gone', (tester) async {
-    await tester.pumpWidget(
-      _app(templates: FakePreparedMealTemplateRepository(), meals: const []),
-    );
-    await tester.pumpAndSettle();
-
-    final add = find.byKey(CookbookRecipeGrid.addKey);
-    await Scrollable.ensureVisible(tester.element(add), alignment: 0.3);
-    await tester.pumpAndSettle();
-    expect(
-      find.descendant(of: add, matching: find.text('Add a recipe')),
-      findsOneWidget,
-    );
-
-    // The button opens the menu of the lime button; the home shell owns it.
-
+  testWidgets('sorts the recipe list by the menu and opens a row', (
+    tester,
+  ) async {
+    final bravo = preparedMealTestData(
+      id: 'bravo',
+      name: 'Bravo',
+    ).copyWith(recipeIngredients: const ['200 g Pasta']);
+    final alpha = preparedMealTestData(
+      id: 'alpha',
+      name: 'Alpha',
+    ).copyWith(recipeIngredients: const ['200 g Pasta']);
     await tester.pumpWidget(
       _app(
-        templates: FakePreparedMealTemplateRepository(templates: [recipe]),
+        templates: FakePreparedMealTemplateRepository(
+          templates: [bravo, alpha],
+        ),
         meals: const [],
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byKey(CookbookRecipeGrid.addKey), findsNothing);
+
+    final sort = find.byKey(CookbookSortButton.buttonKey);
+    await Scrollable.ensureVisible(tester.element(sort), alignment: 0.3);
+    await tester.pumpAndSettle();
+    await tester.tap(sort);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(CookbookSortButton.entryKey(CookbookSortOrder.name)),
+    );
+    await tester.pumpAndSettle();
+
+    final first = find.byKey(CookbookRecipeRow.rowKey('alpha'));
+    final second = find.byKey(CookbookRecipeRow.rowKey('bravo'));
+    expect(tester.getTopLeft(first).dy, lessThan(tester.getTopLeft(second).dy));
+
+    await tester.tap(first);
+    await tester.pumpAndSettle();
+    expect(find.byType(CookbookPage), findsNothing);
   });
 
   testWidgets('without a fitting food the Vorrat says so', (tester) async {
@@ -420,7 +509,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(CookbookTemplateStrip.createKey));
+    await _showVorlagen(tester);
+    await tester.tap(find.byKey(_newTemplate));
     await tester.pumpAndSettle();
 
     final hint = tester.widget<Text>(
@@ -450,7 +540,8 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(CookbookTemplateStrip.createKey));
+    await _showVorlagen(tester);
+    await tester.tap(find.byKey(_newTemplate));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(CloseButton));
     await tester.pumpAndSettle();
@@ -483,38 +574,6 @@ void main() {
     expect(
       find.byKey(const ValueKey<String>(AppRoutes.homeCookedMeal)),
       findsOneWidget,
-    );
-  });
-
-  testWidgets('two recipes in one row end at the same height, whatever the '
-      'length of the names', (tester) async {
-    final short = preparedMealTestData(
-      id: 'short',
-      name: 'Pasta',
-    ).copyWith(recipeIngredients: const ['200 g Pasta']);
-    final long = preparedMealTestData(
-      id: 'long',
-      name: 'One-pan pasta with roasted tomatoes and plenty of fresh basil',
-    ).copyWith(recipeIngredients: const ['200 g Pasta']);
-    await tester.pumpWidget(
-      _app(
-        templates: FakePreparedMealTemplateRepository(templates: [short, long]),
-        meals: const [],
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    final shortCard = find.byKey(CookbookRecipeCard.cardKey('short'));
-    final longCard = find.byKey(CookbookRecipeCard.cardKey('long'));
-    await Scrollable.ensureVisible(tester.element(shortCard), alignment: 0.3);
-    await tester.pumpAndSettle();
-
-    expect(tester.takeException(), isNull);
-    expect(tester.getTopLeft(shortCard).dy, tester.getTopLeft(longCard).dy);
-    expect(tester.getSize(shortCard).height, tester.getSize(longCard).height);
-    expect(
-      tester.getTopLeft(shortCard).dx,
-      isNot(tester.getTopLeft(longCard).dx),
     );
   });
 

@@ -7,8 +7,8 @@ import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_assignment_service.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_estimate_service.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_version_service.dart';
-import 'package:yamt/features/cookbook_new/data/recipe_version_repository.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
+import 'package:yamt/features/inventory/data/recipe_version_repository.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 
 import 'edit_harness.dart';
 

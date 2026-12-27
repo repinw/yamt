@@ -17,7 +17,7 @@ import 'package:yamt/features/cookbook_new/presentation/'
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_entry_ink_well.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_recipe_card.dart';
+    'cookbook_recipe_row.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
@@ -50,7 +50,7 @@ final PreparedMeal _recipe =
       },
     );
 
-final Finder _recipeCard = find.byKey(CookbookRecipeCard.cardKey('pasta'));
+final Finder _recipeCard = find.byKey(CookbookRecipeRow.rowKey('pasta'));
 final Finder _snackBar = find.byKey(CookbookRemoveFlow.snackBarKey);
 
 Widget _app({

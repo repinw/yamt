@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_version_service.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_version_controller.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 
 import '../../acceptance/version_harness.dart';
 

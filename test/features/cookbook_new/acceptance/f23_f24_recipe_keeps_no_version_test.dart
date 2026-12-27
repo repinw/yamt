@@ -11,8 +11,8 @@ import 'package:yamt/core/provider/session_shutdown_controller.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_version_service.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart';
-import 'package:yamt/features/cookbook_new/data/recipe_version_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
+import 'package:yamt/features/inventory/data/recipe_version_repository.dart';
 
 import 'version_harness.dart';
 

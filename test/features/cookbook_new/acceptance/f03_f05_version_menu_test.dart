@@ -1,7 +1,7 @@
 // F3: the version button opens the menu "Fassung"; F5: choosing a Fassung
 // shows it and changes nothing. "Wie letztes Mal" is not built yet.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import 'recipe_page_harness.dart';

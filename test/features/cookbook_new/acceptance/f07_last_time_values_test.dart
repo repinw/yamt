@@ -206,21 +206,4 @@ void main() {
     );
     expect(button, findsOneWidget);
   });
-
-  testWidgets('F7: the card of the recipe in the Kochbuch shows the values '
-      'of the Fassung cooked last', (tester) async {
-    final app = await openLastTimeHousehold(
-      tester,
-      lastCooks: [
-        lastCook(perPortion: _ownOriginal, at: DateTime.utc(2026, 12, 20, 12)),
-        lastCook(versionId: 'v-haehnchen', perPortion: _ownHack, id: 'cook-2'),
-      ],
-      versions: [haehnchen()],
-    );
-
-    final card = await tester.runAsync(() => cardPortion(app));
-
-    expect(card!.values.kcal, 300);
-    expect(card.estimated, isFalse);
-  });
 }

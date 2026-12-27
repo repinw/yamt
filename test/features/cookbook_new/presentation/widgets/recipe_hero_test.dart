@@ -3,8 +3,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_syllable_text.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'recipe_head_bar.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_hero.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'recipe_picture.dart';
 import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/'
     'prepared_meal_cover.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -45,8 +49,13 @@ void main() {
         matching: find.byType(IconButton),
       ),
     );
-    final menu = tester.getRect(find.byKey(RecipeHero.menuKey));
-    final name = tester.getRect(find.text(recipe.name));
+    final menu = tester.getRect(find.byKey(RecipeHeadBar.menuKey));
+    // The name breaks at syllables (B8): its widget holds the whole name.
+    final name = tester.getRect(
+      find.byWidgetPredicate(
+        (widget) => widget is AppSyllableText && widget.text == recipe.name,
+      ),
+    );
     expect(name.top, greaterThanOrEqualTo(back.bottom));
     expect(name.top, greaterThanOrEqualTo(menu.bottom));
     expect(
@@ -55,13 +64,14 @@ void main() {
     );
   });
 
-  testWidgets('without a photo the hero shows no initial under the name, on '
-      'a dark background in the light theme too', (tester) async {
+  testWidgets('BI1: without a photo the hero shows the recipe picture, not '
+      'a plain background and no cover', (tester) async {
     final recipe = preparedMealTestData(id: 'pan').copyWith(
       name: 'Buchweizen-Pfanne',
       imageUrl: null,
       imageAssetId: null,
       components: const [],
+      recipeIngredients: const [],
     );
     await tester.pumpWidget(
       ProviderScope(
@@ -80,17 +90,13 @@ void main() {
     );
 
     expect(find.text('Buchweizen-Pfanne'), findsOneWidget);
-    expect(find.text('B'), findsNothing);
-    final background = tester.widget<DecoratedBox>(
-      find
-          .descendant(
-            of: find.byType(PreparedMealCover),
-            matching: find.byType(DecoratedBox),
-          )
-          .first,
+    expect(
+      find.descendant(
+        of: find.byType(RecipeHero),
+        matching: find.byType(RecipePicture),
+      ),
+      findsOneWidget,
     );
-    final decoration = background.decoration as BoxDecoration;
-    expect(decoration.color, FoodLabelColors.dark.card);
-    expect(decoration.gradient, isNull);
+    expect(find.byType(PreparedMealCover), findsNothing);
   });
 }

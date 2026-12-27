@@ -2,7 +2,6 @@
 // answer, the page after a new start of the app, the card of a Fassung whose
 // record lacks a value, and a Fassung kept after "Original: 500 g".
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 
@@ -32,9 +31,7 @@ void main() {
 
   testWidgets('F22: cooked for 6 with 850 g, at 4 portions "Original: 500 g", '
       'cooking started and the app started anew: the page shows the values, '
-      'no wrong difference, 500 g, and the card shows them too', (
-    tester,
-  ) async {
+      'no wrong difference, 500 g', (tester) async {
     final app = await openLastTimeHousehold(
       tester,
       lastCooks: [sixCook()],
@@ -53,35 +50,6 @@ void main() {
     expect(textOf(values), contains('≈'));
     expect(textOf(difference), isNot(contains('850')));
     expect(txt('500 g Rinderhack', within: row(0)), findsOneWidget);
-    final card = await tester.runAsync(() => cardPortion(app));
-    expect(card!.values.kcal, 560);
-    expect(card.estimated, isTrue);
-  });
-
-  testWidgets('F7: the Fassung cooked last, its record lacks a macro: the '
-      "card shows the estimate of that Fassung, not the Original's", (
-    tester,
-  ) async {
-    final app = await openLastTimeHousehold(
-      tester,
-      versions: [haehnchen()],
-      lastCooks: [
-        lastCook(
-          versionId: 'v-haehnchen',
-          perPortion: const NutritionFacts(kcal: 560, fat: 14, protein: 46),
-        ),
-      ],
-    );
-
-    final card = await tester.runAsync(() => cardPortion(app));
-    expect(card!.estimated, isTrue);
-    expect(
-      card.values.kcal,
-      200,
-      reason:
-          'the 800 kcal of "Mit Hähnchenhack" '
-          'for 4 portions, not those of the Original',
-    );
   });
 
   testWidgets('F14: after "Original: 500 g" the kept Fassung shows "≈" '

@@ -2,8 +2,8 @@
 // steps, and base portions the cooking started with, whatever happens to the
 // recipe or its Fassung meanwhile. Through the providers of the page.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_controller.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 
 import 'shown_harness.dart';

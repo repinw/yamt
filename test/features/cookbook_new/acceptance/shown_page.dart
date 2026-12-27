@@ -16,13 +16,12 @@ import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_plann
 import 'package:yamt/features/cookbook_new/presentation/controllers/shown_recipe.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_draft.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
-import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
 
 import 'shown_harness.dart';
 
-export 'package:yamt/features/cookbook_new/application/recipe_versions.dart';
 export 'package:yamt/features/cookbook_new/presentation/controllers/shown_recipe.dart';
+export 'package:yamt/features/inventory/application/recipe_versions.dart';
 
 RecipeController controllerOf(ShownApp app) =>
     app.container.read(recipeControllerProvider(recipeId).notifier);
@@ -79,24 +78,6 @@ Future<({NutritionFacts facts, bool estimated, int openLines})?> shownPortion(
   );
   try {
     await loaded(container, shownRecipeProvider(recipeId));
-    await container.read(recipeCookRunProvider(recipeId).future);
-    await container.read(inventoryItemsProvider.future);
-    await Future<void>.delayed(const Duration(milliseconds: 20));
-    return subscription.read();
-  } finally {
-    subscription.close();
-  }
-}
-
-/// One portion as the Kochbuch card reads it, once everything is loaded.
-Future<RecipePortion?> cardPortion(ShownApp app) async {
-  final container = app.container;
-  final subscription = container.listen(
-    recipePortionProvider(recipeId),
-    (_, _) {},
-  );
-  try {
-    await container.read(preparedMealTemplatesProvider.future);
     await container.read(recipeCookRunProvider(recipeId).future);
     await container.read(inventoryItemsProvider.future);
     await Future<void>.delayed(const Duration(milliseconds: 20));

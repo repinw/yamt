@@ -1,9 +1,9 @@
 // Fixtures of the tests of what the recipe page shows (#1028, step 3): the
 // Fassungen the criteria name, a Vorrat item with values, and the cooking
 // that starts from a recipe or a Fassung. Only code that exists.
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';

@@ -26,7 +26,7 @@ import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dar
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_idea_flow.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_recipe_card.dart';
+    'cookbook_recipe_row.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_idea_sheet.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
@@ -48,6 +48,7 @@ import '../../test/helpers/fake_inventory_item_repository.dart';
 import '../../test/helpers/fake_prepared_meal_repository.dart';
 import '../../test/helpers/fake_prepared_meal_template_repository.dart';
 import '../../test/helpers/fake_recipe_assignment_client.dart';
+import '../../test/helpers/fake_recipe_picture_ledger.dart';
 import '../../test/helpers/fake_signed_in_user.dart';
 
 Widget _app({
@@ -80,6 +81,7 @@ Widget _app({
       ),
       aiChefImageGeneratorProvider.overrideWithValue(chef.imageGenerator),
       preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
+      ...FakeRecipePictureLedger(templates: templates).overrides,
       preparedMealRepositoryProvider.overrideWithValue(
         FakePreparedMealRepository(),
       ),
@@ -161,7 +163,7 @@ void main() {
     expect(find.byType(RecipeIdeaSheet), findsNothing);
     expect(find.byKey(RecipeIdeaFlow.savedSnackBarKey), findsOneWidget);
     expect(templates.templates.single.name, 'Tomatenpasta');
-    expect(find.byType(CookbookRecipeCard), findsOneWidget);
+    expect(find.byType(CookbookRecipeRow), findsOneWidget);
     expect(find.text('Tomatenpasta'), findsOneWidget);
     expect(chef.uploads, [FakeAiChef.coverPath(templates.templates.single.id)]);
   });
@@ -179,13 +181,13 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(RecipeIdeaFlow.savedSnackBarKey), findsOneWidget);
-    expect(find.byType(CookbookRecipeCard), findsNothing);
+    expect(find.byType(CookbookRecipeRow), findsNothing);
     expect(chef.uploads, isEmpty);
 
     show.complete();
     await tester.pumpAndSettle();
 
-    expect(find.byType(CookbookRecipeCard), findsOneWidget);
+    expect(find.byType(CookbookRecipeRow), findsOneWidget);
     expect(chef.uploads, [FakeAiChef.coverPath(templates.templates.single.id)]);
   });
 
@@ -202,7 +204,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(RecipeIdeaSheet), findsNothing);
-    expect(find.byType(CookbookRecipeCard), findsNothing);
+    expect(find.byType(CookbookRecipeRow), findsNothing);
     expect(templates.templates, isEmpty);
     expect(chef.uploads, isEmpty);
   });

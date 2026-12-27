@@ -13,7 +13,6 @@ import 'package:yamt/features/calories/data/closed_day_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart';
-import 'package:yamt/features/cookbook_new/data/recipe_version_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/'
     'cookbook_remove_flow.dart';
@@ -24,9 +23,7 @@ import 'package:yamt/features/cookbook_new/presentation/recipe_plan_flow.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_entry_ink_well.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_recipe_card.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_template_tile.dart';
+    'cookbook_recipe_row.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_ingredient_tile.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
@@ -40,12 +37,14 @@ import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_template_repository.dart';
+import 'package:yamt/features/inventory/data/recipe_version_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_plan_days_sheet.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository.dart';
 import 'package:yamt/features/kitchen_utensils/data/'
@@ -165,6 +164,9 @@ void main() {
 
     final row = find.byKey(RecipeIngredientTile.tileKey(1));
     await tester.scrollUntilVisible(row, 100);
+    // The row may lie under the bottom bar after the scroll.
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
     await tester.tap(row);
     await tester.pumpAndSettle();
 
@@ -475,10 +477,7 @@ void main() {
     await tester.tap(
       find.descendant(of: snackBar, matching: find.byType(TextButton)),
     );
-    await _pumpUntilFound(
-      tester,
-      find.byKey(CookbookRecipeCard.cardKey('stew')),
-    );
+    await _pumpUntilFound(tester, find.byKey(CookbookRecipeRow.rowKey('stew')));
     await tester.pumpAndSettle();
 
     expect(templates.templates, [_recipe]);
@@ -487,31 +486,74 @@ void main() {
     expect(find.byKey(RecipePage.cookKey), findsOneWidget);
   });
 
-  testWidgets('plans a portion of the recipe from the Kochbuch and takes it '
-      'back', (tester) async {
+  testWidgets(
+    'plans a portion of the recipe from the Kochbuch with its estimate '
+    'and takes it back',
+    (tester) async {
+      final plans = FakePlannedEntryRepository();
+      final meals = _FakeMealRepository();
+      await tester.pumpWidget(
+        _app(
+          meals: meals,
+          inventory: _FakeInventoryRepository([
+            _item('mince', 'Hackfleisch'),
+            _item('carrots', 'Karotten'),
+          ]),
+          templates: FakePreparedMealTemplateRepository(
+            templates: [_plannable],
+          ),
+          plans: plans,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await _planFromCookbook(tester);
+
+      // Planned for today with the estimate, not with the Vorrat foods found by
+      // name; nothing is cooked.
+      final plan = plans.plans.single;
+      expect(plan.bundleSourceTemplateId, 'stew');
+      expect(plan.nutritionPending, isFalse);
+      expect(plan.nutritionEstimated, isTrue);
+      expect(plan.totalKcal, 450);
+      expect(plan.bundleConsumedPortions, 1);
+      expect(meals.saved, isEmpty);
+
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(RecipePlanFlow.snackBarKey),
+          matching: find.byType(TextButton),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(plans.plans, isEmpty);
+    },
+  );
+
+  testWidgets('plans two days in the sheet and takes both back', (
+    tester,
+  ) async {
     final plans = FakePlannedEntryRepository();
-    final meals = _FakeMealRepository();
     await tester.pumpWidget(
       _app(
-        meals: meals,
-        inventory: _FakeInventoryRepository([
-          _item('mince', 'Hackfleisch'),
-          _item('carrots', 'Karotten'),
-        ]),
+        meals: _FakeMealRepository(),
+        inventory: _FakeInventoryRepository([_item('mince', 'Hackfleisch')]),
+        templates: FakePreparedMealTemplateRepository(templates: [_plannable]),
         plans: plans,
       ),
     );
     await tester.pumpAndSettle();
 
-    await _planFromCookbook(tester);
+    await _planFromCookbook(tester, more: 1);
 
-    // Planned for today with the Vorrat values; nothing is cooked.
-    final plan = plans.plans.single;
-    expect(plan.bundleSourceTemplateId, 'stew');
-    expect(plan.nutritionPending, isFalse);
-    expect(plan.nutritionEstimated, isFalse);
-    expect(plan.bundleConsumedPortions, 1);
-    expect(meals.saved, isEmpty);
+    expect(plans.plans, hasLength(2));
+    final days = plans.plans.map((plan) => DateUtils.dateOnly(plan.loggedAt));
+    expect(days.toSet(), hasLength(2));
+    for (final plan in plans.plans) {
+      expect(plan.bundleSourceTemplateId, 'stew');
+      expect(plan.totalKcal, 450);
+      expect(plan.bundleConsumedPortions, 1);
+    }
 
     await tester.tap(
       find.descendant(
@@ -561,10 +603,10 @@ void main() {
     expect(plan.bundleComponents, isEmpty);
   });
 
-  testWidgets('offers the ingredients the Vorrat lacks for the list', (
-    tester,
-  ) async {
+  testWidgets('asks nothing about ingredients the Vorrat lacks after '
+      'planning (P5)', (tester) async {
     final shopping = FakeShoppingListRepository();
+    final plans = FakePlannedEntryRepository();
     await tester.pumpWidget(
       _app(
         meals: _FakeMealRepository(),
@@ -573,78 +615,27 @@ void main() {
           // One portion of two needs 100 g of the carrots.
           _item('carrots', 'Karotten', currentAmount: 40),
         ]),
+        templates: FakePreparedMealTemplateRepository(templates: [_plannable]),
         shopping: shopping,
+        plans: plans,
       ),
     );
     await tester.pumpAndSettle();
 
     await _planFromCookbook(tester);
 
-    // Only the carrots are short.
-    expect(find.byKey(ShoppingPlanNeedsDialog.needKey(0)), findsOneWidget);
-    expect(find.byKey(ShoppingPlanNeedsDialog.needKey(1)), findsNothing);
-    await tester.tap(find.byKey(ShoppingPlanNeedsDialog.addKey));
-    await tester.pumpAndSettle();
-
-    expect(shopping.savedItems.single.name, 'Karotten');
-  });
-
-  testWidgets('offers an ingredient that no Vorrat item stands for', (
-    tester,
-  ) async {
-    final shopping = FakeShoppingListRepository();
-    await tester.pumpWidget(
-      _app(
-        meals: _FakeMealRepository(),
-        // No carrots in the Vorrat at all.
-        inventory: _FakeInventoryRepository([_item('mince', 'Hackfleisch')]),
-        shopping: shopping,
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await _planFromCookbook(tester);
-
-    expect(find.byKey(ShoppingPlanNeedsDialog.needKey(0)), findsOneWidget);
-    expect(find.byKey(ShoppingPlanNeedsDialog.needKey(1)), findsNothing);
-    await tester.tap(find.byKey(ShoppingPlanNeedsDialog.addKey));
-    await tester.pumpAndSettle();
-
-    expect(shopping.savedItems.single.name, 'Karotten');
-  });
-
-  testWidgets('does not offer what the closed shopping list holds', (
-    tester,
-  ) async {
-    final shopping = FakeShoppingListRepository(
-      initialItems: const [
-        ShoppingListItem(
-          id: 'carrots',
-          name: 'Karotten',
-          normalizedName: 'karotten',
-          normalizedBrand: '',
-          quantity: 1,
-          estimatedUnitPrice: 0,
-        ),
-      ],
-    );
-    await tester.pumpWidget(
-      _app(
-        meals: _FakeMealRepository(),
-        inventory: _FakeInventoryRepository([
-          _item('mince', 'Hackfleisch'),
-          _item('carrots', 'Karotten', currentAmount: 40),
-        ]),
-        shopping: shopping,
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await _planFromCookbook(tester);
-
-    // The carrots are on the list already, so nothing is asked.
     expect(find.byType(ShoppingPlanNeedsDialog), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
     expect(shopping.savedItems, isEmpty);
+    expect(plans.plans, hasLength(1));
+    await tester.tap(
+      find.descendant(
+        of: find.byKey(RecipePlanFlow.snackBarKey),
+        matching: find.byType(TextButton),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(plans.plans, isEmpty);
   });
 
   testWidgets('"Bearbeiten" stays on while the recipe has a cook run (F16)', (
@@ -686,7 +677,13 @@ void main() {
     // The Kochbuch estimates the recipe and shows that its value is coming.
     expect(client.calls, 1);
     expect(
-      find.byKey(CookbookRecipeCard.estimatingKey('stew')),
+      find.descendant(
+        of: find.byKey(CookbookRecipeRow.rowKey('stew')),
+        matching: find.text(
+          AppLocalizations.of(tester.element(find.byType(CookbookPage)))!
+              .diaryPlanNutritionPending,
+        ),
+      ),
       findsOneWidget,
     );
 
@@ -1018,15 +1015,15 @@ Future<void> _pumpUntilFound(WidgetTester tester, Finder finder) async {
 }
 
 /// Pumps for a second, while the AI has not answered: pumpAndSettle would
-/// not end while the spinner of a Kochbuch card turns.
+/// not end reliably while an estimate is running.
 Future<void> _pumpWhileEstimating(WidgetTester tester) async {
   for (var i = 0; i < 20; i += 1) {
     await tester.pump(const Duration(milliseconds: 50));
   }
 }
 
-/// Opens the recipe `stew` from its card in the Kochbuch, or from its tile
-/// when it is a [vorlage]. While [estimating], its card holds a spinner.
+/// Opens the recipe `stew` from its row in the Kochbuch, or from its tile
+/// when it is a [vorlage]. While [estimating], its row says the kcal are open.
 Future<void> _openRecipe(
   WidgetTester tester, {
   bool vorlage = false,
@@ -1035,10 +1032,17 @@ Future<void> _openRecipe(
   Future<void> settle() async => estimating
       ? await _pumpWhileEstimating(tester)
       : await tester.pumpAndSettle();
+  if (vorlage) {
+    // The Vorlagen stand as cards in the row "Vorlagen" (B26, B30).
+    await tester.tap(
+      find.byKey(const ValueKey<String>('cookbook-switch-templates')),
+    );
+    await settle();
+  }
   final entry = find.byKey(
     vorlage
-        ? CookbookTemplateTile.tileKey('stew')
-        : CookbookRecipeCard.cardKey('stew'),
+        ? const ValueKey<String>('cookbook-card-stew')
+        : CookbookRecipeRow.rowKey('stew'),
   );
   // Center the entry, so the dock does not cover it.
   await Scrollable.ensureVisible(tester.element(entry), alignment: 0.3);
@@ -1047,16 +1051,28 @@ Future<void> _openRecipe(
   await settle();
 }
 
-/// Plans one portion of the recipe `stew` for today from its Kochbuch card.
-Future<void> _planFromCookbook(WidgetTester tester) async {
-  final card = find.byKey(CookbookRecipeCard.cardKey('stew'));
+/// Plans `stew` from its Kochbuch row through the sheet "Für welche Tage?" of
+/// the eat page (P1, P4): one portion
+/// for today and for each of the [more] days after it.
+Future<void> _planFromCookbook(WidgetTester tester, {int more = 0}) async {
+  final card = find.byKey(CookbookRecipeRow.rowKey('stew'));
   await Scrollable.ensureVisible(tester.element(card), alignment: 0.3);
   await tester.pumpAndSettle();
   await tester.longPress(card);
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(CookbookEntryInkWell.planKey));
   await tester.pumpAndSettle();
-  await tester.tap(find.text('OK'));
+  expect(find.byType(EatPlanDaysSheet), findsOneWidget);
+  final now = DateTime.now();
+  for (var day = 0; day <= more; day++) {
+    await tester.tap(
+      find.byKey(
+        EatPlanDaysSheet.dayKey(DateTime(now.year, now.month, now.day + day)),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
+  await tester.tap(find.byKey(EatPlanDaysSheet.confirmKey));
   await tester.pumpAndSettle();
 }
 
@@ -1087,6 +1103,19 @@ final _recipe = PreparedMeal(
   recipeIngredients: const ['500 g Hackfleisch', '200 g Karotten', 'Salz'],
   ignoredRecipeIngredients: const ['Salz'],
   recipeInstructions: const ['Anbraten.', 'Köcheln lassen.'],
+);
+
+/// [_recipe] with the estimate that a plan counts before it is cooked.
+final PreparedMeal _plannable = _recipe.copyWith(
+  recipeEstimate: RecipeEstimate(
+    kcal: 450,
+    protein: 30,
+    carbs: 40,
+    fat: 12,
+    portions: _recipe.totalPortions,
+    linesKey: recipeLinesKey(_recipe.recipeIngredients),
+    createdAt: DateTime.utc(2026, 10, 9),
+  ),
 );
 
 Widget _app({
