@@ -27,7 +27,7 @@ import 'meal_edit_harness.dart';
 // weighed. With "Butter" at 90 g the meal has 986 kcal (0,8 * 400 + 0,9 * 700
 // + 36), so it counts 365 kcal per 100 g over 270 g and 411 over 240 g.
 
-InventoryItem _food(
+InventoryItem k159Food(
   String id,
   String name,
   int kcal, {
@@ -54,11 +54,11 @@ InventoryItem _food(
 
 /// The Vorrat before the meal is combined.
 List<InventoryItem> k159Vorrat() => [
-  _food('reis', 'Reis', 400),
-  _food('butter', 'Butter', 700),
-  _food('zwiebel', 'Zwiebel', 36),
-  _food('kaese', 'Käse', 300),
-  _food('milch', 'Milch', 50, unit: InventoryAmountUnit.milliliter),
+  k159Food('reis', 'Reis', 400),
+  k159Food('butter', 'Butter', 700),
+  k159Food('zwiebel', 'Zwiebel', 36),
+  k159Food('kaese', 'Käse', 300),
+  k159Food('milch', 'Milch', 50, unit: InventoryAmountUnit.milliliter),
 ];
 
 /// Opens the app with the meal "Reisbutter" as "In den Vorrat" leaves it:
@@ -71,23 +71,46 @@ Future<MealEditApp> pumpCombinedMeal(
   int portions = 1,
   bool withMilk = false,
   PreparedMeal Function(PreparedMeal meal)? weighed,
+}) => pumpCombinedMealOf(
+  tester,
+  vorrat: k159Vorrat(),
+  inputs: const [
+    PreparedMealItemInput(itemId: 'reis', usedAmount: 80),
+    PreparedMealItemInput(itemId: 'butter', usedAmount: 60),
+    PreparedMealItemInput(itemId: 'zwiebel', usedAmount: 100),
+  ],
+  startWeight: 240,
+  portions: portions,
+  withMilk: withMilk,
+  weighed: weighed,
+);
+
+/// The same, for any Vorrat and any foods [inputs] of the meal. [startWeight]
+/// is the weight the meal has when it comes from "In den Vorrat" (the sum of
+/// its ingredients in grams, or none).
+Future<MealEditApp> pumpCombinedMealOf(
+  WidgetTester tester, {
+  required List<InventoryItem> vorrat,
+  required List<PreparedMealItemInput> inputs,
+  required int? startWeight,
+  int portions = 1,
+  bool withMilk = false,
+  PreparedMeal Function(PreparedMeal meal)? weighed,
 }) {
   final built = buildPreparedMealCreationResult(
-    currentItems: k159Vorrat(),
+    currentItems: vorrat,
     preparedMealId: 'meal-1',
     now: acceptanceNow,
     name: 'Reisbutter',
     imageAssetId: null,
     totalPortions: portions,
     inputs: [
-      const PreparedMealItemInput(itemId: 'reis', usedAmount: 80),
-      const PreparedMealItemInput(itemId: 'butter', usedAmount: 60),
-      const PreparedMealItemInput(itemId: 'zwiebel', usedAmount: 100),
+      ...inputs,
       if (withMilk)
         const PreparedMealItemInput(itemId: 'milch', usedAmount: 200),
     ],
   );
-  final meal = built.preparedMeal.copyWith(finalNetWeight: 240);
+  final meal = built.preparedMeal.copyWith(finalNetWeight: startWeight);
   return pumpMealEditOf(
     tester,
     vorratItems: built.nextItems,
