@@ -1,12 +1,12 @@
 import 'package:collection/collection.dart';
 import 'package:yamt/features/cookbook_new/domain/cooking_difference.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_difference.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_difference_reading.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_line_scaling.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_version_edit.dart';
 import 'package:yamt/features/cookbook_new/domain/running_last_time.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/recipe_difference.dart';
+import 'package:yamt/features/inventory/domain/recipe_difference_reading.dart';
+import 'package:yamt/features/inventory/domain/recipe_line_scaling.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/kochmodus/domain/cooking_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';

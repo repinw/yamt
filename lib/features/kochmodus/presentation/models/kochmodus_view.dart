@@ -56,8 +56,13 @@ typedef KochmodusDoneMeal = ({
 });
 
 /// What the end screen shows: the meals, one per pot in the pots' order,
-/// and whether free cooking also became a Kochbuch recipe.
-typedef KochmodusDone = ({List<KochmodusDoneMeal> meals, bool inCookbook});
+/// whether free cooking also became a Kochbuch recipe, and the recipe that was
+/// cooked, `null` for free cooking without "Ins Kochbuch".
+typedef KochmodusDone = ({
+  List<KochmodusDoneMeal> meals,
+  bool inCookbook,
+  String? recipeId,
+});
 
 /// One instruction of the guide ("Kochhelfer") with the timer choices of
 /// each time it names (a span like "8–10 Min" gives each minute) and the

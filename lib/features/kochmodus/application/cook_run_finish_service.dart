@@ -17,10 +17,10 @@ import 'package:yamt/features/kitchen_utensils/data/'
     'kitchen_utensil_repository_contract.dart';
 import 'package:yamt/features/kochmodus/application/cook_estimate_take.dart';
 import 'package:yamt/features/kochmodus/application/cook_finish_check.dart';
-import 'package:yamt/features/kochmodus/application/cook_finish_meals.dart';
 import 'package:yamt/features/kochmodus/application/cook_pot_use.dart';
 import 'package:yamt/features/kochmodus/application/cook_recipe_line.dart';
 import 'package:yamt/features/kochmodus/application/cook_run_discard_service.dart';
+import 'package:yamt/features/kochmodus/application/cook_run_meal.dart';
 import 'package:yamt/features/kochmodus/domain/cook_pot_split.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
@@ -38,6 +38,10 @@ typedef CookFinishSummary = ({
 
   /// Whether free cooking also became a Kochbuch recipe.
   bool inCookbook,
+
+  /// The recipe that was cooked, the new one of free cooking with "Ins
+  /// Kochbuch"; `null` for any other free cooking.
+  String? recipeId,
 });
 
 /// The end of the household's cook runs.
@@ -79,7 +83,8 @@ class CookRunFinishService {
   ///
   /// Each pot becomes the meal `<cookingId>-<potId>` ([CookRun.cookingId])
   /// with the name, count and weight the cook typed in, built from the items
-  /// as they are before cooking. Each item takes what all pots take from
+  /// as they are before cooking. Its picture is [cookedMealPicture]. Each item
+  /// takes what all pots take from
   /// it, once. Takes of 0 write nothing. An item the run added holds what the
   /// cook has at home, so it stays while a line holds it, also with a take of
   /// 0, and its rest stays in the Vorrat; one that no line and no other run
@@ -113,14 +118,15 @@ class CookRunFinishService {
       throw StateError('Cook run $runId cannot finish yet: $blocks');
     }
     final now = _clock();
+    final picture = await cookedMealPicture(run, _templates);
     final filled = cookItemsWithEstimates(run, items);
     final totals = <String, int>{};
     final meals = <PreparedMeal>[];
     for (final MapEntry(key: potId, value: lines) in cookLinesByPot(
       run,
     ).entries) {
-      final amounts = cookAmountsOf(lines);
-      meals.add(cookFinishMeal(run, potId, amounts, filled, now));
+      final amounts = cookTakenAmounts(lines);
+      meals.add(cookRunMeal(run, potId, amounts, filled, picture, now));
       for (final MapEntry(:key, :value) in amounts.entries) {
         totals[key] = (totals[key] ?? 0) + value;
       }
@@ -168,15 +174,17 @@ class CookRunFinishService {
       }
       rethrow;
     }
+    final recipeId = run.recipeId ?? (inCookbook ? _recipeId(run) : null);
+    // Free cooking without "Ins Kochbuch" records nothing.
     unawaited(
       _lastCook.record(
-        recipeId: run.recipeId ?? _recipeId(run),
+        recipeId: recipeId ?? _recipeId(run),
         run: run,
         meals: meals,
       ),
     );
     unawaited(rememberCookedPots(_utensils, run, now));
-    return (meals: meals, inCookbook: inCookbook);
+    return (meals: meals, inCookbook: inCookbook, recipeId: recipeId);
   }
 
   // Free cooking as a Kochbuch recipe: its lines as this cooking used them
@@ -196,7 +204,7 @@ class CookRunFinishService {
       name: meals.first.name,
       imageAssetId: null,
       totalPortions: meals.fold(0, (sum, meal) => sum + meal.totalPortions),
-      inputs: cookMealInputsOf(totals),
+      inputs: cookMealInputs(totals),
     ).preparedMeal;
     final byId = {for (final item in items) item.id: item};
     final texts = {
