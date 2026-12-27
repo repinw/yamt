@@ -199,3 +199,96 @@ final class RecipeLastCookFamily extends $Family
   @override
   String toString() => r'recipeLastCookProvider';
 }
+
+/// The recipe whose last cooking made the meal [mealId]; `null` for every
+/// other meal, such as one of an older cooking or a combined one.
+
+@ProviderFor(recipeOfLastCookedMeal)
+final recipeOfLastCookedMealProvider = RecipeOfLastCookedMealFamily._();
+
+/// The recipe whose last cooking made the meal [mealId]; `null` for every
+/// other meal, such as one of an older cooking or a combined one.
+
+final class RecipeOfLastCookedMealProvider
+    extends $FunctionalProvider<String?, String?, String?>
+    with $Provider<String?> {
+  /// The recipe whose last cooking made the meal [mealId]; `null` for every
+  /// other meal, such as one of an older cooking or a combined one.
+  RecipeOfLastCookedMealProvider._({
+    required RecipeOfLastCookedMealFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'recipeOfLastCookedMealProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$recipeOfLastCookedMealHash();
+
+  @override
+  String toString() {
+    return r'recipeOfLastCookedMealProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<String?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  String? create(Ref ref) {
+    final argument = this.argument as String;
+    return recipeOfLastCookedMeal(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(String? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<String?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is RecipeOfLastCookedMealProvider &&
+        other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$recipeOfLastCookedMealHash() =>
+    r'765b8ec6d4cc88c15b15f0b224b200a52aa040c9';
+
+/// The recipe whose last cooking made the meal [mealId]; `null` for every
+/// other meal, such as one of an older cooking or a combined one.
+
+final class RecipeOfLastCookedMealFamily extends $Family
+    with $FunctionalFamilyOverride<String?, String> {
+  RecipeOfLastCookedMealFamily._()
+    : super(
+        retry: null,
+        name: r'recipeOfLastCookedMealProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The recipe whose last cooking made the meal [mealId]; `null` for every
+  /// other meal, such as one of an older cooking or a combined one.
+
+  RecipeOfLastCookedMealProvider call(String mealId) =>
+      RecipeOfLastCookedMealProvider._(argument: mealId, from: this);
+
+  @override
+  String toString() => r'recipeOfLastCookedMealProvider';
+}

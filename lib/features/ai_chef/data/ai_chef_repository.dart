@@ -102,18 +102,35 @@ class FirebaseAiChefRepository {
     required String recipeId,
     required Uint8List bytes,
   }) async {
+    final cover = _cover(recipeId);
+    await cover.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
+    final url = await cover.getDownloadURL();
+    log('Cover of $recipeId uploaded: $url', name: _logName);
+    return url;
+  }
+
+  /// The link of the cover picture of the recipe [recipeId], `null` while it
+  /// has none. Throws a [StateError] when signed out or without a household
+  /// key, and the lookup's error for every other failure.
+  Future<String?> loadCoverUrl(String recipeId) async {
+    final cover = _cover(recipeId);
+    try {
+      return await cover.getDownloadURL().timeout(_timeout);
+    } on FirebaseException catch (error) {
+      if (error.code == 'object-not-found') return null;
+      rethrow;
+    }
+  }
+
+  Reference _cover(String recipeId) {
     final storage = _storage;
     final householdId = _householdId;
     if (storage == null || householdId == null) {
       throw StateError('No household key or storage for the cover image.');
     }
-    final cover = storage.ref(
+    return storage.ref(
       'households/$householdId/recipes/$recipeId/images/cover.jpg',
     );
-    await cover.putData(bytes, SettableMetadata(contentType: 'image/jpeg'));
-    final url = await cover.getDownloadURL();
-    log('Cover of $recipeId uploaded: $url', name: _logName);
-    return url;
   }
 }
 

@@ -82,6 +82,7 @@ RecipeLastCook _$RecipeLastCookFromJson(Map<String, dynamic> json) {
       'run_portions',
       'meals',
       'total',
+      'at_least',
       'lines',
       'steps',
       'base_portions',
@@ -106,7 +107,7 @@ RecipeLastCook _$RecipeLastCookFromJson(Map<String, dynamic> json) {
     meals: (json['meals'] as List<dynamic>)
         .map((e) => RecipeLastCookMeal.fromJson(e as Map<String, dynamic>))
         .toList(),
-    total: _readNutrition(json['total'] as Map<String, dynamic>),
+    total: readLastCookNutrition(json['total'] as Map<String, dynamic>),
     lines: (json['lines'] as List<dynamic>)
         .map((e) => RecipeLastCookLine.fromJson(e as Map<String, dynamic>))
         .toList(),
@@ -114,6 +115,7 @@ RecipeLastCook _$RecipeLastCookFromJson(Map<String, dynamic> json) {
         (json['steps'] as List<dynamic>?)?.map((e) => e as String).toList() ??
         const <String>[],
     basePortions: (json['base_portions'] as num?)?.toInt(),
+    atLeast: readLastCookMinimums(json['at_least'] as List?),
   );
 }
 
@@ -125,7 +127,8 @@ Map<String, dynamic> _$RecipeLastCookToJson(RecipeLastCook instance) =>
       'cooking_id': instance.cookingId,
       'run_portions': ?instance.runPortions,
       'meals': instance.meals.map((e) => e.toJson()).toList(),
-      'total': _writeNutrition(instance.total),
+      'total': writeLastCookNutrition(instance.total),
+      'at_least': ?writeLastCookMinimums(instance.atLeast),
       'lines': instance.lines.map((e) => e.toJson()).toList(),
       'steps': instance.steps,
       'base_portions': ?instance.basePortions,

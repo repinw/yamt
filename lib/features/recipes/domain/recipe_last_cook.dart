@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 import 'package:json_annotation/json_annotation.dart';
 import 'package:meta/meta.dart';
 import 'package:yamt/core/domain/nutrition_facts.dart';
+import 'package:yamt/features/recipes/domain/recipe_last_cook_nutrition.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
 part 'recipe_last_cook.g.dart';
@@ -138,6 +139,7 @@ class RecipeLastCook {
     required this.lines,
     this.steps = const <String>[],
     this.basePortions,
+    this.atLeast,
   }) {
     if (meals.isEmpty) {
       throw ArgumentError.value(meals, 'meals', 'must not be empty');
@@ -179,8 +181,21 @@ class RecipeLastCook {
   final List<RecipeLastCookMeal> meals;
 
   /// The nutrients of the whole cooking; unknown ones are `null`.
-  @JsonKey(required: true, fromJson: _readNutrition, toJson: _writeNutrition)
+  @JsonKey(
+    required: true,
+    fromJson: readLastCookNutrition,
+    toJson: writeLastCookNutrition,
+  )
   final NutritionFacts total;
+
+  /// The nutrients of [total] that are only a minimum: some foods of the
+  /// cooking give them and others do not. `null` without any.
+  @JsonKey(
+    includeIfNull: false,
+    fromJson: readLastCookMinimums,
+    toJson: writeLastCookMinimums,
+  )
+  final Set<Nutrient>? atLeast;
 
   /// The lines of the cooking.
   @JsonKey(required: true)
@@ -199,16 +214,16 @@ class RecipeLastCook {
   /// The stored form.
   Map<String, dynamic> toJson() => _$RecipeLastCookToJson(this);
 
-  /// The nutrients of one portion of the recipe: a single meal in portions
-  /// divides by its own, anything else by the portions cooked for. Without
-  /// those it divides like the recipe saved from it, by the meals' portions.
-  NutritionFacts get perPortion {
-    final portions = switch (meals) {
-      [final only] when !only.inPieces || runPortions == null => only.portions,
-      _ => runPortions ?? meals.map((meal) => meal.portions).sum,
-    };
-    return total.scaled(1 / portions);
-  }
+  /// The portions of the recipe the cooking gave: a single meal in portions
+  /// counts its own, anything else the portions cooked for. Without those
+  /// it counts like the recipe saved from it, by the meals' portions.
+  int get portionCount => switch (meals) {
+    [final only] when !only.inPieces || runPortions == null => only.portions,
+    _ => runPortions ?? meals.map((meal) => meal.portions).sum,
+  };
+
+  /// The nutrients of one portion of the recipe.
+  NutritionFacts get perPortion => total.scaled(1 / portionCount);
 
   /// This record as that of the version [versionId], which was kept from the
   /// cooking: the same cooking with the same meals, values, and time.
@@ -226,6 +241,7 @@ class RecipeLastCook {
     runPortions: runPortions,
     meals: meals,
     total: total,
+    atLeast: atLeast,
     lines: lines,
     steps: steps,
     basePortions: basePortions,
@@ -261,39 +277,3 @@ TemplateIngredientUnit? _readUnit(String? code) => code == null
       );
 
 String? _writeUnit(TemplateIngredientUnit? unit) => unit?.code;
-
-const Map<Nutrient, String> _nutrientKeys = {
-  Nutrient.kcal: 'kcal',
-  Nutrient.fat: 'fat',
-  Nutrient.saturatedFat: 'saturated_fat',
-  Nutrient.polyunsaturatedFat: 'polyunsaturated_fat',
-  Nutrient.carbs: 'carbs',
-  Nutrient.sugar: 'sugar',
-  Nutrient.fiber: 'fiber',
-  Nutrient.protein: 'protein',
-  Nutrient.salt: 'salt',
-};
-
-NutritionFacts _readNutrition(Map<String, dynamic> json) {
-  if (json.keys.any((key) => !_nutrientKeys.containsValue(key))) {
-    throw FormatException('Unknown nutrient: ${json.keys.join(', ')}');
-  }
-  double? read(Nutrient nutrient) =>
-      (json[_nutrientKeys[nutrient]] as num?)?.toDouble();
-  return NutritionFacts(
-    kcal: read(Nutrient.kcal),
-    fat: read(Nutrient.fat),
-    saturatedFat: read(Nutrient.saturatedFat),
-    polyunsaturatedFat: read(Nutrient.polyunsaturatedFat),
-    carbs: read(Nutrient.carbs),
-    sugar: read(Nutrient.sugar),
-    fiber: read(Nutrient.fiber),
-    protein: read(Nutrient.protein),
-    salt: read(Nutrient.salt),
-  );
-}
-
-Map<String, dynamic> _writeNutrition(NutritionFacts facts) => {
-  for (final MapEntry(key: nutrient, value: key) in _nutrientKeys.entries)
-    key: ?nutrient.of(facts),
-};
