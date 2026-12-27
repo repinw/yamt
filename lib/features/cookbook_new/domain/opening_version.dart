@@ -1,5 +1,5 @@
 import 'package:collection/collection.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 
 /// The id of the Fassung the page of a recipe opens with: the one the last of

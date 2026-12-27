@@ -3,10 +3,10 @@ import 'package:uuid/uuid.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_assignment_service.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_estimate_service.dart';
-import 'package:yamt/features/cookbook_new/data/recipe_version_repository.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_version_edit.dart';
+import 'package:yamt/features/inventory/data/recipe_version_repository.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 
 part 'recipe_version_service.g.dart';
 

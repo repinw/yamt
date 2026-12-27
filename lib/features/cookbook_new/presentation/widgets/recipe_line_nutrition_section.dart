@@ -10,7 +10,7 @@ import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// "Nährwerte je Zutat" under the ingredients: folded, it opens a small
-/// table with the kcal, protein, carbohydrates and fat of each ingredient,
+/// table with the kcal, fat, carbohydrates and protein of each ingredient,
 /// for all [portions] together. The macros are in their colors on the
 /// numbers only; the labels stand in the header, beside "Für 4 Portionen".
 class RecipeLineNutritionSection extends StatefulWidget {
@@ -150,9 +150,9 @@ class _Table extends StatelessWidget {
               ),
             ),
             cell(l10n.caloriesUnitKcal, headerStyle),
-            cell(l10n.caloriesProteinShortLetter, headerStyle),
-            cell(l10n.macroGramsCarbsShort, headerStyle),
             cell(l10n.caloriesFatShortLetter, headerStyle),
+            cell(l10n.macroGramsCarbsShort, headerStyle),
+            cell(l10n.caloriesProteinShortLetter, headerStyle),
           ],
         ),
         for (final (:food, :nutrition) in rows)
@@ -170,9 +170,9 @@ class _Table extends StatelessWidget {
               ),
               cell(number.format(nutrition.kcal.round()), numberStyle),
               for (final (grams, color) in [
-                (nutrition.protein, macros.protein),
-                (nutrition.carbs, macros.carbs),
                 (nutrition.fat, macros.fat),
+                (nutrition.carbs, macros.carbs),
+                (nutrition.protein, macros.protein),
               ])
                 cell(
                   number.format(grams.round()),

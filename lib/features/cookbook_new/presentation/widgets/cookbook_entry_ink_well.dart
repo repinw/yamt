@@ -7,7 +7,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The touch area of a Vorlage or recipe in the Kochbuch: a tap opens it,
 /// and a long press opens a small menu with "Planen" and "Entfernen".
-/// Screen readers get both as actions of their own.
+/// Screen readers get both as actions of their own. Without [onPlan],
+/// "Planen" cannot be chosen.
 class CookbookEntryInkWell extends StatelessWidget {
   /// Creates the touch area around [child].
   const new({
@@ -15,6 +16,7 @@ class CookbookEntryInkWell extends StatelessWidget {
     required this.onRemove,
     required this.onPlan,
     required this.child,
+    this.surface,
     super.key,
   });
 
@@ -30,33 +32,46 @@ class CookbookEntryInkWell extends StatelessWidget {
   /// Removes the Vorlage or recipe.
   final VoidCallback onRemove;
 
-  /// Plans one portion of the Vorlage or recipe for a day.
-  final VoidCallback onPlan;
+  /// Plans the Vorlage or recipe; `null` while it cannot be planned.
+  final VoidCallback? onPlan;
 
-  /// The card.
+  /// The card or row.
   final Widget child;
+
+  /// The fill and outline of a framed [child]; `null` for none. The press
+  /// shows on it.
+  final ({Color color, ShapeBorder shape})? surface;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final remove = l10n.cookbookRemoveAction;
     final plan = l10n.eatPagePlanIconTooltip;
+    final inkWell = AppInkWell(
+      onTap: onOpen,
+      onLongPress: () => unawaited(_showMenu(context, plan, remove)),
+      child: child,
+    );
     return Semantics(
       container: true,
       onLongPressHint: l10n.cookbookEntryMenuHint,
       customSemanticsActions: {
-        CustomSemanticsAction(label: plan): onPlan,
+        CustomSemanticsAction(label: plan): ?onPlan,
         CustomSemanticsAction(label: remove): onRemove,
       },
-      child: AppInkWell(
-        onTap: onOpen,
-        onLongPress: () => unawaited(_showMenu(context, plan, remove)),
-        child: child,
-      ),
+      child: switch (surface) {
+        null => inkWell,
+        final surface => Material(
+          color: surface.color,
+          shape: surface.shape,
+          clipBehavior: Clip.antiAlias,
+          child: inkWell,
+        ),
+      },
     );
   }
 
-  /// Opens the menu over the card, like a [PopupMenuButton] over itself.
+  /// Opens the menu over the child, like a [PopupMenuButton] over itself.
   Future<void> _showMenu(
     BuildContext context,
     String plan,
@@ -82,13 +97,15 @@ class CookbookEntryInkWell extends StatelessWidget {
 
   PopupMenuItem<VoidCallback> _item(
     Key key,
-    VoidCallback action,
+    VoidCallback? action,
     IconData icon,
     String label,
   ) => PopupMenuItem<VoidCallback>(
     key: key,
     value: action,
+    enabled: action != null,
     child: ListTile(
+      enabled: action != null,
       contentPadding: EdgeInsets.zero,
       leading: Icon(icon),
       title: Text(label),

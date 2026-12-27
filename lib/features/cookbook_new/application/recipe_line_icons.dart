@@ -4,16 +4,16 @@ import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/core/provider/item_icon_sweep.dart';
 import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_assignment_service.dart';
-import 'package:yamt/features/cookbook_new/application/recipe_versions.dart';
 import 'package:yamt/features/cookbook_new/application/vorlage_as_recipe.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
+import 'package:yamt/features/inventory/application/recipe_versions.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/cook_line_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_line_icon.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
 part 'recipe_line_icons.g.dart';

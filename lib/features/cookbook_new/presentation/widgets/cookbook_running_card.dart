@@ -3,9 +3,11 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/widgets/app_card.dart';
+import 'package:yamt/core/widgets/app_syllable_text.dart';
 
 /// Card row of something still on its way into the Vorrat: a
-/// picture, a name, a status, an optional [detail] line, and one button.
+/// picture, a name, a status, an optional [detail] line, and one button at
+/// the right, under the texts only at very large text.
 class CookbookRunningCard extends StatelessWidget {
   /// Creates the row.
   const new({
@@ -56,59 +58,61 @@ class CookbookRunningCard extends StatelessWidget {
   /// Key of the button.
   final Key? actionKey;
 
+  /// The text scale above which the button goes under the texts: beside it
+  /// they would be squeezed on a phone.
+  static const double _largeText = 1.2;
+
   @override
   Widget build(BuildContext context) {
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
     final detail = this.detail;
-    // The button goes under the text when the text would have to squeeze
-    // beside it.
-    return AppCard(
-      child: Wrap(
-        alignment: WrapAlignment.spaceBetween,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: AppSpacing.md,
-        runSpacing: AppSpacing.xs,
-        children: [
-          Row(
+    // Only the text scale decides, so all cards of a list look alike.
+    final buttonBelow = MediaQuery.textScalerOf(context).scale(1) > _largeText;
+    final button = FilledButton.tonal(
+      key: actionKey,
+      onPressed: onAction,
+      child: Text(action),
+    );
+    final row = Row(
+      spacing: AppSpacing.md,
+      children: [
+        picture,
+        Expanded(
+          child: Column(
             mainAxisSize: MainAxisSize.min,
-            spacing: AppSpacing.md,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.xxs,
             children: [
-              picture,
-              Flexible(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: AppSpacing.xxs,
-                  children: [
-                    Text(
-                      name,
-                      style: textTheme.titleMedium?.copyWith(color: colors.ink),
-                    ),
-                    Text(
-                      status,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: attention ? colors.low : colors.ink,
-                      ),
-                    ),
-                    if (detail != null)
-                      Text(
-                        detail,
-                        style: textTheme.labelSmall?.copyWith(
-                          color: colors.muted,
-                        ),
-                      ),
-                  ],
+              AppSyllableText(
+                name,
+                style: textTheme.titleMedium?.copyWith(color: colors.ink),
+              ),
+              Text(
+                status,
+                style: textTheme.labelMedium?.copyWith(
+                  color: attention ? colors.low : colors.ink,
                 ),
               ),
+              if (detail != null)
+                Text(
+                  detail,
+                  style: textTheme.labelSmall?.copyWith(color: colors.muted),
+                ),
             ],
           ),
-          FilledButton.tonal(
-            key: actionKey,
-            onPressed: onAction,
-            child: Text(action),
-          ),
-        ],
-      ),
+        ),
+        if (!buttonBelow) button,
+      ],
+    );
+    return AppCard(
+      child: buttonBelow
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              spacing: AppSpacing.xs,
+              children: [row, button],
+            )
+          : row,
     );
   }
 }

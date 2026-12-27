@@ -54,7 +54,7 @@ final class CookedMealControllerProvider
 }
 
 String _$cookedMealControllerHash() =>
-    r'c852d2257ab3e99aeb3c28de12eb1101e7e1d84d';
+    r'69dbac7a4a74ea75aa6116b32a9297fed9980d40';
 
 /// Saves the "Gekocht" step of the meal [mealId].
 

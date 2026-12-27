@@ -1,28 +1,19 @@
 import 'dart:math' show max;
 
-import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/nutrition_facts.dart';
-import 'package:yamt/features/cookbook_new/application/recipe_versions.dart';
-import 'package:yamt/features/cookbook_new/domain/cooked_recipe.dart';
 import 'package:yamt/features/cookbook_new/domain/cooking_difference.dart';
-import 'package:yamt/features/cookbook_new/domain/last_time.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_line_scaling.dart';
-import 'package:yamt/features/cookbook_new/domain/running_last_time.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/shown_recipe.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_inventory_math.dart';
-import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
-import 'package:yamt/features/recipes/application/cook_run_providers.dart';
-import 'package:yamt/features/recipes/application/recipe_last_cook_providers.dart';
+import 'package:yamt/features/inventory/domain/recipe_line_scaling.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
-import 'package:yamt/features/recipes/domain/newest_last_cook.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 
 part 'recipe_planned_nutrition.g.dart';
@@ -35,8 +26,8 @@ typedef RecipePortionValues = ({
   double fat,
 });
 
-/// One portion of a recipe as the Kochbuch shows it: its `values`, and
-/// whether an estimate is in them (`estimated`, shown with "≈").
+/// One portion of a recipe with its estimate: its `values`, and whether an
+/// estimate is in them (`estimated`, shown with "≈").
 typedef RecipePortion = ({RecipePortionValues values, bool estimated});
 
 /// One portion of what the recipe page shows: its `facts`, where a nutrient
@@ -67,73 +58,6 @@ ShownRecipePortion? shownRecipePortion(Ref ref, String recipeId) {
     run,
     run == null ? const {} : _items(ref),
     omitted: shown.lastTime?.omitted ?? const {},
-  );
-}
-
-/// One portion of the recipe [recipeId] as the Kochbuch card shows it: of
-/// the running cooking as [shownRecipePortionProvider] has it, else of the
-/// last cooking, whatever its Fassung, else the Original's estimate. A last
-/// cooking that lacks one of the four values leaves the estimate of the
-/// Fassung it cooked.
-@riverpod
-RecipePortion? recipePortion(Ref ref, String recipeId) {
-  final meal = ref
-      .watch(preparedMealTemplatesProvider)
-      .value
-      ?.firstWhereOrNull((template) => template.id == recipeId);
-  if (meal == null) return null;
-  final run = meal.recipeIngredients.isEmpty
-      ? null
-      : ref.watch(recipeCookRunProvider(recipeId)).value;
-  final newest = meal.recipeIngredients.isEmpty
-      ? null
-      : newestLastCookPerRecipe(
-          (ref.watch(recipeLastCooksProvider).value ?? const []).where(
-            (last) => last.recipeId == recipeId,
-          ),
-        )[recipeId];
-  if (run == null && newest != null) {
-    if (newest.perPortion case NutritionFacts(
-      :final kcal?,
-      :final protein?,
-      :final carbs?,
-      :final fat?,
-    )) {
-      return (
-        values: (kcal: kcal, protein: protein, carbs: carbs, fat: fat),
-        estimated: false,
-      );
-    }
-  }
-  // The Fassung whose estimate shows: the running cooking's, else the last's.
-  final versionId = run != null ? run.versionId : newest?.versionId;
-  final lastTime = versionId != lastCookVersionId || newest == null
-      ? null
-      : run != null
-      ? runningLastTime(meal, run, newest)
-      : lastTimeRecipe(meal, newest);
-  final version =
-      lastTime?.version ??
-      (versionId == null
-          ? null
-          : ref
-                .watch(recipeVersionsProvider(recipeId))
-                .value
-                ?.firstWhereOrNull((version) => version.id == versionId));
-  final recipe = run != null
-      ? cookedRecipe(meal, run, version)
-      : version?.applyTo(meal) ?? meal;
-  final portion = _portion(
-    recipe,
-    run,
-    run == null ? const {} : _items(ref),
-    omitted: lastTime?.omitted ?? const {},
-  );
-  if (portion == null) return null;
-  final NutritionFacts(:kcal, :protein, :carbs, :fat) = portion.facts;
-  return (
-    values: (kcal: kcal!, protein: protein!, carbs: carbs!, fat: fat!),
-    estimated: portion.estimated,
   );
 }
 

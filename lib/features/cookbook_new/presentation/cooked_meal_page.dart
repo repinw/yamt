@@ -6,8 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/device/screen_wake_lock.dart';
-import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/widgets/app_state_views.dart';
 import 'package:yamt/features/cookbook_new/domain/cooked_pot.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'cooked_meal_controller.dart';
@@ -16,13 +14,15 @@ import 'package:yamt/features/cookbook_new/presentation/cooked_meal_save_flow.da
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cooked_meal_cookbook_switch.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cooked_meal_header.dart';
+    'cooked_meal_frame.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cooked_meal_portion_line.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cooked_meal_pot_section.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cooked_meal_save_bar.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/'
+    'cooked_meal_saved.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cooked_meal_summary.dart';
 import 'package:yamt/features/inventory/application/inventory_quick_eat_data_providers.dart';
@@ -72,6 +72,9 @@ class _CookedMealPageState extends ConsumerState<CookedMealPage> {
   String? _utensilId;
   var _toCookbook = false;
 
+  /// The saved meal and its new recipe while the page asks for a photo.
+  ({PreparedMeal meal, String recipeId})? _saved;
+
   late final Timer _arrivalTimer;
   late final ScreenWakeLock _wakeLock;
 
@@ -107,8 +110,11 @@ class _CookedMealPageState extends ConsumerState<CookedMealPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Saved, nothing that happens to the meal closes the page.
+    if (_saved case (:final meal, :final recipeId)) {
+      return CookedMealSaved(meal: meal, recipeId: recipeId);
+    }
     final l10n = AppLocalizations.of(context)!;
-    final colors = FoodLabelColors.of(context);
     if (!_discarding) {
       PreparedMealGoneFlow.closeWhenGone(ref, context, widget.mealId);
     }
@@ -117,64 +123,22 @@ class _CookedMealPageState extends ConsumerState<CookedMealPage> {
       context,
       widget.mealId,
       message: l10n.cookedDoneElsewhere,
-      unless: () => _saving,
+      // Saved counts too: this listener lasts until the next frame, and the
+      // change of the save itself can arrive before it.
+      unless: () => _saving || _saved != null,
       key: CookedMealPage.doneElsewhereKey,
     );
     final mealAsync = ref.watch(livePreparedMealProvider(widget.mealId));
-    // A combined meal is not cooked yet: leaving it gives its foods back.
-    final isCombined = mealAsync.value?.isCombined ?? false;
     final isSaving = ref
         .watch(cookedMealControllerProvider(widget.mealId))
         .isLoading;
-    // A meal on its way may be a combined one, so the page waits for it,
-    // unless it never arrives.
-    final isWaiting =
-        mealAsync.value == null && !_waitedForMeal && !mealAsync.hasError;
-    final mayClose = !isCombined && !isWaiting;
-    final mayDiscard = isCombined && !isSaving && !_discarding;
 
-    return PopScope(
-      canPop: mayClose,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && mayDiscard) {
-          unawaited(_discard());
-        }
-      },
-      child: Scaffold(
-        backgroundColor: colors.paper,
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CookedMealHeader(
-                kicker: isCombined
-                    ? l10n.cookedCombinedKicker
-                    : l10n.cookedKicker,
-                onClose: mayClose
-                    ? context.pop
-                    : mayDiscard
-                    ? () => unawaited(_discard())
-                    : null,
-              ),
-              Expanded(
-                child: mealAsync.when(
-                  data: (meal) => switch (meal) {
-                    final meal? => _body(context, meal, isSaving: isSaving),
-                    // A meal saved just now may still be on its way. A meal
-                    // that was here and is gone closes the page instead.
-                    null when _waitedForMeal => Center(
-                      child: Text(l10n.cookedLoadFailed),
-                    ),
-                    null => const AppLoadingView(),
-                  },
-                  loading: () => const AppLoadingView(),
-                  error: (_, _) => Center(child: Text(l10n.cookedLoadFailed)),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    return CookedMealFrame(
+      meal: mealAsync,
+      waitedForMeal: _waitedForMeal,
+      discardable: !isSaving && !_discarding,
+      onDiscard: () => unawaited(_discard()),
+      builder: (meal) => _body(context, meal, isSaving: isSaving),
     );
   }
 
@@ -277,16 +241,22 @@ class _CookedMealPageState extends ConsumerState<CookedMealPage> {
                   _saving = true;
                   unawaited(
                     CookedMealSaveFlow.save(
-                      context: context,
-                      ref: ref,
-                      meal: meal,
-                      portions: portions,
-                      servedInPieces: inPieces,
-                      toCookbook: _toCookbook,
-                      tareWeight: pot.weighedTare,
-                      netWeight: pot.netWeight,
-                      name: name.changedName,
-                    ).whenComplete(() => _saving = false),
+                          context: context,
+                          ref: ref,
+                          meal: meal,
+                          portions: portions,
+                          servedInPieces: inPieces,
+                          toCookbook: _toCookbook,
+                          tareWeight: pot.weighedTare,
+                          netWeight: pot.netWeight,
+                          name: name.changedName,
+                        )
+                        .then((asks) {
+                          if (mounted && asks != null) {
+                            setState(() => _saved = asks);
+                          }
+                        })
+                        .whenComplete(() => _saving = false),
                   );
                 },
           onDiscard: isSaving || _saving || _discarding

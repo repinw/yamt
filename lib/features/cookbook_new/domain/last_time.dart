@@ -3,13 +3,13 @@ import 'dart:math' show max;
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 import 'package:yamt/features/cookbook_new/domain/last_time_parts.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_difference.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_difference_reading.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_line_scaling.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_version_edit.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/recipe_difference.dart';
+import 'package:yamt/features/inventory/domain/recipe_difference_reading.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
+import 'package:yamt/features/inventory/domain/recipe_line_scaling.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 
 /// What the cook answered about the lines of "Wie letztes Mal" that ask when

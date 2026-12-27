@@ -8,25 +8,24 @@ import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_line_icons.dart';
-import 'package:yamt/features/cookbook_new/application/recipe_versions.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/cookbook_new/domain/step_text_portions.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_planned_nutrition.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/shown_recipe.dart';
-import 'package:yamt/features/cookbook_new/presentation/cookbook_remove_flow.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_async_view.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_cook_bar.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_hero.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient_rows.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_nutrition_section.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_page_head.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_portion_nutrition.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_portions_hint.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_portions_row.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_section_header.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_step_list.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_version_summary.dart';
+import 'package:yamt/features/inventory/application/recipe_versions.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
@@ -176,19 +175,12 @@ class _RecipeBody extends ConsumerWidget {
             child: ListView(
               padding: EdgeInsets.zero,
               children: [
-                RecipeHero(
-                  recipe: recipe,
+                RecipePageHead(
+                  view: view,
+                  shown: shown,
                   onEdit: onEdit,
                   editKey: RecipePage.editKey,
-                  onRemove: isBeingCooked
-                      ? null
-                      : () => unawaited(
-                          CookbookRemoveFlow.remove(
-                            context,
-                            template: view.saved,
-                            closePage: true,
-                          ),
-                        ),
+                  canRemove: !isBeingCooked,
                 ),
                 if (shown != null)
                   _RecipeContent(view: view, shown: shown, run: run),

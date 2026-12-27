@@ -15,19 +15,17 @@ import 'package:yamt/features/cookbook_new/presentation/controllers/shown_recipe
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_draft.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
-import 'package:yamt/features/inventory/application/inventory_shopping_suggestions.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_cooking_service.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_from_vorlage.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/inventory/application/template_plan_entry.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
-import 'package:yamt/features/shoppinglist/domain/shopping_plan_need.dart';
 
 part 'recipe_controller.g.dart';
 
 /// Holds the chosen Fassung and portions of the recipe [recipeId], cooks a
-/// Vorlage, and plans it.
+/// Vorlage, and plans it; a recipe is planned by `RecipePlanController`.
 @riverpod
 class RecipeController extends _$RecipeController {
   /// The [ShownRecipe.estimateKey]s estimated while the page is open.
@@ -157,22 +155,15 @@ class RecipeController extends _$RecipeController {
     ];
   }
 
-  /// Plans one portion of [view], cooked as the page shows it now, on [day]
-  /// for the meal of the current time. Returns the plan, or `null` when
-  /// there is nothing to plan or saving failed.
+  /// Plans one portion of the Vorlage of [view] with its own values on [day]
+  /// for the meal of the current time, as meal planning counts it. Returns
+  /// the plan, or `null` when there is nothing to plan or saving failed.
   Future<CalorieEntry?> plan(RecipeView view, DateTime day) async {
     final link = ref.keepAlive();
     try {
       final now = ref.read(clockProvider);
-      final plan = buildTemplatePlanEntry(
-        // A Vorlage plans with its own values, as meal planning counts it.
-        template: view.isVorlage
-            ? view.saved
-            : view.recipe.copyWith(totalPortions: view.basePortions),
-        cookedPortions: view.portions,
-        assignments: view.assignments,
-        items: ref.read(inventoryItemsProvider).value ?? const [],
-        parser: ref.read(templateIngredientParserProvider),
+      final plan = buildVorlagePlanEntry(
+        template: view.saved,
         mealType: MealType.defaultForDateTime(now()),
         loggedDay: day,
         now: now,
@@ -185,50 +176,12 @@ class RecipeController extends _$RecipeController {
       return plan;
     } on Object catch (error, stackTrace) {
       log(
-        'Failed to plan the recipe.',
+        'Failed to plan the Vorlage.',
         name: 'RecipeController',
         error: error,
         stackTrace: stackTrace,
       );
       return null;
-    } finally {
-      link.close();
-    }
-  }
-
-  /// The missing ingredients of the saved [plan] that the shopping list does
-  /// not hold yet; none when they cannot be told.
-  Future<List<ShoppingPlanNeed>> missingIngredients(CalorieEntry plan) async {
-    final link = ref.keepAlive();
-    try {
-      return await missingPlanIngredients(ref, plan);
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to find the missing ingredients of the plan.',
-        name: 'RecipeController',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return const [];
-    } finally {
-      link.close();
-    }
-  }
-
-  /// Deletes the saved recipe [plan] again. Returns whether it worked.
-  Future<bool> unplan(CalorieEntry plan) async {
-    final link = ref.keepAlive();
-    try {
-      await ref.read(calorieDayLogServiceProvider).deletePlans([plan]);
-      return true;
-    } on Object catch (error, stackTrace) {
-      log(
-        'Failed to remove the recipe plan.',
-        name: 'RecipeController',
-        error: error,
-        stackTrace: stackTrace,
-      );
-      return false;
     } finally {
       link.close();
     }

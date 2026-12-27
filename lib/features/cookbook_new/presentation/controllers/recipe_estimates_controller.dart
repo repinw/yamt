@@ -14,8 +14,7 @@ const _maxRunning = 3;
 
 /// Estimates every saved recipe of the Kochbuch whose estimate does not fit
 /// its lines, at most [_maxRunning] at once, and holds the ids of the recipes
-/// running or waiting for their turn, so their cards can show that a value
-/// is coming.
+/// running or waiting for their turn.
 ///
 /// Each recipe is tried once while this controller lives, which in the home
 /// shell is until the next app start; a failure leaves it without an

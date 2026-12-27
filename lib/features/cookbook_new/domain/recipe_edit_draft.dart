@@ -4,13 +4,13 @@ import 'dart:typed_data';
 import 'package:collection/collection.dart';
 import 'package:meta/meta.dart';
 import 'package:yamt/core/utils/flexible_decimal_parser.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_difference.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_edit_row.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_line_scaling.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_version_edit.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/recipe_difference.dart';
+import 'package:yamt/features/inventory/domain/recipe_line_scaling.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 
 /// What the cook changes of a saved recipe on "Bearbeiten": the lines, steps,
 /// and portions of the Fassung the edit starts from, and the name and photo of
