@@ -15,7 +15,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/tiles/d
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/tiles/diary_tile_no_value.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Protein, carbs, and fat of the day against their targets, as the budget
+/// Fat, carbs, and protein of the day against their targets, as the budget
 /// card's macro column shows them.
 const diaryMacrosTile = DiaryDashboardTile(
   spec: diaryMacrosTileSpec,
@@ -73,8 +73,9 @@ class _MacrosTile extends ConsumerWidget {
         MetricAccentColors.of(context).allMacrosColored &&
         !data.isPauseDay &&
         !data.status.isPast;
+    // Fat first, as the budget card (K75).
     final macros = [
-      for (final macro in data.macros)
+      for (final macro in data.macros.reversed)
         _view(
           context,
           data: data,

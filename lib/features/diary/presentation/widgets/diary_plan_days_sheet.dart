@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
-import 'package:yamt/core/l10n/meal_type_l10n.dart';
 import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/core/widgets/app_macro_line.dart';
+import 'package:yamt/core/widgets/app_meal_chips.dart';
 import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/presentation/widgets/diary_plan_days_grid.dart';
@@ -105,17 +105,10 @@ class _DiaryPlanDaysSheetState extends State<DiaryPlanDaysSheet> {
                 ),
               ),
               AppSectionHeader(title: l10n.diaryPlanCopyMealLabel),
-              Wrap(
-                spacing: AppSpacing.xs,
-                children: [
-                  for (final type in MealType.sectionOrder)
-                    ChoiceChip(
-                      key: DiaryPlanDaysSheet.mealKey(type),
-                      label: Text(type.localizedName(l10n)),
-                      selected: type == _mealType,
-                      onSelected: (_) => setState(() => _mealType = type),
-                    ),
-                ],
+              AppMealChips(
+                selected: _mealType,
+                chipKey: DiaryPlanDaysSheet.mealKey,
+                onSelected: (type) => setState(() => _mealType = type),
               ),
               FilledButton(
                 key: DiaryPlanDaysSheet.confirmKey,

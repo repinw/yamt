@@ -107,7 +107,12 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
     final l10n = AppLocalizations.of(context)!;
     final entry = state.entry;
     return EatPageScaffold(
-      head: diaryEntryHead(context: context, ref: ref, entry: state.preview),
+      head: diaryEntryHead(
+        context: context,
+        ref: ref,
+        entry: state.preview,
+        isPlan: false,
+      ),
       isDocked: true,
       dockAmount: state.canEditAmount
           ? diaryEntryDockAmount(

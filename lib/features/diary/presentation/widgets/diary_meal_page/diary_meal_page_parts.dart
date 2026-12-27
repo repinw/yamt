@@ -9,7 +9,7 @@ import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.d
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The protein, carbs and fat of the meal in three tiles side by side, each
+/// The fat, carbs and protein of the meal in three tiles side by side, each
 /// with its grams on top in its fixed macro colour and its word below.
 class DiaryMealMacroTiles extends StatelessWidget {
   /// Creates the tiles for the given grams.
@@ -40,11 +40,11 @@ class DiaryMealMacroTiles extends StatelessWidget {
     // grams and the colour of each tile.
     final tiles = [
       (
-        DiaryBudgetMacroKind.protein,
-        l10n.caloriesProteinLabel,
-        l10n.caloriesProteinLabel,
-        protein,
-        accents.protein,
+        DiaryBudgetMacroKind.fat,
+        l10n.caloriesFatLabel,
+        l10n.caloriesFatLabel,
+        fat,
+        accents.fat,
       ),
       (
         DiaryBudgetMacroKind.carbs,
@@ -54,11 +54,11 @@ class DiaryMealMacroTiles extends StatelessWidget {
         accents.carbs,
       ),
       (
-        DiaryBudgetMacroKind.fat,
-        l10n.caloriesFatLabel,
-        l10n.caloriesFatLabel,
-        fat,
-        accents.fat,
+        DiaryBudgetMacroKind.protein,
+        l10n.caloriesProteinLabel,
+        l10n.caloriesProteinLabel,
+        protein,
+        accents.protein,
       ),
     ];
     return Row(

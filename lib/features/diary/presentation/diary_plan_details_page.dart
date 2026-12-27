@@ -204,7 +204,12 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
     void pop(DiaryPlanDetailsAction action) =>
         Navigator.of(context).pop(action);
     return EatPageScaffold(
-      head: diaryEntryHead(context: context, ref: ref, entry: preview),
+      head: diaryEntryHead(
+        context: context,
+        ref: ref,
+        entry: preview,
+        isPlan: true,
+      ),
       isDocked: true,
       dockAmount: _dockAmount(state),
       whenControl: EatWhenMenu(
@@ -229,9 +234,8 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
       confirmHint: isChanged || widget.canAccept
           ? null
           : l10n.diaryPlanAcceptFromHint(
-              DateFormat.MMMd(
-                Localizations.localeOf(context).toLanguageTag(),
-              ).format(widget.plan.loggedAt),
+              DateFormat.MMMd(Localizations.localeOf(context).toLanguageTag())
+                  .format(widget.plan.loggedAt),
             ),
       cancelButtonKey: DiaryPlanDetailsPage.closeButtonKey,
       children: [

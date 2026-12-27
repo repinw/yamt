@@ -170,7 +170,7 @@ class _Table extends StatelessWidget {
             spacing: AppSpacing.tight,
             children: [
               Expanded(child: _box(line, height: AppSpacing.tight)),
-              for (final color in [accents.protein, accents.carbs, accents.fat])
+              for (final color in [accents.fat, accents.carbs, accents.protein])
                 _box(
                   color,
                   width: AppMealView.previewDot,

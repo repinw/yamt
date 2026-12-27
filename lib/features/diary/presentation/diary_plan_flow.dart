@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
@@ -7,10 +5,11 @@ import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_calendar_controller.dart';
+import 'package:yamt/features/diary/presentation/diary_plan_accept_flow.dart';
+import 'package:yamt/features/diary/presentation/diary_plan_delete_flow.dart';
 import 'package:yamt/features/diary/presentation/diary_plan_details_page.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_copy_sheet.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_plan_days_sheet.dart';
-import 'package:yamt/features/inventory/domain/inventory_exceptions.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Opens the details of [plan] and runs what the user picks there. With
@@ -157,143 +156,4 @@ Future<void> _changeDiaryPlanFlow(
     onUndo: () =>
         container.read(diaryPlanControllerProvider.notifier).plan(plan),
   );
-}
-
-/// Deletes [plan] and offers undo in a snack bar. With [ask] it asks first
-/// and changes nothing when the question is left; the details page asks
-/// before it closes, so it does not.
-Future<void> deleteDiaryPlanFlow(
-  BuildContext context,
-  WidgetRef ref, {
-  required CalorieEntry plan,
-  bool ask = false,
-}) async {
-  if (ask && !await askRemoveDiaryPlan(context, plan)) return;
-  if (!context.mounted) return;
-  final messenger = ScaffoldMessenger.of(context);
-  final l10n = AppLocalizations.of(context)!;
-  // The undo may come after the row is gone, so it reads the controller from
-  // the container then.
-  final container = ProviderScope.containerOf(context, listen: false);
-  if (!await ref.read(diaryPlanControllerProvider.notifier).delete(plan)) {
-    messenger.showAppSnackBar(
-      l10n.diaryPlanDeleteFailed,
-      tone: AppSnackBarTone.error,
-    );
-    return;
-  }
-  messenger.showAppSnackBar(
-    l10n.diaryPlanDeleted,
-    // A false result shows the undo failure snack bar.
-    onUndo: () =>
-        container.read(diaryPlanControllerProvider.notifier).restore(plan),
-  );
-}
-
-/// Eats [plan] as planned and offers undo in a snack bar.
-Future<void> acceptDiaryPlanFlow(
-  BuildContext context,
-  WidgetRef ref, {
-  required CalorieEntry plan,
-}) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final l10n = AppLocalizations.of(context)!;
-  final container = ProviderScope.containerOf(context, listen: false);
-  final controller = ref.read(diaryPlanControllerProvider.notifier);
-  // The row stays until the plans reload; a second tap must not eat twice.
-  if (controller.isAccepted(plan)) {
-    return;
-  }
-  final result = await controller.accept(plan);
-  if (result == null) {
-    final error = container.read(diaryPlanControllerProvider).error;
-    messenger.showAppSnackBar(
-      _acceptFailedMessage(error, l10n, plan),
-      tone: AppSnackBarTone.error,
-      // A reminder of a meal that is gone can only be removed.
-      action: error is PlanSourceGoneException
-          ? (
-              label: l10n.diaryPlanRemoveAction,
-              onPressed: () {
-                if (context.mounted) {
-                  unawaited(
-                    deleteDiaryPlanFlow(context, ref, plan: plan, ask: true),
-                  );
-                }
-              },
-            )
-          : null,
-    );
-    return;
-  }
-  final entry = result.entry;
-  messenger.showAppSnackBar(
-    plan.bundleSourceTemplateId != null
-        ? l10n.diaryPlanAcceptedRecipe
-        : result.missedStock
-        ? l10n.diaryPlanAcceptedWithoutStock
-        : l10n.diaryPlanAccepted,
-    onUndo: () => container
-        .read(diaryPlanControllerProvider.notifier)
-        .undoAccept(entry, plan),
-  );
-}
-
-/// Eats every plan of [plans] that is not eaten yet and offers one undo for
-/// all of them.
-Future<void> acceptAllDiaryPlansFlow(
-  BuildContext context,
-  WidgetRef ref, {
-  required List<CalorieEntry> plans,
-}) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final l10n = AppLocalizations.of(context)!;
-  final container = ProviderScope.containerOf(context, listen: false);
-  final controller = ref.read(diaryPlanControllerProvider.notifier);
-  final (:eaten, :failed) = await controller.acceptAll(plans);
-  if (eaten.isEmpty) {
-    if (failed > 0) {
-      messenger.showAppSnackBar(
-        l10n.diaryPlanAcceptFailed,
-        tone: AppSnackBarTone.error,
-      );
-    }
-    return;
-  }
-  final missedStock = eaten.any((it) => it.result.missedStock);
-  messenger.showAppSnackBar(
-    failed > 0
-        ? l10n.diaryPlansAcceptedPartly(eaten.length, eaten.length + failed)
-        : missedStock
-        ? l10n.diaryPlansAcceptedWithoutStock(eaten.length)
-        : l10n.diaryPlansAccepted(eaten.length),
-    tone: failed > 0 ? AppSnackBarTone.error : AppSnackBarTone.success,
-    onUndo: () async {
-      final undo = container.read(diaryPlanControllerProvider.notifier);
-      var undone = true;
-      for (final (:plan, :result) in eaten) {
-        undone = await undo.undoAccept(result.entry, plan) && undone;
-      }
-      return undone;
-    },
-  );
-}
-
-/// Why the accept of [plan] failed with [error], for a meal or a recipe.
-String _acceptFailedMessage(
-  Object? error,
-  AppLocalizations l10n,
-  CalorieEntry plan,
-) {
-  final isRecipe = plan.bundleSourceTemplateId != null;
-  return switch (error) {
-    PlanMealInPotException() => l10n.diaryPlanAcceptMealInPot,
-    PlanSourceGoneException() =>
-      isRecipe ? l10n.diaryPlanAcceptRecipeGone : l10n.diaryPlanAcceptMealGone,
-    PlanNutritionPendingException() =>
-      isRecipe
-          ? l10n.diaryPlanAcceptRecipePending
-          : l10n.diaryPlanAcceptNutritionPending,
-    _ => l10n.diaryPlanAcceptFailed,
-  };
 }

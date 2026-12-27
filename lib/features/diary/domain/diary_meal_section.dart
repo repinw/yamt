@@ -5,6 +5,18 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
 import 'package:yamt/features/diary/domain/diary_meal_entry_group.dart';
 
+/// How the row of a Kochbuch recipe plan or entry reads.
+enum DiaryRecipeRow {
+  /// Its values are the estimate of a recipe that was never cooked.
+  estimated,
+
+  /// It takes its values from what was cooked and is in the Vorrat.
+  cooked,
+
+  /// Neither: the values of the last cooking, without a meal in the Vorrat.
+  plain,
+}
+
 /// Diary entry data needed by meal cards.
 class DiaryMealEntry {
   /// Creates diary meal entry presentation data.
@@ -28,6 +40,7 @@ class DiaryMealEntry {
     this.portionLabel,
     this.nutritionPending = false,
     this.nutritionEstimated = false,
+    this.recipeRow,
   });
 
   /// Entry id.
@@ -89,6 +102,10 @@ class DiaryMealEntry {
   /// Whether the kcal and macros are the AI's rough estimate of a recipe.
   final bool nutritionEstimated;
 
+  /// Set for a Kochbuch recipe, which counts in portions; null for every
+  /// other entry.
+  final DiaryRecipeRow? recipeRow;
+
   /// Whether the entry is portions of a prepared meal.
   bool get isPreparedMeal =>
       combinedFoods == null && (bundleTotalPortions ?? 0) > 0;
@@ -121,6 +138,7 @@ class DiaryMealEntry {
     portionLabel: portionLabel,
     nutritionPending: nutritionPending,
     nutritionEstimated: nutritionEstimated,
+    recipeRow: recipeRow,
   );
 
   static ItemIcon? _shownIcon(
