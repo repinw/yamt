@@ -827,7 +827,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventorySortMostFirst => 'Most first';
 
   @override
-  String get inventoryActionManualSearch => 'Manual search';
+  String get inventoryActionManualSearch => 'Search';
 
   @override
   String get inventoryActionAiSuggestion => 'AI suggestion';
@@ -1645,9 +1645,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inventoryRetryAction => 'Retry';
-
-  @override
-  String get preparedMealSectionTitle => 'Prepared meals';
 
   @override
   String get preparedMealEditDiscardConsequence => 'The meal stays as it was.';
@@ -3435,14 +3432,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diaryPlanAcceptRecipePending =>
-      'Match every ingredient of the recipe to a stock item first';
-
-  @override
-  String get diaryPlanAcceptRecipeGone =>
-      'The recipe is no longer in the cookbook';
+      'The recipe has no nutrition values yet.';
 
   @override
   String get diaryPlanNutritionPending => 'kcal open';
+
+  @override
+  String get diaryPlanRowEstimatedNotCooked => 'Estimated, not cooked yet';
+
+  @override
+  String get diaryPlanRowCookedInStock => 'Cooked, in stock';
+
+  @override
+  String get diaryPlanTakeAmountTitle => 'How much did you take?';
+
+  @override
+  String get diaryPlanLogAction => 'Log';
 
   @override
   String get diaryPlanShortTag => 'Not in stock';
@@ -6575,25 +6580,49 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cookbookNewTemplateTitle => 'New template';
 
   @override
-  String get cookbookNewTemplateCaption => 'combine from stock';
-
-  @override
-  String get cookbookRecipesTitle => 'Recipes';
-
-  @override
   String get cookbookRecipesEmpty =>
       'No recipes yet. Take a photo of one, paste it, type it, or use a link.';
 
   @override
-  String get cookbookRecipesAdd => 'Add a recipe';
+  String get cookbookRecipePlanAction => 'Plan';
 
   @override
-  String get cookbookStockComplete => 'All in stock';
+  String get cookbookRecipeMoreTooltip => 'More';
 
   @override
-  String cookbookStockMissing(int count) {
-    return '$count missing';
-  }
+  String get cookbookPinFailed =>
+      'Could not save the favourite. Please try again.';
+
+  @override
+  String get cookbookAllRecipesTitle => 'All recipes';
+
+  @override
+  String get cookbookSwitchFavorites => 'Favorites';
+
+  @override
+  String get cookbookSwitchTemplates => 'Templates';
+
+  @override
+  String get cookbookFavoriteLabel => 'Favorite';
+
+  @override
+  String get cookbookEmptyLastCookedLine => 'We show what you cook here.';
+
+  @override
+  String get cookbookEmptyFavoritesLine =>
+      'Tap the heart on a recipe and we show it here.';
+
+  @override
+  String get cookbookSortLastCooked => 'Last cooked';
+
+  @override
+  String get cookbookSortNewestFirst => 'Newest first';
+
+  @override
+  String get cookbookSortAlphabetical => 'A–Z';
+
+  @override
+  String get cookbookSortFewestKcal => 'Fewest kcal first';
 
   @override
   String get cookbookLoadFailed => 'Could not load the cookbook.';
@@ -8501,8 +8530,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String macroGramsSemanticLabel(int protein, int carbs, int fat) {
-    return 'Protein $protein grams, carbohydrates $carbs grams, fat $fat grams';
+  String macroGramsSemanticLabel(int fat, int carbs, int protein) {
+    return 'Fat $fat grams, carbohydrates $carbs grams, protein $protein grams';
   }
 
   @override
@@ -9672,12 +9701,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cookbookNewRecipeLink => 'From a link';
 
   @override
-  String get cookbookWithoutRecipeTitle => 'Without a recipe';
-
-  @override
-  String get cookbookFreeCookingLine => 'Say or type the ingredients';
-
-  @override
   String get cookbookNewRecipeFab => 'Recipe';
 
   @override
@@ -9982,14 +10005,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String recipeVersionButton(String name) {
-    return '$name ▾';
-  }
-
-  @override
-  String get recipePageMenu => 'More actions';
-
-  @override
   String recipeFoodFor(String ingredient) {
     return 'For $ingredient';
   }
@@ -10045,6 +10060,26 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recipeFoodStockLoadFailed => 'We couldn\'t load your stock.';
+
+  @override
+  String get recipePhotoPrompt =>
+      'Would you like to add a photo to this recipe?';
+
+  @override
+  String get recipePhotoPromptAfterCooking =>
+      'Would you like to add a photo to this recipe?\nYou can also do this later, when you log the meal in your diary.';
+
+  @override
+  String get recipePhotoYes => 'Yes';
+
+  @override
+  String get recipePhotoLater => 'Later';
+
+  @override
+  String get recipePhotoSaving => 'Saving photo …';
+
+  @override
+  String get recipePhotoSaveFailed => 'The photo could not be saved.';
 
   @override
   String get eatPlanDaysTitle => 'Which days?';

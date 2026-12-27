@@ -880,7 +880,7 @@
   "inventorySortOldestFirst": "Oldest first",
   "inventorySortLeastFirst": "Least first",
   "inventorySortMostFirst": "Most first",
-  "inventoryActionManualSearch": "Manual search",
+  "inventoryActionManualSearch": "Search",
   "inventoryActionAiSuggestion": "AI suggestion",
   "inventoryActionUploadImagePdf": "Upload image/PDF",
   "inventoryDockAddAction": "Add",
@@ -1517,7 +1517,6 @@
   "inventoryFilteredEmptyState": "No items match your search or active filters.",
   "inventoryLoadFailed": "Could not load inventory items.",
   "inventoryRetryAction": "Retry",
-  "preparedMealSectionTitle": "Prepared meals",
   "preparedMealEditDiscardConsequence": "The meal stays as it was.",
   "@preparedMealEditDiscardConsequence": {
     "description": "Body of the question before the prepared meal editor is left with unsaved changes."
@@ -2772,9 +2771,24 @@
   "diaryPlanAcceptMealInPot": "Mark the meal as cooked first",
   "diaryPlanAcceptMealGone": "The meal is no longer in stock",
   "diaryPlanAcceptNutritionPending": "Fill the open rows of the meal first",
-  "diaryPlanAcceptRecipePending": "Match every ingredient of the recipe to a stock item first",
-  "diaryPlanAcceptRecipeGone": "The recipe is no longer in the cookbook",
+  "diaryPlanAcceptRecipePending": "The recipe has no nutrition values yet.",
   "diaryPlanNutritionPending": "kcal open",
+  "diaryPlanRowEstimatedNotCooked": "Estimated, not cooked yet",
+  "@diaryPlanRowEstimatedNotCooked": {
+    "description": "Status of a planned row in the diary: its values are estimated and the recipe is not cooked yet."
+  },
+  "diaryPlanRowCookedInStock": "Cooked, in stock",
+  "@diaryPlanRowCookedInStock": {
+    "description": "Status of a planned row in the diary: the meal is cooked and in stock."
+  },
+  "diaryPlanTakeAmountTitle": "How much did you take?",
+  "@diaryPlanTakeAmountTitle": {
+    "description": "Title of the sheet that asks how much of a planned row was taken."
+  },
+  "diaryPlanLogAction": "Log",
+  "@diaryPlanLogAction": {
+    "description": "Button of the sheet that asks how much was taken: logs the planned row in the diary."
+  },
   "diaryPlanShortTag": "Not in stock",
   "diaryPlanMealPrepTag": "Meal Prep",
   "diaryDashboardDone": "Done",
@@ -4986,19 +5000,58 @@
     }
   },
   "cookbookNewTemplateTitle": "New template",
-  "cookbookNewTemplateCaption": "combine from stock",
-  "cookbookRecipesTitle": "Recipes",
   "cookbookRecipesEmpty": "No recipes yet. Take a photo of one, paste it, type it, or use a link.",
-  "cookbookRecipesAdd": "Add a recipe",
-  "@cookbookRecipesAdd": {
-    "description": "Button under the empty recipe list that opens the new recipe menu."
+  "cookbookRecipePlanAction": "Plan",
+  "@cookbookRecipePlanAction": {
+    "description": "Top bar button of the recipe page that opens the plan sheet for this recipe; the icon is a calendar."
   },
-  "cookbookStockComplete": "All in stock",
-  "cookbookStockMissing": "{count} missing",
-  "@cookbookStockMissing": {
-    "placeholders": {
-      "count": {"type": "int"}
-    }
+  "cookbookRecipeMoreTooltip": "More",
+  "@cookbookRecipeMoreTooltip": {
+    "description": "Tooltip and screen reader label of the ⋮ menu button in the top bar of the recipe page."
+  },
+  "cookbookPinFailed": "Could not save the favourite. Please try again.",
+  "@cookbookPinFailed": {
+    "description": "Snackbar when marking or unmarking a favourite fails, on the recipe page or in a row of the Kochbuch. Names the action: saving the favourite."
+  },
+  "cookbookAllRecipesTitle": "All recipes",
+  "@cookbookAllRecipesTitle": {
+    "description": "Heading above the list of all recipes on the Kochbuch page, with the sort button at its right end."
+  },
+  "cookbookSwitchFavorites": "Favorites",
+  "@cookbookSwitchFavorites": {
+    "description": "Switch button on the Kochbuch page that shows the favourite recipes as a row of cards."
+  },
+  "cookbookSwitchTemplates": "Templates",
+  "@cookbookSwitchTemplates": {
+    "description": "Switch button on the Kochbuch page that shows the Vorlagen as a row of cards, starting with the tile New template."
+  },
+  "cookbookFavoriteLabel": "Favorite",
+  "@cookbookFavoriteLabel": {
+    "description": "Screen reader name of the heart on a recipe row and on the recipe page; the state (on or off) is read with it."
+  },
+  "cookbookEmptyLastCookedLine": "We show what you cook here.",
+  "@cookbookEmptyLastCookedLine": {
+    "description": "Quiet line in the row of the Kochbuch page when the switch Last cooked is chosen and nothing was cooked yet. Not a button."
+  },
+  "cookbookEmptyFavoritesLine": "Tap the heart on a recipe and we show it here.",
+  "@cookbookEmptyFavoritesLine": {
+    "description": "Quiet line in the row of the Kochbuch page when the switch Favorites is chosen and no recipe is a favourite. Not a button."
+  },
+  "cookbookSortLastCooked": "Last cooked",
+  "@cookbookSortLastCooked": {
+    "description": "Sort menu entry and sort button label of the Kochbuch recipe list, and the switch button that shows the recipes cooked last; the default order, by the last cooking."
+  },
+  "cookbookSortNewestFirst": "Newest first",
+  "@cookbookSortNewestFirst": {
+    "description": "Sort menu entry of the Kochbuch recipe list; newest recipe in the Kochbuch first."
+  },
+  "cookbookSortAlphabetical": "A–Z",
+  "@cookbookSortAlphabetical": {
+    "description": "Sort menu entry and sort button label of the Kochbuch recipe list; recipe names alphabetically."
+  },
+  "cookbookSortFewestKcal": "Fewest kcal first",
+  "@cookbookSortFewestKcal": {
+    "description": "Sort menu entry of the Kochbuch recipe list; the recipe with the fewest kcal per portion first."
   },
   "cookbookLoadFailed": "Could not load the cookbook.",
   "cookbookRemoveAction": "Remove",
@@ -5931,7 +5984,7 @@
   "progressWeightsHealthDismiss": "Hide",
   "shoppingPlanNeedsDialogTitle": "{count, plural, =1{1 ingredient missing} other{{count} ingredients missing}}",
   "@shoppingPlanNeedsDialogTitle": {
-    "description": "Title of the question after planning a recipe whose ingredients the Vorrat lacks.",
+    "description": "Title of the missing-ingredients question opened from the day-before reminder; {count} is the number of ingredients the Vorrat lacks.",
     "placeholders": {
       "count": {
         "type": "int"
@@ -7346,17 +7399,17 @@
       }
     }
   },
-  "macroGramsSemanticLabel": "Protein {protein} grams, carbohydrates {carbs} grams, fat {fat} grams",
+  "macroGramsSemanticLabel": "Fat {fat} grams, carbohydrates {carbs} grams, protein {protein} grams",
   "@macroGramsSemanticLabel": {
-    "description": "What a screen reader says for the macros of a food or meal, wherever protein, carbohydrates and fat stand beside the kcal.",
+    "description": "What a screen reader says for the macros of a food or meal, wherever fat, carbohydrates and protein stand beside the kcal.",
     "placeholders": {
-      "protein": {
+      "fat": {
         "type": "int"
       },
       "carbs": {
         "type": "int"
       },
-      "fat": {
+      "protein": {
         "type": "int"
       }
     }
@@ -9002,14 +9055,6 @@
   "@cookbookNewRecipeLink": {
     "description": "Menu entry title: import a recipe from a web link."
   },
-  "cookbookWithoutRecipeTitle": "Without a recipe",
-  "@cookbookWithoutRecipeTitle": {
-    "description": "Heading above the Kochbuch tiles for cooking without a recipe."
-  },
-  "cookbookFreeCookingLine": "Say or type the ingredients",
-  "@cookbookFreeCookingLine": {
-    "description": "Line under the \"Frei kochen\" tile on the Kochbuch page."
-  },
   "cookbookNewRecipeFab": "Recipe",
   "@cookbookNewRecipeFab": {
     "description": "Label of the bottom-right button on the Kochbuch page that opens the new-recipe menu."
@@ -9372,7 +9417,7 @@
   },
   "cookbookCardEstimate": "≈ {kcal} kcal",
   "@cookbookCardEstimate": {
-    "description": "Rough kcal of one portion of a recipe on its Kochbuch card, estimated by the AI; the macros follow below it.",
+    "description": "Rough kcal of one portion of a recipe, estimated by the AI, shown in the kcal bar at the recipe picture in the Kochbuch.",
     "placeholders": {
       "kcal": {
         "type": "int",
@@ -9400,19 +9445,6 @@
         "type": "int"
       }
     }
-  },
-  "recipeVersionButton": "{name} ▾",
-  "@recipeVersionButton": {
-    "description": "Version button on the recipe page, showing the name of the shown version with a dropdown mark.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "recipePageMenu": "More actions",
-  "@recipePageMenu": {
-    "description": "Accessible name of the \"⋯\" menu button in the recipe page head. Proposal, the user may object."
   },
   "recipeFoodFor": "For {ingredient}",
   "@recipeFoodFor": {
@@ -9501,9 +9533,33 @@
   "@recipeFoodStockLoadFailed": {
     "description": "Shown in the stock sheet for a recipe line in the cook flow when the stock failed to load."
   },
+  "recipePhotoPrompt": "Would you like to add a photo to this recipe?",
+  "@recipePhotoPrompt": {
+    "description": "Question on the recipe photo card after a recipe is saved, offering a photo for it."
+  },
+  "recipePhotoPromptAfterCooking": "Would you like to add a photo to this recipe?\nYou can also do this later, when you log the meal in your diary.",
+  "@recipePhotoPromptAfterCooking": {
+    "description": "Question on the recipe photo card after cooking when the meal goes to the diary: asks for a photo of the recipe, then says it can also be added later when the meal is logged in the diary. Two lines."
+  },
+  "recipePhotoYes": "Yes",
+  "@recipePhotoYes": {
+    "description": "Button on the recipe photo card that starts adding a photo to the recipe."
+  },
+  "recipePhotoLater": "Later",
+  "@recipePhotoLater": {
+    "description": "Button on the recipe photo card that skips the photo for now."
+  },
+  "recipePhotoSaving": "Saving photo …",
+  "@recipePhotoSaving": {
+    "description": "Status shown on the recipe photo card while the photo is being saved."
+  },
+  "recipePhotoSaveFailed": "The photo could not be saved.",
+  "@recipePhotoSaveFailed": {
+    "description": "Error shown on the recipe photo card when saving the photo failed."
+  },
   "eatPlanDaysTitle": "Which days?",
   "@eatPlanDaysTitle": {
-    "description": "Title of the sheet where the user picks the days to plan a food on, from the eat page."
+    "description": "Title of the sheet where the user picks the days to plan a food on, from the eat page or a recipe of the Kochbuch."
   },
   "eatPlanDaysRange": "Next {count} days",
   "@eatPlanDaysRange": {

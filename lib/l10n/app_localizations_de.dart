@@ -821,7 +821,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get inventorySortMostFirst => 'Viel zuerst';
 
   @override
-  String get inventoryActionManualSearch => 'Manuelle Suche';
+  String get inventoryActionManualSearch => 'Suche';
 
   @override
   String get inventoryActionAiSuggestion => 'KI-Vorschlag';
@@ -1648,9 +1648,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get inventoryRetryAction => 'Erneut versuchen';
-
-  @override
-  String get preparedMealSectionTitle => 'Mahlzeiten';
 
   @override
   String get preparedMealEditDiscardConsequence =>
@@ -3474,14 +3471,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryPlanAcceptRecipePending =>
-      'Erst alle Zutaten des Rezepts einem Vorrat zuordnen';
-
-  @override
-  String get diaryPlanAcceptRecipeGone =>
-      'Das Rezept ist nicht mehr im Kochbuch';
+      'Das Rezept hat noch keine Nährwerte.';
 
   @override
   String get diaryPlanNutritionPending => 'kcal offen';
+
+  @override
+  String get diaryPlanRowEstimatedNotCooked => 'Geschätzt, noch nicht gekocht';
+
+  @override
+  String get diaryPlanRowCookedInStock => 'Gekocht, im Vorrat';
+
+  @override
+  String get diaryPlanTakeAmountTitle => 'Wie viel hast du genommen?';
+
+  @override
+  String get diaryPlanLogAction => 'Eintragen';
 
   @override
   String get diaryPlanShortTag => 'Fehlt im Vorrat';
@@ -6636,31 +6641,50 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cookbookNewTemplateTitle => 'Neue Vorlage';
 
   @override
-  String get cookbookNewTemplateCaption => 'aus dem Vorrat kombinieren';
-
-  @override
-  String get cookbookRecipesTitle => 'Rezepte';
-
-  @override
   String get cookbookRecipesEmpty =>
       'Noch keine Rezepte. Fotografier eins ab, füg es ein, tipp es oder nimm einen Link.';
 
   @override
-  String get cookbookRecipesAdd => 'Rezept hinzufügen';
+  String get cookbookRecipePlanAction => 'Planen';
 
   @override
-  String get cookbookStockComplete => 'Alles da';
+  String get cookbookRecipeMoreTooltip => 'Mehr';
 
   @override
-  String cookbookStockMissing(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count fehlen',
-      one: '1 fehlt',
-    );
-    return '$_temp0';
-  }
+  String get cookbookPinFailed =>
+      'Wir konnten den Favoriten nicht speichern. Versuch es noch einmal.';
+
+  @override
+  String get cookbookAllRecipesTitle => 'Alle Rezepte';
+
+  @override
+  String get cookbookSwitchFavorites => 'Favoriten';
+
+  @override
+  String get cookbookSwitchTemplates => 'Vorlagen';
+
+  @override
+  String get cookbookFavoriteLabel => 'Favorit';
+
+  @override
+  String get cookbookEmptyLastCookedLine =>
+      'Was du kochst, zeigen wir dir hier.';
+
+  @override
+  String get cookbookEmptyFavoritesLine =>
+      'Tipp bei einem Rezept auf das Herz, dann zeigen wir es dir hier.';
+
+  @override
+  String get cookbookSortLastCooked => 'Zuletzt gekocht';
+
+  @override
+  String get cookbookSortNewestFirst => 'Neueste zuerst';
+
+  @override
+  String get cookbookSortAlphabetical => 'A–Z';
+
+  @override
+  String get cookbookSortFewestKcal => 'Wenigste kcal zuerst';
 
   @override
   String get cookbookLoadFailed => 'Das Kochbuch konnte nicht geladen werden.';
@@ -8577,8 +8601,8 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String macroGramsSemanticLabel(int protein, int carbs, int fat) {
-    return 'Eiweiß $protein Gramm, Kohlenhydrate $carbs Gramm, Fett $fat Gramm';
+  String macroGramsSemanticLabel(int fat, int carbs, int protein) {
+    return 'Fett $fat Gramm, Kohlenhydrate $carbs Gramm, Eiweiß $protein Gramm';
   }
 
   @override
@@ -9758,12 +9782,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get cookbookNewRecipeLink => 'Aus Link';
 
   @override
-  String get cookbookWithoutRecipeTitle => 'Ohne Rezept';
-
-  @override
-  String get cookbookFreeCookingLine => 'Zutaten sagen oder schreiben';
-
-  @override
   String get cookbookNewRecipeFab => 'Rezept';
 
   @override
@@ -10070,14 +10088,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String recipeVersionButton(String name) {
-    return '$name ▾';
-  }
-
-  @override
-  String get recipePageMenu => 'Weitere Aktionen';
-
-  @override
   String recipeFoodFor(String ingredient) {
     return 'Für $ingredient';
   }
@@ -10133,6 +10143,27 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get recipeFoodStockLoadFailed => 'Den Vorrat konnten wir nicht laden.';
+
+  @override
+  String get recipePhotoPrompt =>
+      'Möchtest du für das Rezept ein Foto hinzufügen?';
+
+  @override
+  String get recipePhotoPromptAfterCooking =>
+      'Möchtest du für das Rezept ein Foto hinzufügen?\nDas kannst du auch später erledigen, wenn du die Mahlzeit ins Tagebuch einträgst.';
+
+  @override
+  String get recipePhotoYes => 'Ja';
+
+  @override
+  String get recipePhotoLater => 'Später';
+
+  @override
+  String get recipePhotoSaving => 'Foto wird gespeichert …';
+
+  @override
+  String get recipePhotoSaveFailed =>
+      'Das Foto konnte nicht gespeichert werden.';
 
   @override
   String get eatPlanDaysTitle => 'Für welche Tage?';
