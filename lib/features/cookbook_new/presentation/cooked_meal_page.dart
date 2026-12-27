@@ -283,7 +283,7 @@ class _CookedMealPageState extends ConsumerState<CookedMealPage> {
                       portions: portions,
                       servedInPieces: inPieces,
                       toCookbook: _toCookbook,
-                      tareWeight: utensil?.weightGrams,
+                      tareWeight: pot.weighedTare,
                       netWeight: pot.netWeight,
                       name: name.changedName,
                     ).whenComplete(() => _saving = false),

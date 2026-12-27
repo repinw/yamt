@@ -34,6 +34,10 @@ class CookedPot {
   /// The pot on the scale in grams, or `null` when it was not weighed.
   int? get grossWeight => int.tryParse(grossInput);
 
+  /// The empty pot's weight to store with the meal, or `null` when the pot
+  /// was only picked and not weighed.
+  int? get weighedTare => grossWeight == null ? null : tareWeight;
+
   /// The food weight: the pot on the scale minus the empty pot, or
   /// [ingredientsWeight] when the pot was not weighed. `null` when neither
   /// is known, no pot is picked, or the pot is not heavier than empty.
