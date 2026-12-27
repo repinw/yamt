@@ -58,8 +58,8 @@ void main() {
       final protein = tester.getTopLeft(find.text('Eiweiß')).dx;
       final carbs = tester.getTopLeft(find.text('Kohlenhydrate')).dx;
       final fat = tester.getTopLeft(find.text('Fett')).dx;
-      expect(protein, lessThan(carbs));
-      expect(carbs, lessThan(fat));
+      expect(fat, lessThan(carbs));
+      expect(carbs, lessThan(protein));
     });
 
     testWidgets('keep number and unit together with a no-break space', (
@@ -144,7 +144,7 @@ void main() {
 
       expect(
         find.bySemanticsLabel(
-          'Eiweiß 14 Gramm, Kohlenhydrate 51 Gramm, Fett 13 Gramm',
+          'Fett 13 Gramm, Kohlenhydrate 51 Gramm, Eiweiß 14 Gramm',
         ),
         findsOneWidget,
       );
@@ -312,14 +312,14 @@ void main() {
     testWidgets('is one short line with the short carbs label', (tester) async {
       await _pump(
         tester,
-        const MacroGrams.line(protein: 14.2, carbs: 50.7, fat: 13.5),
+        const MacroGrams.line(protein: 14.2, carbs: 50.7, fat: 12.5),
       );
 
       final rich = tester.widget<Text>(find.byType(Text));
       // Each letter keeps its number with a no-break space.
       expect(
         rich.textSpan!.toPlainText(),
-        'E\u00A014 · KH\u00A051 · F\u00A014',
+        'F\u00A013 · KH\u00A051 · E\u00A014',
       );
       expect(rich.maxLines, 1);
     });
@@ -366,7 +366,7 @@ void main() {
 
       expect(
         find.bySemanticsLabel(
-          'Eiweiß 14 Gramm, Kohlenhydrate 51 Gramm, Fett 13 Gramm',
+          'Fett 13 Gramm, Kohlenhydrate 51 Gramm, Eiweiß 14 Gramm',
         ),
         findsOneWidget,
       );

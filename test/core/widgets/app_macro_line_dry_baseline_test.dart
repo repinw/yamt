@@ -16,9 +16,8 @@ Future<void> _pump(WidgetTester tester, double width, double scale) {
       supportedLocales: AppLocalizations.supportedLocales,
       theme: AppTheme.light(),
       builder: (context, app) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          textScaler: TextScaler.linear(scale),
-        ),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(scale)),
         child: app!,
       ),
       home: Scaffold(

@@ -28,7 +28,7 @@ void main() {
   });
 
   for (final (code, letter) in [('de', 'E'), ('en', 'P')]) {
-    testWidgets('L14: the one-line macros start with $letter in $code', (
+    testWidgets('L14: the one-line macros end with $letter in $code', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -46,7 +46,7 @@ void main() {
           .textSpan!
           .toPlainText();
 
-      expect(line, matches(RegExp('^$letter\\s14')));
+      expect(line, matches(RegExp('$letter\\s14\$')));
     });
   }
 }
