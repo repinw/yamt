@@ -31,6 +31,9 @@ class _Cooking implements PreparedMealCookingService {
   }) async => _cooked;
 
   @override
+  Future<void> discard(String mealId) async {}
+
+  @override
   Object? noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
@@ -80,6 +83,34 @@ Future<_Setup> _setup(PreparedMeal cooked, {bool signedIn = true}) async {
 }
 
 void main() {
+  // B28: the "Gekocht" page saved without "Ins Kochbuch", and a meal
+  // discarded before it, leave no last cooking.
+  test('LK1: the "Gekocht" page saved without "Ins Kochbuch" records '
+      'none', () async {
+    final setup = await _setup(_pan());
+
+    await setup.controller.save(
+      totalPortions: 4,
+      servedInPieces: false,
+      potTareWeight: null,
+      netWeight: null,
+    );
+    await setup.household.settle();
+
+    expect(await setup.household.own('pan'), isNull);
+    expect(setup.templates.templates, isEmpty);
+    expect(await setup.household.all(), isEmpty);
+  });
+
+  test('LK1: a meal discarded from the "Gekocht" page records none', () async {
+    final setup = await _setup(_pan());
+
+    expect(await setup.controller.discard(), isTrue);
+    await setup.household.settle();
+
+    expect(await setup.household.all(), isEmpty);
+  });
+
   test('LK6: "Ins Kochbuch" takes steps and base portions of the saved '
       'recipe into the entry', () async {
     final setup = await _setup(_pan());

@@ -2,6 +2,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
 
+import 'package:yamt/features/recipes/domain/newest_last_cook.dart';
+
 import 'last_cook_harness.dart';
 
 Future<LastCookHarness> _household() async {
@@ -66,9 +68,11 @@ void main() {
     final h = await _household();
     await h.tamper('koshari', (json) => json['surprise'] = 1);
 
-    final newest = await h.repository.watchNewestPerRecipe().first.timeout(
-      const Duration(seconds: 5),
-    );
+    final newest = await h.repository
+        .watchAll()
+        .map(newestLastCookPerRecipe)
+        .first
+        .timeout(const Duration(seconds: 5));
 
     expect(newest.keys, ['linsensuppe']);
   });
