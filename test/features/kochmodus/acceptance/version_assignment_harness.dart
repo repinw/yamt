@@ -3,11 +3,11 @@
 // Fassung has three lines and its own assignment, which fits only its lines.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
-import 'package:yamt/features/cookbook_new/data/recipe_version_repository.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/household/application/household_data_scope.dart';
+import 'package:yamt/features/inventory/data/recipe_version_repository.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 
 import '../../cookbook_new/acceptance/version_fixtures.dart';

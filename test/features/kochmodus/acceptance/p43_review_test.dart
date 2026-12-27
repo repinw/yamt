@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/features/cookbook_new/application/recipe_versions.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
+import 'package:yamt/features/inventory/application/recipe_versions.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';

@@ -130,7 +130,7 @@ void main() {
         find.textContaining(text, findRichText: true).first,
       );
       final positions = [
-        at('4 Portionen · je 488 kcal'),
+        tester.getTopLeft(textExactly('4 Portionen · je 488 kcal')),
         at('Fett'),
         at('Kohlenhydrate'),
         at('Eiweiß'),
@@ -150,7 +150,7 @@ void main() {
       final order = [
         top(tester, 'In jede Portion kommen'),
         top(tester, '473 g'),
-        top(tester, '4 Portionen · je 488 kcal'),
+        tester.getTopLeft(textExactly('4 Portionen · je 488 kcal')).dy,
         top(tester, 'Eiweiß'),
         top(tester, 'liegt jetzt im Vorrat'),
         top(tester, 'Jetzt essen'),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,11 +30,12 @@ class CookHarness {
     );
   }
 
-  /// Opens the household with a fresh key.
-  static Future<CookHarness> open() async => CookHarness._(
-    FakeFirebaseFirestore(),
-    PayloadCipher(await PayloadCipher.newDataKey()),
-  );
+  /// Opens the household with a fresh key, over [firestore] when given.
+  static Future<CookHarness> open({FakeFirebaseFirestore? firestore}) async =>
+      CookHarness._(
+        firestore ?? FakeFirebaseFirestore(),
+        PayloadCipher(await PayloadCipher.newDataKey()),
+      );
 
   /// The fake database.
   final FakeFirebaseFirestore firestore;
@@ -64,6 +67,41 @@ class CookHarness {
 
   SealedCollection get _meals =>
       SealedCollection(_household.collection('prepared_meals'), cipher: cipher);
+
+  /// Waits for [call], which the app started in the zone of the test, by
+  /// pumping frames and giving the writes real time between them, at most
+  /// [limit]. `tester.runAsync` alone would block: the write queue of the
+  /// repositories continues in the zone of the test, which only runs while
+  /// the test pumps. Polls for the state (the call ended), never a fixed wait.
+  static Future<T> inApp<T>(
+    WidgetTester tester,
+    Future<T> call, {
+    Duration limit = const Duration(seconds: 10),
+  }) async {
+    late T value;
+    var done = false;
+    unawaited(
+      call.then((result) {
+        value = result;
+        done = true;
+      }),
+    );
+    final deadline = DateTime.now().add(limit);
+    while (!done) {
+      if (DateTime.now().isAfter(deadline)) {
+        fail('the call did not end after $limit');
+      }
+      await tester.pump(const Duration(milliseconds: 20));
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+    }
+    return value;
+  }
+
+  /// Stores [run] through the repository and waits until the write is staged.
+  Future<void> createRunAndWait(WidgetTester tester, CookRun run) =>
+      inApp(tester, runs.create(run));
 
   /// Puts [items] into the Vorrat, in Firestore and for the reads.
   Future<void> stock(List<InventoryItem> items) async {

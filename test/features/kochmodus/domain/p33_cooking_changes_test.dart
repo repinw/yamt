@@ -10,8 +10,8 @@
 // nothing counts. The card line is `recipeDifferenceText` of these parts.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_difference.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_difference_text.dart';
+import 'package:yamt/features/inventory/domain/recipe_difference.dart';
 import 'package:yamt/features/kochmodus/domain/cooking_changes.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';

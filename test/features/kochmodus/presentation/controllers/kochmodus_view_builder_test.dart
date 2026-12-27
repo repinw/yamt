@@ -2158,7 +2158,7 @@ void main() {
           ended: true,
           busy: false,
           reopened: false,
-          finished: (meals: meals, inCookbook: inCookbook),
+          finished: (meals: meals, inCookbook: inCookbook, recipeId: null),
           tab: null,
           items: const [],
           otherReservations: const {},

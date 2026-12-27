@@ -2,9 +2,9 @@
 // two gates that give no card, the content of the new Fassung, the Original's
 // line of each of its lines, and when the AI is asked for the steps.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_difference.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/recipe_difference.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/kochmodus/domain/cooking_keep.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';

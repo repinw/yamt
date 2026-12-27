@@ -13,11 +13,9 @@ import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_recipe_card.dart';
+    'cookbook_recipe_row.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_running_section.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_template_strip.dart';
 import 'package:yamt/features/home/home_page.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -258,7 +256,7 @@ void main() {
 
     // The recipe from its card, one portion more; "Vorbereiten" opens
     // "Zuweisen", which stores nothing yet.
-    await _tap(tester, harness, CookbookRecipeCard.cardKey('t1'));
+    await _tap(tester, harness, CookbookRecipeRow.rowKey('t1'));
     expect(find.byType(RecipePage), findsOneWidget);
     await _tap(tester, harness, RecipePage.morePortionsKey);
     await _tap(tester, harness, RecipePage.cookKey);
@@ -313,7 +311,7 @@ void main() {
     await _back(tester, harness);
 
     // The recipe's own "Weiter" opens "Zuweisen" too.
-    await _tap(tester, harness, CookbookRecipeCard.cardKey('t1'));
+    await _tap(tester, harness, CookbookRecipeRow.rowKey('t1'));
     final l10nRecipe = harness.l10n(tester);
     expect(
       find.descendant(
@@ -377,7 +375,7 @@ void main() {
     expect(find.byType(KochmodusPage), findsNothing);
 
     // The recipe stays in the Kochbuch and can be cooked again.
-    await _tap(tester, harness, CookbookRecipeCard.cardKey('t1'));
+    await _tap(tester, harness, CookbookRecipeRow.rowKey('t1'));
     expect(
       tester.widget<FilledButton>(find.byKey(RecipePage.cookKey)).onPressed,
       isNotNull,
@@ -407,7 +405,7 @@ void main() {
     await _openCookbook(tester, harness, FakeShoppingListRepository());
 
     // The recipe page: "Vorbereiten" opens "Zuweisen".
-    await _tap(tester, harness, CookbookRecipeCard.cardKey('t1'));
+    await _tap(tester, harness, CookbookRecipeRow.rowKey('t1'));
     final l10n = harness.l10n(tester);
     expect(
       find.descendant(
@@ -495,7 +493,7 @@ void main() {
     // "Zum Kochbuch", then the recipe page: its button works again.
     await _tap(tester, harness, KochmodusDoneView.cookbookKey);
     expect(find.byType(KochmodusPage), findsNothing);
-    await _tap(tester, harness, CookbookRecipeCard.cardKey('t1'));
+    await _tap(tester, harness, CookbookRecipeRow.rowKey('t1'));
     expect(find.byType(RecipePage), findsOneWidget);
     expect(
       tester.widget<FilledButton>(find.byKey(RecipePage.cookKey)).onPressed,
@@ -520,7 +518,11 @@ void main() {
     await harness.stock(tester, [_named('flour', 'Mehl', 1000)]);
     await _openCookbook(tester, harness, FakeShoppingListRepository());
 
-    await _tap(tester, harness, CookbookTemplateStrip.freeCookingKey);
+    await _tap(
+      tester,
+      harness,
+      const ValueKey<String>('cookbook-free-cooking'),
+    );
     expect(find.byType(KochmodusPage), findsOneWidget);
     await _tap(tester, harness, KochmodusPotsStep.potKey('pot-1'));
     await _tap(tester, harness, KochmodusPotsStep.nextKey);
@@ -616,7 +618,7 @@ void main() {
     // The recipe stays in the Kochbuch and its button works again.
     harness.router.go(AppRoutes.homeInventoryTemplates);
     await harness.idle(tester);
-    await _tap(tester, harness, CookbookRecipeCard.cardKey('t1'));
+    await _tap(tester, harness, CookbookRecipeRow.rowKey('t1'));
     expect(
       tester.widget<FilledButton>(find.byKey(RecipePage.cookKey)).onPressed,
       isNotNull,
