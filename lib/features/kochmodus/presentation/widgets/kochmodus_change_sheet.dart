@@ -1,21 +1,27 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_sheet_action.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// What the cook answers for one line.
 enum KochmodusChange {
   /// "Hab ich": the food is at home, in the Vorrat or found by search.
-  have,
+  have(Icons.check_rounded),
 
   /// "Austauschen": as "Hab ich", and the picked food gives the line its name.
-  swap,
+  swap(Icons.swap_horiz_rounded),
 
   /// "Kaufen": the line goes on the shopping list.
-  shop,
+  shop(Icons.shopping_cart_rounded),
 
   /// "Weglassen": the line is left out.
-  ignore,
+  ignore(Icons.close_rounded);
+
+  new(this.icon);
+
+  /// The icon in front of the answer.
+  final IconData icon;
 }
 
 /// "Zutat ändern" of a line, or "Was hast du da?" while it is open: each
@@ -54,6 +60,7 @@ class KochmodusChangeSheet extends StatelessWidget {
     useRootNavigator: true,
     useSafeArea: true,
     showDragHandle: true,
+    isScrollControlled: true,
     backgroundColor: FoodLabelColors.of(context).card,
     builder: (_) =>
         KochmodusChangeSheet(title: title, line: line, answers: answers),
@@ -64,7 +71,7 @@ class KochmodusChangeSheet extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
-    return Padding(
+    return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
         0,
@@ -80,24 +87,23 @@ class KochmodusChangeSheet extends StatelessWidget {
             style: textTheme.labelMedium?.copyWith(color: colors.muted),
           ),
           Text(title, style: textTheme.titleLarge?.copyWith(color: colors.ink)),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.md),
           for (final answer in answers)
-            ListTile(
+            KochmodusSheetAction(
               key: answerKey(answer),
-              contentPadding: EdgeInsets.zero,
-              title: Text(switch (answer) {
+              icon: answer.icon,
+              title: switch (answer) {
                 KochmodusChange.have => l10n.kochmodusAssignHave,
                 KochmodusChange.swap => l10n.recipeLineSwapAction,
                 KochmodusChange.shop => l10n.kochmodusAssignShop,
                 KochmodusChange.ignore => l10n.kochmodusAssignIgnore,
-              }),
-              subtitle: Text(switch (answer) {
+              },
+              note: switch (answer) {
                 KochmodusChange.have => l10n.kochmodusChangeHaveSub,
                 KochmodusChange.swap => l10n.kochmodusCardOtherFood,
                 KochmodusChange.shop => l10n.kochmodusAssignPendingShopping,
                 KochmodusChange.ignore => l10n.kochmodusChangeIgnoreSub,
-              }),
-              trailing: const Icon(Icons.chevron_right_rounded),
+              },
               onTap: () => Navigator.of(context).pop(answer),
             ),
         ],

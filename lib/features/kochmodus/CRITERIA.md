@@ -2468,7 +2468,8 @@ Source: user 2026-12-23 ("a gefällt mir", board `M-A`); user 2026-12-16
 ("Mise en place – mach es wie Profis": ingredients and instructions to
 read, weighing there, then the pot); mocks `Durchlauf`, `W1`. That it
 shows at every cooking, without an animation, and which lines show:
-proposal 2026-12-23, user may object.
+proposal 2026-12-23, user may object; user 2026-12-27: the bar reads
+"Bereitlegen", the heading stays "Mise en place".
 Given: the example recipe; in "Was hast du da?" I set 400 g instead of
 500 g Hack and left out "1 TL Kümmel"; on "Alles bereit" I tap "Kochen".
 When: "Mise en place" opens.
@@ -3489,7 +3490,10 @@ jar stays my jar and takes what it needs again (P28).
 And: a left-out line keeps "Nicht wiegen" and "Doch dazugeben"; it shows
 no "Doch wiegen".
 And: a screen reader reads the text as a button that opens the options,
-e.g. "250 g Hörnchennudeln, Optionen".
+e.g. "250 g Hörnchennudeln, Optionen"; what stands below the name (the
+note, the weight and the state, in this order) it reads as the value, joined
+with " · " ("in feine Streifen geschnitten · ≈ 10 g · wiegen"); a tile with
+nothing below the name has no value (review of PR 1135, 2026-12-27).
 And: a tap on the text of a left-out line opens its menu too.
 And: the menu follows K69 and K70: every action has its icon in front of
 it ("Menge ändern" a pencil, "Austauschen" swap arrows, "Nicht wiegen" a
@@ -3613,3 +3617,14 @@ K87 (Look): A step sentence longer than 120 characters stands one text size smal
 
 ### K88 (Look) – "nicht gewogen · ≈ 3 g" never breaks at the dot
 K88 (Look): On a tile (a step or "Bereitlegen"), "nicht gewogen · ≈ 3 g" stands on one line, or breaks as "nicht gewogen" over "≈ 3 g" without the dot; no line ever begins or ends with "·". This holds at text size 1.0, 1.3 and 2.0, in three and in four columns. "nicht gewogen" and "≈ 3 g" each stay whole (K62). Source: finding from the phone test of #1028, 2026-12-26; the way it breaks: proposal 2026-12-26, user may object.
+
+## Nach dem Handytest vom 2026-12-27 (#321)
+
+### K89 (Look) – The answers of "Was hast du da?" have icons
+K89 (Look): In the sheet "Was hast du da?" (and "Zutat ändern") every answer has its icon in front of it, as in the sheet of a row (K69): "Hab ich" a check, "Austauschen" swap arrows, "Kaufen" a cart, "Weglassen" an x (K70). The answers look like the actions of that sheet. Their texts and what each answer does stay. At text size 2.0 no text is cut and every answer can be reached. Source: phone test 2026-12-27.
+
+### K90 (Look) – "Wiegen" never breaks a word
+K90 (Look): On "Wiegen" of a line no word of the title or of the line below it breaks in the middle, on a phone 411 wide at text size 1.0, 1.3 and 2.0: "200 g Rinderhackfleisch" keeps "Rinderhackfleisch" whole, shrunk only where the word is wider than the sheet. "Optionen" stays at the top right of the sheet (K81), whole and at least 48 high, and covers no text. Source: phone test 2026-12-27 ("Rinderhackfleisc" / "h"); "Optionen" in the row of "Wiegen": proposal 2026-12-27, user may object.
+
+### K91 (Look) – A cut place in the bar fades
+K91 (Look): Where the bar of places scrolls, an edge beyond which places are hidden fades softly into the page, so a cut word reads as "more follows"; an edge with nothing beyond it does not fade. Which place scrolls into view and what a tap does stay, also a tap on a place under the fade. Source: phone test 2026-12-27 (the first place read "ereitlegen", cut hard); the fade: proposal 2026-12-27, user may object.

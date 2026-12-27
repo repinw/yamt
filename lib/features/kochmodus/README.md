@@ -119,7 +119,7 @@ or a meal without a recipe.
   least 360 wide at the normal text size, else three; "Bereitlegen" has three;
   two at large text) and
   share their look with "Bereitlegen" (`KochmodusTilePicture`,
-  `KochmodusTileText`). One tile
+  `KochmodusTileCaption`). One tile
   per assigned line shows the picture of its line, round in a ring, and under
   it the line's amount in this cooking bold and the food's name ("4 EL" over
   "Öl"). A bracket at the end of the name ("Lauch (in Ringen)") stands small

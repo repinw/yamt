@@ -13,7 +13,9 @@ import 'package:yamt/features/kochmodus/presentation/kochmodus_line_menu_flow.da
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_line_menu_sheet.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_line_tile.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_caption.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_grid.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_picture.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_texts.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -84,6 +86,7 @@ class _Tile extends ConsumerWidget {
     final amount = texts.amount;
     final spoken = (amount == null ? name : l10n.cookAmountOf(amount, name))
         .replaceAll(noBreakSpace, ' ');
+    final details = [?note, ?texts.weight, ?texts.state];
     void tick() => ref
         .read(kochmodusTickedControllerProvider(target).notifier)
         .toggle(line.id);
@@ -127,7 +130,9 @@ class _Tile extends ConsumerWidget {
             excludeSemantics: true,
             button: true,
             label: l10n.kochmodusLineOptionsSemantics(spoken),
-            value: [?note, ?texts.weight, ?texts.state].join(', '),
+            value: details.isEmpty
+                ? null
+                : details.reduce(l10n.kochmodusCookLineSub),
             onTap: open,
             child: AppInkWell(
               key: KochmodusPrepTiles.textKey(line.id),
@@ -141,7 +146,7 @@ class _Tile extends ConsumerWidget {
                     top: AppSpacing.xxs,
                     bottom: AppGraphit.tilePadding,
                   ),
-                  child: KochmodusTileText(
+                  child: KochmodusTileCaption(
                     texts: texts,
                     leftOut: leftOut,
                     opens: true,
