@@ -103,6 +103,27 @@ extension PreparedMealRules on PreparedMeal {
     potWeighing: portions == totalPortions ? potWeighing : null,
   );
 
+  /// What the whole meal weighs, also with portions eaten, once the meal
+  /// editor saved it with [portions] portions: from its pot weighing when the
+  /// save keeps one, else its weight from "Gekocht". Null when it has no
+  /// weight then, or when its weight follows its ingredients
+  /// ([hasIngredientsSumWeight]).
+  double? editedWholeWeight(int portions) {
+    // Asked of this meal, not of the one with new portions, as the save
+    // does: a voided weighing must not turn the weight into a sum.
+    if (hasIngredientsSumWeight) {
+      return null;
+    }
+    final saved = withTotalPortions(portions);
+    // Not from remainingNetWeight, which is rounded to whole grams: scaled
+    // up to all portions, the rounding would show.
+    return switch (saved.potWeighing) {
+      final weighing? when weighing.remainingPortions > 0 =>
+        weighing.netWeight * saved.totalPortions / weighing.remainingPortions,
+      _ => saved.finalNetWeight?.toDouble(),
+    };
+  }
+
   /// Whether every portion of the meal is there, up to a rounding rest
   /// ([preparedMealPortionRest]).
   bool get hasEveryPortion => _coversEveryPortion(remainingPortions);

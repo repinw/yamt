@@ -38,8 +38,14 @@ class EatMealNutrition {
   /// food lacks it. A food whose own value is a minimum, such as the diary
   /// entry of a cooked meal, names it in [atLeast]; the sum is a minimum
   /// then too. The per-100 values exist only when all foods share one unit,
-  /// since grams and milliliters do not add up.
-  factory combine(List<EatMealFood> foods, {Set<Nutrient> atLeast = const {}}) {
+  /// since grams and milliliters do not add up. A meal weighed as a whole
+  /// gives its weight in [grams], which then is its amount instead of the
+  /// sum of the foods' amounts.
+  factory combine(
+    List<EatMealFood> foods, {
+    Set<Nutrient> atLeast = const {},
+    double? grams,
+  }) {
     NutritionFacts facts(double? Function(Nutrient nutrient) valueOf) {
       return NutritionFacts(
         kcal: valueOf(Nutrient.kcal),
@@ -71,13 +77,16 @@ class EatMealNutrition {
 
     // A food without an amount adds nothing to the meal's weight, and the
     // per-100 values need every food's weight.
-    final amounts = <ConsumedUnit, double>{};
-    for (final food in foods) {
-      if (food.amount > 0) {
-        amounts[food.unit] = (amounts[food.unit] ?? 0) + food.amount;
+    final amounts = <ConsumedUnit, double>{ConsumedUnit.grams: ?grams};
+    if (grams == null) {
+      for (final food in foods) {
+        if (food.amount > 0) {
+          amounts[food.unit] = (amounts[food.unit] ?? 0) + food.amount;
+        }
       }
     }
-    final hasAllAmounts = foods.every((food) => food.amount > 0);
+    final hasAllAmounts =
+        grams != null || foods.every((food) => food.amount > 0);
     final amount = amounts.length == 1 && hasAllAmounts
         ? amounts.values.single
         : 0.0;
