@@ -6,7 +6,9 @@ import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_action_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
-import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_line_tile.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_caption.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_grid.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_picture.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_tile_texts.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -62,7 +64,7 @@ class _Tile extends StatelessWidget {
             spacing: AppGraphit.tilePadding,
             children: [
               KochmodusTilePicture(line: line),
-              KochmodusTileText(
+              KochmodusTileCaption(
                 texts: kochmodusTileTexts(l10n, line),
                 leftOut: line.leftOut,
               ),

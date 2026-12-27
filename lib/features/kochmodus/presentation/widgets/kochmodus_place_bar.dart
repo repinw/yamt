@@ -5,6 +5,7 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_haptic_feedback.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_place.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_edge_fade.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The bar of places of the cooking: "Bereitlegen", "Utensilien", the steps
@@ -47,40 +48,43 @@ class KochmodusPlaceBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      // Below, the touch areas of the places are gap enough.
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.xl,
-        AppSpacing.xxs,
-        AppSpacing.xl,
-        0,
-      ),
-      child: Row(
-        spacing: AppSpacing.xs,
-        children: [
-          for (final place in places)
-            _Place(
-              key: ValueKey<KochmodusPlace>(place),
-              label: switch (place.spot) {
-                KochmodusSpot.utensils => l10n.kochmodusBarUtensils,
-                KochmodusSpot.ready => l10n.kochmodusBarGetReady,
-                KochmodusSpot.cooking => switch (place.guide) {
-                  final guide? => '${guide + 1}',
-                  null => l10n.cookStepCooking,
+    return KochmodusEdgeFade(
+      padding: AppSpacing.xl,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        // Below, the touch areas of the places are gap enough.
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.xl,
+          AppSpacing.xxs,
+          AppSpacing.xl,
+          0,
+        ),
+        child: Row(
+          spacing: AppSpacing.xs,
+          children: [
+            for (final place in places)
+              _Place(
+                key: ValueKey<KochmodusPlace>(place),
+                label: switch (place.spot) {
+                  KochmodusSpot.utensils => l10n.kochmodusBarUtensils,
+                  KochmodusSpot.ready => l10n.kochmodusBarGetReady,
+                  KochmodusSpot.cooking => switch (place.guide) {
+                    final guide? => '${guide + 1}',
+                    null => l10n.cookStepCooking,
+                  },
+                  KochmodusSpot.portions => l10n.cookedPortions,
                 },
-                KochmodusSpot.portions => l10n.cookedPortions,
-              },
-              // A step shows its number alone and is read as "Schritt 4".
-              spoken: switch (place.guide) {
-                final guide? => l10n.kochmodusLineSteps('${guide + 1}'),
-                null => null,
-              },
-              current: place == here,
-              visited: kochmodusPlaceOrder(place) <= reached,
-              onTap: _isLocked(place) ? null : () => onSelect(place),
-            ),
-        ],
+                // A step shows its number alone and is read as "Schritt 4".
+                spoken: switch (place.guide) {
+                  final guide? => l10n.kochmodusLineSteps('${guide + 1}'),
+                  null => null,
+                },
+                current: place == here,
+                visited: kochmodusPlaceOrder(place) <= reached,
+                onTap: _isLocked(place) ? null : () => onSelect(place),
+              ),
+          ],
+        ),
       ),
     );
   }

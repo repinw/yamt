@@ -6,6 +6,7 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_keypad.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_line_menu_sheet.dart';
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_pad_sheet.dart';
+import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_whole_words.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// What the sheet of a line adds to the keypad: the line's picture beside its
@@ -150,32 +151,44 @@ class _KochmodusWeighSheetState extends State<KochmodusWeighSheet> {
     final sub = widget.sub;
     final line = widget.line;
     final number = int.tryParse(_value) ?? 0;
-    final head = [
-      Text(title, style: textTheme.titleLarge?.copyWith(color: colors.ink)),
-      if (sub != null)
-        Text(sub, style: textTheme.bodySmall?.copyWith(color: colors.muted)),
-    ];
+    final kicker = Text(switch (widget.use) {
+      KochmodusPadUse.weigh => l10n.kochmodusWeigh,
+      KochmodusPadUse.estimate => l10n.kochmodusEstimateKicker,
+      KochmodusPadUse.minutes => l10n.kochmodusTimerAction,
+    }, style: textTheme.labelMedium?.copyWith(color: colors.muted));
+    // No word of the title or the line below breaks.
+    final texts = LayoutBuilder(
+      builder: (context, constraints) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: line == null ? AppSpacing.xs : AppSpacing.xxs,
+        children: [
+          KochmodusWholeWords(
+            title,
+            style: textTheme.titleLarge?.copyWith(color: colors.ink),
+            width: constraints.maxWidth,
+            textAlign: TextAlign.start,
+          ),
+          if (sub != null)
+            KochmodusWholeWords(
+              sub,
+              style: textTheme.bodySmall?.copyWith(color: colors.muted),
+              width: constraints.maxWidth,
+              textAlign: TextAlign.start,
+            ),
+        ],
+      ),
+    );
     return KochmodusPadSheet(
       head: [
-        Text(switch (widget.use) {
-          KochmodusPadUse.weigh => l10n.kochmodusWeigh,
-          KochmodusPadUse.estimate => l10n.kochmodusEstimateKicker,
-          KochmodusPadUse.minutes => l10n.kochmodusTimerAction,
-        }, style: textTheme.labelMedium?.copyWith(color: colors.muted)),
-        if (line == null)
-          ...head
-        else
+        if (line == null) ...[
+          kicker,
+          texts,
+        ] else ...[
+          // "Optionen" stands beside the kicker, so the title has the width.
           Row(
             spacing: AppSpacing.md,
             children: [
-              line.picture,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: AppSpacing.xxs,
-                  children: head,
-                ),
-              ),
+              Expanded(child: kicker),
               FilledButton.tonal(
                 key: KochmodusWeighSheet.optionsKey,
                 onPressed: () => unawaited(_options(line)),
@@ -183,6 +196,14 @@ class _KochmodusWeighSheetState extends State<KochmodusWeighSheet> {
               ),
             ],
           ),
+          Row(
+            spacing: AppSpacing.md,
+            children: [
+              line.picture,
+              Expanded(child: texts),
+            ],
+          ),
+        ],
       ],
       number: Center(
         child: Text(
