@@ -1309,11 +1309,15 @@ void main() {
     await tester.tap(find.byKey(HomeBottomNavBar.actionKey));
     await tester.pumpAndSettle();
 
-    expect(find.text('Manual search'), findsOneWidget);
+    final search = find.byKey(InventoryAddActionKeys.manualSearch);
+    expect(
+      find.descendant(of: search, matching: find.text('Search')),
+      findsOneWidget,
+    );
     expect(find.text('AI suggestion'), findsOneWidget);
     expect(find.text('Upload image/PDF'), findsOneWidget);
 
-    await tester.tap(find.text('Manual search'));
+    await tester.tap(search);
     await tester.pumpAndSettle();
 
     final args = hubRouteExtra! as ProductSearchHubRouteArgs;

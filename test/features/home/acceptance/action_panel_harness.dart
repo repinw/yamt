@@ -9,6 +9,7 @@ import 'package:yamt/features/home/presentation/widgets/home_action_panel.dart';
 import 'package:yamt/features/home/presentation/widgets/inventory_add_actions.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
+import 'package:yamt/features/scanner/presentation/flow/receipt_camera_supported.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../scanner/fakes/fake_receipt_ai_repository.dart';
@@ -20,11 +21,14 @@ import '../../scanner/fakes/in_memory_draft_repository.dart';
 /// lists (HomePage._actions).
 enum HomeTabPanel { vorrat, tagebuch }
 
-/// Shows the real action panel of [tab] in German on a 411 dp phone.
+/// Shows the real action panel of [tab] in [locale] on a 411 dp phone, on a
+/// device with or without a [camera].
 Future<void> openActionPanel(
   WidgetTester tester,
   HomeTabPanel tab, {
   ThemeData? theme,
+  Locale locale = const Locale('de'),
+  bool camera = true,
 }) async {
   tester.view.physicalSize = const Size(411 * 3, 900 * 3);
   tester.view.devicePixelRatio = 3;
@@ -37,10 +41,11 @@ Future<void> openActionPanel(
         ),
         receiptDraftRepositoryProvider.overrideWithValue(InMemoryDraftStore()),
         firebaseAuthProvider.overrideWithValue(FakeUserChangesAuth('u1')),
+        receiptCameraSupportedProvider.overrideWithValue(camera),
       ],
       child: MaterialApp(
         theme: theme,
-        locale: const Locale('de'),
+        locale: locale,
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
