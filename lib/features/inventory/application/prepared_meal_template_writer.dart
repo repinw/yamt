@@ -29,9 +29,10 @@ class PreparedMealTemplateWriter {
   final DateTime Function() _clock;
 
   /// Saves [meal] as a new cookbook template with its ingredients and
-  /// amounts, and returns the template. Throws when the save fails.
-  Future<PreparedMeal> addFromMeal(PreparedMeal meal) async {
-    final template = meal.asTemplate(id: _uuid.v4(), now: _clock());
+  /// amounts, and returns the template. [id] is its id when the caller needs
+  /// it before the save. Throws when the save fails.
+  Future<PreparedMeal> addFromMeal(PreparedMeal meal, {String? id}) async {
+    final template = meal.asTemplate(id: id ?? _uuid.v4(), now: _clock());
     if (!await _repository.save(template)) {
       throw StateError('The cookbook template was not saved.');
     }
@@ -99,6 +100,16 @@ class PreparedMealTemplateWriter {
   Future<void> restore(PreparedMeal template) async {
     if (!await _repository.save(template)) {
       throw StateError('The cookbook template was not restored.');
+    }
+  }
+
+  /// Pins [template] to the top of the Kochbuch for the household, or takes
+  /// the pin off, without waiting for the server. Nothing else of the
+  /// template changes. Throws when it is not saved.
+  Future<void> setPinned(PreparedMeal template, {required bool pinned}) async {
+    final changed = template.copyWith(pinned: pinned ? true : null);
+    if (!await _repository.save(changed)) {
+      throw StateError('The pin of the cookbook template was not saved.');
     }
   }
 }

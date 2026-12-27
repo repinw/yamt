@@ -17,6 +17,7 @@ class InventoryPage extends ConsumerStatefulWidget {
     super.key,
     this.includeHomeShellChrome = false,
     this.openMealId,
+    this.openedAfterCooking = false,
     this.header,
   });
 
@@ -26,6 +27,10 @@ class InventoryPage extends ConsumerStatefulWidget {
   /// The Vorrat meal whose page opens once it is loaded, such as the meal
   /// just cooked ("Jetzt essen"); each id opens once.
   final String? openMealId;
+
+  /// Whether [openMealId] comes from the end of its cooking, which asked for
+  /// the photo of the recipe already.
+  final bool openedAfterCooking;
 
   /// A notice at the top of the stock list, below the home shell chrome.
   final Widget? header;
@@ -64,6 +69,7 @@ class _InventoryPageState extends ConsumerState<InventoryPage> {
     final id = widget.openMealId;
     if (id == null || id == _openedMealId) return;
     _openedMealId = id;
+    final offersRecipePhoto = !widget.openedAfterCooking;
     _mealWait?.close();
     var found = false;
     late final ProviderSubscription<AsyncValue<List<PreparedMeal>>> wait;
@@ -77,7 +83,12 @@ class _InventoryPageState extends ConsumerState<InventoryPage> {
         wait.close();
         if (identical(_mealWait, wait)) _mealWait = null;
         unawaited(
-          PreparedMealDetailFlow.open(context: context, ref: ref, meal: meal),
+          PreparedMealDetailFlow.open(
+            context: context,
+            ref: ref,
+            meal: meal,
+            offersRecipePhoto: offersRecipePhoto,
+          ),
         );
       });
     }, fireImmediately: true);

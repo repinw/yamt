@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,6 +34,8 @@ class InventoryPreparedMealEditCoordinator {
         .asData
         ?.value
         .firstWhereOrNull((meal) => meal.id == mealId);
+    // Taken before the save: the meal page may close while it runs.
+    final container = ProviderScope.containerOf(context, listen: false);
     final imageAssetId = await _saveImageBytesIfChanged(ref, result);
     final saved = await ref
         .read(preparedMealsControllerProvider.notifier)
@@ -44,11 +48,19 @@ class InventoryPreparedMealEditCoordinator {
           items: result.items,
           deletedRows: result.deletedRows,
         );
+    if (saved && result.imageChanged) {
+      if (result.imageBytes case final photo?) {
+        unawaited(
+          container
+              .read(preparedMealTemplateSaveControllerProvider.notifier)
+              .shareRecipePhoto(mealId, photo),
+        );
+      }
+    }
     if (!saved || !context.mounted) {
       return saved;
     }
 
-    final container = ProviderScope.containerOf(context, listen: false);
     // The meal page may close while the save runs.
     (messenger.mounted ? messenger : ScaffoldMessenger.of(context))
         .showAppSnackBar(

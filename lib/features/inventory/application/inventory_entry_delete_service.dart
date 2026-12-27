@@ -7,6 +7,7 @@ import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository_contract.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_delete_result.dart';
+import 'package:yamt/features/calories/domain/calorie_entry_recipe_links.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_pending_consumption_store.dart';
 import 'package:yamt/features/inventory/data/'
@@ -104,9 +105,9 @@ class InventoryEntryDeleteService {
         return (await _existingAmounts(entry)).isNotEmpty;
       }
       if (entry.canReturnPreparedMealToInventory) {
-        final mealId = entry.bundleSourcePreparedMealId!.trim();
+        final taken = entry.takenPortionsByMealId;
         return (await _meals.readAllForChange()).any(
-          (meal) => meal.id == mealId,
+          (meal) => taken.containsKey(meal.id),
         );
       }
       return false;
@@ -158,13 +159,16 @@ class InventoryEntryDeleteService {
     if (!restoredToInventory) {
       return await _saver(entry);
     }
-    if (entry.canReturnPreparedMealToInventory && !entry.isCombined) {
+    if (entry.canReturnPreparedMealToInventory) {
       final mealStore = _mealStore;
       return mealStore != null &&
           await _saver(
             entry,
-            persistEntry: (entry) =>
-                mealStore.commitEntryAndPreparedMeal(entry: entry),
+            // A cooking of several meals comes back also when some are
+            // gone, as its delete skipped them.
+            persistEntry: (entry) => entry.takenPortionsByMealId.length > 1
+                ? mealStore.saveEntryAndRetakePreparedMeals(entry: entry)
+                : mealStore.commitEntryAndPreparedMeal(entry: entry),
           );
     }
     // Only the items that still exist get stock taken again, at most what

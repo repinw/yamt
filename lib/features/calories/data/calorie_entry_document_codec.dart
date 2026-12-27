@@ -107,6 +107,18 @@ Future<bool> updateCalorieEntryIcon(
   });
 }
 
+/// [entry] as it is stored: it belongs to [userId], carries a normalized
+/// image URL, and is updated at [updatedAt].
+CalorieEntry calorieEntryAsStored(
+  CalorieEntry entry, {
+  required String userId,
+  required DateTime updatedAt,
+}) => entry.copyWith(
+  imageUrl: normalizeCalorieProductImageUrl(entry.imageUrl),
+  userId: userId,
+  updatedAt: updatedAt,
+);
+
 /// Adds the write of [entry] to [batch] as the encrypted [document] and
 /// returns the stored entry.
 ///
@@ -120,8 +132,8 @@ Future<CalorieEntry> stageCalorieEntry(
   required PayloadCipher cipher,
   required DateTime updatedAt,
 }) async {
-  final stored = entry.copyWith(
-    imageUrl: normalizeCalorieProductImageUrl(entry.imageUrl),
+  final stored = calorieEntryAsStored(
+    entry,
     userId: userId,
     updatedAt: updatedAt,
   );

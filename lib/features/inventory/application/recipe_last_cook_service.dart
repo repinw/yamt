@@ -117,27 +117,34 @@ class RecipeLastCookService {
     required List<RecipeLastCookLine> lines,
     required List<String> steps,
     required int basePortions,
-  }) => _repository.save(
-    RecipeLastCook(
-      recipeId: recipeId,
-      versionId: versionId,
-      cookedAt: _clock().toUtc(),
-      cookingId: cookingId,
-      runPortions: runPortions,
-      meals: [
-        for (final meal in meals)
-          RecipeLastCookMeal(
-            mealId: meal.id,
-            portions: meal.totalPortions,
-            inPieces: meal.isServedInPieces,
-          ),
-      ],
-      total: _totalOf(meals),
-      lines: lines,
-      steps: steps,
-      basePortions: basePortions,
-    ),
-  );
+  }) {
+    final foods = [
+      for (final meal in meals)
+        for (final component in meal.components) _givenFacts(component),
+    ];
+    return _repository.save(
+      RecipeLastCook(
+        recipeId: recipeId,
+        versionId: versionId,
+        cookedAt: _clock().toUtc(),
+        cookingId: cookingId,
+        runPortions: runPortions,
+        meals: [
+          for (final meal in meals)
+            RecipeLastCookMeal(
+              mealId: meal.id,
+              portions: meal.totalPortions,
+              inPieces: meal.isServedInPieces,
+            ),
+        ],
+        total: _totalOf(foods),
+        atLeast: _minimumsOf(foods),
+        lines: lines,
+        steps: steps,
+        basePortions: basePortions,
+      ),
+    );
+  }
 
   Future<void> _guarded(Future<void> Function() write) async {
     try {
@@ -153,28 +160,29 @@ class RecipeLastCookService {
   }
 }
 
-// The sum of the foods of [meals]. A nutrient that no food gives is unknown.
-NutritionFacts _totalOf(List<PreparedMeal> meals) {
-  final foods = [
-    for (final meal in meals)
-      for (final component in meal.components) _givenFacts(component),
-  ];
-  double? sum(Nutrient nutrient) {
-    final given = [for (final food in foods) ?nutrient.of(food)];
-    return given.isEmpty ? null : given.sum;
-  }
+// The sum of [foods]. A nutrient that no food gives is unknown.
+NutritionFacts _totalOf(List<NutritionFacts> foods) =>
+    NutritionFacts.fromNutrients((nutrient) {
+      final given = [for (final food in foods) ?nutrient.of(food)];
+      return given.isEmpty ? null : given.sum;
+    });
 
-  return NutritionFacts(
-    kcal: sum(Nutrient.kcal),
-    fat: sum(Nutrient.fat),
-    saturatedFat: sum(Nutrient.saturatedFat),
-    polyunsaturatedFat: sum(Nutrient.polyunsaturatedFat),
-    carbs: sum(Nutrient.carbs),
-    sugar: sum(Nutrient.sugar),
-    fiber: sum(Nutrient.fiber),
-    protein: sum(Nutrient.protein),
-    salt: sum(Nutrient.salt),
-  );
+// The nutrients that only some of [foods] give, so their sum is a minimum;
+// `null` without any. Energy and the macros count as they are.
+Set<Nutrient>? _minimumsOf(List<NutritionFacts> foods) {
+  final minimums = {
+    for (final nutrient in const [
+      Nutrient.saturatedFat,
+      Nutrient.polyunsaturatedFat,
+      Nutrient.sugar,
+      Nutrient.fiber,
+      Nutrient.salt,
+    ])
+      if (foods.any((food) => nutrient.of(food) != null) &&
+          foods.any((food) => nutrient.of(food) == null))
+        nutrient,
+  };
+  return minimums.isEmpty ? null : minimums;
 }
 
 // The meal counts kcal and the macros as 0 where the food's label lacks them.

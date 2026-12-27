@@ -46,28 +46,14 @@ class EatMealNutrition {
     Set<Nutrient> atLeast = const {},
     double? grams,
   }) {
-    NutritionFacts facts(double? Function(Nutrient nutrient) valueOf) {
-      return NutritionFacts(
-        kcal: valueOf(Nutrient.kcal),
-        fat: valueOf(Nutrient.fat),
-        saturatedFat: valueOf(Nutrient.saturatedFat),
-        polyunsaturatedFat: valueOf(Nutrient.polyunsaturatedFat),
-        carbs: valueOf(Nutrient.carbs),
-        sugar: valueOf(Nutrient.sugar),
-        fiber: valueOf(Nutrient.fiber),
-        protein: valueOf(Nutrient.protein),
-        salt: valueOf(Nutrient.salt),
-      );
-    }
-
     bool someFoodLacks(Nutrient nutrient) =>
         foods.any((food) => nutrient.of(food.eaten) == null);
 
-    final listed = facts((nutrient) {
+    final listed = NutritionFacts.fromNutrients((nutrient) {
       final values = foods.map((food) => nutrient.of(food.eaten)).nonNulls;
       return values.isEmpty ? null : values.fold<double>(0, (a, b) => a + b);
     });
-    final total = facts(
+    final total = NutritionFacts.fromNutrients(
       (nutrient) =>
           _requiredNutrients.contains(nutrient) && someFoodLacks(nutrient)
           ? null

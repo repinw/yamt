@@ -24,6 +24,8 @@ class CalorieEntryBundleComponent {
     this.icon,
     this.sourceInventoryItemId,
     this.sourceInventoryAmountToRestore,
+    this.sourcePreparedMealId,
+    this.sourcePortions,
   });
 
   /// Creates a [CalorieEntryBundleComponent] for from json.
@@ -53,6 +55,15 @@ class CalorieEntryBundleComponent {
   /// Stock amount that deleting a combined entry can return to
   /// [sourceInventoryItemId].
   final int? sourceInventoryAmountToRestore;
+
+  /// Cooked meal the component was taken from, in an entry of several
+  /// meals.
+  @JsonKey(includeIfNull: false)
+  final String? sourcePreparedMealId;
+
+  /// The portions or pieces taken from [sourcePreparedMealId].
+  @JsonKey(includeIfNull: false)
+  final num? sourcePortions;
 
   /// Whether deleting the entry can return this component's stock.
   bool get canRestoreToInventory {
@@ -93,10 +104,12 @@ class CalorieEntryBundleComponent {
       totalFat: totalFat,
       sourceInventoryItemId: sourceInventoryItemId,
       sourceInventoryAmountToRestore: sourceInventoryAmountToRestore,
+      sourcePreparedMealId: sourcePreparedMealId,
+      sourcePortions: sourcePortions,
     );
   }
 
-  /// The same food without the stock item it was eaten from.
+  /// The same food without the stock item or meal it was eaten from.
   CalorieEntryBundleComponent withoutStockSource() {
     return CalorieEntryBundleComponent(
       name: name,

@@ -12,7 +12,8 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'prepared_meal_image_picker.g.dart';
 
-const int _maxPreparedMealImageBytes = 350 * 1024;
+/// The size a stored picture of a meal or recipe keeps within.
+const int maxPreparedMealImageBytes = 350 * 1024;
 const double _cameraMaxWidth = 1600;
 const double _cameraMaxHeight = 1600;
 const int _normalizedImageMaxWidth = 1600;
@@ -162,10 +163,9 @@ class _DevicePreparedMealImagePicker implements PreparedMealImagePicker {
 }
 
 /// Optimize prepared meal image bytes.
-@visibleForTesting
 Future<Uint8List> optimizePreparedMealImageBytes(
   Uint8List bytes, {
-  int maxBytes = _maxPreparedMealImageBytes,
+  int maxBytes = maxPreparedMealImageBytes,
   int maxWidth = _normalizedImageMaxWidth,
   int maxHeight = _normalizedImageMaxHeight,
   Future<Map<String, Object?>> Function(Map<String, Object> message)

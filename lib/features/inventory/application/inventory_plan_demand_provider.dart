@@ -7,14 +7,18 @@ import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/features/calories/application/calorie_overview_revision_provider.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/calorie_entry_recipe_links.dart';
 import 'package:yamt/features/calories/domain/diary_day_window.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
+import 'package:yamt/features/inventory/application/recipe_versions.dart';
 import 'package:yamt/features/inventory/application/template_plan_entry.dart';
 import 'package:yamt/features/inventory/application/template_plan_unstocked_ingredients.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_demand.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/recipe_plan_values.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
@@ -33,7 +37,8 @@ Future<List<CalorieEntry>> openPlans(Ref ref) {
 }
 
 /// What the open plans take from the Vorrat, foods and cooked meals:
-/// "verplant" on Vorrat rows and "fehlt" on plan rows. Running cook runs
+/// "verplant" on Vorrat rows and "fehlt" on plan rows. A plan of a Fassung
+/// takes that Fassung's lines, the Original's without it. Running cook runs
 /// add to "verplant" only.
 @riverpod
 Future<InventoryPlanDemand> openPlanDemand(Ref ref) async {
@@ -43,6 +48,7 @@ Future<InventoryPlanDemand> openPlanDemand(Ref ref) async {
   final plans = ref.watch(openPlansProvider.future)..ignore();
   final templates = ref.watch(preparedMealTemplatesProvider.future)..ignore();
   final reservations = ref.watch(cookRunReservationsProvider.future)..ignore();
+  final fassungen = ref.watch(allRecipeVersionsProvider.future)..ignore();
   final parser = ref.watch(templateIngredientParserProvider);
   final now = ref.watch(clockProvider)();
   final stock = await items;
@@ -55,30 +61,44 @@ Future<InventoryPlanDemand> openPlanDemand(Ref ref) async {
       template.id: template,
   };
   final open = await plans;
+  // A plan of cooked food needs no ingredients any more.
+  final unlinked = open.where((plan) => !plan.isRecipePlanLinked);
+  final versions = unlinked.any((plan) => plan.bundleSourceVersionId != null)
+      ? await _orEmpty(
+          fassungen,
+          const <RecipeVersion>[],
+          'the Fassungen of the plans',
+        )
+      : const <RecipeVersion>[];
+  final uncooked = {
+    for (final plan in unlinked)
+      if (templatesById[plan.bundleSourceTemplateId] case final template?)
+        plan:
+            recipeOfVersion(template, plan.bundleSourceVersionId, versions) ??
+            template,
+  };
   return inventoryPlanDemand(
     open,
     stock,
     await meals,
     ingredientNeedsByPlanId: {
-      for (final plan in open)
-        if (templatesById[plan.bundleSourceTemplateId] case final template?)
-          plan.id: templatePlanIngredientNeeds(
-            plan: plan,
-            template: template,
-            items: stock,
-            parser: parser,
-            now: now,
-          ),
+      for (final MapEntry(key: plan, value: template) in uncooked.entries)
+        plan.id: templatePlanIngredientNeeds(
+          plan: plan,
+          template: template,
+          items: stock,
+          parser: parser,
+          now: now,
+        ),
     },
     unstockedIngredientsByPlanId: {
-      for (final plan in open)
-        if (templatesById[plan.bundleSourceTemplateId] case final template?)
-          plan.id: templatePlanUnstockedIngredients(
-            plan: plan,
-            template: template,
-            items: stock,
-            parser: parser,
-          ),
+      for (final MapEntry(key: plan, value: template) in uncooked.entries)
+        plan.id: templatePlanUnstockedIngredients(
+          plan: plan,
+          template: template,
+          items: stock,
+          parser: parser,
+        ),
     },
     runReservations: await _orEmpty(
       reservations,

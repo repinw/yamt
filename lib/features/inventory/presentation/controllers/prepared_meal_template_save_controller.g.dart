@@ -8,16 +8,19 @@ part of 'prepared_meal_template_save_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Saves a Vorrat meal as a cookbook template, and undoes that save.
+/// Writes what a Vorrat meal gives the cookbook: saves it as a template, undoes
+/// that save, and shares its photo with its recipe.
 
 @ProviderFor(PreparedMealTemplateSaveController)
 final preparedMealTemplateSaveControllerProvider =
     PreparedMealTemplateSaveControllerProvider._();
 
-/// Saves a Vorrat meal as a cookbook template, and undoes that save.
+/// Writes what a Vorrat meal gives the cookbook: saves it as a template, undoes
+/// that save, and shares its photo with its recipe.
 final class PreparedMealTemplateSaveControllerProvider
     extends $AsyncNotifierProvider<PreparedMealTemplateSaveController, void> {
-  /// Saves a Vorrat meal as a cookbook template, and undoes that save.
+  /// Writes what a Vorrat meal gives the cookbook: saves it as a template, undoes
+  /// that save, and shares its photo with its recipe.
   PreparedMealTemplateSaveControllerProvider._()
     : super(
         from: null,
@@ -40,9 +43,10 @@ final class PreparedMealTemplateSaveControllerProvider
 }
 
 String _$preparedMealTemplateSaveControllerHash() =>
-    r'e3981deecffc79d60de39e67859795b3d8503acf';
+    r'031d006816e83bfea66f5ca508f1a4717afb8f8a';
 
-/// Saves a Vorrat meal as a cookbook template, and undoes that save.
+/// Writes what a Vorrat meal gives the cookbook: saves it as a template, undoes
+/// that save, and shares its photo with its recipe.
 
 abstract class _$PreparedMealTemplateSaveController
     extends $AsyncNotifier<void> {

@@ -101,6 +101,7 @@ class PreparedMeal {
     this.potWeighing,
     this.fromCookingMode,
     this.lastEatenAt,
+    this.pinned,
   });
 
   /// Creates a [PreparedMeal] for from json.
@@ -218,11 +219,19 @@ class PreparedMeal {
   @JsonKey(includeIfNull: false)
   final bool? fromCookingMode;
 
+  /// `true` when the household pinned this Kochbuch recipe to the top of the
+  /// list; absent otherwise.
+  @JsonKey(includeIfNull: false)
+  final bool? pinned;
+
   /// Whether the meal is still cooking.
   bool get isInPot => inPot ?? false;
 
   /// Whether one serving of the meal is a piece.
   bool get isServedInPieces => servedInPieces ?? false;
+
+  /// Whether the recipe stands on top of the Kochbuch list.
+  bool get isPinned => pinned ?? false;
 
   /// Remaining net weight in g/ml, from the last [potWeighing] or the cooked
   /// net weight and remaining portion ratio; computed, never stale.
@@ -307,6 +316,7 @@ class PreparedMeal {
     Object? servedInPieces = _keepValue,
     Object? potWeighing = _keepValue,
     bool? fromCookingMode,
+    Object? pinned = _keepValue,
     int? totalPortions,
     num? remainingPortions,
     double? totalKcal,
@@ -364,6 +374,7 @@ class PreparedMeal {
           ? this.potWeighing
           : potWeighing as PreparedMealPotWeighing?,
       fromCookingMode: fromCookingMode ?? this.fromCookingMode,
+      pinned: pinned == _keepValue ? this.pinned : pinned as bool?,
       totalPortions: totalPortions ?? this.totalPortions,
       remainingPortions: remainingPortions ?? this.remainingPortions,
       totalKcal: totalKcal ?? this.totalKcal,
@@ -466,6 +477,7 @@ class PreparedMeal {
     servedInPieces,
     potWeighing,
     fromCookingMode,
+    pinned,
     remainingNetWeight,
     totalPortions,
     remainingPortions,

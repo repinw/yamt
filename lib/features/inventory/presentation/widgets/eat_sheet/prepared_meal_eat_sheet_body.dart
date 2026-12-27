@@ -1,9 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/constants/hero_tags.dart';
-import 'package:yamt/core/data/local_image_asset_ref.dart';
-import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
@@ -13,7 +10,6 @@ import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/inventory/presentation/controllers/prepared_meal_eat_sheet_controller.dart';
 import 'package:yamt/features/inventory/presentation/models/prepared_meal_actions.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_gone_flow.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_head.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ingredient_list.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_detail_sections.dart';
@@ -24,8 +20,11 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_pot_w
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_meal_eat_dock_amount.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_meal_eat_head.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/prepared_meal_eat_sheet_texts.dart';
 import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/prepared_meal_split_sheet.dart';
+import 'package:yamt/features/inventory/presentation/widgets/recipe_photo_card.dart';
+import 'package:yamt/features/recipes/application/recipe_last_cook_providers.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Eat page content for a prepared meal.
@@ -136,11 +135,6 @@ class _PreparedMealEatSheetBodyState
             unknownEaten: l10n.eatPageMealUnknownValue,
           );
     final icons = ref.watch(itemIconsProvider);
-    final imageRef = maybeLocalImageAssetRef(meal.imageAssetId);
-    final imageBytes = imageRef == null
-        ? null
-        : ref.watch(localImageBytesProvider(imageRef)).asData?.value;
-
     final isValid =
         state.calculator.validPortions(state.amount, state.mode) != null &&
         !state.isPotTooLight &&
@@ -179,21 +173,12 @@ class _PreparedMealEatSheetBodyState
     ];
 
     return EatPageScaffold(
-      head: EatHead(
-        name: meal.name,
+      head: preparedMealEatHead(
+        ref,
+        l10n: l10n,
+        state: state,
+        isInPot: isInPot,
         facts: facts,
-        caption: isInPot
-            ? l10n.inventoryMealInPot
-            : meal.hasPendingRecipeIngredients
-            ? l10n.cookedOpenRows(meal.pendingRecipeIngredients.length)
-            : state.stockLine(l10n),
-        imageUrl: meal.imageUrl,
-        imageBytes: imageBytes,
-        foods: [
-          for (final component in meal.components)
-            eatMealIngredient(l10n, icons, component).food,
-        ],
-        heroTag: HeroTags.preparedMealImage(meal.id),
       ),
       whenControl: EatWhenMenu(
         loggedAt: state.loggedAt,
@@ -235,17 +220,29 @@ class _PreparedMealEatSheetBodyState
       onPlanDays: _planDays,
       cancelButtonKey: const Key('prepared_meal_eat_cancel_button'),
       children: [
-        if (nutrition != null)
-          EatLabelTable(
-            key: PreparedMealEatSheetBody.nutritionTableKey,
-            rows: facts,
-            // Only a weighed meal has per-100 values: cooking changes the
-            // weight of the ingredients.
-            per100Header: nutrition.per100 == null
-                ? null
-                : l10n.caloriesEntryPer100Label(l10n.caloriesUnitGram),
-            eatenHeader: state.portionsHeader(l10n),
-          ),
+        // One child, so a photo question that shows nothing leaves no gap.
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.actions?.offersRecipePhoto ?? true)
+              RecipePhotoCard(
+                recipeId: ref.watch(recipeOfLastCookedMealProvider(meal.id)),
+                mentionsDiary: false,
+                padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+              ),
+            if (nutrition != null)
+              EatLabelTable(
+                key: PreparedMealEatSheetBody.nutritionTableKey,
+                rows: facts,
+                // Only a weighed meal has per-100 values: cooking changes the
+                // weight of the ingredients.
+                per100Header: nutrition.per100 == null
+                    ? null
+                    : l10n.caloriesEntryPer100Label(l10n.caloriesUnitGram),
+                eatenHeader: state.portionsHeader(l10n),
+              ),
+          ],
+        ),
         if (widget.actions case final actions?)
           EatMealDetailSections(meal: meal, actions: actions)
         else if (state.components.isNotEmpty)

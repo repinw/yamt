@@ -4,14 +4,13 @@ import 'package:yamt/features/calories/application/calorie_entry_saver.dart';
 import 'package:yamt/features/calories/application/calorie_overview_revision_provider.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/calorie_entry_recipe_links.dart';
 import 'package:yamt/features/inventory/application/inventory_eat_service.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_entry_delete_service.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_quick_eat_application.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_diary_entry.dart';
-import 'package:yamt/features/inventory/application/template_plan_entry.dart';
-import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_eat_outcome.dart';
 import 'package:yamt/features/inventory/domain/inventory_exceptions.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -20,7 +19,6 @@ import 'package:yamt/features/inventory/domain/inventory_plan_pack.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 import 'package:yamt/features/inventory/domain/unweighed_piece_entry.dart';
-import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
 part 'inventory_plan_accept_service.g.dart';
 
@@ -38,8 +36,6 @@ InventoryPlanAcceptService inventoryPlanAcceptService(Ref ref) {
     saver: ref.watch(calorieEntrySaverProvider),
     deleter: ref.watch(inventoryEntryDeleteServiceProvider),
     overviewRevision: ref.watch(calorieOverviewRevisionProvider.notifier),
-    templates: ref.watch(preparedMealTemplateRepositoryProvider),
-    parser: ref.watch(templateIngredientParserProvider),
   );
 }
 
@@ -54,8 +50,6 @@ class InventoryPlanAcceptService {
     required this._saver,
     required this._deleter,
     required this._overviewRevision,
-    required this._templates,
-    required this._parser,
   });
 
   final PlannedEntryRepository _plans;
@@ -64,8 +58,6 @@ class InventoryPlanAcceptService {
   final CalorieEntrySaver _saver;
   final InventoryEntryDeleteService _deleter;
   final CalorieOverviewRevision _overviewRevision;
-  final PreparedMealTemplateRepository _templates;
-  final TemplateIngredientParser _parser;
 
   /// Accepts [plan] on its own day and meal, taking the stock from [items]
   /// or the portions from [meals]. Throws an [InventoryException]
@@ -92,7 +84,8 @@ class InventoryPlanAcceptService {
   Future<void> undo(CalorieEntry entry, CalorieEntry plan) async {
     final tookStock =
         entry.sourceInventoryItemId != null ||
-        entry.bundleSourcePreparedMealId != null;
+        entry.bundleSourcePreparedMealId != null ||
+        entry.takenPortionsByMealId.isNotEmpty;
     final deleted = await _deleter.delete(entry, restoreToInventory: tookStock);
     if (!deleted.isSuccess) {
       throw PlanAcceptFailedException(
@@ -154,12 +147,10 @@ class InventoryPlanAcceptService {
       }
       return await _saveWithoutStock(plan);
     }
-    // A recipe's Vorrat items replace its estimate once they count.
-    if (plan.bundleSourceTemplateId case final templateId?
-        when plan.nutritionPending || plan.nutritionEstimated) {
-      return await _saveWithoutStock(
-        await _countedTemplatePlan(plan, templateId, items),
-        missedStock: false,
+    // A reminder of a recipe waits for the recipe's values.
+    if (plan.bundleSourceTemplateId != null && plan.nutritionPending) {
+      throw PlanNutritionPendingException(
+        'The plan ${plan.id} has no nutrition to eat.',
       );
     }
     if (plan.sourceInventoryItemId == null) {
@@ -202,44 +193,6 @@ class InventoryPlanAcceptService {
     throw PlanAcceptFailedException('The plan ${plan.id} was not eaten.');
   }
 
-  /// The reminder or estimated [plan] of the Kochbuch recipe [templateId]
-  /// with the values of the recipe's Vorrat items now, else with its
-  /// fitting estimate ([buildTemplatePlanEntry]). An estimated plan keeps
-  /// its own values while the recipe gives none: it is gone, has nothing to
-  /// eat, gives no kcal, or one of its ingredients still has no item and no
-  /// estimate fits. A reminder throws then, unless the recipe only gives no
-  /// kcal: it counts 0 kcal.
-  Future<CalorieEntry> _countedTemplatePlan(
-    CalorieEntry plan,
-    String templateId,
-    List<InventoryItem> items,
-  ) async {
-    final templates = await _templates.readAll();
-    final template = templates.firstWhereOrNull(
-      (template) => template.id == templateId,
-    );
-    final counted = template == null
-        ? null
-        : replanTemplatePlan(plan, template, items: items, parser: _parser);
-    if (counted != null && !counted.nutritionPending) {
-      return counted;
-    }
-    if (plan.nutritionEstimated) {
-      return plan;
-    }
-    throw switch (counted) {
-      _ when template == null => PlanSourceGoneException(
-        'The recipe $templateId is gone.',
-      ),
-      null => PlanAcceptFailedException(
-        'The recipe $templateId has nothing to eat.',
-      ),
-      _ => PlanNutritionPendingException(
-        'The recipe $templateId has no nutrition to eat.',
-      ),
-    };
-  }
-
   Future<InventoryPlanAcceptResult> _saveWithoutStock(
     CalorieEntry plan, {
     bool missedStock = true,
@@ -248,6 +201,7 @@ class InventoryPlanAcceptService {
       sourceInventoryItemId: null,
       sourceInventoryAmountToRestore: null,
       bundleSourcePreparedMealId: null,
+      recipeCooking: null,
     );
     if (!await _saver(entry)) {
       throw PlanAcceptFailedException('The plan ${plan.id} was not saved.');

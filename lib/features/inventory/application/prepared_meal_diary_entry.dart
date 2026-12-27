@@ -10,7 +10,8 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 
 /// [plan] of a cooked meal with [portions] of [meal] as it is now instead,
-/// kept on its id, user, day and meal. Null when the meal has no portions to
+/// kept on its id, user, day and meal. A recipe plan stays one: it keeps its
+/// recipe and name and lists no foods. Null when the meal has no portions to
 /// share.
 CalorieEntry? preparedMealPlanWithPortions(
   CalorieEntry plan,
@@ -18,6 +19,7 @@ CalorieEntry? preparedMealPlanWithPortions(
   num portions, {
   required DateTime Function() now,
 }) {
+  final recipe = plan.bundleSourceTemplateId != null;
   return buildConsumedPreparedMealCalorieEntry(
     meal: meal,
     consumedPortions: portions,
@@ -26,6 +28,10 @@ CalorieEntry? preparedMealPlanWithPortions(
     nextEntryId: () => plan.id,
   )?.copyWith(
     userId: plan.userId,
+    name: recipe ? plan.name : null,
+    bundleSourceTemplateId: plan.bundleSourceTemplateId,
+    bundleSourceVersionId: plan.bundleSourceVersionId,
+    bundleComponents: recipe ? const [] : null,
     loggedAt: plan.loggedAt,
     createdAt: plan.createdAt,
   );

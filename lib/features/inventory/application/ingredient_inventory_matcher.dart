@@ -1,5 +1,4 @@
 import 'package:yamt/features/inventory/application/ingredient_match_score.dart';
-import 'package:yamt/features/inventory/domain/ingredient_compound_head.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 /// Resolve inventory items by id.
@@ -19,39 +18,6 @@ List<InventoryItem> resolveInventoryItemsById({
       .whereType<InventoryItem>()
       .toList(growable: false);
 }
-
-/// Whether [inventoryItems] hold a food that matches [ingredient], not only
-/// weakly ([isWeakIngredientMatch]), without ranking every item.
-bool hasInventoryItemForIngredient({
-  required String ingredient,
-  required List<InventoryItem> inventoryItems,
-  String? localeCode,
-}) {
-  return inventoryItems.any(
-    (item) =>
-        !item.isFullyConsumed &&
-        ingredientMatchesFully(
-          ingredient: ingredient,
-          item: item,
-          localeCode: localeCode,
-        ),
-  );
-}
-
-/// Whether [item] matches [ingredient] by name, and not only weakly
-/// ([isWeakIngredientMatch]), so it may supply the line.
-bool ingredientMatchesFully({
-  required String ingredient,
-  required InventoryItem item,
-  String? localeCode,
-}) =>
-    !isWeakIngredientMatch(ingredient: ingredient, item: item) &&
-    ingredientInventoryMatchScore(
-          ingredient: ingredient,
-          item: item,
-          localeCode: localeCode,
-        ) >
-        0;
 
 /// The items not used up that match [ingredient], best first, with their
 /// match score.
