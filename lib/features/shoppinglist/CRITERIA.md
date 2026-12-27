@@ -698,9 +698,9 @@ Then: "Milch" is not among the missing ingredients in any of these places:
 | Place                                                                 | "Milch" shows |
 | --------------------------------------------------------------------- | ------------- |
 | the reminder about missing ingredients for tomorrow                   | no            |
-| the dialog of missing ingredients right after I plan a recipe         | no            |
 | the plan needs under "Geht aus" (K118)                                | no            |
-When "Milch" is not on the list in any brand, it shows in all three places.
+When "Milch" is not on the list in any brand, it shows in both places.
+Changed 2026-12-27: the row "the dialog of missing ingredients right after I plan a recipe" goes; that dialog no longer comes after planning (cookbook_new P5; User 2026-12-27).
 Must not: "Milch" shows in one place but not in another.
 Phone only: the reminder is a notification; a test can check only the list of missing ingredients it is built from.
 
@@ -797,7 +797,7 @@ Then: the tile shows that item's image; when the item later gets a new image, th
 No screen reaches this case today: the item's action, the question, "Geht aus" and the plan needs all leave out foods already open on the list. The rule holds where an entry is merged when it is added, and it is tested there at unit level, not by an acceptance test (coordinator 2026-12-16).
 Must not: the tile looks up an image in the Vorrat by name or brand for an entry that never came from a Vorrat item, e.g. a typed "Vollmilch" shows the image of the Vollmilch in the Vorrat.
 Changed 2026-12-22 (#967, core widgets G1): a typed entry still never takes a Vorrat item's image by name; it may take the drawn icon of a same-named item in the household (G1, step 3), which is an icon, not the image (K97).
-Source of the next line: proposal 2026-12-16, user may object. A tile "Fast leer" takes the image like a tile "Leer". What the plans need when it is offered after planning a recipe or in the reminder of a short plan takes the image of the Vorrat item the plan uses. A need for an ingredient with no Vorrat item gets no image.
+Source of the next line: proposal 2026-12-16, user may object. A tile "Fast leer" takes the image like a tile "Leer". What the plans need when it is offered in the reminder of a short plan (changed 2026-12-27: no longer after planning a recipe, cookbook_new P5) takes the image of the Vorrat item the plan uses. A need for an ingredient with no Vorrat item gets no image.
 An entry put back from "Zuletzt verwendet" (K117) or a favorite put on again (K119) brings the image it had (prototype 2026-12-22, screenshot 05).
 Source of the next lines: proposal 2026-12-23 of the session, user may object (storing a changed picture must not undo what another household member does at the same time, as in K131).
 When the picture of a Vorrat item changed and I open the list, only the picture of the entries of that item is stored; every other entry, and everything else on those entries, stays as it is stored at that moment.
@@ -1176,11 +1176,10 @@ Source: user idea 2026-12-20 (#1068) (the entries per recipe they stand on the l
 | the import (K41)                                                                           | none                |
 | the action of a Vorrat item, or "Auf die Liste" in the low-stock question                  | none (proposal)     |
 | a standing order that comes due                                                            | none (proposal)     |
-| the dialog of missing ingredients after I plan the recipe "Lasagne"                        | Lasagne             |
 | the reminder of a short plan, for the planned recipe "Lasagne"                              | Lasagne             |
 | the plan need "Zwiebeln" for the planned recipe "Lasagne" under "Geht aus" (K118)           | Lasagne             |
-| the dialog, the reminder or "Geht aus" for a planned food that is no recipe, e.g. "Skyr" for breakfast | none     |
-Source of the four plan rows: proposal 2026-12-22 of the session, told to the user, user may object.
+| the reminder or "Geht aus" for a planned food that is no recipe, e.g. "Skyr" for breakfast | none     |
+Source of the three plan rows: proposal 2026-12-22 of the session, told to the user, user may object. Changed 2026-12-27: the row "the dialog of missing ingredients after I plan the recipe" goes; that dialog no longer comes after planning (cookbook_new P5; User 2026-12-27).
 
 ### K114 – The tray at the foot of "Zuhause"
 Source: mock B ("unten eine Ablage mit Eingabefeld und „Zuletzt verwendet / Favoriten / Geht aus“"); user wishes 2026-12-21 (#1068) (a handle on the tray); prototype 2026-12-22 (screenshots 01, 05, render 19). The import button: user decision 2026-12-04 (K70: the import is reached from where one adds); prototype 2026-12-22.
@@ -1390,12 +1389,12 @@ The same for every other way onto the list while "Milch" is ticked: the entry co
 | the import, row "Milch" taken over with 2                                  | open, newest, 2                                          |
 | the action of the Vorrat item "Milch" to put it on the shopping list       | open, newest, 1                                          |
 | "Auf die Liste" in the question "Vorrat ist bald leer, auf Einkaufsliste setzen?" | open, newest, 1                                   |
-| the dialog of missing ingredients after planning, need for Wednesday breakfast | open, newest, 1, "Für Mi · Frühstück"                |
 | the reminder of a short plan, same need                                    | open, newest, 1, "Für Mi · Frühstück"                    |
 | the cooking mode of "Milchreis-Rezept" pauses, line "500 ml Milch"         | open, newest, 1, note "500 ml", chip "Milchreis-Rezept" (K58, K113) |
 | the missing row "Milch" of a prepared meal                                 | open, newest, 1, its recipe chip (K113)                  |
 | a standing order of "Milch" comes due (2 every 7 days)                     | open, newest, 2                                          |
 | its tile under "Favoriten" (a favorite)                                    | open, newest, 1 or the standing order amount (K119)      |
+Changed 2026-12-27: the row "the dialog of missing ingredients after planning" goes; that dialog no longer comes after planning (cookbook_new P5; User 2026-12-27).
 The brand, when the ticked entry has one (proposal 2026-12-22, user may object; K79, K87):
 | Ticked, under "Zuletzt verwendet" only     | I add                         | Afterwards                                                                 |
 | ------------------------------------------ | ----------------------------- | -------------------------------------------------------------------------- |

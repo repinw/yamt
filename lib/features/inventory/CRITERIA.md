@@ -717,6 +717,10 @@ an X, the content, and the confirm button fixed at the bottom (Source: User
 food's name stands inside that frame is not fixed.
 Must not: meal chips in the sheet (variant A had them, B has none); an
 amount field or amounts per day (user 2026-12-09 (b)).
+Changed 2026-12-24: the recipe page and the Kochbuch open this sheet too,
+and there it also offers the meal (`lib/features/cookbook_new/CRITERIA.md`
+P1; User 2026-12-24). On the eat page it stays as written here, without
+meal chips.
 When: I close the sheet without confirming, by the X, by a tap beside it,
 by system back, or by dragging it down.
 Then: nothing is planned, and the eat page stays open with 60 g
@@ -1723,7 +1727,12 @@ Given: the fake server answers `joghurt` for "Joghurt 3,5 %" and
 | a deleted "Joghurt 3,5 %" with `joghurt` brought back by "Rückgängig" (P)          | `joghurt`                                    | nothing                   |
 | "Produkt ersetzen" from "Joghurt 3,5 %" to a product "Hähnchenbrust" without picture (P) | "H", then `haehnchen`                  | "Hähnchenbrust"           |
 | a cooked meal "Lasagne", a Vorlage, or a meal estimated by the AI                  | a same-named item's icon, else "L"           | nothing (question Q1 of #967) |
+| a cooked meal of the last cooking of the recipe "Lasagne"                           | the recipe picture of cookbook_new BI1 (own photo, AI picture, the four heaviest ingredients, else "L") | nothing |
 | the rest of "Joghurt 3,5 %" with `joghurt` put back after eating (rest question) (P) | `joghurt`                                  | nothing                   |
+Changed 2026-12-23: the row "a cooked meal of the last cooking of the recipe"
+was added; such a meal shows the recipe picture (cookbook_new BI1, BI3; User
+2026-12-23, answers 2 and 2b; #989 "Überall gleich"). Other cooked meals keep
+the row above.
 
 ### K100 – An icon is never asked while I type
 Source: core widgets G4, G13; proposal 2026-12-22, user may object.
@@ -3663,7 +3672,14 @@ as today.
 | 4, e.g. Kidneybohnen (no photo, no icon), Mais, Tomaten, Zwiebel | 2 × 2: "K", corn, tomato, onion (S-gericht) |
 | 5 or more                               | the first four, 2 × 2; no "+1" (proposal)             |
 | 4, only "Mais" has a photo              | "K", the Mais photo, tomato, onion (today only the photo showed) |
-| none known (a recipe plan without foods) | the meal's photo, icon or letter, as one food         |
+| none known (a recipe plan without foods) | the recipe picture (`lib/features/cookbook_new/CRITERIA.md` BI1, BI3) |
+Changed 2026-12-26 (merge of #1043 with #1062): the last row read "the
+meal's photo, icon or letter, as one food". And the cooked meal of a
+recipe's last cooking, without a photo of its own, shows the recipe picture
+too (cookbook_new BI1, BI3; the row "a cooked meal of the last cooking of
+the recipe" of K99): its AI picture, else its four heaviest ingredients,
+not its foods in the order of the ingredient list. Source: #989 "Überall
+gleich"; User 2026-12-23, answers 2 and 2b.
 
 Where the foods come from (one row per way they come to exist):
 
@@ -4249,8 +4265,14 @@ One row per way the entry or plan of a meal comes to exist:
 | a meal plan eaten as planned when its meal can no longer give the portions, or a plan made before "Anders teilen" (K86) | the plan's own values, all of them, "mind." included          | proposal; K86 (a plan keeps its values) |
 | a plan of a meal with open recipe rows ("1 Zeile offen")                              | no values: it stays a reminder without kcal (K111)                            | orchestrator 2026-12-25 |
 | the same plan once every recipe row is filled                                         | all values of the meal, minimums with "mind."                                 | proposal |
-| a recipe planned from the cookbook whose ingredients have Vorrat items                | all values of those items, minimums with "mind."                              | proposal |
-| a recipe planned from the cookbook with only the recipe's AI estimate                 | kcal, Fett, Kohlenhydrate and Eiweiß only; the estimate has no other values  | `naehrwerte-wege.md` (values missing at the source) |
+| a Vorlage planned from the cookbook (its foods are Vorrat items)                      | all values of those items, minimums with "mind."                              | proposal |
+| a recipe planned from the cookbook, never cooked                                      | the values of the recipe's estimate (cookbook_new P2), never values of Vorrat items found by name; kcal, Fett, Kohlenhydrate and Eiweiß only when the estimate has no other values | cookbook_new P2; User 2026-11-18 (#987); `naehrwerte-wege.md` |
+| a recipe planned from the cookbook, cooked before                                     | the values of its last cooking (cookbook_new P2, LK2, LK3), minimums with "mind." | cookbook_new P2, LK3; User 2026-12-23 (5) |
+Changed 2026-12-26: the row "a recipe planned from the cookbook whose
+ingredients have Vorrat items" (proposal 2026-12-25) went against
+cookbook_new P2 (before the first cooking a recipe plan takes the estimate,
+never Vorrat items; after cooking, the last cooking's values). It now
+covers a planned Vorlage only; recipes follow P2.
 | a meal from the AI chef without ingredients                                           | kcal, Fett, Kohlenhydrate and Eiweiß only, as today                           | orchestrator 2026-12-25 |
 
 And: entries and plans saved before this change stay as they are: no
@@ -4464,3 +4486,8 @@ count whole and the inedible part is gone: the row shows the values of
 Must not: an entered amount is written to the Vorrat by this; "Skyr" comes
 back with 500 g after I entered 200 g; a button that does nothing and
 shows no message.
+
+## Look finding of the phone test (2026-12-27)
+
+### K161 (Look) – Wrapped meal chips keep a gap between their rows
+K161 (Look): In the sheet "Für welche Tage?" with the choice of the meal, where the chips wrap onto more than one line, a gap stands between the lines as between two chips of one line, also at text size 2.0; no chip touches another. The same chips look so wherever the app shows them. Source: phone test 2026-12-27 (at text size 2.0 the rows of chips touch each other).

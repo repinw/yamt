@@ -180,14 +180,16 @@ without a picture shows its drawn icon on this same surface when it has one
 while no answer has come. Example: "Apfel" with no picture and no icon
 shows "A"; with the icon `apfel` it shows the drawing.
 
-### B6 – AppMacroLine: kcal, E, K, F, colour on the numbers only
-Source: plan, phase 3; user rule (a).
+### B6 – AppMacroLine: kcal, F, K, E, colour on the numbers only
+Source: plan, phase 3; user rule (a). Order changed 2026-12-24: User
+2026-12-23, "Fett, Kohlenhydrate und Eiweiß sollen appweit in der
+reihenfolge stehen."
 | Input                                    | Expected                       |
 | ---------------------------------------- | ------------------------------ |
-| 120 kcal, protein 3, carbs 12, fat 4     | 120 kcal · E 3 · K 12 · F 4    |
-| 95 kcal, protein 3.4, carbs 20, fat 0    | 95 kcal · E 3,4 · K 20 · F 0   |
-Rule: the numbers of E, K and F show in the fixed colours of protein, carbs
-and fat; letters, unit and separator stay in the text colour. A 0 shows as
+| 120 kcal, protein 3, carbs 12, fat 4     | 120 kcal · F 4 · K 12 · E 3    |
+| 95 kcal, protein 3.4, carbs 20, fat 0    | 95 kcal · F 0 · K 20 · E 3,4   |
+Rule: the numbers of F, K and E show in the fixed colours of fat, carbs
+and protein; letters, unit and separator stay in the text colour. A 0 shows as
 "0"; a decimal shows with one place in the locale (format: session, S7).
 Must not: a pill, box, border or tinted background around a value.
 
@@ -195,7 +197,7 @@ Must not: a pill, box, border or tinted background around a value.
 Source: user rule (a); report (settings macro sheet: preview in tinted boxes
 with a border).
 Rule: in scope, every place that shows kcal for a food, a meal or a day uses
-`AppMacroLine` or shows E, K and F beside it the same way.
+`AppMacroLine` or shows F, K and E beside it the same way.
 Example: the preview in the macro goals sheet shows the three numbers in
 their colours, without tinted boxes or borders.
 
@@ -203,7 +205,7 @@ their colours, without tinted boxes or borders.
 Source: user decision 2026-12-17, "A: ganz zeigen" (phone test #323, finding:
 "· K" at the end of a line).
 Rule: the macro line wraps only between its " · " groups. Each of "120 kcal",
-"≈ 120 kcal", "E 3", "K 12" and "F 4" stays whole on one line.
+"≈ 120 kcal", "F 4", "K 12" and "E 3" stays whole on one line.
 Must not happen: "120 / kcal", "K / 12", or "· K" at the end of a line.
 Changed 2026-12-19 (phone test 2026-12-19: on recipe cards a line ended with
 a lone "·", "≈ 560 kcal · E 33,5 ·" / "K 83 · F 8,7", and at text size 2.0 a
@@ -212,10 +214,10 @@ line started with "· E 27,9 ·"): no line starts or ends with the separator
 does not show.
 | Line fits in      | Shows                                     |
 | ----------------- | ----------------------------------------- |
-| one line          | "≈ 560 kcal · E 33,5 · K 83 · F 8,7"       |
-| two lines         | "≈ 560 kcal · E 33,5" / "K 83 · F 8,7"     |
-| four lines (2.0)  | "≈ 560 kcal" / "E 27,9" / "K 83" / "F 8,7" |
-Must not happen: "E 33,5 ·" at the end of a line, "· E 27,9" at the start
+| one line          | "≈ 560 kcal · F 8,7 · K 83 · E 33,5"       |
+| two lines         | "≈ 560 kcal · F 8,7" / "K 83 · E 33,5"     |
+| four lines (2.0)  | "≈ 560 kcal" / "F 8,7" / "K 83" / "E 27,9" |
+Must not happen: "F 8,7 ·" at the end of a line, "· F 8,7" at the start
 of a line, or a line holding only "·".
 
 ## Moving the areas
@@ -235,7 +237,9 @@ Exception (changed 2026-12-19): the baseline of the rule
 zeigen") and counts the cut-off texts that already exist; its counts only
 go down, and a count goes up only with the user's yes noted beside it
 (guard, `architecture/widgets-and-ui.md`, section "Look"; user 2026-12-19
-"Max. 3 Zeilen" for the Vorlage name in the cookbook row "Ohne Rezept").
+"Max. 3 Zeilen" for the Vorlage name on a Vorlage card in the Kochbuch's
+row "Vorlagen", cookbook_new B30; changed 2026-12-25: before, it stood for
+the row "Ohne Rezept", which is gone).
 Every other `look-*` rule stays empty for in-scope files.
 
 ### M2 – No emoji, sparkle, glow or gradient in scope
@@ -321,3 +325,15 @@ each.
 ## Offene Fragen
 
 None.
+
+## Reihenfolge der Nährwerte (#1043)
+
+### B9 – MacroGrams: fat, carbs, protein
+Source: User 2026-12-23, "Fett, Kohlenhydrate und Eiweiß sollen appweit in der
+reihenfolge stehen."
+`MacroGrams` (recipe page head, Kochmodus ready card, receipt suggestion)
+names fat first, then carbs, then protein, in its three columns, in its one
+line and for a screen reader.
+| Input (German)              | One line            | Screen reader reads                                 |
+| --------------------------- | ------------------- | --------------------------------------------------- |
+| protein 14, carbs 51, fat 13 | F 13 · KH 51 · E 14 | "Fett 13 Gramm, Kohlenhydrate 51 Gramm, Eiweiß 14 Gramm" |

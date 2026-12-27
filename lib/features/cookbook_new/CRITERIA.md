@@ -41,22 +41,20 @@ A Vorrat item whose name merely matches the line is not an assignment.
 ## Kochbuch-Seite
 
 ### B1 – "Frei kochen" is a tile next to "Neue Vorlage"
-Source: mock K-C; decision 2026-11-25 ("Frei kochen" becomes a tile in the
-strip next to "Neue Vorlage", variant C).
-Given: I open the tab Kochbuch.
-When: the page shows.
-Then: the strip under the heading "Ohne Rezept" starts with the tile
-"Frei kochen" with the line "Zutaten sagen oder schreiben".
-And: the next tile is "Neue Vorlage" with the line "aus dem Vorrat
-kombinieren", followed by the saved Vorlagen.
+Retired 2026-12-24: the strip "Ohne Rezept" goes (mock 12F, User 2026-12-24
+"F"). "Frei kochen" is a button alone in its line (B2, B24); "Neue Vorlage"
+and the Vorlagen moved into the row "Vorlagen" (B30).
 
-### B2 – The tile "Frei kochen" starts free cooking
+### B2 – The button "Frei kochen" starts free cooking
 Source: decision 2026-11-25; #323 comment 2026-11-25 (free cooking, today
-behind the bottom-right button, moves into the Kochbuch page).
+behind the bottom-right button, moves into the Kochbuch page). Changed
+2026-12-24: mock 12F (a button "Frei kochen" with a microphone, alone in its
+line, no line of text under it; it was a tile of the strip of B1).
 Given: the Kochbuch page.
-When: I tap the tile "Frei kochen".
+When: I tap the button "Frei kochen".
 Then: free cooking starts, the same cooking without a recipe that the
 bottom-right button started before this round.
+And: the line "Zutaten sagen oder schreiben" shows nowhere.
 
 ### B3 – The header has no "Neu"
 Source: decision 2026-11-25; #323 comment 2026-11-25 ("+ Neu" oben rechts
@@ -445,7 +443,7 @@ Source: board 1 (all columns: the values under the title and the button
 "Original ▾", with a note line below); user 2026-12-23 ("Ja, eigene Werte":
 each Fassung shows its own values; never cooked: estimated with "≈"; after
 that the real values of its last cooking); hard rule (wherever kcal shows,
-protein, carbs and fat show too). Changed 2026-12-23: replaces "nutrition
+fat, carbs and protein show too). Changed 2026-12-23: replaces "nutrition
 only in the hero" (decision 2026-12-04). Note while a cooking runs and no
 line is open: proposal 2026-12-23, user may object.
 Given: the recipe "Hack-Spitzkohl-Pfanne mit Reis".
@@ -466,7 +464,7 @@ And: while a cooking runs, the values are those of this cooking: the chosen
 Vorrat items where the cook chose one, the estimate for the other lines.
 And: "≈" stands before the kcal whenever any part of the values is
 estimated, and never when all are real.
-And: the three macro numbers show in the app's fixed protein, carbs, and fat
+And: the three macro numbers show in the app's fixed fat, carbs, and protein
 colours, on the numbers only.
 And: the photo of the page head (package 3) shows no kcal. (Changed
 2026-12-25: the kcal stand in the strip joined to the photo, not on it.)
@@ -485,9 +483,14 @@ menü und schieb planen nach rechts"; board 6 column A, redrawn). The menu
 holds "Bearbeiten" and "Entfernen", in this order (order: proposal
 2026-12-25, user may object); what each does, while a cooking runs too,
 and the question before removing stay as E1, F1, F16 and D1 say. No pencil
-and no trash on the photo. Once #1043 is on master, the heart (R9) and
-"Planen" (R10) stand left of "⋯", in the order heart, "Planen", "⋯"; until
-then nothing stands in their place.
+and no trash on the photo. Left of "⋯" stand the heart (R9) and "Planen"
+(R10), so the top row reads, from left to right: "Zurück", then at the
+right the heart, "Planen", "⋯" (user 2026-12-25). Changed 2026-12-26 (#1043
+joins this page): before, nothing stood in the place of the heart and
+"Planen" (B17, retired).
+The picture behind the top row and the title is the recipe picture of BI1,
+for every Fassung the same (R11); name and buttons stay readable on it and
+whole at large text as R13 says.
 Then: under the note stands one row: the version button "Original ▾" at
 its left (F3 to F6 hold unchanged) and the stepper "− 4 Portionen +" at
 its right; "Portionen" with "Original für 4" no longer stands as its own
@@ -495,38 +498,72 @@ part (F1 changes its list of parts so).
 | Case                                                     | Head                                                                 |
 | -------------------------------------------------------- | -------------------------------------------------------------------- |
 | photo, values known                                      | as above                                                             |
-| no photo                                                 | the strip stands at the top under the bar, in the place of the photo's bottom, as core widgets L1 shows a piece without a picture; the title above it |
+| no own photo, an AI picture                              | the AI picture in the photo's place, at the same size; top row, title and strip as above (changed 2026-12-26: before, the strip stood at the top in the place of a missing photo; since #1043 every recipe has a picture, BI1) |
+| no own photo, no AI picture, with lines                  | the head has the same height as with a photo, the same buttons, source and name in the same places, on the plain dark surface; the four heaviest ingredients (BI2) stand in one centred row, heaviest first at the left, in the band between the buttons and the source and name, never as the 2 × 2 square; nothing stands behind source and name (proposal 2026-12-27, user may object: text over icons is hard to read) |
+| no own photo, no AI picture, no lines                    | as the row above, with the letter of the name (theme B5, no lines) in that band in place of the row (proposal 2026-12-27, user may object) |
+| an own or AI photo that cannot be loaded                 | the same head on the plain dark surface; no letter and no ingredients behind or above the name (proposal 2026-12-27, user may object) |
 | values still being estimated (R5)                        | the strip holds "Nährwerte werden geschätzt …" at its full height; nothing below moves when the values come |
 | no values (F17)                                          | the strip holds F17's text at its full height; never "0 kcal" or "– kcal" (L2) |
 | a long version name ("Mit Hähnchenhack und Chinakohl")   | the row wraps: the version button above, the stepper below it at the right; the name is never cut (F21) |
 | text scale 1.3 and 2.0, 320 dp wide                      | the strip wraps into two lines (kcal on the first, F, KH, E on the second); no value is cut; a number and its unit never split; the row wraps as above |
 | a cooking runs                                           | the version button without "▾", fixed (F5); the stepper shows this cooking's portions without "−" and "+" (F1) |
-| a Vorlage                                                | as today for a Vorlage; no version button                            |
-And: on this branch the top row has only "Zurück" and "⋯" (B17).
+| a Vorlage                                                | as today for a Vorlage, with its picture; no version button; no heart (B45); "Planen" (R10); the menu "⋯" holds no "Bearbeiten" and no "Anpinnen", the rest of it as today for a Vorlage (proposal 2026-12-24, user may object, kept from the earlier top bar of #1043) |
+Changed 2026-12-26: the line "on this branch the top row has only "Zurück"
+and "⋯" (B17)" went; the heart and "Planen" are there now.
+Changed 2026-12-27: the row "no own photo" split in three; without a photo
+the ingredients or the letter no longer fill the place of the photo but
+stand in a band between buttons and name; the row of a photo that cannot
+be loaded is new (proposal 2026-12-27, user may object).
 Must not: the values under the title in the old place; a jump of the page
-when the values come; a pencil, a trash or a pale calendar on the photo.
+when the values come; a pencil, a trash or a pale calendar on the photo; a
+second top bar above or below the photo.
 
-### R9 – The heart marks a favorite (open until #1043 is on master)
+### R9 – The heart on the photo marks a favorite
 Source: user 2026-12-25 ("ein favoriticon könnte irgendwo rein", then
 "nimm a bei tafel 6": the heart on the photo; its place as redrawn after
 "versteck bearbeiten im hamburger menü und schieb planen nach rechts",
 R8); the Kochbuch session #1043 builds the favorite (field
-`pinned`, board 12 F). Open: not on this branch and not to be tested now;
-it holds once #1043 is on master.
-The photo of the recipe page shows a heart left of "Planen" (R8). A tap sets
-or clears the recipe's favorite; the heart is filled while it is one. It
-is the same favorite the Kochbuch shows (#1043), stored once, with no
-second field.
-Must not: a second favorite field; a heart that does nothing.
+`pinned`, board 12 F); User 2026-12-24 (Favorit) and B45, B46 for what a
+tap does. Changed 2026-12-26: it was open until #1043 joined this page; it
+holds now and is tested. It replaces the heart in the separate top bar of
+#1043 (its old R8, dropped).
+Given: the recipe page of "Overnight Oats", which is no favorite.
+Then: on the photo, left of "Planen" (R8), stands the heart as an outline.
+When: I tap it.
+Then: it is filled at once, and back in the Kochbuch the row of "Overnight
+Oats" has a filled heart and a card under "Favoriten" (B45).
+When: I tap it again.
+Then: it is an outline again, and the card leaves "Favoriten".
+And: no question and no sheet shows; when the mark cannot be saved, the
+heart goes back and the message of B45 shows.
+And: it is the same favorite the Kochbuch shows, stored once, with no
+second field, and it holds for the whole household (B46).
+And: the page of a Vorlage shows no heart (B45).
+Must not: a second favorite field; a heart that does nothing; "Anpinnen"
+or "Abpinnen" in the menu "⋯".
 
-### R10 – "Planen" stands on the photo (open until #1043 is on master)
+### R10 – "Planen" stands on the photo
 Source: user 2026-12-25 ("der planen knopf fehlt aber", "schieb planen
-nach rechts"); board 6 column A, redrawn. Open: built by #1043, not on this
-branch, not to be tested now; until then nothing stands in its place
-(B17).
-On the photo, right of the heart and left of "⋯", stands "Planen": the
-calendar icon with the word. What a tap does is #1043's.
-Must not: a pale "Planen" that does nothing.
+nach rechts"); board 6 column A, redrawn (the calendar icon with the word
+"Planen"); User 2026-12-24 (Planen) and P1–P4 for what a tap does.
+Changed 2026-12-26: it was open until #1043 joined this page; it holds now
+and is tested. It replaces "Planen" in the separate top bar of #1043 (its
+old R8, dropped).
+Given: the recipe page of "Shakshuka".
+Then: on the photo, right of the heart and left of "⋯", stands "Planen":
+the calendar icon with the word "Planen".
+| Recipe                                                  | "Planen"                                                        |
+| ------------------------------------------------------- | --------------------------------------------------------------- |
+| with values (an estimate or a last cooking)             | can be tapped; opens "Für welche Tage?" with the meal choice (P1); planning follows P2 |
+| without values: no estimate, never cooked (P3)           | shows, but cannot be tapped and looks locked; works once the estimate arrives (P3) |
+| a Vorlage                                               | shows (R8); a tap opens the same sheet with the meal choice (P1), and what it plans is a Vorlage plan as today (P4) (proposal 2026-12-24, user may object, from the earlier top bar of #1043: a Vorlage page has "Planen", and "Planen" opens P1's sheet) |
+Must not: a "Planen" that never works (a pale calendar for every recipe, as
+before 2026-12-25); "Planen" without its word.
+Changed 2026-12-26: "Must not: a pale "Planen" that does nothing" is
+narrowed to a "Planen" that never works, because P3 keeps "Planen" locked
+while a recipe has no values yet (proposal 2026-12-26, user may object:
+the button stays in its place, so the head does not change when the
+estimate arrives).
 
 ### R4 – The full nutrition table stands below the steps and agrees with the values on top
 Source: board 1 "Weiter unten, 6 Portionen" (heading "Nährwerte" with "1
@@ -1620,6 +1657,10 @@ And: a number left in the food ("Weizenmehl Type 405") is not sent (core
 widgets G3, E58).
 And: the title of the recipe is not sent (question Q1 of #967); a recipe
 card shows its photo, else a same-named icon, else the letter (theme B5).
+Changed 2026-12-23: the picture of a recipe card follows BI1 (own photo, AI
+picture, the four heaviest ingredients, then the letter; User 2026-12-23,
+answers 2 and 2b); "a same-named icon" for the recipe itself no longer
+applies.
 Phone only: how the drawings look in the rows, light and dark.
 
 ### I2 – An edited line keeps its icon only while its food stays
@@ -1647,7 +1688,8 @@ Source: issue #980.
 Given: at least one running cook run exists.
 When: I open the tab Kochbuch.
 Then: the section "Läuft" is the first section of the page, above
-"Ohne Rezept" and above the saved recipes.
+"Frei kochen", the switch buttons with their row, and the saved recipes
+(B24). Changed 2026-12-24: it stood above "Ohne Rezept" (B1, retired).
 And: this holds for every way a run comes to exist:
 | Run                                          | "Läuft" first  |
 | -------------------------------------------- | -------------- |
@@ -1667,7 +1709,8 @@ Open: a discarded run is not named in the issue; see question 3.
 Source: issue #980.
 Given: no running cook run exists and no old open meal.
 When: I open the tab Kochbuch.
-Then: no section "Läuft" shows; the page starts with "Ohne Rezept".
+Then: no section "Läuft" shows; the page starts with "Frei kochen" (B24).
+Changed 2026-12-24: it started with "Ohne Rezept" (B1, retired).
 
 ### LA1 – Variant A "angeheftet": "Läuft" stays visible while scrolling
 Retired 2026-12-16: User wählte Variante B.
@@ -1689,6 +1732,10 @@ When: I come back from the cooking to the Kochbuch.
 Then: the page stands at its top and the new run is visible under "Läuft".
 And: while I scroll myself, "Läuft" scrolls away with the page.
 
+### B50 (Look) – The button of a card in "Läuft" always stands at the right
+(Renumbered 2026-12-26 from B23, which master gave to "The field for a new step grows with its text".)
+B50 (Look): A card in "Läuft" shows its button ("Weiter", for a cooked meal with open rows "Füllen") at the right of the card, vertically centred, beside the picture and the texts; a long name wraps onto more lines (B8) and never moves the button. Only at very large text does the button stand under the texts, at the right, and then in every card alike, whatever the length of its name. A word wider than the room beside the button breaks at a syllable with a hyphen (B8), it does not move the button. Source: User, phone test 2026-12-24 (finding: "Weiter" stood at the right in one card and under the name in the next, depending on the length of the name).
+
 ### Open questions (2026-12-09, updated 2026-12-16)
 Bis zur Antwort bleibt das heutige Verhalten.
 1. "Frei kochen" läuft gerade (kein Rezept). Gehört es oben unter "Läuft"? Ja/Nein
@@ -1698,13 +1745,23 @@ Bis zur Antwort bleibt das heutige Verhalten.
 ## Names and dates show whole (look, #323, #1063)
 
 ### B7 (Look) – Recipe cards show their whole name
-B7 (Look): A recipe card shows the name of the recipe in full, wrapping at word boundaries over as many lines as it needs, with no "…". The macro line under a recipe card or a Vorlage tile ("120 kcal · E 3 · K 12 · F 4") breaks only between its groups ("120 kcal", "E 3", "K 12", "F 4" each stay whole). Source: User 2026-12-17, "A: ganz zeigen" (phone test #323, finding: card names cut, "· K" at the end of a line). Changed 2026-12-19: the Vorlage tiles in the row "Ohne Rezept" no longer show their whole name, see B9 (User 2026-12-19, "Max. 3 Zeilen").
+B7 (Look): A recipe card shows the name of the recipe in full, wrapping at word boundaries over as many lines as it needs, with no "…". The macro line under a recipe card or a Vorlage tile ("120 kcal · F 4 · K 12 · E 3") breaks only between its groups ("120 kcal", "F 4", "K 12", "E 3" each stay whole). Source: User 2026-12-17, "A: ganz zeigen" (phone test #323, finding: card names cut, "· K" at the end of a line). Changed 2026-12-19: the Vorlage tiles in the row "Ohne Rezept" no longer show their whole name, see B9 (User 2026-12-19, "Max. 3 Zeilen"). Changed 2026-12-24: the order F, K, E (User 2026-12-23 macro order).
+Changed 2026-12-24 (User 2026-12-24 (kcal), mock 12F): rows and the cards
+of the row show the kcal in the bar of the picture (B25); the line under
+the name reads "F 4 · K 12 · E 3" and still breaks only between its groups.
+The Vorlage tiles are gone; Vorlagen are cards of the row "Vorlagen" and
+show at most 3 lines of their name (B30). Recipe cards show their whole
+name (B27).
 
 ### B8 (Look) – A card in "Läuft" shows its whole name and keeps its date whole
-B8 (Look): A card in "Läuft" shows the name of the meal in full, wrapping at word boundaries over as many lines as it needs, with no "…"; the line under the status ("du · seit 24. Nov.") is cut by no "…", and its date never splits across two lines. Source: User 2026-12-17, "A: ganz zeigen" (phone test #323, finding: the Läuft card cuts the recipe name).
+B8 (Look): A card in "Läuft" shows the name of the meal in full, wrapping at word boundaries over as many lines as it needs, with no "…"; the line under the status ("du · seit 24. Nov.") is cut by no "…", and its date never splits across two lines. Source: User 2026-12-17, "A: ganz zeigen" (phone test #323, finding: the Läuft card cuts the recipe name). Changed 2026-12-24: a word of the name that is wider than its line breaks at a syllable with a hyphen, over as many lines as needed, words that fit stay whole and a screen reader reads the plain name, here, in the recipe row of the list (B7) and on the recipe page (proposal 2026-12-24 after the phone test, user may object: "Süßkartoffelaufla/uf").
 
 ### B9 (Look) – A Vorlage tile in "Ohne Rezept" shows at most 3 lines of its name
-B9 (Look): In the horizontal row "Ohne Rezept" the name of a Vorlage tile wraps at word boundaries over at most 3 lines; a longer name ends with "…" on the third line, so one long name does not make the whole row tall. Example: "Haferflocken mit Skyr, Blaubeeren, Walnüssen und einem Löffel Honig" shows its first 3 lines and ends with "…". A name that fits in 1 to 3 lines shows whole, with no "…". Only this row: recipe cards in the grid keep the whole name (B7), and the macro line under the tile still breaks only between its groups (B7). Source: User 2026-12-19, "Max. 3 Zeilen" (phone test 2026-12-19: a long Vorlage name made the row very tall).
+Retired 2026-12-24: the row "Ohne Rezept" and its tiles are gone (mock 12F,
+User 2026-12-24 "F"); Vorlagen are cards of the row "Vorlagen" (B30, B27).
+The limit of at most 3 lines lives on for Vorlage cards (B30; User
+2026-12-19, kept by the coordinator 2026-12-24).
+Before: In the horizontal row "Ohne Rezept" the name of a Vorlage tile wraps at word boundaries over at most 3 lines; a longer name ends with "…" on the third line, so one long name does not make the whole row tall. Example: "Haferflocken mit Skyr, Blaubeeren, Walnüssen und einem Löffel Honig" shows its first 3 lines and ends with "…". A name that fits in 1 to 3 lines shows whole, with no "…". Only this row: recipe rows in the list (B38, was B11) keep the whole name (B7), and the macro line under the tile still breaks only between its groups (B7). Source: User 2026-12-19, "Max. 3 Zeilen" (phone test 2026-12-19: a long Vorlage name made the row very tall).
 
 ## Rückfrage vor Datenverlust (Issue: #1091)
 
@@ -1730,7 +1787,9 @@ Source: Decision A; Funde (#323); proposal 2026-12-17 for title and
 sentence (E30), and for the page below (E25). Changed 2026-12-19: Decision
 Dialog (confirm dialog, safe button "Behalten").
 Given: the Kochbuch holds the recipe "Linsensuppe" and the Vorlage
-"Müsli-Bowl" under "Ohne Rezept".
+"Müsli-Bowl" in the row "Vorlagen" (B30; changed 2026-12-24, it stood
+under "Ohne Rezept"). The long press way holds for the row of
+"Linsensuppe" and for its card in "Zuletzt gekocht" or "Favoriten" (B34).
 | Way in                                                 | Dialog title              | Deed button  | Sentence                                    | Safe button |
 | ------------------------------------------------------ | ------------------------- | ------------ | ------------------------------------------- | ----------- |
 | long press on "Linsensuppe", "Entfernen" in the menu   | "Linsensuppe entfernen?"  | "Entfernen"  | "Wir löschen das Rezept aus dem Kochbuch."  | "Behalten"  |
@@ -1746,10 +1805,14 @@ And: "Rückgängig" brings it back as today; the snackbar does not change
 (diary RA3).
 And: the recipe's Fassungen, "Wie letztes Mal", and their values go with it,
 and "Rückgängig" brings all of them back (F18).
+And: its last cookings go with it too, and "Rückgängig" brings them back
+(LK9; changed 2026-12-23).
 And: while the recipe is being cooked, "Entfernen" in the menu stays off,
 as the trash did.
 Where it stands on the recipe page: the menu "⋯" of the page head (R8,
 changed 2026-12-25). Changed 2026-12-23: the line on the Fassungen.
+Changed 2026-12-26 (merge): the menu is "⋯" of R8, not "⋮" of the earlier
+top bar of #1043.
 Must not: it leaves the Kochbuch before "Entfernen" in the dialog is
 tapped; a sheet from below; an X; a button "OK", "Ja" or "Abbrechen".
 
@@ -1803,19 +1866,99 @@ Then: G1 changes nothing: the page does not close by itself, no second
 notice shows, and the dialog of K16 stays until I tap "OK".
 Phone only: that the keyboard does not close and open again in a flicker.
 
-## Kochbuch, Planen, Utensilien (#1043)
+## Kochbuch, Planen, Utensilien (#1043, #987, #988, #989)
 
-Written 2026-12-23 for the package "Kochbuch, Planen, Utensilien". Only the
-header button of the Kochbuch page stands here; the page "Utensilien" is in
-`lib/features/kitchen_utensils/CRITERIA.md` (U15–U20). Sources:
+Written 2026-12-23 for the package "Kochbuch, Planen, Utensilien" (session
+1043-cookbook-revisit). Sources used below:
 
-- **mock 7B** = board 7 "Name und Icon" of the canvas "Kochbuch, Planen und
-  Töpfe", variant B "Überall „Utensilien“".
-- **User 2026-12-23 (7)** = the user's answer "Utensilien" to grilling
-  question 7 of 2026-12-23: the area is called "Utensilien" on the button
-  and on the page.
-- **Issue #1043** points 1 and 2 (the icon looked like a cabinet; button and
-  page did not match).
+- **mock 1A, 2A, 3A, 4, 7B, 8B** = the boards of the canvas "Kochbuch,
+  Planen und Töpfe" (session notes, `project/*.dc.html`, made by `gen.py`):
+  1 Kochbuch-Seite variant A "Liste"; 2 "Rezept ohne Foto" variant A "Vier
+  schwerste Zutaten"; 3 "Kopf der Rezeptseite" variant A "Planen oben, mit
+  Wort"; 4 "Planen und nach dem Kochen"; 7 "Name und Icon" variant B
+  "Überall „Utensilien“"; 8 "Anpinnen" variant B "Oben mit Nadel, ohne
+  Gruppe" and "So pinnst du an".
+- **User 2026-12-23 (n)** = the user's answer to grilling question n of
+  2026-12-23 (session notes `entscheidungen.md`): 1 "A, die Liste"; 2 four
+  heaviest ingredients, 2b "Ja, von selbst" (an AI picture by itself, once
+  per recipe); 3 the photo question after cooking comes now; 4 "Oben"
+  ("Planen" in the top bar, with its word; the place changed by the user
+  on 2026-12-25 to the photo of the head, R8, R10, the word stays); 5 "Ja,
+  von selbst" (after
+  cooking a plan takes the real values without asking, and ticking it off
+  takes a portion from the Vorrat); 7 "Utensilien"; 8 "Jetzt mit"
+  (pinning); 9 "Für alle gemeinsam" (pinned for the whole household).
+  Corrected 2026-12-24: answer 1 "A, die Liste" was never given in so many
+  words; it was read from "Ja, so machen" on another question. The user
+  said so on 2026-12-24 ("keine ahnung wann ich A gewählt habe") and chose
+  the page anew: mock 12F (User 2026-12-24 "F"). Mock 1A is no source for
+  the Kochbuch page any more.
+- **User 2026-11-18 (#987)** = comment on #987: after cooking the recipe
+  keeps kcal and macros of its last cooking and shows them without "≈"; the
+  estimate shows only while it was never cooked; the last cooking always
+  counts, also with other ingredients.
+- **User 2026-12-23 versions** = relayed by Paket 1: "ohne kopie änderbar.
+  gilt für alle versionen" (name and photo change on the recipe itself and
+  hold for every version) and "Ja, eigene Werte" (each version shows its own
+  values: estimated with "≈" until it was cooked once, then those of its
+  last cooking; the Kochbuch card shows the version cooked last).
+- **Datenmodell** = session notes `datenmodell-letztes-kochen.md`, agreed
+  with Paket 1 and Paket 2 on 2026-12-23, final section "Endstand" wins.
+- **#989** = issue body (decided by the user 2026-11-08 and 2026-11-14) and
+  its comments of 2026-12-23. The 2026-12-23 comment replaces the body where
+  they differ: ingredients without a photo show their drawn icon (#967)
+  instead of being left out.
+- **Hard rules** = the app never picks a Vorrat item for a recipe line
+  itself (decision 2026-11-13); recipe cards claim nothing about the Vorrat
+  (B6); wherever kcal show, fat, carbs and protein show too, in the fixed
+  macro colours, colour on the numbers only; texts speak as "wir"; no text
+  says that rough entries are enough.
+- **User 2026-12-23 macro order** = relayed by the orchestrator: „Fett,
+  Kohlenhydrate und Eiweiß sollen appweit in der reihenfolge stehen.“ Every
+  macro line of this package reads kcal, then "F", "K", "E" (e.g. "≈ 324
+  kcal" F 21 K 16 E 19), against the mocks, which show E, K, F. The app's
+  shared macro line is changed to this order by a separate task for the
+  whole app; the criteria here that show a macro line depend on it.
+- **proposal 2026-12-23, user may object** = decided by the session or by
+  the criteria agent as a choice that can be taken back without harm.
+- **mock 12F** = board 12 "Vorlagen als eigene Rubrik" of the same canvas
+  (`project/Vorlagen.dc.html`, drawn by `gen_seite.py`), variant F, both
+  columns: "F · Eine Reihe zum Umschalten" and "F · Vorlagen gewählt". It
+  shows E, K, F nowhere; its macro lines read F, K, E.
+- **User 2026-12-24 (n)**, the user's words of 2026-12-24 (session notes
+  `entscheidungen.md`, last entries):
+  (Rubrik) "ich will die rubrik auch haben" (a section "Zuletzt gekocht"
+  above the list); (scrollbar) "es soll horizontal scrollbar sein";
+  (kcal) "kcal soll bei allen rezepten im bild stehen für eine portion";
+  (Favorit) "es soll einen favoriten icon geben und eine favoriten rubrik";
+  (quer) "diese zuletzt gekochjt ansicht finde ich cool" (the wide cards of
+  "Zuletzt gekocht"); (Vorlagen) "die brauchen auch eine neue rubrik denke
+  ich"; (F) "F", the explicit choice of the page on board 12; (Planen) on
+  mock 4: "es gibt bereits einen plan knopf bei mahlzeiten mit 14tage
+  auswahl. verwende ihn wieder".
+- **kcal bar** = the shared piece "Bild mit kcal-Leiste",
+  `lib/core/widgets/CRITERIA.md` L1–L7 (brought to master by the search
+  session, #940). Criteria here say only where it is used, with which
+  measures and which text.
+- **proposal 2026-12-24, user may object** = decided by the session or by
+  the criteria agent on 2026-12-24 as a choice that can be taken back
+  without harm.
+
+Out of this package (owned by sibling sessions): the nutrition line and
+everything below the recipe title, the version button "Original ▾", the
+cook bar at the bottom, "Wie letztes Mal" (Paket 1); the steps of the
+cooking mode and where the photo card sits on "Guten Appetit" (Paket 2);
+ratings (#966); the 3D kitchen look (after this release). Changed
+2026-12-24: favourites are in this package (User 2026-12-24 (Favorit)).
+
+"Own photo" means a photo a person gave the recipe (editor, photo question,
+eat page, the cooked portion) or one that came with an import from a link.
+An AI picture is not an own photo.
+
+Needs #967 (the drawn ingredient icons): BI1 (its fourth row), BI2, BI3, and
+the pictures in B38, B25, KI1, KI3 and KI6 while no AI picture exists.
+
+## Kochbuch-Seite (#1043)
 
 ### B10 – The header button reads "Utensilien" with a pot
 Source: mock 7B; User 2026-12-23 (7); issue #1043 (points 1 and 2: the icon
@@ -1826,6 +1969,1327 @@ Then: a button reads "Utensilien" with a pot icon; no button reads "Töpfe".
 When: I tap it.
 Then: the page "Utensilien" opens (kitchen_utensils U15).
 Phone only: that the icon reads as a pot, not as a cabinet.
+
+Renumbered 2026-12-26 (merge with master, where #1028 gave B11–B23 to its
+look findings first, see the two sections "Look findings" at the end):
+this package's B11–B23 are now B38–B50, in the same order (B11 → B38, B12
+→ B39, B13 → B40, B14 → B41, B15 → B42, B16 → B43, B17 → B44, B18 → B45,
+B19 → B46, B20 → B47, B21 → B48, B22 → B49, B23 → B50). A B11–B23 in this
+file means #1028's look finding.
+
+### B38 – All recipes stand as a list under "Alle Rezepte"
+(Renumbered 2026-12-26 from B11.)
+Source: mock 12F; User 2026-12-24 (F), (kcal), (Favorit); B7 (whole
+names). Changed 2026-12-24: the heading was "Rezepte" and the source mock 1A
+(see the correction of User 2026-12-23 (1)).
+Given: the Kochbuch holds "Shakshuka" (own photo, a favourite) and
+"Hack-Spitzkohl-Pfanne mit Reis" (no own photo, no favourite).
+When: I open the tab Kochbuch.
+Then: below the row of cards (B24) stands the heading "Alle Rezepte" with
+the sort button at its right end (B41).
+And: each recipe is one row, from left to right: its picture (BI1) with the
+kcal bar below it (B25); its name in full (B7) and under it the line F, K, E
+(B39); a heart at the right end (B44).
+And: the rows are not tiles in a grid.
+And: every recipe of the Kochbuch stands in the list, also those that have a
+card in the row above (favourites and recipes cooked last included).
+And: no Vorlage stands in the list.
+Phone only: light and dark look of the list.
+
+### B39 – The row shows the values of the last cooking, else the estimate with "≈"
+(Renumbered 2026-12-26 from B12.)
+Source: mock 1A (cooked recipes without "≈", never cooked with "≈"); User
+2026-11-18 (#987); User 2026-12-23 versions ("Die Karte im Kochbuch zeigt
+die zuletzt gekochte Fassung"); hard rules (macros beside kcal).
+The value line reads kcal, then "F", "K", "E" with their numbers, in this
+order (User 2026-12-23 macro order; changed against mock 1A, which showed
+E, K, F); the three numbers stand in the fixed fat, carbs and protein
+colours, on the numbers only. The line is the app's shared macro line,
+which a separate task changes to this order for the whole app; B39, B40
+and B48 depend on that change.
+Changed 2026-12-24 (User 2026-12-24 (kcal); mock 12F): the kcal part of the
+value line ("≈ 324 kcal", "351 kcal") stands in the kcal bar under the
+picture (B25), no longer in the line; the line under the name shows only
+F, K, E with their numbers ("F 21 K 16 E 19"). The table below gives both
+parts as one value line. The same holds for the cards of the row (B27);
+there the version cooked last counts too.
+| Recipe                                                                 | Value line                         |
+| ---------------------------------------------------------------------- | ---------------------------------- |
+| never cooked, estimate 324 kcal, F 21, K 16, E 19                        | "≈ 324 kcal" F 21 K 16 E 19         |
+| cooked once, last cooking 351 kcal, F 22, K 17, E 22 per portion        | "351 kcal" F 22 K 17 E 22, no "≈"   |
+| original never cooked, version "Scharf" cooked last with 410 kcal      | "410 kcal", no "≈" (that version)  |
+| original cooked on 20.12. (351 kcal), version "Scharf" on 22.12. (410) | "410 kcal" (the version cooked last) |
+| version "Scharf" on 20.12. (410), original on 22.12. (351)             | "351 kcal"                         |
+| cooked, but the last cooking's record cannot be read (LK7)             | the estimate, with "≈"             |
+| a cook run of it is running now, the run counts 422 kcal, last cooking 699 | "699 kcal": the recipe's values, not the run's |
+| a cook run of it is running, never cooked, estimate 324                | "≈ 324 kcal"                       |
+Source for the two running rows: proposal 2026-12-23, user may object (the
+row showed the run's values before).
+And: before the first cooking the row shows the estimate even when the
+Vorrat holds foods of the same names; values from Vorrat items found by
+name never replace it (hard rule; proposal 2026-12-23 "bis zum Kochen keine
+über den Namen gefundenen Vorrat-Artikel").
+Must not: "Alles da", "N fehlen" or stock dots on a row (B6).
+
+### B40 – A recipe without any values shows no numbers and no 0
+(Renumbered 2026-12-26 from B13.)
+Source: proposal 2026-12-23, user may object ("Selbst nachsehen: Rezept ohne
+Schätzung"); Datenmodell (unknown stays empty, never 0).
+Given: "Pandan-Kuchen" was never cooked and has no estimate (the estimate
+failed or is still being made).
+When: its row shows.
+Then: it shows no kcal number and no macro numbers; nothing reads "0 kcal"
+or "F 0".
+And: the row keeps its name and its picture, and the list does not break.
+And: a value that the last cooking does not know shows no number, never "0";
+the other values of the line show as usual (e.g. kcal, K and E known, F not
+known: "F" shows no number).
+And: the row shows "kcal offen", the text the diary already shows for a
+plan without values (session notes 2026-12-23, "Rezept ohne Schätzung
+(„kcal offen“)"; proposal 2026-12-23, user may object); this package adds
+no new text for it.
+Changed 2026-12-24 (proposal 2026-12-24, user may object): "kcal offen"
+shows also while the estimate is being made, with no spinner; a single
+unknown macro is left out of the line, letter and all (e.g. "351 kcal" K
+17 E 22, no "F").
+Changed 2026-12-24 (User 2026-12-24 (kcal); kcal bar L2): when the kcal are
+unknown, the picture has no kcal bar, and "kcal offen" stands in the line
+under the name, before the macros that are known. When the kcal are known
+and a macro is not, the bar shows the kcal and the line leaves the macro
+out. The same holds for a card of the row (B27).
+| Recipe                                   | kcal bar     | Line under the name |
+| ---------------------------------------- | ------------ | ------------------- |
+| no values at all                         | none         | "kcal offen"        |
+| estimate being made                      | none         | "kcal offen"        |
+| last cooking without kcal, K 17, E 22    | none         | "kcal offen" K 17 E 22 |
+| 351 kcal, no fat, K 17, E 22             | "351 kcal"   | K 17 E 22           |
+
+### B41 – The list starts sorted "Zuletzt gekocht"
+(Renumbered 2026-12-26 from B14.)
+Source: issue #988 (sort "zuletzt gekocht"); User 2026-11-17 (#988); mock 8B
+(the sort button reads "Zuletzt gekocht"); proposal 2026-12-23, user may
+object (start sort, never cooked below, newest first among them).
+Changed against mock 1A, which read "Neueste zuerst"; mock 8B is later.
+Changed 2026-12-24 (proposal 2026-12-24, user may object): the start order
+stays "Zuletzt gekocht" also with the row "Zuletzt gekocht" above (B28);
+favourites no longer stand on top (B44), so the table holds in every case.
+Given: today is 2026-12-23; the Kochbuch holds, none of them a favourite or
+all of them (it makes no difference):
+| Recipe       | Last cooked (any version)  | Added to the Kochbuch |
+| ------------ | -------------------------- | --------------------- |
+| Shakshuka    | 2026-12-22, 18:40          | 2026-11-01            |
+| Linsensuppe  | 2026-12-10                 | 2026-12-01            |
+| Koshari      | never                      | 2026-12-20            |
+| Overnight Oats | never                    | 2026-11-15            |
+| Ofengemüse   | 2026-12-22, 12:15, version "Scharf"; original 2026-11-30 | 2026-10-01 |
+When: I open the Kochbuch the first time after this change.
+Then: the sort button reads "Zuletzt gekocht", and the rows stand in this
+order: Shakshuka, Ofengemüse (its version counts), Linsensuppe, Koshari,
+Overnight Oats.
+And: a recipe whose last cooking cannot be read (LK7) counts as never cooked
+here.
+And: a recipe deleted and brought back with "Rückgängig" keeps its place.
+
+### B42 – The sort button offers four orders
+(Renumbered 2026-12-26 from B15.)
+Source: proposal 2026-12-23, user may object (the session's list of sorts:
+"Zuletzt gekocht", "Neueste zuerst", A–Z, kcal; no single macros, no "alles
+im Vorrat", no search in the Kochbuch); the labels "A–Z" and "Wenigste kcal
+zuerst" and the ties: proposal 2026-12-23, user may object.
+When: I tap the sort button.
+Then: a menu offers, in this order: "Zuletzt gekocht", "Neueste zuerst",
+"A–Z", "Wenigste kcal zuerst". The chosen one is marked.
+| Order                  | Rows stand by                                                    | Ties and gaps                                              |
+| ---------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------- |
+| Zuletzt gekocht        | B41                                                              | B41                                                        |
+| Neueste zuerst         | the day it came into the Kochbuch, newest first                  | equal: A–Z                                                 |
+| A–Z                    | name, ignoring case; "Ä" with "A", "Ö" with "O", "Ü" with "U"    | —                                                          |
+| Wenigste kcal zuerst   | the kcal per portion its row shows (B39), lowest first           | equal: A–Z; a recipe without kcal (B40) stands last        |
+Example for "Wenigste kcal zuerst": Overnight Oats ≈ 403, Shakshuka 351
+(cooked), Linsensuppe ≈ 466, Pandan-Kuchen (no values) → Shakshuka,
+Overnight Oats, Linsensuppe, Pandan-Kuchen.
+Must not: a sort by a single macro, a sort "alles im Vorrat", or a search
+field on the Kochbuch page.
+
+### B43 – The chosen order is remembered on this phone
+(Renumbered 2026-12-26 from B16.)
+Source: proposal 2026-12-23 ("die Wahl wird gemerkt"; on this phone: proposal
+2026-12-23, user may object).
+Given: I chose "A–Z".
+When: I leave the Kochbuch, close the app and open it again.
+Then: the Kochbuch is sorted "A–Z" and the button reads "A–Z".
+And: another member of my household keeps their own order.
+
+### B44 – A favourite shows a filled heart in its row and stays in its place
+(Renumbered 2026-12-26 from B17.)
+Source: User 2026-12-24 (Favorit); mock 12F (a heart at the right end of
+every row, filled for a favourite, an outline for the others); proposal
+2026-12-24, user may object (favourites no longer stand on top; the heart
+takes the place of the pin, with the same stored mark).
+Changed 2026-12-24: before, pinned recipes stood on top of the list with a
+small pin (User 2026-12-23 (8), mock 8B). The heart replaces pinning.
+Given: "Hähnchen-Spaghetti" and "Overnight Oats" are favourites; the others
+are not.
+When: the list shows in any of the four orders.
+Then: every row has a heart at its right end: filled in the text colour for
+the two favourites, an outline in the quiet text colour for the others.
+And: the two favourites stand in their place of the chosen order (B41,
+B42), like every other recipe.
+| Order                | Favourites stand            |
+| -------------------- | --------------------------- |
+| Zuletzt gekocht      | by their last cooking (B41) |
+| Neueste zuerst       | by the day they came in     |
+| A–Z                  | by name                     |
+| Wenigste kcal zuerst | by their kcal               |
+And: no pin shows anywhere, and no heading such as "Angepinnt" or
+"Favoriten" stands in the list.
+And: a recipe that was pinned before this change is a favourite: its heart
+is filled, and it has a card under "Favoriten" (B29).
+
+### B45 – The heart marks and unmarks at once, in the row and on the recipe page
+(Renumbered 2026-12-26 from B18.)
+Source: User 2026-12-24 (Favorit); mock 12F; proposal 2026-12-24, user may
+object (a tap marks or unmarks at once, without a question; "Anpinnen" and
+"Abpinnen" leave the menu of the recipe page); user 2026-12-25 ("nimm a bei
+tafel 6", "versteck bearbeiten im hamburger menü und schieb planen nach
+rechts": the heart on the photo of the recipe page, R9).
+Changed 2026-12-24: before, "Anpinnen" and "Abpinnen" stood in the menu of
+"⋮" on the recipe page (mock 8B).
+Changed 2026-12-26: on the recipe page the heart stands on the photo (R8,
+R9), no longer in a separate top bar between "Bearbeiten" and "⋮".
+| Where I tap the heart                             | Before  | After, at once                                              |
+| ------------------------------------------------- | ------- | ----------------------------------------------------------- |
+| the row of "Overnight Oats"                       | outline | filled; "Overnight Oats" has a card under "Favoriten"       |
+| the row of "Overnight Oats"                       | filled  | outline; its card leaves "Favoriten"                        |
+| the photo of the recipe page "Overnight Oats" (R9) | outline | filled; back in the Kochbuch its row's heart is filled      |
+| the photo of the recipe page "Overnight Oats" (R9) | filled  | outline; back in the Kochbuch its row's heart is an outline |
+And: no question, no sheet and no message shows; the recipe page does not
+open when I tap the heart in a row; the row does not move in the list.
+And: where the heart stands on the recipe page is R8 and R9; the page of a
+Vorlage has no heart.
+And: the menu "⋯" of the recipe page holds no "Anpinnen" or "Abpinnen"; its
+entries are R8's.
+And: marking changes nothing else of the recipe (name, photo, values,
+versions); editing the recipe, saving a version, cooking it, or removing it
+and bringing it back with "Rückgängig" keeps the mark.
+When: the mark cannot be saved (the server refuses it).
+Then: the heart goes back to what it was, and the message "Wir konnten den
+Favoriten nicht speichern. Versuch es noch einmal." shows (proposal
+2026-12-25, user may object: review finding 2026-12-25, the message names
+the failed action, architecture errors.md).
+Changed 2026-12-25: before, the message was "Das hat nicht geklappt. Bitte
+versuch es noch einmal.", the text the pin showed.
+
+### B46 – A favourite holds for the whole household
+(Renumbered 2026-12-26 from B19.)
+Source: User 2026-12-23 (9) ("Für alle gemeinsam"), kept for the heart;
+issue #988 (comment 2026-12-23); session decisions 2026-12-24 (marking
+works offline; an older app version that saves the recipe anew loses the
+mark, accepted); proposal 2026-12-24, user may object (same stored mark as
+the pin).
+Changed 2026-12-24: the pin became the heart; what held for the pin holds
+for the heart.
+Given: my partner and I share a household; I tap the heart of
+"Linsensuppe".
+When: my partner opens the Kochbuch on their phone.
+Then: "Linsensuppe" has a filled heart and a card under "Favoriten" for them
+too.
+When: my partner taps the heart again.
+Then: on my phone its heart is an outline and its card leaves "Favoriten".
+| Situation                                                 | Result                                                                  |
+| --------------------------------------------------------- | ----------------------------------------------------------------------- |
+| I tap the heart without network                           | filled at once on my phone; the partner sees it once my phone is online |
+| a partner with an older app version looks at the Kochbuch | "Linsensuppe" stands on top there with a pin, as that version shows marks |
+| a partner with an older app version saves the recipe anew | the mark can be lost (accepted)                                         |
+| I mark it offline while my partner renames it             | the rename can be lost (accepted, very rare)                            |
+Phone only: what only the second account sees.
+
+### B47 – An empty Kochbuch still works
+(Renumbered 2026-12-26 from B20.)
+Source: proposal 2026-12-23, user may object ("Selbst nachsehen: leeres
+Kochbuch"); changed 2026-12-24 for the page of B24 (proposal 2026-12-24,
+user may object: a new user without any recipe keeps today's empty text).
+Given: the Kochbuch holds no recipe.
+When: I open the tab Kochbuch.
+Then: the header (B10), "Läuft" when a run exists (L1, L3), "Frei kochen",
+the three switch buttons with the row (B26), and the button "Rezept" (B4)
+show as usual; "Zuletzt gekocht" and "Favoriten" show their empty line
+(B31), "Vorlagen" its tile "Neue Vorlage" and the Vorlagen (B30).
+And: no heading "Alle Rezepte", no recipe row, no heart, and no sort button
+show; no error and no loading view stays on the page; "Rezept" can be
+tapped.
+And: where the list would stand, the page shows the text it shows today for
+an empty Kochbuch ("Noch keine Rezepte. Fotografier eins ab, füg es ein,
+tipp es oder nimm einen Link."); the button "Rezept" at the bottom right
+stays.
+When: I save the first recipe.
+Then: it shows as a row under "Alle Rezepte", and the sort button appears.
+Changed 2026-12-24: before, the strip of B1 showed, and the first recipe
+stood under "Rezepte".
+
+### B48 – Large text up to 2.0 keeps names and values whole
+(Renumbered 2026-12-26 from B21.)
+Source: B7; proposal 2026-12-23, user may object ("Schriftgröße 2,0"); User
+2026-12-23 macro order; kcal bar L5.
+Given: the phone's text size is 2.0.
+When: the Kochbuch list shows "Ägyptisches Koshari mit Linsen und
+Röstzwiebeln" with "≈ 733 kcal" F 13 K 128 E 26.
+Then: the name shows in full over several lines, with no "…".
+And: the line F, K, E breaks only between its groups (B7); no number is cut
+and no number stands apart from its letter.
+And: "≈ 733 kcal" stands whole on one line in the kcal bar (L5).
+And: the heading "Alle Rezepte", the sort button text and the header button
+"Utensilien" show whole; the heart can still be tapped.
+Changed 2026-12-24: the kcal moved from the line to the bar (B25). The new
+parts of the page at 2.0: B35.
+Phone only: how the rows look at 2.0, light and dark.
+
+### B24 – The Kochbuch page from top to bottom
+Source: mock 12F (both columns); User 2026-12-24 (F), (Rubrik),
+(scrollbar), (quer), (Vorlagen), (Favorit); proposal 2026-12-24, user may
+object (the page starts with "Zuletzt gekocht" chosen, B32).
+Given: a run is running; the Kochbuch holds recipes and Vorlagen.
+When: I open the tab Kochbuch.
+Then: the page shows, from top to bottom:
+| Place | What stands there                                                                      |
+| ----- | -------------------------------------------------------------------------------------- |
+| 1     | the header with "Utensilien" (B10)                                                     |
+| 2     | "Läuft" with its cards, as built (L1, B50)                                             |
+| 3     | the button "Frei kochen" with a microphone, alone in its line (B2)                     |
+| 4     | three switch buttons "Zuletzt gekocht", "Favoriten", "Vorlagen", in this order, one chosen (B26) |
+| 5     | one row of wide cards for the chosen button, scrolling sideways (B27–B30, B33)         |
+| 6     | the heading "Alle Rezepte" with the sort button (B38, B41)                             |
+| 7     | the rows of all recipes, each with a heart at its right end (B38, B44)                 |
+And: no heading "Ohne Rezept", "Zuletzt gekocht", "Favoriten" or "Vorlagen"
+stands above the row; the switch buttons name it.
+And: the bottom-right button "Rezept" (B4) stays.
+Must not: the strip of tiles "Frei kochen", "Neue Vorlage" and the
+Vorlagen (B1, retired); two or three rows of cards at the same time (board
+12 G, not chosen); tabs "Rezepte" and "Vorlagen" (board 12 H, not chosen).
+Phone only: light and dark look of the whole page.
+
+### B25 – Rows and cards show the kcal of one portion in the picture
+Source: User 2026-12-24 (kcal) ("kcal soll bei allen rezepten im bild stehen
+für eine portion"); mock 12F (rows: piece 68 wide, picture 44, bar 20,
+corners 12, kcal text about 11.5 sp; cards: piece 100 wide, picture 82, bar
+24, kcal text about 13 sp, the card's round frame gives the outer corners);
+kcal bar L1–L7; B39, B40; proposal 2026-12-24, user may object (one width
+per row of cards and per list, L6, at least the mock's width).
+Every row of "Alle Rezepte" and every card of the row (B27) shows its
+picture (BI1; for a Vorlage the picture its tile showed before) as the kcal
+bar piece, with the kcal of one portion in the bar.
+| Recipe or Vorlage                               | Text in the bar  |
+| ----------------------------------------------- | ---------------- |
+| never cooked, estimate 324 kcal                 | "≈ 324 kcal"     |
+| cooked, last cooking 351 kcal per portion       | "351 kcal"       |
+| version "Scharf" cooked last with 410 kcal      | "410 kcal"       |
+| last cooking 3480 kcal per portion              | "3.480 kcal"     |
+| no kcal known (B40)                             | no bar (L2); "kcal offen" stays in the line under the name |
+| a Vorlage with 412 kcal                         | "412 kcal"       |
+| a Vorlage without kcal                          | no bar (L2)      |
+| Use             | Width                                          | Picture | Bar | Corners                                  |
+| --------------- | ---------------------------------------------- | ------- | --- | ---------------------------------------- |
+| row of the list | one width for the whole list (L6), at least 68 | 44      | 20  | 12                                       |
+| card of the row | one width for the whole row (L6), at least 100 | 82      | 24  | none of its own; the card's frame rounds the outer left corners |
+And: the line under the name shows F, K, E without any kcal text (B39).
+And: a row or card without a bar keeps the height of one with a bar (L2), so
+the list and the row do not jump.
+Must not: the kcal text in the line under the name as well; a bar with "0
+kcal" or "– kcal".
+Phone only: how the bar looks over photos in light and dark.
+
+### B26 – Three switch buttons choose the row
+Source: mock 12F (three buttons in one line; the chosen one filled in the
+text colour with the background colour as its text, the others on the calm
+surface); User 2026-12-24 (F); proposal 2026-12-24, user may object (one is
+always chosen; tapping the chosen one again changes nothing).
+Given: the Kochbuch page, "Zuletzt gekocht" chosen.
+| I tap                   | Chosen afterwards | The row shows                         |
+| ----------------------- | ----------------- | ------------------------------------- |
+| "Favoriten"             | "Favoriten"       | the favourites (B29)                  |
+| "Vorlagen"              | "Vorlagen"        | "Neue Vorlage" and the Vorlagen (B30) |
+| "Zuletzt gekocht"       | "Zuletzt gekocht" | the recipes cooked last (B28)         |
+| the chosen button again | the same          | the same row, unchanged               |
+And: exactly one button is chosen at any time.
+And: the list "Alle Rezepte" below does not change when I switch, neither
+its order nor its content.
+
+### B27 – A card in the row
+Source: mock 12F (card "quer": 264 wide, a 1-px frame in the rule colour,
+corners 16, the card surface; the picture at the left, the name and F, K, E
+at the right; the next card peeks in at the right edge); User 2026-12-24
+(quer), (kcal); B7 (whole names of recipe cards, User 2026-12-17); User
+2026-12-19 "Max. 3 Zeilen" (Vorlage names in a sideways row, kept for the
+Vorlage cards by the coordinator 2026-12-24); proposal 2026-12-24, user may
+object (the cards of one row are as high as the highest).
+Given: "Zuletzt gekocht" chosen with "Shakshuka" (351 kcal, F 22 K 17 E 22)
+and three more recipes.
+When: the row shows.
+Then: each card is framed; at its left the picture with its kcal bar
+(B25); at its right the name and at the bottom F, K, E in the fixed
+colours, on the numbers only (B39, B40).
+| Card                                    | Name                                                       |
+| --------------------------------------- | ---------------------------------------------------------- |
+| a recipe in "Zuletzt gekocht" or "Favoriten" | in full, over as many lines as it needs, never "…" (B7; B8 for long words) |
+| a Vorlage in "Vorlagen"                 | at most 3 lines, a longer name ends with "…" on the third line (B30) |
+And: the first card starts at the page's left margin, and the start of the
+next card shows at the right edge of the screen.
+And: the cards of one row are all as high as the highest; a long recipe
+name makes the cards of its row taller.
+And: a card has no heart (mock 12F).
+Must not: "Alles da", "N fehlen" or stock dots on a card (B6).
+Phone only: how the cards look in light and dark.
+
+### B28 – "Zuletzt gekocht" holds the ten recipes cooked last
+Source: User 2026-12-24 (Rubrik), (scrollbar), (quer); B41 (the last
+cooking of any version counts, for the household); LK1 (which cookings
+record a last cooking); proposal 2026-12-24, user may object (at most ten,
+newest first, each recipe once, never a Vorlage; equal times A–Z).
+The row holds the recipes that have a last cooking (any version, cooked by
+anyone in the household), newest cooking first, each recipe once, at most
+ten. A recipe never cooked has no card here.
+Example: the Kochbuch of B41. The row shows Shakshuka (22.12., 18:40),
+Ofengemüse (22.12., 12:15, version "Scharf"), Linsensuppe; not Koshari and
+not Overnight Oats.
+| The Kochbuch holds                                | The row shows                                    |
+| ------------------------------------------------- | ------------------------------------------------ |
+| 12 cooked recipes                                 | the 10 cooked last; the other 2 only in the list |
+| 1 cooked recipe                                   | that one card                                    |
+| "Linsensuppe" cooked as original and as "Scharf"  | one card "Linsensuppe", with the values of the version cooked last (B39) |
+| two recipes cooked at the same minute             | both, A–Z among themselves                       |
+| no cooked recipe                                  | the empty line (B31)                             |
+It holds for every way a last cooking comes to exist or goes:
+| What happened                                                  | In the row afterwards                                  |
+| -------------------------------------------------------------- | ------------------------------------------------------ |
+| I cook "Linsensuppe" (original) to "Fertig"                    | "Linsensuppe" first                                    |
+| I cook its version "Scharf" to "Fertig"                        | "Linsensuppe" first, once                              |
+| I cook "Linsensuppe" with "Wie letztes Mal" to "Fertig"        | "Linsensuppe" first                                    |
+| my partner cooks "Koshari" to "Fertig" on their phone          | "Koshari" first on my phone too                        |
+| I tap "Fertig" without network                                 | the recipe first on my phone at once                   |
+| "Frei kochen" with "Ins Kochbuch" to "Fertig"                  | the new recipe first                                   |
+| "Frei kochen" without "Ins Kochbuch"                           | no change                                              |
+| the "Gekocht" page saved with "Ins Kochbuch"                   | the new recipe first                                   |
+| the "Gekocht" page saved without "Ins Kochbuch"                | no change                                              |
+| a Vorlage cooked or eaten                                      | no change; a Vorlage never stands here                 |
+| a cook run discarded, never "Fertig"                           | no change                                              |
+| "Fertig" in an older app version                               | no change (no last cooking, LK1)                       |
+| the server refuses the last cooking (LK5)                      | once that is known, the recipe stands where its earlier last cooking puts it, or leaves the row |
+| the cooked meal shared anew ("Anders teilen") after "Fertig"   | no change of place                                     |
+| the cooked meal discarded from the Vorrat (LK8)                | no change                                              |
+| a recipe's last cooking cannot be read (LK7)                   | the recipe has no card here                            |
+| a recipe removed (D1)                                          | its card leaves the row; the next cooked recipe moves up |
+| a removed recipe brought back with "Rückgängig" (LK9)          | its card is back in its place                          |
+And: when a recipe comes first, the row shows its start, so the new first
+card is in view, whether I come back from the cooking or the row changes
+while I look at it (proposal 2026-12-24, user may object).
+
+### B29 – "Favoriten" holds all favourites, A–Z
+Source: User 2026-12-24 (Favorit) ("eine favoriten rubrik"); proposal
+2026-12-24, user may object (all favourites, A–Z as in B42, no limit).
+Given: the favourites "Shakshuka", "Hähnchen-Spaghetti mit Zitrone",
+"Overnight Oats", "Ofengemüse mit Feta", "Äpfel im Schlafrock".
+When: I choose "Favoriten".
+Then: the row shows the five as cards (B27) in this order: Äpfel im
+Schlafrock, Hähnchen-Spaghetti mit Zitrone, Ofengemüse mit Feta, Overnight
+Oats, Shakshuka (A–Z of B42).
+And: a recipe marked or unmarked (B45, B46) joins or leaves the row at
+once; a favourite removed from the Kochbuch leaves it, "Rückgängig" brings
+it back.
+And: no Vorlage stands here.
+| Favourites | The row shows        |
+| ---------- | -------------------- |
+| none       | the empty line (B31) |
+| 1          | one card             |
+| 25         | all 25, A–Z          |
+
+### B30 – "Vorlagen" starts with "Neue Vorlage", then the Vorlagen
+Source: User 2026-12-24 (Vorlagen); mock 12F "Vorlagen gewählt" (first a
+square tile with a dashed frame, a plus and "Neue Vorlage", then the
+Vorlagen as cards); proposal 2026-12-24, user may object (the tile does
+what the tile "Neue Vorlage" did; the Vorlagen in the order the strip
+showed them; tap and long press as on the Vorlage tile before).
+Given: the Vorlagen "Porridge" (412 kcal, F 11 K 62 E 15) and "Käsebrot".
+When: I choose "Vorlagen".
+Then: the row starts with the tile "Neue Vorlage" (a plus and the words
+"Neue Vorlage", no line under them), followed by "Porridge" and "Käsebrot"
+as cards (B27), in the order the strip of B1 showed them; "Porridge" shows
+the picture its tile showed before, "412 kcal" in the bar and F 11 K 62
+E 15 in the line.
+| I do                         | What happens                                                    |
+| ---------------------------- | --------------------------------------------------------------- |
+| tap "Neue Vorlage"           | the same as the tile "Neue Vorlage" before: the Vorrat opens to pick foods |
+| tap the card "Porridge"      | the Vorlage opens, as its tile did before                       |
+| long press on "Porridge"     | the menu "Planen" and "Entfernen", as on its tile before (D1, P4) |
+| long press on "Neue Vorlage" | nothing                                                         |
+And: without any Vorlage the row shows only the tile "Neue Vorlage"; no
+empty line.
+And: a Vorlage name wraps at word boundaries over at most 3 lines; a longer
+name ends with "…" on the third line, and a screen reader reads the full
+name (User 2026-12-19 "Max. 3 Zeilen", carried over from B9, retired).
+Example: "Haferflocken mit Skyr, Blaubeeren, Walnüssen und einem Löffel
+Honig" shows its first 3 lines and ends with "…"; "Porridge" shows whole,
+with no "…".
+Must not: "Neue Vorlage" anywhere else on the page.
+
+### B31 – An empty row shows one quiet line at the height of a card
+Source: proposal 2026-12-24, user may object (a line in the voice "wir", at
+the height of a card, so nothing jumps when I switch; the texts).
+| Chosen          | No cards because   | The row shows instead                                            |
+| --------------- | ------------------ | ---------------------------------------------------------------- |
+| Zuletzt gekocht | nothing cooked yet | "Was du kochst, zeigen wir dir hier." (en "We show what you cook here.") |
+| Favoriten       | no favourite       | "Tipp bei einem Rezept auf das Herz, dann zeigen wir es dir hier." (en "Tap the heart on a recipe and we show it here.") |
+| Vorlagen        | —                  | never empty: the tile "Neue Vorlage" (B30)                        |
+And: the line stands in the quiet text colour at the left margin, in a
+space as high as a card, so the heading "Alle Rezepte" stays in its place
+when I switch.
+And: the line is no button; tapping it does nothing.
+
+### B32 – The page starts with "Zuletzt gekocht"; the choice is kept
+Source: proposal 2026-12-24, user may object (start with "Zuletzt gekocht";
+kept while the app runs and remembered on this phone like the sort order,
+B43).
+| Situation                                                         | Chosen when the Kochbuch shows         |
+| ----------------------------------------------------------------- | -------------------------------------- |
+| the first time after this change                                  | "Zuletzt gekocht"                      |
+| I chose "Vorlagen", went to another tab and came back             | "Vorlagen"                             |
+| I chose "Favoriten", closed the app and opened it again           | "Favoriten"                            |
+| I chose "Favoriten"; my partner opens the Kochbuch on their phone | their own choice                       |
+| "Favoriten" chosen and no favourite left                          | "Favoriten", with its empty line (B31) |
+And: coming back to the Kochbuch puts the page at its top (LB1); the chosen
+button stays.
+
+### B33 – The row scrolls sideways on its own
+Source: User 2026-12-24 (scrollbar); proposal 2026-12-24, user may object
+(switching shows the start; the row never moves the page or switches).
+Given: "Zuletzt gekocht" with eight cards.
+When: I swipe the row to the left.
+Then: the cards move sideways and the later cards come into view; the page
+does not scroll up or down, and the chosen button stays.
+When: I swipe the row past its last card.
+Then: the row stops at its last card; no other button becomes chosen.
+When: I switch to "Favoriten" and back to "Zuletzt gekocht".
+Then: each row shows its start, the first card at the left margin.
+When: I scroll the page up or down with a finger on the row.
+Then: the page scrolls as usual.
+
+### B34 – Tap and long press on a recipe card act as on its row
+Source: proposal 2026-12-24, user may object (a card does what the row
+does).
+| I do on a card in "Zuletzt gekocht" or "Favoriten" | What happens                                          |
+| -------------------------------------------------- | ----------------------------------------------------- |
+| tap on "Shakshuka"                                 | the recipe page of "Shakshuka" opens, as from its row |
+| long press on "Shakshuka"                          | the menu "Planen" and "Entfernen", as on its row (D1, P4) |
+| long press on "Pandan-Kuchen" (no values, P3)      | the menu, with "Planen" that cannot be chosen         |
+And: the screen reader offers "Planen" and "Entfernen" as actions of the
+card, as for a row.
+
+### B35 – Screen reader, touch areas and large text on the new parts
+Source: look rules (`architecture/widgets-and-ui.md`: labels, touch areas,
+large text); kcal bar L5, L7; B48; proposal 2026-12-24, user may object.
+Changed 2026-12-26: the heart and "Planen" of the recipe page stand on its
+photo (R8–R10); what a screen reader reads there, their touch areas and
+how the head looks at 2.0 is R13, no longer a row here.
+| Part                          | Screen reader reads                                          | Touch area                          |
+| ----------------------------- | ------------------------------------------------------------ | ----------------------------------- |
+| a switch button               | its word and whether it is chosen ("Favoriten", chosen / not chosen) | at least 48 dp high          |
+| the heart of a row            | "Favorit" and its state (on / off), as a switch              | at least 48 × 48 dp                 |
+| the heart and "Planen" on the recipe page | R13                                              | R13                                 |
+| a recipe card                 | its name, its kcal ("351 kcal" or "≈ 324 kcal") once, F, K, E | the whole card                     |
+| a recipe row                  | its name, its kcal once, F, K, E; the heart on its own       | the whole row                       |
+| a Vorlage card                | its full name, also when cut to 3 lines (B30), its kcal once, F, K, E | the whole card |
+| the tile "Neue Vorlage"       | "Neue Vorlage", as a button                                  | the whole tile, at least 48 × 48 dp |
+| the button "Frei kochen"      | "Frei kochen", as a button                                   | at least 48 dp high                 |
+Given: the phone's text size is 2.0.
+Then: the three switch buttons show their whole words; when they do not fit
+in one line, they wrap onto a second line; none is cut, none shows "…".
+And: the cards grow in height; recipe names show in full, Vorlage names
+in at most 3 lines with "…" (B30), F, K, E break only
+between their groups (B7), the bar text stays whole on one line (L5).
+And: the empty lines of B31 show whole over several lines.
+And: nothing on the page is cut off or overflows.
+Phone only: how the page looks at 2.0, light and dark.
+
+### B36 (Look) – The picture of a card is as high as its card
+B36 (Look): On every card of the row (B27), recipe and Vorlage alike, the
+picture at the left reaches from the card's top edge to its bottom edge, at
+least 100 wide, one width per row (B25), also when the texts make the card higher than 106 (long names, large
+text), so no empty strip in the card colour stays under it. It is never lower
+than 106, and it never makes a card higher by itself. An icon picture keeps
+its icons centred in the surface; a photo covers it. On a picture higher than
+wide the icons keep the same margin to the side edges. Source: finding in the
+render of 2026-12-25 and mock 12F (the picture reaches from the top to the
+bottom edge of the card); proposal 2026-12-25, user may object.
+
+### B37 (Look) – Large text on a narrow phone keeps names readable
+B37 (Look): At large text on a narrow phone (320 wide, text size 2.0) a long
+recipe name in a row of "Alle Rezepte" and on a card breaks only between words
+or at a syllable with its hyphen, never into single letters. The kcal picture
+gets no wider than the name's room allows, and the bar text scales down inside
+it, whole on one line. At text size 1.0, and on 360 and 390 wide, nothing
+looks different. Source: finding of the review of 2026-12-25; proposal
+2026-12-25, user may object.
+
+## Kopf der Rezeptseite (#1043)
+
+Changed 2026-12-26 (merge with #1028 on master): the head of the recipe page
+is the one of R8 (user 2026-12-25, "nimm a bei tafel 6", "der planen knopf
+fehlt aber", "versteck bearbeiten im hamburger menü und schieb planen nach
+rechts"; board 6 column A): on the photo "Zurück" at the left and at the
+right the heart (R9), "Planen" (R10), "⋯"; "Bearbeiten" and "Entfernen" in
+"⋯"; the name and the source on the photo (B16); the strip with kcal, F,
+KH, E under it (R3). It replaces this package's separate top bar of
+2026-12-23 and 2026-12-24 (mock 3A; User 2026-12-23 (4) "Oben"). Dropped
+with it, never on master, their numbers went to #1028's head criteria:
+- the old R8 "The top bar holds "Planen" and "Bearbeiten" with their words,
+  and "⋮"": its parts are now R8, R9, R10; "Bearbeiten" locked while a
+  cooking runs is gone, F16 holds instead; the line "the top bar stays in
+  place while the page scrolls" has no source any more and is gone;
+- the old R9 "Photo first, then the source and the name": the name and the
+  source stand on the photo (R8, B16), no longer under it;
+- the old R10 "Large text moves the two buttons to a second row": R13.
+What the page shows below the photo, when "Bearbeiten" may be used, the
+source on the photo and the word "Entfernen" are #1028's (R3, R8, F1, F16,
+B16, D1); this section does not restate them.
+
+### R11 – Name and photo are the same for every version
+Source: User 2026-12-23 versions ("ohne kopie änderbar. gilt für alle
+versionen"). F8 says the same for name and photo; R11 adds that the recipe
+picture of BI1 (also an AI picture or the four ingredients) is the same for
+every Fassung (changed 2026-12-26).
+Given: "Shakshuka" with the versions "Original" and "Scharf".
+When: I switch between the versions on its page.
+Then: the name and the picture stay the same.
+When: I change the name to "Shakshuka mit Feta" or give it a new photo via
+"Bearbeiten" while "Scharf" is selected.
+Then: "Original" and "Scharf" both show the new name and the new photo, and
+no copy of the recipe comes to exist.
+
+### R13 – Name and buttons stay readable and whole on every recipe picture
+Source: user 2026-12-25 (board 6 column A: "Zurück", the heart, "Planen"
+with its calendar icon and word, and "⋯" on the photo, each on its own dark
+rounded backing, the name at the bottom of the photo over a dark fade);
+BI1 (the head shows the recipe picture: own photo, AI picture, the four
+heaviest ingredients, or the letter); B16 (name and source: contrast at
+least 4.5 : 1); look rules (`architecture/widgets-and-ui.md`: labels, touch
+areas, large text). The labels "Zurück", "Favorit", "Mehr": board 6 column A.
+What gives way at large text on a narrow phone: proposal 2026-12-26, user
+may object (the word "Planen" stays; the buttons wrap and the head grows,
+nothing shrinks or hides). The 4.5 : 1 for the buttons: proposal
+2026-12-26, user may object (B16's value, extended to the buttons).
+Given: the recipe page in the light and in the dark design, once for each
+picture of BI1:
+| Picture behind the head                                     |
+| ----------------------------------------------------------- |
+| an own photo, light (e.g. a white plate)                    |
+| an own photo, dark                                          |
+| an own photo, busy (many colours and edges)                 |
+| an AI picture                                               |
+| no picture: the four heaviest ingredients (BI2) in one row in the band above the name, on the plain dark surface (R8) |
+| no picture, no lines: the letter of the name in that band (R8) |
+| a photo that cannot be loaded: the plain dark surface (R8)  |
+Changed 2026-12-27 (proposal 2026-12-27, user may object; R8): the rows
+"the four heaviest ingredients, drawn icons on tiles" and "the letter of
+the name" behind the head now stand in a band above the name; the row of
+a photo that cannot be loaded is new.
+Then: "Zurück", the heart, the icon and the word of "Planen", and "⋯" each
+have a contrast of at least 4.5 : 1 to what stands directly behind them,
+measured as B16 measures name and source; name and source keep B16.
+And: a screen reader reads, from left to right: "Zurück", "Favorit" with
+its state (on / off), "Planen", "Mehr"; "Planen" reads as not available
+while it is locked (P3).
+And: each of the four has a touch area of at least 48 × 48 dp.
+Given: a phone 320 dp wide, text size 2.0, the recipe "Ägyptisches Koshari
+mit Linsen und Röstzwiebeln", read in from a link.
+Then: "Planen" shows its whole word beside its icon, never "…" and never the
+icon alone.
+And: when the four buttons do not fit in one row, the three at the right
+move together, as one group, into a second row inside the photo, flush
+right, in the same order (heart, "Planen", "⋯"); "Zurück" stays alone in
+the first row at the top left.
+And: the name shows in full over as many lines as it needs (word breaks as
+B8), the source stays beside it (B16), and the photo grows in height so
+that no button, the name and the source ever overlap one another.
+And: nothing in the head is cut off or overflows; every button can still be
+tapped.
+And: at text size 1.0 on 360 dp wide the four buttons stand in one row, as
+board 6 column A.
+Must not: a button that shrinks its word or drops it to fit; a button that
+covers the name; the name cut with "…".
+Phone only: how the head looks on real photos and on the AI pictures, light
+and dark, also at 2.0.
+
+## Rezeptbild (#1043)
+
+### BI1 – Which picture a recipe shows
+Source: #989 (comment 2026-12-23: own or imported photo, then AI picture,
+then the four heaviest ingredients); User 2026-12-23 (2, 2b); mock 2A;
+proposal 2026-12-23, user may object (the first letter only for a recipe
+without lines).
+| Recipe has                                              | Picture shown                         |
+| ------------------------------------------------------- | ------------------------------------- |
+| an own photo, and an AI picture                         | the own photo                         |
+| an own photo, no AI picture                             | the own photo                         |
+| an AI picture, no own photo                             | the AI picture                        |
+| neither yet (being made, failed, or no network)         | the four heaviest ingredients (BI2)   |
+| neither, and no lines                                   | the letter of its name (theme B5), as today |
+And: the same picture shows in every place of BI3.
+And: in the head of the recipe page the four heaviest ingredients stand in
+one centred row, heaviest first at the left, in a band between the buttons
+and the source and name, and the letter stands in that same band; in every
+other place they stand as the 2 × 2 square of BI2. A photo that cannot be
+loaded shows in the head only the plain dark surface, no letter behind the
+name (R8). Source: proposal 2026-12-27, user may object (text over icons is
+hard to read).
+
+### BI2 – The four heaviest ingredients
+Source: User 2026-12-23 (2) ("4 zutaten mit dem meisten gewicht"); #989
+(body: "4 schwerste Zutaten"; with 1–3, only these; comment 2026-12-23: an
+ingredient without a photo shows its drawn icon from #967); hard rule (no
+Vorrat item by name); kochmodus K17 (lines without a weight have the
+recipe's estimated weight); proposal 2026-12-23, user may object (how a
+line without any weight and ties rank; 1 ml counts like 1 g).
+A line's weight is its amount in g or ml (kg and l counted as 1000), else
+the weight the recipe's estimate gave for it, else none.
+| Lines of the recipe                                                                                     | Picture shows, heaviest first             |
+| ------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| 500 g Hackfleisch, 1 Spitzkohl (estimate 800 g), 200 g Reis, 2 Karotten (estimate 150 g), 1 TL Salz (estimate 5 g) | Spitzkohl, Hackfleisch, Reis, Karotten |
+| 1 l Gemüsebrühe, 500 g Kartoffeln, 1 Zwiebel (estimate 80 g), 20 g Maggi, 1 Lorbeerblatt (no estimate)  | Gemüsebrühe, Kartoffeln, Zwiebel, Maggi   |
+| 200 g Reis, 200 g Nudeln, 100 g Linsen, 50 g Zwiebeln, 30 g Öl                                           | Reis, Nudeln, Linsen, Zwiebeln (equal weights: recipe order) |
+| 4 Eier (estimate 240 g), 400 g Tomaten, 1 Paprika (estimate 150 g)                                       | Tomaten, Eier, Paprika (three)            |
+| 1 Prise Salz (no estimate), 1 Ei (no estimate)                                                           | Salz, Ei (no weight: recipe order, after all lines with a weight) |
+Each ingredient shows the product photo of the Vorrat item the cook chose
+for this line himself (own assignment, R1); else the drawn icon of the line,
+as its row on the recipe page shows it (I1, in the order of core widgets G1:
+an own choice for this name in the household made with "Icon ändern" (G11,
+G12) first, then the stored icon, the icon of a same-named item, the
+server's answer); else the letter (theme B5, core widgets G1). Source for
+the order: #967 criteria (core widgets G1, G11, G12; cookbook_new I1).
+And: in the picture the heaviest ingredient stands first, top left
+(proposal 2026-12-23, user may object).
+And: an icon the user chose with "Icon ändern" counts for the four
+ingredients too: when I choose `kaese` for "Feta", the recipe picture shows
+`kaese` for "Feta" in every place of BI3.
+Must not: the photo of a Vorrat item that only matches the line by name (a
+same-named item's drawn icon is allowed, I1); a small amount (20 g Maggi)
+before a heavier line.
+Changed 2026-12-23 (rebase onto #967): "else the general symbol (Z5)" became
+"else the letter"; since #967 the drawing stands where the symbol stood
+(I1).
+
+### BI3 – The recipe shows the same picture everywhere
+Source: #989 ("Überall gleich": Vorrat, Tagebuch-Eintrag und Rezeptseite
+zeigen dasselbe Bild); mock 4 (the plan sheet and the planned diary row show
+the recipe's photo); finding 2026-12-16 in #989 (the diary showed only the
+pack photo of the minced meat); proposal 2026-12-23, user may object (a
+diary entry keeps the picture it was saved with).
+Given: "Hack-Spitzkohl-Pfanne mit Reis" without an own photo, with the AI
+picture.
+Then: the same picture shows in each of these places:
+| Place                                                                | Picture                      |
+| -------------------------------------------------------------------- | ---------------------------- |
+| its row in the Kochbuch (B38)                                        | the AI picture               |
+| its card in "Zuletzt gekocht" or "Favoriten" (B27)                   | the AI picture               |
+| the head of its recipe page, behind the name and the buttons (R8, R13) | the AI picture             |
+| its planned row in the diary                                         | the AI picture               |
+Changed 2026-12-24: the plan sheet shows no picture any more (P1, User
+2026-12-24 (Planen)); the card of B27 joined.
+| the cooked meal of its last cooking in the Vorrat                    | the AI picture               |
+| a diary entry of that cooked meal, saved after the picture came      | the AI picture               |
+And: a diary entry keeps the picture it was saved with: when I later give
+the recipe an own photo, that entry still shows the AI picture, while its
+row in the Kochbuch, its card, its recipe page and its planned row show the
+new photo (a plan always shows the recipe's current picture). An entry
+saved without any picture shows the recipe's current picture (diary AM5).
+Proposal 2026-12-27, user may object.
+And: "the same picture" means the same source; in the head of the recipe
+page the four heaviest ingredients stand in one row, elsewhere as 2 × 2
+(BI1).
+Must not: the pack photo of one ingredient (e.g. the minced meat) in place of
+the recipe picture.
+
+### BI4 – Every way a photo comes to the recipe makes it the recipe picture
+Source: #989 ("Fotofrage nach dem Kochen", "Foto beim Essen", "Foto an der
+Portion", "Im Editor ändern"); #987 ("Bilder bearbeiten"); User 2026-12-23
+versions (one photo for all versions); Datenmodell point 4 (a cooked meal
+finds its recipe only through the recipe's last cooking); proposal
+2026-12-23, user may object (a meal of an older cooking changes no recipe
+picture; old Rezeptidee pictures count as AI pictures).
+| Way                                                                 | Becomes the recipe picture | Counts as own photo |
+| ------------------------------------------------------------------- | -------------------------- | ------------------- |
+| "Foto dazu" on "Neues Rezept · 1 von 3" (T1)                         | yes                        | yes                 |
+| "Foto" on the edit page (E1)                                         | yes, replaces any picture  | yes                 |
+| a link import that brings a picture of the dish                      | yes                        | yes                 |
+| "Ja" on the photo question after cooking (FF1)                       | yes                        | yes                 |
+| the photo offer when the meal is logged (diary RF1)                  | yes                        | yes                 |
+| a photo given in the Vorrat to the cooked meal of its last cooking   | yes                        | yes                 |
+| a photo given to a cooked meal of an older cooking of the recipe     | no, the recipe keeps its picture | —             |
+| the picture a "Rezeptidee" brings when saved (when it failed: KI1)   | yes                        | no, AI picture      |
+| a Rezeptidee saved before this package, with its picture             | yes                        | no, AI picture      |
+| a recipe photo saved before this package by any other way            | yes                        | yes                 |
+| the AI picture of KI1                                                | yes, unless an own photo exists | no             |
+
+## KI-Bild (#1043)
+
+### KI1 – A recipe without an own photo gets an AI picture by itself, once
+Source: User 2026-12-23 (2b) ("Ja, von selbst", einmal je Rezept); #989
+(comment 2026-12-23); User 2026-12-23 versions (one AI picture per recipe,
+not per version); proposal 2026-12-23, user may object (when it starts).
+Given: a recipe comes to exist without an own photo and without an AI
+picture, by any way of Z1 except "Rezeptidee" (it brings its own).
+When: it is saved and the phone has network.
+Then: the app asks the AI for one picture, without my doing anything; until
+it arrives, the four ingredients show (BI2).
+When: the picture arrives.
+Then: the recipe shows it in every place of BI3, for every version.
+And: the AI is not asked again for this recipe afterwards: not when I open
+it, cook it, edit its name, lines or steps, add a version, or open the app
+again.
+And: a recipe that has an own photo is never sent to the AI for a picture.
+And: Vorlagen get no AI picture; they are not recipes and not part of this
+package (proposal 2026-12-23, user may object).
+And (proposal 2026-12-24, user may object): a Rezeptidee whose own picture
+failed has used one try (KI3) and gets an AI picture on a later day.
+And: when a phone with an older app version saves the recipe again and so
+loses what this version keeps at the recipe, still no second paid picture
+is made: the picture already made is found again and shown (proposal
+2026-12-23, user may object; how it is stored is left to the build).
+
+### KI2 – Two phones in the household make only one picture
+Source: orchestrator for the criteria 2026-12-23 ("je Rezept nur ein Bild,
+auch bei zwei gleichzeitig offenen Geräten im Haushalt"), on User
+2026-12-23 (2b) (once per recipe); proposal 2026-12-23, user may object (a
+phone first marks the recipe as taken, which needs network).
+Given: my partner and I have the app open at the same time; a new recipe
+without an own photo appears on both phones.
+When: both phones would start its AI picture.
+Then: the AI is asked once in all; the recipe gets one picture, and both
+phones show it.
+And: a phone without network asks nothing and marks nothing (KI6).
+
+### KI3 – A failed picture is not tried again and again
+Source: orchestrator for the criteria 2026-12-23 ("Fehlschläge nicht endlos
+wiederholen"); proposal 2026-12-23, user may object (three tries at most, at
+most one per day; a try that never ends counts after 10 minutes).
+| What happened                                                             | AI asked again?                      |
+| ------------------------------------------------------------------------- | ------------------------------------ |
+| the first try failed (an error from the AI)                               | yes, once, on a later day            |
+| the first and second try failed                                           | yes, once more, on a later day       |
+| three tries failed                                                        | never again                          |
+| a try failed, and I open the app again on the same day                    | no                                   |
+| a phone marked the recipe and then stopped (app closed during the call); 10 minutes passed | counts as one failed try |
+| the phone had no network, so nothing was asked (KI6)                      | not a try; asked once network is back |
+And: after a failure the four ingredients show (BI2); the recipe and the
+Kochbuch work as usual, and no error message interrupts me.
+And: failed tries still count after a phone with an older app version saved
+the recipe again (proposal 2026-12-23, user may object; how it is stored is
+left to the build).
+And (proposal 2026-12-24, user may object): "a later day" is a later
+calendar day of the phone, also after a try that hung (10-minute row); two
+failed tries in a row, of any recipes, stop the pictures of all recipes
+until the next day; an app below the minimum app version asks for no
+picture at all.
+
+### KI4 – Old recipes get their picture one after another
+Source: orchestrator for the criteria 2026-12-23 ("alte Rezepte nach und
+nach"); proposal 2026-12-23, user may object (one at a time, in the order
+of the Kochbuch list, while the app is open).
+Given: 30 recipes saved before this package, none with an own photo or an AI
+picture.
+When: I use the app with network.
+Then: the app asks the AI for their pictures one at a time, never two calls
+at once, starting with the first of them in the order the Kochbuch shows
+(B41–B44).
+And: each recipe gets at most one picture (KI1), and KI3 holds for each.
+And: the Kochbuch stays usable meanwhile; each row shows its picture as soon
+as it arrives.
+And: recipes with an own photo, and Rezeptideen with their picture, are
+skipped.
+And: a recipe saved while others wait takes its place in the order of the
+list (proposal 2026-12-24, user may object).
+
+### KI5 – An own photo always wins and is never overwritten
+Source: orchestrator for the criteria 2026-12-23 ("ein eigenes Foto gewinnt
+immer und wird nie überschrieben, auch wenn es während des Erzeugens
+dazukommt"); #989 (comment 2026-12-23: an own photo replaces the AI
+picture).
+| What happens                                                                 | Picture afterwards           |
+| ---------------------------------------------------------------------------- | ---------------------------- |
+| the recipe has an AI picture; I give it a photo via "Bearbeiten"             | my photo                     |
+| the AI picture is being made; meanwhile I give it a photo                    | my photo; the AI picture that arrives later is not shown and does not replace it |
+| the AI picture is being made; meanwhile my partner adds a photo on their phone | the partner's photo        |
+| the recipe has an own photo from a link import                               | the import photo; no AI picture is asked for |
+And: a recipe that got an own photo is never asked for a new AI picture.
+And (proposal 2026-12-24, user may object): when the own photo is removed
+later, the AI picture made before shows again, without asking the AI anew;
+a newer own photo also replaces the picture on the meals of the last
+cooking (BI3), even where another photo stood.
+
+### KI6 – Without network nothing is tried
+Source: proposal 2026-12-23, user may object (marking needs network, see
+KI2); #989 (comment 2026-12-23: the four ingredients show until the picture
+is there).
+Given: the phone has no network; a new recipe without an own photo is saved.
+When: the recipe shows.
+Then: it shows its four ingredients (BI2); no AI call is made and no try is
+counted.
+When: the network comes back while the app is open.
+Then: the AI picture is asked for as in KI1.
+And: Wi-Fi without internet counts as no network: no try is counted
+(proposal 2026-12-24, user may object).
+
+### KI7 – Only the recipe goes to the AI
+Source: orchestrator for the criteria 2026-12-23 ("an die KI geht nur das
+Rezept, nichts zur Person"; "Rezeptnamen können fremde Nutzernamen enthalten
+(„… von davidzeff“), die nicht in den Bildtext gehören"); hard rule (no word
+lists); coordinator 2026-12-23 (the name is not sent), proposal, user may
+object.
+Given: a recipe "Shakshuka von davidzeff" with its lines and steps.
+When: the app asks the AI for its picture.
+Then: the request holds only what the dish is (its lines and its steps) and
+nothing about me or my household: no user name, e-mail, display name,
+household, profile values, goals, diary, Vorrat, location or photo of a
+person.
+And: the request does not hold "davidzeff".
+And (proposal 2026-12-23, user may object): the request asks for a picture
+without writing.
+And (proposal 2026-12-23, user may object): the recipe's name is not sent,
+in any form, for every recipe, because a name can hold a person's name ("…
+von davidzeff") and no word list may tell the two apart (hard rule). Lines
+and steps go as they are, with no filter; they hold a person's name only if
+the cook typed it.
+Phone only: that the real pictures look like the dish and show no writing.
+
+### KI8 – An AI picture does not count as a photo for the photo question
+Source: #989 (comment 2026-12-23: the photo question comes also when the
+recipe has only an AI picture); proposal 2026-12-23 ("„Kein Bild“ heißt
+überall: kein eigenes oder importiertes Foto").
+| Recipe has                          | Photo question after cooking (FF1) | Photo offer when logging (diary RF1) |
+| ----------------------------------- | ---------------------------------- | ------------------------------------ |
+| only an AI picture                  | shows                              | shows                                |
+| only the four ingredients           | shows                              | shows                                |
+| an own photo                        | does not show                      | does not show                        |
+| an own photo and an AI picture      | does not show                      | does not show                        |
+
+## Fotofrage nach dem Kochen (#1043)
+
+Paket 3 builds the card and its saving; Paket 2 places it on "Guten Appetit"
+and passes the recipe (for "Frei kochen" with "Ins Kochbuch", the new
+recipe). Where it sits, and whether another card takes its place, is
+Paket 2's.
+
+### FF1 – The card asks for a photo of the recipe
+Source: #989 ("Möchtest du für das Rezept ein Foto hinzufügen? Das kannst du
+auch später erledigen, wenn du die Mahlzeit ins Tagebuch einträgst."
+Antworten: Ja / Später); User 2026-12-23 (3); agreement with Paket 2
+2026-12-23 (a calm card, no window).
+Given: I finished cooking "Linsensuppe", which has no own photo.
+When: Paket 2 shows the card.
+Then: it reads "Möchtest du für das Rezept ein Foto hinzufügen? Das kannst du
+auch später erledigen, wenn du die Mahlzeit ins Tagebuch einträgst." with the
+buttons "Ja" and "Später".
+And: it is a card in the page, not a window over it.
+Phone only: that "Ja" and "Später" look weaker than "Jetzt essen".
+
+### FF2 – When the card shows
+Source: #989 (a recipe that already has a picture keeps it, and the app does
+not ask); agreement with Paket 2 2026-12-23 ("Zeigt nichts: Rezept hat schon
+ein Bild, kein Rezept, „Später“ getippt"); KI8; proposal 2026-12-23, user
+may object ("Später" holds for this cooking only).
+| Cooking                                                        | Card shows |
+| -------------------------------------------------------------- | ---------- |
+| a recipe without an own photo (four ingredients or AI picture) | yes        |
+| a recipe with an own photo                                     | no         |
+| "Frei kochen" with "Ins Kochbuch"                              | yes, for the new recipe |
+| "Frei kochen" without "Ins Kochbuch"                           | no         |
+| the "Gekocht" page with "Ins Kochbuch"                         | yes, for the new recipe, as "Frei kochen" with "Ins Kochbuch" (decided by the session 2026-12-24, user may object) |
+| a version "Scharf" of a recipe without an own photo            | yes; the photo is for the recipe, all versions (R11) |
+| I tapped "Später" on this "Guten Appetit"                      | no, it disappears and stays away on this page |
+| the next cooking of the same recipe, still without own photo   | yes, again |
+
+### FF3 – "Ja" takes a photo and makes it the recipe picture
+Source: #989 (Ja; the photo becomes the recipe picture); agreement with
+Paket 2 2026-12-23 (upload errors stand in the card); proposal 2026-12-23,
+user may object (camera or gallery as on the edit page; the card goes after
+success).
+Given: the card of FF1 for "Linsensuppe".
+When: I tap "Ja" and take or choose a photo.
+Then: the photo becomes the picture of "Linsensuppe" in every place of BI3,
+and the card goes away.
+And: "Jetzt essen" and the other buttons of the page keep working while the
+photo uploads.
+When: the upload fails (e.g. no network).
+Then: the card stays and says in itself that the photo could not be saved,
+with a way to try again; no snackbar and no window.
+When: I close the camera or the gallery without a photo.
+Then: the card stays as it was; nothing changes.
+
+### FF4 – "Später" changes nothing at the recipe
+Source: #989 ("Später"; the diary offers it again).
+When: I tap "Später".
+Then: the card goes away; the recipe keeps its picture; when I log the meal
+in the diary, the photo is offered there (diary RF1).
+
+## Letztes Kochen (#1043)
+
+What the most recent cooking of a recipe gave (CONTEXT.md "Letztes Kochen").
+Each version has its own last cooking, the original included (User
+2026-12-23 versions).
+
+### LK1 – "Fertig" records the last cooking of the version cooked
+Source: User 2026-11-18 (#987); Datenmodell (one record per recipe and
+version; "Frei kochen" with "Ins Kochbuch" gets its record at once; "Wie
+letztes Mal" writes its own, the original's values stay); User 2026-12-23
+versions.
+| Cooking that ends with "Fertig"                          | Record afterwards                                          |
+| -------------------------------------------------------- | ---------------------------------------------------------- |
+| recipe "Linsensuppe", original                           | the original's last cooking, replacing the earlier one     |
+| recipe "Linsensuppe", version "Scharf"                   | the last cooking of "Scharf"; the original's stays as it was |
+| "Linsensuppe" with "Wie letztes Mal"                     | its own last cooking; the original's values stay           |
+| "Frei kochen" with "Ins Kochbuch" on                     | the new recipe has its last cooking at once                |
+| "Frei kochen" without "Ins Kochbuch"                     | none                                                       |
+| the "Gekocht" page with "Ins Kochbuch" on                | the new recipe has its last cooking at once, as "Frei kochen" (proposal 2026-12-23, user may object) |
+| the "Gekocht" page without "Ins Kochbuch"                | none                                                       |
+| a Vorlage cooked or eaten                                | none (a Vorlage is no recipe; proposal 2026-12-23, user may object) |
+| the recipe cooked to "Fertig" in an older app version    | none; the recipe keeps its earlier values (letztes-kochen-datenmodell.md, "Ältere Apps") |
+| cooked with other ingredients or amounts than last time  | the new values replace the old ones (#987: the last cooking always counts) |
+| a cooking that is discarded, never "Fertig"              | none; the earlier record stays                             |
+And: the recipe page, the Kochbuch row and the plans show these values
+without "≈" from then on (B39, P2, diary RP2).
+
+### LK2 – Values per portion, for one meal, several meals and free cooking
+Source: Datenmodell (sections "Nachtrag: zwei Töpfe" and "Korrektur: zwei
+Töpfe", decided by the session, user may object; free cooking divides like
+the saved recipe); the two "Anders teilen" rows: Datenmodell point 5, a
+proposal of Paket 2 that the user was not asked about ("Regel noch offen
+beim User"); proposal 2026-12-23, user may object (a meal kept in pieces
+divides by the portions it was cooked for, not by its pieces).
+| Cooking                                                                      | Sum of the cooking | Recipe shows per portion |
+| ---------------------------------------------------------------------------- | ------------------ | ------------------------ |
+| one meal, 4 portions                                                         | 2.800 kcal         | 700 kcal                 |
+| one meal, 4 portions, then "Anders teilen" into 5 before anything was eaten  | 2.800 kcal         | 560 kcal                 |
+| one meal, 4 portions, 1 eaten, then the rest shared anew into 4              | 2.800 kcal         | 700 kcal (stays)         |
+| cooked for 4: Nudeln (4 portions) and Soße (4 portions) in two pots          | 2.800 kcal         | 700 kcal (sum / 4)       |
+| cooked for 8: Chili in two pots of 4 portions each                           | 5.600 kcal         | 700 kcal (sum / 8)       |
+| several meals, then "Anders teilen" on one of them                           | 5.600 kcal         | 700 kcal (no change)     |
+| "Frei kochen" with "Ins Kochbuch", one meal of 3 portions                    | 1.500 kcal         | 500 kcal                 |
+| "Frei kochen" with "Ins Kochbuch", two meals of 2 portions each              | 2.000 kcal         | 500 kcal (sum / 4)       |
+| cooked for 4, one meal kept as 12 pieces                                     | 2.400 kcal         | 600 kcal (sum / 4)       |
+The same division holds for every nutrient, not only kcal and the three
+macros. Values are rounded only for showing.
+
+### LK3 – An unknown value stays empty, never 0
+Source: Datenmodell ("Alle Nährwerte speichern … Unbekanntes bleibt leer, nie
+0"); proposal 2026-12-23, user may object (a value counts as unknown when no
+food of the cooking gives it).
+| Foods of the cooking                                   | Fat of the last cooking |
+| ------------------------------------------------------ | ----------------------- |
+| every food gives its fat                               | their sum per portion   |
+| one food gives 0 g fat, the others give none           | 0 g (a given 0 stays 0) |
+| no food gives a fat value                              | empty: no number shows (B40) |
+And: an empty value never shows as "0", and it never counts as 0 in the kcal
+sort (B42) or in a plan.
+Changed 2026-12-24 (proposal 2026-12-24, user may object): in a plan (P2),
+fat, carbs or protein that no food of the cooking gives count as 0; every
+other unknown nutrient stays empty; without kcal the recipe has no values
+(P3). The record itself keeps them empty.
+Changed 2026-12-26 (#1062: inventory K152, diary AM8, user rule 2026-12-25
+"in der gesamten app sollen immer alle nährwerte mitwandern von scan/suche
+bis zum essen is tagebuch"; coordinator 2026-12-26): a nutrient other than
+kcal, fat, carbs and protein that some foods of the cooking give and others
+do not is kept as the sum of the foods that give it, marked as a minimum.
+The last cooking keeps that mark, and wherever its values show they read
+"mind." before that value, as the meal's own diary entry does (inventory
+K152, diary AM8). Per portion, Ballaststoffe:
+| Foods of the cooking                                        | Ballaststoffe of the last cooking |
+| ----------------------------------------------------------- | --------------------------------- |
+| Linsen give 6 g, Karotten give 2 g, every food gives it     | "8 g"                             |
+| Linsen give 6 g, Zwiebel gives none                         | "mind. 6 g"                       |
+| no food gives it                                            | empty: no row value, never "0"    |
+How kcal, fat, carbs and protein count when only some foods give them stays
+as above (inventory K152 leaves it open too).
+
+### LK4 – "≈" shows only while the version was never cooked
+Source: User 2026-11-18 (#987); User 2026-12-23 versions.
+| Version shown                        | Values          | "≈"  |
+| ------------------------------------ | --------------- | ---- |
+| original, never cooked               | the estimate    | yes  |
+| original, cooked once                | last cooking    | no   |
+| "Scharf", never cooked, original cooked | the estimate of "Scharf" | yes |
+| "Scharf", cooked                     | its last cooking | no  |
+This holds on the Kochbuch row and card (B39, B25, the version cooked
+last) and in planned rows (diary RP1); the recipe page's own line is
+Paket 1's. Changed 2026-12-24: the plan sheet shows no values any more (P1).
+
+### LK5 – Saving never fails or delays "Fertig"
+Source: Datenmodell point 1 (an own write after "Fertig", in the background,
+offline too; when the server refuses, only the last cooking's values are
+lost, never the meal and the Vorrat deduction).
+| Situation at "Fertig"                             | "Fertig"                        | Meal and Vorrat deduction | Last cooking              |
+| ------------------------------------------------- | ------------------------------- | ------------------------- | ------------------------- |
+| network                                           | ends at once                    | saved                     | saved                     |
+| no network                                        | ends at once, no waiting        | saved (sent later)        | saved, sent later         |
+| the server refuses the last cooking               | ended already, no error shown   | saved                     | not saved; the recipe keeps its earlier values |
+And: no error message about the last cooking interrupts "Guten Appetit".
+
+### LK6 – The lines of the last cooking are kept
+Source: Datenmodell ("Nachtrag: #995 zugesagt", User 2026-12-23 via Paket 1
+"Mit ins Paket"; per line: original text and position, amount and unit only
+when changed, the name of the food taken without its Vorrat item, its state);
+finding of Paket 2, 2026-12-23, and Paket 1's "zählt nicht mit" for the
+meaning of the three states.
+The states: "taken" = a food was taken from the Vorrat for the line, weighed
+on the scale or not; "not weighed" = the cook chose "Nicht wiegen" and the
+line reads "nicht gewogen" (kochmodus P43; it read "zählt nicht mit" until
+2026-12-25), it went into the food, so it is not left out; "left out" = the
+line was really left out.
+Changed 2026-12-23: line 2 was "not weighed" and the salt "left out"; the
+states had the wrong meaning.
+Changed 2026-12-26 (merge with kochmodus P43 on master): "Nicht wiegen"
+gives the line the estimated food of the AI or the plain food, which counts
+with "≈" (kochmodus P43); the last cooking keeps such a line with the
+state "not weighed", never "taken" (kochmodus, "Wie letztes Mal" and the
+last cooking), and, as before, with no food. Salt no longer starts as not
+weighed (kochmodus P31, retired); the cook chooses "Nicht wiegen".
+Given: "Linsensuppe" with the lines "200 g Linsen", "1 Zwiebel", "1 TL Salz",
+"1 TL Kümmel".
+When: I cook it, take 250 g of my Vorrat item "Rote Linsen" for line 1, take
+a Vorrat item "Zwiebeln" for line 2 without weighing it, choose "Nicht
+wiegen" for the salt, leave out the Kümmel, add "1 Karotte" and take 120 g
+of my Vorrat item "Karotten" for it, add "1 Prise Pfeffer" with "Nicht
+wiegen", add "1 Stange Lauch" and leave it out again, add "200 ml Sahne" that
+still waits for the shopping, and tap "Fertig".
+Then: the last cooking keeps:
+| Line                                         | Kept                                                                 |
+| -------------------------------------------- | -------------------------------------------------------------------- |
+| 1 "200 g Linsen"                             | text, position 1, changed amount 250 g, food "Rote Linsen", taken     |
+| 2 "1 Zwiebel"                                | text, position 2, no amount (unchanged), food "Zwiebeln", taken       |
+| 3 "1 TL Salz"                                | text, position 3, no food, not weighed ("nicht gewogen")              |
+| 4 "1 TL Kümmel"                              | text, position 4, left out                                           |
+| added "1 Karotte"                            | text, amount 120 g, food "Karotten", taken; no position in the recipe |
+| added "1 Prise Pfeffer"                      | text, no food, not weighed ("nicht gewogen"); no position             |
+| added "1 Stange Lauch", left out again       | not kept: not part of the cooking                                    |
+| added "200 ml Sahne", still waiting for the shopping | not kept: not part of the cooking                            |
+An added line keeps the same as a recipe line (text, amount and unit when
+set or weighed, the food taken, its state), only without a place in the
+recipe (source: Paket 1, 2026-12-23).
+Changed 2026-12-23: an added line kept only its text.
+And: no line keeps which Vorrat item it came from, only the food's name.
+And: the record also keeps the steps it was cooked by and the portions the
+amounts in the line and step texts are written for, so "Wie letztes Mal"
+works after the version was deleted (source: Paket 1, 2026-12-23):
+| Cooking                                     | Portions kept                     |
+| ------------------------------------------- | --------------------------------- |
+| a recipe or a version of it                 | the recipe's own portions         |
+| "Frei kochen" with "Ins Kochbuch"           | the portions of the finished meals |
+| the "Gekocht" page with "Ins Kochbuch"      | the portions of the saved recipe  |
+What "Wie letztes Mal" does with these lines is Paket 1's.
+
+### LK7 – An unreadable record counts as never cooked and breaks nothing
+Source: Datenmodell ("Ein unbekannter Zustand verwirft nur dieses Dokument
+(gilt als „nie gekocht“), nie das Rezept"; orchestrator condition 1: each
+record is opened on its own, an unreadable one is skipped and logged).
+Given: the Kochbuch holds "Linsensuppe" (last cooking readable, 466 kcal),
+"Koshari" (its record cannot be read: other key, or a line state this app
+does not know) and "Shakshuka" (never cooked, ≈ 324 kcal).
+When: I open the Kochbuch and the recipe pages.
+Then: all three recipes show; "Linsensuppe" shows "466 kcal"; "Koshari"
+shows its estimate with "≈", as never cooked; "Shakshuka" shows "≈ 324
+kcal".
+And: no error shows, and the list does not stay empty or loading.
+And: "Koshari" counts as never cooked in "Zuletzt gekocht" (B41).
+When: I cook "Koshari" again and tap "Fertig".
+Then: its new last cooking replaces the unreadable one and shows.
+
+### LK8 – A discarded meal keeps the recipe's values
+Source: Datenmodell point 6 ("Verworfenes Gericht: Werte bleiben stehen",
+proposal of Paket 1); coordinator 2026-12-23 for the plans (diary RP7),
+proposal, user may object.
+Given: "Linsensuppe" was cooked (466 kcal per portion) and its meal is
+discarded from the Vorrat.
+Then: the recipe still shows "466 kcal" without "≈".
+And: my plans that were linked to that meal show "466 kcal" without "≈" and
+without the line "Geschätzt, noch nicht gekocht" (diary RP7).
+
+### LK9 – Deleting a recipe deletes its last cookings, "Rückgängig" brings them back
+Source: orchestrator condition 2 (delete the record with the recipe; undo
+restores both); User 2026-12-23 versions, relayed by the coordinator
+("deleting the recipe removes the last cookings of all versions and undo
+brings all back"); D1.
+Given: "Linsensuppe" with last cookings of "Original" (466 kcal) and
+"Scharf" (510 kcal).
+When: I remove it (D1) and tap "Rückgängig".
+Then: "Linsensuppe" is back, its row shows the version cooked last without
+"≈", and both versions show their values again.
+When: I remove it and do not tap "Rückgängig".
+Then: neither last cooking remains; a recipe saved later with the same name
+starts as never cooked, with "≈".
+Deleting a single version is Paket 1's.
+
+## Planen aus dem Rezept (#1043)
+
+### P1 – "Planen" opens the eat page's sheet "Für welche Tage?", with the meal choice
+Source: User 2026-12-24 (Planen) ("es gibt bereits einen plan knopf bei
+mahlzeiten mit 14tage auswahl. verwende ihn wieder"): the sheet of the eat
+page, inventory K31, K32, K34, K42, K43; User 2026-12-24 on the meal choice
+("ja. genau mit abschnittauswahl."; "mach erstmal dein planen wie du
+wolltest mit tageszeit auswahl und tag."): for a recipe the sheet also
+offers the meal, picked at first by the time of day, because the recipe
+page, unlike the eat page, has no meal on it; User 2026-12-23 (4) ("Planen"
+with its word; since user 2026-12-25 on the photo of the head, R10); the
+app's meal names.
+Changed 2026-12-24: before, "Planen" opened an own sheet "Shakshuka planen"
+with the recipe picture, the line "1 Portion, Werte geschätzt" or "1
+Portion, Werte vom letzten Kochen", seven day chips, the meals "Frühstück",
+"Mittag", "Abend", "Snack", a value line and buttons such as "Für
+Donnerstag planen" (mock 4). That sheet goes.
+Given: today is Wednesday 2026-12-23, 18:30; the recipe page of
+"Shakshuka".
+When: I tap "Planen" on the photo of the page (R10; changed 2026-12-26:
+it stood in a separate top bar), or "Planen" in the long press
+menu of its row or card (P4, B34).
+Then: the sheet of the eat page opens, as inventory K31: the title "Für
+welche Tage?", the name "Shakshuka", the grid "Nächste 14 Tage" with today
+and the next 13 days (K32, K42, K43), and the confirm button fixed at the
+bottom; no day is picked.
+And: the sheet also offers the meals "Frühstück", "Mittagessen",
+"Abendessen", "Snack"; exactly one is picked, the one that fits the time of
+day (here "Abendessen"); I can pick another one.
+| Days picked           | Button           | Can be tapped |
+| --------------------- | ---------------- | ------------- |
+| none                  | "Tage wählen"    | no            |
+| today                 | "1 Tag planen"   | yes           |
+| Thursday and Saturday | "2 Tage planen"  | yes           |
+| all 14                | "14 Tage planen" | yes           |
+And: the sheet shows no recipe picture, no kcal or macros, and no line
+"1 Portion, …".
+When: I close the sheet by the X, a tap beside it, back, or dragging it
+down.
+Then: nothing is planned, and the recipe page or the Kochbuch stays as it
+was (K31).
+And: on the eat page the sheet looks exactly as before, without a meal
+choice (inventory K31).
+Phone only: the sheet in light and dark and at text size 2.0.
+
+### P2 – Each picked day gets one plan of one portion with the recipe's values
+Source: proposal 2026-12-23 ("mehrere Tage wählbar, je eine Portion. Der
+Plan nimmt die Werte, die das Rezept zeigt"); coordinator 2026-12-23 ("a
+plan takes the values of the version selected at that moment"); hard rule
+(no Vorrat item by name before cooking).
+Changed 2026-12-24: the sheet is the eat page's (P1); the meaning stays.
+Given: the sheet of P1; I pick Thursday and Saturday and "Abendessen".
+When: I tap "2 Tage planen".
+Then: Thursday and Saturday each have one plan "Shakshuka", 1 Portion, in
+Abendessen; no other day gets one.
+| Recipe at planning time                                     | Values of each plan                 |
+| ----------------------------------------------------------- | ----------------------------------- |
+| never cooked, estimate 324 kcal                             | 324 kcal, estimated (diary RP1)     |
+| cooked, last cooking of the original 351 kcal               | 351 kcal, not estimated; linked at once when its meal has a free portion (diary RP11) |
+| version "Scharf" selected, never cooked, its estimate 380   | 380 kcal, estimated; the plan keeps "Scharf" |
+| version "Scharf" selected, cooked, 410 kcal                 | 410 kcal; the plan keeps "Scharf"   |
+| never cooked, the Vorrat holds foods named like every line  | 324 kcal, the estimate              |
+| "Wie letztes Mal" shown, its last cooking was of "Scharf", 410 kcal | 410 kcal, the last cooking's values; the plan keeps "Scharf" (proposal 2026-12-26, user may object) |
+| "Wie letztes Mal" shown, its last cooking was of the Original, 351 kcal | 351 kcal, the last cooking's values; the plan keeps no version (proposal 2026-12-26, user may object) |
+And: every plan keeps all values the recipe shows (kcal, fat, carbs,
+protein, and the others), empty ones stay empty (LK3); changed 2026-12-24:
+empty fat, carbs or protein count as 0 in the plan (LK3).
+And (changed 2026-12-26; LK3; inventory K152, diary AM8): a value the last
+cooking keeps as a minimum stays a minimum on every plan, with "mind.":
+"Linsensuppe" cooked with Ballaststoffe "mind. 6 g" per portion gives each
+plan Ballaststoffe "mind. 6 g", on its row's table and when it is eaten as
+planned, the same as the meal's own diary entry. A never cooked recipe's
+estimate has no minimums.
+And: the sheet closes, and one message names the recipe and the days, with
+"Rückgängig" (as inventory K40; e.g. "Shakshuka für 2 Tage geplant");
+"Rückgängig" removes both plans. For a single day the message follows K40
+too: "Shakshuka für heute geplant", or the date.
+And: planning takes no stock and no portions (inventory K37); a plan linked
+at once (diary RP11) takes its portion only when it is ticked off.
+
+### P3 – A recipe without values cannot be planned yet
+Source: proposal 2026-12-23, user may object (a plan without values would
+count as 0 kcal, LK3).
+Given: "Pandan-Kuchen" has no estimate and was never cooked (B40).
+When: I look at the recipe page.
+Then: "Planen" on the photo (R10) stays in its place but cannot be tapped.
+And: on a long press on its Kochbuch row or card (P4, B34), "Planen" cannot
+be chosen either (decided by the session 2026-12-24, user may object).
+And: the sheet of P1 does not open for it.
+When: its estimate arrives.
+Then: "Planen" works, on the page and on the long press.
+And: a recipe whose shown values (last cooking or estimate) have no kcal
+counts as without values here (proposal 2026-12-24, user may object; LK3).
+
+### P4 – Every way to plan a recipe follows P2
+Source: proposal 2026-12-23, user may object (one rule for every recipe
+plan; the long press planned before with the day picker and made a reminder
+without kcal for lines without a Vorrat item).
+| Way the recipe plan comes to exist                       | Values and portion                    |
+| -------------------------------------------------------- | ------------------------------------- |
+| "Planen" on the recipe page (P1)                         | P2                                    |
+| long press on its Kochbuch row, "Planen"                 | opens the same sheet (P1), then P2    |
+| long press on its card in "Zuletzt gekocht" or "Favoriten", "Planen" | opens the same sheet (P1), then P2 |
+| "Nochmal planen" or "Auch planen für…" on a recipe plan  | a copy of that plan, same values      |
+| copying a meal time with a recipe plan to other days     | a copy of that plan, same values      |
+Must not: a recipe plan without kcal because a line has no Vorrat item; a
+plan whose values come from Vorrat items found by name.
+Not changed by this package: planning a Vorlage by long press stays as today.
+Changed 2026-12-27: before, planning was followed by an offer to put missing
+ingredients on the shopping list (named after the planned Fassung, proposal
+2026-12-26); that offer goes (P5).
+
+### P5 – After planning a recipe or Vorlage, no question about missing ingredients
+Source: User 2026-12-27 (phone test of #1043, on the window "1 Zutat fehlt.
+Auf die Einkaufsliste setzen?" after "Planen": "das wollen wir nicht. mach
+es das raus. es wird einfach der schätzwert zum planen genommen und dann
+ersetzt wenn zutaten geändert werden."); hard rule (no Vorrat item by name
+before cooking).
+Given: the Vorrat holds none of the ingredients of "Shakshuka" (never
+cooked, ≈ 324 kcal), and none of those of the Vorlage "Müsli-Schale".
+| I plan …                                                        | Afterwards                                  |
+| --------------------------------------------------------------- | ------------------------------------------- |
+| "Shakshuka" by "Planen" on its recipe page (P1), for Thursday    | only the message "Shakshuka für … geplant" with "Rückgängig" (P2) |
+| "Shakshuka" by a long press on its Kochbuch row, "Planen" (P4)   | the same                                    |
+| "Shakshuka" by a long press on its card in "Zuletzt gekocht" or "Favoriten" (P4) | the same                    |
+| "Shakshuka" for 2 days, Fassung "Scharf" selected               | the same, one message for both days          |
+| "Müsli-Schale" by "Planen" on its page (R8)                     | the same, with its name                      |
+| "Müsli-Schale" by a long press (one day, P4: as today)          | only the message of today's long press, with "Rückgängig"; its text stays as today |
+Then: no window, dialog or sheet about missing ingredients comes, e.g. no
+"1 Zutat fehlt. Auf die Einkaufsliste setzen?"; nothing is put on the
+shopping list; the shopping list is the same as before planning.
+And: nothing covers or closes the message; "Rückgängig" in it can be tapped
+and removes every plan just made (P2).
+And: the plan's values are the ones of P2 (the estimate for a never cooked
+recipe); no ingredient is compared by name with the Vorrat when I plan.
+Not part of this criterion (open: #1132): a new estimate when ingredients
+of a plan not yet cooked change, and the reminder of the day before.
+
+## Texte dieses Pakets (#1043)
+
+### B49 – New texts speak as "wir" and never say that rough is enough
+(Renumbered 2026-12-26 from B22.)
+Source: hard rules (app voice "wir", not "yamt"; no text says rough entries
+are enough, user rules recorded in the product decisions).
+Given: every new text of this package: the sort labels (B42), the heart
+"Favorit" (B45), the switch buttons and the empty lines of the row (B26,
+B31), the heading "Alle Rezepte" (B38), the meal choice and message of the
+plan sheet (P1, P2), the photo card (FF1, diary RF1), the
+error in the photo card (FF3), the planned rows (diary RP1, RP2), and the
+texts of kitchen_utensils U15–U20.
+Then: where the app speaks of itself, it says "wir" ("Wir löschen …"),
+never "yamt".
+And: no text says or hints that rough or approximate values are good
+enough, e.g. no "ungefähr reicht", "Schätzung genügt", "muss nicht genau
+sein". "Werte geschätzt" and "Geschätzt, noch nicht gekocht" only state that
+the values are an estimate.
+
+## Reihenfolge der Nährwerte (#1043)
+
+### R12 (Look) – "Nährwerte je Zutat" lists fat before carbs before protein
+Source: User 2026-12-23 macro order.
+Given: the recipe page, "Nährwerte je Zutat" opened.
+Then: the columns after "kcal" read "F", "KH", "E" from left to right
+(English "F", "C", "P"), and each ingredient's fat, carbs and protein stand
+under their own letter.
 
 ## Look findings of the phone test "Kochen und Fertig" (#1028, 2026-12-24)
 
@@ -1850,10 +3314,13 @@ B14 (Look): While a cooking runs, at a large text the state word of a line ("ber
 B15 (Look): On the recipe page the headings "Portionen", "Zubereitung" and "Nährwerte" have one style: the same size, weight and colour, the one "Portionen" and "Nährwerte" have today; "Zubereitung" is no longer smaller and grey. Light and dark. Source: phone test 2026-12-25 ("Zubereitung" small and grey, "Portionen" and "Nährwerte" white and bigger); proposal 2026-12-25, user may object.
 
 ### B16 (Look) – The source on the photo can be read on any photo
-B16 (Look): The source on the recipe photo ("chefkoch.de") stays on the photo beside the recipe name, also in the head of R8 (board 6 A only left it out; coordinator 2026-12-25). Name and source can be read on a light, a dark and a busy photo, in light and dark mode, and on a picture that is no dark photo (#1043 later shows drawn ingredient icons there when a recipe has no photo): each has a contrast to what stands behind it of at least 4.5 : 1. Source: phone test 2026-12-25 ("chefkoch.de" grey on the photo, hardly readable); the contrast value: proposal 2026-12-25, user may object.
+B16 (Look): The source on the recipe photo ("chefkoch.de") stays on the photo beside the recipe name, also in the head of R8 (board 6 A only left it out; coordinator 2026-12-25). Name and source can be read on a light, a dark and a busy photo, in light and dark mode, and on a picture that is no dark photo (since #1043 the recipe picture of BI1: an AI picture, the four heaviest ingredients as drawn icons, or the letter, when a recipe has no own photo; changed 2026-12-26, the buttons on the photo: R13): each has a contrast to what stands behind it of at least 4.5 : 1. Source: phone test 2026-12-25 ("chefkoch.de" grey on the photo, hardly readable); the contrast value: proposal 2026-12-25, user may object.
 
 ### B17 – No "Planen" in the page head until it can be used
-B17: The page head of the recipe page shows no "Planen" (the pale calendar) while planning from the recipe page does not work; it comes with the package Kochbuch, Planen, Utensilien (#1043), which writes its criteria. No button on the page that can never be tapped. Where "Planen" then stands: R10 (user 2026-12-25). Source: phone test 2026-12-25 (the pale calendar does nothing); coordinator 2026-12-25; proposal 2026-12-25, user may object. Note: the boundaries above still name "Planen" as part of the head that package 3 owns.
+Retired 2026-12-26: #1043 joins the recipe page; "Planen" stands on the
+photo and works (R10). What stays of it: no "Planen" that never works (R10,
+"Must not").
+Before: B17: The page head of the recipe page shows no "Planen" (the pale calendar) while planning from the recipe page does not work; it comes with the package Kochbuch, Planen, Utensilien (#1043), which writes its criteria. No button on the page that can never be tapped. Where "Planen" then stands: R10 (user 2026-12-25). Source: phone test 2026-12-25 (the pale calendar does nothing); coordinator 2026-12-25; proposal 2026-12-25, user may object. Note: the boundaries above still name "Planen" as part of the head that package 3 owns.
 
 ## Look findings of the phone test on the recipe page and the editor (#1028, 2026-12-25)
 
@@ -1877,3 +3344,11 @@ B22 (Look): On the pages of a new recipe and of editing a recipe, the ingredient
 
 ### B23 (Look) – The field for a new step grows with its text
 B23 (Look): The field for a new step (guided page 3, the editor, "Bearbeiten") starts with one line and grows with its text up to four lines. Enter still adds the step. Source: phone test 2026-12-25 (the field has only one line).
+
+## Look findings of the phone test (2026-12-27)
+
+### B51 (Look) – "⋯" has the shape and size of the heart
+B51 (Look): On the recipe page the button "⋯" on the photo has the shape and the size of the heart: a rounded square like "Zurück", the heart and "Planen", never a circle. Source: phone test 2026-12-27 ("⋯" sits in a circle, the other buttons in rounded squares).
+
+### B52 (Look) – Light buttons and the portions stepper have a frame
+B52 (Look): On the tab Kochbuch the button "Frei kochen" and the switch buttons that are not chosen, and on the recipe page the stepper "− 2 Portionen +", have a fine frame in the rule colour, as the recipe cards and the version button have, so they stand out on a light page; in the dark design too. The chosen switch button stays filled, without a frame. Source: phone test 2026-12-27 (white on the light page, hard to see); User 2026-12-23 (light fields need frames).
