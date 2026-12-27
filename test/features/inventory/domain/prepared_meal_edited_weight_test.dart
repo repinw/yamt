@@ -103,11 +103,11 @@ void main() {
     });
 
     test('a weighing on the eat page with every portion left: it counts, '
-        'new portions void it', () {
+        'also with new portions', () {
       final meal = _potWeighed(_meal(portions: 2, weight: 140, tare: 500), 300);
 
       expect(meal.editedWholeWeight(2), 300);
-      expect(meal.editedWholeWeight(4), 140);
+      expect(meal.editedWholeWeight(4), 300);
     });
 
     test('half of the food eaten: the weight is not derived from the '
@@ -157,11 +157,21 @@ void main() {
       expect(_meal(portions: 2, left: 3).consumedPortions, 0);
     });
 
-    test('new portions void a weighing, the same portions keep it', () {
+    test('every portion there: a weighing stays with the new portions, '
+        'scaled like "Anders teilen"', () {
       final meal = _weighed(_meal(portions: 2, weight: 140), 300, 2);
 
       expect(meal.withTotalPortions(2).potWeighing, isNotNull);
-      expect(meal.withTotalPortions(3).potWeighing, isNull);
+      final more = meal.withTotalPortions(3).potWeighing;
+      expect(more?.netWeight, 300);
+      expect(more?.remainingPortions, 3);
+    });
+
+    test('portions eaten and a changed total: the weighing is voided', () {
+      final meal = _potWeighed(_meal(portions: 4, left: 2, weight: 800), 300);
+
+      expect(meal.withTotalPortions(4).potWeighing, isNotNull);
+      expect(meal.withTotalPortions(6).potWeighing, isNull);
     });
   });
 
@@ -249,6 +259,10 @@ void main() {
         meal: _meal(left: 0, weight: 800, tare: 500),
         portions: 1,
       ),
+      'a weighing on the eat page, all 4 portions there, 2 portions': (
+        meal: _potWeighed(_meal(portions: 4, weight: 800, tare: 500), 300),
+        portions: 2,
+      ),
       'half eaten, 401 g': (
         meal: _meal(left: 0.5, weight: 401, tare: 500),
         portions: 1,
@@ -266,6 +280,17 @@ void main() {
         expect(c.meal.editedWholeWeight(c.portions), _wholeWeight(saved));
       });
     }
+
+    test('weighed to exactly the sum, new portions: it stays weighed', () {
+      final meal = _weighed(_meal(weight: 140), 140, 1);
+
+      final saved = _saved(meal, 2);
+
+      expect(saved.hasIngredientsSumWeight, isFalse);
+      expect(saved.potWeighing, isNotNull);
+      // A second edit that changes only an ingredient keeps the weight.
+      expect(saved.editedWholeWeight(2), 140);
+    });
 
     test('never weighed: no weight of its own, the sum follows', () {
       final saved = _saved(_meal(weight: 140), 2);

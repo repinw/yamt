@@ -581,8 +581,10 @@ already documented as a reusable presentation surface.
   weigh once the meal editor saved it (null when the weight follows the
   ingredients or there is none). The editor's table passes it to
   `EatMealNutrition.combine(grams:)`, so the table and the saved meal show
-  one weight (K160). `withTotalPortions` is the one change of the number of
-  portions, used by the save and by that rule. `withWeightLeft` is the one
+  one weight (K160). `withTotalPortions` is the meal editor's change of the
+  number of portions, used by the save and by that rule: with every portion
+  there it keeps a weighing and scales it as `withPortionsSplit` does; with
+  portions eaten, a new number voids it. `withWeightLeft` is the one
   change of the meal's weight after "Gekocht": the grams of food left with
   the portions left when the cook weighed (the weight dialog's meal, so an
   eat in between does not move them), and the whole meal scaled from them;

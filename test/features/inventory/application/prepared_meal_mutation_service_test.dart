@@ -183,7 +183,7 @@ void main() {
       expect(harness.meals.meals.single.imageAssetId, 'hero-new');
     });
 
-    test('new portions void the last pot weighing', () async {
+    Future<PreparedMeal> portionsTo4() async {
       final rice = _measuredItem(
         id: 'rice',
         name: 'Rice',
@@ -225,7 +225,15 @@ void main() {
 
       expect(saved, isTrue);
       expect(harness.meals.meals.single.totalPortions, 4);
-      expect(harness.meals.meals.single.potWeighing, isNull);
+      return harness.meals.meals.single;
+    }
+
+    test('K160: new portions with every portion there keep the last pot '
+        'weighing, scaled to the new portions', () async {
+      final weighing = (await portionsTo4()).potWeighing;
+
+      expect(weighing?.netWeight, 900);
+      expect(weighing?.remainingPortions, 4);
     });
 
     test(
