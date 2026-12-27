@@ -492,6 +492,7 @@ Given: the common setup, and the meal was weighed at 800 g.
 Then: "Gewicht ändern" is still offered, so I can weigh again.
 Must not: the weight is dropped or recomputed from the ingredients.
 K24 is about weighed meals; a combined meal whose weight is only the sum of its ingredients follows K159 (added 2026-12-26).
+The table in the meal editor shows the weighed weight before saving (K160, added 2026-12-27).
 
 ### K159 – A combined meal that was never weighed keeps the sum of its ingredients as its weight
 Source: phone test of #1062 on 2026-12-26 (bug: the editor showed "gesamt 270 g" and 986 kcal, after saving the meal still weighed 240 g on the Vorrat row and in "Portion (240 g)", and the table counted 411 instead of 365 kcal per 100 g); order of the orchestrator 2026-12-26; the rows are a session proposal 2026-12-26, user may object.
@@ -523,6 +524,35 @@ On the meal's page, without the meal editor (source: order of the orchestrator 2
 | both steps on a meal weighed with a pot at "Gekocht", 300 g (K24)                            | 300 g after each step               |
 Meals saved before this fix with a wrong weight (240 g while the ingredients add up to 270 g) are not changed by the app, also not by a later edit, because their weight is no longer the sum; "Gewicht ändern" corrects them.
 Must not: the editor shows one "gesamt" and the saved meal another; a weighed weight replaced by the sum.
+The table in the meal editor shows this weight before saving (K160, added 2026-12-27).
+
+### K160 – The table in the meal editor shows the meal as it will be after saving
+Source: phone test of #1062 on 2026-12-27 (bug: a combined meal, "Reis" 80 g and "Butter" 90 g, weighed with "Gewicht ändern" at 200 g; in the meal editor "Butter" to 70 g; the table showed "gesamt 150 g" and 532 kcal per 100 g, the saved meal weighs 200 g with 399 kcal per 100 g); the rule follows from K24 and K159; the rows are a session proposal 2026-12-27, user may object.
+Rule: while I edit, the table's weight ("gesamt …", or "Portion …" with more than one portion) and its column "Je 100 g" are the ones the meal has after saving: the weighed weight for a weighed meal (K24), the ingredients' sum for a meal never weighed (K159). Both follow every key and every change of the portions. kcal, the macros and every other nutrient in the table stay the sum of the ingredients, as today.
+Given: "Reis" (350 kcal per 100 g) 80 g and "Butter" (740 kcal per 100 g) 90 g, 1 portion, 946 kcal. All portions are still there unless the row says otherwise.
+| How the meal got its weight, and what I do in the meal editor                 | The table in the editor                                                     |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| "Gewicht ändern" to 200 g; "Butter" to 70 g                                   | "gesamt 200 g", 798 kcal, "Je 100 g" 399 kcal                               |
+| a pot weighed at "Gekocht", 300 g; "Butter" to 70 g                           | "gesamt 300 g", 798 kcal, "Je 100 g" 266 kcal                               |
+| the cooking mode put it into the Vorrat at 600 g; "Butter" to 70 g            | "gesamt 600 g", 798 kcal, "Je 100 g" 133 kcal                               |
+| "Gewicht ändern" to 200 g; portions to 2                                      | "Portion 100 g", 473 kcal, "Je 100 g" 473 kcal                              |
+| "Gewicht ändern" to 200 g; 200 ml "Milch" (64 kcal per 100 ml) added          | "gesamt 200 g", 1074 kcal, "Je 100 g" 537 kcal                              |
+| the meal also holds one "Ei" in Stück; "Gewicht ändern" to 200 g; I open the editor | "gesamt 200 g", the kcal with the "Ei", "Je 100 g" of them on 200 g   |
+| never weighed (K159); "Butter" to 70 g                                        | "gesamt 150 g", 798 kcal, "Je 100 g" 532 kcal, as today                     |
+| never weighed; 200 ml "Milch" added                                           | "gesamt 170 g + 200 ml", no column "Je 100", as today                       |
+| no weight after saving: "Stück" picked at "Gekocht" (served in pieces), still "Im Topf", a recipe or cooking-mode meal that was not weighed, a combined meal with "wiegen" chosen and nothing typed | as today: the ingredients' sum ("gesamt 170 g", or "Portion …" with more portions) and "Je 100 g" of that sum |
+| "Gewicht ändern" to 200 g; I open the editor and change nothing               | "gesamt 200 g", 946 kcal, "Je 100 g" 473 kcal: the same as the meal's eat page ("Portion (200 g)") |
+Portions already eaten (the ingredients are locked, the portions cannot change). Given: a meal of 4 portions, 1000 kcal, weighed at 800 g at "Gekocht".
+| What happened before I open the editor                                        | The table in the editor, the same as the meal's eat page                    |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| 1 portion eaten                                                               | "Portion 200 g", 250 kcal, "Je 100 g" 125 kcal                              |
+| 2 portions eaten, then the pot weighed on the eat page, 300 g left            | "Portion 150 g", 250 kcal, "Je 100 g" as on the eat page (1000 kcal × 0,5 on 300 g, about 167 kcal): the newest weighing counts |
+| a meal of 1 portion, 400 g, half of it eaten                                  | "gesamt 400 g": the whole meal, not the 200 g left                          |
+| a meal of 1 portion, 401 g, half of it eaten                                  | "gesamt 401 g", not 402 g: the food left is rounded, the whole is not taken from it |
+Rounding (session proposal 2026-12-27, user may object): the editor writes one decimal ("Portion 333,3 g"), the eat page whole grams ("333 g"), both as today; they agree when they are equal rounded to whole grams, and "Je 100 g" may differ by one rounded kcal.
+The headers read differently on the two pages ("Portion 200 g" in the editor, "1 Portion · 200 g" on the eat page); the grams, the kcal and "Je 100 g" are what must agree.
+"gesamt" and "Portion" always mean the whole meal or one portion of it, never only what is left, as today. After a weighing of the food left, the whole meal is what that weighing counts for all portions (600 g in the second row above), as the eat page counts it.
+Must not: two weights for the same meal, in the editor and after saving or on the eat page; "gesamt 150 g" in the editor of a meal weighed at 200 g; "gesamt 170 g + 200 ml" for a weighed meal.
 
 ### K25 – "Rückgängig" after an edit restores the meal as before the edit
 Source: decided by the session under the user's rule of 2026-12-10 that small gaps are decided and reported (2026-12-10); user may object.
