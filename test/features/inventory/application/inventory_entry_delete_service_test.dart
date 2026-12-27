@@ -160,6 +160,27 @@ void main() {
       expect((await world.meal('chili')).remainingPortions, 3);
     });
 
+    test('RP5: an entry eaten from a recipe plan gives its portion back '
+        'to the meal', () async {
+      final world = InventoryEntryWorld();
+      await world.putMeal(_chili(remainingPortions: 3));
+      final eaten = _chiliEntry().copyWith(
+        name: 'Shakshuka',
+        bundleSourceTemplateId: 'shakshuka',
+      );
+      await world.diary.saveEntry(eaten);
+
+      final result = await world.service.delete(
+        eaten,
+        restoreToInventory: true,
+      );
+      await pumpEventQueue();
+
+      expect(result.restoredToInventory, isTrue);
+      expect(await world.hasEntry('entry-1'), isFalse);
+      expect((await world.meal('chili')).remainingPortions, 4);
+    });
+
     test('a cooked meal with all portions left takes none back', () async {
       final world = InventoryEntryWorld();
       await world.putMeal(_chili(remainingPortions: 4));

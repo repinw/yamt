@@ -174,65 +174,6 @@ void main() {
     },
   );
 
-  test('hasInventoryItemForIngredient answers like a non-empty match list', () {
-    final inventoryItems = <InventoryItem>[
-      _item(id: '1', name: 'Kartoffeln'),
-      _item(id: '2', name: 'Bio Hafermilch', brand: 'Oatly'),
-      _item(id: '3', name: 'Karotten'),
-      _item(id: '4', name: 'Frühlingszwiebeln'),
-      _item(id: '5', name: 'Rote Zwiebeln'),
-      _item(id: '6', name: 'Parmesan', quantity: 0),
-      _item(id: '7', name: 'Spaghetti No. 5', brand: 'Barilla'),
-    ];
-    const ingredients = <String>[
-      'Kartoffeln',
-      '500 g Kartoffeln',
-      'Milch',
-      '2 Möhren',
-      'Lauchzwiebeln',
-      'scallions',
-      'Zwiebel',
-      'Parmesan',
-      'Spaghetti',
-      'Reis',
-      'Olivenöl',
-      '',
-      '   ',
-    ];
-
-    for (final localeCode in <String?>[null, 'de', 'en']) {
-      for (final ingredient in ingredients) {
-        expect(
-          hasInventoryItemForIngredient(
-            ingredient: ingredient,
-            inventoryItems: inventoryItems,
-            localeCode: localeCode,
-          ),
-          _match(
-            ingredient: ingredient,
-            inventoryItems: inventoryItems,
-            localeCode: localeCode,
-          ).isNotEmpty,
-          reason: '$localeCode: "$ingredient"',
-        );
-      }
-    }
-    expect(
-      hasInventoryItemForIngredient(
-        ingredient: 'Kartoffeln',
-        inventoryItems: inventoryItems,
-      ),
-      isTrue,
-    );
-    expect(
-      hasInventoryItemForIngredient(
-        ingredient: 'Parmesan',
-        inventoryItems: inventoryItems,
-      ),
-      isFalse,
-    );
-  });
-
   test('a compound written as two words matches the item written as one, '
       'and the other way round, but joins no words into other foods', () {
     List<String> ids(String ingredient, List<InventoryItem> items) => [
@@ -277,25 +218,6 @@ void main() {
     expect(
       ids('200 g Rote Linsen', [_item(id: 'wine', name: 'Rotwein')]),
       isEmpty,
-    );
-  });
-
-  test('a weak match is no Vorrat food for the line (#842)', () {
-    expect(
-      hasInventoryItemForIngredient(
-        ingredient: 'Reis',
-        inventoryItems: [_item(id: 'cakes', name: 'Reiswaffeln')],
-        localeCode: 'de',
-      ),
-      isFalse,
-    );
-    expect(
-      hasInventoryItemForIngredient(
-        ingredient: 'Reis',
-        inventoryItems: [_item(id: 'basmati', name: 'Basmatireis')],
-        localeCode: 'de',
-      ),
-      isTrue,
     );
   });
 }

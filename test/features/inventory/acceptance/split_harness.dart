@@ -123,6 +123,10 @@ class _MealCommitStore implements PreparedMealCalorieEntryCommitStore {
   }
 
   @override
+  Future<bool> saveEntryAndRetakePreparedMeals({required CalorieEntry entry}) =>
+      commitEntryAndPreparedMeal(entry: entry);
+
+  @override
   Future<bool> commitEntryAndPreparedMeal({required CalorieEntry entry}) async {
     final meal = _find(entry);
     final portions = entry.bundleConsumedPortions ?? 0;

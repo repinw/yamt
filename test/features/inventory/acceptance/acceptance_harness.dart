@@ -145,6 +145,10 @@ class _FakeMealStore implements PreparedMealCalorieEntryCommitStore {
   final FakeCalorieLogRepository _diary;
 
   @override
+  Future<bool> saveEntryAndRetakePreparedMeals({required CalorieEntry entry}) =>
+      commitEntryAndPreparedMeal(entry: entry);
+
+  @override
   Future<bool> commitEntryAndPreparedMeal({required CalorieEntry entry}) async {
     final stored = _meals.meals.where(
       (meal) => meal.id == entry.bundleSourcePreparedMealId,

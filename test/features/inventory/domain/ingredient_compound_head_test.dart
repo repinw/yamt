@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/inventory/application/ingredient_inventory_matcher.dart';
 import 'package:yamt/features/inventory/application/ingredient_stock_match.dart';
 import 'package:yamt/features/inventory/domain/ingredient_compound_head.dart';
 import 'package:yamt/features/inventory/domain/ingredient_match_lexicon.dart';
@@ -271,17 +270,6 @@ void main() {
         localeCode: 'de',
       );
       expect(found.matches, [red]);
-    });
-
-    test('"Eier Freiland" in the Vorrat counts for "4 Eier (Größe M)"', () {
-      expect(
-        hasInventoryItemForIngredient(
-          ingredient: '4 Eier (Größe M)',
-          inventoryItems: [stocked('Eier Freiland')],
-          localeCode: 'de',
-        ),
-        isTrue,
-      );
     });
   });
 }

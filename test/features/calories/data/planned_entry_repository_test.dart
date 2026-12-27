@@ -5,6 +5,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/planned_recipe_cooking.dart';
 
 late UserDataCipher signedIn;
 
@@ -119,6 +120,60 @@ void main() {
     await pumpEventQueue();
 
     await repository.deletePlannedEntry(plan.id);
+    await pumpEventQueue();
+
+    expect(await repository.loadPlannedEntriesForDay(plan.loggedAt), isEmpty);
+  });
+
+  test('updating saves over the stored plan, links and all', () async {
+    final repository = PlannedEntryRepository(
+      dataCipher: signedIn,
+      firestore: FakeFirebaseFirestore(),
+    );
+    final plan = _plan('a', loggedAt: DateTime(2026, 10, 6, 8));
+    await repository.savePlannedEntry(plan);
+    await pumpEventQueue();
+
+    await repository.updatePlannedEntry(
+      plan.copyWith(
+        bundleSourceTemplateId: 'shakshuka',
+        bundleSourceVersionId: 'scharf',
+        bundleSourcePreparedMealId: 'm1',
+        recipeCooking: const PlannedRecipeCooking(
+          cookingId: 'c1',
+          mealIds: ['m1', 'm2'],
+          portions: 4,
+          totalKcal: 2800,
+        ),
+      ),
+    );
+    await pumpEventQueue();
+
+    final stored = (await repository.loadPlannedEntriesForDay(plan.loggedAt))
+        .single;
+    expect(stored.bundleSourceTemplateId, 'shakshuka');
+    expect(stored.bundleSourceVersionId, 'scharf');
+    expect(stored.bundleSourcePreparedMealId, 'm1');
+    expect(stored.recipeCooking!.cookingId, 'c1');
+    expect(stored.recipeCooking!.mealIds, ['m1', 'm2']);
+    expect(stored.recipeCooking!.portions, 4);
+    expect(stored.recipeCooking!.totalKcal, 2800);
+  });
+
+  test('updating a plan deleted meanwhile does not bring it back', () async {
+    final repository = PlannedEntryRepository(
+      dataCipher: signedIn,
+      firestore: FakeFirebaseFirestore(),
+    );
+    final plan = _plan('a', loggedAt: DateTime(2026, 10, 6, 8));
+    await repository.savePlannedEntry(plan);
+    await pumpEventQueue();
+    await repository.deletePlannedEntry(plan.id);
+    await pumpEventQueue();
+
+    await repository.updatePlannedEntry(
+      plan.copyWith(bundleSourcePreparedMealId: 'm1'),
+    );
     await pumpEventQueue();
 
     expect(await repository.loadPlannedEntriesForDay(plan.loggedAt), isEmpty);

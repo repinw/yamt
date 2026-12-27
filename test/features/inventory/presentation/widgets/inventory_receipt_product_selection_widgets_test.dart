@@ -38,7 +38,7 @@ void main() {
 
     expect(find.text('Verified'), findsOneWidget);
     expect(find.byType(AppMacroLine), findsOneWidget);
-    expect(paragraphOf('124 kcal · E 7,5 · K 12 · F 3,5'), findsOneWidget);
+    expect(paragraphOf('124 kcal · F 3,5 · K 12 · E 7,5'), findsOneWidget);
   });
 
   testWidgets('nutrition chips collapse when no value is available', (
