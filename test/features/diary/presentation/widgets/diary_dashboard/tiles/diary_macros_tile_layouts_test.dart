@@ -41,10 +41,10 @@ DiaryMacroTileView _macro(
 
 final List<DiaryMacroTileView> _macros = [
   _macro(
-    DiaryBudgetMacroKind.protein,
-    _l10n.diaryDashboardMacroProteinShort,
-    eaten: 88,
-    target: 128,
+    DiaryBudgetMacroKind.fat,
+    _l10n.diaryDashboardMacroFatShort,
+    eaten: 40,
+    target: 68,
   ),
   _macro(
     DiaryBudgetMacroKind.carbs,
@@ -53,10 +53,10 @@ final List<DiaryMacroTileView> _macros = [
     target: 231,
   ),
   _macro(
-    DiaryBudgetMacroKind.fat,
-    _l10n.diaryDashboardMacroFatShort,
-    eaten: 40,
-    target: 68,
+    DiaryBudgetMacroKind.protein,
+    _l10n.diaryDashboardMacroProteinShort,
+    eaten: 88,
+    target: 128,
   ),
 ];
 

@@ -38,8 +38,8 @@ List<DiaryMacroTileView> normalTextMacros(AppLocalizations l10n) {
   );
   return [
     macro(
-      DiaryBudgetMacroKind.protein,
-      l10n.diaryDashboardMacroProteinShort,
+      DiaryBudgetMacroKind.fat,
+      l10n.diaryDashboardMacroFatShort,
       normalTextGrams[0],
     ),
     macro(
@@ -48,8 +48,8 @@ List<DiaryMacroTileView> normalTextMacros(AppLocalizations l10n) {
       normalTextGrams[1],
     ),
     macro(
-      DiaryBudgetMacroKind.fat,
-      l10n.diaryDashboardMacroFatShort,
+      DiaryBudgetMacroKind.protein,
+      l10n.diaryDashboardMacroProteinShort,
       normalTextGrams[2],
     ),
   ];

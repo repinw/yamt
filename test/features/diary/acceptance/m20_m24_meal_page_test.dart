@@ -53,7 +53,9 @@ int _firstNumber(WidgetTester tester, DiaryBudgetMacroKind kind) => int.parse(
 );
 
 List<int> _tileNumbers(WidgetTester tester) => [
-  for (final kind in DiaryBudgetMacroKind.values) _firstNumber(tester, kind),
+  // As the tiles stand: fat, carbs, protein.
+  for (final kind in DiaryBudgetMacroKind.values.reversed)
+    _firstNumber(tester, kind),
 ];
 
 void main() {
@@ -269,8 +271,8 @@ void main() {
   });
 
   group('M23', () {
-    testWidgets('M23: the macro tiles read 50 / 50 / 15 with plans and '
-        '30 / 40 / 10 eaten only', (tester) async {
+    testWidgets('M23: the macro tiles read 15 / 50 / 50 with plans and '
+        '10 / 40 / 30 eaten only', (tester) async {
       final harness = await mealDay(
         eaten: _eaten,
         planned: _planned,
@@ -281,11 +283,11 @@ void main() {
 
       await tester.tap(find.byKey(MealPageKeys.switchWithPlanned));
       await settle(tester);
-      expect(_tileNumbers(tester), [50, 50, 15]);
+      expect(_tileNumbers(tester), [15, 50, 50]);
 
       await tester.tap(find.byKey(MealPageKeys.switchEaten));
       await settle(tester);
-      expect(_tileNumbers(tester), [30, 40, 10]);
+      expect(_tileNumbers(tester), [10, 40, 30]);
     });
   });
 

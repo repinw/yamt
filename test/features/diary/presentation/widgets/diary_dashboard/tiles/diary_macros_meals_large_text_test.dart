@@ -42,9 +42,9 @@ List<DiaryMacroTileView> _macros(AppLocalizations l10n) {
   );
   return [
     macro(
-      DiaryBudgetMacroKind.protein,
-      l10n.diaryDashboardMacroProteinShort,
-      _grams[0],
+      DiaryBudgetMacroKind.fat,
+      l10n.diaryDashboardMacroFatShort,
+      _grams[2],
     ),
     macro(
       DiaryBudgetMacroKind.carbs,
@@ -52,9 +52,9 @@ List<DiaryMacroTileView> _macros(AppLocalizations l10n) {
       _grams[1],
     ),
     macro(
-      DiaryBudgetMacroKind.fat,
-      l10n.diaryDashboardMacroFatShort,
-      _grams[2],
+      DiaryBudgetMacroKind.protein,
+      l10n.diaryDashboardMacroProteinShort,
+      _grams[0],
     ),
   ];
 }

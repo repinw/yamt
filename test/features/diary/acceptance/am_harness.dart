@@ -128,6 +128,7 @@ Future<void> openEntry(
   EatMemory? memory,
   List<InventoryItem> vorrat = const [],
   List<PreparedMeal> meals = const [],
+  List<Override> more = const [],
   ThemeData? theme,
 }) => openDetailsPage(
   tester,
@@ -142,6 +143,7 @@ Future<void> openEntry(
     preparedMealRepositoryProvider.overrideWithValue(
       FakePreparedMealRepository(meals: meals),
     ),
+    ...more,
   ],
 );
 
@@ -157,12 +159,14 @@ class _PlanAccount extends d.DiaryAcceptanceHarness {
     required this.vorrat,
     required this.meals,
     required this.signedIn,
+    this.more = const [],
   }) : super(now: DateTime(2026, 12, 12, 9));
 
   final EatMemory memory;
   final List<InventoryItem> vorrat;
   final List<PreparedMeal> meals;
   final FirebaseAuth signedIn;
+  final List<Override> more;
 
   @override
   List<Override> overrides() => [
@@ -178,6 +182,7 @@ class _PlanAccount extends d.DiaryAcceptanceHarness {
     inventoryActivityEventRepositoryProvider.overrideWithValue(
       NoActivityEvents(),
     ),
+    ...more,
   ];
 }
 
@@ -194,6 +199,7 @@ Future<d.DiaryAcceptanceHarness> openPlan(
   EatMemory? memory,
   List<InventoryItem> vorrat = const [],
   List<PreparedMeal> meals = const [],
+  List<Override> more = const [],
   Locale locale = const Locale('de'),
   ThemeData? theme,
 }) async {
@@ -206,6 +212,7 @@ Future<d.DiaryAcceptanceHarness> openPlan(
     vorrat: vorrat,
     meals: meals,
     signedIn: auth,
+    more: more,
   );
   account.plans.plans.add(plan);
   await saveLayout(

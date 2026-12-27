@@ -113,28 +113,28 @@ void main() {
       }
     });
 
-    testWidgets('M7: the macro line reads E, K, F with whole numbers', (
+    testWidgets('M7: the macro line reads F, K, E with whole numbers', (
       tester,
     ) async {
       await pumpAllMeals(tester);
 
-      expect(macroNumbers(tester, 'lunch'), [10, 50, 0]);
+      expect(macroNumbers(tester, 'lunch'), [0, 50, 10]);
       expect(
         macroLinesIn(
           tokensIn(tester, find.byKey(MealBarKeys.macroLine('lunch'))),
-          const ['E', 'K', 'F'],
+          const ['F', 'K', 'E'],
         ),
         hasLength(1),
       );
     });
 
-    testWidgets('M7: in English the macro line reads P, C, F', (tester) async {
+    testWidgets('M7: in English the macro line reads F, C, P', (tester) async {
       await pumpAllMeals(tester, locale: const Locale('en'));
 
       expect(
         macroLinesIn(
           tokensIn(tester, find.byKey(MealBarKeys.macroLine('lunch'))),
-          const ['P', 'C', 'F'],
+          const ['F', 'C', 'P'],
         ),
         hasLength(1),
       );
@@ -195,7 +195,7 @@ void main() {
       );
       await harness.pumpDiary(tester);
 
-      expect(macroNumbers(tester, 'lunch'), [50, 50, 15]);
+      expect(macroNumbers(tester, 'lunch'), [15, 50, 50]);
     });
 
     testWidgets('M8: with "Nach Plan" off the macro line counts eaten only', (
@@ -210,7 +210,7 @@ void main() {
 
       await turnAfterPlanOff(tester);
 
-      expect(macroNumbers(tester, 'lunch'), [30, 40, 10]);
+      expect(macroNumbers(tester, 'lunch'), [10, 40, 30]);
     });
   });
 

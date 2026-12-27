@@ -1,5 +1,5 @@
 // D35 of lib/features/diary/CRITERIA.md (#1061): "Nährwerte" 4×1 in view
-// "Zahlen" spreads E, K and F with their grams over the whole width of the
+// "Zahlen" spreads F, K and E with their grams over the whole width of the
 // tile.
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
@@ -40,7 +40,7 @@ void main() {
 
   for (final width in [288.0, 412.0]) {
     testWidgets('D35: "Nährwerte" 4×1 "Zahlen" on a ${width.toInt()} dp grid '
-        'spreads E, K and F over the whole width, in this order', (
+        'spreads F, K and E over the whole width, in this order', (
       tester,
     ) async {
       await _pump(tester, width);
@@ -79,9 +79,9 @@ void main() {
       );
       final marks = <String, double>{};
       for (final mark in [
-        ['E', 'Eiweiß'],
-        ['K', 'Kohlenh.', 'Kohlenhydrate'],
         ['F', 'Fett'],
+        ['K', 'Kohlenh.', 'Kohlenhydrate'],
+        ['E', 'Eiweiß'],
       ]) {
         final found = find.descendant(
           of: tileSlot(DiaryTileIds.macros),
@@ -92,8 +92,8 @@ void main() {
         expect(found, findsOneWidget, reason: 'mark ${mark.first}');
         marks[mark.first] = tester.getRect(found).left;
       }
-      expect(marks['E'], lessThan(marks['K']!), reason: 'E before K');
-      expect(marks['K'], lessThan(marks['F']!), reason: 'K before F');
+      expect(marks['F'], lessThan(marks['K']!), reason: 'F before K');
+      expect(marks['K'], lessThan(marks['E']!), reason: 'K before E');
     });
   }
 }

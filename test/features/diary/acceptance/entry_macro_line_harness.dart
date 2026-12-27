@@ -310,9 +310,9 @@ List<MacroLine> macroLinesIn(List<Tok> tokens, List<String> letters) {
   return lines;
 }
 
-/// Macro lines in German: E K F.
+/// Macro lines in German: F K E.
 List<MacroLine> germanLinesIn(WidgetTester tester, Finder scope) =>
-    macroLinesIn(tokensIn(tester, scope), const ['E', 'K', 'F']);
+    macroLinesIn(tokensIn(tester, scope), const ['F', 'K', 'E']);
 
 /// The rectangles of the thin lines under [scope], in the order of the tree.
 List<Rect> separatorsIn(WidgetTester tester, Finder scope) {
