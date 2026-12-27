@@ -417,7 +417,7 @@
   "inventorySortOldestFirst": "Älteste zuerst",
   "inventorySortLeastFirst": "Wenig zuerst",
   "inventorySortMostFirst": "Viel zuerst",
-  "inventoryActionManualSearch": "Manuelle Suche",
+  "inventoryActionManualSearch": "Suche",
   "inventoryActionAiSuggestion": "KI-Vorschlag",
   "inventoryActionUploadImagePdf": "Bild/PDF hochladen",
   "inventoryDockAddAction": "Hinzufügen",
@@ -966,7 +966,6 @@
   "inventoryFilteredEmptyState": "Keine Artikel passen zu deiner Suche oder den aktiven Filtern.",
   "inventoryLoadFailed": "Vorratsartikel konnten nicht geladen werden.",
   "inventoryRetryAction": "Erneut versuchen",
-  "preparedMealSectionTitle": "Mahlzeiten",
   "preparedMealEditDiscardConsequence": "Die Mahlzeit bleibt, wie sie war.",
   "preparedMealEditLockedHint": "Von dieser Mahlzeit wurde schon gegessen. Zutaten und Portionen bleiben daher fest; Name und Bild kannst du ändern.",
   "preparedMealNameLabel": "Mahlzeitname",
@@ -1830,9 +1829,12 @@
   "diaryPlanAcceptMealInPot": "Erst das Gericht als „Gekocht“ eintragen",
   "diaryPlanAcceptMealGone": "Das Gericht ist nicht mehr im Vorrat",
   "diaryPlanAcceptNutritionPending": "Erst die offenen Zeilen des Gerichts füllen",
-  "diaryPlanAcceptRecipePending": "Erst alle Zutaten des Rezepts einem Vorrat zuordnen",
-  "diaryPlanAcceptRecipeGone": "Das Rezept ist nicht mehr im Kochbuch",
+  "diaryPlanAcceptRecipePending": "Das Rezept hat noch keine Nährwerte.",
   "diaryPlanNutritionPending": "kcal offen",
+  "diaryPlanRowEstimatedNotCooked": "Geschätzt, noch nicht gekocht",
+  "diaryPlanRowCookedInStock": "Gekocht, im Vorrat",
+  "diaryPlanTakeAmountTitle": "Wie viel hast du genommen?",
+  "diaryPlanLogAction": "Eintragen",
   "diaryPlanShortTag": "Fehlt im Vorrat",
   "diaryPlanMealPrepTag": "Meal Prep",
   "diaryDashboardDone": "Fertig",
@@ -3357,12 +3359,20 @@
   "cookbookContinueAction": "Weiter",
   "cookbookInPotOpenRows": "Im Topf seit {time} · {count, plural, =1{1 Zeile offen} other{{count} Zeilen offen}}",
   "cookbookNewTemplateTitle": "Neue Vorlage",
-  "cookbookNewTemplateCaption": "aus dem Vorrat kombinieren",
-  "cookbookRecipesTitle": "Rezepte",
   "cookbookRecipesEmpty": "Noch keine Rezepte. Fotografier eins ab, füg es ein, tipp es oder nimm einen Link.",
-  "cookbookRecipesAdd": "Rezept hinzufügen",
-  "cookbookStockComplete": "Alles da",
-  "cookbookStockMissing": "{count, plural, =1{1 fehlt} other{{count} fehlen}}",
+  "cookbookRecipePlanAction": "Planen",
+  "cookbookRecipeMoreTooltip": "Mehr",
+  "cookbookPinFailed": "Wir konnten den Favoriten nicht speichern. Versuch es noch einmal.",
+  "cookbookAllRecipesTitle": "Alle Rezepte",
+  "cookbookSwitchFavorites": "Favoriten",
+  "cookbookSwitchTemplates": "Vorlagen",
+  "cookbookFavoriteLabel": "Favorit",
+  "cookbookEmptyLastCookedLine": "Was du kochst, zeigen wir dir hier.",
+  "cookbookEmptyFavoritesLine": "Tipp bei einem Rezept auf das Herz, dann zeigen wir es dir hier.",
+  "cookbookSortLastCooked": "Zuletzt gekocht",
+  "cookbookSortNewestFirst": "Neueste zuerst",
+  "cookbookSortAlphabetical": "A–Z",
+  "cookbookSortFewestKcal": "Wenigste kcal zuerst",
   "cookbookLoadFailed": "Das Kochbuch konnte nicht geladen werden.",
   "cookbookRemoveAction": "Entfernen",
   "cookbookEntryMenuHint": "Aktionen zeigen",
@@ -4282,16 +4292,16 @@
       }
     }
   },
-  "macroGramsSemanticLabel": "Eiweiß {protein} Gramm, Kohlenhydrate {carbs} Gramm, Fett {fat} Gramm",
+  "macroGramsSemanticLabel": "Fett {fat} Gramm, Kohlenhydrate {carbs} Gramm, Eiweiß {protein} Gramm",
   "@macroGramsSemanticLabel": {
     "placeholders": {
-      "protein": {
+      "fat": {
         "type": "int"
       },
       "carbs": {
         "type": "int"
       },
-      "fat": {
+      "protein": {
         "type": "int"
       }
     }
@@ -5350,8 +5360,6 @@
   "cookbookNewRecipePaste": "Liste einfügen",
   "cookbookNewRecipeType": "Selbst tippen",
   "cookbookNewRecipeLink": "Aus Link",
-  "cookbookWithoutRecipeTitle": "Ohne Rezept",
-  "cookbookFreeCookingLine": "Zutaten sagen oder schreiben",
   "cookbookNewRecipeFab": "Rezept",
   "cookbookNewRecipeScanLine": "Kochbuch- oder Zettelseite",
   "cookbookNewRecipePasteLine": "Kopierten Text einfügen",
@@ -5514,19 +5522,6 @@
       }
     }
   },
-  "recipeVersionButton": "{name} ▾",
-  "@recipeVersionButton": {
-    "description": "Version button on the recipe page, showing the name of the shown version with a dropdown mark.",
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "recipePageMenu": "Weitere Aktionen",
-  "@recipePageMenu": {
-    "description": "Accessible name of the \"⋯\" menu button in the recipe page head. Proposal, the user may object."
-  },
   "recipeFoodFor": "Für {ingredient}",
   "@recipeFoodFor": {
     "description": "Small kicker above the title of the product search page for a recipe line in the cook flow; the ingredient is the recipe line text and is shown uppercased.",
@@ -5613,6 +5608,30 @@
   "recipeFoodStockLoadFailed": "Den Vorrat konnten wir nicht laden.",
   "@recipeFoodStockLoadFailed": {
     "description": "Shown in the stock sheet for a recipe line in the cook flow when the stock failed to load."
+  },
+  "recipePhotoPrompt": "Möchtest du für das Rezept ein Foto hinzufügen?",
+  "@recipePhotoPrompt": {
+    "description": "Question on the recipe photo card after a recipe is saved, offering a photo for it."
+  },
+  "recipePhotoPromptAfterCooking": "Möchtest du für das Rezept ein Foto hinzufügen?\nDas kannst du auch später erledigen, wenn du die Mahlzeit ins Tagebuch einträgst.",
+  "@recipePhotoPromptAfterCooking": {
+    "description": "Question on the recipe photo card after cooking when the meal goes to the diary: asks for a photo of the recipe, then says it can also be added later when the meal is logged in the diary. Two lines."
+  },
+  "recipePhotoYes": "Ja",
+  "@recipePhotoYes": {
+    "description": "Button on the recipe photo card that starts adding a photo to the recipe."
+  },
+  "recipePhotoLater": "Später",
+  "@recipePhotoLater": {
+    "description": "Button on the recipe photo card that skips the photo for now."
+  },
+  "recipePhotoSaving": "Foto wird gespeichert …",
+  "@recipePhotoSaving": {
+    "description": "Status shown on the recipe photo card while the photo is being saved."
+  },
+  "recipePhotoSaveFailed": "Das Foto konnte nicht gespeichert werden.",
+  "@recipePhotoSaveFailed": {
+    "description": "Error shown on the recipe photo card when saving the photo failed."
   },
   "eatPlanDaysTitle": "Für welche Tage?",
   "@eatPlanDaysTitle": {

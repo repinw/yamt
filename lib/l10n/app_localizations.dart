@@ -1277,7 +1277,7 @@ abstract class AppLocalizations {
   /// No description provided for @inventoryActionManualSearch.
   ///
   /// In en, this message translates to:
-  /// **'Manual search'**
+  /// **'Search'**
   String get inventoryActionManualSearch;
 
   /// No description provided for @inventoryActionAiSuggestion.
@@ -2565,12 +2565,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get inventoryRetryAction;
-
-  /// No description provided for @preparedMealSectionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Prepared meals'**
-  String get preparedMealSectionTitle;
 
   /// Body of the question before the prepared meal editor is left with unsaved changes.
   ///
@@ -5445,20 +5439,38 @@ abstract class AppLocalizations {
   /// No description provided for @diaryPlanAcceptRecipePending.
   ///
   /// In en, this message translates to:
-  /// **'Match every ingredient of the recipe to a stock item first'**
+  /// **'The recipe has no nutrition values yet.'**
   String get diaryPlanAcceptRecipePending;
-
-  /// No description provided for @diaryPlanAcceptRecipeGone.
-  ///
-  /// In en, this message translates to:
-  /// **'The recipe is no longer in the cookbook'**
-  String get diaryPlanAcceptRecipeGone;
 
   /// No description provided for @diaryPlanNutritionPending.
   ///
   /// In en, this message translates to:
   /// **'kcal open'**
   String get diaryPlanNutritionPending;
+
+  /// Status of a planned row in the diary: its values are estimated and the recipe is not cooked yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated, not cooked yet'**
+  String get diaryPlanRowEstimatedNotCooked;
+
+  /// Status of a planned row in the diary: the meal is cooked and in stock.
+  ///
+  /// In en, this message translates to:
+  /// **'Cooked, in stock'**
+  String get diaryPlanRowCookedInStock;
+
+  /// Title of the sheet that asks how much of a planned row was taken.
+  ///
+  /// In en, this message translates to:
+  /// **'How much did you take?'**
+  String get diaryPlanTakeAmountTitle;
+
+  /// Button of the sheet that asks how much was taken: logs the planned row in the diary.
+  ///
+  /// In en, this message translates to:
+  /// **'Log'**
+  String get diaryPlanLogAction;
 
   /// No description provided for @diaryPlanShortTag.
   ///
@@ -10539,41 +10551,89 @@ abstract class AppLocalizations {
   /// **'New template'**
   String get cookbookNewTemplateTitle;
 
-  /// No description provided for @cookbookNewTemplateCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'combine from stock'**
-  String get cookbookNewTemplateCaption;
-
-  /// No description provided for @cookbookRecipesTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Recipes'**
-  String get cookbookRecipesTitle;
-
   /// No description provided for @cookbookRecipesEmpty.
   ///
   /// In en, this message translates to:
   /// **'No recipes yet. Take a photo of one, paste it, type it, or use a link.'**
   String get cookbookRecipesEmpty;
 
-  /// Button under the empty recipe list that opens the new recipe menu.
+  /// Top bar button of the recipe page that opens the plan sheet for this recipe; the icon is a calendar.
   ///
   /// In en, this message translates to:
-  /// **'Add a recipe'**
-  String get cookbookRecipesAdd;
+  /// **'Plan'**
+  String get cookbookRecipePlanAction;
 
-  /// No description provided for @cookbookStockComplete.
+  /// Tooltip and screen reader label of the ⋮ menu button in the top bar of the recipe page.
   ///
   /// In en, this message translates to:
-  /// **'All in stock'**
-  String get cookbookStockComplete;
+  /// **'More'**
+  String get cookbookRecipeMoreTooltip;
 
-  /// No description provided for @cookbookStockMissing.
+  /// Snackbar when marking or unmarking a favourite fails, on the recipe page or in a row of the Kochbuch. Names the action: saving the favourite.
   ///
   /// In en, this message translates to:
-  /// **'{count} missing'**
-  String cookbookStockMissing(int count);
+  /// **'Could not save the favourite. Please try again.'**
+  String get cookbookPinFailed;
+
+  /// Heading above the list of all recipes on the Kochbuch page, with the sort button at its right end.
+  ///
+  /// In en, this message translates to:
+  /// **'All recipes'**
+  String get cookbookAllRecipesTitle;
+
+  /// Switch button on the Kochbuch page that shows the favourite recipes as a row of cards.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get cookbookSwitchFavorites;
+
+  /// Switch button on the Kochbuch page that shows the Vorlagen as a row of cards, starting with the tile New template.
+  ///
+  /// In en, this message translates to:
+  /// **'Templates'**
+  String get cookbookSwitchTemplates;
+
+  /// Screen reader name of the heart on a recipe row and on the recipe page; the state (on or off) is read with it.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorite'**
+  String get cookbookFavoriteLabel;
+
+  /// Quiet line in the row of the Kochbuch page when the switch Last cooked is chosen and nothing was cooked yet. Not a button.
+  ///
+  /// In en, this message translates to:
+  /// **'We show what you cook here.'**
+  String get cookbookEmptyLastCookedLine;
+
+  /// Quiet line in the row of the Kochbuch page when the switch Favorites is chosen and no recipe is a favourite. Not a button.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the heart on a recipe and we show it here.'**
+  String get cookbookEmptyFavoritesLine;
+
+  /// Sort menu entry and sort button label of the Kochbuch recipe list, and the switch button that shows the recipes cooked last; the default order, by the last cooking.
+  ///
+  /// In en, this message translates to:
+  /// **'Last cooked'**
+  String get cookbookSortLastCooked;
+
+  /// Sort menu entry of the Kochbuch recipe list; newest recipe in the Kochbuch first.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get cookbookSortNewestFirst;
+
+  /// Sort menu entry and sort button label of the Kochbuch recipe list; recipe names alphabetically.
+  ///
+  /// In en, this message translates to:
+  /// **'A–Z'**
+  String get cookbookSortAlphabetical;
+
+  /// Sort menu entry of the Kochbuch recipe list; the recipe with the fewest kcal per portion first.
+  ///
+  /// In en, this message translates to:
+  /// **'Fewest kcal first'**
+  String get cookbookSortFewestKcal;
 
   /// No description provided for @cookbookLoadFailed.
   ///
@@ -11983,7 +12043,7 @@ abstract class AppLocalizations {
   /// **'Hide'**
   String get progressWeightsHealthDismiss;
 
-  /// Title of the question after planning a recipe whose ingredients the Vorrat lacks.
+  /// Title of the missing-ingredients question opened from the day-before reminder; {count} is the number of ingredients the Vorrat lacks.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 ingredient missing} other{{count} ingredients missing}}'**
@@ -13511,11 +13571,11 @@ abstract class AppLocalizations {
   /// **'{grams} g protein'**
   String macroProteinGrams(String grams);
 
-  /// What a screen reader says for the macros of a food or meal, wherever protein, carbohydrates and fat stand beside the kcal.
+  /// What a screen reader says for the macros of a food or meal, wherever fat, carbohydrates and protein stand beside the kcal.
   ///
   /// In en, this message translates to:
-  /// **'Protein {protein} grams, carbohydrates {carbs} grams, fat {fat} grams'**
-  String macroGramsSemanticLabel(int protein, int carbs, int fat);
+  /// **'Fat {fat} grams, carbohydrates {carbs} grams, protein {protein} grams'**
+  String macroGramsSemanticLabel(int fat, int carbs, int protein);
 
   /// Short label for carbohydrates in the one-line macro display, between P for protein and F for fat.
   ///
@@ -15161,18 +15221,6 @@ abstract class AppLocalizations {
   /// **'From a link'**
   String get cookbookNewRecipeLink;
 
-  /// Heading above the Kochbuch tiles for cooking without a recipe.
-  ///
-  /// In en, this message translates to:
-  /// **'Without a recipe'**
-  String get cookbookWithoutRecipeTitle;
-
-  /// Line under the "Frei kochen" tile on the Kochbuch page.
-  ///
-  /// In en, this message translates to:
-  /// **'Say or type the ingredients'**
-  String get cookbookFreeCookingLine;
-
   /// Label of the bottom-right button on the Kochbuch page that opens the new-recipe menu.
   ///
   /// In en, this message translates to:
@@ -15617,7 +15665,7 @@ abstract class AppLocalizations {
   /// **'Couldn\'t save the recipe.'**
   String get recipeFromListSaveFailed;
 
-  /// Rough kcal of one portion of a recipe on its Kochbuch card, estimated by the AI; the macros follow below it.
+  /// Rough kcal of one portion of a recipe, estimated by the AI, shown in the kcal bar at the recipe picture in the Kochbuch.
   ///
   /// In en, this message translates to:
   /// **'≈ {kcal} kcal'**
@@ -15646,18 +15694,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep cooking · Step {step}'**
   String recipeContinueCookingStep(int step);
-
-  /// Version button on the recipe page, showing the name of the shown version with a dropdown mark.
-  ///
-  /// In en, this message translates to:
-  /// **'{name} ▾'**
-  String recipeVersionButton(String name);
-
-  /// Accessible name of the "⋯" menu button in the recipe page head. Proposal, the user may object.
-  ///
-  /// In en, this message translates to:
-  /// **'More actions'**
-  String get recipePageMenu;
 
   /// Small kicker above the title of the product search page for a recipe line in the cook flow; the ingredient is the recipe line text and is shown uppercased.
   ///
@@ -15755,7 +15791,43 @@ abstract class AppLocalizations {
   /// **'We couldn\'t load your stock.'**
   String get recipeFoodStockLoadFailed;
 
-  /// Title of the sheet where the user picks the days to plan a food on, from the eat page.
+  /// Question on the recipe photo card after a recipe is saved, offering a photo for it.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to add a photo to this recipe?'**
+  String get recipePhotoPrompt;
+
+  /// Question on the recipe photo card after cooking when the meal goes to the diary: asks for a photo of the recipe, then says it can also be added later when the meal is logged in the diary. Two lines.
+  ///
+  /// In en, this message translates to:
+  /// **'Would you like to add a photo to this recipe?\nYou can also do this later, when you log the meal in your diary.'**
+  String get recipePhotoPromptAfterCooking;
+
+  /// Button on the recipe photo card that starts adding a photo to the recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get recipePhotoYes;
+
+  /// Button on the recipe photo card that skips the photo for now.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get recipePhotoLater;
+
+  /// Status shown on the recipe photo card while the photo is being saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving photo …'**
+  String get recipePhotoSaving;
+
+  /// Error shown on the recipe photo card when saving the photo failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The photo could not be saved.'**
+  String get recipePhotoSaveFailed;
+
+  /// Title of the sheet where the user picks the days to plan a food on, from the eat page or a recipe of the Kochbuch.
   ///
   /// In en, this message translates to:
   /// **'Which days?'**
