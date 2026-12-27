@@ -42,7 +42,10 @@ with its picture. It saves nothing; the cookbook shows and saves the idea.
   device. Every request sends it as `excluded_ingredients` (one per line,
   left out when empty).
 - The picture of an idea (`aiChefImageGeneratorProvider`, one call per idea,
-  no retry) and its upload (`saveCover` of the repository).
+  no retry) and its upload (`saveCover` of the repository). The cover file of
+  a recipe has a fixed place, so `loadCoverUrl` finds a picture that was
+  paid for and never linked, and `cookbook_new` uses it to pay no second time
+  for a recipe without a picture.
 - `aiChefControllerProvider`, the state of one idea request.
 
 ## Does Not Own

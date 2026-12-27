@@ -30,15 +30,24 @@ requirements that other features can use for matching, cooking, and labels.
   it started with, the lines that are not weighed (`notWeighed`), the swapped
   foods (`swaps`), and the Original's line of each line (`originals`); a recipe
   line's own amount at other portions (`CookRunLine.amountAt`).
-- The last cooking of a recipe (`RecipeLastCook`, `RecipeLastCookRepository`,
-  `recipeLastCooksProvider`): one encrypted document per recipe and Fassung in
-  `households/{id}/recipe_last_cooks`, with the cooked meals, the values, the
-  lines with what became of each, the steps, the base portions, and the cooking
-  it comes from (`cookingId`). The cooking's own Fassung, or the Original,
-  holds it; a Fassung kept from that cooking gets the same record as its own
-  (`keptAs`), so two records can share a time. The newest one of a recipe
-  (`newestLastCookPerRecipe`) is the Original's, else "Wie letztes Mal"'s, else
-  that of the lowest Fassung id.
+- The last cooking of a recipe (`RecipeLastCook`, `RecipeLastCookRepository`):
+  one encrypted document per recipe and Fassung in
+  `households/{id}/recipe_last_cooks`, with the cooked meals, the nutrients of
+  the whole cooking, the lines with what became of each (taken, omitted, or
+  "zählt nicht mit"), the steps, the base portions, which nutrients are only a
+  minimum ("mind."; `atLeast`), and the cooking it comes from (`cookingId`). The cooking's own Fassung, or the Original, holds it; a
+  Fassung kept from that cooking gets the same record as its own (`keptAs`), so
+  two records can share a time. The providers that read it are
+  `recipeLastCooks`, `newestRecipeLastCooks`, and `recipeLastCook`; the newest
+  one of a recipe (`newestLastCookPerRecipe`) is the Original's, else "Wie
+  letztes Mal"'s, else that of the lowest Fassung id. Who writes it is
+  `inventory`.
+- The ledger of the AI picture of a recipe (`RecipeAiPicture`,
+  `RecipeAiPictureRepository`): one encrypted document per recipe id in
+  `households/{id}/recipe_ai_pictures`, apart from the recipe, with how
+  often a picture was tried, when the last try began, and the address once
+  the picture exists. It decides whether another picture may be paid for.
+  Who makes the picture is `cookbook_new`.
 
 ## Does Not Own
 
@@ -48,7 +57,10 @@ requirements that other features can use for matching, cooking, and labels.
 - Recipe scraping and prepared meal recipe import persistence.
 - The cooking UI, and starting, pausing, finishing or discarding a run
   (`kochmodus`).
-- The Fassungen (`cookbook_new`) and what writes the last cooking
+- Making the AI picture of a recipe (`cookbook_new`) and putting a picture
+  on the recipe (`inventory`).
+- The Fassungen (`inventory` stores them, `cookbook_new` makes them; open
+  plans count their lines in `inventory`) and what writes the last cooking
   (`inventory`, `RecipeLastCookService`).
 
 ## Public Edge
@@ -103,8 +115,19 @@ Other features may consume these public Recipes entry points:
   Pfeffer", "Grobes Meersalz", "Warmes Wasser") does not make it count;
   "Schwarzer Tee" counts.
 - Watching skips broken runs; loading one run is strict.
+- A last cooking that does not open or parse is logged and left out, so its
+  version counts as never cooked. Writes never wait for the server.
 - The repository's write order holds per instance, so callers keep the
   provider alive while writing.
+- A picture costs money, so the server counts a try before anyone pays
+  (`RecipeAiPictureRepository.claim`, a transaction that fails offline and
+  queues nothing). Only the phone that gets the claim pays; another phone of
+  the household gets the made picture or a refusal. A recipe has three tries
+  at most. A new try needs a later local day than the last one and ten
+  minutes after it, so a try that never ended, as after a crash, counts as
+  failed. A recipe with a picture gets no more tries.
+- A ledger document that does not open or parse is never taken for a missing
+  one: the claim is refused, so the tries are not forgotten and paid again.
 
 ## Providers
 
