@@ -28,6 +28,8 @@ class AppMealChips extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return Wrap(
       spacing: AppSpacing.xs,
+      // Without it, chips higher than their tap area touch at large text.
+      runSpacing: AppSpacing.xs,
       children: [
         for (final type in MealType.sectionOrder)
           ChoiceChip(
