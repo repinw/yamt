@@ -91,6 +91,18 @@ extension PreparedMealRules on PreparedMeal {
       potTareWeight == null &&
       finalNetWeight == ingredientsGrams;
 
+  /// Portions that are gone from the meal.
+  num get consumedPortions => math.max(0, totalPortions - remainingPortions);
+
+  /// The meal made into [portions] portions, as the meal editor saves it:
+  /// what was eaten stays eaten. A weighing counts grams per portion left,
+  /// so a new number of portions voids it.
+  PreparedMeal withTotalPortions(int portions) => copyWith(
+    totalPortions: portions,
+    remainingPortions: portions - consumedPortions,
+    potWeighing: portions == totalPortions ? potWeighing : null,
+  );
+
   /// Whether every portion of the meal is there, up to a rounding rest
   /// ([preparedMealPortionRest]).
   bool get hasEveryPortion => _coversEveryPortion(remainingPortions);

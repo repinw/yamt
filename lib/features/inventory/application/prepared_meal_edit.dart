@@ -31,7 +31,6 @@ PreparedMealBuildResult buildPreparedMealEditResult({
   List<String> deletedRows = const <String>[],
 }) {
   final trimmedName = name.trim();
-  final consumedPortions = _consumedPortions(currentMeal);
   final rowsMeal = currentMeal.withEditedInputs(
     inputItemIds: [for (final input in inputs) input.itemId],
     pinned: [for (final input in inputs) input.componentIndex],
@@ -40,14 +39,16 @@ PreparedMealBuildResult buildPreparedMealEditResult({
   );
   if (trimmedName.isEmpty ||
       totalPortions < 1 ||
-      totalPortions < consumedPortions ||
+      totalPortions < currentMeal.consumedPortions ||
       (inputs.isEmpty && rowsMeal.pendingRecipeIngredients.isEmpty)) {
     throw const PreparedMealBuildException(
       PreparedMealCreationFailureReason.invalidInput,
     );
   }
 
-  final nextRemainingPortions = totalPortions - consumedPortions;
+  final nextRemainingPortions = currentMeal
+      .withTotalPortions(totalPortions)
+      .remainingPortions;
   final nextItems = restoreItemsFromPreparedMeal(
     currentItems: currentItems,
     meal: currentMeal,
@@ -64,17 +65,12 @@ PreparedMealBuildResult buildPreparedMealEditResult({
     nextItems: nextItems,
     preparedMeal: currentMeal
         .withComponents(components, now)
+        .withTotalPortions(totalPortions)
         .copyWith(
           name: trimmedName,
           imageAssetId: imageChanged
               ? normalizeOptionalImageAssetId(imageAssetId)
               : currentMeal.imageAssetId,
-          totalPortions: totalPortions,
-          remainingPortions: nextRemainingPortions,
-          // A weighing counts grams per portion left; new portions void it.
-          potWeighing: totalPortions == currentMeal.totalPortions
-              ? currentMeal.potWeighing
-              : null,
           pendingRecipeIngredients: rowsMeal.pendingRecipeIngredients,
           ignoredPendingRecipeIngredients:
               rowsMeal.ignoredPendingRecipeIngredients,
@@ -95,7 +91,7 @@ PreparedMealBuildResult buildPreparedMealRestoreResult({
   required DateTime now,
 }) {
   final remainingPortions =
-      previous.totalPortions - _consumedPortions(currentMeal);
+      previous.totalPortions - currentMeal.consumedPortions;
   if (remainingPortions <= 0) {
     throw const PreparedMealBuildException(
       PreparedMealCreationFailureReason.invalidInput,
@@ -145,9 +141,4 @@ PreparedMealBuildResult buildPreparedMealRestoreResult({
     );
   }
   return PreparedMealBuildResult(nextItems: nextItems, preparedMeal: restored);
-}
-
-num _consumedPortions(PreparedMeal meal) {
-  final consumed = meal.totalPortions - meal.remainingPortions;
-  return consumed < 0 ? 0 : consumed;
 }
