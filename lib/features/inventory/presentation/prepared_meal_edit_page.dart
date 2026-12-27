@@ -138,7 +138,7 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
     final imageBytes = _imageChanged ? _imageBytes : storedBytes;
     final nutrition = EatMealNutrition.combine([
       for (final row in _rows) row.food,
-    ]);
+    ], grams: _meal.editedWholeWeight(_portions));
     // The rows the meal keeps: removed foods open theirs again. The save
     // pairs the same inputs with the foods the same way.
     final inputs = [for (final row in _rows) row.input];
