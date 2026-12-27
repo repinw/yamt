@@ -10,19 +10,37 @@ import 'package:yamt/core/utils/text_measure.dart';
 ///
 /// Without [kcal] the picture takes the room of the bar too, so the piece
 /// lines up with those that have one. Larger text makes the bar higher and,
-/// where [width] is too small for the text, the piece wider.
+/// where [width] is too small for the text, the piece wider; where the parent
+/// allows no wider piece, the text scales down.
+///
+/// [AppKcalPicture.fillsFrame] is the piece at the side of a card: it fills
+/// the height it is given and leaves corners and hairline to the card.
 class AppKcalPicture extends StatelessWidget {
   /// Creates the piece around [picture].
   const new({
     required this.picture,
     required this.width,
-    required this.pictureHeight,
+    required double this.pictureHeight,
     required this.barHeight,
     required this.radius,
     this.kcal,
     this.readsKcal = true,
     super.key,
   });
+
+  /// Creates the piece at the side of a frame with its own corners and
+  /// hairline, such as a card. It takes the height it is given, which must be
+  /// bounded, the bar at its bottom edge, and has no round corners and no
+  /// hairline of its own.
+  const new fillsFrame({
+    required this.picture,
+    required this.width,
+    required this.barHeight,
+    this.kcal,
+    this.readsKcal = true,
+    super.key,
+  }) : pictureHeight = null,
+       radius = 0;
 
   /// The key of the bar.
   static const barKey = Key('app_kcal_picture_bar');
@@ -41,8 +59,9 @@ class AppKcalPicture extends StatelessWidget {
   /// Width of the piece; see [widthFor] for the pieces of a list.
   final double width;
 
-  /// Height of the picture above the bar.
-  final double pictureHeight;
+  /// Height of the picture above the bar; null where the picture takes the
+  /// height the bar leaves of the given one.
+  final double? pictureHeight;
 
   /// Height of the bar at the default text size.
   final double barHeight;
@@ -92,6 +111,7 @@ class AppKcalPicture extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(fontSize) / fontSize;
     final shownBarHeight = barHeight * math.max(1.0, textGrowth);
     final kcal = this.kcal;
+    final pictureHeight = this.pictureHeight;
     final shownWidth = kcal == null
         ? width
         // The least room beside the text before the piece grows wider.
@@ -101,41 +121,47 @@ class AppKcalPicture extends StatelessWidget {
           );
     final line = BorderSide(color: colors.outlineVariant);
     final corner = Radius.circular(radius);
+    // A photo that still loads draws almost nothing, so the piece keeps its
+    // shape on the surface colour.
+    final area = ColoredBox(
+      color: colors.surfaceContainerHighest,
+      child: SizedBox(
+        width: shownWidth,
+        height: switch (pictureHeight) {
+          null => null,
+          final height when kcal == null => height + shownBarHeight,
+          final height => height,
+        },
+        child: ExcludeSemantics(child: picture),
+      ),
+    );
     return ClipRRect(
       borderRadius: BorderRadius.all(corner),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          // The hairline of the calm surface along the outer shape, also over
-          // a photo, so light pictures have an edge on a light page. None
-          // towards the bar.
-          DecoratedBox(
-            position: DecorationPosition.foreground,
-            decoration: BoxDecoration(
-              border: Border(
-                top: line,
-                left: line,
-                right: line,
-                bottom: kcal == null ? line : BorderSide.none,
+          if (pictureHeight == null)
+            Expanded(child: area)
+          else
+            // The hairline of the calm surface along the outer shape, also
+            // over a photo, so light pictures have an edge on a light page.
+            // None towards the bar.
+            DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                border: Border(
+                  top: line,
+                  left: line,
+                  right: line,
+                  bottom: kcal == null ? line : BorderSide.none,
+                ),
+                borderRadius: BorderRadius.vertical(
+                  top: corner,
+                  bottom: kcal == null ? corner : Radius.zero,
+                ),
               ),
-              borderRadius: BorderRadius.vertical(
-                top: corner,
-                bottom: kcal == null ? corner : Radius.zero,
-              ),
+              child: area,
             ),
-            // A photo that still loads draws almost nothing, so the piece keeps
-            // its shape on the surface colour.
-            child: ColoredBox(
-              color: colors.surfaceContainerHighest,
-              child: SizedBox(
-                width: shownWidth,
-                height: kcal == null
-                    ? pictureHeight + shownBarHeight
-                    : pictureHeight,
-                child: ExcludeSemantics(child: picture),
-              ),
-            ),
-          ),
           if (kcal != null)
             ColoredBox(
               key: barKey,
@@ -144,13 +170,21 @@ class AppKcalPicture extends StatelessWidget {
                 width: shownWidth,
                 height: shownBarHeight,
                 child: Center(
-                  child: ExcludeSemantics(
-                    excluding: !readsKcal,
-                    child: Text(
-                      kcal,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: style,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.xxs,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: ExcludeSemantics(
+                        excluding: !readsKcal,
+                        child: Text(
+                          kcal,
+                          maxLines: 1,
+                          softWrap: false,
+                          style: style,
+                        ),
+                      ),
                     ),
                   ),
                 ),

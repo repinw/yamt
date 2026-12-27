@@ -10,7 +10,7 @@ import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Protein, carbohydrates and fat in whole grams, in this order. Only the
+/// Fat, carbohydrates and protein in whole grams, in this order. Only the
 /// numbers carry the fixed macro colors; labels and dots are muted, with no
 /// pills, backgrounds or icons. A screen reader reads one sentence.
 class MacroGrams extends StatelessWidget {
@@ -25,7 +25,7 @@ class MacroGrams extends StatelessWidget {
     super.key,
   }) : _isLine = false;
 
-  /// One line such as "P 14 · C 51 · F 14" (in German "E 14 · KH 51 · F 14")
+  /// One line such as "F 14 · C 51 · P 14" (in German "F 14 · KH 51 · E 14")
   /// for tight places such as a grid card.
   const new line({
     required this.protein,
@@ -85,9 +85,9 @@ class MacroGrams extends StatelessWidget {
     );
     final tones = textColors(context, palette: colors);
     final macros = [
-      (protein.round(), tones.protein),
-      (carbs.round(), tones.carbs),
       (fat.round(), tones.fat),
+      (carbs.round(), tones.carbs),
+      (protein.round(), tones.protein),
     ];
     return Semantics(
       label: l10n.macroGramsSemanticLabel(
@@ -100,9 +100,9 @@ class MacroGrams extends StatelessWidget {
             ? _Line(
                 macros: macros,
                 letters: [
-                  l10n.caloriesProteinShortLetter,
-                  l10n.macroGramsCarbsShort,
                   l10n.caloriesFatShortLetter,
+                  l10n.macroGramsCarbsShort,
+                  l10n.caloriesProteinShortLetter,
                 ],
                 number: number,
                 style: textTheme.labelSmall!.copyWith(
@@ -117,9 +117,9 @@ class MacroGrams extends StatelessWidget {
                 spacing: AppSpacing.xs,
                 children: [
                   for (final ((grams, color), label) in [
-                    (macros[0], l10n.caloriesProteinLabel),
+                    (macros[0], l10n.caloriesFatLabel),
                     (macros[1], l10n.caloriesCarbsLabel),
-                    (macros[2], l10n.caloriesFatLabel),
+                    (macros[2], l10n.caloriesProteinLabel),
                   ])
                     Expanded(
                       child: Column(
@@ -160,7 +160,7 @@ class MacroGrams extends StatelessWidget {
   }
 }
 
-// "P 14 · C 51 · F 14": [letters] and dots in the muted [style], each
+// "F 14 · C 51 · P 14": [letters] and dots in the muted [style], each
 // number in its color; one line that keeps its height.
 class _Line extends StatelessWidget {
   const new({

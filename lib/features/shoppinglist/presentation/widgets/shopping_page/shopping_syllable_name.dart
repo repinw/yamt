@@ -1,41 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/utils/german_hyphenation_patterns.dart';
-import 'package:yamt/core/utils/syllable_splitter.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_line_cut.dart';
-
-final _splitter = SyllableSplitter(germanHyphenationPatterns);
-
-/// The lines of the names wrapped last: a list draws the same names again at
-/// every change, and each wrap lays text out several times.
-final _wrapped =
-    <
-      (String, double, TextStyle, TextScaler, bool, TextDirection),
-      List<String>
-    >{};
-const _wrappedMost = 1000;
-
-List<String> _linesOf(
-  BuildContext context,
-  String name, {
-  required double width,
-  required TextStyle? style,
-}) {
-  final key = (
-    name,
-    width,
-    DefaultTextStyle.of(context).style.merge(style),
-    MediaQuery.textScalerOf(context),
-    MediaQuery.boldTextOf(context),
-    Directionality.of(context),
-  );
-  if (_wrapped.length >= _wrappedMost) _wrapped.clear();
-  return _wrapped[key] ??= () {
-    final measure = shoppingMeasure(context, style);
-    final lines = _splitter.linesOf(name, width: width, measure: measure.width);
-    measure.dispose();
-    return lines;
-  }();
-}
+import 'package:yamt/core/utils/syllable_lines.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 
 /// A product name in at most two lines of [width], broken at syllables with a
 /// hyphen; a name that needs more lines ends the second one in "…". Screen
@@ -64,7 +29,7 @@ class ShoppingSyllableName extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lines = _linesOf(context, name, width: width, style: style);
+    final lines = syllableLines(context, name, width: width, style: style);
     return Semantics(
       label: name,
       excludeSemantics: true,
@@ -118,8 +83,8 @@ class ShoppingOneLineText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final measure = shoppingMeasure(context, style);
-    final line = _splitter.oneLineOf(
+    final measure = lineMeasure(context, style);
+    final line = germanSyllables.oneLineOf(
       text,
       width: width,
       measure: measure.width,
