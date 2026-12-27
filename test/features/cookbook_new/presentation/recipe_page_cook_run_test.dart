@@ -8,15 +8,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
-import 'package:yamt/features/cookbook_new/data/recipe_version_repository.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_line_states.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient_tile.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_template_repository.dart';
+import 'package:yamt/features/inventory/data/recipe_version_repository.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';

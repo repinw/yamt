@@ -3,8 +3,8 @@
 // provider of the shown recipe and the controller, no widgets.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_controller.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 
 import 'shown_harness.dart';
 import 'shown_page.dart';

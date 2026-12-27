@@ -15,7 +15,8 @@ import '../../../../support/prepared_meal_test_data.dart';
 import '../../../inventory/support/live_list_fakes.dart';
 import '../../../recipes/cook_run_fixtures.dart';
 
-/// The Kochbuch loads the runs, the Vorrat items and the Vorrat meals; a
+/// The Kochbuch loads the runs and the Vorrat meals (no Vorrat items any more:
+/// the page shows no stock); a
 /// failure of any of them is cured by [CookbookController.retry]. Driven
 /// through the repositories only.
 void main() {
@@ -51,7 +52,7 @@ void main() {
   });
 
   Future<void> settled() async {
-    final provider = cookbookControllerProvider('en');
+    final provider = cookbookControllerProvider;
     addTearDown(container.listen(provider, (_, _) {}).close);
     for (var i = 0; i < 20 && container.read(provider).isLoading; i++) {
       await Future<void>.delayed(Duration.zero);
@@ -59,7 +60,7 @@ void main() {
   }
 
   Future<void> expectRetryCures(void Function(bool failing) setFailing) async {
-    final provider = cookbookControllerProvider('en');
+    final provider = cookbookControllerProvider;
     setFailing(true);
     await settled();
     expect(container.read(provider).hasError, isTrue);
@@ -72,10 +73,6 @@ void main() {
     expect(overview.runs.single.run.id, 'recipe-t1');
     expect(overview.openMeals.single.id, 'free');
   }
-
-  test('retry reloads the Kochbuch after the Vorrat items failed', () {
-    return expectRetryCures((failing) => items.failing = failing);
-  });
 
   test('retry reloads the Kochbuch after the Vorrat meals failed', () {
     return expectRetryCures((failing) => meals.failing = failing);

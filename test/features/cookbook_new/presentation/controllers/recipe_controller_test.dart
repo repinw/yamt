@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/calories/application/calorie_day_log_service.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
@@ -12,6 +14,8 @@ import 'package:yamt/features/cookbook_new/data/recipe_estimate_repository.dart'
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_controller.dart';
+import 'package:yamt/features/cookbook_new/presentation/controllers/'
+    'recipe_plan_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/shown_recipe.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/'
     'recipe_view.dart';
@@ -22,14 +26,17 @@ import 'package:yamt/features/inventory/application/prepared_meal_from_vorlage.d
 import 'package:yamt/features/inventory/application/'
     'prepared_meal_mutation_models.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
+import 'package:yamt/features/inventory/application/recipe_plan_linker.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/recipes/application/cook_run_providers.dart';
+import 'package:yamt/features/recipes/application/recipe_last_cook_providers.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
+import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
 import '../../../../helpers/fake_cook_run_repository.dart';
@@ -138,10 +145,17 @@ class _FakeCookingService implements PreparedMealCookingService {
 /// Keeps the plans saved and deleted through it.
 class _FakeDayLog implements CalorieDayLogService {
   final saved = <CalorieEntry>[];
+  final singles = <CalorieEntry>[];
   final deleted = <CalorieEntry>[];
 
   @override
-  Future<void> plan(CalorieEntry plan) async => saved.add(plan);
+  Future<void> plan(CalorieEntry plan) async {
+    saved.add(plan);
+    singles.add(plan);
+  }
+
+  @override
+  Future<void> savePlans(List<CalorieEntry> plans) async => saved.addAll(plans);
 
   @override
   Future<void> deletePlans(List<CalorieEntry> plans) async =>
@@ -151,12 +165,56 @@ class _FakeDayLog implements CalorieDayLogService {
   dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
 }
 
+/// The linker, changing the plans it was given as asked.
+class _FakeLinker extends RecipePlanLinker {
+  new(this._changes, [this._runs]);
+
+  final List<CalorieEntry> Function() _changes;
+  final List<int>? _runs;
+
+  @override
+  void build() {}
+
+  @override
+  Future<List<CalorieEntry>> link() async {
+    _runs?.add(1);
+    return _changes();
+  }
+}
+
+/// A recipe with the estimate of 450 kcal per portion for its lines.
+PreparedMeal _estimated(PreparedMeal recipe) => recipe.copyWith(
+  recipeEstimate: RecipeEstimate(
+    kcal: 450,
+    protein: 20,
+    carbs: 60,
+    fat: 10,
+    portions: recipe.totalPortions,
+    linesKey: recipeLinesKey(recipe.recipeIngredients),
+    createdAt: DateTime.utc(2026, 10, 9),
+  ),
+);
+
+/// A cooking of the original recipe "stew" of 2 portions, 1000 kcal.
+RecipeLastCook _cooking() => RecipeLastCook(
+  recipeId: 'stew',
+  versionId: null,
+  cookedAt: DateTime.utc(2026, 10, 8),
+  cookingId: 'c1',
+  runPortions: 2,
+  meals: [RecipeLastCookMeal(mealId: 'm1', portions: 2, inPieces: false)],
+  total: const NutritionFacts(kcal: 1000, fat: 40, carbs: 100, protein: 60),
+  lines: const [],
+);
+
 ProviderContainer _container({
   PreparedMeal? recipe,
   _FakeCookingService? service,
   List<InventoryItem>? items,
   _FakeDayLog? dayLog,
   List<CookRun> runs = const <CookRun>[],
+  List<RecipeLastCook> lastCooks = const <RecipeLastCook>[],
+  _FakeLinker? linker,
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -182,6 +240,10 @@ ProviderContainer _container({
         service ?? _FakeCookingService(),
       ),
       calorieDayLogServiceProvider.overrideWithValue(dayLog ?? _FakeDayLog()),
+      recipeLastCooksProvider.overrideWith((ref) => Stream.value(lastCooks)),
+      recipePlanLinkerProvider.overrideWith(
+        () => linker ?? _FakeLinker(() => const []),
+      ),
       clockProvider.overrideWithValue(() => DateTime(2026, 10, 9, 12)),
     ],
   );
@@ -200,6 +262,25 @@ Future<RecipeView?> _view(ProviderContainer container) async {
     await Future<void>.delayed(Duration.zero);
   }
   return container.read(provider).requireValue;
+}
+
+/// The controller of the recipe once the recipes and cookings are read, as
+/// the page that opens the plan sheet has them.
+Future<RecipePlanController> _planner(ProviderContainer container) async {
+  final subscriptions = [
+    container.listen(recipePlanControllerProvider('stew'), (_, _) {}),
+    container.listen(preparedMealTemplatesProvider, (_, _) {}),
+    container.listen(recipeLastCooksProvider, (_, _) {}),
+  ];
+  addTearDown(() {
+    for (final subscription in subscriptions) {
+      subscription.close();
+    }
+  });
+  await container.read(preparedMealTemplatesProvider.future);
+  await container.read(recipeLastCooksProvider.future);
+  final planner = container.read(recipePlanControllerProvider('stew').notifier);
+  return planner;
 }
 
 RecipeController _controller(ProviderContainer container) =>
@@ -402,57 +483,137 @@ void main() {
     expect(container.read(recipeControllerProvider('stew')).isCooking, isFalse);
   });
 
-  test('plan saves one portion of the recipe as the page cooks it', () async {
-    final dayLog = _FakeDayLog();
-    final container = _container(recipe: _recipe(), dayLog: dayLog);
-    _controller(container).setPortions(4);
-    final view = (await _view(container))!;
+  group('planOnDays', () {
+    final thursday = DateTime(2026, 10, 15);
+    final saturday = DateTime(2026, 10, 17);
 
-    final plan = await _controller(container)
-        .plan(view, DateTime(2026, 10, 11));
+    test(
+      'P2: a recipe never cooked plans one portion with its estimate',
+      () async {
+        final dayLog = _FakeDayLog();
+        final container = _container(
+          recipe: _estimated(_recipe()),
+          dayLog: dayLog,
+        );
 
-    expect(dayLog.saved, [plan]);
-    expect(plan!.bundleSourceTemplateId, 'stew');
-    expect(plan.bundleSourcePreparedMealId, isNull);
-    expect(plan.bundleConsumedPortions, 1);
-    expect(plan.bundleTotalPortions, 4);
-    expect(plan.nutritionPending, isFalse);
-    expect(plan.bundleComponents.map((component) => component.name), [
-      'Hackfleisch',
-      'Karotten',
-    ]);
-    expect(plan.loggedAt, DateTime(2026, 10, 11, 12));
-  });
+        final plans = await (await _planner(container))
+            .planOnDays([thursday], MealType.dinner);
 
-  test('plan counts an item with too little stock in full', () async {
-    final container = _container(
-      recipe: _recipe(),
-      items: [
-        _item('mince', 'Hackfleisch', amount: 100),
-        _item('carrots', 'Karotten'),
-      ],
+        expect(dayLog.singles, plans);
+        final plan = plans!.single;
+        expect(plan.bundleSourceTemplateId, 'stew');
+        expect(plan.bundleSourceVersionId, isNull);
+        expect(plan.mealType, MealType.dinner);
+        expect(plan.loggedAt, DateTime(2026, 10, 15, 12));
+        expect(plan.bundleConsumedPortions, 1);
+        expect(plan.bundleTotalPortions, 2);
+        expect(plan.totalKcal, 450);
+        expect(plan.totalFat, 10);
+        expect(plan.totalCarbs, 60);
+        expect(plan.totalProtein, 20);
+        expect(plan.nutritionEstimated, isTrue);
+        expect(plan.nutritionPending, isFalse);
+        expect(plan.bundleSourcePreparedMealId, isNull);
+        expect(plan.bundleComponents, isEmpty);
+      },
     );
-    final view = (await _view(container))!;
 
-    final plan = await _controller(container)
-        .plan(view, DateTime(2026, 10, 11));
+    test('P2: every picked day gets its own plan, saved together', () async {
+      final dayLog = _FakeDayLog();
+      final container = _container(
+        recipe: _estimated(_recipe()),
+        dayLog: dayLog,
+      );
 
-    expect(plan!.nutritionPending, isFalse);
-    expect(plan.bundleComponents.first.amountLabel, '250 g');
-  });
+      final plans = await (await _planner(container))
+          .planOnDays([thursday, saturday], MealType.dinner);
 
-  test('plan with an ingredient not from the Vorrat is a reminder', () async {
-    final container = _container(
-      recipe: _recipe(),
-      items: [_item('carrots', 'Karotten')],
-    );
-    final view = (await _view(container))!;
+      expect(dayLog.saved, plans);
+      expect(plans!.map((plan) => plan.loggedAt.day), [15, 17]);
+      expect(plans.map((plan) => plan.id).toSet(), hasLength(2));
+      expect(plans.every((plan) => plan.totalKcal == 450), isTrue);
+    });
 
-    final plan = await _controller(container)
-        .plan(view, DateTime(2026, 10, 11));
+    test('P2: a recipe cooked before plans the values of that cooking, '
+        'without the estimate mark', () async {
+      final container = _container(
+        recipe: _estimated(_recipe()),
+        lastCooks: [_cooking()],
+      );
 
-    expect(plan!.nutritionPending, isTrue);
-    expect(plan.totalKcal, 0);
+      final plan = (await (await _planner(
+        container,
+      )).planOnDays([thursday], MealType.lunch))!.single;
+
+      expect(plan.totalKcal, 500);
+      expect(plan.totalFat, 20);
+      expect(plan.totalCarbs, 50);
+      expect(plan.totalProtein, 30);
+      expect(plan.nutritionEstimated, isFalse);
+    });
+
+    test('P2: the Vorrat changes no value of a plan', () async {
+      final container = _container(
+        recipe: _estimated(_recipe()),
+        items: [_item('mince', 'Hackfleisch', amount: 10)],
+      );
+
+      final plan = (await (await _planner(
+        container,
+      )).planOnDays([thursday], MealType.dinner))!.single;
+
+      expect(plan.totalKcal, 450);
+      expect(plan.bundleComponents, isEmpty);
+    });
+
+    test('P3: a recipe without values plans nothing', () async {
+      final dayLog = _FakeDayLog();
+      final container = _container(recipe: _recipe(), dayLog: dayLog);
+
+      final plans = await (await _planner(container))
+          .planOnDays([thursday], MealType.dinner);
+
+      expect(plans, isNull);
+      expect(dayLog.saved, isEmpty);
+    });
+
+    test('a plan that the linker linked comes back as linked', () async {
+      final dayLog = _FakeDayLog();
+      final container = _container(
+        recipe: _estimated(_recipe()),
+        dayLog: dayLog,
+        linker: _FakeLinker(
+          () => [
+            dayLog.saved.single.copyWith(bundleSourcePreparedMealId: 'm1'),
+          ],
+        ),
+      );
+
+      final plan = (await (await _planner(
+        container,
+      )).planOnDays([thursday], MealType.dinner))!.single;
+
+      expect(plan.bundleSourcePreparedMealId, 'm1');
+    });
+
+    test('the linker runs after the plans are saved', () async {
+      final dayLog = _FakeDayLog();
+      final runs = <int>[];
+      final linker = _FakeLinker(() {
+        expect(dayLog.saved, hasLength(2));
+        return const [];
+      }, runs);
+      final container = _container(
+        recipe: _estimated(_recipe()),
+        dayLog: dayLog,
+        linker: linker,
+      );
+
+      await (await _planner(container))
+          .planOnDays([thursday, saturday], MealType.dinner);
+
+      expect(runs, hasLength(1));
+    });
   });
 
   test('plan of a Vorlage takes a portion of its own values', () async {
@@ -573,13 +734,12 @@ void main() {
 
   test('unplan deletes the plan again', () async {
     final dayLog = _FakeDayLog();
-    final container = _container(recipe: _recipe(), dayLog: dayLog);
-    final view = (await _view(container))!;
-    final plan = await _controller(container)
-        .plan(view, DateTime(2026, 10, 11));
+    final container = _container(recipe: _estimated(_recipe()), dayLog: dayLog);
+    final plans = await (await _planner(container))
+        .planOnDays([DateTime(2026, 10, 11)], MealType.dinner);
 
-    expect(await _controller(container).unplan(plan!), isTrue);
-    expect(dayLog.deleted, [plan]);
+    expect(await (await _planner(container)).unplan(plans!), isTrue);
+    expect(dayLog.deleted, plans);
   });
 
   group('estimateIfMissing', () {

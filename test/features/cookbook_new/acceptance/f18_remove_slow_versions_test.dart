@@ -6,9 +6,9 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/cookbook_new/data/recipe_version_repository.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/cookbook_controller.dart';
+import 'package:yamt/features/inventory/data/recipe_version_repository.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 
 import '../../../helpers/failing_firestore.dart';
 import 'version_harness.dart';
@@ -85,7 +85,7 @@ void main() {
     // Nobody listens, so the controller is new for every call, as after the
     // Kochbuch page closed.
     CookbookController controller() =>
-        app.container.read(cookbookControllerProvider('de').notifier);
+        app.container.read(cookbookControllerProvider.notifier);
     return (
       app: app,
       versions: versions,

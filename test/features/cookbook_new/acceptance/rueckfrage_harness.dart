@@ -4,30 +4,51 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
-import '../../../support/prepared_meal_test_data.dart';
 import 'acceptance_harness.dart';
+import 'list_harness.dart';
 
 /// The Kochbuch of D1: the recipe "Linsensuppe" and the Vorlage "Müsli-Bowl".
-Future<CookbookAcceptance> openKochbuch(WidgetTester tester) async {
+/// With [onCards] "Linsensuppe" is a favourite that was cooked, so it has a
+/// card in "Zuletzt gekocht" and in "Favoriten" (B34).
+Future<CookbookAcceptance> openKochbuch(
+  WidgetTester tester, {
+  bool onCards = false,
+}) async {
   final app = await CookbookAcceptance.open(
     recipes: [
-      savedRecipe(name: 'Linsensuppe'),
-      preparedMealTestData(id: 'v1', name: 'Müsli-Bowl'),
+      savedRecipe(name: 'Linsensuppe').copyWith(pinned: onCards),
+      listVorlage('v1', 'Müsli-Bowl'),
     ],
   );
+  app.listOptions();
+  if (onCards) {
+    await app.seedLastCooks(tester, [
+      lastCookOf('recipe-1', cookedAt: DateTime.utc(2026, 12, 22), kcal: 351),
+    ]);
+  }
   await app.start(tester);
-  expect(find.text('Linsensuppe'), findsOneWidget);
-  expect(find.text('Müsli-Bowl'), findsOneWidget);
+  expect(find.byKey(ListKeys.row('recipe-1')), findsOneWidget);
   return app;
 }
 
-/// Long presses the card named [name] and taps "Entfernen" in its menu.
+/// Long presses "Linsensuppe" in its row, or "Müsli-Bowl" on its card in the
+/// row "Vorlagen", or "Linsensuppe" on its card [inRow], and taps "Entfernen"
+/// in the menu.
 Future<void> removeByLongPress(
   WidgetTester tester,
   CookbookAcceptance app,
-  String name,
-) async {
-  await tester.longPress(find.text(name));
+  String name, {
+  CardRow? inRow,
+}) async {
+  if (name == 'Müsli-Bowl') {
+    await app.chooseRow(tester, CardRow.templates);
+    await tester.longPress(find.byKey(ListKeys.card('v1')));
+  } else if (inRow != null) {
+    await app.chooseRow(tester, inRow);
+    await tester.longPress(find.byKey(ListKeys.card('recipe-1')));
+  } else {
+    await tester.longPress(find.byKey(ListKeys.row('recipe-1')));
+  }
   await app.settle(tester);
   await app.tapText(tester, 'Entfernen');
 }

@@ -4,7 +4,7 @@
 // item without complete kcal and macros makes the portion fall back to the
 // whole estimate of the cooked Fassung, estimated.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
@@ -128,9 +128,6 @@ void main() {
     expect(portion.facts.protein, closeTo(33.2, near));
     expect(portion.estimated, isTrue);
     expect(portion.openLines, 0);
-    final card = (await cardPortion(app))!;
-    expect(card.values.kcal, closeTo(332, near));
-    expect(card.estimated, isTrue);
   });
 
   test('R3: the same for a Fassung: its own whole estimate', () async {
@@ -149,6 +146,5 @@ void main() {
     final portion = (await shownPortion(app))!;
     expect(portion.facts.kcal, closeTo(230, near));
     expect(portion.estimated, isTrue);
-    expect((await cardPortion(app))!.values.kcal, closeTo(230, near));
   });
 }

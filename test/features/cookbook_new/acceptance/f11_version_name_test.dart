@@ -2,7 +2,7 @@
 // name falls back to it, a name in use is refused, and "ändern" keeps or
 // renames the own Fassung.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 
 import 'edit_harness.dart';
 

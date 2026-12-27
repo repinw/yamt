@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/cookbook_running_card.dart';
 
+import '../../../../helpers/app_font_test_utils.dart';
 import '../../../../helpers/look_text_checks.dart';
 
 const _button = Key('running-card-action');
@@ -50,8 +51,12 @@ Future<void> _pump(
 }
 
 void main() {
+  // Real glyph widths: with the test font every word of the name is wider
+  // than the card, and the name would show broken at syllables.
+  setUpAll(loadAppFonts);
+
   for (final scale in [1.3, 2.0]) {
-    testWidgets('a long name keeps the button under the text, the name is '
+    testWidgets('large text puts the button under the text, the name is '
         'not cut (text scale $scale)', (tester) async {
       await _pump(tester, name: _longName, scale: scale);
 

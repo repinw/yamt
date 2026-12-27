@@ -8,6 +8,7 @@ import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_idea_sheet.dart';
 
 import 'acceptance_harness.dart';
+import 'picture_fakes.dart' show fakeImageGeneratorOverride;
 
 void main() {
   testWidgets('R7: no ingredient row shows a check, "da", or "fehlt"', (
@@ -16,6 +17,7 @@ void main() {
     final app = await CookbookAcceptance.open(
       stock: [stockNamed('n', 'Nudeln'), stockNamed('m', 'Mais')],
     );
+    app.extraOverrides = [...app.extraOverrides, fakeImageGeneratorOverride()];
     await app.start(tester);
     final idea = (
       recipe: savedRecipe(id: 'idea'),

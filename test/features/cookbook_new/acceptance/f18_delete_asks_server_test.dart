@@ -4,9 +4,9 @@
 // (server first, the cache when that read fails). It does not compile until
 // the builder adds that method, so this file runs apart from the others.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/cookbook_new/data/recipe_version_repository.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/cookbook_controller.dart';
+import 'package:yamt/features/inventory/data/recipe_version_repository.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 
 import 'version_harness.dart';
 
@@ -66,7 +66,7 @@ void main() {
     final (app, both) = await household(serverFails: false);
     // Nobody listens, so the controller is new for every call.
     CookbookController controller() =>
-        app.container.read(cookbookControllerProvider('de').notifier);
+        app.container.read(cookbookControllerProvider.notifier);
 
     expect(await controller().remove(recipe), isTrue);
     await app.settle();
@@ -82,7 +82,7 @@ void main() {
     final (app, both) = await household(serverFails: true);
     // Nobody listens, so the controller is new for every call.
     CookbookController controller() =>
-        app.container.read(cookbookControllerProvider('de').notifier);
+        app.container.read(cookbookControllerProvider.notifier);
 
     expect(await controller().remove(recipe), isTrue);
     await app.settle();

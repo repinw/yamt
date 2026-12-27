@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_difference.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_difference_text.dart';
+import 'package:yamt/features/inventory/domain/recipe_difference.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-import '../domain/recipe_difference_fixtures.dart';
+import '../../inventory/domain/recipe_difference_fixtures.dart';
 
 // F4: the difference line says what a Fassung changes against the Original.
 // Every row of the table, through the difference and its German text.

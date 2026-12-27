@@ -15,11 +15,9 @@ import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_entry_ink_well.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_recipe_card.dart';
+    'cookbook_recipe_row.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_template_tile.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_hero.dart';
+    'recipe_head_bar.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/data/'
@@ -38,6 +36,7 @@ import '../../../helpers/fake_recipe_assignment_client.dart';
 import '../../../helpers/fake_signed_in_user.dart';
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../../support/prepared_meal_test_data.dart';
+import '../acceptance/list_harness.dart';
 
 final PreparedMeal _recipe =
     preparedMealTestData(id: 'pasta', imageAssetId: 'pasta-photo').copyWith(
@@ -52,7 +51,7 @@ final PreparedMeal _recipe =
 
 final PreparedMeal _template = preparedMealTestData(id: 'bowl');
 
-final Finder _recipeCard = find.byKey(CookbookRecipeCard.cardKey('pasta'));
+final Finder _recipeCard = find.byKey(CookbookRecipeRow.rowKey('pasta'));
 
 final Finder _snackBar = find.byKey(CookbookRemoveFlow.snackBarKey);
 
@@ -120,6 +119,12 @@ Future<void> _longPressRemove(WidgetTester tester, Finder card) async {
   await _confirmRemove(tester);
 }
 
+/// Chooses the row "Vorlagen" (B26): the Vorlagen stand there as cards.
+Future<void> _showVorlagen(WidgetTester tester) async {
+  await tester.tap(find.byKey(ListKeys.switchButton(CardRow.templates)));
+  await tester.pumpAndSettle();
+}
+
 Future<void> _undo(WidgetTester tester) async {
   await tester.tap(
     find.descendant(of: _snackBar, matching: find.byType(TextButton)),
@@ -172,9 +177,10 @@ void main() {
     );
     await tester.pumpWidget(_app(templates: templates));
     await tester.pumpAndSettle();
+    await _showVorlagen(tester);
     const remove = CustomSemanticsAction(label: 'Remove');
     final tile = find.descendant(
-      of: find.byKey(CookbookTemplateTile.tileKey('bowl')),
+      of: find.byKey(ListKeys.card('bowl')),
       matching: find.byType(CookbookEntryInkWell),
     );
 
@@ -199,7 +205,7 @@ void main() {
     await tester.pumpAndSettle();
     await _confirmRemove(tester);
 
-    expect(find.byKey(CookbookTemplateTile.tileKey('bowl')), findsNothing);
+    expect(find.byKey(ListKeys.card('bowl')), findsNothing);
     expect(templates.templates, isEmpty);
     expect(
       find.descendant(of: _snackBar, matching: find.text('Rice bowl removed')),
@@ -214,17 +220,15 @@ void main() {
     );
     await tester.pumpWidget(_app(templates: templates));
     await tester.pumpAndSettle();
+    await _showVorlagen(tester);
 
-    await _longPressRemove(
-      tester,
-      find.byKey(CookbookTemplateTile.tileKey('bowl')),
-    );
+    await _longPressRemove(tester, find.byKey(ListKeys.card('bowl')));
 
-    expect(find.byKey(CookbookTemplateTile.tileKey('bowl')), findsNothing);
+    expect(find.byKey(ListKeys.card('bowl')), findsNothing);
     expect(templates.templates, [_recipe]);
     await _undo(tester);
     expect(templates.templates, [_recipe, _template]);
-    expect(find.byKey(CookbookTemplateTile.tileKey('bowl')), findsOneWidget);
+    expect(find.byKey(ListKeys.card('bowl')), findsOneWidget);
   });
 
   testWidgets('a failed remove says so and keeps the recipe', (tester) async {
@@ -252,9 +256,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(RecipePage), findsOneWidget);
 
-    await tester.tap(find.byKey(RecipeHero.menuKey));
+    await tester.tap(find.byKey(RecipeHeadBar.menuKey));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(RecipeHero.removeKey));
+    await tester.tap(find.byKey(RecipeHeadBar.removeKey));
     await tester.pumpAndSettle();
     expect(templates.templates, [_recipe], reason: 'asked first');
     await tapDeed(tester, settle: false);
@@ -262,10 +266,13 @@ void main() {
     // A second tap while the page slides out removes nothing more, and the
     // page keeps its recipe until it is gone.
     // The menu is open again for a second try; its entry does nothing more.
-    await tester.tap(find.byKey(RecipeHero.menuKey), warnIfMissed: false);
+    await tester.tap(find.byKey(RecipeHeadBar.menuKey), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 100));
-    if (find.byKey(RecipeHero.removeKey).evaluate().isNotEmpty) {
-      await tester.tap(find.byKey(RecipeHero.removeKey), warnIfMissed: false);
+    if (find.byKey(RecipeHeadBar.removeKey).evaluate().isNotEmpty) {
+      await tester.tap(
+        find.byKey(RecipeHeadBar.removeKey),
+        warnIfMissed: false,
+      );
     }
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.byKey(RecipePage.notFoundKey), findsNothing);

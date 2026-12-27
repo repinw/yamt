@@ -1,13 +1,15 @@
 // R3 (strip under the photo), R8 (the head: photo, strip, note, then version
 // and portions in one row; the menu "⋯" with "Bearbeiten" and "Entfernen") and
-// B17 (no "Planen" until #1043). Board 6 column A, user 2026-12-25.
+// R9 and R10 (the heart and "Planen" beside "⋯", since #1043 joined the page
+// on 2026-12-26; B17 is retired). Board 6 column A, user 2026-12-25.
 //
 // Keys the builder must give (named here, nothing else is assumed):
-// - `recipe-hero`: the photo with the back button, the menu, and the title;
-// - `recipe-menu`: the menu "⋯";
+// - `recipe-hero`: the photo with the back button, the heart, "Planen", the
+//   menu, and the title;
+// - `recipe-favorite`, `recipe-plan`, `recipe-menu`;
 // - the existing `recipe-values` (the strip), `recipe-values-note`,
 //   `recipe-version`.
-// R9 (heart) and R10 ("Planen") are open until #1043: nothing stands there.
+// What the heart and "Planen" do: r08_r10_head_buttons_test.dart.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -76,22 +78,27 @@ void main() {
       expect(find.byTooltip('Entfernen'), findsNothing);
     });
 
-    testWidgets('B17: no "Planen", no calendar, no heart in the head until '
-        '#1043 is on master (R9, R10)', (tester) async {
+    testWidgets('R8: the top row from the left: "Zurück", then the heart, '
+        '"Planen" and "⋯" at the right', (tester) async {
       await openRecipePage(tester);
 
-      expect(find.byTooltip('Planen'), findsNothing);
-      expect(find.text('Planen'), findsNothing);
-      expect(find.byIcon(Icons.event_rounded), findsNothing);
-      expect(find.byKey(key('recipe-plan')), findsNothing);
-      expect(find.byIcon(Icons.favorite_rounded), findsNothing);
-      expect(find.byIcon(Icons.favorite_border_rounded), findsNothing);
-      // Only "Zurück" and "⋯" stand on the photo.
-      final photo = find.descendant(
-        of: hero,
-        matching: find.byType(IconButton),
-      );
-      expect(photo, findsNWidgets(2));
+      final heart = find.byKey(key('recipe-favorite'));
+      final plan = find.byKey(key('recipe-plan'));
+      for (final part in [heart, plan]) {
+        expect(
+          find.descendant(of: hero, matching: part),
+          findsOneWidget,
+          reason: 'on the photo',
+        );
+      }
+      final xs = [
+        for (final part in [back, heart, plan, recipeMenu()])
+          tester.getCenter(part).dx,
+      ];
+      expect(xs, [...xs]..sort(), reason: 'left to right');
+      expect(txt('Planen', within: plan), findsOneWidget, reason: 'its word');
+      expect(tester.getCenter(heart).dx, greaterThan(200));
+      expect(tester.getCenter(back).dx, lessThan(200));
     });
 
     testWidgets('R8: while a cooking runs the menu still holds "Bearbeiten", '

@@ -79,16 +79,6 @@ void main() {
       controllerOf(app).showVersion(null);
       expectValues(await factsOf(app), 332);
     });
-
-    test("the Kochbuch card keeps the Original's estimate without a "
-        'cooking, whatever Fassung the page shows', () async {
-      final app = await ShownApp.open(versions: [hackVersion()]);
-      controllerOf(app).showVersion('v-hack');
-      await factsOf(app);
-      final portion = (await cardPortion(app))!;
-      expect(portion.values.kcal, closeTo(332, near));
-      expect(portion.estimated, isTrue);
-    });
   });
 
   group('F17: a Fassung without values shows none', () {

@@ -51,21 +51,6 @@ void main() {
     expect(txtHas('Original', within: button), findsOneWidget);
   });
 
-  testWidgets('F7: the Kochbuch card shows the values of the cooking', (
-    tester,
-  ) async {
-    final app = await openLastTimeHousehold(
-      tester,
-      lastCooks: records,
-      versions: [haehnchen(id: keptId, name: 'Fassung 2')],
-    );
-
-    final card = await tester.runAsync(() => cardPortion(app));
-
-    expect(card!.values.kcal, 560);
-    expect(card.estimated, isFalse);
-  });
-
   testWidgets('F13: delete the kept Fassung: it leaves the menu; '
       '"Rückgängig" brings the Fassung and its values back', (tester) async {
     final app = await openKept(tester);

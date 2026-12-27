@@ -26,6 +26,7 @@ import '../../../helpers/fake_ai_chef_exclusions_repository.dart';
 import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_prepared_meal_template_repository.dart';
 import '../../../helpers/fake_recipe_assignment_client.dart';
+import '../../../helpers/fake_recipe_picture_ledger.dart';
 
 const _openKey = ValueKey<String>('start-idea');
 
@@ -50,6 +51,7 @@ Future<({FakeAiChef chef, FakePreparedMealTemplateRepository templates})> _pump(
         ),
         aiChefImageGeneratorProvider.overrideWithValue(chef.imageGenerator),
         preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
+        ...FakeRecipePictureLedger(templates: templates).overrides,
         inventoryItemRepositoryProvider.overrideWithValue(
           FakeInventoryItemRepository(const []),
         ),

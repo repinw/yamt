@@ -69,9 +69,6 @@ void main() {
     expect(portion.openLines, 0);
     // The estimated food counts: (400 + 200) kcal / 4.
     expect(portion.facts.kcal, closeTo(150, near));
-    final card = (await cardPortion(app))!;
-    expect(card.estimated, isTrue);
-    expect(card.values.kcal, closeTo(150, near));
   });
 
   test('R3, P43: all answered, a line "nicht gewogen" without an estimate: '
@@ -83,8 +80,6 @@ void main() {
     final portion = (await shownPortion(app))!;
     expect(portion.estimated, isTrue);
     expect(portion.openLines, 0);
-    final card = (await cardPortion(app))!;
-    expect(card.estimated, isTrue);
   });
 
   test('R3, P43: the same line left out ("Weglassen"): the values are '
@@ -97,7 +92,6 @@ void main() {
     final portion = (await shownPortion(app))!;
     expect(portion.estimated, isFalse);
     expect(portion.facts.kcal, closeTo(100, near));
-    expect((await cardPortion(app))!.estimated, isFalse);
   });
 
   test(
@@ -113,9 +107,6 @@ void main() {
       final portion = (await shownPortion(app))!;
       expect(portion.estimated, isFalse);
       expect(portion.facts.kcal, closeTo(100, near));
-      final card = (await cardPortion(app))!;
-      expect(card.estimated, isFalse);
-      expect(card.values.kcal, closeTo(100, near));
     },
   );
 

@@ -15,7 +15,7 @@ import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_running_section.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'cookbook_sections.dart';
+    'cookbook_sort_button.dart';
 import 'package:yamt/features/home/home_page.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
@@ -193,11 +193,17 @@ class _LiveRuns extends FakeCookRunRepository {
 }
 
 // The section titles as the German ARB writes them.
-final Finder _runningTitle = find.byKey(CookbookRunningSection.titleKey);
-final Finder _withoutRecipeTitle = find.byKey(
-  CookbookSections.withoutRecipeTitleKey,
+final Finder _runningTitle = find.byKey(
+  CookbookRunningSection.titleKey,
+  skipOffstage: false,
 );
-final Finder _recipesTitle = find.byKey(CookbookSections.recipesTitleKey);
+// B24: below "Läuft" stand "Frei kochen", the switch buttons with their row,
+// and the list "Alle Rezepte" with its sort button.
+final Finder _freeCooking = find.byKey(
+  const ValueKey<String>('cookbook-free-cooking'),
+  skipOffstage: false,
+);
+final Finder _recipesTitle = find.byKey(CookbookSortButton.buttonKey);
 
 CookRun _run(String id, {String recipeId = 'pasta'}) => buildCookRun(
   id: id,
@@ -206,7 +212,7 @@ CookRun _run(String id, {String recipeId = 'pasta'}) => buildCookRun(
 );
 
 Finder _continue(String id) =>
-    find.byKey(CookbookRunningSection.continueKey(id));
+    find.byKey(CookbookRunningSection.continueKey(id), skipOffstage: false);
 
 /// A small phone; the page scrolls once there are enough recipes.
 void _smallPhone(WidgetTester tester) {
@@ -224,7 +230,7 @@ List<PreparedMeal> _recipes(int count) => [
 ];
 
 ScrollableState _pageScroll(WidgetTester tester) =>
-    Scrollable.of(tester.element(_withoutRecipeTitle));
+    Scrollable.of(tester.element(_freeCooking));
 
 Future<void> _scrollToEnd(WidgetTester tester) async {
   final position = _pageScroll(tester).position;
@@ -237,7 +243,7 @@ void main() {
 
   final manyRecipes = _recipes(14);
 
-  testWidgets('L1: Läuft stands above Ohne Rezept and the recipes', (
+  testWidgets('L1: Läuft stands above Frei kochen and the recipes', (
     tester,
   ) async {
     _smallPhone(tester);
@@ -253,7 +259,7 @@ void main() {
     expect(_runningTitle, findsOneWidget);
     final title = tester.getTopLeft(_runningTitle).dy;
     final card = tester.getTopLeft(_continue('recipe-pasta')).dy;
-    final withoutRecipe = tester.getTopLeft(_withoutRecipeTitle).dy;
+    final withoutRecipe = tester.getTopLeft(_freeCooking).dy;
     final recipes = tester.getTopLeft(_recipesTitle).dy;
     expect(title, lessThan(card));
     expect(card, lessThan(withoutRecipe));
@@ -278,7 +284,7 @@ void main() {
     expect(_runningTitle, findsOneWidget);
     expect(
       tester.getTopLeft(_continue('recipe-pasta')).dy,
-      lessThan(tester.getTopLeft(_withoutRecipeTitle).dy),
+      lessThan(tester.getTopLeft(_freeCooking).dy),
     );
   });
 
@@ -334,10 +340,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(_runningTitle, findsNothing);
-    expect(_withoutRecipeTitle, findsOneWidget);
-    // Ohne Rezept is the first section: nothing stands above it.
+    expect(_freeCooking, findsOneWidget);
+    // Frei kochen is the first part: nothing stands above it.
     expect(
-      tester.getTopLeft(_withoutRecipeTitle).dy,
+      tester.getTopLeft(_freeCooking).dy,
       lessThan(tester.getTopLeft(_recipesTitle).dy),
     );
   });

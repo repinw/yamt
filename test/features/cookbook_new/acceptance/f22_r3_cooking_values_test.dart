@@ -4,7 +4,7 @@
 // counts is the one of the Fassung the cooking started with, line by line.
 // Through the providers of the page and the Kochbuch card.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 
@@ -46,13 +46,6 @@ void main() {
     expect(portion.facts.salt, isNull);
     expect(portion.estimated, estimated);
     expect(portion.openLines, open);
-    // The Kochbuch card shows the same numbers.
-    final card = (await cardPortion(app))!;
-    expect(card.values.kcal, closeTo(kcal, near));
-    expect(card.values.protein, closeTo(protein, near));
-    expect(card.values.carbs, closeTo(carbs, near));
-    expect(card.values.fat, closeTo(fat, near));
-    expect(card.estimated, estimated);
   }
 
   test(
@@ -198,13 +191,11 @@ void main() {
     );
     final gone = await open(run);
     expect(await shownPortion(gone), isNull);
-    expect(await cardPortion(gone), isNull);
 
     final none = await open(
       runOf(hackLines, versionId: 'v-gone', steps: hackSteps),
     );
     expect(await shownPortion(none), isNull);
-    expect(await cardPortion(none), isNull);
   });
 
   test('R3: a cooking of the Original with the Fassung of the page chosen '

@@ -12,6 +12,7 @@ import 'package:yamt/core/data/app_version_config_repository.dart';
 import 'package:yamt/core/data/local_image_store.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/domain/app_update_status.dart';
+import 'package:yamt/core/provider/network_connectivity.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_assignments_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_assignment_listener.dart';
@@ -20,8 +21,10 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
 
+import '../../../helpers/fake_connectivity.dart';
 import '../../../helpers/fake_recipe_assignment_client.dart';
 import 'acceptance_harness.dart';
+import 'picture_fakes.dart' show fakeImageGeneratorOverride;
 
 export '../../../helpers/fake_recipe_assignment_client.dart';
 export 'acceptance_harness.dart';
@@ -44,9 +47,12 @@ class AssignmentAcceptance {
         appUpdateStatusProvider.overrideWith(
           (ref) => Stream.value(const AppUpToDate()),
         ),
+        // The listener also starts the AI pictures, which wait for the network.
+        connectivityProvider.overrideWithValue(FakeConnectivity()),
         recipeAssignmentTemplateClientProvider.overrideWithValue(ai.request),
         preparedMealImagePickerProvider.overrideWithValue(_FakeImagePicker()),
         localImageStoreProvider.overrideWithValue(_MemoryImageStore()),
+        fakeImageGeneratorOverride(),
       ]
       ..appBuilder = ((context, child) =>
           RecipeAssignmentListener(child: child!))

@@ -4,13 +4,13 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
-import 'package:yamt/features/cookbook_new/data/recipe_version_repository.dart';
-import 'package:yamt/features/cookbook_new/domain/recipe_version.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/cookbook_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_estimates_controller.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
+import 'package:yamt/features/inventory/data/recipe_version_repository.dart';
+import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/data/cook_run_repository.dart';
 
 import '../../../helpers/fake_cook_run_repository.dart';
@@ -92,14 +92,13 @@ void main() {
     );
     addTearDown(container.dispose);
     final provider = recipeVersionsProvider(recipeId);
-    addTearDown(container.listen(provider, (_, _) {}).close);
     versions.failing = true;
-    container.invalidate(provider);
+    addTearDown(container.listen(provider, (_, _) {}).close);
     await Future<void>.delayed(const Duration(milliseconds: 50));
     expect(container.read(provider).hasError, isTrue);
 
     versions.failing = false;
-    container.read(cookbookControllerProvider('de').notifier).retry();
+    container.read(cookbookControllerProvider.notifier).retry();
     await Future<void>.delayed(const Duration(milliseconds: 50));
 
     expect(container.read(provider).value?.single.id, 'v-hack');

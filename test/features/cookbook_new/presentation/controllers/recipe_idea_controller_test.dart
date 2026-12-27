@@ -20,6 +20,7 @@ import '../../../../helpers/fake_ai_chef.dart';
 import '../../../../helpers/fake_inventory_item_repository.dart';
 import '../../../../helpers/fake_prepared_meal_template_repository.dart';
 import '../../../../helpers/fake_recipe_assignment_client.dart';
+import '../../../../helpers/fake_recipe_picture_ledger.dart';
 
 final _now = DateTime.utc(2026, 11, 13, 10);
 
@@ -58,6 +59,7 @@ class _Setup {
         aiChefRepositoryProvider.overrideWithValue(fake.repository),
         aiChefImageGeneratorProvider.overrideWithValue(fake.imageGenerator),
         preparedMealTemplateRepositoryProvider.overrideWithValue(templates),
+        ...FakeRecipePictureLedger(templates: templates).overrides,
         inventoryItemRepositoryProvider.overrideWithValue(
           FakeInventoryItemRepository(stock),
         ),
