@@ -9,6 +9,7 @@ Future<void> _pump(
   AppHintTone tone = AppHintTone.info,
   bool busy = false,
   List<AppHintAction> actions = const [],
+  bool quietActions = false,
 }) async {
   setScreen(tester);
   await pumpGermanApp(
@@ -20,13 +21,54 @@ Future<void> _pump(
         tone: tone,
         busy: busy,
         actions: actions,
+        quietActions: quietActions,
       ),
     ),
   );
   await tester.pump(const Duration(milliseconds: 100));
 }
 
+Color? _fill(WidgetTester tester, int index) => tester
+    .widget<Material>(
+      find
+          .descendant(
+            of: find.byKey(AppHintCard.actionKey(index)),
+            matching: find.byType(Material),
+          )
+          .first,
+    )
+    .color;
+
 void main() {
+  testWidgets('the first button is the main one, the second is tonal', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      actions: [
+        (label: 'Ja', onPressed: () {}),
+        (label: 'Später', onPressed: () {}),
+      ],
+    );
+
+    expect(_fill(tester, 0), isNot(_fill(tester, 1)));
+  });
+
+  testWidgets('quiet actions: both buttons look the same, tonal', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      quietActions: true,
+      actions: [
+        (label: 'Ja', onPressed: () {}),
+        (label: 'Später', onPressed: () {}),
+      ],
+    );
+
+    expect(_fill(tester, 0), _fill(tester, 1));
+  });
+
   testWidgets('busy error hint: spinner in the icon column, error surface', (
     tester,
   ) async {

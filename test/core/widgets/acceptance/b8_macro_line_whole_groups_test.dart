@@ -19,7 +19,7 @@ Future<void> _pump(
   WidgetTester tester, {
   required double width,
   required double scale,
-  String? kcalText,
+  double? kcal,
 }) {
   return tester.pumpWidget(
     MaterialApp(
@@ -37,13 +37,7 @@ Future<void> _pump(
           alignment: Alignment.topLeft,
           child: SizedBox(
             width: width,
-            child: AppMacroLine(
-              kcal: 120,
-              protein: 3.4,
-              carbs: 12,
-              fat: 4,
-              kcalText: kcalText,
-            ),
+            child: AppMacroLine(kcal: kcal, protein: 3.4, carbs: 12, fat: 4),
           ),
         ),
       ),
@@ -72,12 +66,14 @@ void main() {
   // separator "·"; where the line wraps between two groups, the separator at
   // that break does not show.
   for (final scale in [1.0, 1.3, 2.0]) {
-    for (final kcalText in [null, '≈ 560 kcal']) {
+    for (final kcal in <double?>[120, null]) {
       testWidgets('B8: no line starts or ends with "·" with '
-          '"${kcalText ?? '120 kcal'}" at text scale $scale', (tester) async {
+          '${kcal == null ? 'no kcal' : '120 kcal'} at text scale $scale', (
+        tester,
+      ) async {
         var wrapped = false;
         for (var width = 60.0; width <= 560; width += 5) {
-          await _pump(tester, width: width, scale: scale, kcalText: kcalText);
+          await _pump(tester, width: width, scale: scale, kcal: kcal);
           final line = find.descendant(
             of: find.byType(AppMacroLine),
             matching: find.byType(RichText),
@@ -108,25 +104,25 @@ void main() {
   }
 
   testWidgets('B8: on one line the groups stay joined by "·"', (tester) async {
-    await _pump(tester, width: 560, scale: 1, kcalText: '≈ 560 kcal');
+    await _pump(tester, width: 560, scale: 1, kcal: 560);
     final line = find.descendant(
       of: find.byType(AppMacroLine),
       matching: find.byType(RichText),
     );
     final lines = _shownLines(tester, line);
     expect(lines, hasLength(1));
-    expect(lines.single, matches(RegExp(r'^≈ 560 kcal · E .* · K .* · F .*$')));
+    expect(lines.single, matches(RegExp(r'^560 kcal · F .* · K .* · E .*$')));
   });
 
   for (final scale in [1.0, 1.3, 2.0]) {
-    for (final kcalText in [null, '≈ 120 kcal']) {
-      final shown = kcalText ?? '120 kcal';
+    for (final kcal in <double?>[120, null]) {
+      final shown = kcal == null ? 'no kcal' : '120 kcal';
       testWidgets('B8: "$shown" and the macros wrap only between groups at '
           'text scale $scale', (tester) async {
         var checked = 0;
         var wrapped = false;
         for (var width = 60.0; width <= 560; width += 10) {
-          await _pump(tester, width: width, scale: scale, kcalText: kcalText);
+          await _pump(tester, width: width, scale: scale, kcal: kcal);
           final line = find.descendant(
             of: find.byType(AppMacroLine),
             matching: find.byType(RichText),
@@ -134,8 +130,8 @@ void main() {
           final words = plainWords(
             tester.widget<RichText>(line).text.toPlainText(),
           );
-          expect(macroGroups(words), hasLength(4));
-          expect(macroGroups(words).first, shown);
+          expect(macroGroups(words), hasLength(kcal == null ? 3 : 4));
+          if (kcal != null) expect(macroGroups(words).first, '120 kcal');
           checked += expectPartsOnOneLine(tester, line, macroGroups(words));
           final render = tester.renderObject<RenderParagraph>(line);
           final tops = render

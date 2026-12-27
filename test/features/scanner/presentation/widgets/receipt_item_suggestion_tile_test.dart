@@ -276,7 +276,7 @@ void main() {
       expect(find.textContaining('kcal'), findsNothing);
     });
 
-    testWidgets('at 360 dp E, KH and F are all visible in full', (
+    testWidgets('at 360 dp F, KH and E are all visible in full', (
       tester,
     ) async {
       await pumpTile(
@@ -286,7 +286,7 @@ void main() {
       );
 
       final text = _macroText(tester);
-      expect(text, matches(RegExp(r'E\s1 · KH\s20 · F\s0')));
+      expect(text, matches(RegExp(r'F\s0 · KH\s20 · E\s1')));
       expect(_macroParagraph(tester).didExceedMaxLines, isFalse);
       expect(tester.takeException(), isNull);
     });

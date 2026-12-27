@@ -46,23 +46,15 @@ void main() {
       const AppMacroLine(kcal: 320.4, protein: 12, carbs: 40, fat: 8),
     );
 
-    expect(_text(tester), '320 kcal · E 12 · K 40 · F 8');
+    expect(_text(tester), '320 kcal · F 8 · K 40 · E 12');
   });
 
-  testWidgets('kcalText replaces the kcal and keeps the macros', (
-    tester,
-  ) async {
+  testWidgets('without kcal the line holds the macros only', (tester) async {
     await _pump(
       tester,
-      const AppMacroLine(
-        kcal: 320.7,
-        protein: 12,
-        carbs: 40,
-        fat: 8,
-        kcalText: '≈ 321 kcal',
-      ),
+      const AppMacroLine(kcal: null, protein: 12, carbs: 40, fat: 8),
     );
 
-    expect(_text(tester), '≈ 321 kcal · E 12 · K 40 · F 8');
+    expect(_text(tester), 'F 8 · K 40 · E 12');
   });
 }

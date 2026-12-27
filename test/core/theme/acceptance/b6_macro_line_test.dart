@@ -53,16 +53,16 @@ void main() {
 
   testWidgets('B6: 120 kcal, protein 3, carbs 12, fat 4', (tester) async {
     await pump(tester, kcal: 120, protein: 3, carbs: 12, fat: 4);
-    expect(_plain(_leaves(tester)), '120 kcal · E 3 · K 12 · F 4');
+    expect(_plain(_leaves(tester)), '120 kcal · F 4 · K 12 · E 3');
   });
 
   testWidgets('B6: 95 kcal, protein 3.4, carbs 20, fat 0 shows "3,4" and '
       '"F 0"', (tester) async {
     await pump(tester, kcal: 95, protein: 3.4, carbs: 20, fat: 0);
-    expect(_plain(_leaves(tester)), '95 kcal · E 3,4 · K 20 · F 0');
+    expect(_plain(_leaves(tester)), '95 kcal · F 0 · K 20 · E 3,4');
   });
 
-  testWidgets('B6: the numbers of E, K and F take the fixed macro colours', (
+  testWidgets('B6: the numbers of F, K and E take the fixed macro colours', (
     tester,
   ) async {
     await pump(tester, kcal: 120, protein: 3, carbs: 12, fat: 4);
