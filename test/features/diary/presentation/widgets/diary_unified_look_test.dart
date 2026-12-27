@@ -240,7 +240,7 @@ void main() {
     );
     expect(
       paragraphWhere(
-        (words) => words.contains('700 kcal · E 30 · K 80 · F 20'),
+        (words) => words.contains('700 kcal · F 20 · K 80 · E 30'),
       ),
       findsOneWidget,
     );

@@ -128,7 +128,7 @@ MacroLine _globalLine(WidgetTester tester, Finder row) {
       tokens.add(Tok(match.group(0)!, rect!, null, plain));
     }
   }
-  return macroLinesIn(tokens, const ['E', 'K', 'F']).single;
+  return macroLinesIn(tokens, const ['F', 'K', 'E']).single;
 }
 
 void main() {
@@ -169,15 +169,13 @@ void main() {
 
       expect(tester.takeException(), isNull);
       final big = germanLinesIn(tester, entryRow('big')).single;
-      expect(big.values, [1234, 56, 7]);
+      expect(big.values, [7, 56, 1234]);
       _expectDigitsInOwnBox(tester, entryRow('big'), '1234');
       final row = tester.getRect(entryRow('big'));
       expect(big.thirdNumber.rect.right, lessThanOrEqualTo(row.right));
     });
 
-    testWidgets('1234 g in the fat column draws every digit too', (
-      tester,
-    ) async {
+    testWidgets('1234 g of fat draws every digit too', (tester) async {
       await _pump(tester, [
         _group([eaten('big', 'Öl', protein: 1, carbs: 2, fat: 1234)]),
       ]);
@@ -190,9 +188,9 @@ void main() {
         'rows up to 3 digits still line up', (tester) async {
       await _pump(tester, [
         _group([
-          eaten('big', 'Mehl', protein: 1234, carbs: 56, fat: 7),
-          eaten('small', 'Ei', protein: 6, carbs: 1, fat: 5),
-          eaten('three', 'Brot', protein: 100, carbs: 99, fat: 10),
+          eaten('big', 'Mehl', protein: 7, carbs: 56, fat: 1234),
+          eaten('small', 'Ei', protein: 5, carbs: 1, fat: 6),
+          eaten('three', 'Brot', protein: 10, carbs: 99, fat: 100),
         ]),
       ]);
 
@@ -255,8 +253,8 @@ void main() {
         final (a1, _) = await lines(tester, 1, 1200);
         final (a, b) = await lines(tester, scale, 1200);
 
-        expect(a.values, [8, 24, 2]);
-        expect(b.values, [17, 6, 0]);
+        expect(a.values, [2, 24, 8]);
+        expect(b.values, [0, 6, 17]);
         // The clamp (AppSizes.macroLineMaxTextScale = 1): the line is drawn
         // as large as at x1.0, whatever the text scale.
         expect(AppSizes.macroLineMaxTextScale, 1);
@@ -276,7 +274,7 @@ void main() {
           a.thirdLetter.rect.left,
           closeTo(b.thirdLetter.rect.left, 0.5),
           reason:
-              'F column a=${a.thirdLetter.rect.left} '
+              'E column a=${a.thirdLetter.rect.left} '
               'b=${b.thirdLetter.rect.left}',
         );
       });
@@ -314,7 +312,7 @@ void main() {
           line.firstNumber.rect.right,
           lessThanOrEqualTo(line.secondLetter.rect.left + 0.5),
           reason:
-              'row $id: E number ${line.firstNumber.rect} reaches into '
+              'row $id: F number ${line.firstNumber.rect} reaches into '
               'K ${line.secondLetter.rect}',
         );
         expect(
@@ -322,7 +320,7 @@ void main() {
           lessThanOrEqualTo(line.thirdLetter.rect.left + 0.5),
           reason:
               'row $id: K number ${line.secondNumber.rect} reaches into '
-              'F ${line.thirdLetter.rect}',
+              'E ${line.thirdLetter.rect}',
         );
       }
     });
@@ -385,11 +383,11 @@ void main() {
       };
       final ref = lines['a500']!;
       for (final MapEntry(:key, :value) in lines.entries) {
-        expect(value.values, [17, 6, 0], reason: key);
+        expect(value.values, [0, 6, 17], reason: key);
         expect(
           value.firstLetter.rect.left,
           closeTo(ref.firstLetter.rect.left, 0.5),
-          reason: 'E column of $key',
+          reason: 'F column of $key',
         );
         expect(
           value.secondLetter.rect.left,
@@ -399,7 +397,7 @@ void main() {
         expect(
           value.thirdLetter.rect.left,
           closeTo(ref.thirdLetter.rect.left, 0.5),
-          reason: 'F column of $key',
+          reason: 'E column of $key',
         );
         // Not scaled down: the letter has the width of the unscaled one.
         expect(
@@ -558,13 +556,13 @@ void main() {
     for (final (locale, sentence, digits) in [
       (
         const Locale('de'),
-        'Eiweiß 8 Gramm, Kohlenhydrate 24 Gramm, Fett 2 Gramm',
-        ['8', '24', '2'],
+        'Fett 2 Gramm, Kohlenhydrate 24 Gramm, Eiweiß 8 Gramm',
+        ['2', '24', '8'],
       ),
       (
         const Locale('en'),
-        'Protein 8 grams, carbohydrates 24 grams, fat 2 grams',
-        ['8', '24', '2'],
+        'Fat 2 grams, carbohydrates 24 grams, protein 8 grams',
+        ['2', '24', '8'],
       ),
     ]) {
       testWidgets('${locale.languageCode}: one sentence, read once', (

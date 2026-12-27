@@ -11,9 +11,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show Material;
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/widgets/app_dashed_frame_painter.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_dashed_frame_painter.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 
 import 'acceptance_harness.dart';
@@ -132,7 +132,7 @@ void main() {
       final frames = find.descendant(
         of: shown,
         matching: find.byWidgetPredicate(
-          (w) => w is CustomPaint && w.painter is DiaryDashedFramePainter,
+          (w) => w is CustomPaint && w.painter is AppDashedFramePainter,
         ),
       );
       expect(frames, findsWidgets, reason: 'the day has planned entries');

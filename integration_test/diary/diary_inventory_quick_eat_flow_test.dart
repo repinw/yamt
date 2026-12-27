@@ -1585,6 +1585,10 @@ class _MemoryMealCommitStore implements PreparedMealCalorieEntryCommitStore {
   final bool saveShouldFail;
 
   @override
+  Future<bool> saveEntryAndRetakePreparedMeals({required CalorieEntry entry}) =>
+      commitEntryAndPreparedMeal(entry: entry);
+
+  @override
   Future<bool> commitEntryAndPreparedMeal({required CalorieEntry entry}) async {
     final meals = mealsByOwnerId[_householdId]!;
     final index = meals.indexWhere(

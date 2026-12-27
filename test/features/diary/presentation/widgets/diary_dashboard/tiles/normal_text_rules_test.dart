@@ -165,9 +165,9 @@ void main() {
       final widths = [
         for (final name in names) tester.getSize(find.text(name)).width,
       ];
-      expect(widths[0], closeTo(44.66, 0.5), reason: names[0]);
+      expect(widths[0], closeTo(27.85, 0.5), reason: names[0]);
       expect(widths[1], closeTo(58.12, 0.5), reason: names[1]);
-      expect(widths[2], closeTo(27.85, 0.5), reason: names[2]);
+      expect(widths[2], closeTo(44.66, 0.5), reason: names[2]);
     });
 
     // Where each text of the first bar sits in the tile (Geist, 8 dp gaps).
@@ -190,9 +190,10 @@ void main() {
       expect(inTile(tester, names[1]).left, closeTo(98.33, 0.01));
       expect(inTile(tester, names[2]).left, closeTo(196.67, 0.01));
       final grams = inTile(tester, normalTextGrams[0]);
-      expect(grams.left, closeTo(52.66, 0.01));
-      expect(grams.top, closeTo(0.27, 0.01));
-      expect(grams.width, closeTo(37.68, 0.01));
+      // Beside the short "Fett" the grams keep their full size.
+      expect(grams.left, closeTo(51.65, 0.01));
+      expect(grams.top, closeTo(0, 0.01));
+      expect(grams.width, closeTo(38.69, 0.01));
       expect(first.right, lessThan(grams.left));
       expect(grams.right, lessThan(inTile(tester, names[1]).left));
     });

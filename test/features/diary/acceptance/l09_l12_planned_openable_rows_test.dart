@@ -133,14 +133,14 @@ void main() {
 
       expect(lines, hasLength(1), reason: dump(tokensIn(tester, plan)));
       final line = lines.single;
-      expect(line.values, [17, 6, 0]);
+      expect(line.values, [0, 6, 17]);
       final context = tester.element(plan);
       final grey = Theme.of(context).colorScheme.onSurfaceVariant;
       final colors = MetricAccentColors.of(context);
       expect(line.firstLetter.color, grey);
-      expect(line.firstNumber.color, colors.protein);
+      expect(line.firstNumber.color, colors.fat);
       expect(line.secondNumber.color, colors.carbs);
-      expect(line.thirdNumber.color, colors.fat);
+      expect(line.thirdNumber.color, colors.protein);
       expect(separatorsIn(tester, plan), hasLength(2));
 
       // The same columns as the eaten row of the meal.
@@ -322,12 +322,12 @@ void main() {
     final lines = germanLinesIn(tester, all);
     expect(lines.map((l) => l.values.join('/')).toList()..sort(), [
       // Merged row, its two entries, the several-food entry, its two foods.
-      '11/20/4',
-      '13/28/4',
-      '17/48/3',
-      '2/8/0',
-      '8/24/2',
-      '8/24/2',
+      '0/8/2',
+      '2/24/8',
+      '2/24/8',
+      '3/48/17',
+      '4/20/11',
+      '4/28/13',
     ], reason: dump(tokensIn(tester, all)));
 
     final context = tester.element(all);
@@ -337,9 +337,9 @@ void main() {
       expect(line.firstLetter.color, grey);
       expect(line.secondLetter.color, grey);
       expect(line.thirdLetter.color, grey);
-      expect(line.firstNumber.color, colors.protein);
+      expect(line.firstNumber.color, colors.fat);
       expect(line.secondNumber.color, colors.carbs);
-      expect(line.thirdNumber.color, colors.fat);
+      expect(line.thirdNumber.color, colors.protein);
     }
     // Two thin lines in every macro line.
     expect(separatorsIn(tester, all), hasLength(lines.length * 2));

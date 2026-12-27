@@ -6,7 +6,7 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
-import 'package:yamt/features/diary/presentation/diary_plan_flow.dart';
+import 'package:yamt/features/diary/presentation/diary_plan_accept_flow.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_plan_accept_service.dart';
 import 'package:yamt/features/inventory/application/'
@@ -52,14 +52,24 @@ final CalorieEntry _recipePlan = buildQuickCalorieEntry(
   kcal: 700,
 ).copyWith(bundleSourceTemplateId: 'stew');
 
-/// Accepts [_recipePlan] through the diary flow, with an accept service
-/// that throws [error] when it is set.
-Future<void> _accept(WidgetTester tester, [InventoryException? error]) async {
+/// A recipe plan linked to the meal "meal" of the Vorrat (RP5).
+final CalorieEntry _linkedPlan = _recipePlan.copyWith(
+  bundleSourcePreparedMealId: 'meal',
+);
+
+/// Accepts [plan] through the diary flow, with an accept service that throws
+/// [error] when it is set.
+Future<void> _accept(
+  WidgetTester tester, {
+  CalorieEntry? plan,
+  InventoryException? error,
+}) async {
+  final accepted = plan ?? _recipePlan;
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
         plannedEntryRepositoryProvider.overrideWithValue(
-          FakePlannedEntryRepository(plans: [_recipePlan]),
+          FakePlannedEntryRepository(plans: [accepted]),
         ),
         inventoryPlanAcceptServiceProvider.overrideWithValue(
           _FakeAcceptService(error),
@@ -78,7 +88,7 @@ Future<void> _accept(WidgetTester tester, [InventoryException? error]) async {
             builder: (context, ref, _) => TextButton(
               key: _acceptKey,
               onPressed: () =>
-                  acceptDiaryPlanFlow(context, ref, plan: _recipePlan),
+                  acceptDiaryPlanFlow(context, ref, plan: accepted),
               child: const Text('Annehmen'),
             ),
           ),
@@ -91,30 +101,40 @@ Future<void> _accept(WidgetTester tester, [InventoryException? error]) async {
 }
 
 void main() {
-  testWidgets('an accepted recipe plan says the stock stays', (tester) async {
+  testWidgets('RP6: an accepted recipe plan that is not linked says the stock '
+      'stays', (tester) async {
     await _accept(tester);
 
     expect(find.text('Eingetragen – Vorrat nicht abgezogen'), findsOneWidget);
   });
 
-  testWidgets('a recipe reminder with an open ingredient says so', (
+  testWidgets('RP5: an accepted linked recipe plan says it was eaten as '
+      'planned', (tester) async {
+    await _accept(tester, plan: _linkedPlan);
+
+    expect(find.text('Wie geplant gegessen'), findsOneWidget);
+    expect(find.text('Eingetragen – Vorrat nicht abgezogen'), findsNothing);
+  });
+
+  testWidgets('a recipe plan without values says the recipe has none', (
     tester,
   ) async {
-    await _accept(tester, const PlanNutritionPendingException('open'));
+    await _accept(tester, error: const PlanNutritionPendingException('open'));
 
-    expect(
-      find.text('Erst alle Zutaten des Rezepts einem Vorrat zuordnen'),
-      findsOneWidget,
-    );
+    expect(find.text('Das Rezept hat noch keine Nährwerte.'), findsOneWidget);
     expect(find.text('Aus Plan entfernen'), findsNothing);
   });
 
-  testWidgets('a reminder of a removed recipe offers to remove it', (
+  testWidgets('a linked plan of a meal that is gone offers to remove it', (
     tester,
   ) async {
-    await _accept(tester, const PlanSourceGoneException('gone'));
+    await _accept(
+      tester,
+      plan: _linkedPlan,
+      error: const PlanSourceGoneException('gone'),
+    );
 
-    expect(find.text('Das Rezept ist nicht mehr im Kochbuch'), findsOneWidget);
+    expect(find.text('Das Gericht ist nicht mehr im Vorrat'), findsOneWidget);
     expect(find.text('Aus Plan entfernen'), findsOneWidget);
   });
 }

@@ -187,7 +187,7 @@ void main() {
     });
 
     testWidgets(
-      'D25: "Nährwerte" 2×1 "Zahlen" on a 288 dp grid shows E, K and F '
+      'D25: "Nährwerte" 2×1 "Zahlen" on a 288 dp grid shows F, K and E '
       'with their grams',
       (tester) async {
         await _pumpOnly(tester, [
@@ -199,7 +199,7 @@ void main() {
         ], width: 288);
 
         final texts = _texts(tester, DiaryTileIds.macros);
-        for (final letter in ['E', 'K', 'F']) {
+        for (final letter in ['F', 'K', 'E']) {
           expect(
             texts.where((t) => t.$1 == letter),
             hasLength(1),
@@ -269,7 +269,7 @@ void main() {
           hasLength(3),
           reason: 'three gram numbers',
         );
-        // The criterion names the letters E, K, F; master showed the
+        // The criterion names the letters F, K, E; master showed the
         // names at 4×1. Either form counts as the macro's mark.
         for (final mark in [
           ['E', 'Eiweiß'],

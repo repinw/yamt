@@ -134,8 +134,8 @@ bool keyedArrowPointsDown(WidgetTester tester, Key key) {
   return object.getTransformTo(null).entry(1, 1) > 0;
 }
 
-/// The numbers of the macro line of [meal], in the order E, K, F, or an
-/// empty list when the line is absent or does not read E, K, F.
+/// The numbers of the macro line of [meal], in the order F, K, E, or an
+/// empty list when the line is absent or does not read F, K, E.
 List<int> macroNumbers(WidgetTester tester, String meal) {
   final line = find.byKey(MealBarKeys.macroLine(meal));
   if (line.evaluate().isEmpty) return const [];

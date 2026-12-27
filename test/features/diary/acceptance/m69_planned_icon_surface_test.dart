@@ -3,7 +3,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_dashed_frame_painter.dart';
+import 'package:yamt/core/widgets/app_dashed_frame_painter.dart';
 
 import '../../../helpers/item_icon_finders.dart';
 import 'acceptance_harness.dart';
@@ -41,7 +41,7 @@ void main() {
     expect(decoration.shape, BoxShape.rectangle);
     final corner = (decoration.borderRadius! as BorderRadius).topLeft.x;
     final frameCorner =
-        (tester.widget<CustomPaint>(frame).painter! as DiaryDashedFramePainter)
+        (tester.widget<CustomPaint>(frame).painter! as AppDashedFramePainter)
             .radius;
     expect(corner, greaterThan(0), reason: 'Rounded corners.');
     expect(

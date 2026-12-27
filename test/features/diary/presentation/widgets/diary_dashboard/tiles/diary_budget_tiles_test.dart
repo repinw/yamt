@@ -138,7 +138,8 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-/// The eaten colors of the three macro lines, in protein, carbs, fat order.
+/// The eaten colors of the three macro lines, in the order they stand: fat,
+/// carbs, protein.
 List<Color?> _eatenColors(WidgetTester tester) => [
   for (final line in tester.widgetList<DiaryBudgetLine>(
     find.byType(DiaryBudgetLine),
@@ -258,9 +259,9 @@ void main() {
       final ink = FoodLabelColors.of(context).ink;
 
       expect(_eatenColors(tester), [
-        ink,
-        ink,
         diaryBudgetMacroColor(context, DiaryBudgetMacroKind.fat),
+        ink,
+        ink,
       ]);
     });
 
@@ -277,7 +278,7 @@ void main() {
 
       expect(MetricAccentColors.of(context).allMacrosColored, isTrue);
       expect(_eatenColors(tester), [
-        for (final kind in DiaryBudgetMacroKind.values)
+        for (final kind in DiaryBudgetMacroKind.values.reversed)
           diaryBudgetMacroColor(context, kind),
       ]);
     });

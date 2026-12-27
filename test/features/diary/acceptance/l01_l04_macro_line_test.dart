@@ -7,15 +7,15 @@ import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'entry_macro_line_harness.dart';
 
 // The rows of the table in L1: protein, carbs, fat as stored, and the three
-// whole numbers the macro line shows.
+// whole numbers the macro line shows, in its order fat, carbs, protein.
 const _rounding = <(double, double, double, List<int>)>[
-  (33.6, 42.6, 31.7, [34, 43, 32]),
-  (13.3, 0.6, 1.2, [13, 1, 1]),
-  (36, 15, 0.9, [36, 15, 1]),
-  (16.8, 48.2, 3.2, [17, 48, 3]),
-  (9.8, 100.4, 0, [10, 100, 0]),
-  (4.5, 0.4, 0.5, [5, 0, 1]),
-  (2.49, 12.5, 99.5, [2, 13, 100]),
+  (33.6, 42.6, 31.7, [32, 43, 34]),
+  (13.3, 0.6, 1.2, [1, 1, 13]),
+  (36, 15, 0.9, [1, 15, 36]),
+  (16.8, 48.2, 3.2, [3, 48, 17]),
+  (9.8, 100.4, 0, [0, 100, 10]),
+  (4.5, 0.4, 0.5, [1, 0, 5]),
+  (2.49, 12.5, 99.5, [100, 13, 2]),
 ];
 
 // The meals of L3: four eaten rows in two meals.
@@ -53,8 +53,8 @@ void main() {
   for (final (index, row) in _rounding.indexed) {
     final (protein, carbs, fat, shown) = row;
     testWidgets(
-      'L1: $protein / $carbs / $fat g shows E ${shown[0]} K ${shown[1]} '
-      'F ${shown[2]}',
+      'L1: $protein / $carbs / $fat g shows F ${shown[0]} K ${shown[1]} '
+      'E ${shown[2]}',
       (tester) async {
         await pumpMeals(tester, [
           meal(
@@ -77,11 +77,11 @@ void main() {
         expect(
           lines,
           hasLength(1),
-          reason: 'macro line E K F in: ${dump(tokens)}',
+          reason: 'macro line F K E in: ${dump(tokens)}',
         );
         expect(lines.single.values, shown);
         // Not in the line: "g", "·", a decimal comma, "P".
-        expect(lines.single.next?.text, isNot('g'), reason: 'no "g" after F');
+        expect(lines.single.next?.text, isNot('g'), reason: 'no "g" after E');
         expect(
           textsIn(tester, tile).map((t) => t.$1).join(' '),
           allOf(isNot(contains('·')), isNot(matches(r'\d,\d'))),
@@ -114,12 +114,12 @@ void main() {
 
           expect(lines, hasLength(1), reason: dump(tokensIn(tester, tile)));
           final line = lines.single;
-          expect(line.firstLetter.color, grey, reason: 'letter E');
+          expect(line.firstLetter.color, grey, reason: 'letter F');
           expect(line.secondLetter.color, grey, reason: 'letter K');
-          expect(line.thirdLetter.color, grey, reason: 'letter F');
-          expect(line.firstNumber.color, colors.protein, reason: '34');
+          expect(line.thirdLetter.color, grey, reason: 'letter E');
+          expect(line.firstNumber.color, colors.fat, reason: '32');
           expect(line.secondNumber.color, colors.carbs, reason: '43');
-          expect(line.thirdNumber.color, colors.fat, reason: '32');
+          expect(line.thirdNumber.color, colors.protein, reason: '34');
         },
       );
     }
@@ -137,10 +137,10 @@ void main() {
       reason: dump(tokensIn(tester, find.byType(Scaffold))),
     );
     expect(lines.map((l) => l.values), [
-      [13, 1, 1],
-      [10, 100, 0],
-      [34, 43, 32],
-      [17, 48, 3],
+      [1, 1, 13],
+      [0, 100, 10],
+      [32, 43, 34],
+      [3, 48, 17],
     ]);
     double spread(Iterable<double> xs) =>
         xs.reduce((a, b) => a > b ? a : b) - xs.reduce((a, b) => a < b ? a : b);
@@ -152,7 +152,7 @@ void main() {
     expect(spread(lines.map((l) => l.thirdNumber.rect.right)), lessThan(0.5));
   });
 
-  testWidgets('L4: one thin line between E and K, one between K and F', (
+  testWidgets('L4: one thin line between F and K, one between K and E', (
     tester,
   ) async {
     await _pumpL3(tester);
@@ -172,7 +172,7 @@ void main() {
           greaterThan(line.firstNumber.rect.right),
           lessThan(line.secondLetter.rect.left),
         ),
-        reason: 'first line between E and K in row $id',
+        reason: 'first line between F and K in row $id',
       );
       expect(
         sorted[1].center.dx,
@@ -180,7 +180,7 @@ void main() {
           greaterThan(line.secondNumber.rect.right),
           lessThan(line.thirdLetter.rect.left),
         ),
-        reason: 'second line between K and F in row $id',
+        reason: 'second line between K and E in row $id',
       );
       for (final separator in sorted) {
         expect(separator.width, lessThanOrEqualTo(2), reason: 'thin');
