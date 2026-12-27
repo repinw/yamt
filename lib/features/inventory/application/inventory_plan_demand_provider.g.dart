@@ -58,14 +58,16 @@ final class OpenPlansProvider
 String _$openPlansHash() => r'd03adcf8048e946347f1e28c8472321b8e00a198';
 
 /// What the open plans take from the Vorrat, foods and cooked meals:
-/// "verplant" on Vorrat rows and "fehlt" on plan rows. Running cook runs
+/// "verplant" on Vorrat rows and "fehlt" on plan rows. A plan of a Fassung
+/// takes that Fassung's lines, the Original's without it. Running cook runs
 /// add to "verplant" only.
 
 @ProviderFor(openPlanDemand)
 final openPlanDemandProvider = OpenPlanDemandProvider._();
 
 /// What the open plans take from the Vorrat, foods and cooked meals:
-/// "verplant" on Vorrat rows and "fehlt" on plan rows. Running cook runs
+/// "verplant" on Vorrat rows and "fehlt" on plan rows. A plan of a Fassung
+/// takes that Fassung's lines, the Original's without it. Running cook runs
 /// add to "verplant" only.
 
 final class OpenPlanDemandProvider
@@ -79,7 +81,8 @@ final class OpenPlanDemandProvider
         $FutureModifier<InventoryPlanDemand>,
         $FutureProvider<InventoryPlanDemand> {
   /// What the open plans take from the Vorrat, foods and cooked meals:
-  /// "verplant" on Vorrat rows and "fehlt" on plan rows. Running cook runs
+  /// "verplant" on Vorrat rows and "fehlt" on plan rows. A plan of a Fassung
+  /// takes that Fassung's lines, the Original's without it. Running cook runs
   /// add to "verplant" only.
   OpenPlanDemandProvider._()
     : super(
@@ -107,4 +110,4 @@ final class OpenPlanDemandProvider
   }
 }
 
-String _$openPlanDemandHash() => r'40a4ba61e57bf0ae72cb3eb5f9e69b2810c08b68';
+String _$openPlanDemandHash() => r'f119c26677a992971cd2c2b65f9e2a7065d860fa';

@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:developer' show log;
+import 'dart:typed_data';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_template_writer.dart';
+import 'package:yamt/features/inventory/application/recipe_picture_service.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_template_repository.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_template_copy.dart';
@@ -11,7 +13,8 @@ part 'prepared_meal_template_save_controller.g.dart';
 
 const _logName = 'PreparedMealTemplateSaveController';
 
-/// Saves a Vorrat meal as a cookbook template, and undoes that save.
+/// Writes what a Vorrat meal gives the cookbook: saves it as a template, undoes
+/// that save, and shares its photo with its recipe.
 @riverpod
 class PreparedMealTemplateSaveController
     extends _$PreparedMealTemplateSaveController {
@@ -41,6 +44,24 @@ class PreparedMealTemplateSaveController
       return null;
     } finally {
       link.close();
+    }
+  }
+
+  /// Makes the photo [bytes] that the cook gave the meal [mealId] the picture
+  /// of its recipe, when the last cooking made the meal. A failure is only
+  /// logged; the meal has the photo either way.
+  Future<void> shareRecipePhoto(String mealId, Uint8List bytes) async {
+    try {
+      await ref
+          .read(recipePictureServiceProvider)
+          .saveOwnPhotoOfMeal(mealId, bytes);
+    } on Object catch (error, stackTrace) {
+      log(
+        'Sharing the photo of the meal $mealId with its recipe failed.',
+        name: _logName,
+        error: error,
+        stackTrace: stackTrace,
+      );
     }
   }
 

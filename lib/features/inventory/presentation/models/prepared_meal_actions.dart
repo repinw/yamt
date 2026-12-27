@@ -77,6 +77,7 @@ class PreparedMealActions {
     required this.changeWeight,
     required this.edit,
     required this.saveTemplate,
+    this.offersRecipePhoto = true,
   });
 
   /// Throws portions away.
@@ -109,4 +110,8 @@ class PreparedMealActions {
 
   /// Saves the meal as a recipe.
   final PreparedMealSaveTemplateCallback saveTemplate;
+
+  /// Whether the page asks for a photo of the recipe; not right after the
+  /// cooking, which asked already.
+  final bool offersRecipePhoto;
 }

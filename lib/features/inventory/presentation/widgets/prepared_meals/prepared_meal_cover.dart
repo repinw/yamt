@@ -21,12 +21,11 @@ class PreparedMealCover extends StatelessWidget {
     this.componentImageUrls = const <String?>[],
     this.size = 64,
     this.borderRadius,
-    this.background,
+    this.showsInitial = true,
   });
 
-  /// The name whose first letter stands in for a missing image; `null`
-  /// leaves the plain background, as under a name written on top.
-  final String? label;
+  /// The name whose first letter stands in for a missing image.
+  final String label;
 
   /// The image bytes.
   final Uint8List? imageBytes;
@@ -40,12 +39,13 @@ class PreparedMealCover extends StatelessWidget {
   /// The size.
   final double size;
 
-  /// The border radius.
+  /// The border radius; with [BorderRadius.zero] the cover runs to the edges
+  /// around it and has no hairline.
   final BorderRadius? borderRadius;
 
-  /// The plain color under the image; `null` for the calm surface of the
-  /// theme.
-  final Color? background;
+  /// Whether a missing or broken image shows the first letter; off where the
+  /// name stands on the cover.
+  final bool showsInitial;
 
   @override
   Widget build(BuildContext context) {
@@ -55,11 +55,11 @@ class PreparedMealCover extends StatelessWidget {
 
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: background ?? colors.surfaceContainerHighest,
+        color: colors.surfaceContainerHighest,
         borderRadius: radius,
-        border: background == null
-            ? Border.all(color: colors.outlineVariant)
-            : null,
+        border: radius == BorderRadius.zero
+            ? null
+            : Border.all(color: colors.outlineVariant),
       ),
       child: SizedBox.square(
         dimension: size,
@@ -70,7 +70,9 @@ class PreparedMealCover extends StatelessWidget {
                   imageBytes!,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) {
-                    return _PreparedMealCoverFallback(label: label);
+                    return _PreparedMealCoverFallback(
+                      label: showsInitial ? label : null,
+                    );
                   },
                 )
               : normalizedImageUrl != null
@@ -78,10 +80,15 @@ class PreparedMealCover extends StatelessWidget {
                   imageUrl: normalizedImageUrl,
                   fit: BoxFit.cover,
                   errorBuilder: (_, _, _) {
-                    return _PreparedMealCoverFallback(label: label);
+                    return _PreparedMealCoverFallback(
+                      label: showsInitial ? label : null,
+                    );
                   },
                 )
-              : _componentCollage() ?? _PreparedMealCoverFallback(label: label),
+              : _componentCollage() ??
+                    _PreparedMealCoverFallback(
+                      label: showsInitial ? label : null,
+                    ),
         ),
       ),
     );
@@ -102,12 +109,13 @@ class PreparedMealCover extends StatelessWidget {
 class _PreparedMealCoverFallback extends StatelessWidget {
   const new({required this.label});
 
+  /// `null` for no letter.
   final String? label;
 
   @override
   Widget build(BuildContext context) {
     final label = this.label;
-    if (label == null) return const SizedBox.shrink();
+    if (label == null) return const SizedBox.expand();
     final initial = initialOf(label);
     final colors = Theme.of(context).colorScheme;
 

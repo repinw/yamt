@@ -12,115 +12,27 @@ import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
-/// A plan of [portions] portions of the Kochbuch [template] on [loggedDay],
-/// or null when it has nothing to plan.
-///
-/// A recipe is cooked on paper for [cookedPortions] portions from the
-/// Vorrat items in [assignments]. When an ingredient has no item, or the
-/// items give no kcal, the plan is a portion of the recipe that counts its
-/// AI estimate ([CalorieEntry.nutritionEstimated]) and lists no foods, if
-/// the estimate fits the recipe's lines and portions. Else an ingredient
-/// without an item makes it a reminder without kcal
-/// ([CalorieEntry.nutritionPending]), and items that give no kcal make it a
-/// plan of 0 kcal. A Vorlage keeps its own values.
-///
-/// shortcut: a plan takes no stock, so each assigned item counts as a full
-/// pack; an ingredient that needs more than that stays open. Give the
-/// template builder a no-stock mode when plans need several packs.
-CalorieEntry? buildTemplatePlanEntry({
+/// A plan of one portion of the Vorlage [template] on [loggedDay], with its
+/// own values, or null when it has no portions. A recipe plan counts the
+/// recipe's values instead (`newRecipePlan`).
+CalorieEntry? buildVorlagePlanEntry({
   required PreparedMeal template,
-  required int cookedPortions,
-  required Map<String, List<String>> assignments,
-  required List<InventoryItem> items,
-  required TemplateIngredientParser parser,
   required MealType mealType,
   required DateTime loggedDay,
   required DateTime Function() now,
   required String Function() nextEntryId,
-  num portions = 1,
-}) {
-  final meal = template.recipeIngredients.isEmpty
-      ? template
-      : _cookedOnPaper(
-          template,
-          cookedPortions: cookedPortions,
-          assignments: assignments,
-          items: items,
-          parser: parser,
-          now: now(),
-        )?.preparedMeal;
-  if (meal == null) {
-    return null;
-  }
-  final plan =
-      buildConsumedPreparedMealCalorieEntry(
-        meal: meal,
-        consumedPortions: portions,
-        mealType: mealType,
-        now: now,
-        nextEntryId: nextEntryId,
-        loggedDay: loggedDay,
-      )?.copyWith(
-        bundleSourcePreparedMealId: null,
-        bundleSourceTemplateId: template.id,
-      );
-  final estimate = template.recipeEstimate;
-  if (plan == null ||
-      !(plan.nutritionPending || plan.totalKcal <= 0) ||
-      estimate == null ||
-      !estimate.isFor(template.recipeIngredients, template.totalPortions)) {
-    return plan;
-  }
-  // A meal plan counts as 100 g, so its values per 100 are its totals.
-  return plan.copyWith(
-    per100Kcal: estimate.kcal * portions,
-    per100Protein: estimate.protein * portions,
-    per100Carbs: estimate.carbs * portions,
-    per100Fat: estimate.fat * portions,
-    totalKcal: estimate.kcal * portions,
-    totalProtein: estimate.protein * portions,
-    totalCarbs: estimate.carbs * portions,
-    totalFat: estimate.fat * portions,
-    nutritionPending: false,
-    nutritionEstimated: true,
-    bundleComponents: const [],
-    // The estimate has no other values.
-    nutrientDetails: null,
-  );
-}
-
-/// [plan] of the Kochbuch [template] planned again from the Vorrat [items]
-/// now ([templatePlanAssignments]), for the plan's cooked and eaten
-/// portions. It keeps the plan's id, user, day, meal, and times; null when
-/// the recipe has nothing to eat, or gives an estimated plan no kcal.
-CalorieEntry? replanTemplatePlan(
-  CalorieEntry plan,
-  PreparedMeal template, {
-  required List<InventoryItem> items,
-  required TemplateIngredientParser parser,
-}) {
-  final counted =
-      buildTemplatePlanEntry(
-        template: template,
-        cookedPortions: plan.bundleTotalPortions ?? template.totalPortions,
-        assignments: templatePlanAssignments(template, items, parser: parser),
-        items: items,
-        parser: parser,
-        mealType: plan.mealType,
-        loggedDay: plan.loggedAt,
-        now: () => plan.updatedAt,
-        nextEntryId: () => plan.id,
-        portions: plan.bundleConsumedPortions ?? 1,
-      )?.copyWith(
-        userId: plan.userId,
-        loggedAt: plan.loggedAt,
-        createdAt: plan.createdAt,
-      );
-  // An estimated plan keeps its values while the recipe gives no kcal.
-  return plan.nutritionEstimated && (counted?.totalKcal ?? 0) <= 0
-      ? null
-      : counted;
-}
+}) =>
+    buildConsumedPreparedMealCalorieEntry(
+      meal: template,
+      consumedPortions: 1,
+      mealType: mealType,
+      now: now,
+      nextEntryId: nextEntryId,
+      loggedDay: loggedDay,
+    )?.copyWith(
+      bundleSourcePreparedMealId: null,
+      bundleSourceTemplateId: template.id,
+    );
 
 /// The Vorrat items in [items] that supply each ingredient of [recipe], as
 /// the recipe page picks them ([ingredientStockPick]). A plan cooks from

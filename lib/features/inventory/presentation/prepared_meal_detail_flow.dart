@@ -14,24 +14,31 @@ import 'package:yamt/features/inventory/presentation/prepared_meal_eat_flow.dart
 abstract final class PreparedMealDetailFlow {
   const new _();
 
-  /// Opens the detail page of [meal].
+  /// Opens the detail page of [meal]. Without [offersRecipePhoto] it does not
+  /// ask for a photo of the recipe.
   static Future<void> open({
     required BuildContext context,
     required WidgetRef ref,
     required PreparedMeal meal,
+    bool offersRecipePhoto = true,
   }) async {
     await PreparedMealEatFlow.eat(
       context: context,
       meal: meal,
-      actions: actions(context, ref),
+      actions: actions(context, ref, offersRecipePhoto: offersRecipePhoto),
     );
   }
 
   /// The meal actions of the detail page, backed by the Vorrat controllers.
-  static PreparedMealActions actions(BuildContext context, WidgetRef ref) {
+  static PreparedMealActions actions(
+    BuildContext context,
+    WidgetRef ref, {
+    bool offersRecipePhoto = true,
+  }) {
     const coordinator = InventoryPreparedMealEditCoordinator();
     final meals = ref.read(preparedMealsControllerProvider.notifier);
     return PreparedMealActions(
+      offersRecipePhoto: offersRecipePhoto,
       throwAway: (mealId, portions) => meals.throwAwayPreparedMeal(
         mealId: mealId,
         discardedPortions: portions,

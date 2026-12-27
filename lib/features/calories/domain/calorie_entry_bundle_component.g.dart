@@ -23,6 +23,8 @@ CalorieEntryBundleComponent _$CalorieEntryBundleComponentFromJson(
   sourceInventoryItemId: json['source_inventory_item_id'] as String?,
   sourceInventoryAmountToRestore:
       (json['source_inventory_amount_to_restore'] as num?)?.toInt(),
+  sourcePreparedMealId: json['source_prepared_meal_id'] as String?,
+  sourcePortions: json['source_portions'] as num?,
 );
 
 Map<String, dynamic> _$CalorieEntryBundleComponentToJson(
@@ -35,6 +37,8 @@ Map<String, dynamic> _$CalorieEntryBundleComponentToJson(
   'icon': ?instance.icon?.toJson(),
   'source_inventory_item_id': instance.sourceInventoryItemId,
   'source_inventory_amount_to_restore': instance.sourceInventoryAmountToRestore,
+  'source_prepared_meal_id': ?instance.sourcePreparedMealId,
+  'source_portions': ?instance.sourcePortions,
   'total_kcal': const FlexibleDoubleConverter().toJson(instance.totalKcal),
   'total_protein': const FlexibleDoubleConverter().toJson(
     instance.totalProtein,

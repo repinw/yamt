@@ -4,6 +4,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
 import 'package:yamt/features/calories/domain/calorie_nutrient_details.dart';
 import 'package:yamt/features/calories/domain/calories_json_converters.dart';
+import 'package:yamt/features/calories/domain/planned_recipe_cooking.dart';
 
 part 'calorie_entry.g.dart';
 
@@ -65,6 +66,8 @@ class CalorieEntry {
     this.sourceInventoryAmountToRestore,
     this.bundleSourcePreparedMealId,
     this.bundleSourceTemplateId,
+    this.bundleSourceVersionId,
+    this.recipeCooking,
     this.bundleConsumedPortions,
     this.bundleTotalPortions,
     this.bundleComponents = const <CalorieEntryBundleComponent>[],
@@ -268,6 +271,16 @@ class CalorieEntry {
   @JsonKey(includeIfNull: false)
   final String? bundleSourceTemplateId;
 
+  /// The version of the recipe a plan was made for; null is the original.
+  @JsonKey(includeIfNull: false)
+  final String? bundleSourceVersionId;
+
+  /// The cooking a recipe plan is linked to when it gave several meals or a
+  /// meal in pieces. A plan of one meal in portions names the meal in
+  /// [bundleSourcePreparedMealId] instead.
+  @JsonKey(includeIfNull: false)
+  final PlannedRecipeCooking? recipeCooking;
+
   /// The bundle consumed portions.
   final num? bundleConsumedPortions;
 
@@ -425,12 +438,6 @@ class CalorieEntry {
         (sourceInventoryAmountToRestore ?? 0) > 0;
   }
 
-  /// Whether return prepared meal to inventory.
-  bool get canReturnPreparedMealToInventory {
-    return (bundleSourcePreparedMealId?.trim().isNotEmpty ?? false) &&
-        (bundleConsumedPortions ?? 0) > 0;
-  }
-
   /// Copy with. A new [consumedUnit] drops the portion, which was counted
   /// in the old unit.
   CalorieEntry copyWith({
@@ -445,9 +452,11 @@ class CalorieEntry {
     Object? sourceInventoryAmountToRestore = _keepValue,
     Object? bundleSourcePreparedMealId = _keepValue,
     Object? bundleSourceTemplateId = _keepValue,
+    Object? bundleSourceVersionId = _keepValue,
+    Object? recipeCooking = _keepValue,
+    Object? nutrientDetails = _keepValue,
     Object? bundleConsumedPortions = _keepValue,
     Object? bundleTotalPortions = _keepValue,
-    Object? nutrientDetails = _keepValue,
     Object? portionAmount = _keepValue,
     Object? portionLabel = _keepValue,
     bool? nutritionPending,
@@ -493,6 +502,12 @@ class CalorieEntry {
       bundleSourceTemplateId: bundleSourceTemplateId == _keepValue
           ? this.bundleSourceTemplateId
           : bundleSourceTemplateId as String?,
+      bundleSourceVersionId: bundleSourceVersionId == _keepValue
+          ? this.bundleSourceVersionId
+          : bundleSourceVersionId as String?,
+      recipeCooking: recipeCooking == _keepValue
+          ? this.recipeCooking
+          : recipeCooking as PlannedRecipeCooking?,
       bundleConsumedPortions: bundleConsumedPortions == _keepValue
           ? this.bundleConsumedPortions
           : bundleConsumedPortions as num?,

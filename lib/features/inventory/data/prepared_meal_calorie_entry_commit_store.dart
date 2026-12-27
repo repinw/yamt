@@ -1,6 +1,7 @@
 // Commit store stays class-based for provider overrides and test fakes.
 
 import 'dart:developer' show log;
+import 'dart:math' as math;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -11,6 +12,7 @@ import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_delete_result.dart';
+import 'package:yamt/features/calories/domain/calorie_entry_recipe_links.dart';
 import 'package:yamt/features/household/application/household_key_session.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
@@ -45,6 +47,12 @@ abstract interface class PreparedMealCalorieEntryCommitStore {
   /// Commit entry and prepared meal.
   Future<bool> commitEntryAndPreparedMeal({required CalorieEntry entry});
 
+  /// Saves [entry] again after its delete gave portions back, in one write.
+  /// Each of its meals that still exists gives its portions again, at most
+  /// what it holds now and whatever its state; the entry is saved also when
+  /// every meal is gone.
+  Future<bool> saveEntryAndRetakePreparedMeals({required CalorieEntry entry});
+
   /// Deletes [entry] and gives its portions back to its prepared meal in one
   /// write.
   Future<CalorieEntryDeleteResult> deleteEntryAndRestorePreparedMeal({
@@ -69,25 +77,42 @@ class FirestorePreparedMealCalorieEntryCommitStore
   final DateTime Function() _now;
 
   @override
-  Future<bool> commitEntryAndPreparedMeal({required CalorieEntry entry}) async {
-    final household = _householdCipher;
-    final preparedMealId = entry.bundleSourcePreparedMealId?.trim();
-    final consumedPortions = entry.bundleConsumedPortions ?? 0;
-    if (_diary.dataCipher == null ||
-        household == null ||
-        preparedMealId == null ||
-        preparedMealId.isEmpty) {
-      log(
-        'Cannot commit prepared meal calorie entry ${entry.id}: '
-        'missing data key, household key, or meal id.',
-        name: _commitStoreLogName,
+  Future<bool> commitEntryAndPreparedMeal({required CalorieEntry entry}) =>
+      _saveEntryTakingPortions(entry, (meal, portions) {
+        if (meal == null) return null;
+        if (meal.allowsPortions(PreparedMealAction.eat, portions)) {
+          return portions;
+        }
+        log(
+          'Prepared meal ${meal.id} cannot give $portions portions '
+          '(inPot=${meal.isInPot}, '
+          'openRows=${meal.pendingRecipeIngredients.length}, '
+          'remaining=${meal.remainingPortions}).',
+          name: _commitStoreLogName,
+        );
+        return null;
+      });
+
+  @override
+  Future<bool> saveEntryAndRetakePreparedMeals({required CalorieEntry entry}) =>
+      _saveEntryTakingPortions(
+        entry,
+        (meal, portions) =>
+            meal == null ? 0 : math.min(portions, meal.remainingPortions),
       );
-      return false;
-    }
-    if (consumedPortions <= 0) {
+
+  /// Saves [entry] and takes from each of its meals what [rule] gives, in one
+  /// write.
+  Future<bool> _saveEntryTakingPortions(
+    CalorieEntry entry,
+    _PortionRule rule,
+  ) async {
+    final household = _householdCipher;
+    final taken = entry.takenPortionsByMealId;
+    if (_diary.dataCipher == null || household == null || taken.isEmpty) {
       log(
         'Cannot commit prepared meal calorie entry ${entry.id}: '
-        'invalid consumedPortions=$consumedPortions.',
+        'missing data key, household key, meal id, or portions.',
         name: _commitStoreLogName,
       );
       return false;
@@ -98,45 +123,37 @@ class FirestorePreparedMealCalorieEntryCommitStore
     // local copy, so two offline consumptions of the same meal may overwrite
     // each other.
     try {
-      final mealCollection = _preparedMealCollection(household);
-      final mealRef = mealCollection.reference.doc(preparedMealId);
-      final stored = await _openMeal(mealCollection, mealRef);
-      if (stored == null) {
-        return false;
-      }
-      final (:storedMeal, meal: currentMeal) = stored;
-      if (!currentMeal.allowsPortions(
-        PreparedMealAction.eat,
-        consumedPortions,
-      )) {
-        log(
-          'Prepared meal $preparedMealId cannot give $consumedPortions '
-          'portions (inPot=${currentMeal.isInPot}, '
-          'openRows=${currentMeal.pendingRecipeIngredients.length}, '
-          'remaining=${currentMeal.remainingPortions}).',
-          name: _commitStoreLogName,
-        );
-        return false;
-      }
-
-      // The entry and the meal share one write time. The entry is staged
-      // last, so the diary cache changes only when the batch is committed.
+      final meals = _preparedMealCollection(household);
+      // The entry and the meals share one write time.
       final writtenAt = _now();
-      final nextMeal = currentMeal.withPortionsEaten(
-        consumedPortions,
-        at: writtenAt,
-        eatenAt: entry.loggedAt,
-      );
-      // The meal is encrypted as a whole, so the batch writes the full
-      // document instead of updating single fields.
-      final batch = _firestore.batch()
-        ..set(
+      final batch = _firestore.batch();
+      for (final MapEntry(key: mealId, value: portions) in taken.entries) {
+        final mealRef = meals.reference.doc(mealId);
+        final stored = await _openMeal(meals, mealRef);
+        final taking = rule(stored?.meal, portions);
+        if (taking == null) {
+          return false;
+        }
+        if (stored == null || taking <= 0) {
+          continue;
+        }
+        final nextMeal = stored.meal.withPortionsEaten(
+          taking,
+          at: writtenAt,
+          eatenAt: entry.loggedAt,
+        );
+        // The meal is encrypted as a whole, so the batch writes the full
+        // document instead of updating single fields.
+        batch.set(
           mealRef,
-          await mealCollection.seal(mealRef.id, {
-            ...storedMeal,
+          await meals.seal(mealId, {
+            ...stored.storedMeal,
             ..._portionFields(nextMeal),
           }),
         );
+      }
+      // The entry is staged last, so the diary cache changes only when the
+      // batch is committed.
       await _diary.stage(batch, entry, updatedAt: writtenAt);
       commitBatchInBackground(
         batch,
@@ -164,47 +181,53 @@ class FirestorePreparedMealCalorieEntryCommitStore
       CalorieEntryDeleteFailureReason.restoreFailed,
     );
     final household = _householdCipher;
-    final mealId = entry.bundleSourcePreparedMealId?.trim();
-    final portions = entry.bundleConsumedPortions ?? 0;
-    if (_diary.dataCipher == null ||
-        household == null ||
-        mealId == null ||
-        mealId.isEmpty ||
-        portions <= 0) {
+    final taken = entry.takenPortionsByMealId;
+    if (_diary.dataCipher == null || household == null || taken.isEmpty) {
       log(
         'Cannot delete entry ${entry.id} with its portions: no data key, '
-        'no household key, no meal, or portions=$portions.',
+        'no household key, no meal, or no portions.',
         name: _commitStoreLogName,
       );
       return failed;
     }
     try {
-      final mealCollection = _preparedMealCollection(household);
-      final mealRef = mealCollection.reference.doc(mealId);
-      final stored = await _openMeal(mealCollection, mealRef);
-      if (stored == null) {
+      final meals = _preparedMealCollection(household);
+      final batch = _firestore.batch();
+      var found = false;
+      for (final MapEntry(key: mealId, value: portions) in taken.entries) {
+        final mealRef = meals.reference.doc(mealId);
+        final stored = await _openMeal(meals, mealRef);
+        // A meal that is gone takes nothing back; the others still do.
+        if (stored == null) {
+          continue;
+        }
+        found = true;
+        final meal = stored.meal;
+        // A rounding rest above the total is the total again
+        // (`withPortionsReturned`).
+        if (meal.remainingPortions + portions - meal.totalPortions >=
+            preparedMealPortionRest) {
+          log(
+            'Prepared meal $mealId cannot take back $portions portions '
+            '(remaining=${meal.remainingPortions}, '
+            'total=${meal.totalPortions}).',
+            name: _commitStoreLogName,
+          );
+          return failed;
+        }
+        batch.set(
+          mealRef,
+          await meals.seal(mealId, {
+            ...stored.storedMeal,
+            ..._portionFields(meal.withPortionsReturned(portions, _now())),
+          }),
+        );
+      }
+      if (!found) {
         return const CalorieEntryDeleteResult.failure(
           CalorieEntryDeleteFailureReason.sourceMissing,
         );
       }
-      final nextRemaining = stored.meal.remainingPortions + portions;
-      // A rounding rest above the total is the total again
-      // (`withPortionsReturned`).
-      if (nextRemaining - stored.meal.totalPortions >=
-          preparedMealPortionRest) {
-        log(
-          'Prepared meal $mealId cannot take back $portions portions '
-          '(remaining=${stored.meal.remainingPortions}, '
-          'total=${stored.meal.totalPortions}).',
-          name: _commitStoreLogName,
-        );
-        return failed;
-      }
-      final mealDocument = await mealCollection.seal(mealRef.id, {
-        ...stored.storedMeal,
-        ..._portionFields(stored.meal.withPortionsReturned(portions, _now())),
-      });
-      final batch = _firestore.batch()..set(mealRef, mealDocument);
       _diary.stageDelete(batch, entry.id);
       commitBatchInBackground(
         batch,
@@ -250,6 +273,11 @@ class FirestorePreparedMealCalorieEntryCommitStore
     );
   }
 }
+
+/// The portions that saving an entry takes from [meal], which is null when it
+/// is gone, of the [portions] that the entry names: 0 leaves the meal as it
+/// is, null saves nothing at all.
+typedef _PortionRule = num? Function(PreparedMeal? meal, num portions);
 
 /// The stored fields that change when portions leave or come back.
 Map<String, Object?> _portionFields(PreparedMeal meal) => {
