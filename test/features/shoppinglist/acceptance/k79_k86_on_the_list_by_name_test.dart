@@ -235,8 +235,8 @@ void main() {
       expect(groupShoppingPlanNeeds([need()], keys), hasLength(1));
     });
 
-    test('K82: the keys the app reads fresh (reminder, dialog) say the same '
-        'as the live ones', () async {
+    test('K82: the name the app asks fresh says Milch is on the list '
+        'when Milch by Alpro is', () async {
       final repository = FakeShoppingListRepository(
         initialItems: [entry('Milch', brand: 'Alpro')],
       );
@@ -247,11 +247,11 @@ void main() {
         ],
       );
       addTearDown(container.dispose);
-      final keys = await container
+      final listed = await container
           .read(shoppingListNamesServiceProvider)
-          .listedKeys();
+          .isListed('Milch');
 
-      expect(groupShoppingPlanNeeds([need()], keys), isEmpty);
+      expect(listed, isTrue);
     });
 
     test('K82: Milch not on the list in any brand: it is missing', () {

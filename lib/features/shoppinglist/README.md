@@ -85,14 +85,14 @@ products that come back on a schedule. The list has two states, "Zuhause"
   the details sheet; a choice for an entry of the private list stays private.
 - `ShoppingPlanNeedsFlow.offer` asks whether a plan's missing foods go on
   the list, each one tickable, and adds the ticked ones with their day and
-  meal, Vorrat item, and recipe. `cookbook_new` calls it after planning a
-  recipe. With `offerNeverAsk` it adds a "Nicht mehr fragen" button and
-  returns whether the user picked it; inventory's day-before reminder turns
-  itself off then.
+  meal, Vorrat item, and recipe. Only inventory's day-before reminder calls
+  it; planning a recipe does not. The question always has a "Nicht mehr
+  fragen" button; `offer` returns whether the user picked it, and the
+  reminder turns itself off then.
 - `ShoppingListNamesService` (application) puts products on the household
   list by name: `add` (inventory's "bald leer" question), `addMissing` and
   `addMissingLines` (a prepared meal's row, a Kochmodus pause), and the
-  questions `isListed` and `listedKeys`. `ShoppingListController.addItem`
+  question `isListed`. `ShoppingListController.addItem`
   and `addItemWithRevert` add with a `ShoppingListRevert`; inventory's
   "buy again" uses them through `addSourceItemToShoppingList`, and
   `activeShoppingListItemKeys` and `sourceItemInActiveShoppingList` tell
@@ -160,7 +160,7 @@ products that come back on a schedule. The list has two states, "Zuhause"
 - `shoppingEntryMatches` is the one name-only rule that compares a list
   entry with a product, for every caller: the name, trimmed and
   case-insensitive; the brand never counts. The "already on the list" keys
-  (`activeShoppingListItemKeys`, `listedKeys`) are plain normalized names
+  (`activeShoppingListItemKeys`) are plain normalized names
   (`Set<String>`), and `isListed(name)` asks by name only.
 - `ShoppingListAddition.mergeAddedItem` looks at the entries of the same name
   on the same list (household or private). When one is open, it is raised:

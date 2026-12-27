@@ -30,8 +30,7 @@ import 'data_harness.dart';
 //  Vorrat action:         the item page of the Vorrat (acceptance harness of
 //                         the inventory), its action for the shopping list
 //  low-stock question:    an eat from the Vorrat, answer "Auf die Liste"
-//  dialog after planning: ShoppingPlanNeedsFlow.offer
-//  reminder:              ShoppingPlanNeedsFlow.offer with offerNeverAsk
+//  reminder:              ShoppingPlanNeedsFlow.offer
 //  cooking mode:          CookRunShoppingService.pause
 //  prepared meal:         PreparedMealsController
 //                         .putPendingIngredientOnShoppingList
@@ -122,16 +121,9 @@ Future<ShoppingAcceptance> _openOnVorratFlow(
   vorrat_app.VorratAcceptance app,
 ) => openListOn(tester, app.shopping);
 
-Future<void> _offer(WidgetTester tester, {required bool reminder}) async {
+Future<void> _offer(WidgetTester tester) async {
   final context = tester.element(find.byType(Scaffold).first);
-  unawaited(
-    ShoppingPlanNeedsFlow.offer(
-      context,
-      [_wednesdayBreakfast],
-      isCancelled: () => false,
-      offerNeverAsk: reminder,
-    ),
-  );
+  unawaited(ShoppingPlanNeedsFlow.offer(context, [_wednesdayBreakfast]));
   await settle(tester);
   await tester.tap(find.byKey(ShoppingPlanNeedsDialog.addKey));
   await settle(tester);
@@ -221,27 +213,11 @@ void main() {
     await _expectBackAsNewest(tester, app, quantity: 1);
   });
 
-  testWidgets('K124: the dialog of missing ingredients after planning, need '
-      'for Wednesday breakfast -> open, newest, 1, "Für Mi · Frühstück"', (
-    tester,
-  ) async {
-    final app = await pumpListPage(tester, stored: _stored());
-
-    await _offer(tester, reminder: false);
-
-    await _expectBackAsNewest(
-      tester,
-      app,
-      quantity: 1,
-      plan: 'Für Mi · Frühstück',
-    );
-  });
-
   testWidgets('K124: the reminder of a short plan, same need -> open, '
       'newest, 1, "Für Mi · Frühstück"', (tester) async {
     final app = await pumpListPage(tester, stored: _stored());
 
-    await _offer(tester, reminder: true);
+    await _offer(tester);
 
     await _expectBackAsNewest(
       tester,

@@ -134,12 +134,7 @@ class _PlanShortageReminderListenerState
       );
       return;
     }
-    final neverAsk = await ShoppingPlanNeedsFlow.offer(
-      navigator,
-      needs,
-      isCancelled: () => false,
-      offerNeverAsk: true,
-    );
+    final neverAsk = await ShoppingPlanNeedsFlow.offer(navigator, needs);
     if (neverAsk && mounted) {
       await ref
           .read(planShortageReminderControllerProvider.notifier)

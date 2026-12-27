@@ -16,7 +16,7 @@ typedef ShoppingPlanNeedsAnswer = ({
 /// wants no more such questions.
 class ShoppingPlanNeedsDialog extends StatefulWidget {
   /// Creates the question for [needs].
-  const new({required this.needs, this.offerNeverAsk = false, super.key});
+  const new({required this.needs, super.key});
 
   /// Key of the button that adds the ticked needs.
   static const addKey = Key('shopping-plan-needs-dialog-add');
@@ -32,9 +32,6 @@ class ShoppingPlanNeedsDialog extends StatefulWidget {
 
   /// The needs to offer.
   final List<ShoppingPlanNeed> needs;
-
-  /// Whether the question offers "Nicht mehr fragen".
-  final bool offerNeverAsk;
 
   @override
   State<ShoppingPlanNeedsDialog> createState() =>
@@ -77,14 +74,12 @@ class _ShoppingPlanNeedsDialogState extends State<ShoppingPlanNeedsDialog> {
         ),
       ),
       actions: [
-        if (widget.offerNeverAsk)
-          TextButton(
-            key: ShoppingPlanNeedsDialog.neverAskKey,
-            onPressed: () => Navigator.of(
-              context,
-            ).pop<ShoppingPlanNeedsAnswer>((picked: const [], neverAsk: true)),
-            child: Text(l10n.shoppingPlanNeedsDialogNeverAsk),
-          ),
+        TextButton(
+          key: ShoppingPlanNeedsDialog.neverAskKey,
+          onPressed: () => Navigator.of(context)
+              .pop<ShoppingPlanNeedsAnswer>((picked: const [], neverAsk: true)),
+          child: Text(l10n.shoppingPlanNeedsDialogNeverAsk),
+        ),
         TextButton(
           key: ShoppingPlanNeedsDialog.skipKey,
           onPressed: () => Navigator.of(context).pop(),
