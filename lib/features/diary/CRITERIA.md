@@ -1400,7 +1400,7 @@ Sources used below:
 
 Words used below:
 
-- **Macro line**: the line under an entry's name with protein, carbs and fat.
+- **Macro line**: the line under an entry's name with fat, carbs and protein.
 - **Merged row**: one row for the same food logged several times in one
   meal; a tap opens its single entries.
 - **Eaten row**: a row of an entry that is eaten, not planned.
@@ -1411,17 +1411,18 @@ Words used below:
 
 #### L1 – The macro line shows letter and whole number, without "g" and without dots
 Source: Ganze Zahlen 2026-12-06; EKF 2026-12-06; Rundung 2026-12-06; mock O1; issue.
+Order changed 2026-12-24 (L1 to L15, M7, M8, M65): User 2026-12-23, see K74.
 App language German. Values in grams as stored on the entry. Each value is
 rounded commercially to a whole number: from ,5 up, under ,5 down.
 | Protein | Carbs | Fat  | Macro line shows       |
 | ------- | ----- | ---- | ---------------------- |
-| 33,6    | 42,6  | 31,7 | E 34 / K 43 / F 32     |
-| 13,3    | 0,6   | 1,2  | E 13 / K 1 / F 1       |
-| 36      | 15    | 0,9  | E 36 / K 15 / F 1      |
-| 16,8    | 48,2  | 3,2  | E 17 / K 48 / F 3      |
-| 9,8     | 100,4 | 0    | E 10 / K 100 / F 0     |
-| 4,5     | 0,4   | 0,5  | E 5 / K 0 / F 1        |
-| 2,49    | 12,5  | 99,5 | E 2 / K 13 / F 100     |
+| 33,6    | 42,6  | 31,7 | F 32 / K 43 / E 34     |
+| 13,3    | 0,6   | 1,2  | F 1 / K 1 / E 13       |
+| 36      | 15    | 0,9  | F 1 / K 15 / E 36      |
+| 16,8    | 48,2  | 3,2  | F 3 / K 48 / E 17      |
+| 9,8     | 100,4 | 0    | F 0 / K 100 / E 10     |
+| 4,5     | 0,4   | 0,5  | F 1 / K 0 / E 5        |
+| 2,49    | 12,5  | 99,5 | F 100 / K 13 / E 2     |
 The "/" in the right column only separates the cells in this table; the
 cells are separated as in L4.
 Not in the line: "g", "·", a decimal comma, "P".
@@ -1430,21 +1431,21 @@ Not in the line: "g", "·", a decimal comma, "P".
 Source: Ganze Zahlen 2026-12-06; EKF 2026-12-06; issue; mock O1.
 Given: an entry with 34 g protein, 43 g carbs and 32 g fat.
 When: I look at its macro line.
-Then: the letters E, K and F are in the muted grey text colour; 34 is in the
-protein colour, 43 in the carbs colour, 32 in the fat colour (as in R8, also
+Then: the letters F, K and E are in the muted grey text colour; 32 is in the
+fat colour, 43 in the carbs colour, 34 in the protein colour (as in R8, also
 with "Nährwerte immer bunt" off; label was "Makros immer bunt" until User 2026-12-17, #1061).
 Not: a coloured letter, a pill or a background.
 
-#### L3 – E, K and F stand in fixed columns under each other
+#### L3 – F, K and E stand in fixed columns under each other
 Source: issue ("gleich breit und ausgerichtet"); Ganze Zahlen 2026-12-06; mock O1.
 Given: a meal with the eaten entries "Putenbrust" (protein / carbs / fat
-13,3 / 0,6 / 1,2 g, shown 13 / 1 / 1), "Reis, gekocht" (9,8 / 100,4 / 0 g,
-shown 10 / 100 / 0) and "Lachs-Fenchel-Kartoffel-Eintopf" (33,6 / 42,6 /
-31,7 g, shown 34 / 43 / 32), and a second meal with "Eiweiss Sandwich"
-(16,8 / 48,2 / 3,2 g, shown 17 / 48 / 3).
+13,3 / 0,6 / 1,2 g, shown F 1 / K 1 / E 13), "Reis, gekocht" (9,8 / 100,4 / 0 g,
+shown F 0 / K 100 / E 10) and "Lachs-Fenchel-Kartoffel-Eintopf" (33,6 / 42,6 /
+31,7 g, shown F 32 / K 43 / E 34), and a second meal with "Eiweiss Sandwich"
+(16,8 / 48,2 / 3,2 g, shown F 3 / K 48 / E 17).
 When: I look at the macro lines.
-Then: the E of every row stands at the same horizontal position, the K of
-every row at the same position, and the F of every row at the same position,
+Then: the F of every row stands at the same horizontal position, the K of
+every row at the same position, and the E of every row at the same position,
 whatever the width of the numbers before them (1 or 100).
 And: within its column each number is right-aligned, so the last digits of
 1, 43 and 100 stand under each other.
@@ -1472,9 +1473,9 @@ Source: Session decision 2026-12-22, not yet confirmed by the user.
 Source: EKF 2026-12-06 ("feine Tabellenlinie zwischen den Spalten"); scope 2026-12-06; mock O1.
 Given: any entry with a macro line.
 When: I look at it.
-Then: one thin vertical line stands between the E column and the K column,
-and one between the K column and the F column; none before E and none after
-F.
+Then: one thin vertical line stands between the F column and the K column,
+and one between the K column and the E column; none before F and none after
+E.
 Phone only: how thin and how light the line looks.
 
 #### L5 – A food eaten several times in one meal shows the count on its image
@@ -1520,7 +1521,7 @@ Source: Geplant 2026-12-06.
 Given: a planned entry "Skyr" at "Abendessen" with protein / carbs / fat
 16,5 / 5,6 / 0,2 g.
 When: I look at its row.
-Then: its macro line reads E 17 / K 6 / F 0 as in L1, in the same columns
+Then: its macro line reads F 0 / K 6 / E 17 as in L1, in the same columns
 as the eaten rows of that meal (L3), with the lines of L4 and the colours
 of L2.
 Limit (build 2026-12-10, not a user decision; shown to the user in the
@@ -1592,17 +1593,17 @@ protein / carbs / fat 8,4 / 24,1 / 1,6 g) and a several-food entry, both
 opened by a tap.
 When: I look at the sub rows.
 Then: each single entry of "Eiweiss Sandwich" shows the macro line
-E 8 / K 24 / F 2, and each food of the several-food entry shows its macro
+F 2 / K 24 / E 8, and each food of the several-food entry shows its macro
 line, both as in L1 to L4 (letters grey, whole numbers, fixed columns, lines
 between the columns).
 
-#### L13 – In English the letters stay P, C, F
+#### L13 – In English the letters stay F, C, P
 Source: Englisch 2026-12-09.
 App language English. Values as in L1.
 | Protein | Carbs | Fat  | Macro line shows   |
 | ------- | ----- | ---- | ------------------ |
-| 33,6    | 42,6  | 31,7 | P 34 / C 43 / F 32 |
-| 4,5     | 0,4   | 0,5  | P 5 / C 0 / F 1    |
+| 33,6    | 42,6  | 31,7 | F 32 / C 43 / P 34 |
+| 4,5     | 0,4   | 0,5  | F 1 / C 0 / P 5    |
 Rounding, columns, lines and colours as in L1 to L4.
 Not: "E" or "K" in English.
 
@@ -1623,7 +1624,7 @@ Not: "P" as the short protein letter anywhere in the German app.
 #### L15 – The detail view of an entry keeps the decimal
 Source: Detail 2026-12-09; Ganze Zahlen 2026-12-06.
 Given: the eaten entry "Lachs-Fenchel-Kartoffel-Eintopf" with protein /
-carbs / fat 33,6 / 42,6 / 31,7 g; its row shows E 34 / K 43 / F 32 (L1).
+carbs / fat 33,6 / 42,6 / 31,7 g; its row shows F 32 / K 43 / E 34 (L1).
 When: I open the entry.
 Then: the detail view shows the values with their decimal: 33,6, 42,6 and
 31,7.
@@ -2119,7 +2120,7 @@ Changed 2026-12-16: the lower row holds only for a row that a 4×1 tile fills (w
 | a 4×1 tile (also a 4×1 stack)                | 0.8 of a cell's width                 |
 | 1×1 or 2×1 tiles                             | one cell's width (square), as before  |
 | part of a 2×2 or 4×2 tile                    | one cell's width (square), as before  |
-Example: on a 288 dp wide grid, "Nährwerte" 2×1 in view "Zahlen" shows E, K and F with their grams, as before this feature.
+Example: on a 288 dp wide grid, "Nährwerte" 2×1 in view "Zahlen" shows F, K and E with their grams, as before this feature.
 When the week card or the steps card needs more height than its 4×1 place, it is scaled down to fit inside it, never cut off.
 Phone only: whether the week strip and the steps card read well at this height.
 
@@ -2145,7 +2146,7 @@ Source: Proposal 2026-12-16 (orchestrator decision, reversible; user may object)
 Given: a grid 288 dp wide or wider.
 | Tile at 4×1                | Shows, as before this feature, only lower           |
 | -------------------------- | --------------------------------------------------- |
-| "Nährwerte", view "Zahlen" | the letters E, K and F, each with its grams         |
+| "Nährwerte", view "Zahlen" | the letters F, K and E, each with its grams         |
 | "Mahlzeiten", view "Liste" | each meal's name with its kcal number, readable     |
 Not: a letter, a name or a number is dropped or cut off.
 No earlier criterion in this file fixes what these tiles show; "as before this feature" means the content master showed at 4×1.
@@ -2156,11 +2157,11 @@ Phone only: large text sizes; how small the numbers get on a 288 dp grid.
 #### D35 – Macros "Zahlen" at 4×1 spreads its three values over the tile's width
 Source: Phone test 2026-12-16, session finding (on build c18bc1598 the three values stood packed at the left and the right third of the tile was empty); D30.
 Given: "Nährwerte" at 4×1 in view "Zahlen".
-Then: E, K and F with their grams stand spread over the whole width of the tile, from its left part to its right part, in this order.
+Then: F, K and E with their grams stand spread over the whole width of the tile, from its left part to its right part, in this order (order changed 2026-12-24, K75).
 | Grid width | Values                                             |
 | ---------- | -------------------------------------------------- |
-| 288 dp     | E, K, F spread over the width, none cut off (D30)  |
-| 412 dp     | E, K, F spread over the width                      |
+| 288 dp     | F, K, E spread over the width, none cut off (D30)  |
+| 412 dp     | F, K, E spread over the width                      |
 Not: the three values packed at one side with an empty third of the tile beside them.
 Whether they spread as equal columns or with equal gaps is the builder's choice.
 
@@ -2945,7 +2946,7 @@ Then: its meal block shows, from top to bottom:
 | image row | the food images (M12), and at its right end an arrow pointing down (M14)                                 |
 And: the right end of the macro line stands at the same horizontal position as the right end of the bar, whatever the length of the name.
 Not: a "+" in or beside the meal block (M9).
-And (Proposal 2026-12-19, user may object): the macro line has the look of the entries' macro line: grey letters E, K, F (P, C, F in English), whole numbers in the macro colours (L1, L2, L13).
+And (Proposal 2026-12-19, user may object): the macro line has the look of the entries' macro line: grey letters F, K, E (F, C, P in English), whole numbers in the macro colours (L1, L2, L13).
 And: K61 holds in "Balken" too: the meal name shows in full, over as many lines as it needs, with no "…" (Source: K61, User 2026-12-17).
 All meal blocks stand together in one card (M53). A meal time with nothing eaten and nothing planned is one line (M54). Opened, the rows replace the image row (M56).
 Changed 2026-12-22: the card, the one-line empty meal time and the opened layout. Source: User 2026-12-22, mock E ("e gefällt mir.").
@@ -2956,8 +2957,8 @@ Source: User 2026-12-16 ("nach plan soll auch die makro ändern").
 Given: view "Balken", "Mittagessen" with eaten entries of protein / carbs / fat 30 / 40 / 10 g in total and planned entries of 20 / 10 / 5 g.
 | "Nach Plan" (B12) | Macro line of "Mittagessen" |
 | ----------------- | --------------------------- |
-| on                | E 50 / K 50 / F 15          |
-| off               | E 30 / K 40 / F 10          |
+| on                | F 15 / K 50 / E 50          |
+| off               | F 10 / K 40 / E 30          |
 The "/" only separates the cells in this table.
 
 #### M9 – No "+" per meal time; "Essen" adds by the time of day as before
@@ -3138,7 +3139,7 @@ Then: a page opens that shows, from top to bottom:
 | -------------------------- | -------------------------------------------------------------- |
 | title                      | "Mittagessen"; on any day but today the day under it (M61)    |
 | kcal line and thin bar     | eaten kcal, target, "+N geplant" and the bar (M41)             |
-| three macro tiles          | Eiweiß, Kohlenh. and Fett of this meal time (M23, M42)         |
+| three macro tiles          | Fett, Kohlenh. and Eiweiß of this meal time (M23, M42, K75)    |
 | "Gegessen"                 | "Putenbrust", "Reis, gekocht"                                  |
 | "Geplant"                  | "Skyr"                                                         |
 | switch and nutrition table | "Gegessen \| Mit Geplantem" and the nutrition table (M21, M22); when they show: M63 |
@@ -3170,10 +3171,10 @@ And (Proposal 2026-12-19, user may object): the switch on the page does not chan
 #### M23 – The three macro tiles follow the switch
 Source: Session decision 2026-12-19, not yet confirmed by the user.
 Given: the meal page of "Mittagessen", eaten 30 / 40 / 10 g protein / carbs / fat, planned 20 / 10 / 5 g.
-| Switch          | Macro tiles Eiweiß / Kohlenh. / Fett |
+| Switch          | Macro tiles Fett / Kohlenh. / Eiweiß |
 | --------------- | ------------------------------------ |
-| "Mit Geplantem" | 50 g / 50 g / 15 g                   |
-| "Gegessen"      | 30 g / 40 g / 10 g                   |
+| "Mit Geplantem" | 15 g / 50 g / 50 g                   |
+| "Gegessen"      | 10 g / 40 g / 30 g                   |
 How each tile looks: M42. The kcal line above them shows eaten kcal only, whatever the switch (M41).
 Changed 2026-12-20: the tiles carry the words, not the letters E K F (M42).
 
@@ -3378,10 +3379,11 @@ Phone only, in part: size and weight of the big number, how thin the bar looks.
 Given: the meal page with 12 g protein, 40,4 g carbs and an unknown fat value.
 | Tile    | Top line, centred, bold, macro colour | Below, centred (German / English) |
 | ------- | ------------------------------------- | --------------------------------- |
-| protein | "12 g"                                | "Eiweiß" / "Protein"              |
-| carbs   | "40 g"                                | "Kohlenh." / "Carbs"              |
 | fat     | "–" (M31)                             | "Fett" / "Fat"                    |
-Not: the single letters E, K, F (P, C, F) on the tiles.
+| carbs   | "40 g"                                | "Kohlenh." / "Carbs"              |
+| protein | "12 g"                                | "Eiweiß" / "Protein"              |
+The tiles stand in this order from left to right (order changed 2026-12-24, K75).
+Not: the single letters F, K, E (F, C, P) on the tiles.
 The English words are the ones the budget card uses for its macro labels.
 Rounding of the value: whole grams, as L1 (proposal 2026-12-20, user may object).
 Phone only, in part: size and weight.
@@ -3602,8 +3604,8 @@ Source: F16; Session decision 2026-12-22, not yet confirmed by the user.
 Source: F6; Session decision 2026-12-22, not yet confirmed by the user.
 Given: a planned row with its check button, in "Liste", opened in "Balken" or on the meal page.
 Then: between the right end of its kcal and of its amount and the check button as it is drawn stand at least 8 dp. The 8 dp are measured to the drawn button, not to its larger, invisible tap area (48 dp).
-And: the E, K and F columns of the planned row stand at the same horizontal positions as those of an eaten row of the same meal time, also in "Liste" and on a phone 360 dp wide (L3).
-And: the same holds in the rows opened in "Balken", which are narrower than in "Liste" because of the card's padding (M53): E, K and F of eaten and planned rows stand at the same x, whether the kcal of the planned row has 1, 2, 3 or 4 digits (e.g. "5 kcal", "60 kcal", "600 kcal", "1.200 kcal"). Changed 2026-12-22, source: phone finding 32 (in "Balken", a planned row with "600 kcal" had K and F 2–3 dp further left); Session decision 2026-12-22, not yet confirmed by the user.
+And: the F, K and E columns of the planned row stand at the same horizontal positions as those of an eaten row of the same meal time, also in "Liste" and on a phone 360 dp wide (L3).
+And: the same holds in the rows opened in "Balken", which are narrower than in "Liste" because of the card's padding (M53): F, K and E of eaten and planned rows stand at the same x, whether the kcal of the planned row has 1, 2, 3 or 4 digits (e.g. "5 kcal", "60 kcal", "600 kcal", "1.200 kcal"). Changed 2026-12-22, source: phone finding 32 (in "Balken", a planned row with "600 kcal" had K and F 2–3 dp further left); Session decision 2026-12-22, not yet confirmed by the user.
 Changed 2026-12-22: the gap is measured to the drawn button, and the columns stay in line. Source: Session decision 2026-12-22, not yet confirmed by the user (measured on the build: with the gap counted to the tap area, the planned row's macro line shrank and its columns moved by 1 dp).
 Sharpens L16.
 
@@ -3707,9 +3709,348 @@ Given: the fake server would answer for every name.
 | "Cappuccino" typed by hand                                          | nothing named "Cappuccino"                  | "C"             | nothing |
 | "Banane" typed by hand                                              | the Vorrat item "Banane" with `banane`      | `banane`        | nothing |
 | "Hähnchen mit Reis" estimated by the AI ("Mit KI schätzen")          | nothing named so                            | "H"             | nothing |
-| a recipe "Hähnchen mit Reis" eaten                                  | nothing named so                            | the recipe's photo, else "H" | nothing |
+| a recipe "Hähnchen mit Reis" eaten                                  | nothing named so                            | the recipe picture of cookbook_new BI1 as it was when the entry was saved: own photo, else AI picture, else the four heaviest ingredients, else "H" | nothing |
+Changed 2026-12-23: the last row read "the recipe's photo, else H"; it now
+follows cookbook_new BI1 and BI3 (User 2026-12-23, answers 2 and 2b; an
+entry keeps the picture it was saved with, proposal 2026-12-23, user may
+object).
 
 M69 (Look): in the view "Balken", the grey surface behind the drawn icon of a planned entry is a rounded square that follows the dashed frame (M48, I1), like the icon surfaces everywhere else, never a circle; size, paleness, the first letter of M48 and a planned entry with a photo stay as they are. Source: session, phone test 2026-12-23, user may object (the circle inside the dashed square looks untidy).
+
+## Rezept-Pläne nach dem Kochen und Foto beim Eintragen (#1043, #987, #989)
+
+Written 2026-12-23 for the package "Kochbuch, Planen, Utensilien". The
+sources are named in `lib/features/cookbook_new/CRITERIA.md`, section
+"Kochbuch, Planen, Utensilien"; the main ones here:
+
+- **User 2026-12-23 (5)** = "Ja, von selbst": after cooking, the plan gets
+  the real values without asking, and ticking it off then takes a portion
+  from the Vorrat.
+- **mock 4** = board "Planen und nach dem Kochen": the planned row before
+  cooking ("≈ 324 kcal", "1 Portion", "Geschätzt, noch nicht gekocht") and
+  after cooking ("351 kcal", "Gekocht, im Vorrat" in the plan colour).
+- **Proposal 2026-12-23** = the session's rules that hang on question 5
+  (earliest days first; another household member's cooking; eaten stays;
+  a discarded meal falls back; a deleted recipe deletes no plan), and the
+  coordinator's 2026-12-23 rule that plans take the real values whichever
+  version was cooked; user may object.
+- **User 2026-12-23 macro order** = relayed by the orchestrator: „Fett,
+  Kohlenhydrate und Eiweiß sollen appweit in der reihenfolge stehen.“ Every
+  macro line here reads kcal, then "F", "K", "E", against mock 4 (E, K, F).
+  The app's shared macro line is changed to this order by a separate task
+  for the whole app; RP1, RP2 and RP12 depend on it. Older diary criteria
+  outside this section that still list protein, carbs, fat in that order
+  are not changed here. (The whole-app task changed them 2026-12-24, K74 and K75.)
+
+"Recipe plan" means a plan of a Kochbuch recipe (cookbook_new P1–P4). A plan
+"linked" to a cooked meal takes its values from that meal and is ticked off
+from it. Plans are private: each person's phone links only that person's
+plans.
+
+#### RP1 – Before cooking, a recipe plan shows its estimate
+Source: mock 4 ("Tagebuch: geplant"); User 2026-11-18 (#987); User
+2026-12-23 macro order.
+Given: I planned "Shakshuka" (never cooked, ≈ 324 kcal, F 21, K 16, E 19)
+for Thursday, Abendessen (cookbook_new P2).
+When: I open Thursday in the diary.
+Then: the planned row (dashed frame, check button, L16) shows the recipe
+picture, "Shakshuka", "≈ 324 kcal", "1 Portion", the macro line F 21, K 16,
+E 19, and under it "Geschätzt, noch nicht gekocht".
+And: a recipe plan made from last-cooking values (cookbook_new P2, row 2)
+that is not linked (RP11) shows its kcal without "≈" and no line under it
+(proposal 2026-12-23, user may object: no new text for it); a linked one
+shows "Gekocht, im Vorrat" (RP11).
+And: once its own version was cooked, a plan from today on that got no
+portion shows the last cooking's values without "≈" and without the line;
+only a plan of a never-cooked version, or on a past day, keeps the estimate
+(RP3; proposal 2026-12-24, user may object).
+And: a recipe plan row never shows "Fehlt im Vorrat"; the shopping list
+still offers the missing ingredients (proposal 2026-12-24, user may object).
+
+#### RP2 – After cooking, the plans of the recipe take the real values by themselves
+Source: User 2026-12-23 (5); mock 4 ("Tagebuch: nach dem Kochen");
+coordinator 2026-12-23 (whichever version was cooked), proposal, user may
+object.
+The rows below are about my plans that are not linked yet; a plan already
+linked to a meal stays with it (RP10).
+After a cooking, any version counts, because people eat what was cooked.
+When planning, a version I pick on purpose is not tied to a meal of another
+version, because I mean to cook that one (RP11).
+Given: plans "Shakshuka" for Thursday and Saturday, never cooked, ≈ 324
+kcal; today is Wednesday.
+When: "Shakshuka" is cooked: 4 portions, 351 kcal, F 22, K 17, E 22 per
+portion, and "Fertig" is tapped.
+Then: without any question both plans show "351 kcal" without "≈", the macro
+line F 22, K 17, E 22 (User 2026-12-23 macro order), and "Gekocht, im
+Vorrat" in the plan colour.
+| Cooking that ends with "Fertig"                                  | My plans of "Shakshuka"                       |
+| ---------------------------------------------------------------- | --------------------------------------------- |
+| the original, on my phone                                        | linked to the new meal, real values            |
+| version "Scharf", while my plans were made for the original      | linked to the new meal, real values of "Scharf" |
+| "Wie letztes Mal"                                                | linked to the new meal, real values            |
+| cooked by my partner on their phone                              | linked as soon as my phone sees the new meal (RP9) |
+| "Frei kochen" of a dish also called "Shakshuka", no recipe       | unchanged                                      |
+| another recipe with the same name "Shakshuka"                    | unchanged                                      |
+How the meal reaches the Vorrat decides how many plans can be linked:
+| After "Fertig"                                                        | My plans of "Shakshuka" (Thursday, Friday, Saturday, Sunday) |
+| --------------------------------------------------------------------- | ------------------------------------------------------------ |
+| all 4 portions go into the Vorrat                                     | all four linked                                              |
+| "Jetzt essen" ate 1 portion at once, 3 go into the Vorrat             | Thursday, Friday, Saturday linked; Sunday not linked, shows the last cooking's values (RP3) |
+| "Jetzt essen" ate all 4 portions at once, none goes into the Vorrat   | none linked; all show the last cooking's values, no "≈", no line (RP3) |
+And: "Jetzt essen" ticks off no plan, as today; a plan for today stays a
+plan after "Jetzt essen" (proposal 2026-12-23, user may object).
+And: recipe plans saved before this package, also reminders without kcal,
+are linked like any other recipe plan when the recipe is cooked; until then
+they stay as they are (proposal 2026-12-23, user may object).
+Plans that are not recipe plans stay as they are: a plan of the cooked meal
+made on its eat page (inventory K35) is already the meal's; plans of Vorrat
+items, of foods from the search, quick entries and reminders do not change.
+
+#### RP3 – More plans than portions: the earliest come first
+Source: proposal 2026-12-23, user may object ("Mehr Pläne als Portionen →
+früheste Tage zuerst, der Rest bleibt wie geplant"); order within a day by
+meal: proposal 2026-12-23, user may object.
+Given: today is Wednesday; my plans of "Shakshuka": Thursday Abendessen,
+Friday Mittagessen, Friday Abendessen, Saturday Abendessen, Sunday
+Mittagessen; never cooked, ≈ 324 kcal.
+When: it is cooked with 3 portions.
+Then: Thursday Abendessen, Friday Mittagessen and Friday Abendessen are
+linked and show the real values with "Gekocht, im Vorrat".
+And: Saturday and Sunday are not linked; they show the values of the last
+cooking without "≈" and without the line "Geschätzt, noch nicht gekocht",
+because the recipe is no longer never cooked (User 2026-11-18, #987: the
+estimate shows only while the recipe was never cooked; applied by the
+coordinator 2026-12-24).
+| Unticked plan, not linked after the cooking                     | Plan shows                                            |
+| --------------------------------------------------------------- | ----------------------------------------------------- |
+| for today or later, its version was cooked                      | the last cooking of its version, no "≈", no line      |
+| for today or later, its version was never cooked (e.g. "Scharf" planned, only the original cooked) | its estimate, "≈", "Geschätzt, noch nicht gekocht" |
+| on a past day (RP4)                                             | as it was                                             |
+Changed 2026-12-24: the plans without a portion stayed "≈ 324 kcal" with
+"Geschätzt, noch nicht gekocht".
+Within one day the order is Frühstück, Mittagessen, Abendessen, Snack.
+
+#### RP4 – Plans on past days are not linked
+Source: proposal 2026-12-23, user may object.
+Given: an unticked plan "Shakshuka" on Monday (past) and one on Thursday;
+today is Wednesday.
+When: "Shakshuka" is cooked.
+Then: only the Thursday plan is linked; the Monday plan stays as it was.
+And: a plan for today is linked, whatever meal time it has.
+
+#### RP5 – Ticking off a linked plan takes one portion from the Vorrat
+Source: User 2026-12-23 (5); CONTEXT.md (Eintrag mit Vorrat-Abzug,
+Rückbuchung); RA rows above ("a plan eaten as planned that took stock from
+the Vorrat").
+Given: the Thursday plan of RP2 is linked; the meal "Shakshuka" has 4
+portions in the Vorrat.
+When: on Thursday I tick it off (check button).
+Then: the diary entry "Shakshuka", 1 Portion, 351 kcal counts as eaten, and
+the meal has 3 portions left.
+When: I tap "Rückgängig".
+Then: the plan is back, linked, and the meal has 4 portions again.
+When: I later delete the eaten entry.
+Then: the portion goes back to the meal (today's stock question, as for any
+entry that took from the Vorrat).
+RP5 holds for a cooking that gave one meal kept in portions: one tap, no
+question. A cooking with several meals, or a meal kept in pieces: RP12.
+
+#### RP6 – Ticking off a plan that is not linked takes nothing, as today
+Source: existing behaviour ("Abhaken bucht ohne Vorrat"); RP3; RP11.
+| Plan, not linked                                                   | Ticking off                                  |
+| ------------------------------------------------------------------ | -------------------------------------------- |
+| the Saturday plan of RP3 (today or later, its version cooked, not linked) | counts as eaten with the last cooking's values, e.g. "351 kcal", no "≈"; takes nothing |
+| a plan whose version was never cooked                              | counts as eaten with its estimate, e.g. "≈ 324 kcal"; takes nothing |
+| a plan on a past day (RP4)                                         | counts as eaten with the values it shows ("as it was", RP3); takes nothing |
+| a plan of RP11 without a free portion (466 kcal, last cooking)     | counts as eaten with "466 kcal"; takes nothing |
+| a plan of RP11 whose selected version differs from the meal's      | counts as eaten with that version's values; takes nothing |
+Only a linked plan takes a portion (RP5).
+
+#### RP7 – Eaten stays, a discarded meal falls back, a deleted recipe deletes no plan
+Source: proposal 2026-12-23, user may object ("Schon Gegessenes bleibt, wie
+es ist. Wird das Gekochte verworfen, fällt der Plan auf die Werte davor
+zurück; ein gelöschtes Rezept löscht keinen Plan").
+| What happens after the plans were linked (RP2)              | Plans                                                                  |
+| ------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| a plan was ticked off (eaten)                                | that entry stays as it is, with its values and its portion             |
+| the meal is discarded from the Vorrat                        | the unticked plans are no longer linked and show what the recipe shows now for the plan's version (see below) |
+| the recipe is removed from the Kochbuch                      | every plan stays, linked ones stay linked to the meal                  |
+| the recipe is removed, then the meal is discarded            | the unticked plans are no longer linked and keep the values they have  |
+| the recipe is removed and "Rückgängig" tapped                | nothing changes at the plans                                           |
+A plan that loses its meal while the recipe exists shows the values the
+recipe shows at that moment for the plan's version:
+| Plan's version at that moment             | Plan shows                                                       |
+| ----------------------------------------- | ---------------------------------------------------------------- |
+| cooked (the discarded cooking counts, LK8) | its last cooking, e.g. "351 kcal", no "≈", no line "Geschätzt, noch nicht gekocht" |
+| never cooked                              | its estimate, e.g. "≈ 324 kcal", with "Geschätzt, noch nicht gekocht" |
+Source for the values after losing the meal: coordinator 2026-12-23,
+proposal, user may object.
+
+#### RP8 – Fewer portions than linked plans: the latest fall back
+Source: proposal 2026-12-23, user may object (follows RP3: plans are not a
+reservation, inventory K37).
+For a cooking with several meals or a meal in pieces, "portions left"
+means the count of RP12 (at least 1 while anything is left).
+Given: the meal "Shakshuka" has 3 portions; my plans Thursday, Friday and
+Saturday are linked.
+When: 2 portions are eaten from the Vorrat another way (eat page, or my
+partner), so 1 portion is left.
+Then: Thursday stays linked; Friday and Saturday are no longer linked and
+show what the recipe shows now for their version, as in RP7 (last cooking
+without "≈" and without a line, or the estimate with both).
+When: I tick off a linked plan and the meal has no portion left at that
+moment (e.g. my partner just ate the last one).
+Then: nothing is taken and no stock goes below 0; the plan counts as eaten
+with its values, without taking from the Vorrat.
+
+#### RP9 – Another household member cooked: my phone links my plans
+Source: proposal 2026-12-23, user may object ("Kocht jemand anderes im
+Haushalt, stellt mein Handy meinen Plan um, sobald es das Gericht sieht").
+Given: I have plans "Shakshuka" for Thursday and Friday; my partner cooks
+"Shakshuka" with 4 portions on their phone and taps "Fertig".
+When: my phone has the new meal (now, or the next time the app opens with
+network).
+Then: my two plans are linked, as in RP2 and RP3.
+And: my partner's own plans are linked on my partner's phone; the two
+phones do not reserve portions for each other, so RP8 holds when both
+eat.
+
+#### RP10 – Cooking again links the plans that are not linked yet
+Source: proposal 2026-12-23, user may object (follows RP2 and RP3).
+Given: the meal of the first cooking of "Shakshuka" has 1 portion left and
+my Thursday plan is linked to it; my Saturday plan is not linked.
+When: "Shakshuka" is cooked again with 4 portions.
+Then: the Thursday plan stays linked to the first meal; the Saturday plan is
+linked to the new meal and shows the new values.
+And: a plan linked at planning time (RP11) counts as linked here and stays
+with its meal.
+
+#### RP11 – A new plan of a recipe whose meal is still in the Vorrat is linked at once
+Source: cookbook_new P2 (the plan takes the last cooking's values);
+coordinator 2026-12-23, proposal, user may object (linked at once to a free
+portion; no free portion or another version: not linked).
+Why another version is not linked: when I pick another version while
+planning, I mean to cook that one; after a cooking, by contrast, any version
+counts, because people eat what was cooked (RP2).
+Given: "Linsensuppe" (original) was cooked on Monday (466 kcal); its meal has
+2 portions left in the Vorrat. A portion is free when no other linked plan
+of mine uses it.
+When: today I plan it through "Planen" (cookbook_new P1) for the days below.
+| Situation at planning time                                          | New plan                                                                       |
+| ------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| no linked plan of mine uses the meal; I plan Thursday               | linked to the meal; "466 kcal", no "≈", "Gekocht, im Vorrat"                    |
+| I plan Thursday, Friday and Saturday at once                        | Thursday and Friday linked (earliest first, RP3); Saturday not linked: "466 kcal", no "≈", no line |
+| my Wednesday and Thursday plans already use both portions; I plan Friday | not linked: "466 kcal", no "≈", no line                                    |
+| version "Scharf" selected; the meal comes from the original         | not linked; the plan keeps the values of "Scharf" (its last cooking, or its estimate with "≈") |
+| the meal's portions are all eaten                                   | not linked: "466 kcal", no "≈", no line                                         |
+And: planning itself still takes no stock and no portions (inventory K37);
+only ticking off a linked plan takes a portion (RP5).
+And: my partner's plans do not count when I look for a free portion (RP9).
+And: a plan that is not linked here is linked by the next cooking (RP10).
+
+#### RF1 – Logging a cooked meal offers a photo for the recipe
+Source: #989 ("Foto beim Essen": logging the meal offers the photo again
+while the recipe has no picture; a photo added there becomes the recipe
+picture); agreement with Paket 2 2026-12-23 (logging always offers it while
+the recipe has no own photo, also without "Später" before); cookbook_new
+KI8 (an AI picture is no photo); proposal 2026-12-23, user may object (the
+same card as cookbook_new FF1 with its first sentence only; which ways
+offer it).
+Given: "Linsensuppe" has no own photo; its last cooking's meal is in the
+Vorrat.
+When: I open the eat page of that meal.
+Then: a card reads "Möchtest du für das Rezept ein Foto hinzufügen?" with
+"Ja" and "Später"; "Ja" and its errors work as cookbook_new FF3, "Später"
+hides it for this time.
+And: logging the meal works the same with or without answering the card.
+| Way I log                                                         | Card shows                         |
+| ----------------------------------------------------------------- | ---------------------------------- |
+| eat page of the meal of the recipe's last cooking, no own photo   | yes                                |
+| same, the recipe has only an AI picture                           | yes                                |
+| same, the recipe has an own photo                                 | no                                 |
+| eat page of a meal of an older cooking of the recipe              | no (it no longer finds its recipe) |
+| ticking off a linked plan (RP5)                                   | no (one tap, no page)              |
+| "Jetzt essen" on "Guten Appetit"                                  | no (the photo question of FF1 is on that page) |
+| a meal from "Frei kochen" without "Ins Kochbuch"                  | no (no recipe)                     |
+| a combined meal or several-food entry that holds the meal         | no                                 |
+Phone only: where the card sits on the eat page, light and dark.
+
+#### RP12 – Several meals or a meal in pieces: ticking off asks how much I took
+Source: User 2026-12-23, answer 10 ("Ja, nachfragen"): when a cooking gave
+several meals, or a meal kept in pieces, ticking off a linked plan asks how
+much I took; one meal kept in portions stays one tap (RP5). Details:
+coordinator 2026-12-23, proposal, user may object (the sheet, what is
+prefilled, how plans are counted, the title "Wie viel hast du genommen?" and
+the button "Eintragen").
+
+How such a cooking counts for plans. A cooking counts as many portions as
+it was cooked for (cookbook_new LK2). RP2, RP3 and RP11 link at most that
+many of my plans, earliest first. What is left counts as that number times
+the share of its kcal still in the Vorrat, rounded down, but at least 1
+while anything of the cooking is left, and 0 only when nothing is left
+(proposal 2026-12-23, user may object); RP8 and the free portions of RP11
+use this count.
+| Cooking                                                      | Left in the Vorrat              | Counts as left |
+| ------------------------------------------------------------ | ------------------------------- | -------------- |
+| cooked for 4: Nudeln 4 portions, Soße 4 portions, 2.800 kcal | all                             | 4              |
+| same                                                         | 1.400 kcal of the 2.800         | 2              |
+| same                                                         | only Soße, 1.000 kcal           | 1              |
+| cooked for 4: Frikadellen, 12 pieces, 2.400 kcal             | 12 pieces                       | 4              |
+| same                                                         | 5 pieces (1.000 kcal)           | 1              |
+| same                                                         | 1 piece (200 kcal)              | 1 (at least 1) |
+| same                                                         | nothing                         | 0              |
+
+What a linked plan shows before ticking off: "1 Portion", the values per
+portion of the cooking (cookbook_new LK2), and "Gekocht, im Vorrat".
+| Cooking                                          | Linked plan shows        |
+| ------------------------------------------------ | ------------------------ |
+| Nudeln and Soße, cooked for 4, 2.800 kcal        | "700 kcal", "1 Portion"  |
+| Frikadellen, 12 pieces, cooked for 4, 2.400 kcal | "600 kcal", "1 Portion"  |
+
+Given: a linked plan of such a cooking.
+When: I tick it off.
+Then: a sheet from below opens with the title "Wie viel hast du
+genommen?". It lists every meal of that cooking that still has something
+left, each with its own amount in its own unit (portions or pieces), and
+shows the kcal with fat, carbs and protein ("F", "K", "E", in this order,
+User 2026-12-23 macro order) of what is chosen, in the fixed macro colours.
+| Cooking                                       | Sheet lists, prefilled                           | "Eintragen" works        |
+| --------------------------------------------- | ------------------------------------------------ | ------------------------ |
+| Frikadellen, 12 pieces cooked for 4, 12 left  | Frikadellen, 3 Stück (the share of one portion)  | yes                      |
+| same, 2 pieces left                           | Frikadellen, 2 Stück (no more than is left)      | yes                      |
+| Nudeln 4 and Soße 4 portions, cooked for 4    | Nudeln 0 Portionen, Soße 0 Portionen             | once something is chosen |
+| Nudeln eaten up, Soße 3 portions left         | only Soße, 0 Portionen                           | once something is chosen |
+| Chili in two pots of 4, cooked for 8          | both Chili pots, 0 Portionen each                | once something is chosen |
+Several meals are not prefilled: one portion from each would count double
+when one dish was split over two pots.
+And: I can change each amount; an amount above what is left of that meal
+cannot be chosen.
+When: I choose Nudeln 1 Portion and Soße 1 Portion and tap "Eintragen".
+Then: the plan becomes an eaten diary entry with exactly the values of what
+I chose; exactly 1 portion Nudeln and 1 portion Soße are taken from the
+Vorrat.
+When: I tap "Rückgängig".
+Then: the plan is back, linked, and the Vorrat holds what it held before.
+When: I close the sheet (X, scrim, back, or dragging it down).
+Then: the plan stays unticked and linked; nothing is taken.
+And: deleting the eaten entry later gives back what it took (Rückbuchung,
+today's stock question).
+And: when nothing of the cooking is left at that moment, RP8 holds: no
+sheet, the plan counts as eaten with its values, nothing is taken.
+And (proposal 2026-12-24, user may object): "Alle wie geplant gegessen"
+first ticks off at once every plan that needs no question, then opens this
+sheet for each remaining plan, one after another.
+And (proposal 2026-12-24, user may object): after "Anders teilen" of the
+meal, a linked, unticked plan stays linked at one portion of the new
+sharing (e.g. 4 portions shared into 5: "1 Portion", 560 kcal instead of
+700).
+Phone only: the sheet in light and dark and at text size 2.0.
+
+## Reihenfolge der Nährwerte (#1043)
+
+K74 (Look): The budget card at the top of the diary lists the macros from the top as "Eiweiß", "Kohlenh.", "Fett", in the view "Übrig" and in the view "Gegessen". Everywhere else in the diary the order is fat, carbs, protein: the macro line of a food row and of a meal reads "F", "K", "E" (L1), and a screen reader reads that line as "Fett …, Kohlenhydrate …, Eiweiß …". Source: User 2026-12-23, "Fett, Kohlenhydrate und Eiweiß sollen appweit in der reihenfolge stehen."; for the budget card User 2026-12-27, "bei tagebuch sollen die makros mir eiweiß, kh und fett sein reihenfolge. aber nur oben im tageswidget. sonst über all in der app die reihenfolge fett, kh, eiweiß behalten."
+
+K75 (Look): The diary's "Nährwerte" tile (in "Balken", "Ringe" and "Zahlen"), the three macro tiles of the meal page (M42) and the small preview of the view "Tabelle" (M2: its three coloured dots) name the macros in the order fat, carbs, protein, read from left to right and then from top to bottom. Source: User 2026-12-23, "Fett, Kohlenhydrate und Eiweiß sollen appweit in der reihenfolge stehen."
 
 ## Essen-Seite aus dem Tagebuch (2026-12-23)
 
@@ -3890,7 +4231,18 @@ stays in place while the table scrolls below it".)
 | Schnelleintrag "Kuchen", 300 kcal, no macros typed | "K" on a tile, strip "300 kcal"         | "0 g" three times, as its table shows today |
 | portions of a cooked meal of four foods, no photo of its own | the four foods, 2 × 2         | the entry's total         |
 | a combined meal of "Skyr Natur" and "Banane"       | the two foods side by side              | the entry's total         |
-| a plan of a recipe from the cookbook, no foods     | the plan's photo, icon or letter        | as its table              |
+| a plan of a recipe from the cookbook, no foods     | the recipe's current picture (cookbook_new BI1, BI3): its own photo, else its AI picture, else its four heaviest ingredients, else its letter; a photo given to the recipe after planning shows here too | as its table |
+| portions of the cooked meal of a recipe's last cooking, saved with a picture (e.g. the recipe's AI picture), the recipe got an own photo later | the picture it was saved with, not the later photo | the entry's total |
+| portions of the cooked meal of a recipe's last cooking, saved without any picture | the recipe's current picture (cookbook_new BI1, BI3) | the entry's total |
+Changed 2026-12-26 (merge of #1043 with #1062): the row of a recipe plan
+read "the plan's photo, icon or letter", and the row of the last cooking's
+meal is new. Both show the recipe picture, the same as everywhere else
+(#989 "Überall gleich"; cookbook_new BI3; inventory K133). The row "four
+foods, 2 × 2" holds for every other cooked meal.
+Changed 2026-12-27 (proposal 2026-12-27, user may object): an eaten entry
+keeps the picture it was saved with and uses the recipe picture only
+without one; a plan shows the recipe's current picture. Before, the row
+read "no photo of its own, saved after the recipe picture came".
 
 The same holds on the plan page.
 Phone only: the placement with real product photos, as inventory K115.
@@ -4006,3 +4358,7 @@ one today (only the meal time's table, M31, sums them). When one comes, the
 rule of M31 applies to it.
 Must not: a row that the eat page showed missing on the entry, a copy or a
 plan of it; "mind." dropped from a value by copying, moving or planning.
+
+## Look finding of the phone test (2026-12-27)
+
+M70 (Look): while the values of a recipe plan are estimated (RP1), the page opened from it shows its kcal with "≈" as the diary row does ("≈ 255 kcal"): in the kcal strip on the picture (at large text the row "Brennwert") and in the row "Brennwert" of the table; the kJ and every other value stand as before. The page of an eaten entry whose diary row has "≈" shows it the same way. A plan or entry with real values shows no "≈". Source: phone test 2026-12-27 (the strip said "255 kcal", the diary row "≈ 255 kcal"); compare diary RP1, cookbook_new LK4; session decision 2026-12-27, user may object.

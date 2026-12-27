@@ -278,3 +278,14 @@ Then: the titles of rows 1 to 3 of Q14 say in plain words, in the phone's
 language, what each table is (words as in Q9 and Q14). The credit line below
 each title keeps the table's proper name and version word for word.
 Must not: a title of these rows that is only the table's proper name.
+
+## Farbvorschau (#1043)
+
+### V1 (Look) – The budget card of the preview lists protein, carbs, fat
+Source: the preview shows the diary's budget card (diary K74); User
+2026-12-27, "bei tagebuch sollen die makros mir eiweiß, kh und fett sein reihenfolge. aber nur oben im tageswidget. sonst über all in der app die reihenfolge fett, kh, eiweiß behalten."
+That the preview takes the card's order: proposal 2026-12-27, user may
+object.
+Given: the page of the own colours, German.
+Then: the preview's budget card lists from the top "Eiweiß", "Kohlenh.",
+"Fett".

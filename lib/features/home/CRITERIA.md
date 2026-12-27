@@ -205,3 +205,23 @@ Given: content passes under the bar while I scroll.
 When: I look just above the top edge of the bar.
 Then: the content fades softly into the page background there instead of ending at a hard line.
 Phone only: whether the fade looks calm and does not hide content I want to read while scrolling.
+
+## Menü „Hinzufügen" wie „Essen" (Handytest-Funde, 2026-12-25)
+
+### K22 – The product search entry reads "Suche"
+Source: User 2026-12-25, phone test of the eat page ("hier soll manuelle suche in suche umbeannt werden"). English "Search": the same word as in the menu "Essen".
+Given: I am in the Vorrat tab.
+When: I tap "Hinzufügen".
+Then: the entry that opens the product search reads "Suche", in English "Search", the same word as in the menu "Essen".
+Must not: "Manuelle Suche"; "Manual search".
+
+### K23 – The menu "Hinzufügen" is ordered like the menu "Essen"
+Source: User 2026-12-25, phone test of the eat page ("anordnung der menüpunkte beim fab sollen gleich sein wie bei tagebuch."); exact order: proposal 2026-12-25, user may object.
+Given: I am in the Vorrat tab.
+When: I tap "Hinzufügen".
+Then: the menu shows, from top to bottom:
+| Section      | Entries with a camera                        | Entries without a camera                  |
+| ------------ | -------------------------------------------- | ----------------------------------------- |
+| "Bon"        | Bon fotografieren, Bild/PDF hochladen        | Bild/PDF hochladen                        |
+| "Hinzufügen" | Barcode, Erstellen, KI-Vorschlag, Suche      | Barcode, Erstellen, KI-Vorschlag, Suche   |
+"Barcode", "KI-Vorschlag" and "Suche" follow the same order as in the menu "Essen", and "Suche" is at the bottom in both.
