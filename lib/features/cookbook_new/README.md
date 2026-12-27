@@ -3,31 +3,62 @@
 ## Purpose
 
 The Kochbuch tab: cooking runs and meals still in the pot, Vorlagen combined
-from the Vorrat, and recipes with their estimate and the state of their cook
-run. Each recipe has one page for every state, and the cook's own Fassungen
-of it. It replaces the meal templates list.
+from the Vorrat, and recipes as a sorted list with the values of one portion.
+Each recipe has one page for every state, and the cook's own Fassungen of it.
+It replaces the meal templates list.
 
 ## Owns
 
-- The Kochbuch page and its sections. The strip "Ohne Rezept" starts with
-  the tile "Frei kochen" and the tile "Neue Vorlage", then the saved Vorlagen.
-  The header has no "Neu" tool, and no section heading carries a count. A
-  recipe card (`AppCard`) shows the picture (`AppItemPicture`: photo, else
-  drawn icon, else letter), the name, and the macro line `AppMacroLine`, and claims nothing about
-  the Vorrat: no "Alles da", no "N fehlen". A Kochbuch without a recipe shows "Rezept hinzufügen", which opens
-  the menu "Neues Rezept".
+- The Kochbuch page and its sections, from top to bottom: "Läuft"; the button
+  "Frei kochen" with a microphone; three switch buttons "Zuletzt gekocht",
+  "Favoriten", and "Vorlagen" (`CookbookSwitchBar`), one always chosen and
+  kept on this phone (`CookbookRowController`); one row of wide cards for the
+  chosen button that scrolls sideways (`CookbookCardRows`, `CookbookCard`);
+  and the list of all recipes. The header has no "Neu" tool, and no section
+  heading carries a count.
+- The row of cards: "Zuletzt gekocht" holds the ten recipes cooked last and
+  "Favoriten" all favourites A-Z; "Vorlagen" starts with the dashed tile
+  "Neue Vorlage" (`CookbookNewTemplateTile`), then the Vorlagen. A row with
+  no card shows one quiet line at the height of a card. A card claims nothing
+  about the Vorrat. Its picture fills the full height of the card, with the
+  kcal bar at its bottom edge (`AppKcalPicture.fillsFrame`).
+- The recipe list (`CookbookRecipeList`): under the heading "Alle Rezepte",
+  built lazily as a sliver, one row per recipe under a hairline
+  (`CookbookRecipeRow`) with its picture
+  (`RecipePicture`) with the kcal of one portion in a bar under it
+  (`AppKcalPicture`), the name, the fat, carbs and protein of one portion
+  (`CookbookRecipeValueLine`), and a heart at its right end. A row claims
+  nothing about the Vorrat: no "Alles da", no "N fehlen". A Kochbuch without
+  a recipe says so and names the ways to add one; the lime button of the home
+  shell opens the menu.
+- The order of the list (`orderedCookbookRecipes`, `CookbookSortOrder`): the
+  button at the end of the heading "Alle Rezepte" (`CookbookSortButton`)
+  offers "Zuletzt gekocht", "Neueste zuerst", "A–Z", and "Wenigste kcal
+  zuerst". The choice is kept on this phone (`CookbookSortController`).
+  Favourites stand in their place of the order, like every other recipe. A
+  row shows the values of the last cooking, else the estimate with "≈".
+- The favourite of a recipe (`CookbookController.setPinned`, saved through
+  `inventory`'s template writer under the stored field `pinned`): a tap on
+  the heart of a row marks or unmarks it at once, for the whole household.
+  The recipe page has the same heart at its top right. A Vorlage has no
+  favourite.
 - The menu "Neues Rezept" (`cookbookRecipeActions`), which the lime button
   "Rezept" of the home shell opens: Scannen, Liste einfügen, Selbst tippen,
   Aus Link, and the recipe idea ("Rezeptidee"). "Frei kochen" is not in it.
 - The "Läuft" section: the household's cook runs, each with "Weiter", and
   below them the old open meals, under no heading of their own.
 - The entries into the cooking (`kochmodus`): the recipe page's "Vorbereiten",
-  "Weiter vorbereiten", "Kochen", or "Weiter kochen", a tap on an ingredient row, "Weiter" in "Läuft", and
-  the tile "Frei kochen".
+  "Weiter vorbereiten", "Kochen", or "Weiter kochen", a tap on an ingredient
+  row, "Weiter" in "Läuft", and the button "Frei kochen".
 - The "Gekocht" page: portions or pieces, pot, and food weight of a meal in
   the pot, and discarding any meal in the pot there, which gives its foods back
   to the Vorrat and deletes the ones added only for it, and the "Ins
-  Kochbuch" switch that also saves the cooked meal as a template.
+  Kochbuch" switch that also saves the cooked meal as a template. For a new
+  recipe with lines and without an own photo, the page stays open after
+  "Ins Kochbuch" (`CookedMealSaved`): it says the meal is saved and asks the
+  photo question (`RecipePhotoCard` from `inventory`); once that is answered
+  (`onDone`) the page closes. The save flow makes the recipe's id
+  (`CookedMealSaveFlow.save`) and passes it to the template.
 - "Selbst tippen" (`RecipeGuidedPage`): a new recipe in three pages with one
   question each: name, portions, and photo; ingredients; and the optional
   steps. The header counts the pages ("1 von 3") and a display-only bar of three
@@ -62,8 +93,9 @@ of it. It replaces the meal templates list.
   has; the AI is asked in the background for the estimate and the step
   assignment it lacks (`RecipeVersionService`). While a cooking runs,
   "Bearbeiten" opens `kochmodus`'s "Für dieses Kochen ändern" instead.
-- The Fassungen (`RecipeVersion`, `RecipeVersionService`,
-  `RecipeVersionRepository`, `recipeVersionsProvider`): the cook's own
+- The Fassungen (`RecipeVersionService`; the document `RecipeVersion`, its
+  repository, and `recipeVersionsProvider` belong to `inventory`, which owns
+  the templates): the cook's own
   version of a recipe, one encrypted document each in
   `households/{id}/recipe_versions`. It holds the lines, steps, portions, and
   ignored lines, for each line the text of the Original's line it comes from,
@@ -139,11 +171,14 @@ of it. It replaces the meal templates list.
   icon and `inventory` stores it in `PreparedMeal.recipeLineIcons`. The AI plays
   no part in it.
 - The recipe page (`RecipePage`, `shownRecipeProvider`): one view that has the
-  same parts in the same order in every state of the recipe: the photo
-  (`RecipeHero`) with the recipe's name and source over its lower edge, the back
-  button, and the menu "⋯" with "Bearbeiten" and "Entfernen"; under the photo
-  the strip of the values of one portion (`RecipeValuesStrip`), dark in both
-  designs, which joins the photo, and the note where they come from; one row with the version button
+  same parts in the same order in every state of the recipe: the recipe
+  picture (`RecipePicture`) across the width, with the recipe's name and source
+  over its lower edge (`RecipeHero`); on it the buttons (`RecipeHeadBar`):
+  the back button at the left, and
+  at the right the heart, "Planen", and the menu "⋯" with "Bearbeiten" and
+  "Entfernen"; under the picture the strip of the values of one portion
+  (`RecipeValuesStrip`), dark in both designs, which joins the picture, and the
+  note where they come from; one row with the version button
   and the portions (`RecipeVersionRow`); while "Wie letztes Mal" shows, the
   button has a row of its own, with "Als Fassung merken" and the portions
   below it; the line of what the shown Fassung
@@ -152,17 +187,24 @@ of it. It replaces the meal templates list.
   and the main button. What shows is the cooking
   while one runs (`cookedRecipe`: the lines, steps, and base portions it
   started with, also after its Fassung is gone), else the chosen Fassung, else
-  the one the page opens with, else the Original. Between the photo and the
+  the one the page opens with, else the Original. Between the picture and the
   main button nothing shows before the cooking and the Fassung are known, so
   nothing moves when they arrive. A Vorlage has neither Fassung nor values.
   While a cooking runs, the version button and the portions are fixed to it,
   and "Entfernen" is off. A Vorlage has the portions only. The values are those of the shown Fassung's own last cooking, else its AI
   estimate; the note says which ("geschätzt, noch nie gekocht", "zuletzt
   gekocht am …", "dieses Kochen").
-- "Bearbeiten" in the menu "⋯" is always there for a recipe: it opens `RecipeEditView`,
-  or, while a cooking runs, `kochmodus`'s "Für dieses Kochen ändern". It is
-  hidden for a Vorlage, while a Vorlage is cooked, and until the cooking is
-  known.
+- The picture (`RecipePicture`, also the one of the list rows) is the recipe's
+  own photo, else its four heaviest ingredient lines as a square of two by
+  two, heaviest top left (`heaviestRecipeLines`: the amount in g or ml, else
+  the estimated weight of the line), else the first letter of the name. A
+  Vorlage shows what its card shows.
+- The buttons on the picture: "Bearbeiten" in the menu "⋯" is always there for
+  a recipe: it opens `RecipeEditView`, or, while a cooking runs, `kochmodus`'s
+  "Für dieses Kochen ändern". It is hidden for a Vorlage, while a Vorlage is
+  cooked, and until the cooking is known. The heart is the favourite
+  (`CookbookController.setPinned`); a Vorlage has none. "Planen" starts
+  `RecipePlanFlow`.
 - The ingredient rows (`RecipeIngredientRows`, `RecipeIngredientTile`): each
   shows its picture (`RecipeLinePicture`): the drawn icon of the line's food,
   or, after the cook chose a Vorrat item for the line in "Vorbereiten", the
@@ -183,7 +225,7 @@ of it. It replaces the meal templates list.
   Original that it started with, else the Original's while the steps are its
   own, else those "Wie letztes Mal" took over, else the Fassung's.
   "Zubereitung" shows only when the shown recipe has steps.
-- The nutrition of the page: the values strip under the photo, and the
+- The nutrition of the page: the values strip under the picture, and the
   open table "Nährwerte" of one portion below the steps
   (`RecipePortionNutrition`), which both read the same numbers. The table is
   the app's shared nutrition table (`EatLabelTable` of `inventory`, the same as
@@ -200,8 +242,7 @@ of it. It replaces the meal templates list.
   waiting (`RecipeEstimateService.estimate` returns whether the saved recipe or
   Fassung holds a fitting estimate).
 - The main button (`RecipeCookBar`): see Rules. The page keeps the top safe
-  area: nothing scrolls under the status bar, and the hero photo starts below
-  it.
+  area: nothing scrolls under the status bar, and the picture starts below it.
 - The recipe link flow (`RecipeLinkFlow`): a read link opens the saved recipe
   page; an unreadable page opens the editor with the link as its source and
   the name and portions the cook typed.
@@ -245,16 +286,37 @@ of it. It replaces the meal templates list.
   Fassung. The Kochbuch page starts
   it for the recipes without a fitting estimate, at most three at once. Failures
   are silent.
-- The overview that sorts saved templates into Vorlagen and recipes and marks
-  which foods of a Vorlage the Vorrat holds. A recipe is marked for nothing.
+- The overview that sorts saved templates into Vorlagen and recipes. It marks
+  nothing for the Vorrat.
 - Removing a Vorlage or recipe from the Kochbuch, from a long press on its
-  card or from the recipe page, and its undo.
-- Planning one portion of a Vorlage or recipe for a day, from a long press
-  on its card (`RecipePlanFlow`), and its undo.
+  row or card or from the recipe page, and its undo. Removing a recipe also
+  deletes its stored last cookings in the background; the undo writes them
+  back.
+- Planning a Vorlage or recipe (`RecipePlanFlow`), from a long press on its
+  row or card and from "Planen" on the recipe page. A recipe opens the eat
+  page's sheet "Für welche Tage?" with the choice of the meal
+  (`showEatPlanDaysMealSheet`), picked at first by the time of day. Each
+  picked day gets one plan of one portion with the recipe's values; the sheet
+  saves nothing, the flow saves the plans with one message and one undo.
+  "Planen" on the recipe page plans the Fassung it shows; the long press on a
+  row or card plans the one the row shows. A recipe without values cannot be
+  planned. On the recipe page a Vorlage opens the same sheet; the long press
+  on a Vorlage keeps the day picker for one day (`showEatPlanDayPicker`).
+  After saving, the flow asks nothing about the shopping list.
+- The AI picture of a recipe without a picture
+  (`RecipeAiPicturesController`, `RecipeAiPictureService`,
+  `recipePicturePrompt`). The controller looks at the recipes of the
+  Kochbuch in the order it shows them, one at a time, and the service pays
+  for one picture after the server counted the try (ledger in `recipes`).
+  The prompt holds the ingredient lines and the steps, never the name. A
+  saved recipe idea counts its picture as tried. Removing a recipe deletes
+  its ledger document, and the undo writes it back.
 
 ## Does Not Own
 
-- Template, meal, and Vorrat storage and their mutations (`inventory`);
+- Template, meal, and Vorrat storage and their mutations (`inventory`),
+  Fassungen included (`RecipeVersion`, its repository, and
+  `recipeVersionsProvider`);
   the Kochbuch removes and restores through inventory's template writer,
   its controllers read `preparedMealTemplatesProvider`, and the recipe
   editor saves through the writer and reads ingredient lines with its
@@ -267,8 +329,14 @@ of it. It replaces the meal templates list.
   keeps a link into the app, such as a household invite, out of the text.
 - The shopping list (`shoppinglist`) and the food pick (`product_search_hub`,
   opened through inventory's `PreparedMealPendingFoodFlow`).
+- The stored last cooking of a recipe (`recipes`) and its writer
+  (`RecipeLastCookService`, `inventory`); the Kochbuch reads the last
+  cookings for its list and deletes them with a removed recipe.
 - Asking for and generating the recipe idea (`ai_chef`) and the kitchen
   utensils (`kitchen_utensils`).
+- The ledger of the AI picture tries (`recipes`), putting a picture on a
+  recipe and the photo question (`inventory`), and linking recipe plans to
+  cooked meals (`inventory`) and ticking them off (`diary`).
 
 ## Public UI
 
@@ -276,13 +344,15 @@ of it. It replaces the meal templates list.
 - `presentation/widgets/cookbook_recipe_actions.dart`
   (`cookbookRecipeActions`): the menu "Neues Rezept" that the home shell shows
   in its action panel on the Kochbuch tab.
+- `RecipePicture`: the picture of a saved recipe, the same in the list and
+  on the recipe page.
 - `RecipeLinePicture`: the picture of an ingredient line, a drawn icon or the
   photo of the Vorrat item the cook chose. `kochmodus` uses it too.
 - What `kochmodus` takes from the recipe page and "Bearbeiten": `PortionStepper`,
   `RecipeFlowTopBar`, `RecipeLineAddField`, `RecipeSplitNote` (for "Für dieses
   Kochen ändern"); the save sheet `RecipeSaveSheet` and `recipeDifferenceText`
-  (for the card "Als Fassung merken?"); the Fassungen (`RecipeVersion`,
-  `recipeVersionsProvider`, `RecipeVersionService`, the version names), the
+  (for the card "Als Fassung merken?"); the Fassungen (`RecipeVersionService`, the version names; `RecipeVersion`
+  and `recipeVersionsProvider` come from `inventory`), the
   difference (`RecipeDifference`), and "Wie letztes Mal" (`lastTimeRecipe`,
   `LastTimeAnswersState`, `stepTextPortions`).
 
@@ -297,11 +367,11 @@ of it. It replaces the meal templates list.
   them, and appends its lines and steps to the typed ones.
 
 - A saved recipe idea carries its `RecipeEstimate`, with the values of each
-  line, and the weight of each line (source `ai`). The card and the recipe page
+  line, and the weight of each line (source `ai`). The row and the recipe page
   show kcal and macros at once, without a second estimate.
 - A template with recipe ingredients is a recipe; one without is a Vorlage.
 - A recipe is prepared in "Vorbereiten" and cooked on the cooking page
-  (`kochmodus`); the card only opens the recipe page. The main button of the
+  (`kochmodus`); the row or card only opens the recipe page. The main button of the
   recipe page has these states:
   - No run: "Vorbereiten" opens "Vorbereiten" for the chosen portions and the
     shown Fassung (`AppRoutes.homeCook`, parameter `version`).
@@ -321,8 +391,9 @@ of it. It replaces the meal templates list.
   the "Gekocht" page (`RecipeCookFlow.cook`).
 - A line answered "Nicht wiegen" reads "nicht gewogen" (`CookRun.notWeighed`,
   `recipes`).
-- The recipe cards show the macro line with coloured numbers (`AppMacroLine`,
-  `core`).
+- The recipe rows and cards show the macro line with coloured numbers
+  (`AppMacroLine`, `core`, without kcal). A nutrient that is unknown shows no
+  number, never 0; unknown kcal read "kcal offen" and the picture has no bar.
 - The running card of "Läuft" has the title "Noch N offen" while a line is
   open, else "N im Einkauf" while a line waits for shopping, else "Alles
   bereit". The recipe page has no status card.
@@ -334,11 +405,21 @@ of it. It replaces the meal templates list.
   the recipe's (`own`) when it is "bereit" or "im Einkauf".
 - A line state shows only beside the line it was taken from: a cook run keeps
   the text it started with, and another line at that place shows none.
-- A recipe plan is one portion of the recipe cooked for the portions chosen
-  from the items matched, built by inventory's `buildTemplatePlanEntry` and
-  saved without stock. An ingredient without a Vorrat item makes it a reminder
-  without kcal ("kcal offen") unless the recipe's estimate fits; accepting it
-  later takes the recipe's items then and logs it without deducting stock.
+- A recipe plan is one portion of the recipe with the recipe's values: the
+  last cooking of the selected version, else the estimate ("≈"). No Vorrat
+  item matched by name counts. Planning takes no stock; inventory links the
+  plan to a cooked meal later (`RecipePlanLinker`), and only a linked plan
+  takes a portion when it is ticked off. Planning waits at most one second
+  for the linking; a later link run goes on by itself.
+- Money rules of the AI picture. Every picture costs money. The server
+  counts a try before the call is paid, so two phones pay once. A recipe has
+  three tries at most and one a day. Two failed pictures in a row stop all
+  tries until the next day; the phone keeps the count, so an app start does
+  not end the stop. Nothing is tried while the app is
+  hidden or offline, while the update status is unknown or says the app needs
+  an update (the minimum version), or on the Firebase emulators. A picture
+  that was paid for and never linked is found by its file (`loadCoverUrl`)
+  and linked without a new call. An own photo is never replaced.
 - Removing a template deletes its document, its Fassungen, and its last
   cookings. Its photo stays, because Vorrat meals cooked from it keep the same
   photo reference, and the undo saves the same template back with its

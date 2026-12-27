@@ -688,7 +688,17 @@ or a meal without a recipe.
   without a weight, and for a meal in pieces ("N Stück · je N kcal"), no grams
   show. The end screen also says "Das Rezept steht jetzt auch im Kochbuch." for
   free cooking saved as a recipe, "Jetzt essen", which opens the Vorrat page of
-  the first meal (`AppRoutes.homeInventoryMealPath`), and "Zum Kochbuch".
+  the first meal (`AppRoutes.homeInventoryMealPath` with `cooked=true`, so
+  that page does not ask for the photo again), and "Zum Kochbuch". Under the
+  meals stands at most one card, never two: the card "Als Fassung merken?"
+  (see below) goes first; without it, the photo question (`RecipePhotoCard`,
+  from `inventory`) for `CookFinishSummary.recipeId`, the recipe that was
+  cooked or the new one of free cooking with "Ins Kochbuch" (`null` for other
+  free cooking). The photo question stays hidden for a recipe with an own
+  photo.
+- The meals take the recipe's picture as it is at the finish, such as one
+  added while cooking, else the one the run took along (`cookedMealPicture` in
+  `cook_run_meal.dart`, which builds the meals of a run).
 - After the meals are stored, `CookRunFinishService` records them as the
   recipe's last cooking (`RecipeLastCookService.record`, `recipes` holds the
   document). Nothing waits for it, and a failure of it never fails the finish.

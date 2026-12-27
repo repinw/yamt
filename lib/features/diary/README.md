@@ -28,13 +28,25 @@ diary-facing Burn Week and weekly check-in composition.
   merged into one row (`domain/diary_meal_entry_group.dart`) that expands to
   its single entries. A row that stands for several entries shows their count
   as a badge on its image and a small arrow right after its name. The macro
-  line of every entry row (logged, planned, sub row) is E, K and F in fixed
+  line of every entry row (logged, planned, sub row) is F, K and E in fixed
   columns with whole grams; its text size does not grow above scale 1. The tiles'
   stable keys live in `diary_meals_section_keys.dart`
   (`DiaryMealsSectionKeys`). Rows that open one entry tag their image with
   `HeroTags.loggedEntryImage`, so it flies into the entry details page.
   An entry with `nutritionEstimated` (a plan counted from a recipe's AI
-  estimate) shows "≈ … kcal"; a group is estimated when any entry is.
+  estimate) shows "≈ … kcal"; a group is estimated when any entry is. A
+  recipe plan shows the recipe's picture and values, with "Geschätzt, noch
+  nicht gekocht" while it counts the estimate and "Gekocht, im Vorrat" while
+  it is linked to a cooked meal.
+- `presentation/diary_plan_accept_flow.dart` and
+  `presentation/diary_plan_delete_flow.dart`: ticking off and deleting a plan
+  (`acceptDiaryPlanFlow`, `deleteDiaryPlanFlow`). A plan that is linked to a
+  cooking of several meals or pieces opens the sheet "Wie viel hast du genommen?"
+  (`showDiaryTakenMealsSheet`, `DiaryTakenMealsSheet`): each meal with
+  something left, its amount in portions or pieces, and the values of what is
+  chosen. Diary owns the sheet; inventory saves what it returns
+  (`RecipePlanTakeService`). One meal kept in portions is ticked off with one
+  tap.
 - `presentation/diary_entry_details_page.dart` (`DiaryEntryDetailsPage`,
   routed at `AppRoutes.homeCaloriesEntryDetailsPath`) shows one logged entry
   in the food label look of the Inventory eat page: header, nutrition label
@@ -50,7 +62,9 @@ diary-facing Burn Week and weekly check-in composition.
   `DiaryEntryChangeController`. Bundles (prepared meals and combined foods)
   show their foods and have no dock. The plan page (`DiaryPlanDetailsPage`)
   uses the same dock without the bin. Both pages show the head of the eat
-  page (`EatHead`).
+  page (`EatHead`); for a recipe it carries the recipe picture
+  (`eatRecipePicture`, `inventory`). Open plans count the lines of their
+  Fassung (`inventory`), so "verplant" and "fehlt" follow the Fassung planned.
 - `presentation/widgets/diary_meal_group/` and
   `presentation/widgets/diary_meals_section.dart` draw the food list tile in
   its views (#1015): "Liste" (meal headings and rows) and "Balken" (the
@@ -123,7 +137,9 @@ diary-facing Burn Week and weekly check-in composition.
 - `presentation/widgets/diary_budget_card/` owns the daily budget card
   (#907): the gold foil (#945, `HoloFoilCard` from `core/widgets`) when eaten
   plus open planned kcal land within 5 % of the target
-  (`DiaryBudgetCardData.hitsTarget`), kcal and macro columns, the last row with "Nach Plan" and "Details"
+  (`DiaryBudgetCardData.hitsTarget`), kcal and macro columns (protein, carbs,
+  fat from the top; everywhere else the app names fat first, K74), the last
+  row with "Nach Plan" and "Details"
   (`diary_budget_last_row.dart`), the big number
   (`diary_budget_big_text.dart`), the press scale
   (`diary_budget_press_scale.dart`) and spring motion

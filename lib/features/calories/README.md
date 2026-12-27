@@ -16,6 +16,9 @@ changes.
   and which of them are only minimums (`atLeast`), stored on the entry.
 - The drawn icon of an entry without an image: `updateEntryIcon` saves it on
   the entry in a transaction and changes nothing else. `inventory` asks for it.
+- Whether a recipe plan is linked to a cooking: `isRecipePlanLinked` and the
+  taken portions, in the extension `CalorieEntryRecipeLinksX`
+  (`domain/calorie_entry_recipe_links.dart`).
 - The session-wide calorie state in `application/`: goal settings, macro
   settings, the Burn Week run, the visible week window, resolved daily goals,
   the week overview, learned TDEE per day, weekly check-in data and actions,
@@ -50,7 +53,12 @@ changes.
   counts today as finished and gets its carryover from it.
 - Plans: food the signed-in user plans to eat on a later day, stored
   encrypted apart from the calorie entries so no sum counts them, and the
-  actions that save and delete them.
+  actions that save, change (`updatePlannedEntry`), and delete them. A plan
+  of a recipe carries the version it was made for
+  (`CalorieEntry.bundleSourceVersionId`) and, when it is linked to a cooking
+  of several meals or pieces, that cooking (`PlannedRecipeCooking`). Which
+  recipe plan counts which values, and the link to cooked meals, is
+  `inventory`.
 - `planDaysFrom(days, today)` (`domain/calorie_plan_days.dart`): the days to
   plan on. A day before today becomes today, and each day shows once, in
   order. The Vorrat eat flow uses it.

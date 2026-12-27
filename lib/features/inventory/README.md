@@ -54,6 +54,22 @@ and inventory-backed calorie handoff context.
   hits in server order, then own and catalog hits with enough name overlap.
   A fit score only ranks inside the last group. The receipt search sends the
   AI's readable name as `name` next to `raw`.
+- Recording the last cooking of a recipe (`RecipeLastCookService`,
+  `recipeLastCookLines`): from a cook run and the meals it made, or from a meal
+  saved to the Kochbuch with "Ins Kochbuch". Free cooking without "Ins
+  Kochbuch" records nothing. A failure is logged and costs only these
+  values, never the meal or the stock. The stored document itself is `recipes`.
+  The record keeps which nutrients of the cooking are only a minimum (shown
+  "mind."), because some foods of it give them and others do not.
+- The Fassungen of a recipe (`RecipeVersion`, `RecipeVersionRepository`,
+  `recipeVersionsProvider`, `allRecipeVersions`): the cook's own versions, one
+  encrypted document each in `households/{id}/recipe_versions`. They belong to
+  the templates, so they live here; `cookbook_new` makes and edits them
+  (`RecipeVersionService`). Open plans count the lines of their Fassung, the
+  Original's lines without one.
+- The pin of a Kochbuch recipe (`PreparedMeal.pinned`, set through
+  `PreparedMealTemplateWriter.setPinned`), which changes nothing else of the
+  template.
 - The food a recipe line names (`domain/cook_line_food.dart`: `cookLineFood`,
   short, and `cookLineFoodName`, whole: "Öl" for "Öl, 30 g", "Zwiebel" for
   "Zwiebel, fein gewürfelt", "Butter" for "Butter 100 g", "Tomaten" for "eine
@@ -125,7 +141,10 @@ Other features may consume these public Inventory entry points:
 - `application/inventory_entry_delete_service.dart`: deletes any diary entry.
   For an entry that took stock it can give the stock or the portions back,
   and the delete and the stock change are one write through the commit
-  stores. Its undo saves the entry and takes the stock again in one write.
+  stores. Its undo saves the entry and takes the stock again in one write. For an
+  entry of several meals the undo takes portions again only from the meals
+  that still exist and always saves the entry
+  (`PreparedMealCalorieEntryCommitStore.saveEntryAndRetakePreparedMeals`).
   The new stock goes to the Vorrat list at once. The eat flows call no
   service or store themselves; they go through `InventoryItemEatController`
   and `InventoryItemsController`.
@@ -149,13 +168,38 @@ Other features may consume these public Inventory entry points:
   (`domain/inventory_exceptions.dart`). Once the meal is
   filled, a reminder eats it, or, without portions left, logs the meal's
   values without stock.
-  A plan of a Kochbuch recipe or Vorlage (`CalorieEntry.bundleSourceTemplateId`)
-  is logged without stock; its reminder takes the recipe's Vorrat items
-  (the saved ones in a fitting unit, used up or not, else the best match
-  that fits) and its planned portions when accepted and throws the same
-  exceptions while one is missing or the recipe is gone. A plan counted from
-  the recipe's estimate (`CalorieEntry.nutritionEstimated`) keeps its
-  stored values when accepted and the recipe gives none.
+  A plan of a Kochbuch recipe (`CalorieEntry.bundleSourceTemplateId`) that is
+  linked to a cooking (`CalorieEntryRecipeLinksX.isRecipePlanLinked` in
+  `calories/domain/calorie_entry_recipe_links.dart`) takes its portion
+  from the cooked meal in the Vorrat when it is accepted; a plan that is not
+  linked is logged with its own values and takes no stock. A plan of a
+  Vorlage is logged without stock; its reminder takes the Vorlage's Vorrat
+  items (the saved ones in a fitting unit, used up or not, else the best
+  match that fits) and its planned portions when accepted and throws the
+  same exceptions while one is missing or the Vorlage is gone.
+- `application/recipe_plan_linker.dart` (`RecipePlanLinker`) and
+  `domain/recipe_plan_links.dart` (`relinkRecipePlans`): link the signed-in
+  user's recipe plans to what was cooked. An unlinked plan from today on
+  takes a free portion of the newest fitting cooking, the earliest plan
+  first: a cooking after the plan was made of any version, an earlier one
+  only of the plan's version. A linked plan counts the values of its
+  cooking; a plan that is not linked counts what `recipePlanValues` gives.
+  Past plans that are not linked stay as they are. It runs while the app
+  watches it (`RecipeReminderPlanListener`), and callers can run it at once
+  with `link()`. A cooking that gave several meals or a meal in pieces
+  counts as many portions as it was cooked for and is kept on the plan
+  (`CalorieEntry.recipeCooking`, `PlannedRecipeCooking`).
+- `domain/recipe_plan_values.dart` (`recipePlanValues`, `newRecipePlan`):
+  what one portion of a recipe plan counts: the last cooking of the plan's
+  version, else the recipe's estimate (marked "≈"), else nothing, and then
+  the recipe cannot be planned. No Vorrat food counts before the recipe was
+  cooked. The plan keeps the version it was made for
+  (`CalorieEntry.bundleSourceVersionId`).
+- `application/recipe_plan_take_service.dart` (`RecipePlanTakeService`): ticks
+  off a plan that is linked to a cooking of several meals or pieces with
+  what the cook took from each meal (`TakenMeal`), in one write with the
+  stock. The diary asks the amounts in the sheet "Wie viel hast du
+  genommen?".
 - `application/ingredient_stock_match.dart`: the one rule for which Vorrat
   items can supply a recipe ingredient, best first: a name match whose unit
   fits the amount, with the recipe's saved unit conversion. Only the items
@@ -178,16 +222,11 @@ Other features may consume these public Inventory entry points:
   recipe line that names no amount ("Salz") takes any item of its name and
   gives nothing when cooked. `ingredientStockPick` takes a recipe's saved items
   among them, else the best match. The recipe page, plans and open rows use it.
-- `application/template_plan_entry.dart`: `buildTemplatePlanEntry` builds
-  the plan of one portion of a Kochbuch recipe (cooked on paper from its
-  assigned Vorrat items, each counted as a full pack) or Vorlage. While
-  an ingredient has no Vorrat item, or the items give no kcal, the plan counts
-  the recipe's estimate per portion (`PreparedMeal.recipeEstimate`,
-  `domain/recipe_estimate.dart`) when it fits the recipe's lines and portions,
-  is marked `nutritionEstimated`, and lists no foods. Real values from the
-  Vorrat replace it, but items that give no kcal do not rewrite it to 0 kcal.
-  Without a fitting estimate, an ingredient without an item makes it a
-  reminder, and items that give no kcal a plan of 0 kcal.
+- `application/template_plan_entry.dart`: `buildVorlagePlanEntry` builds
+  the plan of one portion of a Vorlage with its own values. A recipe plan
+  does not use it: it counts the recipe's values (`newRecipePlan`).
+  `templatePlanAssignments` and `templatePlanIngredientNeeds` give the Vorrat
+  items a plan takes when it is accepted.
 - `PreparedMeal.recipeEstimate` and `recipeLineWeights`
   (`domain/prepared_meal.dart`, `domain/recipe_estimate.dart`): the AI
   estimate of a template per portion, and the estimated weight of each
@@ -226,13 +265,8 @@ Other features may consume these public Inventory entry points:
   plans in step with its rows (reminders while a row is open, the meal's values once
   none is). The meals controller runs it after every change of the rows
   (fill, ignore, unignore, take a food out, edit, undo of an edit); a
-  failure there is logged and leaves the saved rows alone. It also gives
-  the reminders of a Kochbuch recipe the recipe's values once each
-  ingredient has a Vorrat item, else the recipe's estimate when it fits
-  (`replanTemplatePlan`, `refreshRecipes`, which also refreshes estimated
-  plans); the
-  `RecipeReminderPlanListener` around the app runs that through
-  `RecipeReminderPlanController` whenever the household's recipes change.
+  failure there is logged and leaves the saved rows alone. Plans of Kochbuch
+  recipes are not its job (`RecipePlanLinker`).
 - `application/inventory_quick_eat_application.dart` for eating prepared
   meals from integrating features. Callers pass the `PreparedMeal` they
   show, so no server read delays the save. The calorie entry commit stores
@@ -302,7 +336,7 @@ Other features may consume these public Inventory entry points:
   (`update`) or inside a cook-run workflow still write through the
   repository: the recipe draft, estimate, and assignment services
   (`cookbook_new`), `cook_run_finish_service` (`kochmodus`), and the recipe
-  idea picture.
+  idea picture and the AI picture service (`cookbook_new`).
 - `InventoryItemsController`
 - `PreparedMealsController`
 - `PreparedMealSelectionController`
@@ -318,6 +352,10 @@ already documented as a reusable presentation surface.
 
 ## Public UI
 
+- `presentation/widgets/eat_sheet/eat_recipe_picture.dart`
+  (`eatRecipePicture`, `EatRecipePicture`): the picture of a saved recipe for
+  the head of an eat page, its own photo else its four heaviest ingredients.
+  The diary's entry and plan pages use it.
 - `presentation/widgets/eat_sheet/eat_meal_table.dart` (`EatMealTable`)
   shows the nutrition label of a Vorrat meal per portion; the item hub and
   the meal editor use it. The product search uses it for the list of the
@@ -364,9 +402,20 @@ already documented as a reusable presentation surface.
   ingredients through `ShoppingPlanNeedsFlow.offer`. Reminder ids are
   `100000000 + yyyymmdd` of the plan day (`domain/plan_shortage_reminders.dart`).
 - `presentation/widgets/recipe_reminder_plan_listener.dart`
-  (`RecipeReminderPlanListener`) wraps the app in `lib/app.dart`: when the
-  household's Kochbuch recipes change, the own recipe reminders that can
-  count now get their values.
+  (`RecipeReminderPlanListener`) wraps the app in `lib/app.dart` and keeps
+  `RecipePlanLinker` running, so the own recipe plans follow what the
+  household cooked, here or on another device.
+- `application/recipe_picture_service.dart` (`RecipePictureService`): puts a
+  picture onto a recipe and onto the meals of its last cookings.
+  `saveOwnPhoto` uploads the cook's own photo (`RecipePhotoRepository`) and
+  makes it the picture of the recipe; the meal it comes from keeps its own.
+  It throws when the server does not have the recipe (yet); the photo card
+  then offers "Erneut versuchen".
+  With `replacesAssetId` the recipe only gets the photo while it still
+  shows the old one. `saveOwnPhotoOfMeal` does the same for a cooked meal,
+  and only when that meal belongs to the recipe's last cooking.
+  `setAiPicture` puts an AI picture there, never over another picture. The AI picture is made by
+  `cookbook_new`.
 - `presentation/inventory_manual_product_save_flow.dart`:
   `saveManualProductResultToInventory` saves a product picked in the product
   search hub to the Vorrat: it asks for a missing barcode, then hands the rest
@@ -476,6 +525,10 @@ already documented as a reusable presentation surface.
 - `InventoryPage.openMealId`: the Vorrat meal whose page opens once the meals
   are loaded, once per id. The route `AppRoutes.homeInventoryMealPath` sets it
   through the query parameter `?meal=<id>`; "Jetzt essen" of the cooking uses it.
+- `InventoryPage.openedAfterCooking`: set by the query parameter `cooked`
+  (`AppRoutes.homeInventoryAfterCookingParam`). The opened meal page then does
+  not offer the recipe photo (`offersRecipePhoto` false), because the end page
+  of the cooking asked already.
 - `InventoryPage.header`: a notice at the top of the stock list, below the home
   shell chrome. The home shell route passes the scanner's
   `ReceiptDraftResumeHint` for unfinished receipts; Inventory does not know it.
@@ -503,10 +556,13 @@ already documented as a reusable presentation surface.
   `EatSheetTextField`, `EatWhenMenu`
   with `showEatPlanDayPicker` (a date picker from today on; the diary's plan
   page, the stock add page, "Nochmal planen" on the diary entry page, and
-  the Kochbuch's recipe plan use it),
+  the Kochbuch's plan of a Vorlage uses it),
   `EatPlanDaysSheet` with `showEatPlanDaysSheet`
   (`eat_plan_days_sheet.dart`, the sheet "Für welche Tage?": it shown with
-  `AppSheet`, it names the food, returns the picked days and saves nothing),
+  `AppSheet`, it names the food, returns the picked days and saves nothing)
+  and `showEatPlanDaysMealSheet` (the same sheet with the choice of the
+  meal, picked at first by the time of day, for a page without a meal of its
+  own; it returns the days and the meal; the Kochbuch plans a recipe with it),
   `EatActionCard`, `EatChip`, `EatComponentsList`, `EatCountRow`,
   `EatMealPortionsRow` (the portion counter, with an optional maximum), `EatImageTile`,
   `EatInlineAmountField`, `EatFramedBox`, `EatLabelTitle`, `EatLabelInputRow`
@@ -531,6 +587,22 @@ already documented as a reusable presentation surface.
   food's preparation level and its ingredient rows at that level;
   `eat_food_estimate_section.dart`), so later
   features can show and edit foods in the same food label look.
+- `RecipePhotoCard` and `showRecipePhotoSourceSheet`
+  (`presentation/widgets/recipe_photo_card.dart`,
+  `recipe_photo_source_sheet.dart`): the card "Möchtest du für das Rezept ein
+  Foto hinzufügen?" with "Ja" and "Später". "Ja" asks for the camera or the
+  files and saves the photo through `RecipePictureService.saveOwnPhoto`; an
+  error stays in the card with "Erneut versuchen". The card shows only for a
+  recipe without an own photo: an AI picture is no photo. "Später" holds for
+  this card only. Three places show it: the eat page of a cooked meal
+  (`PreparedMealEatHeader`, for the recipe of the meal's last cooking), the
+  end page of `kochmodus`, and `cookbook_new`'s "Gekocht" page after "Ins
+  Kochbuch". `onDone` runs once when the card is through ("Später" or a saved
+  photo); "Gekocht" closes itself with it. The eat page leaves it out when
+  `PreparedMealActions.offersRecipePhoto` is false.
+  `PreparedMealTemplateSaveController.shareRecipePhoto` saves the meal's photo
+  as the recipe's own (`RecipePictureService.saveOwnPhotoOfMeal`); a failure is
+  only logged.
 
 ## Rules
 

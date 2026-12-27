@@ -26,8 +26,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   thumb is. The app counts on the device how often each action is tapped;
   the most used action of the panel gets an icon tile in the accent color.
   The order stays fixed.
-- Vorrat actions: barcode, search, AI, an own product, and a receipt as photo
-  or upload (the photo only where a camera is available).
+- Vorrat actions, from top to bottom: a receipt as photo or upload (the photo
+  only where a camera is available), then barcode, an own product, AI, and
+  search. The shared ones follow the order of the diary menu.
 - Back with the keyboard open: on Android the first back button or back
   gesture only closes the keyboard and keeps what was typed; the next back
   leaves the page, sheet, or dialog. Close buttons close at once.
@@ -145,8 +146,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   the target. The macro numbers under each entry always show in the macro
   colors; "Makros immer bunt" does not change them. They stand in fixed
   columns under each entry, planned rows and opened sub rows too: a grey
-  letter (E, K, F) and the whole number in its color, with no "g", a thin line
-  between E and K and between K and F. The details page keeps the
+  letter (F, K, E) and the whole number in its color, with no "g", a thin line
+  between F and K and between K and E. The details page keeps the
   decimals. The line does not grow above the normal text size, so the
   columns stay aligned. A row that stands for several entries (the same food
   eaten more than once in a meal, or a several-food entry) shows the count as
@@ -376,7 +377,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   yet. In "Balken" all meal times stand in one card, set apart by thin lines. A
   meal time with nothing eaten and nothing planned is a single line: name,
   arrow and "0 / 677". Any other shows a heading with the name, an arrow and
-  the protein, carbs and fat of the meal, a thick kcal bar (what was eaten,
+  the fat, carbs and protein of the meal, a thick kcal bar (what was eaten,
   the planned part in the plan colour with "Nach Plan", and "drüber" past the
   meal's part of the day), and a row of food images. A tap on the image row
   opens the meal time: the rows take the place of the images, under the
@@ -759,7 +760,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   chosen field again flips its direction. Until the user changes it, the
   list sorts by last eaten, newest first. It also holds "Verbrauchte
   ausblenden" and "Nach Beleg". Changes apply at once and survive a restart.
-- Add items from receipts, barcode search, manual search, or AI suggestion.
+- Add items from receipts, barcode, search, or AI suggestion.
 - Inventory item edit, consumption, sort-out, and delete flows.
 - Tapping an item row opens the item hub: the food label eat page plus an
   "Item" card with add to shopping list, edit, and replace product. A trash
@@ -1277,41 +1278,106 @@ and feature description docs. This is product-facing; architecture rules stay in
 
 ## Cookbook
 
-- The Kochbuch tab shows three sections: "Läuft" lists the household's cook
-  runs (picture, name, status, "du" or the member's name with the start
+- The Kochbuch tab shows, from top to bottom: "Läuft" lists the household's
+  cook runs (picture, name, status, "du" or the member's name with the start
   time, "Weiter"), and below them, under no heading of their own,
   Vorrat meals that are still in the pot or have open rows, newest first;
-  "Ohne Rezept" is a horizontal strip that starts with the tile "Frei kochen"
-  ("Zutaten sagen oder schreiben") and the tile "Neue Vorlage" ("aus dem Vorrat
-  kombinieren"), followed by the saved Vorlagen; "Rezepte" is a two-column grid
-  of recipe templates.
+  the button "Frei kochen" with a microphone; three switch buttons "Zuletzt
+  gekocht", "Favoriten", and "Vorlagen", one always chosen; one row of wide
+  cards for the chosen button, which scrolls sideways; and "Alle Rezepte", a
+  list of recipes, one row each under a thin line.
+- The row of cards: "Zuletzt gekocht" holds the ten recipes cooked last,
+  newest first (a recipe never cooked has no card); "Favoriten" holds all
+  favourites, A–Z; "Vorlagen" starts with the dashed tile "Neue Vorlage",
+  which opens the Vorrat, followed by the saved Vorlagen. A card
+  shows the picture across its full height with the kcal of one portion in a
+  bar at the picture's bottom edge, and beside it the whole name and fat,
+  carbohydrates and protein; without known kcal there is no bar and the line
+  says "kcal offen"; a Vorlage name ends with "…" after three lines. Without a card the row says
+  "Was du kochst, zeigen wir dir hier." or "Tipp bei einem Rezept auf das
+  Herz, dann zeigen wir es dir hier." The phone remembers the chosen button;
+  the first time it is "Zuletzt gekocht". A tap on a card opens the recipe or
+  Vorlage, a long press offers "Planen" and "Entfernen".
 - While cook runs are listed, the Kochbuch stands at its top again whenever
   it shows again (back to the tab, or back from a page opened from it), so
   "Läuft" is in view at once. It is not pinned: scrolling down moves it away.
   Without cook runs the page keeps where it was (#980).
 - A template with recipe ingredients counts as a recipe; one without is a
   Vorlage.
-- Each Vorlage shows one square per food: ink when the Vorrat holds a matching
-  food, the low color when it is missing, followed by "Alles da" or the missing
-  count.
-- A recipe card shows its AI estimate, with protein, carbohydrates and fat in
-  their colours beside the kcal. No heading of the Kochbuch shows a count. It says nothing about the Vorrat: no "Alles
-  da", no "N fehlen", no squares. A tap opens the recipe page; the card has no
-  cook button.
+- A Vorlage says nothing about the Vorrat: no square per food, no "Alles
+  da", no missing count.
+- A recipe row shows the recipe picture with the kcal of one portion in a bar
+  directly under it, its whole name, fat, carbohydrates and protein in their
+  colours beside it, and a heart at its right end. The
+  values are those of the last time the recipe was cooked; before that they
+  are the AI estimate, with "≈". A value the app does not know shows no number
+  (never 0), and unknown kcal read "kcal offen" and the picture has no bar. No heading of the Kochbuch
+  shows a count. It says nothing about the Vorrat: no "Alles da", no "N
+  fehlen", no squares. A tap opens the recipe page; the row has no cook
+  button.
+- The recipe picture is the recipe's own photo, else its AI picture. Without
+  either it shows the four
+  heaviest ingredients, the heaviest top left: each one as its drawn icon, or
+  the product photo of the Vorrat item the cook chose for it, and with fewer
+  than four lines the last row stands centered. A line weighs its amount in g
+  or ml, else the weight of the recipe's estimate; lines without a weight
+  come last. Without any ingredient it shows the first letter of the name.
+  The list and the recipe page show the same picture.
+- A recipe without a picture gets one AI picture by itself, also an old one,
+  one recipe after the other in the order of the list. The AI sees the
+  ingredient lines and the steps, never the name. Every picture costs money,
+  so a recipe gets at most three tries and one try a day, and two failed
+  pictures in a row stop all tries until the next day. Two phones of the
+  household make only one picture. Nothing is tried offline, while the
+  app is hidden or needs an update, and a recipe with a photo of its own never
+  gets one. The picture is for all versions of the recipe, and it goes onto
+  the meals of its last cookings too. A meal that a cooking makes takes the
+  recipe's picture at once. Removing a recipe takes its tries
+  along, and "Rückgängig" brings them back.
+- A recipe whose photo is not the cook's own (the four ingredients or an AI
+  picture) asks for one: a card "Möchtest du für das Rezept ein Foto
+  hinzufügen?" with "Ja" and "Später" under the meals on the end page of the
+  cooking, on "Gekocht" after "Ins Kochbuch" for the new recipe, and on the
+  page of the meal when it is eaten, except when "Jetzt essen" opened that
+  page from the cooking. "Gekocht" closes itself once the question is
+  answered. "Ja" offers the camera or the files; the photo becomes the picture of
+  the recipe and of its last meals. If it cannot be saved, the card says so and
+  offers "Erneut versuchen". "Später" hides the card for this time; the
+  next meal asks again. A recipe with an own photo asks nothing.
+- At the end of the heading "Alle Rezepte" a button names the order and offers
+  "Zuletzt gekocht" (the start; recipes never cooked stand below, newest
+  first), "Neueste zuerst", "A–Z" (ä, ö, ü and ß sort with a, o, u and ss), and
+  "Wenigste kcal zuerst" (recipes without kcal last). The button shows only
+  while there is a recipe, and the phone remembers the choice.
+- A favourite shows a filled heart at the end of its row, any other recipe
+  an outline heart; a favourite stands in its place of the chosen order. A
+  tap on the heart marks or unmarks the recipe at once, for everyone in the
+  household. The recipe page has the same heart at its top right. A Vorlage has
+  no heart. If the mark cannot be saved, a message says
+  so.
+- The Kochbuch keeps what the last cooking of a recipe gave: when it ended, the
+  meals it made, the kcal and nutrients of the whole cooking, each line with
+  what became of it (taken, left out, or "zählt nicht mit"), and the steps it
+  was cooked by. A nutrient that only some of the foods give is shown as a
+  minimum ("mind."). The household keeps one for each recipe and version. A
+  meal that "Ins Kochbuch" saves as a recipe counts as its first cooking.
+  Free cooking without "Ins Kochbuch" leaves nothing. Removing a recipe
+  deletes them, and "Rückgängig" brings them back.
 - A food that names no amount, such as "Salz" or "Pfeffer", counts as there
   in plans when the Vorrat holds an item of its name. Cooking takes nothing
   from that item and leaves no open row. An amount the app cannot read ("1 cup
   Milch", "eine Dose Tomaten", "etwas Mehl", "Bund Petersilie") still stays an
   open row, and so does a row without an amount.
-- The tile "Frei kochen" opens the cooking page without a recipe (see
+- The button "Frei kochen" opens the cooking page without a recipe (see
   Kochmodus). The Kochbuch header offers "Utensilien" (with a pot icon) and no "Neu".
 - The lime button at the bottom right says "Rezept" with a plus. It opens the
   menu "Neues Rezept" with "Scannen" (up to 3 pages), "Liste einfügen" (from
   the clipboard), "Selbst tippen" ("Wir führen dich durch"), "Aus Link" (reads
   a recipe page), and "Rezeptidee", and a button "Menü schließen". "Frei
   kochen" is not in it.
-- A Kochbuch without a recipe says so and offers "Rezept hinzufügen", which
-  opens the same menu.
+- A Kochbuch without a recipe says "Noch keine Rezepte. Fotografier eins ab,
+  füg es ein, tipp es oder nimm einen Link." under "Rezepte"; the lime button
+  opens the menu.
 - "Selbst tippen" leads through a new recipe on three pages, one question
   each, with the header "Neues Rezept · 1 von 3" and a bar of three segments under
   it that lights one more segment on each page. Page 1 asks "Wie heißt dein
@@ -1450,8 +1516,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   Kochbuch tab has been opened, for every recipe without one, at most 3 at once
   and each once per app run. The same lines and portions cost one AI call at a
   time, and an answer the AI cannot give is not asked again for them during
-  the app run. A card shows a small spinner while its estimate runs or waits
-  for its turn, then "≈ N kcal" and "E · KH · F". A failure is silent. The
+  the app run. A recipe row shows "kcal offen" until the estimate (or a last
+  cooking) gives its values, then "≈ N kcal" in the picture's bar and "F · K · E" in the line. A failure is
+  silent. The
   recipe page estimates each version of the lines and portions once while it
   is open.
 - Only the food that matches the name best counts as the Vorrat food of an
@@ -1553,18 +1620,23 @@ and feature description docs. This is product-facing; architecture rules stay in
   open row on the meal, in whole pieces so it can be filled from the Vorrat.
   A line shows at least one piece.
 - A recipe opens its recipe page. It has the same parts in the same order in
-  every state of the recipe: the photo with the recipe's name and source over
-  its lower edge, the back button, and the menu "⋯" with "Bearbeiten" and
-  "Entfernen"; under the photo the strip with the values of one portion, and a
-  note where they come from; one row with the version button and the portions
+  every state of the recipe: the recipe picture across the width with the
+  recipe's name and source over its lower edge; on it the back button at the
+  left, and at the right the heart (favourite), "Planen", and the menu "⋯" with
+  "Bearbeiten" and "Entfernen"; under the picture the strip with the values of
+  one portion, and a note where they come from; one row with the version button and the portions
   (stepper); the line of what that version changes ("Wie das Original", or
   what differs); the ingredients sized for those portions; "Zubereitung"; the
   table "Nährwerte" with the folded row "Nährwerte je Zutat" under it; and the
-  main button. Nothing between the photo and the main button shows before the
+  main button. Nothing between the picture and the main button shows before the
   page knows the cooking and the version, so nothing moves when they arrive.
-  Nothing scrolls under the status bar, and the photo starts below it.
-  "Bearbeiten" is hidden only for a Vorlage, which has neither Fassungen nor
-  values. While a cooking runs, "Entfernen" is off.
+  Nothing scrolls under the status bar, and the picture starts below it.
+  "Bearbeiten" opens the recipe editor and is hidden only for a Vorlage, which
+  has neither Fassungen nor values; while a cooking runs it opens "Für dieses
+  Kochen ändern". The heart marks or unmarks the recipe as a favourite at
+  once, for the whole household; a Vorlage has no heart. "Planen" opens the
+  planning described below; a recipe without values cannot be planned yet.
+  While a cooking runs, "Entfernen" is off.
 - The strip under the photo shows the kcal of one portion in bold, then fat,
   carbs, and protein, with a note under it: "pro Portion · geschätzt, noch nie
   gekocht", "pro Portion · zuletzt gekocht am …" (the values of the shown
@@ -1623,33 +1695,42 @@ and feature description docs. This is product-facing; architecture rules stay in
   without a line. A Vorlage's "Kochen" puts it into the pot with the chosen
   portions and goes straight on to the "Gekocht" page: foods with a Vorrat item
   are taken from the Vorrat, the others stay open on the meal.
-- A long press on a Vorlage or recipe opens a small menu with "Planen"
-  and "Entfernen"; screen readers offer both as actions of the card.
-- "Planen" asks for today or one of the next 14 days and plans one portion
-  for the meal of the current time, with "Rückgängig". A recipe counts as
-  cooked for its own portions, or those of its cook run, from the Vorrat food
-  of each ingredient, counted as a full pack when the Vorrat holds less. That
-  food is the one the recipe saved, else the best name match when it is kept
-  in a fitting unit, never a weaker match in its place. A Vorlage keeps its
-  own values for one portion.
-  A recipe with an ingredient that has no Vorrat food, or whose foods give no
-  kcal, uses the recipe's AI estimate when it fits (the entry is marked
-  estimated, and the diary shows "≈ kcal"). Such a plan is a portion of the
-  recipe, also when some ingredients have a Vorrat food: it lists no foods,
-  its entry offers "Nochmal", and it takes nothing from the Vorrat. Without a
-  fitting estimate, an ingredient without a Vorrat food makes it a reminder
-  ("kcal offen", counts nowhere), and foods that give no kcal make it a plan
-  of 0 kcal. A reminder gets a fitting estimate as soon as one comes. As soon
-  as the recipe changes so that each ingredient has a Vorrat food, on this
-  phone or another one of the household, a reminder or an estimated plan gets
-  the recipe's values and counts like any plan; an estimated plan keeps its
-  values while the recipe's foods give no kcal. Accepting a recipe plan logs it
-  without taking stock ("Eingetragen – Vorrat nicht abgezogen"); a reminder
-  takes the recipe's Vorrat foods then (saved, else the best match), or says
-  "Erst alle Zutaten des Rezepts einem Vorrat zuordnen", or "Das Rezept ist
-  nicht mehr im Kochbuch" with "Aus Plan entfernen".
-  "Entfernen" in the menu "⋯" of the recipe page closes the
-  page. The Kochbuch then says "„Name“ entfernt", and "Rückgängig" saves it
+- A long press on a Vorlage or recipe (row or card) opens a small menu with
+  "Planen" and "Entfernen"; screen readers offer both as actions of the card.
+- "Planen" on a Vorlage from its recipe page opens the same sheet as a recipe
+  (see below), with one portion for each picked day. From the long press it
+  asks for today or one of the next 14 days and plans one portion for the meal
+  of the current time, with "Rückgängig". A Vorlage keeps its own values for
+  one portion.
+- "Planen" on a recipe (the recipe page, or the long press on its row or
+  card) opens the eat page's sheet "Für welche Tage?" with the recipe name,
+  the next 14 days with none picked, and the meals Frühstück, Mittagessen,
+  Abendessen and Snack (the one that fits the time of day is picked). The
+  button says "Tage wählen" (off) until a day is picked, then "1 Tag planen"
+  or "N Tage planen". Each picked day gets one plan of one portion, with one message
+  ("<Name> für 2 Tage geplant") and one "Rückgängig". Planning takes no stock.
+  The recipe page plans the Fassung it shows; the long press plans the one the
+  row shows. The plan counts the values of that Fassung: the
+  last cooking of that Fassung, else the recipe's AI estimate (the plan shows
+  "≈ kcal"). No Vorrat food found by name counts before the recipe was
+  cooked. A recipe with no estimate and no cooking cannot be planned until
+  its estimate comes: "Planen" stays off. After the plans are saved, the
+  app asks nothing about the shopping list. Open
+  plans count the ingredients of their Fassung ("verplant", "fehlt"), the
+  Original's without one. The head of a plan page and of an entry page shows
+  the recipe picture: its own photo, else its four heaviest ingredients.
+- A recipe plan follows what is cooked. After a cooking, the plans of that
+  recipe from today on take a free portion of the meal in the Vorrat, the
+  earliest plan first, and show the cooking's values ("Gekocht, im Vorrat")
+  without a question; before that they show "Geschätzt, noch nicht gekocht".
+  A cooking counts for as many plans as it was cooked for. Ticking off a
+  linked plan takes its portion from the Vorrat; a plan that is not linked
+  is logged without taking stock ("Eingetragen – Vorrat nicht abgezogen").
+  When the cooking gave several meals, or a meal kept in pieces, ticking off
+  asks "Wie viel hast du genommen?" with each meal that has something left,
+  and "Eintragen". A discarded meal sets the plans back to the recipe's
+  values; a removed recipe deletes no plan.
+  "Entfernen" in the menu "⋯" of the recipe page closes the page. The Kochbuch then says "„Name“ entfernt", and "Rückgängig" saves it
   back as it was: the same id, photo, ingredients, steps, saved Vorrat
   choices, and Fassungen. Vorrat meals cooked from it stay as they are, and so does its
   photo, which such a meal may share.
@@ -2130,8 +2211,11 @@ and feature description docs. This is product-facing; architecture rules stay in
   "≈" roughly from the ingredients while the pot is not weighed; without a
   weight they stay out. A meal in pieces says "6 Stück · je 325 kcal" and no
   grams. Free cooking saved as a recipe adds "Das Rezept steht jetzt auch im
-  Kochbuch.". "Jetzt essen" opens the page of the first meal in the Vorrat, and
-  "Zum Kochbuch" goes back to the Kochbuch.
+  Kochbuch.". Under the meals stands at most one card, never two: "Als
+  Fassung merken?" (next) goes first; without it the photo question of the
+  recipe stands, once, when the recipe has no photo of the cook's own. "Jetzt essen" opens the page
+  of the first meal in the Vorrat, which does not ask again, and "Zum
+  Kochbuch" goes back to the Kochbuch.
 - When a cooked recipe differed from what the cooking started with (other
   portions, swapped, removed, or added ingredients, or amounts more than 10 %
   off), the end screen has the card "Als Fassung merken?" under the meals. It
@@ -2172,7 +2256,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   in a suggested recipe. The list belongs to the user and follows them to
   every device; each entry can be removed with its chip. "Rezept
   vorschlagen" waits until the list is loaded.
-- The recipe, with kcal, protein, carbohydrates and fat of each ingredient,
+- The recipe, with kcal, fat, carbohydrates and protein of each ingredient,
   comes from the server prompt template `recipe-idea-template`, which can
   change without an app release. The values of one portion are the sum of the
   ingredients divided by the portions. An answer that is not complete is a
@@ -2272,7 +2356,7 @@ and feature description docs. This is product-facing; architecture rules stay in
 - Names that come from recipes take the catalog name and merge into the
   entry on the list, so two recipes add up, and the entry shows under the
   chip of each recipe. The cooking mode, the open row of a prepared meal,
-  and the question after planning a recipe give the recipe's name; the
+  and the day-before reminder's question give the recipe's name; the
   action of a Vorrat item, the question "bald leer", the import and a "Regelmäßig kaufen"
   entry give none. The same cook run or meal row does not add a line
   twice.

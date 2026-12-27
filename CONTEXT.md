@@ -14,6 +14,16 @@ names are in parentheses.
   the Vorrat belongs to the household.
 - **Plan** (planned entry, `PlannedEntryRepository`): a `CalorieEntry` on a
   future day, stored apart from the diary. It takes no stock.
+- **Rezeptplan** (recipe plan): a Plan of one portion of a recipe, made in
+  the sheet "<Name> planen". It counts the recipe's values (last cooking, else
+  estimate "≈"), never Vorrat foods found by name. After a cooking it is
+  linked to a portion of the cooked meal ("Gekocht, im Vorrat"); only a
+  linked plan takes stock when it is ticked off.
+- **KI-Bild** (AI picture, `recipe_ai_pictures`): the picture the app makes
+  for a recipe without a picture. It costs money, so tries are counted and
+  limited. It is no photo: the card asks for the cook's own photo
+  (**Eigenes Foto**) while only an AI picture exists, and an own photo always
+  wins.
 - **Reservierung** (pending consumption, `PendingInventoryConsumption`):
   stock held back for an eat that is not saved yet. It is committed with the
   diary entry or released when the eat fails or is cancelled.
@@ -41,14 +51,21 @@ names are in parentheses.
   items that are used up or nearly empty. A tap puts one back on the list.
 - **Geht aus**: what the planned meals need and the Vorrat cannot cover, then
   Vorrat items that run out.
+- **Letztes Kochen** (last cooking, `recipe_last_cooks`): the record of what
+  the most recent cooking of a recipe or Fassung gave: values per portion,
+  date, and lines. The recipe page shows these values for the shown version.
+  Before the first cooking it shows an estimate, marked with "≈".
+- **Favorit** (favourite): a recipe the cook marked with the heart; it has a
+  card under "Favoriten" in the Kochbuch, for everyone in the household. The
+  stored field is `pinned`.
 - **Rezept** (recipe, `PreparedMeal` in the Kochbuch): what a dish needs and
   how it is cooked. Its name and photo hold for all its Fassungen.
 - **Original**: the recipe as it was imported or first written. A change to
   ingredients, amounts, portions, or steps never alters it.
 - **Fassung** (recipe version): a copy of a recipe with its own changes, kept
   under its own name beside the Original. It has its own nutrition.
-- **Wie letztes Mal** (last cooking): what the last cooking of a recipe put
-  into the pot, with its portions. It replaces itself with every cooking and
+- **Wie letztes Mal** (as last time): the version of a recipe made from what
+  its last cooking put into the pot, with its portions. It replaces itself with every cooking and
   is no Fassung until the user keeps it as one.
 - **Kochvorgang** (cooking, `CookRun`): one cooking from "Vorbereiten" to the
   end. What the cook changes in it holds for this cooking only.

@@ -83,8 +83,8 @@ counted line fails too.
 - NEVER add a `TextOverflow.ellipsis`. Names show in full and wrap; a number
   with its unit or a date stays whole (user, 2026-12-17, "A: ganz zeigen").
   The counts in the baseline only go down. A count goes up only with the
-  user's yes, noted beside it, such as the Vorlage name in the cookbook row
-  "Ohne Rezept" (3 lines, user 2026-12-19), and the names on the tiles and
+  user's yes, noted beside it, such as the Vorlage name on a Vorlage card in the
+  Kochbuch row (3 lines, criterion B30, user 2026-12-19), and the names on the tiles and
   rows of the shopping list, which break at syllables over at most two
   lines and cut the rest with "…" (user 2026-12-20, "schneide lange namen
   ab", K104).
@@ -103,8 +103,13 @@ Building blocks for the look (spec: `lib/core/theme/CRITERIA.md`):
   `RecipeLinePicture` for recipe lines) and watches the feature's icon
   controller (`ShoppingItemIconsController`, `InventoryItemIconsController`,
   `recipeLineIconsProvider`); without that watch nothing is asked. kcal of a
-  food, meal or day shows through `AppMacroLine` with E, K and F in the macro
-  colours on the numbers.
+  food, meal or day shows through `AppMacroLine` with F, K and E in the macro
+  colours on the numbers; `AppMacroLine` takes `kcal` null and then shows only
+  F, K and E. One exception: the diary's budget card and its preview in the
+  colour settings list protein, carbs, fat (diary K74, settings V1). In
+  the product search and the Kochbuch the kcal stand in a bar under the
+  picture beside that line (`AppKcalPicture`; its `fillsFrame`
+  constructor fills the full height of a card).
 - Words take their weight from the theme; NEVER set a local `FontWeight` for
   them. Numbers use `graphitNumberOn(base)`, `graphitRegularNumberOn(base)` or
   `graphitStrongNumberStyle` (tabular figures). Headings use
