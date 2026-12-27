@@ -2,6 +2,8 @@
 // own one per recipe and version (LK4 and LK8 show them; this reads them).
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:yamt/features/recipes/domain/newest_last_cook.dart';
+
 import 'last_cook_harness.dart';
 
 void main() {
@@ -38,7 +40,10 @@ void main() {
       ),
     );
 
-    final newest = await h.repository.watchNewestPerRecipe().first;
+    final newest = await h.repository
+        .watchAll()
+        .map(newestLastCookPerRecipe)
+        .first;
 
     expect(newest.keys, unorderedEquals(['linsensuppe', 'koshari']));
     expect(newest['linsensuppe']!.versionId, 'scharf-uuid');

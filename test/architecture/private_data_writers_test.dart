@@ -27,6 +27,7 @@ const _privateCollectionNames = <String>[
   'cook_runs',
   'recipe_last_cooks',
   'recipe_versions',
+  'recipe_ai_pictures',
 ];
 
 /// Files that encrypt what they write to the private collections.
@@ -40,7 +41,7 @@ const _allowedFiles = <String>{
   'lib/features/calories/data/calorie_product_cache_repository.dart',
   'lib/features/calories/data/calorie_settings_repository.dart',
   'lib/features/calories/data/planned_entry_repository.dart',
-  'lib/features/cookbook_new/data/recipe_version_repository.dart',
+  'lib/features/inventory/data/recipe_version_repository.dart',
   'lib/features/health/data/health_weight_sample_repository.dart',
   'lib/features/health/data/firestore_manual_health_weight_repository.dart',
   'lib/features/health/data/progress_photo_repository.dart',
@@ -54,6 +55,7 @@ const _allowedFiles = <String>{
   'lib/features/inventory/data/prepared_meal_template_store.dart',
   'lib/features/kitchen_utensils/data/kitchen_utensil_store.dart',
   'lib/features/recipes/data/cook_run_repository.dart',
+  'lib/features/recipes/data/recipe_ai_picture_repository.dart',
   'lib/features/recipes/data/recipe_last_cook_repository.dart',
   'lib/features/shoppinglist/data/shopping_list_repository.dart',
   'lib/features/shoppinglist/data/shopping_shelf_choice_repository.dart',

@@ -20,6 +20,7 @@ void main() {
       'cook_runs',
       'recipe_last_cooks',
       'recipe_versions',
+      'recipe_ai_pictures',
     ]);
   });
 

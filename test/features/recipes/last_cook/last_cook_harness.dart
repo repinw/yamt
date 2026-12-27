@@ -19,7 +19,6 @@
 //     RecipeLastCookRepository({required HouseholdDataScope? scope})
 //       Stream<List<RecipeLastCook>> watchAll()   (each document opened on
 //         its own, unreadable ones skipped and logged)
-//       Stream<Map<String, RecipeLastCook>> watchNewestPerRecipe()
 //       Future<RecipeLastCook?> own({recipeId, String? versionId})
 //       Future<void> save(RecipeLastCook)   (writes through firestore.batch(),
 //         commitBatchInBackground, one document per recipe and version)
@@ -47,6 +46,7 @@ import 'package:yamt/features/recipes/data/recipe_last_cook_repository.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
+import 'package:yamt/features/recipes/domain/newest_last_cook.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
@@ -318,8 +318,10 @@ class LastCookHarness {
       repository.watchAll().first.timeout(const Duration(seconds: 5));
 
   /// The last cooking of [recipeId] (newest), or null.
-  Future<RecipeLastCook?> newest(String recipeId) async =>
-      (await repository.watchNewestPerRecipe().first)[recipeId];
+  Future<RecipeLastCook?> newest(String recipeId) async => (await repository
+      .watchAll()
+      .map(newestLastCookPerRecipe)
+      .first)[recipeId];
 
   /// The own last cooking of [recipeId] and [versionId] (null = original).
   Future<RecipeLastCook?> own(String recipeId, [String? versionId]) =>
