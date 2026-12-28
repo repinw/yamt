@@ -1278,5 +1278,8 @@ class _RecordingReminderPlanService implements PreparedMealReminderPlanService {
   final mealIds = <String>[];
 
   @override
-  Future<void> refresh(String mealId) async => mealIds.add(mealId);
+  Future<void> refresh(
+    PreparedMeal meal, {
+    required PreparedMeal previous,
+  }) async => mealIds.add(meal.id);
 }
