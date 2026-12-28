@@ -12,10 +12,16 @@ import 'package:flutter_test/flutter_test.dart';
 /// the inset themselves.
 ///
 /// The test view reports this inset instead of the real one, so the text
-/// fields keep their real connection to the input method.
+/// fields keep their real connection to the input method. The bottom padding
+/// is pinned too: the engine derives it as the view padding minus the inset,
+/// so with a navigation bar it would change whenever the real keyboard opens
+/// and move every `SafeArea`. The padding is set to the view padding, which is
+/// what it is with a closed keyboard.
 void pinSoftKeyboardClosed(WidgetTester tester) {
   tester.view.viewInsets = FakeViewPadding.zero;
+  tester.view.padding = tester.view.viewPadding;
   addTearDown(tester.view.resetViewInsets);
+  addTearDown(tester.view.resetPadding);
 }
 
 /// `testWidgets` for a flow test: runs [callback] with
