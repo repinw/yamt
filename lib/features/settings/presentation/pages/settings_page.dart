@@ -22,6 +22,7 @@ import 'package:yamt/features/settings/presentation/pages/settings_page_keys.dar
 import 'package:yamt/features/settings/presentation/widgets/settings_appearance_section.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_health_connect_tile/settings_health_connect_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_home_widget_tile/settings_home_widget_tile.dart';
+import 'package:yamt/features/settings/presentation/widgets/settings_item_icon_requests_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_macro_goals_sheet/settings_macro_goals_sheet.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_plan_shortage_reminder_tile/settings_plan_shortage_reminder_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_profile_card/settings_profile_card.dart';
@@ -75,7 +76,10 @@ class SettingsPage extends ConsumerWidget {
                         SettingsSection(
                           key: SettingsPageKeys.personalizationSection,
                           title: l10n.settingsPersonalizationSection,
-                          children: const [SettingsRestToStockQuestionTile()],
+                          children: const [
+                            SettingsRestToStockQuestionTile(),
+                            SettingsItemIconRequestsTile(),
+                          ],
                         ),
                         SettingsSection(
                           title: l10n.settingsAppSectionTitle,

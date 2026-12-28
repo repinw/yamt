@@ -15,7 +15,8 @@ part of 'item_icons.dart';
 /// picture. Names are collected and sent in the background, each once per app
 /// run, at most fifty per request. A name answered "later" and one of a failed
 /// request are not asked again before the next app start. The user sees
-/// nothing of a failure, and no name is logged.
+/// nothing of a failure, and no name is logged. While [allowAsking] says no,
+/// no name is collected or sent.
 ///
 /// It also holds the own choices of [useChoices], which show before every
 /// other icon; a name with a choice is not asked.
@@ -30,7 +31,8 @@ final itemIconsProvider = ItemIconsProvider._();
 /// picture. Names are collected and sent in the background, each once per app
 /// run, at most fifty per request. A name answered "later" and one of a failed
 /// request are not asked again before the next app start. The user sees
-/// nothing of a failure, and no name is logged.
+/// nothing of a failure, and no name is logged. While [allowAsking] says no,
+/// no name is collected or sent.
 ///
 /// It also holds the own choices of [useChoices], which show before every
 /// other icon; a name with a choice is not asked.
@@ -43,7 +45,8 @@ final class ItemIconsProvider
   /// picture. Names are collected and sent in the background, each once per app
   /// run, at most fifty per request. A name answered "later" and one of a failed
   /// request are not asked again before the next app start. The user sees
-  /// nothing of a failure, and no name is logged.
+  /// nothing of a failure, and no name is logged. While [allowAsking] says no,
+  /// no name is collected or sent.
   ///
   /// It also holds the own choices of [useChoices], which show before every
   /// other icon; a name with a choice is not asked.
@@ -74,7 +77,7 @@ final class ItemIconsProvider
   }
 }
 
-String _$itemIconsHash() => r'e893288a65bd484f5ab1e59adcbdbfb75503b08e';
+String _$itemIconsHash() => r'e90cfa76d1448de493c1bbd8a6a9fdd6f73914e5';
 
 /// The one place that knows the drawn icons of foods and asks the server for
 /// them (#967).
@@ -83,7 +86,8 @@ String _$itemIconsHash() => r'e893288a65bd484f5ab1e59adcbdbfb75503b08e';
 /// picture. Names are collected and sent in the background, each once per app
 /// run, at most fifty per request. A name answered "later" and one of a failed
 /// request are not asked again before the next app start. The user sees
-/// nothing of a failure, and no name is logged.
+/// nothing of a failure, and no name is logged. While [allowAsking] says no,
+/// no name is collected or sent.
 ///
 /// It also holds the own choices of [useChoices], which show before every
 /// other icon; a name with a choice is not asked.

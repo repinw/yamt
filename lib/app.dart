@@ -45,6 +45,7 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/scanner/presentation/shared/shared_receipt_listener.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_analysis_bar.dart';
+import 'package:yamt/features/settings/presentation/controllers/item_icon_requests_controller.dart';
 import 'package:yamt/features/whats_new/presentation/widgets/whats_new_listener.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -59,6 +60,7 @@ class YAMT extends ConsumerStatefulWidget {
 
 class _YAMTState extends ConsumerState<YAMT> {
   ProviderSubscription<ItemIconChoiceRepository>? _iconChoicesSubscription;
+  ProviderSubscription<bool?>? _iconRequestsSubscription;
   ProviderSubscription<AsyncValue<List<InventoryItem>>>?
   _inventoryWarmupSubscription;
   ProviderSubscription<void>? _inventoryWriterWarmupSubscription;
@@ -82,6 +84,15 @@ class _YAMTState extends ConsumerState<YAMT> {
       itemIconChoiceRepositoryProvider,
       (_, repository) =>
           ref.read(itemIconsProvider.notifier).useChoices(repository),
+      fireImmediately: true,
+    );
+    // Before the warmup too: no name leaves the phone unless the account's
+    // choice reads as on. It is null until then, also for another account.
+    _iconRequestsSubscription ??= ref.listenManual<bool?>(
+      itemIconRequestsControllerProvider,
+      (_, enabled) => ref
+          .read(itemIconsProvider.notifier)
+          .allowAsking(allowed: enabled ?? false),
       fireImmediately: true,
     );
     _startInventoryWarmup();
@@ -108,6 +119,7 @@ class _YAMTState extends ConsumerState<YAMT> {
   @override
   void dispose() {
     _iconChoicesSubscription?.close();
+    _iconRequestsSubscription?.close();
     _inventoryWarmupSubscription?.close();
     _inventoryWriterWarmupSubscription?.close();
     _preparedMealsWarmupSubscription?.close();

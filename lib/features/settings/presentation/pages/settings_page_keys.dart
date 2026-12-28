@@ -61,6 +61,11 @@ abstract final class SettingsPageKeys {
     'settings-rest-to-stock-question-tile',
   );
 
+  /// Row turning the icon requests for items without a picture on or off.
+  static const itemIconRequestsTile = ValueKey<String>(
+    'settings-item-icon-requests-tile',
+  );
+
   /// Day-before reminder time row.
   static const planShortageReminderTimeTile = ValueKey<String>(
     'settings-plan-shortage-reminder-time-tile',
