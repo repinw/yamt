@@ -298,6 +298,9 @@ And: the page starts with the lines, amounts, and steps of the Fassung that
 is chosen on the recipe page (F5), not always those of the Original.
 And: leaving the page with changes asks as today (diary RA6).
 Must not: "Rezept speichern", "Scannen", or "Einfügen" on this page.
+Changed 2026-12-28 (#1021, R18): a line's row is the shared row of core
+widgets ZR1; its amount stands at the right of the food, underlined, and
+still opens what the amount button opens; the kcal bar and F KH E come in.
 
 ### E2 – The fields are fields without a tap first
 Source: decision 2026-11-25 (today the fields are so hidden that one does
@@ -392,6 +395,13 @@ Vorrat gewählt"); user 2026-12-23 ("Hab ich" keeps the line's name,
 choice 2026-12-23 ("da" becomes "bereit"; "Im Rezept 500 g" at every row
 with a changed amount), user may object. The old remark "the state texts of
 answered lines stay as they are" is gone.
+Changed 2026-12-28 (#1021, user's choice "A." on the board "Gemeinsame
+Zutatenansicht"; R14): each row is the shared row of core widgets ZR1:
+the food left, the amount right (bold), the kcal bar under the symbol or
+photo, F KH E under the food, the state word under the amount, "statt …"
+and "Im Rezept …" under the macros. "the amount in bold, and the food" no
+longer means the amount first; the column "Row shows" reads accordingly
+("Süßkartoffeln" … "1 kg", "statt Kartoffeln" below).
 
 ### R7 – The Rezeptidee window shows no check by name
 Source: user decision 2026-12-04 (Lücke 5: the check in the Rezeptidee
@@ -3316,6 +3326,7 @@ Given: the recipe page, "Nährwerte je Zutat" opened.
 Then: the columns after "kcal" read "F", "KH", "E" from left to right
 (English "F", "C", "P"), and each ingredient's fat, carbs and protein stand
 under their own letter.
+Note 2026-12-28: holds only while R16 keeps "Nährwerte je Zutat".
 
 ## Look findings of the phone test "Kochen und Fertig" (#1028, 2026-12-24)
 
@@ -3390,7 +3401,8 @@ the list: "Leiste: pro Portion", "Geschätzt: „≈“ in der Leiste"). Place 2
 since #1043 a Vorlage is a row or card with the bar of B25, and the update
 of 2026-12-28 gives it the comparison bar as place 23. Place 26 no longer
 exists. Places 24, 27 and 30 stay without a bar. Places 28 and 29 (the
-ingredient rows) are not covered here. **Proposal 2026-12-28** = this
+ingredient rows) are not covered here (changed 2026-12-28: they are R14 to
+R19). **Proposal 2026-12-28** = this
 criteria run; the user may object.
 
 ### B53 – Rows and cards show the comparison bar "pro Portion"
@@ -3598,3 +3610,142 @@ recipe; ZS3 for an old one.
 "Wir konnten die Nährwerte noch nicht schätzen." (F17); an old recipe
 keeps its old number (ZS3). Nothing reads 0.
 Must not: a part of an answer used; a missing value counted as 0.
+
+## Die gemeinsame Zutatenzeile im Kochbuch (#1021, 2026-12-28)
+
+Sources as named in `lib/core/widgets/CRITERIA.md`, section "Eine
+Zutatenzeile für alle Seiten" (**Zutatenansicht 2026-12-28**, **Pfeil
+2026-12-28**, **Session 2026-12-28**, **Proposal 2026-12-28**), and
+**Stellen 2026-12-26** (place 28: a line with an assigned food, the amount
+bar for its amount; place 29: a line without one, the amount bar from the
+AI estimate with "≈", none without an AI value, the same on the edit page;
+user: "bei 29 wenn die ki schon aufgelöst hat mit ungefähren werten
+versehen mit tilde"). The row itself is core widgets ZR1 to ZR8; these
+criteria say what each page of the Kochbuch puts in it. Example: the recipe
+"Hack-Spitzkohl-Pfanne mit Reis" with the line values of the section above.
+
+### R14 – The rows of the recipe page are the shared row with the values of their line
+Source: Zutatenansicht 2026-12-28 (board A, columns "Rezept" and "Rezept
+beim Kochen"); Stellen 2026-12-26, places 28 and 29; ZS1, ZS2; R1 (states,
+second lines, pictures); R2 (arrow and taps, unchanged); the rows after a
+cooking ended (F7): proposal 2026-12-28, user may object.
+Given: the recipe page of the example, Original for 4 portions, its
+estimate with line values.
+Then: every ingredient row is the shared row (core widgets ZR1): its
+picture as R1 says with the amount bar, the food left, the amount right,
+F KH E of the line under the food. The values are the line's part of the
+estimate for the amount the row shows; while a cooking runs, the line's
+part of this cooking (kochmodus *Values of a row*, ZS2).
+| State                                                     | Row                                   | Bar            | F KH E               | Under the amount | Arrow |
+| --------------------------------------------------------- | ------------------------------------- | -------------- | -------------------- | ---------------- | ----- |
+| no cooking runs                                           | "Rinderhack" … "500 g"                | "≈ 1.250 kcal" | F 100 · KH 0 · E 86  | none             | no (R2) |
+| no cooking runs                                           | "Paprikapulver" … "2 TL"              | "≈ 18 kcal"    | F 1 · KH 2 · E 1     | none             | no    |
+| a cooking runs for 6 portions (F16), the line open        | "Rinderhack" … "750 g"                | "≈ 1.875 kcal" | F 150 · KH 0 · E 129 | "offen"          | yes   |
+| the last cooking of this Fassung shows its values (F7)    | as "no cooking runs": the estimate per line | "≈ 1.250 kcal" | F 100 · KH 0 · E 86 | none        | no    |
+| a cooking runs, the line open                             | "Rinderhack" … "500 g"                | "≈ 1.250 kcal" | F 100 · KH 0 · E 86  | "offen"          | yes   |
+| a cooking runs, Spitzkohl swapped to Vorrat "Chinakohl"   | "Chinakohl" … "800 g", "statt Spitzkohl" | "96 kcal"   | F 2 · KH 12 · E 8    | "bereit"         | yes   |
+| a cooking runs, the line "Kaufen"                         | "Spitzkohl" … "800 g"                 | "≈ 200 kcal"   | F 2 · KH 32 · E 12   | "im Einkauf"     | yes   |
+| a cooking runs, Kümmel "Weglassen"                        | struck through (ZR5)                  | none           | none                 | "weggelassen"    | yes   |
+| a cooking runs, Paprikapulver "Nicht wiegen", food came   | "Paprikapulver" … "≈ 6 g"             | "≈ 22 kcal"    | F 1 · KH 2 · E 1     | "nicht gewogen"  | yes   |
+And: what a tap does stays as R2 says.
+And: the list's head reads "Zutaten" with "für 4 Portionen" at its right
+(board A: "für 2 Portionen" for a recipe of 2), so the kcal of a row read
+as the whole line for these portions; while a cooking runs for 6, "für 6
+Portionen".
+And, after a cooking ended (row "the last cooking"): the strip of R3 shows
+that cooking's values while the rows show the estimate per line, so the
+rows need not add up to the strip (proposal 2026-12-28, user may object).
+Must not: a row value that is not the line's part (e.g. one portion's
+share); "≈" on a row with a food the cook chose and exact values.
+
+### R15 – A recipe without values per line shows its rows without bar and macros
+Source: Stellen 2026-12-26 (no bar without an AI value); ZS3 (the old
+estimate is asked again when the page opens); core widgets ZR4.
+Given: the example estimated before this change (only "≈ 675 kcal" for one
+portion, no line values, R3, ZS3).
+| Situation                                       | Rows                                                          |
+| ----------------------------------------------- | ------------------------------------------------------------- |
+| I open the page, the new estimate not there yet | every row without bar and without F KH E; picture, food, amount as ZR4 |
+| the answer of ZS3 comes while the page is open  | every row gets its bar and F KH E (R14); nothing below moves (R5) |
+| the answer fails (ZS3, ZS5)                     | the rows stay without bar and macros                           |
+| no estimate at all (F17: "Wir konnten die Nährwerte noch nicht schätzen.") | without bar and macros               |
+| the estimate of a just saved Fassung runs (R5)  | without bar and macros until it comes                         |
+| a cooking runs, one line answered with a Vorrat food, the others open | that line with its food's exact values; the others without |
+Must not: a row's value made up from the portion's value (675 split by
+line); "0 kcal" on a row.
+
+### R16 – "Nährwerte je Zutat": not decided
+Source: question to the user 2026-12-28 (coordinator): whether the table
+with values per line on the recipe page goes, now that every row shows its
+values (R14).
+Until the user answers, "Nährwerte je Zutat" stays as it is today (R12). This criterion alone holds the answer: if the
+table goes, this criterion says so and R12 ends with it.
+
+### R17 – The Rezeptidee shows its ingredients as shared rows with "≈"
+Source: Zutatenansicht 2026-12-28 (board "Weitere", column "Rezeptidee der
+KI": "für 2 Portionen", "Spaghetti" "200 g" "≈ 706 kcal", "Blattspinat"
+"200 g" "≈ 46 kcal", "Parmesan" "30 g" "≈ 119 kcal"; note "Heute ohne
+Bilder"); ZS source line ("as for a Rezeptidee": the idea has values per
+line); R7; I1 (pictures); the tap that opens nothing: proposal 2026-12-28,
+following today, user may object.
+Given: the Rezeptidee window shows an idea for 2 portions with the lines
+"200 g Spaghetti", "200 g Blattspinat", "30 g Parmesan".
+Then: each line is the shared row (core widgets ZR1): its drawn icon, else
+its letter (I1), with the amount bar of its estimated values with "≈", the
+food left, the amount right, F KH E below.
+| Line              | Bar           | Line 1                    |
+| ----------------- | ------------- | ------------------------- |
+| 200 g Spaghetti   | "≈ 706 kcal"  | "Spaghetti" … "200 g"     |
+| 200 g Blattspinat | "≈ 46 kcal"   | "Blattspinat" … "200 g"   |
+| 30 g Parmesan     | "≈ 119 kcal"  | "Parmesan" … "30 g"       |
+| a line the idea gives no value for | none (ZR4) | its food … its amount |
+And: no row has an arrow; a tap on a row opens nothing.
+And: R7 holds: no check, "da" or "fehlt".
+Must not: a row without a picture.
+
+### R18 – The edit page shows the shared row with its own buttons
+Source: Stellen 2026-12-26, place 29 ("the same when editing the
+recipe"); Zutatenansicht 2026-12-28 ("auf allen Seiten mit Zutaten"; board
+"Weitere": an amount that opens a field is underlined); Session 2026-12-28
+(an underlined amount needs no arrow); E1; Z7 for the values after a
+change; where the buttons stand: proposal 2026-12-28, user may object.
+Given: the edit page of E1 for the example.
+Then: every line is the shared row (core widgets ZR1): its picture (I1)
+with the amount bar of the line's estimated values with "≈", the food left,
+the amount right and underlined, F KH E below; the buttons "Austauschen"
+and "Entfernen" of E1 stay in the row. A tap on the amount opens what the
+amount button opens today. No arrow.
+| On this page                                              | Bar and F KH E                                     |
+| --------------------------------------------------------- | -------------------------------------------------- |
+| "500 g Rinderhack", unchanged                             | "≈ 1.250 kcal", F 100 · KH 0 · E 86                |
+| its amount changed to 250 g, not saved yet                | the values Z7 would give on saving: "≈ 625 kcal", F 50 · KH 0 · E 43 |
+| "800 g Spitzkohl" swapped for "Chinakohl", not saved yet   | none until saved and estimated (Z7 asks the AI)    |
+| a line added, not saved yet                               | none until saved and estimated                     |
+| the Fassung's estimate has no line values (ZS3)           | none (R15)                                         |
+Must not: an arrow; the amount before the food.
+Phone only: whether name, amount and two buttons fit on a 320 wide phone
+at text size 2.0 (ZR7 holds).
+
+### R19 – The "Gekocht" page shows the meal's ingredients as shared rows
+Source: Zutatenansicht 2026-12-28 (board "Weitere", column "Kombiniert (in
+den Vorrat legen)": "Linsen-Dal" "500 g" "490 kcal", "Basmatireis" "100 g"
+"350 kcal"; note "Heute einfache Zeilen ohne Bild"); inventory K134 (the
+pictures and values of a meal's ingredient); what a tap does: as today.
+Given: the "Gekocht" page (G1) of a meal from "Linsen-Dal" 500 g (98 kcal,
+F 3,2, KH 11,8, E 5,2 per 100 g) and "Basmatireis" 100 g (350 kcal, F 1,
+KH 78, E 7 per 100 g).
+Then: under its name each ingredient is the shared row (core widgets ZR1):
+its picture (photo, else drawn icon, else letter, as inventory K133), the
+amount bar of what the meal holds of it, the food left, the amount right,
+F KH E below.
+| Ingredient          | Bar          | Line 1                     | F KH E                |
+| ------------------- | ------------ | -------------------------- | --------------------- |
+| Linsen-Dal 500 g    | "490 kcal"   | "Linsen-Dal" … "500 g"     | F 16 · KH 59 · E 26   |
+| Basmatireis 100 g   | "350 kcal"   | "Basmatireis" … "100 g"    | F 1 · KH 78 · E 7     |
+| an ingredient without kcal | none (ZR4) | its food … its amount  | its known values      |
+And: the open rows with "Füllen", folding the list and what a tap does stay
+as today. No arrow.
+Must not: a line of text without a picture; kcal right of the amount.
+
+Changed criteria of this section: R1, R12, the note of B53 and B54 on
+places 28 and 29 (dated notes there).

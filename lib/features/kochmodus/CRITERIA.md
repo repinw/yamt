@@ -703,6 +703,11 @@ texts "560 g da" (P14), "Aus dem Vorrat. 500 g da." (K18) and those of K20
 stay.
 A tap on a row: an open row brings its line onto the card; an answered row
 opens the sheet of P8. The rows here show no arrow (board 3A).
+Changed 2026-12-28 (#1021, Session 2026-12-28 after the user's "Pfeil"
+answer, user may object; P48): answered rows show the arrow, open rows
+none. The row is the shared row of core widgets ZR1: the name left, the
+amount right, the state under the amount, the second line under the
+macros; "show the amount, the name" no longer means the amount first.
 Note: board 3A shows "Im Rezept 500 g" here and board 4A "Im Rezept 500 g,
 geändert auf 400 g" on "Alles bereit" (P7). Each page follows its board.
 Must not: "da" as the state of a row.
@@ -778,6 +783,11 @@ line in muted text, and an arrow at the right; no state word at the right.
 | 2 TL Paprikapulver, "Nicht wiegen"                        | "2 TL Paprikapulver" | "nicht gewogen" (P43; was "zählt nicht mit") |
 | 1 TL Kümmel, "Weglassen"                                  | "1 TL Kümmel", struck through and muted | "weggelassen"         |
 A changed amount names the recipe's amount and wins over the stock line.
+Changed 2026-12-28 (#1021, Zutatenansicht 2026-12-28; P49): the row is the
+shared row of core widgets ZR1, so the amount stands at the right of line
+1, not in bold before the name ("Rinderhack" … "400 g" for the column
+"Row" "400 g Rinderhack"); the second line stands under the macros; the
+arrow and the taps stay.
 Phone only: whether the tap on a row is found (user 2026-12-23: watch it at
 the phone test; on 2026-12-05 it was not found).
 Must not: an "Austauschen" or "Doch nehmen" button on a row (board 4B).
@@ -3290,7 +3300,7 @@ K74 (Look): In "Welches nimmst du?" the hint of the empty field reads "Suchen" a
 
 K75 (Look): On "Was kommt dazu?" the button "Hinzufügen" is off while the field holds no text (also only spaces), and on as soon as it holds some. Source: phone test 2026-12-25 (the button looked active while the field was empty).
 
-K76 (Look): On "Fertig gekocht" a line whose amount is only suggested says "≈" before it ("≈ 3 g Salz"), as its row on "Vorbereiten" does, also while there is no estimate of its values and when it is left out. Source: phone test 2026-12-25 ("Salz 3 g" without "≈").
+K76 (Look): On "Fertig gekocht" a line whose amount is only suggested says "≈" before it ("≈ 3 g Salz"), as its row on "Vorbereiten" does, also while there is no estimate of its values and when it is left out. Source: phone test 2026-12-25 ("Salz 3 g" without "≈"). Changed 2026-12-28 (#1021, P50): the row is the shared row, so it reads "Salz" with "≈ 3 g" at the right; the "≈" before the amount stays.
 
 K77 (Look): On the end screen "≈" stands before the kcal of one portion or piece ("4 Portionen · je ≈ 488 kcal") under the same condition as in the table of "Fertig gekocht" (K72): also when a weight is only guessed, and also when the cooking used the food up. Values that are not estimated carry none. With two or more pots the "≈" is decided per pot, from that pot's own lines (review 2026-12-26). Source: phone test 2026-12-25; coordinator 2026-12-25, user may object.
 
@@ -3674,3 +3684,116 @@ Must not:
   counts there);
 - a kcal bar on the ingredients while cooking, weighing, or changing during
   the cooking (a second number beside the weight is easily mistaken).
+Note 2026-12-28: the rows of "Alle Zutaten" on "Vorbereiten" and "Alles
+bereit" (place 32) and the rows of "Fertig gekocht" (place 36) are not
+places 33 to 35; they take the shared ingredient row (P48 to P50).
+
+## Die gemeinsame Zutatenzeile (#1021, 2026-12-28)
+
+Sources as named in `lib/core/widgets/CRITERIA.md`, section "Eine
+Zutatenzeile für alle Seiten" (**Zutatenansicht 2026-12-28**, **Pfeil
+2026-12-28**, **Session 2026-12-28**, **Proposal 2026-12-28**), and
+**Stellen 2026-12-26** (places 32 and 36: the amount bar; an assigned line
+exact, an open one with "≈" when the AI estimated it). The row itself is
+core widgets ZR1 to ZR8; these criteria say what each page puts in it.
+
+Common example: a cooking of "Hack-Spitzkohl-Pfanne mit Reis" for 4
+portions, with the line values of cookbook_new ZS1 (test data).
+
+*Values of a row* (P48 to P50): a row shows the part its line adds to the
+values of this cooking, the same part the strip of cookbook_new R3 counts
+for it (cookbook_new ZS2), for the amount the row shows:
+| Line in this cooking                                              | Bar               | F KH E                 | Amount     |
+| ----------------------------------------------------------------- | ----------------- | ---------------------- | ---------- |
+| "500 g Rinderhack", open                                          | "≈ 1.250 kcal"    | F 100 · KH 0 · E 86    | "500 g"    |
+| "500 g Rinderhack", open, cooked for 6 portions (750 g)           | "≈ 1.875 kcal"    | F 150 · KH 0 · E 129   | "750 g"    |
+| "800 g Spitzkohl", "Kaufen"                                       | "≈ 200 kcal"      | F 2 · KH 32 · E 12     | "800 g"    |
+| "800 g Spitzkohl", swapped to my Vorrat "Chinakohl" (12 kcal, F 0,25, KH 1,5, E 1 per 100 g) | "96 kcal" | F 2 · KH 12 · E 8 | "800 g" |
+| "50 g Sahne" added, I take Vorrat "Sahne" (288 kcal, F 30, KH 2, E 2 per 100 g) | "144 kcal" | F 15 · KH 1 · E 1 | "50 g" |
+| "50 g Sahne" added, still open (no estimate for it)               | none (ZR4)        | none                   | "50 g"     |
+| "2 TL Paprikapulver", "Nicht wiegen", its food came (6 g, 22 kcal, F 1, KH 2, E 1) | "≈ 22 kcal" | F 1 · KH 2 · E 1 | "≈ 6 g" |
+| "2 TL Paprikapulver", "Nicht wiegen", its food not there yet       | none (ZR4)        | none                   | "2 TL"     |
+| "1 TL Kümmel", "Weglassen"                                        | struck through as ZR5 | none               | "1 TL"     |
+| any line, the cooking started from an estimate without line values (cookbook_new ZS2, ZS3 not done): open | none (ZR4) | none | its amount |
+| the same, the line answered with a Vorrat food                    | that food's values, exact | its values      | its amount |
+A Vorrat food whose own values carry "≈" where its Vorrat row shows them
+(core widgets L15) gives "≈" here too. The app never chooses a Vorrat food
+for a line (hard rule); a row only shows what the cook chose.
+Source for this table: Stellen 2026-12-26; cookbook_new ZS1, ZS2; core
+widgets ZR3, ZR4, ZR5; the row "Nicht wiegen" with "≈ 6 g": board A
+("Butter", "≈ 20 g", "nicht gewogen"; P43); the rows for 6 portions and
+the Vorrat food with "≈": proposal 2026-12-28, user may object.
+
+### P48 – "Vorbereiten": the shared row, an arrow only on answered rows
+Source: Zutatenansicht 2026-12-28 (board A, column "Vorbereiten": answered
+rows with a check on the picture and an arrow; the open row "Olivenöl"
+without one); Session 2026-12-28 (answered rows open the sheet of P8 and
+get the arrow; open rows only bring their line onto the card and get
+none); Stellen 2026-12-26, place 32; P4 (states, second line, taps).
+Given: the common example on "Vorbereiten".
+Then: every row under "Alle Zutaten" is the shared row (core widgets ZR1),
+with the values of *Values of a row*, the state of P4 under the amount and
+the second line of P4 under the macros.
+| Line                                         | Under the amount | Under the macros   | Arrow | A tap                       |
+| -------------------------------------------- | ---------------- | ------------------ | ----- | --------------------------- |
+| 500 g Rinderhack, picked, changed to 400 g   | "bereit"         | "Im Rezept 500 g"  | yes   | the sheet of P8             |
+| 800 g Spitzkohl, swapped to Chinakohl        | "bereit"         | "statt Spitzkohl"  | yes   | the sheet of P8             |
+| 2 TL Paprikapulver, "Nicht wiegen"           | "nicht gewogen"  | none               | yes   | the sheet of P8             |
+| 800 g Spitzkohl, answered "Kaufen"           | "im Einkauf" (board A) | none         | yes   | the sheet of P8             |
+| 1 TL Kümmel, "Weglassen"                     | "weggelassen", the row as ZR5 | none  | yes   | the sheet of P8             |
+| 1 Zwiebel, open                              | "offen"          | none               | no    | its line comes onto the card |
+And: the picture of a row answered with "Hab ich", "Austauschen" or "Nicht
+wiegen" carries a check on its top right corner in the accent colour, as
+board A draws it; board A draws no mark on "im Einkauf" and "offen", and
+this criterion fixes none for "weggelassen".
+Not decided: board A draws the state "da" and the head "Alle Zutaten" with
+"3 von 5 bereit", while P3 and P4 (2026-12-23) say "bereit" and "Noch 3
+offen" under the bar; see the question of 2026-12-28. Until it is answered,
+P3 and P4 hold.
+Must not: an arrow on an open row.
+Phone only: whether the arrow on answered rows is found and understood.
+
+### P49 – "Alles bereit": the shared row with the second line of P7
+Source: Zutatenansicht 2026-12-28; Pfeil 2026-12-28 ("Alles bereit" as
+today: an arrow on every row); P7, P8; Stellen 2026-12-26, place 32.
+Given: the common example on "Alles bereit".
+Then: every row is the shared row (core widgets ZR1) with the values of
+*Values of a row*; the second line of P7 stands under the macros; there is
+no state word under the amount (P7); every row has the arrow, and a tap
+opens the sheet of P8, as today.
+| Line and what happened                            | Line 1                        | Under the macros                       |
+| ------------------------------------------------- | ----------------------------- | -------------------------------------- |
+| 500 g Rinderhack, picked, changed to 400 g        | "Rinderhack" … "400 g"        | "Im Rezept 500 g, geändert auf 400 g"  |
+| 800 g Spitzkohl, swapped to Chinakohl             | "Chinakohl" … "800 g"         | "statt Spitzkohl"                      |
+| 200 g Möhren, picked "Möhren"                     | "Möhren" … "200 g"            | "von 1.000 g" (P10)                    |
+| 1 TL Kümmel, "Weglassen"                          | struck through as ZR5         | "weggelassen" stays the second line (P7) |
+Must not: a row without the arrow; a state word at the right.
+
+### P50 – "Fertig gekocht": the shared row; pencil, x and pot chip stay
+Source: Zutatenansicht 2026-12-28 (board "Weitere", column "Fertig gekocht":
+"Stift und x bleiben"; "Rispentomaten" "420 g" with "Im Rezept 400 g";
+"Butter" "≈ 20 g" with "≈ 148 kcal"); Stellen 2026-12-26, place 36 (the
+amount bar with the used amount); K76 ("≈" before a suggested amount); the
+pot chip: proposal 2026-12-28 (board "Weitere" draws one pot), user may
+object.
+Given: the cooking ended its steps and "Fertig gekocht" shows its lines.
+Then: every line is the shared row (core widgets ZR1): the name left, what
+this cooking used at the right, the values of that used amount in the bar
+and in F KH E (*Values of a row*), and at the right end the pencil and the
+x as today. No arrow (ZR6). With two pots or more the chip of the line's
+pot stays under the row, and a tap on it moves the line as today.
+| Line                                                   | Bar           | Line 1                       | Under the macros   |
+| ------------------------------------------------------ | ------------- | ---------------------------- | ------------------ |
+| "4 Eier", picked, 4 used                               | its kcal, exact | "Eier" … "4"               | none               |
+| "400 g Rispentomaten", picked, 420 g used              | its kcal for 420 g, exact | "Rispentomaten" … "420 g" | "Im Rezept 400 g" |
+| "20 g Butter", "Nicht wiegen", its food came           | "≈ 148 kcal"  | "Butter" … "≈ 20 g"          | none               |
+| "3 g Salz", suggested amount, no estimate yet           | none (ZR4)    | "Salz" … "≈ 3 g" (K76)       | none               |
+| a line weggelassen                                     | as ZR5        | struck through               | none               |
+| a line that holds the step back ("Nährwerte fehlen", "Gewicht fehlt") | none (ZR4) | its name … its amount | the text that holds it back, as today |
+And: what the pencil, the x, "Rückgängig" and the pot chip do stays as
+today.
+Must not: an arrow on these rows; a bar on a row whose values are not
+known.
+Phone only: how the rows with pencil, x and chip fit on a small phone.
+
+Changed criteria of this section: P4 and P7 (dated notes there).
