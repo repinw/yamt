@@ -1,6 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/features/activity/presentation/widgets/'
@@ -12,8 +12,9 @@ import 'package:yamt/features/diary/presentation/diary_calendar_controller.dart'
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_weekly_checkin_section/diary_weekly_checkin_section.dart';
 
-/// Renders the weekly check-in and today's missing-weight prompt below the
-/// daily balance card. Future days show neither: they are plans.
+/// Renders the weekly check-in and today's missing-weight prompt above the
+/// tiles, and the gap to the first tile. Each card brings its own gap above.
+/// Future days show neither card: they are plans.
 ///
 /// The weight prompt stays hidden while the check-in hint offers its own
 /// missing-weight action, so the diary never asks for a weight twice.
@@ -79,7 +80,7 @@ class DiaryPageHeader extends ConsumerWidget {
               ),
             if (showWeightPrompt)
               DiaryWeightMissingPromptSection(day: selectedDay),
-            const SizedBox(height: AppSpacing.xl),
+            const SizedBox(height: AppDashboard.gap),
           ],
         ),
       ),

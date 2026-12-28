@@ -5,6 +5,11 @@ abstract final class AppDashboard {
   /// Gap between two cells.
   static const double gap = 8;
 
+  /// Room above the first tile in edit mode, on top of the [gap] under the
+  /// page header: the hint line stands in both, and the frame and the resize
+  /// corners of the first tile reach into them.
+  static const double editTopRoom = 20;
+
   /// Inner padding of a framed tile.
   static const double tilePadding = 12;
 

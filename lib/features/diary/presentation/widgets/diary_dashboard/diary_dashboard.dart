@@ -14,7 +14,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_d
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_add_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_catalog.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_edit_button.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_edit_hint.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_edit_room.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_gestures.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_grid_block.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
@@ -193,7 +193,7 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
       if (next.tiles.every((t) => t.id != _selection.id)) _selection.clear();
     });
 
-    return LayoutBuilder(
+    final board = LayoutBuilder(
       key: DiaryDashboardKeys.dashboard,
       builder: (context, constraints) {
         final metrics = DiaryDashboardMetrics.of(
@@ -266,13 +266,6 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
                 ],
               ),
             ),
-            if (editing && !hintSeen)
-              const Positioned(
-                left: 0,
-                right: 0,
-                top: 0,
-                child: DiaryDashboardEditHint(),
-              ),
             ?_grips(selected, metrics, editing: editing),
             DiaryDashboardMenu(
               controller: _menuOverlay,
@@ -293,6 +286,12 @@ class _DiaryDashboardState extends ConsumerState<DiaryDashboard> {
           ],
         );
       },
+    );
+    return DiaryDashboardEditRoom(
+      editing: editing,
+      held: _gestures.liftedId != null,
+      showHint: !hintSeen,
+      child: board,
     );
   }
 }

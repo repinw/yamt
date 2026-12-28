@@ -386,8 +386,8 @@ void main() {
         'Schritte goes, Woche + Kalorien stand in its place, Woche '
         'selected', (tester) async {
       await threeStack(tester);
-      final place0 = slotRect(tester, DiaryTileIds.steps);
       await _select(tester, DiaryTileIds.steps);
+      final place0 = slotRect(tester, DiaryTileIds.steps);
 
       await tapMenuAction(tester, TileMenuAction.hide);
 
@@ -417,8 +417,8 @@ void main() {
     testWidgets('D23: Schritte, Woche with Schritte in front: Woche stays '
         'alone in the same place, no dots, selected', (tester) async {
       await twoOf(tester, DiaryTileIds.steps, DiaryTileIds.week);
-      final place0 = slotRect(tester, DiaryTileIds.steps);
       await _select(tester, DiaryTileIds.steps);
+      final place0 = slotRect(tester, DiaryTileIds.steps);
 
       await tapMenuAction(tester, TileMenuAction.hide);
 
