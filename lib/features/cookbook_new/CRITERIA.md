@@ -3327,6 +3327,9 @@ Then: the columns after "kcal" read "F", "KH", "E" from left to right
 (English "F", "C", "P"), and each ingredient's fat, carbs and protein stand
 under their own letter.
 Note 2026-12-28: holds only while R16 keeps "Nährwerte je Zutat".
+Retired 2026-12-28: "Nährwerte je Zutat" is gone from the recipe page (R16,
+user 2026-12-28 "ja"); the order F, KH, E now stands in each ingredient row
+(core widgets ZR1).
 
 ## Look findings of the phone test "Kochen und Fertig" (#1028, 2026-12-24)
 
@@ -3678,12 +3681,24 @@ portion, no line values, R3, ZS3).
 Must not: a row's value made up from the portion's value (675 split by
 line); "0 kcal" on a row.
 
-### R16 – "Nährwerte je Zutat": not decided
-Source: question to the user 2026-12-28 (coordinator): whether the table
-with values per line on the recipe page goes, now that every row shows its
-values (R14).
-Until the user answers, "Nährwerte je Zutat" stays as it is today (R12). This criterion alone holds the answer: if the
-table goes, this criterion says so and R12 ends with it.
+### R16 – "Nährwerte je Zutat" is gone from the recipe page
+Source: User 2026-12-28 ("ja" to: the folded row "Nährwerte je Zutat" with
+its table on the recipe page goes, because every ingredient row now shows
+kcal, F, KH, E, R14). R12 retires with it. The full nutrition table "Nährwerte"
+below the steps (R4) is a different table and stays.
+Given: each recipe page below.
+| Recipe page                                                                 | Ingredient rows                         |
+| --------------------------------------------------------------------------- | --------------------------------------- |
+| "Hack-Spitzkohl-Pfanne mit Reis", estimate with line values, no cooking runs | each with its bar and F KH E (R14)      |
+| a recipe saved from a Rezeptidee ("Im Kochbuch speichern")                  | each with its bar and F KH E (R14)      |
+| the same recipe while a cooking of it runs                                  | each with this cooking's values (R14)   |
+| an old recipe without line values (R15)                                     | without bar and macros                  |
+| a recipe whose estimate failed (F17)                                        | without bar and macros                  |
+Then: in none of them is there a row "Nährwerte je Zutat", folded or open,
+nor a table with one row of values per ingredient.
+And: the table "Nährwerte" below the steps stays as R4 says.
+Must not: the row "Nährwerte je Zutat" or a table of values per ingredient
+anywhere on the recipe page.
 
 ### R17 – The Rezeptidee shows its ingredients as shared rows with "≈"
 Source: Zutatenansicht 2026-12-28 (board "Weitere", column "Rezeptidee der
