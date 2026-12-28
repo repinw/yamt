@@ -1,12 +1,12 @@
 import 'package:yamt/features/inventory/domain/inventory_item_stored_json.dart';
 
-/// Temporary migration, added in 3.11.1: removed in 3.14.0. Whether a stored
+/// Temporary migration, added in 3.12.0: removed in 3.15.0. Whether a stored
 /// meal or template holds a component whose `source_item_snapshot` has no
 /// `never_stocked`.
 bool holdsOldSnapshots(Map<String, dynamic> stored) =>
     addNeverStockedToSnapshots(stored) != null;
 
-/// Temporary migration, added in 3.11.1: removed in 3.14.0. The stored meal or
+/// Temporary migration, added in 3.12.0: removed in 3.15.0. The stored meal or
 /// template [stored] with `never_stocked: false` in each component snapshot
 /// that lacks it, and nothing else changed; null when none lacks it.
 Map<String, dynamic>? addNeverStockedToSnapshots(Map<String, dynamic> stored) {
@@ -35,7 +35,7 @@ Map<String, dynamic>? addNeverStockedToSnapshots(Map<String, dynamic> stored) {
   return changed ? {...stored, 'components': next} : null;
 }
 
-/// Temporary migration, added in 3.11.1: removed in 3.14.0. A repository of
+/// Temporary migration, added in 3.12.0: removed in 3.15.0. A repository of
 /// meals or templates that can repair the snapshots of one stored document.
 abstract interface class OldSnapshotMigratable {
   /// The ids of the documents that held an old snapshot at the last full
@@ -49,7 +49,7 @@ abstract interface class OldSnapshotMigratable {
   Future<bool> migrateOldSnapshots(String id);
 }
 
-/// Temporary migration, added in 3.11.1: removed in 3.14.0. Remembers which
+/// Temporary migration, added in 3.12.0: removed in 3.15.0. Remembers which
 /// documents of the last full read held an old snapshot.
 mixin OldSnapshotTracking implements OldSnapshotMigratable {
   Set<String> _oldSnapshotIds = const <String>{};

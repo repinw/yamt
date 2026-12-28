@@ -33,7 +33,7 @@ ShoppingStockLink? shoppingStockValue(Object? itemId, Object? imageUrl) {
   return id == null ? null : (itemId: id, imageUrl: image);
 }
 
-/// Temporary compatibility, added in 3.11.1: removed in 3.14.0. A missing
+/// Temporary compatibility, added in 3.12.0: removed in 3.15.0. A missing
 /// field reads as an empty list; items from before `sources` have none.
 List<String> shoppingStringListValue(Object? value) {
   if (value == null) {

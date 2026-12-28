@@ -202,11 +202,11 @@ Each piece goes in the version named.
 - 3.14.0: `migrateStoredShoppingListItem` (the `is_done` field, added in
   3.11.0), `ShoppingListRepository.holdsUnmigratedItems` and
   `ShoppingListRewriteGate` (they keep an app below the minimum version from
-  rewriting entries without `is_done`), and the empty-list read of `sources`
-  in `shoppingStringListValue` (3.11.1).
+  rewriting entries without `is_done`).
 - 3.15.0: `migrateStoredShoppingListTimes` (the fields `added_at` and
   `done_at`, added in 3.12.0) and `shoppingShelfCleanup` with
   `ShoppingShelfChoiceRepository` (it deletes the stored shelf choices of the
-  household once, added in 3.12.0). `addedAt` and `doneAt` stay optional for
-  good: an entry that cannot be read is skipped, and the next save would
-  delete it.
+  household once, added in 3.12.0), and the empty-list read of `sources` in
+  `shoppingStringListValue` (added in 3.12.0). `addedAt` and `doneAt` stay
+  optional for good: an entry that cannot be read is skipped, and the next
+  save would delete it.

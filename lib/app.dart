@@ -194,7 +194,7 @@ class _YAMTState extends ConsumerState<YAMT> {
     _startTemplateMigration();
   }
 
-  // Temporary migration, added in 3.11.1: removed in 3.14.0.
+  // Temporary migration, added in 3.12.0: removed in 3.15.0.
   void _startTemplateMigration() {
     _templateMigrationSubscription ??= ref.listenManual<AsyncValue<void>>(
       preparedMealTemplatesMigrationProvider,

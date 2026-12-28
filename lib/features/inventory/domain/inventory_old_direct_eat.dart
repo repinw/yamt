@@ -1,6 +1,6 @@
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
-/// Temporary migration, added in 3.11.1: removed in 3.14.0. Whether [item] is
+/// Temporary migration, added in 3.12.0: removed in 3.15.0. Whether [item] is
 /// a row that an eat straight into the diary left behind before
 /// `InventoryItem.neverStocked` existed: added by hand, no receipt, nothing
 /// left, and last used when it was added or before, at most one minute

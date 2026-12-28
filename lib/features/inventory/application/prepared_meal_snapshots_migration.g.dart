@@ -8,7 +8,7 @@ part of 'prepared_meal_snapshots_migration.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Temporary migration, added in 3.11.1: removed in 3.14.0. Reads the stored
+/// Temporary migration, added in 3.12.0: removed in 3.15.0. Reads the stored
 /// Kochbuch templates once, which notes those with a snapshot without
 /// `never_stocked`, and starts the pass over them. A provider of its own that
 /// `app.dart` listens to for the whole app life: the template controller is
@@ -19,7 +19,7 @@ part of 'prepared_meal_snapshots_migration.dart';
 final preparedMealTemplatesMigrationProvider =
     PreparedMealTemplatesMigrationProvider._();
 
-/// Temporary migration, added in 3.11.1: removed in 3.14.0. Reads the stored
+/// Temporary migration, added in 3.12.0: removed in 3.15.0. Reads the stored
 /// Kochbuch templates once, which notes those with a snapshot without
 /// `never_stocked`, and starts the pass over them. A provider of its own that
 /// `app.dart` listens to for the whole app life: the template controller is
@@ -29,7 +29,7 @@ final preparedMealTemplatesMigrationProvider =
 final class PreparedMealTemplatesMigrationProvider
     extends $FunctionalProvider<AsyncValue<void>, void, FutureOr<void>>
     with $FutureModifier<void>, $FutureProvider<void> {
-  /// Temporary migration, added in 3.11.1: removed in 3.14.0. Reads the stored
+  /// Temporary migration, added in 3.12.0: removed in 3.15.0. Reads the stored
   /// Kochbuch templates once, which notes those with a snapshot without
   /// `never_stocked`, and starts the pass over them. A provider of its own that
   /// `app.dart` listens to for the whole app life: the template controller is

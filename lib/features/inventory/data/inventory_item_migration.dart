@@ -5,14 +5,14 @@ import 'package:yamt/features/inventory/data/inventory_item_write_queue.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stored_json.dart';
 
-/// Temporary migration, added in 3.11.1: removed in 3.14.0. Reads the stored
+/// Temporary migration, added in 3.12.0: removed in 3.15.0. Reads the stored
 /// item [data] of the document [id], migrated by [migrateStoredInventoryItem].
 InventoryItem readStoredInventoryItem(String id, Map<String, dynamic> data) =>
     InventoryItem.fromJson(
       withDocumentId(id, migrateStoredInventoryItem(data)),
     );
 
-/// Temporary migration, added in 3.11.1: removed in 3.14.0. Remembers which
+/// Temporary migration, added in 3.12.0: removed in 3.15.0. Remembers which
 /// documents the last full read held without `never_stocked`, and changes one
 /// stored item in a transaction.
 mixin InventoryItemUnmigratedTracking on InventoryItemWriteQueue

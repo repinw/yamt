@@ -170,7 +170,7 @@ class CookRunRepository {
         final generation = current?[_generationField];
         final sealed = {
           ...await collection.seal(id, changed.toJson()),
-          // Temporary compatibility, added in 3.11.2; remove past min_version.
+          // Temporary compatibility, added in 3.12.0; remove past min_version.
           _generationField: ?generation,
           ...cookRunPlaintextFields(changed, stored: current),
           ...await cookRunDetailsFields(

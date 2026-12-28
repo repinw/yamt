@@ -10,7 +10,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 
 part 'prepared_meal_snapshots_migration.g.dart';
 
-/// Temporary migration, added in 3.11.1: removed in 3.14.0. Starts the pass
+/// Temporary migration, added in 3.12.0: removed in 3.15.0. Starts the pass
 /// over the stored prepared meals after [loaded], their first list, and
 /// returns [loaded].
 Future<List<PreparedMeal>> migrateOldMealSnapshots(
@@ -18,7 +18,7 @@ Future<List<PreparedMeal>> migrateOldMealSnapshots(
   Future<List<PreparedMeal>> loaded,
 ) => _start(ref, ref.read(preparedMealRepositoryProvider), loaded);
 
-/// Temporary migration, added in 3.11.1: removed in 3.14.0. Reads the stored
+/// Temporary migration, added in 3.12.0: removed in 3.15.0. Reads the stored
 /// Kochbuch templates once, which notes those with a snapshot without
 /// `never_stocked`, and starts the pass over them. A provider of its own that
 /// `app.dart` listens to for the whole app life: the template controller is
