@@ -5747,8 +5747,10 @@
   },
   "inventoryRestToStockDontAskAgainAllFoods": "Gilt für alle Lebensmittel",
   "settingsRestToStockQuestionTitle": "Rest-Frage nach dem Essen",
+  "settingsItemIconRequestsTitle": "Icons für Artikel ohne Bild",
   "inventoryRestToStockTitle": "{amount} {food} übrig – in den Vorrat?",
   "inventoryRestToStockDontAskAgain": "Nicht mehr fragen",
   "settingsPersonalizationSection": "Personalisierung",
-  "settingsRestToStockQuestionSubtitle": "Nach dem Essen fragen, ob der Rest einer Packung in den Vorrat kommt"
+  "settingsRestToStockQuestionSubtitle": "Nach dem Essen fragen, ob der Rest einer Packung in den Vorrat kommt",
+  "settingsItemIconRequestsSubtitle": "Dafür geht der Name des Artikels an unseren Server und an einen KI-Dienst"
 }

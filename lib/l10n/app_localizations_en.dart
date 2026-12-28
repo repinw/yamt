@@ -10152,6 +10152,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Ask about the rest after eating';
 
   @override
+  String get settingsItemIconRequestsTitle =>
+      'Icons for items without a picture';
+
+  @override
   String inventoryRestToStockTitle(String amount, String food) {
     return '$amount $food left – put it into stock?';
   }
@@ -10165,4 +10169,8 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsRestToStockQuestionSubtitle =>
       'Ask after eating whether the rest of a package goes into stock';
+
+  @override
+  String get settingsItemIconRequestsSubtitle =>
+      'The item\'s name goes to our server and an AI service for this';
 }

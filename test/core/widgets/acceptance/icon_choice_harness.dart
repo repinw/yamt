@@ -196,7 +196,12 @@ class IconWorld {
   /// The router of the phone on screen.
   late GoRouter router;
 
-  List<Override> _overrides(String uid) => [
+  /// The overrides of the phone of the member [uid], for a test that builds
+  /// its own app around this household (the real app root).
+  List<Override> overridesFor(String uid, {bool withAuth = true}) =>
+      _overrides(uid, withAuth: withAuth);
+
+  List<Override> _overrides(String uid, {bool withAuth = true}) => [
     firebaseFirestoreProvider.overrideWith((ref) => firestore),
     firebaseStorageProvider.overrideWith((ref) => FakeFirebaseStorage()),
     householdKeyRepositoryProvider.overrideWithValue(
@@ -210,12 +215,14 @@ class IconWorld {
         files: null,
       ),
     ),
-    authStateChangesProvider.overrideWith(
-      (ref) => Stream.value(FakeSignedInUser(uid)),
-    ),
-    firebaseAuthProvider.overrideWithValue(
-      FakeSignedInAuth(FakeSignedInUser(uid)),
-    ),
+    if (withAuth) ...[
+      authStateChangesProvider.overrideWith(
+        (ref) => Stream.value(FakeSignedInUser(uid)),
+      ),
+      firebaseAuthProvider.overrideWithValue(
+        FakeSignedInAuth(FakeSignedInUser(uid)),
+      ),
+    ],
     userDataKeySessionProvider.overrideWith(AuthUserDataKeySession.new),
     iconServerOverride(server),
     appUpdateStatusProvider.overrideWith(
@@ -307,6 +314,7 @@ class IconWorld {
     WidgetTester tester, {
     String location = AppRoutes.homeShopping,
     String uid = 'user-1',
+    List<Override> extraOverrides = const [],
   }) async {
     tester.view
       ..physicalSize = const Size(1200, 2600)
@@ -321,6 +329,7 @@ class IconWorld {
     container = ProviderContainer(
       overrides: [
         ..._overrides(uid),
+        ...extraOverrides,
         navigatorKeyProvider.overrideWithValue(navigatorKey),
         appRouteObserverProvider.overrideWithValue(observer),
         appRouterProvider.overrideWith(
