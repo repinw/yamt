@@ -889,6 +889,9 @@ Superseded (Zeile K2, 2026-12-24): the kcal at the top right and the second line
 holding only the stock text at its right end.
 "Zuletzt" shows only with an empty field, so it never has a typed amount:
 K62 (A1) never changes it.
+Changed 2026-12-28 (K88, Indikator 2026-12-26): "je 100 g/ml" no longer
+stands at the right of "Zuletzt"; each row's comparison bar says "je 100 g"
+or "je 100 ml" itself.
 Superseded (A2, round 4, user decision "A" 2026-12-24): the part "schreib
 einfach ml hin" of Fund F7. The heading "je 100 g/ml" stays; the single
 "ml" in a row goes (user 2026-12-24: "wieso steht bei booster ml aber
@@ -1085,6 +1088,10 @@ there is still no text at its left.
 | a word with an amount, "200g apfel" | "für 200 g" or "je 100 g/ml", as K62 says (A1) |
 | a word without an amount, "apfel"   | (A2) "je 100 g/ml" (was: no line)             |
 | any, and the card is empty          | no line, as there is no card                  |
+Changed 2026-12-28 (K88, Indikator 2026-12-26): neither the line above the
+card nor "je 100 g/ml" or "für 200 g" beside "Bestimmte Marke" stand any
+more (point 2 and the table above); each row's comparison bar says what its
+kcal hold for.
 A scanned barcode fills the same parts with the hits for that code (K51).
 Phone only: no.
 
@@ -1159,6 +1166,8 @@ pack of milk with 600 ml left), the row shows "je 100 ml" at the right end
 of its second line and no stock text (K62, A1, round 4 KORREKTUR; kept
 after Zeile K2, proposal 2026-12-24 (Zeile K2), user may object). With a fitting typed
 amount the stock text stays ("200g apfel": "3 Stück da").
+Changed 2026-12-28 (K88): "je 100 ml" stands in the row's bar, not at the
+right end of its second line; that row still shows no stock text.
 Phone only: "added by another member of my household" needs a second
 account.
 
@@ -1183,6 +1192,8 @@ line "je 100 g/ml" stands above the card and no row says "je 100 g" or
 "je 100 ml" (K14, K50, A2; user 2026-12-24: "da steht auch wieder je 100ml
 und beim zweiten steht nichts"). The only row that still says "je 100 ml"
 or "je 100 g" is one whose unit does not fit a typed amount (K62, A1).
+Changed 2026-12-28 (K88): every row says "je 100 g", "je 100 ml" or "für
+200 g" in its comparison bar; no group line and no row text says it.
 Picture (U13, user 2026-12-23 at the phone test: "wieso sind die bilder der
 produkte weg?"; S67 and S69, session proposals, user may object; icon
 criteria `lib/core/widgets/CRITERIA.md` G4, G12, G13): every row has a
@@ -1382,6 +1393,10 @@ user may object).
 | Essen, "200g apfel", "für 200 g"    | 42 kcal per 100 g, no fat value   | "84 kcal"             | "Nährwerte fehlen", nothing at the right end |
 | Essen, "200g apfel", "für 200 g"    | no kcal value, per 100 g          | none (L2)             | "Nährwerte fehlen", nothing at the right end |
 | Essen, "200g apfel", "für 200 g"    | 42 kcal per 100 ml, no fat value  | "42 kcal"             | "Nährwerte fehlen", "je 100 ml" at the right end |
+Changed 2026-12-28 (K88): the reference stands in the comparison bar ("84
+kcal" over "für 200 g", "42 kcal" over "je 100 ml"); no group line says
+"für 200 g", and a row whose unit does not fit shows nothing at its right
+end instead of "je 100 ml" (proposal 2026-12-28, user may object).
 | Vorrat, brand hit "Energydrink", 330 ml, no fat value | 42 kcal         | "42 kcal"             | "Nährwerte fehlen", nothing at the right end (the pencil takes nothing) |
 | Beleg, brand hit "Energydrink", 330 ml, no fat value | 42 kcal          | "42 kcal"             | "Nährwerte fehlen", "330 ml" at the right end (K50) |
 | Beleg, brand hit "Energydrink", 330 ml, no values at all | –            | none (L2)             | "Nährwerte fehlen", "330 ml" at the right end (K50) |
@@ -1739,6 +1754,10 @@ a brand is no higher than one with a brand. "Nur noch … da" stands below the
 kcal line. At large text the amount stays below the row, as before (K38).
 The kcal of a row and of the button read with the thousands dot, "1.250 kcal"
 and "Ins Tagebuch 1.345 kcal" (phone test 2026-12-24, finding P3).
+Changed 2026-12-28 (K89, Stellen 2026-12-26, place 13): a row's kcal stand
+in the amount bar under its picture, no longer "below the amount" or "at
+the right, below the amount"; the amount stays at the right, "Nur noch … da"
+below it.
 | Collected                            | I change            | Table "Nährwerte"                       |
 | ------------------------------------ | ------------------- | --------------------------------------- |
 | Apfel 100 g, Reis, gekocht 150 g     | nothing             | "gesamt 250 g", values of both together |
@@ -2311,6 +2330,10 @@ Must not: the kcal or an amount read twice; "F", "KH" or "E" read as
 letters.
 Superseded (Zeile K2, 2026-12-24): "116 kcal für 200 g" read as one item beside
 the row (round 4, A1).
+Changed 2026-12-28 (K88, proposal 2026-12-28, user may object): every row
+reads the reference of its bar right after its kcal ("58 kcal je 100 g",
+"116 kcal für 200 g", "39 kcal je 100 ml"), and no longer at the end; the
+rows of the table above read so.
 The plus on the converted row is still read "Apfel dazunehmen".
 
 ### K41 (Look) – A long name wraps, the kcal stay at the top right
@@ -2408,7 +2431,9 @@ and K41.
 ### K48 (Look) – An empty "Zuletzt" is one quiet line
 Source: Session 2026-12-22, S48, user may object.
 Given: the field is empty and "Zuletzt" has no food. The heading "Zuletzt"
-and "je 100 g/ml" do not show (K12 shows them above foods).
+and "je 100 g/ml" do not show (K12 shows them above foods). (Changed
+2026-12-28, K88: "je 100 g/ml" no longer shows at all; the heading
+"Zuletzt" still does not show here.)
 | State                  | In place of the list                                     |
 | ---------------------- | -------------------------------------------------------- |
 | nothing collected      | only "Hier erscheinen später deine letzten Lebensmittel." |
@@ -2560,6 +2585,13 @@ a single "ml" in a row without a typed amount; an amount at the right end
 of a row whose plus asks or opens a page; the stock text in the second line.
 Phone only: whether the bold amount reads as "what the plus takes" (the
 user chose the picture).
+Changed 2026-12-28 (K88, Indikator 2026-12-26): the lines above the groups
+("je 100 g/ml", "für …") are gone; the values are per 100 or for the typed
+amount as each row's comparison bar says. A row whose unit does not fit a
+typed amount shows at its right end what its plus takes (the row "else"),
+and nothing when it lacks a value; no longer "je 100 ml" or "je 100 g"
+(proposal 2026-12-28, user may object). The table rows with "je 100 ml"
+(P) read so.
 
 ### K51 – A scan shows the hits for its barcode; it never collects by itself
 Source: S77 (user 2026-12-23, Fund F25: "ne, es soll bei beiden das produkt
@@ -3064,6 +3096,9 @@ heights K58 and K83 already set, not from a smaller row.
 | "birne"        | Zeile K2 rows, one name on one line each                | at least three                        |
 | "200g birne"   | Zeile K2 rows, "für 200 g" above the card               | at least three                        |
 Phone only: the real keyboard's height on the user's phone.
+Changed 2026-12-28 (K88): no line stands above the card any more ("für 200
+g" and "je 100 g/ml" stand in each row's comparison bar); the three whole
+rows still hold, with the rows of K88.
 
 ### K59 (Look) – Amount and kcal end on one right edge in the list
 Source: Fund F14 ("116 kcal" stood a few pixels past the underlined amount);
@@ -3071,13 +3106,16 @@ proposal 2026-12-23, user may object.
 In the diary list (K26), the amount ("200 g") and the kcal below it ("116
 kcal") end on the same right edge in every row.
 Phone only: no.
+Retired 2026-12-28: the kcal of a row moved into the amount bar under its
+picture (K89); no kcal stand below the amount any more.
 
 ### K60 (Look) – Whole kilograms and litres read "kg" and "l"
 Source: Fund F22 ("1000 g" in list and bar, "1 kg" on the button); proposal
 2026-12-23, user may object.
 In the lists (K26, K34), the bar (K24), the choices of the amount sheet
 (K36), the stock text (K16, K50), the amount at the right end of a row
-(K18, K50; Zeile K2) and the line "für …" above a group (K62, A1: "für 2 kg") an amount
+(K18, K50; Zeile K2) and the line "für …" above a group (K62, A1: "für 2 kg";
+changed 2026-12-28: now line 2 of a row's comparison bar, K88) an amount
 reads the same: whole kilograms and litres read "kg" and
 "l"; everything else stays in g or ml (proposal 2026-12-23, user may
 object). A size the server already writes as "1 kg" stays "1 kg".
@@ -3389,6 +3427,15 @@ end; kcal per 100 g under a line "für 200 g" without "je 100 g" in that row;
 "für 200 g" above a group none of whose rows is for 200 g; a stock text and
 "je 100 ml" in one row.
 Phone only: no.
+Changed 2026-12-28 (K88, Indikator 2026-12-26): the column "Line at the
+group's right" and the columns "Line above the card" and "Line beside
+'Bestimmte Marke'" no longer show; what they said stands in each row's
+comparison bar: "für 200 g" for a converted row, "je 100 g" or "je 100 ml"
+for a row per 100. Which rows are converted stays as the tables say. A row
+that does not fit ends line 2 with what its plus takes (K50, proposal
+2026-12-28), not "je 100 ml". The "Must not" reads: kcal per 100 g in a
+row whose bar says "für 200 g"; a bar "für 200 g" on a row not converted;
+a stock text in a row whose unit does not fit.
 
 ## #940, round 4: the form (part C)
 
@@ -3937,6 +3984,15 @@ K44):
    (K19), unchanged (K79).
 5. "je 100 g/ml", "für 1 kg" stand at the right of the heading, as before
    (K14, K50, K62).
+   Retired 2026-12-28 (K88, Indikator 2026-12-26): no line stands at the
+   right of a heading; the reference stands in each row's comparison bar.
+Changed 2026-12-28 (K88): the bar of point 1 is the comparison bar of
+`lib/core/widgets/CRITERIA.md` L8 to L15 (two lines, calm grey, picture
+about 26 and bar about 28 in the given 36 + 18), no longer the light bar.
+Line 2 of the row (F, KH, E and the amount) stands level with the middle of
+the taller bar (K86, K87 read "level with the kcal bar" so; proposal
+2026-12-28, user may object). The width table below counts both lines of
+every bar (core widgets L12), never narrower than for "888 kcal".
 The row is about 65 dp high at text size 1.0 with a one-line name (picture;
 was about 57 dp; K58).
 **kcal in the bar**: a whole number with the thousands dot, then "kcal",
@@ -3990,6 +4046,10 @@ Phone only: how the row looks, and whether the bar reads as the kcal of
 that food.
 
 ### K86 (Look) – Long names wrap, nothing is cut, and small widths hold
+Changed 2026-12-29 (phone test, shown to the user in the test's summary):
+with a name on more lines than one the piece stands in the middle of the row,
+as in the Vorrat list, no longer at its bottom; line 2 is then not level with
+the bar. Up to text size 1.3; above it K87 holds unchanged.
 Source: note `zeile-k2.md` ("Mit der Schrift der App gemessen: passt auf
 384 und auf 360 dp, auch mit „3.480 kcal", „KH 723,5" und „10 Stück""); the
 picture (Speisequark Magerstufe, Apfel-Aprikosenmark REWE Bio on two
@@ -4054,3 +4114,120 @@ Must not: the kcal behind F, KH or E, or below them; any value cut or
 shortened; a value laid over the picture; above text size 1.3 a name beside
 the picture, or a word such as "Speisequark" broken over two lines.
 Phone only: whether a large-text row reads well.
+
+## kcal am Bild (#1021, 2026-12-28)
+
+The hit row gets the comparison bar, with its reference in the bar; the
+collected list gets the amount bar. The piece is
+`lib/core/widgets/CRITERIA.md` L1 to L15 (roles: L8). Sources:
+
+- **Indikator 2026-12-26** = the user's rule, core widgets section "Two
+  roles of the bar": "Dunkle Leiste mit zwei Zeilen … = Vergleichswert.
+  Damit fällt „je 100 g/ml“ rechts neben der Überschrift weg. Das ändert K2"
+  (K2 = the row of K85).
+- **Stellen 2026-12-26** = the user's answers to the 40 places of
+  `side-session-notes/local_1944b9ec-9af2-4ff2-83a8-86f1f94a1ba3/kcal-am-bild.md`
+  ("Ja, alle so", "rest passt"): place 12 (hits, "je 100 g/ml, bei getippter
+  Menge für diese"), 13 (the collected list in Essen, amount bar, "Die kcal
+  ziehen von rechts unter das Bild. Rechts bleibt die Menge."), 15 (a
+  barcode with several products, "Das kcal-Schild fällt weg"); without a bar
+  14, 16, 17, 18.
+- **Proposal 2026-12-28** = this criteria run; the user may object.
+
+### K88 – A hit row shows the comparison bar with its own reference; the groups lose their line
+Changed 2026-12-29 (core widgets L16, phone test): no bar has a second line;
+the reference is only read. Colour alone tells the basis, so a row converted
+for a typed amount (K62, below "over „für …“") has the amount bar, light as in
+the collected list (K89), and a row per 100 g or 100 ml the grey one
+(proposal 2026-12-29, user may object). This replaces the two-line bars of the
+table, "counts both lines" for the width and "an amount bar in a hit row" under
+Must not.
+Source: Indikator 2026-12-26; Stellen 2026-12-26, place 12; K12 (S28) for
+the basis; K62 for converted rows and how an amount is written; proposal
+2026-12-28 for the right end of a row whose unit does not fit, and for
+the screen reader.
+Every row of K85 (all places of its table, the sheet "Produkt ersetzen"
+and the sheet "Welches nimmst du?" of kochmodus P13 included) shows the
+comparison piece. Line 2 of the bar says what the kcal of that row hold
+for: "je 100 g" or "je 100 ml" by the row's basis (K12), or for a row
+converted for a typed amount (K62) "für 200 g". No line stands at the right
+of "Zuletzt", of "Bestimmte Marke", or above the card: neither "je 100 g/ml"
+nor "für 200 g".
+| Way in, typed      | Row                                                       | Bar                            | Right end of line 2 (K50) |
+| ------------------ | --------------------------------------------------------- | ------------------------------ | ------------------------- |
+| Essen, empty field | "Zuletzt" generic "Apfel", 58 kcal per 100 g              | "58 kcal" over "je 100 g"      | "90 g"                    |
+| Essen, empty field | brand hit "Booster Exotic", 330 ml, per 100 ml            | "… kcal" over "je 100 ml"      | "100 ml"                  |
+| Vorrat, "mehl 1kg" | generic "Mehl", converted                                 | "3.480 kcal" over "für 1 kg"   | "1 kg"                    |
+| Vorrat, "mehl 1kg" | brand hit under "Bestimmte Marke" (whole pack, U6)        | its kcal over "je 100 g"       | its package size          |
+| Essen, "200g apfel" | generic "Apfel", converted                               | "116 kcal" over "für 200 g"    | "200 g"                   |
+| Essen, "200g apfel" | brand "Apfelsaft", Edeka, 39 kcal per 100 ml (unit does not fit) | "39 kcal" over "je 100 ml" | what its plus takes, as K50's row "else" ("100 ml" without a serving) (proposal 2026-12-28; was "je 100 ml") |
+| Essen, "200g milch" | own pack "Milch", 600 ml da (unit does not fit)          | its kcal over "je 100 ml"      | what its plus takes (K50, row "else") (proposal 2026-12-28; was "je 100 ml"); no stock text, as before (K16) |
+| Essen, "apfel 200 ml" | generic "Apfel" (no row of the group fits)             | "58 kcal" over "je 100 g"      | "90 g"                    |
+| Essen, "milch 1,5 l" | generic "Milch, 3,5 % Fett", converted                  | "930 kcal" over "für 1500 ml"  | "1500 ml"                 |
+| Essen, "0,4 g salz" | brand "Kräutersalz", converted                           | "0 kcal" over "für 0,4 g"      | "0,4 g"                   |
+| any                | "Energydrink", no kcal value (K19)                        | no bar (core widgets L13)      | as K50                    |
+| Essen, "200g apfel" | "Apfelchips", 42 kcal per 100 g, no fat value, converted (K19) | "84 kcal" over "für 200 g" | nothing (K19)             |
+| Essen, "200g apfel" | "Apfelchips", 42 kcal per 100 ml, no fat value (unit does not fit) | "42 kcal" over "je 100 ml" | nothing (proposal 2026-12-28; was "je 100 ml") |
+And: one width for all pieces of the page counts both lines of every bar
+(core widgets L12), never narrower than for "888 kcal" (K85).
+And: what is converted, what the plus takes and the stock text stay as K16,
+K50 and K62 say; only the place of the reference moves into the bar.
+And: the screen reader reads a row as K40 says, with the bar's reference
+read right after the kcal: "Apfel, 58 kcal je 100 g, Fett 0,5,
+Kohlenhydrate 11,7, Eiweiß 0,4, 90 g"; "Apfel, 116 kcal für 200 g, Fett 1,
+Kohlenhydrate 23,4, Eiweiß 0,8, 200 g" (proposal 2026-12-28).
+Must not: "je 100 g/ml", "je 100 g", "je 100 ml" or "für 200 g" beside a
+heading or above the card; "je 100 ml" as a text at the right end of a row;
+an amount bar in a hit row; a reference read twice.
+Phone only: whether the reference in the bar reads well beside the macros.
+
+### K89 – The collected list in Essen shows the amount bar; the amount stays at the right
+Source: Stellen 2026-12-26, place 13; core widgets L8, L13; proposal
+2026-12-28 for the place of "Nur noch … da" and the width.
+Given: I collected in Essen "Apfel" 90 g (52 kcal), "Reis, gekocht" 160 g
+and "Eier" 2 Stück without a known weight.
+When: the list of K26 opens.
+Then: each row shows at the left the amount piece with the kcal of the
+collected amount; the amount stands at the right of the first line; the
+kcal no longer stand below the amount.
+| Row                                  | Bar          | Right                 |
+| ------------------------------------ | ------------ | --------------------- |
+| "Apfel", 90 g                        | "52 kcal"    | "90 g"                |
+| "Apfel", changed to 180 g            | "104 kcal"   | "180 g"               |
+| "Reis, gekocht", 160 g               | its kcal for 160 g | "160 g"         |
+| "Eier", 2 Stück, no weight (K26)     | no bar       | "2 Stück"             |
+| own pack "Bunte Eier", 1 Stück, 55 g | its kcal     | "1 Stück, 55 g" (K26 (D)) |
+| "10 Stück, 1250 g", 1.250 kcal       | "1.250 kcal" | "10 Stück, 1250 g"    |
+And: "Nur noch … da" stands at the right below the amount (proposal
+2026-12-28).
+And: all pieces of the list have one width (core widgets L6).
+Must not: the kcal at the right as well; a comparison bar here.
+
+### K90 – "Produkt auswählen" for a barcode shows the comparison bar; the kcal chip goes
+Source: Stellen 2026-12-26, place 15 ("Die kcal unterscheiden die Treffer am
+schnellsten. Das kcal-Schild fällt weg."); core widgets L8.
+Given: in "Selbst eintragen" I scan a barcode that several products have;
+the sheet "Produkt auswählen" with "Zu diesem Barcode wurden mehrere
+passende Produkte gefunden." opens (this sheet of the form's scan, not the
+retired sheet of "Produkt ersetzen", K68); it offers two products, 42 and
+45 kcal per 100 ml.
+Then: each product's picture has the comparison bar ("42 kcal" over "je 100
+ml", "45 kcal" over "je 100 ml"); the chip with the kcal is gone; the other
+chips stay.
+| Product                         | Bar                        | Chips                       |
+| ------------------------------- | -------------------------- | --------------------------- |
+| "Cola Zero", 0 kcal per 100 ml  | "0 kcal" over "je 100 ml"  | the others, no kcal chip    |
+| a product without kcal          | no bar                     | the others, no kcal chip    |
+Must not: a kcal chip; an amount bar.
+
+### K91 – Places without a kcal bar
+Source: Stellen 2026-12-26, places 14, 16, 17, 18.
+Must not:
+- a kcal bar in the collected list for the Vorrat (only the package size
+  stands there; the kcal stood in the hits just before);
+- a kcal bar in the head of "Selbst eintragen" (the number is being typed
+  there);
+- a kcal bar on my photos in "Mit KI schätzen" (no kcal are known before the
+  estimate);
+- a kcal bar on the two pictures of the question "Ersetzen?" (its sentence
+  names the kcal).

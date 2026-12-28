@@ -1225,6 +1225,9 @@ design). No fixed colour is used.
 | light                       | dark (text colour)     | light (background colour) |
 | the user's own colours      | its text colour        | its background colour, at least 4.5 : 1 |
 Phone only: how the bar looks over a photo in both themes.
+Changed 2026-12-28 (#1021, Indikator 2026-12-26, see L8): the bar of L1 to
+L7 is the **amount bar**. A caller may instead ask for the **comparison
+bar** (L8); its colours are L9, not this table.
 
 ### L5 – At large text the bar grows and the text stays whole
 Source: Look rules (`architecture/widgets-and-ui.md`, large text); proposal
@@ -1399,6 +1402,169 @@ Then: an action that fails inside an open sheet shows its error there, not
 as a card.
 Phone only: an entry whose saving fails in a sheet shows its error in the
 sheet; S8 has the tests of the rule.
+
+### Two roles of the bar: amount bar and comparison bar (#1021, 2026-12-28)
+
+Written 2026-12-28 for issue #1021 ("kcal am Bild"). The places that use the
+piece name their role in their own CRITERIA.md (diary, inventory,
+product_search_hub, cookbook_new, scanner, kochmodus). Sources and their
+short names:
+
+- **Indikator 2026-12-26** = the user's rule and its picture. User: "nach
+  kontext mit einem indikator? denk dir einen aus und zeig ihn mir", then
+  "Ja, nehmen" to the picture `kcal-am-bild/v_Indikator.png` in
+  `side-session-notes/local_1944b9ec-9af2-4ff2-83a8-86f1f94a1ba3`: a light
+  bar with one line, "228 kcal", holds for the amount in the row; a dark bar
+  with two lines, "350 kcal" and below it "je 100 g", "je 100 ml", "pro
+  Portion" or "für 1 kg", is a comparison value. "Damit fällt „je 100 g/ml“
+  rechts neben der Überschrift weg." The picture is a source for the bar
+  only, not for the rest of its rows.
+- **Stellen 2026-12-26** = the user's answers to the 40 places of the note
+  `kcal-am-bild.md` ("Ja, alle so", "rest passt", 2026-12-26), with the
+  changes since master 9404772a3 in `kcal-am-bild/abgleich-2026-12-28.md`.
+- **Proposal 2026-12-28** = settled by this criteria run; the user may
+  object.
+
+Words: the **amount bar** is the bar of L1 to L7 (light in the dark theme,
+dark in the light theme, L4). The **comparison bar** is the bar of L8 to
+L15. The user calls them "hell" and "dunkel"; the criteria name them by
+role, because the amount bar is dark in the light theme.
+
+### L8 – The caller chooses the role: amount bar or comparison bar
+Source: Indikator 2026-12-26; product_search_hub K62 for how an amount is
+written ("für 1500 ml" for 1,5 l).
+The **amount bar** shows the kcal of the amount the row means (eaten,
+planned, collected, a portion): one line, as L1 to L7. The **comparison
+bar** shows the kcal of a fixed reference, where no amount is meant: two
+lines, on top the kcal, below it what they hold for. The caller gives the
+kcal text, the role, and for the comparison bar the reference.
+| Caller gives                                   | Role       | Bar, line 1  | Bar, line 2   |
+| ---------------------------------------------- | ---------- | ------------ | ------------- |
+| 228 kcal, eaten 65 g                           | amount     | "228 kcal"   | –             |
+| 350 kcal per 100 g                             | comparison | "350 kcal"   | "je 100 g"    |
+| 47 kcal per 100 ml                             | comparison | "47 kcal"    | "je 100 ml"   |
+| 388 kcal per portion                           | comparison | "388 kcal"   | "pro Portion" |
+| 3480 kcal for a typed 1 kg                     | comparison | "3.480 kcal" | "für 1 kg"    |
+| 116 kcal for a typed 200 g                     | comparison | "116 kcal"   | "für 200 g"   |
+| 930 kcal for a typed 1,5 l                     | comparison | "930 kcal"   | "für 1500 ml" |
+| a known 0 kcal per 100 ml ("Cola Zero")        | comparison | "0 kcal"     | "je 100 ml"   |
+Must not: a comparison bar without its second line; an amount bar with a
+second line; "je 100 g/ml" in one bar (each bar says g or ml).
+Phone only: whether the two roles are told apart at a glance.
+
+### L9 – The comparison bar is a calm grey with the text colour
+Source: Indikator 2026-12-26 (dark theme: a mid grey bar, light text, both
+lines in the same light colour); proposal 2026-12-28, user may object, for
+the light theme, the own colours and the values.
+The comparison bar is a calm grey in both themes, with both lines in the
+theme's normal text colour. It differs clearly from the amount bar (L4) and
+from the calm surface behind a drawn icon or letter (theme B5), so the end
+of the picture shows also without a photo. Both lines have a contrast of at
+least 4.5 : 1 against the bar.
+| Theme                  | Amount bar (L4)                | Comparison bar                                                  |
+| ---------------------- | ------------------------------ | --------------------------------------------------------------- |
+| dark (app default)     | light, dark text               | grey of about #4A4B4B, lighter than the calm surface; light text (text colour) |
+| light                  | dark, light text               | grey of about #D6D6D2, darker than the calm surface; dark text (text colour) (proposal) |
+| the user's own colours | its text colour, its background colour | a grey between its background and its text colour; text in its text colour, at least 4.5 : 1 (proposal) |
+The hairline of L1 holds as for the amount bar.
+Must not: the comparison bar in the colours of the amount bar; a second
+line in a paler grey under 4.5 : 1; a fixed colour in the own colours.
+Phone only: how the grey looks over photos in both themes.
+
+### L10 – The comparison piece keeps its outer size; the bar takes two lines
+Source: Indikator 2026-12-26 (the dark piece as large as the light one, its
+picture shorter, its bar taller); proposal 2026-12-28, user may object, for
+the sizes.
+The comparison piece has the width and the whole height the caller gives
+(picture height plus bar height, L3). Its bar is as high as its two lines
+need; the picture gives that room up. Line 1 is the kcal text, bold, as L3;
+line 2 is regular, about four fifths of line 1's size. Both lines stand in
+the middle of the bar, each on one line.
+| Caller gives (L3)               | Amount piece                  | Comparison piece (text size 1.0)        |
+| ------------------------------- | ----------------------------- | --------------------------------------- |
+| 54 wide, picture 36, bar 18     | picture 36, bar 18            | picture about 26, bar about 28          |
+| 68 wide, picture 44, bar 20     | picture 44, bar 20            | picture about 34, bar about 30          |
+A list whose criteria name no measures uses those of the search row (L3:
+picture 36, bar 18, corners 10, width by L6 and L12), in either role
+(proposal 2026-12-28, user may object).
+Must not: line 2 beside line 1; a comparison piece taller than the caller's
+whole height at text size 1.0; a picture covered by the bar (L1).
+Phone only: whether a picture 26 high still shows the food.
+
+### L11 – At large text both lines stay whole
+Source: L5; proposal 2026-12-28, user may object.
+L5 holds for the comparison bar with both lines: the bar grows in height
+with the text size, each line stays on one line, whole, never "…"; where
+the width is too small, the piece grows wider. The picture keeps the height
+it has at text size 1.0.
+| Text size | Width | Bar                              | Expected                                  |
+| --------- | ----- | -------------------------------- | ----------------------------------------- |
+| 1.0       | 360   | "350 kcal", "je 100 g"           | two lines, whole                          |
+| 2.0       | 360   | "350 kcal", "je 100 g"           | two lines, whole; "je 100 g" not split    |
+| 2.0       | 360   | "3.480 kcal", "für 1 kg"         | two lines, whole; the piece wider         |
+| 2.0       | 360   | "≈ 324 kcal", "pro Portion"      | two lines, whole; "≈" before the number on line 1 |
+Must not: "pro Por…", "je 100" on one line and "g" on the next, line 1 on
+two lines, an overflow.
+
+### L12 – One width for a list counts both lines
+Source: L6; proposal 2026-12-28, user may object.
+L6 holds for comparison pieces, but the width comes from the widest text of
+the list in either line, the kcal texts and the reference texts. A caller's
+own minimum (product_search_hub K85: never narrower than for "888 kcal")
+still holds.
+| Bars of the list                                  | Width of every piece                  |
+| ------------------------------------------------- | ------------------------------------- |
+| "58 kcal"/"je 100 g", "68 kcal"/"je 100 g"        | the width for "je 100 g", with room   |
+| "47 kcal"/"je 100 ml", "350 kcal"/"je 100 g"      | the width for "je 100 ml", with room  |
+| "324 kcal"/"pro Portion", "≈ 290 kcal"/"pro Portion" | the width for "pro Portion", with room |
+| "3.480 kcal"/"für 1 kg", "58 kcal"/"für 1 kg"     | the width for "3.480 kcal", with room |
+| "58 kcal"/"je 100 g" and a food without kcal      | the width for "je 100 g"; the one without a bar as wide (L2) |
+Must not: pieces of one list in different widths; a reference line cut to
+fit a width taken from the kcal texts alone.
+
+### L13 – Without kcal there is no bar, in either role
+Source: L2; Stellen 2026-12-26 (place 2: "Fehlen Nährwerte, gibt es keine
+Leiste").
+L2 holds for both roles: when the kcal are unknown, the piece shows only the
+picture over its whole height, also when the reference is known. A known 0
+is a value: it shows "0 kcal" with its reference (L8).
+| kcal          | Reference   | Piece                               |
+| ------------- | ----------- | ----------------------------------- |
+| unknown       | "je 100 g"  | picture only, no bar                |
+| unknown       | none        | picture only, no bar                |
+| 0, known      | "je 100 ml" | "0 kcal" over "je 100 ml"           |
+Must not: "0 kcal" or "– kcal" for an unknown value; a bar with only "je 100
+g".
+
+### L14 – The screen reader reads the reference too
+Source: L7; proposal 2026-12-28, user may object, for the reading of "≈".
+L7 holds: the picture is not read. A comparison piece that reads itself
+reads both lines as one text; a caller that reads its whole row reads the
+reference with the kcal (its own criteria say where), and the piece reads
+nothing. "≈" is read as "ungefähr" (English "about").
+| Piece                                   | Read from the piece           |
+| --------------------------------------- | ----------------------------- |
+| "350 kcal", "je 100 g"                  | "350 kcal je 100 g"           |
+| "≈ 324 kcal", "pro Portion"             | "ungefähr 324 kcal pro Portion" |
+| "≈ 255 kcal", amount bar                | "ungefähr 255 kcal"           |
+| a caller that reads its whole row       | nothing                       |
+| no bar (L13)                            | nothing                       |
+Must not: the kcal read without the reference; "je 100 g" read twice.
+
+### L15 – "≈" before estimated kcal, in either role
+Source: Stellen 2026-12-26 (place 2: "Das „≈“ steht dann in der Leiste";
+place 23: "Geschätzt: „≈“ in der Leiste"); Indikator 2026-12-26 (picture:
+"≈ 290 kcal" over "pro Portion", "≈ 28 kcal" in an amount bar).
+When the caller says the kcal are estimated, "≈" and a space stand before
+the number on line 1, in both roles. "≈" and the number never split; the
+width of L6 and L12 counts the "≈".
+| Caller gives                          | Bar                              |
+| ------------------------------------- | -------------------------------- |
+| 255 kcal, estimated, amount           | "≈ 255 kcal"                     |
+| 324 kcal per portion, estimated       | "≈ 324 kcal" over "pro Portion"  |
+| 3480 kcal per portion, estimated      | "≈ 3.480 kcal" over "pro Portion", line 1 whole |
+| 324 kcal per portion, not estimated   | "324 kcal" over "pro Portion", no "≈" |
+Must not: "~" in place of "≈"; "≈" on line 2; "≈" alone on a line.
 
 ## Von der Session entschieden
 
