@@ -22,7 +22,7 @@ class _Pass {
 /// controller does not start a second one.
 final _passes = Expando<_Pass>('InventoryMigrationPass');
 
-/// Temporary migration, added in 3.11.1: removed in 3.14.0. Runs [migrate]
+/// Temporary migration, added in 3.12.0: removed in 3.15.0. Runs [migrate]
 /// once for [owner] at a time, when [hasWork] says there is work and the
 /// update status says that this app is not below the minimum version (an
 /// older app must not rewrite what a newer one migrated). The status is only

@@ -18,7 +18,7 @@ import '../../../support/prepared_meal_test_data.dart';
 
 const _household = 'household-1';
 
-/// A meal as it was stored before 3.11.1: each component's
+/// A meal as it was stored before 3.12.0: each component's
 /// `source_item_snapshot` has no `never_stocked`. Two components, so that
 /// "each component" counts.
 Map<String, dynamic> _oldMeal(String id, {String name = 'Rice bowl'}) {
@@ -376,7 +376,7 @@ List<Map<String, dynamic>> _snapshots(Map<String, dynamic> doc) => [
 // Source: architecture/hygiene.md ("a change that leaves stored data that the
 // new app cannot read needs a migration that rewrites the stored data"; the
 // users' data must survive every release). Meals and Kochbuch templates
-// stored before 3.11.1 hold snapshots without never_stocked: the temporary
+// stored before 3.12.0 hold snapshots without never_stocked: the temporary
 // migration writes the field (false) into each snapshot, once the update
 // status is known and not "update required".
 void main() {

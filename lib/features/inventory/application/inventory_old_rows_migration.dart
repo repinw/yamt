@@ -8,7 +8,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stored_json.dart';
 import 'package:yamt/features/inventory/domain/inventory_old_direct_eat.dart';
 
-/// Temporary migration, added in 3.11.1: removed in 3.14.0. Brings the Vorrat
+/// Temporary migration, added in 3.12.0: removed in 3.15.0. Brings the Vorrat
 /// items from before `neverStocked` into the shape with it, once the update
 /// status says that this app is not below the minimum version (an older app
 /// must not rewrite what a newer one migrated).

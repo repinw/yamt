@@ -77,7 +77,7 @@ typedef InventoryItemStoredChange = Map<String, dynamic>? Function(
 
 /// Changes stored items one by one, in a transaction.
 ///
-/// Temporary migration, added in 3.11.1: removed in 3.14.0.
+/// Temporary migration, added in 3.12.0: removed in 3.15.0.
 abstract interface class InventoryItemStoredUpdater {
   /// The ids of the items that the last full read held without
   /// `never_stocked`.

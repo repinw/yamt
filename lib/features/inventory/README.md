@@ -259,7 +259,7 @@ Other features may consume these public Inventory entry points:
   ändern" (`AppItemIconButton` from `lib/core/widgets`) on the item's page,
   also when it is used up. Only `updateStoredEach` and its interface,
   `InventoryItemStoredUpdateStore`, stay when the temporary migration goes in
-  3.14.0: the icons are stored with them. `updateStored` and
+  3.15.0: the icons are stored with them. `updateStored` and
   `updateStoredItem` go with the migration.
 - `application/prepared_meal_reminder_plan_service.dart`: keeps a meal's
   plans in step with its rows (reminders while a row is open, the meal's values once

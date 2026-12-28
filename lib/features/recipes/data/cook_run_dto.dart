@@ -64,7 +64,7 @@ Future<CookRun> cookRunFromStored(
     versionId: stored.containsKey(_versionField)
         ? stored[_versionField] as String
         : null,
-    // Temporary compatibility, added in 3.11.2: a document without
+    // Temporary compatibility, added in 3.12.0: a document without
     // `not_weighed`, of 3.11.1 or left out by [cookRunPlaintextFields];
     // remove both together, past min_version.
     notWeighed: stored.containsKey(_notWeighedField)
@@ -123,7 +123,7 @@ Future<Map<String, Object>> cookRunDetailsFields(
 /// ([CookRun.notWeighedByText]), so an ordinary cooking has only the fields of
 /// 3.11.1; once stored it is always written.
 ///
-/// Temporary compatibility, added in 3.11.2: that omission, so an ordinary
+/// Temporary compatibility, added in 3.12.0: that omission, so an ordinary
 /// cooking works with rules without the field; it goes together with the read
 /// of a missing field in [cookRunFromStored].
 Map<String, Object> cookRunPlaintextFields(
