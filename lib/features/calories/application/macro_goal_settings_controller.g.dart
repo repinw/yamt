@@ -46,7 +46,7 @@ final class MacroGoalSettingsControllerProvider
 }
 
 String _$macroGoalSettingsControllerHash() =>
-    r'de0253592613a8eb16781cc9d7f29ebb2b5c31cd';
+    r'015fd0144dbe6acaa78ad70f787eb18be2c4b393';
 
 /// Manages persisted macro goal settings.
 

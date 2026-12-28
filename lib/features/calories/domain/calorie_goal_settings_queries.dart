@@ -167,6 +167,12 @@ extension CalorieGoalSettingsQueries on CalorieGoalSettings {
     return latest;
   }
 
+  /// The base goal to plan [day] with: like [baseGoalKcalForDay], but a day
+  /// before the first goal takes the goal that comes next.
+  double plannedBaseGoalKcalForDay(DateTime day) => baseGoalKcalForDay(
+    baseGoalEntryForDay(day) == null ? nextGoalStartAfterDay(day) ?? day : day,
+  );
+
   /// Base goal kcal for day: the stored goal plus the day's goal offset.
   double baseGoalKcalForDay(DateTime day) {
     final normalizedDay = normalizeLocalDay(day);

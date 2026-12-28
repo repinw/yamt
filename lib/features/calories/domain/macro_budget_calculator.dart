@@ -34,6 +34,34 @@ class MacroCalculationResult {
       'MacroCalculationResult(carbs: $carbs, protein: $protein, fat: $fat)';
 }
 
+/// Whole percents of the kcal that the three gram values hold, adding up to
+/// 100: each share is rounded down, and the points left over go to the largest
+/// remainders, on a tie in the order fat, carbs, protein.
+({int fat, int carbs, int protein}) macroKcalPercents({
+  required int fatGrams,
+  required int carbsGrams,
+  required int proteinGrams,
+}) {
+  final kcal = [
+    fatGrams * MacroBudgetCalculator.standardFatKcalPerGram.toInt(),
+    carbsGrams * MacroBudgetCalculator.standardCarbKcalPerGram.toInt(),
+    proteinGrams * MacroBudgetCalculator.standardProteinKcalPerGram.toInt(),
+  ];
+  final total = kcal[0] + kcal[1] + kcal[2];
+  if (total == 0) return (fat: 0, carbs: 0, protein: 0);
+  final percents = [for (final value in kcal) value * 100 ~/ total];
+  final byRemainder = [0, 1, 2]
+    ..sort((a, b) {
+      final larger = (kcal[b] * 100 % total).compareTo(kcal[a] * 100 % total);
+      return larger != 0 ? larger : a.compareTo(b);
+    });
+  final left = 100 - percents[0] - percents[1] - percents[2];
+  for (final index in byRemainder.take(left)) {
+    percents[index] += 1;
+  }
+  return (fat: percents[0], carbs: percents[1], protein: percents[2]);
+}
+
 /// Domain calculator for macro budgets.
 ///
 /// Protein and fat start from their targets. Carbs get the rest, but at most

@@ -6717,6 +6717,48 @@ abstract class AppLocalizations {
   /// **'Less'**
   String get settingsMacroGoalsNoticeLess;
 
+  /// Confirmation shown after the macro distribution in the macro goals sheet was saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get settingsMacroGoalsSaved;
+
+  /// Error shown when saving the macro distribution in the macro goals sheet fails.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save macro distribution.'**
+  String get settingsMacroGoalsSaveError;
+
+  /// Note in the macro goals sheet: the app lowered the fat goal so that enough carbohydrates remain.
+  ///
+  /// In en, this message translates to:
+  /// **'We lower fat so that enough carbs remain.'**
+  String get settingsMacroGoalsFatLowered;
+
+  /// Note in the macro goals sheet: the app raised the fat goal because carbohydrates make up at most the given percent of calories.
+  ///
+  /// In en, this message translates to:
+  /// **'We raise fat because carbs make up at most {percent}%.'**
+  String settingsMacroGoalsFatRaised(int percent);
+
+  /// Gram amount shown for a macro goal in the macro goals sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} g'**
+  String settingsMacroGoalsGrams(String value);
+
+  /// Percent share of calories for a macro in the macro goals sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}%'**
+  String settingsMacroGoalsPercent(int percent);
+
+  /// Basis line under the daily target preview in the macro goals sheet: calorie target and the body weight it is based on.
+  ///
+  /// In en, this message translates to:
+  /// **'{kcal} kcal · {weight} kg'**
+  String settingsMacroGoalsPreviewBasis(String kcal, String weight);
+
   /// No description provided for @settingsAppearanceSectionTitle.
   ///
   /// In en, this message translates to:
