@@ -803,7 +803,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   ("Nur noch 250 g da."; a food found by search above its limit shows the
   first text) and goes back to its amount from when the field opened; an
   empty field does the same. The typed text stays. The hub item's own row
-  checks its amount like its eat page when the meal is confirmed.
+  checks its amount like its eat page when the meal is confirmed, and also
+  says how much is left when it is more than the stock.
   The hub then shows all foods' images side by side in its header (the rows
   carry no images), the meal name, and one
   nutrition label for the whole meal, per 100 g and in total ("–" when one

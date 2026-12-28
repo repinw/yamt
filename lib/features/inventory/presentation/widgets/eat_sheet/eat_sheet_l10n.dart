@@ -154,12 +154,15 @@ extension InventoryItemEatSheetTexts on InventoryItemEatSheetState {
     );
   }
 
-  /// Error text of the amount field.
+  /// Error text of the amount field; an amount above the stock says what is
+  /// left.
   String? amountError(AppLocalizations l10n) {
-    if (errors.contains(InventoryItemEatSheetError.invalidInventoryAmount)) {
-      return l10n.inventoryReceiptReviewInvalidNumber;
+    if (!errors.contains(InventoryItemEatSheetError.invalidInventoryAmount)) {
+      return null;
     }
-    return null;
+    return isOverStock
+        ? l10n.inventoryAmountAboveStockMessage(stockLabel(l10n))
+        : l10n.inventoryReceiptReviewInvalidNumber;
   }
 
   /// Error text of the inedible field.
