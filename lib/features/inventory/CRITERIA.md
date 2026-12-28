@@ -4549,3 +4549,33 @@ shows no message.
 
 ### K161 (Look) – Wrapped meal chips keep a gap between their rows
 K161 (Look): In the sheet "Für welche Tage?" with the choice of the meal, where the chips wrap onto more than one line, a gap stands between the lines as between two chips of one line, also at text size 2.0; no chip touches another. The same chips look so wherever the app shows them. Source: phone test 2026-12-27 (at text size 2.0 the rows of chips touch each other).
+
+## Plans of a meal after an open row is filled again (2026-12-28)
+
+Source of this section: phone test of #1062 on 2026-12-28 (after x plus
+refill, or "Rückgängig", the meal is complete again, but its plans in the
+diary stay on "kcal offen" and count 0). The details of MP2 and MP3:
+proposal 2026-12-29, user may object.
+Given for all: "Test Pfanne" in the Vorrat with two packs of "Test Passata"
+(100 g and 50 g), complete, and planned for two later days.
+
+### MP1 – When the meal is complete again, its plans count again
+| What I do                                                                     | Both plans afterwards       |
+| ----------------------------------------------------------------------------- | --------------------------- |
+| x on "Test Passata" 50 g on the eat page, then "Zeile füllen"                 | the meal's kcal, no "kcal offen" |
+| x on it in the meal editor, "Speichern", then "Rückgängig", also at once      | the same                    |
+| x on it in the meal editor, "Speichern", then "Zeile füllen"                  | the same                    |
+| "Test Passata" 100 g changed to 80 g before, then x on the 50 g row and "Zeile füllen" | the kcal of the meal with 80 g |
+| the same three with both rows from one pack                                   | the same                    |
+| x and "Zeile füllen" so quickly that the first change is still being saved    | the same                    |
+
+### MP2 – While a row is open, the plans show "kcal offen"
+When: I x "Test Passata" 50 g in the meal editor and tap "Speichern".
+Then: both plans show "kcal offen" and count 0 kcal, until the row is filled.
+
+### MP3 – Only plans that need it are changed
+| What happens                                                                    | The plan                       |
+| ------------------------------------------------------------------------------- | ------------------------------ |
+| I change an amount in the meal editor, and no row is open before or after       | stays exactly as planned       |
+| I delete a plan, or eat it as planned, while the change to the meal is saved    | does not come back             |
+| I change a plan while the change to the meal is saved                           | keeps my change                |

@@ -96,6 +96,35 @@ class _SlowFirstRead extends PlannedEntryRepository {
   }
 }
 
+/// Deletes the plan [doomed] right before the app writes it: later than
+/// every read of the refresh.
+class _DeletesBeforeWrite extends PlannedEntryRepository {
+  new({required super.dataCipher, required super.firestore, super.now})
+    : super();
+
+  String? doomed;
+
+  @override
+  Future<void> savePlannedEntry(CalorieEntry entry) async {
+    await _delete(entry.id);
+    await super.savePlannedEntry(entry);
+  }
+
+  @override
+  Future<CalorieEntry> updatePlannedEntry(CalorieEntry entry) async {
+    await _delete(entry.id);
+    return await super.updatePlannedEntry(entry);
+  }
+
+  Future<void> _delete(String id) async {
+    if (id == doomed) {
+      await deletePlannedEntry(id);
+      // The delete is committed in the background.
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+    }
+  }
+}
+
 var _tick = 0;
 
 DateTime _clock() =>
@@ -107,6 +136,7 @@ Future<MealEditApp> _pump(
   bool samePassataPack = false,
   bool slowFirstRead = false,
   bool hideLastWrites = false,
+  bool deletesBeforeWrite = false,
 }) async {
   _tick = 0;
   _signedIn = (
@@ -116,6 +146,12 @@ Future<MealEditApp> _pump(
   _firestore = FakeFirebaseFirestore();
   if (hideLastWrites) {
     _plansRepo = _HidesLastWrites(
+      dataCipher: _signedIn,
+      firestore: _firestore,
+      now: _clock,
+    );
+  } else if (deletesBeforeWrite) {
+    _plansRepo = _DeletesBeforeWrite(
       dataCipher: _signedIn,
       firestore: _firestore,
       now: _clock,
@@ -198,11 +234,16 @@ Future<void> _wait(WidgetTester tester) async {
   }
 }
 
+/// Expects both plans, each one of the meal's two portions, to count half of
+/// [mealGrams]; every food has 67 kcal, 0.2 g fat, 4 g carbs and 12 g protein
+/// per 100 g.
 Future<void> _expectComplete(
   WidgetTester tester,
   MealEditApp app,
-  String step,
-) async {
+  String step, {
+  int mealGrams = 350,
+}) async {
+  final hundreds = mealGrams / 2 / 100;
   final plans = await _plans(tester);
   expect(plans, hasLength(2), reason: step);
   expect(app.meal.pendingRecipeIngredients, isEmpty, reason: '$step: meal');
@@ -213,7 +254,18 @@ Future<void> _expectComplete(
       hasLength(app.meal.components.length),
       reason: '$step ${plan.id} components',
     );
-    expect(plan.totalKcal, greaterThan(0), reason: '$step ${plan.id} kcal');
+    for (final (value, per100, name) in [
+      (plan.totalKcal, 67, 'kcal'),
+      (plan.totalFat, 0.2, 'fat'),
+      (plan.totalCarbs, 4, 'carbs'),
+      (plan.totalProtein, 12, 'protein'),
+    ]) {
+      expect(
+        value,
+        closeTo(per100 * hundreds, 0.06),
+        reason: '$step ${plan.id} $name',
+      );
+    }
   }
 }
 
@@ -228,7 +280,7 @@ Future<void> _xOnEatPage(WidgetTester tester, MealEditApp app, int c) async {
 }
 
 void main() {
-  testWidgets('6: two quick changes, the first refresh reads slowly', (
+  testWidgets('MP1: two quick changes, the first refresh reads slowly', (
     tester,
   ) async {
     final app = await _pump(tester, slowFirstRead: true);
@@ -275,7 +327,7 @@ void main() {
     await _expectComplete(tester, app, 'after both refreshes');
   });
 
-  testWidgets('1: x on the eat page, then fill the row', (tester) async {
+  testWidgets('MP1: x on the eat page, then fill the row', (tester) async {
     final app = await _pump(tester);
     await _xOnEatPage(tester, app, 3);
     await _wait(tester);
@@ -287,7 +339,7 @@ void main() {
     await _expectComplete(tester, app, 'after fill');
   });
 
-  testWidgets('2: x in the editor, save, then Rückgängig', (tester) async {
+  testWidgets('MP1: x in the editor, save, then Rückgängig', (tester) async {
     final app = await _pump(tester);
     await openEditor(tester);
     await removeEditorRow(tester, 3, itemId: 'passb');
@@ -301,7 +353,7 @@ void main() {
     await _expectComplete(tester, app, 'after undo');
   });
 
-  testWidgets('3: x in the editor, save, then fill the row', (tester) async {
+  testWidgets('MP1: x in the editor, save, then fill the row', (tester) async {
     final app = await _pump(tester);
     await openEditor(tester);
     await removeEditorRow(tester, 3, itemId: 'passb');
@@ -314,7 +366,9 @@ void main() {
     await _expectComplete(tester, app, 'after fill');
   });
 
-  testWidgets('5a: case 1 with both rows from one pack', (tester) async {
+  testWidgets('MP1: eat page x and fill with both rows from one pack', (
+    tester,
+  ) async {
     final app = await _pump(tester, samePassataPack: true);
     await _xOnEatPage(tester, app, 3);
     await _wait(tester);
@@ -323,7 +377,9 @@ void main() {
     await _expectComplete(tester, app, 'after fill');
   });
 
-  testWidgets('5b: case 2 with both rows from one pack', (tester) async {
+  testWidgets('MP1: editor x and undo with both rows from one pack', (
+    tester,
+  ) async {
     final app = await _pump(tester, samePassataPack: true);
     await openEditor(tester);
     await removeEditorRow(tester, 3, itemId: 'passa');
@@ -333,7 +389,9 @@ void main() {
     await _expectComplete(tester, app, 'after undo');
   });
 
-  testWidgets('5c: case 3 with both rows from one pack', (tester) async {
+  testWidgets('MP1: editor x and fill with both rows from one pack', (
+    tester,
+  ) async {
     final app = await _pump(tester, samePassataPack: true);
     await openEditor(tester);
     await removeEditorRow(tester, 3, itemId: 'passa');
@@ -344,7 +402,7 @@ void main() {
     await _expectComplete(tester, app, 'after fill');
   });
 
-  testWidgets('M: the phone sequence, undo right after the save', (
+  testWidgets('MP1: the phone sequence, undo right after the save', (
     tester,
   ) async {
     final app = await _pump(tester);
@@ -361,13 +419,15 @@ void main() {
     await closeRow(tester, 2, name: 'Test Passata');
     await saveEditor(tester);
     await _wait(tester);
+    // The meal stayed complete, so the plans stay as planned (MP3).
     await _expectComplete(tester, app, 'step 2');
     await backToVorrat(tester);
     // 3. eat page: x on the 80 g row, filled again.
     final eighty = app.meal.components.indexWhere((c) => c.usedAmount == 80);
     await _xOnEatPage(tester, app, eighty);
     await _wait(tester);
-    await fillOpenRow(tester, app.meal.pendingRecipeIngredients.single);
+    // The open row asks for the recipe's 100 g again, not for the 80 g.
+    await fillOpenRow(tester, '100 g Test Passata');
     await _wait(tester);
     await _expectComplete(tester, app, 'step 3');
     await backToVorrat(tester);
@@ -385,7 +445,28 @@ void main() {
     await _expectComplete(tester, app, 'step 4 after undo');
   });
 
-  testWidgets('7: Rückgängig, the meal read after the restore is stale', (
+  testWidgets('MP1: an amount changed before counts in the plans too', (
+    tester,
+  ) async {
+    final app = await _pump(tester);
+    await openEditor(tester);
+    await openAmountField(tester, 2, name: 'Test Passata');
+    await typeAmount(tester, 2, '80');
+    await closeRow(tester, 2, name: 'Test Passata');
+    await saveEditor(tester);
+    await _wait(tester);
+    await backToVorrat(tester);
+
+    final fifty = app.meal.components.indexWhere((c) => c.usedAmount == 50);
+    await _xOnEatPage(tester, app, fifty);
+    await _wait(tester);
+    await fillOpenRow(tester, '50 g Test Passata');
+    await _wait(tester);
+
+    await _expectComplete(tester, app, 'after fill', mealGrams: 330);
+  });
+
+  testWidgets('MP1: Rückgängig, the meal read after the restore is stale', (
     tester,
   ) async {
     final app = await _pump(tester);
@@ -402,7 +483,7 @@ void main() {
     await _expectComplete(tester, app, 'after undo');
   });
 
-  testWidgets('8: x in the editor, the meal read after the save is stale', (
+  testWidgets('MP2: x in the editor, the meal read after the save is stale', (
     tester,
   ) async {
     final app = await _pump(tester);
@@ -419,7 +500,7 @@ void main() {
     }
   });
 
-  testWidgets('9: x, then fill; the plan read does not see the first write', (
+  testWidgets('MP1: x, then fill; the plan read does not see the first write', (
     tester,
   ) async {
     final app = await _pump(tester, hideLastWrites: true);
@@ -449,7 +530,7 @@ void main() {
     await _expectComplete(tester, app, 'after x and fill');
   });
 
-  testWidgets('10a: an edit that keeps the meal complete leaves the plans', (
+  testWidgets('MP3: an edit that keeps the meal complete leaves the plans', (
     tester,
   ) async {
     final app = await _pump(tester);
@@ -466,7 +547,7 @@ void main() {
     expect({for (final p in await _plans(tester)) p.id: p.updatedAt}, before);
   });
 
-  testWidgets('10b: a plan deleted or changed while the refresh runs stays', (
+  testWidgets('MP3: a plan deleted or changed while the refresh runs stays', (
     tester,
   ) async {
     final app = await _pump(tester, slowFirstRead: true);
@@ -505,6 +586,20 @@ void main() {
     final after = await _plans(tester);
     expect(after.map((p) => p.id), ['plan-1']);
     expect(after.single.name, 'Anders');
+  });
+
+  testWidgets('MP3: a plan deleted right before the write stays deleted', (
+    tester,
+  ) async {
+    final app = await _pump(tester, deletesBeforeWrite: true);
+    (_plansRepo as _DeletesBeforeWrite).doomed = 'plan-0';
+
+    await _xOnEatPage(tester, app, 3);
+    await _wait(tester);
+
+    final after = await _plans(tester);
+    expect(after.map((p) => p.id), ['plan-1']);
+    expect(after.single.nutritionPending, isTrue);
   });
 }
 
