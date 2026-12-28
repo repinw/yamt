@@ -10,13 +10,14 @@ class SettingsMacroGoalsMultiplierCard extends StatelessWidget {
     required this.sliderKey,
     required this.label,
     required this.accentColor,
-    required this.multiplier,
-    required this.grams,
+    required this.value,
+    required this.gramsText,
+    required this.gramsPerKgText,
     required this.min,
     required this.max,
     required this.divisions,
     required this.onChanged,
-    required this.formatGramPerKg,
+    this.note,
     super.key,
   });
 
@@ -29,11 +30,14 @@ class SettingsMacroGoalsMultiplierCard extends StatelessWidget {
   /// Macro accent color.
   final Color accentColor;
 
-  /// Current multiplier in g/kg.
-  final double multiplier;
+  /// Position of the thumb in g/kg.
+  final double value;
 
-  /// Resulting grams of macro for the user's weight.
-  final int grams;
+  /// Resulting grams of the macro, such as "64 g".
+  final String gramsText;
+
+  /// Resulting grams per kg, such as "0,8 g/kg".
+  final String gramsPerKgText;
 
   /// Minimum slider value.
   final double min;
@@ -47,8 +51,8 @@ class SettingsMacroGoalsMultiplierCard extends StatelessWidget {
   /// Callback when slider changes value.
   final ValueChanged<double> onChanged;
 
-  /// Formatter for the multiplier subtitle (e.g. "2.0 g/kg").
-  final String Function(double) formatGramPerKg;
+  /// Why the result differs from what was set or recommended, if it does.
+  final String? note;
 
   @override
   Widget build(BuildContext context) {
@@ -59,21 +63,25 @@ class SettingsMacroGoalsMultiplierCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          // The amount moves below the label when large text does not fit
+          // beside it.
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.xs,
             children: [
               Text(label, style: theme.textTheme.titleSmall),
               Text.rich(
                 TextSpan(
                   children: [
                     TextSpan(
-                      text: '${grams}g ',
+                      text: '$gramsText ',
                       style: context.graphitNumberStyle.copyWith(
                         color: colors.onSurface,
                       ),
                     ),
                     TextSpan(
-                      text: '(${formatGramPerKg(multiplier)})',
+                      text: '($gramsPerKgText)',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: accentColor,
                       ),
@@ -93,13 +101,20 @@ class SettingsMacroGoalsMultiplierCard extends StatelessWidget {
             ),
             child: Slider(
               key: sliderKey,
-              value: multiplier.clamp(min, max),
+              value: value.clamp(min, max),
               min: min,
               max: max,
               divisions: divisions,
               onChanged: onChanged,
             ),
           ),
+          if (note case final note?)
+            Text(
+              note,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
         ],
       ),
     );

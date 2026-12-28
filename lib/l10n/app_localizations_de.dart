@@ -4281,6 +4281,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsMacroGoalsNoticeLess => 'Weniger';
 
   @override
+  String get settingsMacroGoalsSaved => 'Gespeichert.';
+
+  @override
+  String get settingsMacroGoalsSaveError =>
+      'Nährwert-Verteilung konnte nicht gespeichert werden.';
+
+  @override
+  String get settingsMacroGoalsFatLowered =>
+      'Wir senken Fett, damit genug Kohlenhydrate bleiben.';
+
+  @override
+  String settingsMacroGoalsFatRaised(int percent) {
+    return 'Wir erhöhen Fett, weil Kohlenhydrate höchstens $percent % ausmachen.';
+  }
+
+  @override
+  String settingsMacroGoalsGrams(String value) {
+    return '$value g';
+  }
+
+  @override
+  String settingsMacroGoalsPercent(int percent) {
+    return '$percent %';
+  }
+
+  @override
+  String settingsMacroGoalsPreviewBasis(String kcal, String weight) {
+    return '$kcal kcal · $weight kg';
+  }
+
+  @override
   String get settingsAppearanceSectionTitle => 'Darstellung';
 
   @override

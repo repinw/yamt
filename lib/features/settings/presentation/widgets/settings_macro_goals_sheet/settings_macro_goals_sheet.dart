@@ -1,14 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
+import 'package:yamt/core/utils/exclusive_runner.dart';
+import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/features/calories/application/calorie_budget_settings_provider.dart';
 import 'package:yamt/features/calories/application/calorie_goal_controller.dart';
 import 'package:yamt/features/calories/application/macro_goal_settings_controller.dart';
-import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
-import 'package:yamt/features/calories/domain/calorie_goal_settings_queries.dart';
+import 'package:yamt/features/calories/domain/macro_budget_calculator.dart';
 import 'package:yamt/features/calories/domain/macro_goal_settings.dart';
-import 'package:yamt/features/calories/domain/macro_reference_weight.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_macro_goals_sheet/settings_macro_goals_action_buttons.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_macro_goals_sheet/settings_macro_goals_activity_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_macro_goals_sheet/settings_macro_goals_adjusted_weight_notice.dart';
@@ -46,93 +50,66 @@ class SettingsMacroGoalsSheet extends ConsumerStatefulWidget {
 
 class _SettingsMacroGoalsSheetState
     extends ConsumerState<SettingsMacroGoalsSheet> {
-  late bool _isSportActive;
+  final _saveRunner = ExclusiveRunner();
+  var _saveFailed = false;
 
-  /// Protein g/kg the user set; `null` while protein follows the default rule.
-  double? _customProteinMultiplier;
-  late double _fatMultiplier;
+  // Each value stays `null` until the user sets it, so that it follows the
+  // profile and the recommendation.
+  late bool? _isSportActive;
+  late double? _customProteinMultiplier;
+  late double? _customFatMultiplier;
 
   @override
   void initState() {
     super.initState();
     final settings = ref.read(macroGoalSettingsControllerProvider);
-    final isMale = _resolveIsMale();
-    final hasTrainingDays = _resolveHasTrainingDays();
-    _isSportActive = settings.resolveSportActive(
-      hasTrainingDays: hasTrainingDays,
-    );
+    _isSportActive = settings.isSportActive;
     _customProteinMultiplier = settings.customProteinMultiplier;
-    _fatMultiplier = settings.effectiveFatMultiplier(isMale: isMale);
+    _customFatMultiplier = settings.customFatMultiplier;
   }
 
-  bool _resolveHasTrainingDays() {
-    final goalSettings = ref.read(calorieGoalControllerProvider).value;
-    return goalSettings?.calculatorProfile?.trainingWeekdays.isNotEmpty ??
-        false;
-  }
-
-  bool _resolveIsLosingWeight() {
-    final goalSettings = ref.read(calorieGoalControllerProvider).value;
-    return goalSettings?.calculatorProfile?.goalMode == CalorieGoalMode.lose;
-  }
-
-  bool _resolveIsMale() {
-    final goalSettings = ref.read(calorieGoalControllerProvider).value;
-    final sex = goalSettings?.calculatorProfile?.sex;
-    return (sex ?? CalorieCalculatorSex.male) == CalorieCalculatorSex.male;
-  }
-
-  double _resolveGoalKcal() {
-    final goalSettings = ref.read(calorieGoalControllerProvider).value;
-    final dailyKcal = goalSettings?.dailyKcalGoal;
-    return (dailyKcal != null && dailyKcal > 0) ? dailyKcal : 2200.0;
-  }
+  MacroGoalSettings get _draftSettings => MacroGoalSettings(
+    isSportActive: _isSportActive,
+    customProteinMultiplier: _customProteinMultiplier,
+    customFatMultiplier: _customFatMultiplier,
+  );
 
   void _onToggleSport(bool value) {
     setState(() {
       _isSportActive = value;
-      final isMale = _resolveIsMale();
       _customProteinMultiplier = null;
-      _fatMultiplier = MacroCalculationDefaults.defaultFatMultiplier(
-        isMale: isMale,
-      );
+      _customFatMultiplier = null;
     });
   }
 
   void _onResetToDefaults() {
-    final isMale = _resolveIsMale();
     setState(() {
       _customProteinMultiplier = null;
-      _fatMultiplier = MacroCalculationDefaults.defaultFatMultiplier(
-        isMale: isMale,
-      );
+      _customFatMultiplier = null;
     });
   }
 
-  /// Settings as the sheet shows them; values the user did not set stay
-  /// unset so they follow later profile changes.
-  MacroGoalSettings _draftSettings() {
-    final defaultFat = MacroCalculationDefaults.defaultFatMultiplier(
-      isMale: _resolveIsMale(),
-    );
-    final isCustomFat = (_fatMultiplier - defaultFat).abs() > 0.01;
-    return MacroGoalSettings(
-      isSportActive: _isSportActive,
-      customProteinMultiplier: _customProteinMultiplier,
-      customFatMultiplier: isCustomFat ? _fatMultiplier : null,
-    );
-  }
-
   Future<void> _onSave() async {
-    final next = _draftSettings();
+    final messenger = ScaffoldMessenger.of(context);
+    final l10n = AppLocalizations.of(context)!;
+    setState(() => _saveFailed = false);
 
-    await ref
+    final saved = await ref
         .read(macroGoalSettingsControllerProvider.notifier)
-        .updateSettings(next);
+        .updateSettings(_draftSettings);
 
-    if (mounted) {
-      Navigator.of(context).pop();
+    // The user can close the sheet while it saves. Then nothing is popped,
+    // and a failure shows as a message instead.
+    final isOpen = mounted && (ModalRoute.of(context)?.isCurrent ?? false);
+    if (!saved && isOpen) {
+      setState(() => _saveFailed = true);
+      return;
     }
+    if (mounted && isOpen) Navigator.of(context).pop();
+    messenger.showAppSnackBar(
+      saved ? l10n.settingsMacroGoalsSaved : l10n.settingsMacroGoalsSaveError,
+      tone: saved ? AppSnackBarTone.success : AppSnackBarTone.error,
+    );
   }
 
   @override
@@ -140,54 +117,34 @@ class _SettingsMacroGoalsSheetState
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
     final accents = MetricAccentColors.of(context);
-    final isMale = _resolveIsMale();
-    final today = ref.watch(clockProvider)();
-    final profile = ref.watch(
-      calorieGoalControllerProvider.select(
-        (state) => state.value?.calculatorProfile,
+    final number = NumberFormat.decimalPattern(l10n.localeName);
+    final tenths = NumberFormat.decimalPatternDigits(
+      locale: l10n.localeName,
+      decimalDigits: 1,
+    );
+    // The budget settings once ready, so the preview counts with the diary's
+    // goal of today.
+    final data = SettingsMacroGoalsPreviewData.from(
+      draft: _draftSettings,
+      goalSettings:
+          ref.watch(calorieBudgetSettingsProvider).value ??
+          ref.watch(calorieGoalControllerProvider).value,
+      today: ref.watch(clockProvider)(),
+    );
+    final fatNote = switch (data.fatGrams.compareTo(data.unadjustedFatGrams)) {
+      < 0 => l10n.settingsMacroGoalsFatLowered,
+      > 0 => l10n.settingsMacroGoalsFatRaised(
+        (MacroBudgetCalculator.maximumCarbsKcalShare * 100).round(),
       ),
-    );
-    final macroWeightKg = ref.watch(
-      calorieGoalControllerProvider.select(
-        (state) => state.value?.macroWeightKgForDay(today),
-      ),
-    );
-    final weightKg = profile == null || macroWeightKg == null
-        ? (isMale ? 80.0 : 65.0)
-        : macroReferenceWeightKg(
-            weightKg: macroWeightKg,
-            heightCm: profile.heightCm,
-          );
-    final adjustedWeightKg = profile == null || macroWeightKg == null
-        ? null
-        : macroAdjustedWeightKg(
-            weightKg: macroWeightKg,
-            heightCm: profile.heightCm,
-          );
-    final goalKcal = _resolveGoalKcal();
-    // The deficit share band and the carb cap can move protein away from
-    // the multiplier, so the preview asks the same rule the diary uses.
-    final previewProteinGrams = _draftSettings().resolveProteinGrams(
-      referenceWeightKg: weightKg,
-      baseGoalKcal: goalKcal,
-      fatGrams: weightKg * _fatMultiplier,
-      hasTrainingDays: _isSportActive,
-      isLosingWeight: _resolveIsLosingWeight(),
-    );
-
-    final previewData = SettingsMacroGoalsPreviewData.compute(
-      goalKcal: goalKcal,
-      weightKg: weightKg,
-      proteinMultiplier: previewProteinGrams / weightKg,
-      fatMultiplier: _fatMultiplier,
-    );
+      _ => null,
+    };
 
     return SingleChildScrollView(
       padding: EdgeInsets.only(
         left: AppSpacing.xl,
         right: AppSpacing.xl,
         top: AppSpacing.xs,
-        bottom: MediaQuery.of(context).viewInsets.bottom + AppSpacing.xxl,
+        bottom: MediaQuery.viewInsetsOf(context).bottom + AppSpacing.xxl,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -204,20 +161,44 @@ class _SettingsMacroGoalsSheetState
           ),
           const SizedBox(height: AppSpacing.md),
           SettingsMacroGoalsActivityTile(
-            isSportActive: _isSportActive,
+            isSportActive: data.isSportActive,
             onChanged: _onToggleSport,
+          ),
+          const SizedBox(height: AppSpacing.md),
+          SettingsMacroGoalsMultiplierCard(
+            sliderKey: SettingsMacroGoalsSheetKeys.fatSlider,
+            label: l10n.settingsMacroGoalsFatLabel,
+            accentColor: accents.fat,
+            // An automatic value moves with the result; a set one stays.
+            value: _customFatMultiplier ?? data.fatGramsPerKg,
+            gramsText: l10n.settingsMacroGoalsGrams(
+              number.format(data.fatGrams),
+            ),
+            gramsPerKgText: l10n.settingsMacroGoalsGramPerKg(
+              tenths.format(data.fatGramsPerKg),
+            ),
+            min: 0.5,
+            max: 2,
+            divisions: 15,
+            note: fatNote,
+            onChanged: (val) {
+              setState(() {
+                _customFatMultiplier = double.parse(val.toStringAsFixed(1));
+              });
+            },
           ),
           const SizedBox(height: AppSpacing.md),
           SettingsMacroGoalsMultiplierCard(
             sliderKey: SettingsMacroGoalsSheetKeys.proteinSlider,
             label: l10n.settingsMacroGoalsProteinLabel,
             accentColor: accents.protein,
-            // The default rule can move protein away from its g/kg value
-            // (deficit band, carb cap), so the slider shows the result.
-            multiplier:
-                _customProteinMultiplier ??
-                (previewProteinGrams / weightKg).clamp(0.8, 3),
-            grams: previewData.proteinGrams,
+            value: _customProteinMultiplier ?? data.proteinGramsPerKg,
+            gramsText: l10n.settingsMacroGoalsGrams(
+              number.format(data.proteinGrams),
+            ),
+            gramsPerKgText: l10n.settingsMacroGoalsGramPerKg(
+              tenths.format(data.proteinGramsPerKg),
+            ),
             min: 0.8,
             max: 3,
             divisions: 22,
@@ -226,50 +207,29 @@ class _SettingsMacroGoalsSheetState
                 _customProteinMultiplier = double.parse(val.toStringAsFixed(1));
               });
             },
-            formatGramPerKg: (val) =>
-                l10n.settingsMacroGoalsGramPerKg(val.toStringAsFixed(1)),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          SettingsMacroGoalsMultiplierCard(
-            sliderKey: SettingsMacroGoalsSheetKeys.fatSlider,
-            label: l10n.settingsMacroGoalsFatLabel,
-            accentColor: accents.fat,
-            multiplier: _fatMultiplier,
-            grams: previewData.fatGrams,
-            min: 0.5,
-            max: 2,
-            divisions: 15,
-            onChanged: (val) {
-              setState(() {
-                _fatMultiplier = double.parse(val.toStringAsFixed(1));
-              });
-            },
-            formatGramPerKg: (val) =>
-                l10n.settingsMacroGoalsGramPerKg(val.toStringAsFixed(1)),
           ),
           const SizedBox(height: AppSpacing.md),
           const SettingsMacroGoalsCarbsNotice(),
-          if (adjustedWeightKg != null) ...[
+          if (data.adjustedWeightKg case final adjustedWeightKg?) ...[
             const SizedBox(height: AppSpacing.md),
             SettingsMacroGoalsAdjustedWeightNotice(
               adjustedWeightKg: adjustedWeightKg,
             ),
           ],
           const SizedBox(height: AppSpacing.md),
-          SettingsMacroGoalsPreviewCard(
-            goalKcal: goalKcal,
-            weightKg: weightKg,
-            proteinGrams: previewData.proteinGrams,
-            fatGrams: previewData.fatGrams,
-            carbsGrams: previewData.carbsGrams,
-            proteinPct: previewData.proteinPct,
-            fatPct: previewData.fatPct,
-            carbsPct: previewData.carbsPct,
-            isBudgetExceeded: previewData.isBudgetExceeded,
-          ),
+          SettingsMacroGoalsPreviewCard(data: data),
           const SizedBox(height: AppSpacing.xl),
+          if (_saveFailed) ...[
+            Text(
+              l10n.settingsMacroGoalsSaveError,
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall
+                  ?.copyWith(color: colors.error),
+            ),
+            const SizedBox(height: AppSpacing.xs),
+          ],
           SettingsMacroGoalsActionButtons(
-            onSave: _onSave,
+            onSave: () => unawaited(_saveRunner.run(_onSave)),
             onReset: _onResetToDefaults,
           ),
         ],

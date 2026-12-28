@@ -3512,6 +3512,62 @@
   "@settingsMacroGoalsNoticeLess": {
     "description": "Button under the expanded adjusted-weight note in the macro goals sheet that collapses the note again."
   },
+  "settingsMacroGoalsSaved": "Saved.",
+  "@settingsMacroGoalsSaved": {
+    "description": "Confirmation shown after the macro distribution in the macro goals sheet was saved."
+  },
+  "settingsMacroGoalsSaveError": "Could not save macro distribution.",
+  "@settingsMacroGoalsSaveError": {
+    "description": "Error shown when saving the macro distribution in the macro goals sheet fails."
+  },
+  "settingsMacroGoalsFatLowered": "We lower fat so that enough carbs remain.",
+  "@settingsMacroGoalsFatLowered": {
+    "description": "Note in the macro goals sheet: the app lowered the fat goal so that enough carbohydrates remain."
+  },
+  "settingsMacroGoalsFatRaised": "We raise fat because carbs make up at most {percent}%.",
+  "@settingsMacroGoalsFatRaised": {
+    "description": "Note in the macro goals sheet: the app raised the fat goal because carbohydrates make up at most the given percent of calories.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "description": "Maximum share of calories from carbohydrates, in percent."
+      }
+    }
+  },
+  "settingsMacroGoalsGrams": "{value} g",
+  "@settingsMacroGoalsGrams": {
+    "description": "Gram amount shown for a macro goal in the macro goals sheet.",
+    "placeholders": {
+      "value": {
+        "type": "String",
+        "description": "Formatted gram amount, for example 120."
+      }
+    }
+  },
+  "settingsMacroGoalsPercent": "{percent}%",
+  "@settingsMacroGoalsPercent": {
+    "description": "Percent share of calories for a macro in the macro goals sheet.",
+    "placeholders": {
+      "percent": {
+        "type": "int",
+        "description": "Share in percent."
+      }
+    }
+  },
+  "settingsMacroGoalsPreviewBasis": "{kcal} kcal · {weight} kg",
+  "@settingsMacroGoalsPreviewBasis": {
+    "description": "Basis line under the daily target preview in the macro goals sheet: calorie target and the body weight it is based on.",
+    "placeholders": {
+      "kcal": {
+        "type": "String",
+        "description": "Formatted calorie target, for example 2000."
+      },
+      "weight": {
+        "type": "String",
+        "description": "Formatted body weight in kg, for example 72.5."
+      }
+    }
+  },
   "settingsAppearanceSectionTitle": "Appearance",
   "settingsAppSectionTitle": "App",
   "settingsLanguageTitle": "Language",

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/preferences/preference_key.dart';
+import 'package:yamt/core/utils/log_failure.dart';
 import 'package:yamt/features/calories/domain/macro_goal_settings.dart';
 
 part 'macro_goal_settings_controller.g.dart';
@@ -40,12 +41,25 @@ class MacroGoalSettingsController extends _$MacroGoalSettingsController {
     }
   }
 
-  /// Updates macro settings and persists them.
-  Future<void> updateSettings(MacroGoalSettings nextSettings) async {
-    state = nextSettings;
-    await _macroGoalSettings.write(
-      ref.read(appPreferencesProvider),
-      nextSettings.toJsonString(),
-    );
+  /// Persists [nextSettings] and then shows them. Returns false, keeping the
+  /// old settings, when the device did not store them.
+  Future<bool> updateSettings(MacroGoalSettings nextSettings) async {
+    try {
+      final stored = await _macroGoalSettings.write(
+        ref.read(appPreferencesProvider),
+        nextSettings.toJsonString(),
+      );
+      if (!stored) return false;
+    } on Object catch (error, stackTrace) {
+      logFailure(
+        'Could not save the macro settings.',
+        'MacroGoalSettingsController',
+        error,
+        stackTrace,
+      );
+      return false;
+    }
+    if (ref.mounted) state = nextSettings;
+    return true;
   }
 }

@@ -1,4 +1,6 @@
 import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
+import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
+import 'package:yamt/features/calories/domain/calorie_goal_settings_queries.dart';
 import 'package:yamt/features/calories/domain/macro_budget_calculator.dart';
 import 'package:yamt/features/calories/domain/macro_goal_settings.dart';
 import 'package:yamt/features/calories/domain/macro_reference_weight.dart';
@@ -51,5 +53,59 @@ MacroCalculationResult resolveMacroDayTargets({
     weightKg: weightKg,
     proteinGramsPerKg: proteinGrams / weightKg,
     fatGramsPerKg: fatGramsPerKg,
+  );
+}
+
+/// The macro targets that [macroSettings] give for the base goal of [today],
+/// without the adjustment of a training day or a carryover, with the values
+/// they rest on. `unadjustedFatGrams` is the fat as set or recommended.
+({
+  MacroCalculationResult targets,
+  double baseGoalKcal,
+  double weightKg,
+  double? adjustedWeightKg,
+  bool hasTrainingDays,
+  double unadjustedFatGrams,
+})
+resolveMacroBaseTargets({
+  required MacroGoalSettings macroSettings,
+  required CalorieGoalSettings? goalSettings,
+  required DateTime today,
+}) {
+  final profile = goalSettings?.calculatorProfile;
+  final dayProfile =
+      goalSettings?.goalEntryForDay(today)?.calculatorProfile ?? profile;
+  final macroWeightKg = goalSettings?.macroWeightKgForDay(today);
+  final hasTrainingDays = profile?.trainingWeekdays.isNotEmpty ?? false;
+  final baseGoalKcal =
+      goalSettings?.plannedBaseGoalKcalForDay(today) ??
+      defaultDailyCalorieGoalKcal;
+  final weightKg = macroCountedWeightKg(
+    profile: profile,
+    macroWeightKg: macroWeightKg,
+  );
+  final isMale =
+      (profile?.sex ?? CalorieCalculatorSex.male) == CalorieCalculatorSex.male;
+  return (
+    targets: resolveMacroDayTargets(
+      macroSettings: macroSettings,
+      profile: profile,
+      macroWeightKg: macroWeightKg,
+      goalKcal: baseGoalKcal,
+      baseGoalKcal: baseGoalKcal,
+      hasTrainingDays: hasTrainingDays,
+      isLosingWeight: dayProfile?.goalMode == CalorieGoalMode.lose,
+    ),
+    baseGoalKcal: baseGoalKcal,
+    weightKg: weightKg,
+    adjustedWeightKg: profile == null || macroWeightKg == null
+        ? null
+        : macroAdjustedWeightKg(
+            weightKg: macroWeightKg,
+            heightCm: profile.heightCm,
+          ),
+    hasTrainingDays: hasTrainingDays,
+    unadjustedFatGrams:
+        weightKg * macroSettings.effectiveFatMultiplier(isMale: isMale),
   );
 }

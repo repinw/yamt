@@ -4237,6 +4237,37 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMacroGoalsNoticeLess => 'Less';
 
   @override
+  String get settingsMacroGoalsSaved => 'Saved.';
+
+  @override
+  String get settingsMacroGoalsSaveError =>
+      'Could not save macro distribution.';
+
+  @override
+  String get settingsMacroGoalsFatLowered =>
+      'We lower fat so that enough carbs remain.';
+
+  @override
+  String settingsMacroGoalsFatRaised(int percent) {
+    return 'We raise fat because carbs make up at most $percent%.';
+  }
+
+  @override
+  String settingsMacroGoalsGrams(String value) {
+    return '$value g';
+  }
+
+  @override
+  String settingsMacroGoalsPercent(int percent) {
+    return '$percent%';
+  }
+
+  @override
+  String settingsMacroGoalsPreviewBasis(String kcal, String weight) {
+    return '$kcal kcal · $weight kg';
+  }
+
+  @override
   String get settingsAppearanceSectionTitle => 'Appearance';
 
   @override
