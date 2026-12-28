@@ -970,3 +970,52 @@ Then: the new Vorrat item is asked with "Hähnchenbrust"; "HAEHN.BRUST 400G"
 never goes out.
 And (proposal 2026-12-22, user may object; core widgets E55): the receipt
 line in the review keeps the status sign it shows today.
+
+## kcal am Bild (#1021, 2026-12-28)
+
+Sources: **Indikator 2026-12-26** and **Stellen 2026-12-26** as named in
+`lib/core/widgets/CRITERIA.md`, section "Two roles of the bar" (note
+`side-session-notes/local_1944b9ec-9af2-4ff2-83a8-86f1f94a1ba3/kcal-am-bild.md`):
+place 38 ("Beleg prüfen", the line: "So sieht man schnell, ob das richtige
+Produkt erkannt wurde. Die kcal in der Karte darunter fallen weg.") and 39
+(the suggestions: "Man vergleicht Produkte wie in der Suche, also gleiche
+Zeile. Der kcal-Text fällt weg.") take the comparison bar. **Proposal
+2026-12-28** = this criteria run; the user may object.
+
+### B16 – A receipt line's picture shows the comparison bar; the kcal leave its card
+Source: Stellen 2026-12-26, place 38; core widgets L8, L13;
+product_search_hub K12 for per 100 g or per 100 ml; proposal 2026-12-28
+for the status sign.
+Given: in "Beleg prüfen" the line "ARLA SKYR NATUR" has the product "Skyr
+Natur" (62 kcal per 100 g, fat, carbs and protein known).
+Then: the line's picture shows the comparison bar "62 kcal" over "je 100
+g"; the nutrition in the line's card shows fat, carbs and protein as today,
+in this order, without the kcal.
+| Line has                                         | Bar                          | Card                     |
+| ------------------------------------------------ | ---------------------------- | ------------------------ |
+| "Skyr Natur", 62 kcal per 100 g                  | "62 kcal" over "je 100 g"    | the macros; no kcal      |
+| a drink, 21 kcal per 100 ml                      | "21 kcal" over "je 100 ml"   | the macros; no kcal      |
+| a product without a kcal value                   | no bar (core widgets L13)    | as today, no kcal        |
+| no product yet                                   | no bar                       | as today                 |
+And: the status sign in the corner (I3, E55 of core widgets) stays on the
+picture, never on the bar (proposal 2026-12-28).
+And: the piece has the measures of the search row (core widgets L3, L10:
+36 + 18 given), one width for all lines of the receipt (proposal
+2026-12-28).
+Must not: the kcal in the card as well; an amount bar here.
+
+### B17 – Suggestions and the assigned product show the comparison bar; the kcal text goes
+Source: Stellen 2026-12-26, place 39; core widgets L8, L12.
+Given: the line "ARLA SKYR NATUR" offers "Skyr Natur" (62 kcal per 100 g)
+and "Skyr Vanille" (74 kcal per 100 g).
+Then: each suggestion, and the card of the product the line has, shows the
+comparison piece ("62 kcal" over "je 100 g", "74 kcal" over "je 100 g");
+the text "62 kcal" before the macros is gone; the macros stay as today, fat,
+carbs, protein in this order. All pieces of one list have one width.
+| Suggestion                        | Bar                          | Text beside it            |
+| --------------------------------- | ---------------------------- | ------------------------- |
+| "Skyr Natur", 62 kcal per 100 g   | "62 kcal" over "je 100 g"    | the macros, no kcal       |
+| a suggestion without kcal         | no bar                       | its known values, no kcal |
+And: the piece has the measures of the search row (core widgets L3, L10:
+36 + 18 given) (proposal 2026-12-28).
+Must not: "62 kcal" as a text; the macros in another order.

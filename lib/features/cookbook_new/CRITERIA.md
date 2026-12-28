@@ -604,6 +604,9 @@ otherwise, its way holds here too. Source: user on the phone 2026-12-25
 2026-12-25.
 Must not: 0 for a value that is not known; a table value that differs from
 the value on top.
+Changed 2026-12-28 (ZS4): the row "last cooking … without ≈" holds only
+when no line of that cooking was "nicht gewogen"; with such a line the
+values carry "≈" as on top.
 
 ### R5 – The page does not jump when the values arrive
 Source: decision 2026-12-04 (the page does not jump when the estimate
@@ -920,6 +923,8 @@ The values are written when a cooking ends (package 3). One row per way:
 | a Vorlage put in the pot from its page                                             | (a Vorlage has no Fassungen, F24) | as today                                                                    |
 And: the card of the recipe in the Kochbuch shows the values of the Fassung
 cooked last (package 3).
+Changed 2026-12-28 (ZS4): every "no ≈" in the table holds only when no line
+of that cooking was "nicht gewogen"; with such a line the values show "≈".
 Must not: a Fassung showing the values of another Fassung's cooking, except
 "Wie letztes Mal", which is that cooking, and a Fassung kept from it with
 "Als Fassung merken" (F14), which starts with that cooking's values.
@@ -1133,6 +1138,8 @@ Source: as kochmodus P37 (changed 2026-12-24, coordinator; proposal, user
 may object).
 And: it shows the values of that cooking without "≈", with the note "pro
 Portion · zuletzt gekocht am 22. Dez."; the AI is asked only as Z7 says.
+Changed 2026-12-28 (ZS4): with "≈" when a line of that cooking was "nicht
+gewogen".
 And: "Wie letztes Mal" stays in the menu as it was.
 And: "Als Fassung merken" does not stand on the page while the Original or
 an own Fassung is shown, or while a cooking runs.
@@ -1262,6 +1269,10 @@ And: a later try runs without the cook doing anything (Z6), at most once per
 start of the app.
 Must not: 0 kcal or 0 g for a Fassung without values; the values of the
 Original shown for a Fassung that has none.
+Changed 2026-12-28 (ZS1, ZS3): every new estimate has values per line; the
+row "values only for the whole portion (typed by hand)" holds only for an
+estimate made before that change. Such an old estimate is asked anew once
+when its page opens (ZS3), and its old values stay until then.
 
 ### F18 – A deleted recipe takes its Fassungen with it, and "Rückgängig" brings all back
 Source: D1 (the recipe is deleted after the question, "Rückgängig" as
@@ -1588,6 +1599,9 @@ removed line are recomputed without the AI only when the estimate the
 Fassung starts from has values per line; otherwise the estimate is asked
 once for the Fassung. The step assignment is never asked for them. Only the
 portions never ask.
+Changed 2026-12-28 (ZS1): every new estimate has values per line, not only
+a Rezeptidee's; the rows "typed by hand" hold only for an estimate made
+before that change, until ZS3 replaces it.
 Changed 2026-12-22 (#967, see the section note): "symbols and" is struck;
 the table decides only whether the AI is asked for the steps. What an
 edited line shows is I2.
@@ -2032,6 +2046,8 @@ Vorrat holds foods of the same names; values from Vorrat items found by
 name never replace it (hard rule; proposal 2026-12-23 "bis zum Kochen keine
 über den Namen gefundenen Vorrat-Artikel").
 Must not: "Alles da", "N fehlen" or stock dots on a row (B6).
+Changed 2026-12-28 (ZS4): "no ≈" for a cooked recipe holds only when no
+line of that cooking was "nicht gewogen"; otherwise "≈ 351 kcal".
 
 ### B40 – A recipe without any values shows no numbers and no 0
 (Renumbered 2026-12-26 from B13.)
@@ -2299,6 +2315,8 @@ the list and the row do not jump.
 Must not: the kcal text in the line under the name as well; a bar with "0
 kcal" or "– kcal".
 Phone only: how the bar looks over photos in light and dark.
+Changed 2026-12-28 (B53, Stellen 2026-12-26): the bar is the comparison bar
+with "pro Portion" as its second line, no longer the light bar of one line.
 
 ### B26 – Three switch buttons choose the row
 Source: mock 12F (three buttons in one line; the chosen one filled in the
@@ -2957,6 +2975,9 @@ versions.
 | a cooking that is discarded, never "Fertig"              | none; the earlier record stays                             |
 And: the recipe page, the Kochbuch row and the plans show these values
 without "≈" from then on (B39, P2, diary RP2).
+Changed 2026-12-28 (ZS4): on the recipe page and in the Kochbuch, with "≈"
+when a line of that cooking was "nicht gewogen"; the plans: question of
+2026-12-28, unchanged until answered.
 
 ### LK2 – Values per portion, for one meal, several meals and free cooking
 Source: Datenmodell (sections "Nachtrag: zwei Töpfe" and "Korrektur: zwei
@@ -3021,6 +3042,9 @@ Source: User 2026-11-18 (#987); User 2026-12-23 versions.
 This holds on the Kochbuch row and card (B39, B25, the version cooked
 last) and in planned rows (diary RP1); the recipe page's own line is
 Paket 1's. Changed 2026-12-24: the plan sheet shows no values any more (P1).
+Changed 2026-12-28 (ZS4): "cooked … no" holds only when no line of the last
+cooking was "nicht gewogen"; with such a line the last cooking shows "≈" on
+the Kochbuch row and card and on the recipe page.
 
 ### LK5 – Saving never fails or delays "Fertig"
 Source: Datenmodell point 1 (an own write after "Fertig", in the background,
@@ -3354,3 +3378,223 @@ B51 (Look): On the recipe page the button "⋯" on the photo has the shape and t
 
 ### B52 (Look) – Light buttons and the portions stepper have a frame
 B52 (Look): On the tab Kochbuch the button "Frei kochen" and the switch buttons that are not chosen, and on the recipe page the stepper "− 2 Portionen +", have a fine frame in the rule colour, as the recipe cards and the version button have, so they stand out on a light page; in the dark design too. The chosen switch button stays filled, without a frame. Source: phone test 2026-12-27 (white on the light page, hard to see); User 2026-12-23 (light fields need frames).
+
+## kcal am Bild im Kochbuch (#1021, 2026-12-28)
+
+Sources: **Indikator 2026-12-26** and **Stellen 2026-12-26** as named in
+`lib/core/widgets/CRITERIA.md`, section "Two roles of the bar" (note
+`side-session-notes/local_1944b9ec-9af2-4ff2-83a8-86f1f94a1ba3/kcal-am-bild.md`
+and its update `kcal-am-bild/abgleich-2026-12-28.md`): place 23 (a recipe in
+the list: "Leiste: pro Portion", "Geschätzt: „≈“ in der Leiste"). Place 25
+(Vorlagen) was decided without a bar for small tiles that no longer exist;
+since #1043 a Vorlage is a row or card with the bar of B25, and the update
+of 2026-12-28 gives it the comparison bar as place 23. Place 26 no longer
+exists. Places 24, 27 and 30 stay without a bar. Places 28 and 29 (the
+ingredient rows) are not covered here. **Proposal 2026-12-28** = this
+criteria run; the user may object.
+
+### B53 – Rows and cards show the comparison bar "pro Portion"
+Source: Stellen 2026-12-26, place 23; abgleich 2026-12-28 for the Vorlagen
+(proposal 2026-12-28, user may object); B25; core widgets L8, L10, L12, L15.
+The bar of B25, in every row of "Alle Rezepte" and every card of the row
+(B27: "Zuletzt gekocht", "Favoriten", "Vorlagen"), is the comparison bar:
+line 1 the kcal of one portion, line 2 "pro Portion". Which kcal and when
+"≈" stands are B39, B40 and ZS4.
+| Recipe or Vorlage                              | Bar                                  |
+| ---------------------------------------------- | ------------------------------------ |
+| never cooked, estimate 324 kcal                | "≈ 324 kcal" over "pro Portion"      |
+| cooked, last cooking 351 kcal, every line weighed or taken | "351 kcal" over "pro Portion" |
+| cooked, last cooking 351 kcal, a line "nicht gewogen" (ZS4) | "≈ 351 kcal" over "pro Portion" |
+| version "Scharf" cooked last with 410 kcal     | "410 kcal" over "pro Portion"        |
+| last cooking 3480 kcal per portion             | "3.480 kcal" over "pro Portion", whole |
+| a Vorlage with 412 kcal per portion            | "412 kcal" over "pro Portion"        |
+| no kcal known (B40), a Vorlage without kcal    | no bar; "kcal offen" stays in the line under the name (B40) |
+And: the piece keeps the outer size of B25 (row: 68 wide at least, 44 +
+20; card: 100 wide at least, 82 + 24); the bar takes two lines and the
+picture gives up the room (core widgets L10).
+Must not: a row or card with the amount bar; "pro Portion" outside the bar.
+Phone only: how the grey bar looks over the recipe photos, light and dark.
+
+### B54 – Places in the Kochbuch without a kcal bar
+Source: Stellen 2026-12-26, places 24, 27, 30; abgleich 2026-12-28 (place
+26 gone).
+Must not:
+- a kcal bar on the cards "Läuft" and on open meals (the meal is not done,
+  its kcal are not fixed);
+- a kcal bar on the large picture at the top of the recipe page (its values
+  stand right below it, R3);
+- a kcal bar on the photo button or on the picture of a Rezeptidee (its
+  "≈ 420 kcal" stands below it);
+- a kcal bar on the sheet "Für welche Tage?" (it has no picture).
+
+## kcal und Makros je Zutat aus der Schätzung (#1021, 2026-12-28)
+
+What the recipe estimate gives per ingredient line, and how the recipe page
+counts it. The rows of the ingredients themselves are not covered here (the
+user is still deciding the shared ingredient view). Sources:
+
+- **User 2026-12-27** = the user's decision after the phone test of
+  2026-12-27 (memory `backlog-1028-recipe-view-leftovers.md`, "Kcal and
+  macros per ingredient"): the AI gives kcal and macros for each
+  ingredient; leaving out or swapping one changes only its part. The phone
+  test showed "≈ 1.189 kcal" on the recipe page with three lines left out,
+  the whole recipe's estimate.
+- **Schätzung je Zutat 2026-12-28** = the session note
+  `side-session-notes/local_1944b9ec-9af2-4ff2-83a8-86f1f94a1ba3/zutaten-schaetzung/README.md`
+  and its draft of the AI's instructions: every line gets kcal, fat, carbs
+  and protein of the whole line for the whole recipe; the app adds the
+  lines and divides by the portions, as for a Rezeptidee; old recipes are
+  estimated once more when their page is opened; until then, or when it
+  fails, the old number stays; after a cooking with "Nicht wiegen" the
+  Kochbuch lacks "≈". Not a user decision: proposal 2026-12-28, user may
+  object, where no other source is named.
+- **Proposal 2026-12-28** = this criteria run; the user may object.
+
+Example values (whole recipe, Original for 4 portions, the example recipe
+"Hack-Spitzkohl-Pfanne mit Reis" of the section "Fassungen"; the values are
+test data):
+| Line                | kcal | Fett | Kohlenhydrate | Eiweiß |
+| ------------------- | ---- | ---- | ------------- | ------ |
+| 500 g Rinderhack    | 1250 | 100  | 0             | 86     |
+| 800 g Spitzkohl     | 200  | 2    | 32            | 12     |
+| 200 g Möhren        | 80   | 1    | 16            | 2      |
+| 1 Zwiebel           | 28   | 0    | 5             | 1      |
+| 2 Knoblauchzehen    | 8    | 0    | 2             | 0      |
+| 240 g Reis (roh)    | 840  | 2    | 186           | 17     |
+| 10 g Öl             | 90   | 10   | 0             | 0      |
+| 2 TL Paprikapulver  | 18   | 1    | 2             | 1      |
+| 1 TL Kümmel         | 10   | 0    | 1             | 1      |
+| sum                 | 2524 | 116  | 244           | 120    |
+Per portion (sum / 4): 631 kcal, F 29, KH 61, E 30. These are the values of
+a new estimate with line values; R3's "≈ 675 kcal" is the same recipe's
+older estimate without them (ZS3).
+
+### ZS1 – The estimate gives kcal, F, KH, E for every line; a portion is their sum divided by the portions
+Source: User 2026-12-27; Schätzung je Zutat 2026-12-28 (the sum and the
+division); LK2 (rounded only for showing).
+Every new estimate of a recipe or a Fassung (when Z3 and Z7 ask for one,
+and the new estimate of ZS3) has for every ingredient line its kcal, fat,
+carbs and protein, for the whole line of the whole recipe. The values of
+one portion are the sum of the lines divided by the recipe's portions,
+rounded once, for showing only.
+| Lines (whole recipe)                           | Portions | One portion on the page (R3)      |
+| ---------------------------------------------- | -------- | --------------------------------- |
+| the example above                              | 4        | "≈ 631 kcal" F 29 KH 61 E 30      |
+| the same lines, the recipe saved for 1 portion | 1        | "≈ 2.524 kcal" F 116 KH 244 E 120 |
+| 333, 333 and 334 kcal                          | 3        | "≈ 333 kcal"                      |
+| "Für die Soße:" (no food) answered with 0 in every value, the rest as the example | 4 | as the example: the 0 counts as a value |
+| only "500 ml Wasser" and "1 TL Salz", 0 in every value | 2 | "≈ 0 kcal" F 0 KH 0 E 0 (a known 0) |
+And: the table of R4 agrees with the strip, as R4 says.
+And: this changes the premise of Z7 and F17 ("only the estimate of a
+Rezeptidee has values per line"): every new estimate has them; the rows of
+Z7 and F17 "typed by hand" now hold only for an estimate made before this
+change, until ZS3 replaces it.
+Must not: a portion's values taken from anywhere but the sum of its lines.
+
+### ZS2 – While cooking, leaving out or swapping a line changes only that line's part
+Source: User 2026-12-27; R3 (while a cooking runs: the chosen Vorrat items
+where the cook chose one, the estimate for the other lines; "≈" while any
+part is estimated); kochmodus P43 ("Nicht wiegen" counts the estimated
+food; an unknown value is never 0); F16 (portions in this cooking); the
+added line without a value: proposal 2026-12-28 following P43 and R3, user
+may object.
+Given: a cooking of the example recipe runs for 4 portions with the
+Original, whose estimate has the line values above.
+Then the strip of R3 and its note show (Vorrat values per 100 g as named):
+| In this cooking                                                                 | Strip                          | Note                                           |
+| ------------------------------------------------------------------------------- | ------------------------------ | ---------------------------------------------- |
+| nothing answered yet, 9 lines open                                              | "≈ 631 kcal" F 29 KH 61 E 30   | "pro Portion · dieses Kochen, noch 9 offen"    |
+| Kümmel, Paprikapulver and Zwiebel weggelassen; 6 lines open                      | "≈ 617 kcal" F 29 KH 59 E 29   | "pro Portion · dieses Kochen, noch 6 offen"    |
+| Spitzkohl swapped for my Vorrat food "Chinakohl" (12 kcal, F 0,25, KH 1,5, E 1), 800 g; 8 lines open | "≈ 605 kcal" F 29 KH 56 E 29 | "pro Portion · dieses Kochen, noch 8 offen" |
+| Paprikapulver "Nicht wiegen", its estimated food came: 6 g Paprikapulver with 22 kcal, F 1, KH 2, E 1; 8 lines open | "≈ 632 kcal" F 29 KH 61 E 30 | "pro Portion · dieses Kochen, noch 8 offen" |
+| Paprikapulver "Nicht wiegen", its estimated food not there yet (offline, on its way, failed) | as kochmodus P43: the line counts nothing, never 0, and "≈" stays; the other lines keep their parts | as P43 |
+| portions 4 → 6 with "Für dieses Kochen übernehmen" (F16), nothing else changed   | "≈ 631 kcal" F 29 KH 61 E 30   | "pro Portion · dieses Kochen, noch 9 offen"    |
+| portions 6, Zwiebel weggelassen                                                 | "≈ 624 kcal" F 29 KH 60 E 30   | "pro Portion · dieses Kochen, noch 8 offen"    |
+| "50 g Sahne" added (F16), still open, nothing else answered                      | "≈ 631 kcal" F 29 KH 61 E 30: the new line has no value and counts nothing | "pro Portion · dieses Kochen, noch 10 offen" |
+| then the cook takes 50 g of the Vorrat food "Sahne" (288 kcal, F 30, KH 2, E 2) for it | "≈ 667 kcal" F 33 KH 61 E 30 | "pro Portion · dieses Kochen, noch 9 offen"  |
+And: a line answered with a Vorrat food counts that food for its amount; an
+open line counts its part of the estimate; a weggelassen line counts
+nothing; the app never chooses a Vorrat food for a line (hard rule).
+And: the table of R4 shows the same values ("≈" before each estimated
+value, as R4 says).
+And: a cooking that started from an estimate without line values (made
+before this change, ZS3 not yet done) shows that estimate as today, until
+the new estimate is there; then the values follow this criterion.
+Must not: the whole recipe's estimate ("≈ 631 kcal") while a line is left
+out or swapped (the bug of the phone test 2026-12-27: "≈ 1.189 kcal" with
+three lines left out); 0 for a line whose value is not known.
+
+### ZS3 – An old recipe is estimated once more when its page is opened
+Source: Schätzung je Zutat 2026-12-28 (once, when the page is opened, not
+all recipes at app start; the old number stays until the answer is there,
+and when it fails); F17 (at most one try per start of the app); R5 (the page
+does not jump); proposal 2026-12-28, user may object, for which Fassung is
+asked and for the silence on failure.
+Given: "Hack-Spitzkohl-Pfanne mit Reis" was estimated before this change:
+its Original's estimate has only the portion values "≈ 675 kcal" F 29 KH
+62 E 41 (R3), no line values; never cooked.
+| Situation                                                       | Strip of the recipe page                    | Asked?                                   |
+| --------------------------------------------------------------- | ------------------------------------------- | ---------------------------------------- |
+| the app starts, the Kochbuch shows, the page is not opened      | (the Kochbuch row: "≈ 675 kcal" over "pro Portion") | no                               |
+| I open the page                                                 | "≈ 675 kcal" F 29 KH 62 E 41 at once; no "Nährwerte werden geschätzt …" | yes, once, for the shown Fassung |
+| the answer comes while the page is open                         | "≈ 631 kcal" F 29 KH 61 E 30; nothing below moves (R5) | –                             |
+| no connection, or the answer fails or is not used (ZS5)         | "≈ 675 kcal" F 29 KH 62 E 41 stays; no message | not again before the next start of the app (F17) |
+| I open the page again in the same app start after a failure     | the old values                              | no                                       |
+| I open it after the next app start                              | the old values until the answer             | yes, once                                |
+| I choose another Fassung whose estimate has no line values      | its old values until the answer             | yes, once for that Fassung               |
+| the Fassung shown was cooked (its last cooking shows, F7)       | the last cooking's values, unchanged        | yes, once, so that its next cooking counts per line |
+| an estimate that has line values already                        | as it is                                    | no                                       |
+| a recipe without any estimate                                   | as F17 and Z4 say today                     | as today                                 |
+And: once the new estimate is there, the Kochbuch row shows it too (B39).
+Must not: "0 kcal", an empty strip or "Nährwerte werden geschätzt …" while
+the old number is known; all recipes of the Kochbuch asked at the start of
+the app.
+
+### ZS4 – After a cooking with a "nicht gewogen" line its values show "≈"
+Source: R3 ("≈" before the kcal whenever any part of the values is
+estimated); kochmodus P43 ("Nicht wiegen" counts the estimated food, "≈");
+Schätzung je Zutat 2026-12-28 (the Kochbuch lacks "≈" after such a
+cooking); proposal 2026-12-28, user may object, for the rows no source
+names. It corrects LK1, LK4, F7, F14, B39, R4 and kochmodus P37, which said
+a cooked recipe never shows "≈".
+Given: "Shakshuka", with among its lines "1 TL Salz", cooked to "Fertig"
+on 22 December, 351 kcal per portion (B39).
+| Cooking that ended with "Fertig"                                         | Recipe page, strip and note                             | Kochbuch row and card    |
+| ------------------------------------------------------------------------ | ------------------------------------------------------- | ------------------------ |
+| the Original, every line weighed, taken or weggelassen                   | "351 kcal", "pro Portion · zuletzt gekocht am 22. Dez." | "351 kcal" over "pro Portion" |
+| the Original, "1 TL Salz" "Nicht wiegen", its estimate came              | "≈ 351 kcal", "pro Portion · zuletzt gekocht am 22. Dez." | "≈ 351 kcal" over "pro Portion" |
+| the same, the estimate of "1 TL Salz" never came (its value unknown)     | "≈ 351 kcal", the note as above                         | "≈ 351 kcal" over "pro Portion" |
+| "1 TL Salz" "Nicht wiegen", then weighed 2 g in a step (P43: no "≈")     | "351 kcal", no "≈"                                      | "351 kcal" over "pro Portion" |
+| "Wie letztes Mal" cooked with a line "Nicht wiegen"                      | "Wie letztes Mal": "≈ 351 kcal"                         | "≈ 351 kcal"             |
+| "Frei kochen" with "Ins Kochbuch", a line "Nicht wiegen"                 | the new recipe's Original: "≈ …"                        | "≈ …"                    |
+| "Als Fassung merken" (F14) or "Merken" (kochmodus P37) after that cooking | the new Fassung starts with that cooking's values, "≈"  | as the Fassung cooked last |
+| the next cooking of the same Fassung, no line "Nicht wiegen"             | its values, no "≈"                                      | no "≈"                   |
+| the meal of that cooking discarded afterwards (LK8)                      | the values stay, with "≈"                               | with "≈"                 |
+| the cooking ended in app version 3.11.1 (no record, LK1)                 | as before that cooking                                  | as before                |
+| the record cannot be read (LK7)                                          | the estimate, "≈", as never cooked                      | as never cooked          |
+And: the table of R4 carries "≈" before the values of such a cooking, as on
+top.
+Not decided: whether the plans of the diary (diary RP1, RP2) also show
+"≈" after such a cooking; see the question of 2026-12-28. Until it is
+answered they stay as they are.
+Must not: such a cooking's values without "≈" on the recipe page or in the
+Kochbuch.
+
+### ZS5 – An answer that is cut, has another number of lines, or lacks a value is not used
+Source: Schätzung je Zutat 2026-12-28 (a cut answer is thrown away; one
+entry per line, same order and same count); proposal 2026-12-28, user may
+object, for another number of lines and a missing value; F17 for a new
+recipe; ZS3 for an old one.
+| Answer for a recipe of 9 lines                              | Used? | Afterwards                                     |
+| ----------------------------------------------------------- | ----- | ---------------------------------------------- |
+| 9 lines, each with kcal, fat, carbs, protein                 | yes   | the values of ZS1                              |
+| 9 lines, one of them 0 in every value (a heading)            | yes   | the 0 counts as a value                        |
+| 8 lines                                                      | no    | see below                                      |
+| 10 lines                                                     | no    | see below                                      |
+| 9 lines, one without fat                                     | no    | see below                                      |
+| cut off before its end                                       | no    | see below                                      |
+| "unclear" (the lines are no food)                            | no    | as today                                       |
+"See below": a new recipe or a Fassung whose estimate was asked shows
+"Wir konnten die Nährwerte noch nicht schätzen." (F17); an old recipe
+keeps its old number (ZS3). Nothing reads 0.
+Must not: a part of an answer used; a missing value counted as 0.

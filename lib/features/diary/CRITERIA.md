@@ -1517,6 +1517,9 @@ Given: the same food logged three times in one meal.
 Then: the badge reads "3".
 Not: the text "2 Einträge" in the amount line, "2×" in front of the amount,
 a stack of cards behind the image.
+Changed 2026-12-28 (K152, Stellen 2026-12-26): "298 kcal" stands in the
+amount bar under the image, no longer at the right; the badge stays on the
+image.
 
 #### L6 – No arrow right of kcal; kcal of merged and single eaten rows stand in one column
 Source: Abzeichen 2026-12-06; scope 2026-12-06; mock O1.
@@ -1528,6 +1531,9 @@ And: the kcal of the merged row and of both single rows end at the same
 horizontal position.
 Several-food entries: see L10. Planned rows: see L9. The arrow after the
 name: see L11.
+Changed 2026-12-28 (K152, Stellen 2026-12-26): the kcal stand in the amount
+bar under the image; "end at the same horizontal position" now holds for
+the amounts at the right. No arrow at the right still holds.
 
 #### L7 – A tap on a merged row still opens its single entries
 Source: Abzeichen 2026-12-06 ("ein Tipp klappt die Einträge auf"); scope 2026-12-06.
@@ -1583,6 +1589,9 @@ build shows the number of foods.
 Phone only: how the row looks without the amount text (height, empty space
 under the name).
 Changed 2026-12-12: the amount text „N Lebensmittel“ is gone (L-Q2 answered).
+Changed 2026-12-28 (K152, Stellen 2026-12-26): its kcal stand in the amount
+bar under the image, as those of "Putenbrust"; "end at the same horizontal
+position" no longer applies to kcal.
 A planned several-food entry: see L18.
 
 #### L11 – A row that opens has a small arrow directly after its name
@@ -1613,6 +1622,8 @@ Phone only: the size and shape of the arrow, and how big the gap after the
 last word looks.
 Changed 2026-12-12: the arrow stands inline after the last word of the name
 (Handytest 2026-12-12).
+Changed 2026-12-28 (K152): the kcal stand in the bar under the image; "the
+kcal column" above now means the amount at the right.
 
 #### L12 – Sub rows show the new macro line
 Source: Kombiniert 2026-12-06.
@@ -1671,6 +1682,10 @@ stand to the left of the check button.
 And: the check button keeps its place and size.
 Not: the kcal of a planned row centred vertically in the row.
 Phone only: how the planned row looks with the kcal at the top.
+Changed 2026-12-28 (K153, Stellen 2026-12-26): the kcal of a planned row
+stand in the amount bar under its image, as in an eaten row (K152); at the
+right, left of the check button, only the amount stays, at the top of the
+row as before.
 
 #### L17 – The frame of a planned row has air around its content on all sides
 Source: Handytest 2026-12-13; build 2026-12-13 (Handytest) for the amount of air, the alignment and the neighbours.
@@ -2329,6 +2344,9 @@ Only an amount that is wider than the whole row is the exception to "on one line
 it wraps between its words, with number and unit always together, and it is
 never cut. Changed 2026-12-22, source: Session decision 2026-12-22, not yet
 confirmed by the user (review round 9).
+Changed 2026-12-28 (K152, K153): the kcal stand in the bar under the image
+(core widgets L5 keeps them whole); at the right only the amount stays
+whole.
 
 K60 (Look): In "Aus Vorrat essen", the title of a food and its subtitle (the
 brand, or "x von y Portionen") show in full over as many lines as they need,
@@ -3642,6 +3660,9 @@ And: the F, K and E columns of the planned row stand at the same horizontal posi
 And: the same holds in the rows opened in "Balken", which are narrower than in "Liste" because of the card's padding (M53): F, K and E of eaten and planned rows stand at the same x, whether the kcal of the planned row has 1, 2, 3 or 4 digits (e.g. "5 kcal", "60 kcal", "600 kcal", "1.200 kcal"). Changed 2026-12-22, source: phone finding 32 (in "Balken", a planned row with "600 kcal" had K and F 2–3 dp further left); Session decision 2026-12-22, not yet confirmed by the user.
 Changed 2026-12-22: the gap is measured to the drawn button, and the columns stay in line. Source: Session decision 2026-12-22, not yet confirmed by the user (measured on the build: with the gap counted to the tap area, the planned row's macro line shrank and its columns moved by 1 dp).
 Sharpens L16.
+Changed 2026-12-28 (K153): the kcal left the right side for the amount bar;
+the 8 dp hold for the amount. "1, 2, 3 or 4 digits" now means the kcal in
+the bar; the columns stay in line as the pieces have one width (K152).
 
 #### M66 – In the view choice, the large tile in "Liste" shows the dashed frames whole
 Source: F19; Session decision 2026-12-22, not yet confirmed by the user.
@@ -4396,3 +4417,97 @@ plan of it; "mind." dropped from a value by copying, moving or planning.
 ## Look finding of the phone test (2026-12-27)
 
 M70 (Look): while the values of a recipe plan are estimated (RP1), the page opened from it shows its kcal with "≈" as the diary row does ("≈ 255 kcal"): in the kcal strip on the picture (at large text the row "Brennwert") and in the row "Brennwert" of the table; the kJ and every other value stand as before. The page of an eaten entry whose diary row has "≈" shows it the same way. A plan or entry with real values shows no "≈". Source: phone test 2026-12-27 (the strip said "255 kcal", the diary row "≈ 255 kcal"); compare diary RP1, cookbook_new LK4; session decision 2026-12-27, user may object.
+
+## kcal am Bild (#1021, 2026-12-28)
+
+The diary's rows show their kcal in a bar under the picture. The bar is the
+shared piece of `lib/core/widgets/CRITERIA.md` L1 to L15 (here written
+"core widgets L8" etc., because this file has its own L1 to L18). Sources:
+
+- **Stellen 2026-12-26** = the user's answers to the 40 places of
+  `side-session-notes/local_1944b9ec-9af2-4ff2-83a8-86f1f94a1ba3/kcal-am-bild.md`
+  ("Ja, alle so", "rest passt"): place 1 (eaten), 2 (planned), 3 (merged
+  and several-food entries) with the amount bar, "Die kcal ziehen von rechts
+  unter das Bild, rechts bleibt nur die Menge"; place 5 ("Aus Vorrat essen")
+  with the comparison bar, "je 100 g/ml, Gerichte pro Portion"; place 4
+  (the small image row under the meal bar) without a bar.
+- **Indikator 2026-12-26** = core widgets, section "Two roles of the bar".
+- **Proposal 2026-12-28** = this criteria run; the user may object.
+
+### K152 – An eaten row shows its kcal in the amount bar under its picture
+Source: Stellen 2026-12-26, places 1 and 3; core widgets L1, L8; picture
+`kcal-am-bild/v_Indikator.png`, column "Tagebuch"; proposal 2026-12-28 for
+the measures, the badge and the width.
+Given: "Mittagessen" holds "Basmatireis" 65 g, 228 kcal, and
+"Hähnchenbrust" 240 g, 252 kcal.
+Then: each row shows at the left the piece: the picture, directly below it
+the amount bar with the kcal of the eaten amount ("228 kcal"); right of it
+the name and the macro line (L1 to L4 of this file); at the right end only
+the amount ("65 g"). The kcal no longer stand at the right.
+| Row                                                           | Bar          | Right end    |
+| ------------------------------------------------------------- | ------------ | ------------ |
+| "Basmatireis", 65 g, 228 kcal                                 | "228 kcal"   | "65 g"       |
+| merged "Eiweiss Sandwich", 2 × 56 g, 298 kcal (L5)            | "298 kcal"; the badge "2" on the picture | "112 g" |
+| "Apfel", 2 portions of 60 g, 62 kcal (L8)                     | "62 kcal"    | "2× 60 g"    |
+| several-food entry of three foods, 540 kcal (L10)             | "540 kcal"; the badge "3" on the picture | nothing (L10) |
+| sub row of the merged row, 56 g, 149 kcal (L7)                | "149 kcal"   | "56 g"       |
+| sub row of a several-food entry, "Kidneybohnen" 80 g, 84 kcal | "84 kcal"    | "80 g"       |
+| an entry with 1160 kcal                                       | "1.160 kcal" | its amount   |
+| an entry whose kcal are unknown                               | no bar (core widgets L13) | its amount |
+And: the piece has the measures of the search row (core widgets L3:
+picture 36, bar 18, corners 10), and all pieces of the day's food list,
+eaten and planned rows of every meal time, have one width (core widgets L6),
+so F, K and E stay in their columns (L3) (proposal 2026-12-28).
+And: the count badge (L5, L10, L18) stands on the picture, never on the bar
+(proposal 2026-12-28).
+And: the same holds in "Liste", in the rows opened in "Balken" (M16) and on
+the meal page.
+Must not: the kcal at the right as well; a bar with "0 kcal" for an unknown
+value; the badge over the bar.
+Phone only: how the rows look with the bar, light and dark.
+
+### K153 – A planned row shows its kcal in the amount bar, estimated with "≈"
+Source: Stellen 2026-12-26, place 2 ("Das „≈“ steht dann in der Leiste.
+Fehlen Nährwerte, gibt es keine Leiste."); RP1; core widgets L13, L15;
+proposal 2026-12-28 for the place of "kcal offen".
+Given: "Abendessen" holds planned rows (dashed frame, check button, L17).
+| Planned row                                              | Bar            | Right end, left of the check button | Under the name |
+| -------------------------------------------------------- | -------------- | ----------------------------------- | -------------- |
+| "Shakshuka", recipe never cooked, ≈ 324 kcal (RP1)       | "≈ 324 kcal"   | "1 Portion"                         | the macro line, "Geschätzt, noch nicht gekocht" |
+| "Shakshuka", cooked, 351 kcal (RP2)                      | "351 kcal"     | "1 Portion"                         | the macro line, "Gekocht, im Vorrat" |
+| "Skyr", 150 g, 99 kcal                                   | "99 kcal"      | "150 g"                             | the macro line |
+| a recipe plan without values ("kcal offen")              | no bar         | "1 Portion"                         | "kcal offen" before the known macros, as cookbook_new B40 (proposal 2026-12-28) |
+And: the amount keeps at least 8 dp to the drawn check button (M65); the
+dashed frame holds the piece too, with the air of L17.
+Must not: "≈" outside the bar; a bar for a plan without kcal.
+
+### K154 – "Aus Vorrat essen" shows the comparison bar
+Source: Stellen 2026-12-26, place 5 ("Beim Aussuchen gibt es noch keine
+Menge. Die Leiste hilft beim Vergleichen."); core widgets L8, L12;
+product_search_hub K12 for per 100 g or per 100 ml; proposal 2026-12-28 for
+a meal "Im Topf".
+Given: the Vorrat holds "Basmatireis" (350 kcal per 100 g), "Milch 1,5 %"
+(47 kcal per 100 ml), the cooked meal "Chili sin Carne" (388 kcal per
+portion), and "Energydrink" without a kcal value.
+When: I open "Aus Vorrat essen".
+Then: each row shows at the left the comparison piece; name and subtitle
+(brand, or "x von y Portionen") stay as today (K60).
+| Row                                       | Bar                            |
+| ----------------------------------------- | ------------------------------ |
+| "Basmatireis"                             | "350 kcal" over "je 100 g"     |
+| "Milch 1,5 %"                             | "47 kcal" over "je 100 ml"     |
+| "Chili sin Carne", 3 von 4 Portionen      | "388 kcal" over "pro Portion"  |
+| "Energydrink", no kcal                    | no bar (core widgets L13)      |
+| a cooked meal still "Im Topf"             | no bar: its portion is not set yet (proposal 2026-12-28, as the running cards of cookbook_new have no bar) |
+| a food that counts per 100 ml by product_search_hub K12 (no pack size, the Vorrat holds it in ml) | "… kcal" over "je 100 ml" |
+And: all pieces of the list have one width (core widgets L12).
+Not decided: a cooked meal kept in pieces ("12 Stück"); see the question of
+2026-12-28. Tests leave it out until it is answered.
+Must not: an amount bar here; "kcal/100 g" as a text in the row.
+
+### K155 – The small image row under the meal bar has no kcal bar
+Source: Stellen 2026-12-26, place 4 ("Die Bilder sind zu klein, und die
+Summe steht direkt darüber").
+Then: the images under a meal's bar in "Balken" (M12, M13, M48), eaten and
+planned, show no kcal bar and no kcal.
+Must not: a kcal bar or a kcal text on these images.

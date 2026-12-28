@@ -1157,6 +1157,7 @@ Source: User 2026-12-17, "A: ganz zeigen" (phone test #1062: "Paniermehl aus ofe
 ### K54 (Look): The kcal in the info line of a Vorrat row is never cut
 The info line "Marke · 363 kcal/100 g" always shows the number with its unit, "363 kcal/100 g", whole. When space is short, the brand gives way (it may be shortened or wrap), never the kcal.
 Source: User 2026-12-17, "A: ganz zeigen" (phone test #1062: "Haferflocken … 363 kc…" had the kcal cut).
+Retired 2026-12-28: the kcal left the info line for the comparison bar under the picture (K162, Stellen 2026-12-26, place 19); the bar keeps them whole (core widgets L11).
 
 ### K55 (Look): A long food name on the Vorrat tile shows in full
 On the small tile of the quick overview grid a long name wraps at word boundaries over as many lines as it needs, with no "…".
@@ -1169,6 +1170,7 @@ Source: User 2026-12-17, "A: ganz zeigen" (phone test #1062: at text size 1.3 "5
 ### K57 (Look): The package size "von …" stands at the same place in every Vorrat row
 In a Vorrat list row the package size, such as "von 800 g", always stands right-aligned directly under the amount, in every row and at any text size (also 1.3 and 2.0). When the info line "Marke · 363 kcal/100 g" and the package size do not fit side by side, the info line wraps (as in K54: the brand gives way, the kcal stays whole), and the package size stays on the right under the amount. "von 800 g" itself never splits.
 Must not: the package size moves to its own line on the left, under the info line.
+Changed 2026-12-28 (K162): the info line no longer holds "· 363 kcal/100 g"; the rule holds for the info line without it.
 Source: phone test 2026-12-19 (with a long info line or large text "von 800 g" moved to its own line on the left; the tester persona could not find the package size at a fixed place); User 2026-12-17, "A: ganz zeigen" (number and unit never split).
 
 ### K58 (Look): The food name in the eat page header shows in full
@@ -4595,3 +4597,94 @@ Then: both plans show "kcal offen" and count 0 kcal, until the row is filled.
 | I change an amount in the meal editor, and no row is open before or after       | stays exactly as planned       |
 | I delete a plan, or eat it as planned, while the change to the meal is saved    | does not come back             |
 | I change a plan while the change to the meal is saved                           | keeps my change                |
+
+## kcal am Bild (#1021, 2026-12-28)
+
+Lists of Vorrat foods show their kcal in the comparison bar under the
+picture: the shared piece of `lib/core/widgets/CRITERIA.md` L1 to L15
+(roles: L8). The heads of K125 keep their amount bar, unchanged. Sources:
+
+- **Stellen 2026-12-26** = the user's answers to the 40 places of
+  `side-session-notes/local_1944b9ec-9af2-4ff2-83a8-86f1f94a1ba3/kcal-am-bild.md`
+  ("Ja, alle so", "rest passt"): with the comparison bar place 10 (the
+  sheet that asks from which pack, "Gleiche Zeile wie im Vorrat, also
+  gleiche Regel"), 11 ("Zutat aus dem Vorrat ergänzen"), 19 (Vorrat list,
+  foods: "Der Text „350 kcal/100 g“ fällt weg, er steht jetzt in der
+  Leiste"), 20 (Vorrat list, cooked meals: "pro Portion"), 21 (Kacheln:
+  "Das Bild ist groß genug, die Kachel bleibt gleich hoch"); without a bar
+  place 9 ("Gericht bearbeiten", head) and 22 (Verlauf).
+- **Indikator 2026-12-26** = core widgets, section "Two roles of the bar".
+- **Proposal 2026-12-28** = this criteria run; the user may object.
+
+### K162 – A Vorrat list row shows the comparison bar; "kcal/100 g" leaves the info line
+Source: Stellen 2026-12-26, places 19 and 20; core widgets L8, L12, L13;
+product_search_hub K12 for per 100 g or per 100 ml; proposal 2026-12-28 for
+the measures, a meal "Im Topf", and the selection mark.
+Given: the Vorrat holds "Basmatireis", brand "Reishunger", 650 g of 800 g
+left, 350 kcal per 100 g; "Milch 1,5 %", 350 ml left, 47 kcal per 100 ml;
+the cooked meal "Chili sin Carne", 3 portions left, 388 kcal per portion.
+Then: each row shows at the left the comparison piece, the name, an info
+line, and at the right the amount and the package size (K57).
+| Row                               | Bar                           | Info line under the name | Right            |
+| --------------------------------- | ----------------------------- | ------------------------ | ---------------- |
+| "Basmatireis"                     | "350 kcal" over "je 100 g"    | "Reishunger"             | "650 g", "von 800 g" |
+| "Milch 1,5 %"                     | "47 kcal" over "je 100 ml"    | as today, without kcal   | "350 ml"         |
+| "Chili sin Carne"                 | "388 kcal" over "pro Portion" | as today                 | "3 Portionen"    |
+| a food without a kcal value       | no bar (core widgets L13)     | as today, without kcal   | its amount       |
+| a cooked meal still "Im Topf"     | no bar: its portion is not set yet (proposal 2026-12-28) | as today | as today |
+| a food with 3480 kcal per 100 g   | "3.480 kcal" over "je 100 g"; every piece of the list as wide (core widgets L12) | as today | its amount |
+And: the same row stands in a receipt group of the Vorrat list and in the
+list that "Mit anderem Lebensmittel kombinieren" opens to pick a food.
+And: the piece has the measures of the search row (core widgets L3 and
+L10: 36 + 18 given, so picture about 26 and bar about 28), one width for
+the whole list (proposal 2026-12-28).
+And: while selecting, the selection mark stays on the picture (K13), never
+on the bar (proposal 2026-12-28).
+Not decided: a cooked meal kept in pieces; see the question of 2026-12-28.
+Tests leave it out until it is answered.
+Must not: "350 kcal/100 g" or any "kcal" in the info line; an amount bar
+here.
+Phone only: how the list looks with the bars, light and dark.
+
+### K163 – The Kacheln view shows the comparison bar; the tile keeps its height
+Source: Stellen 2026-12-26, place 21; core widgets L8, L10.
+Then: each tile shows its picture with the comparison bar below it, as K162
+says for the row ("350 kcal" over "je 100 g", "388 kcal" over "pro
+Portion", none without kcal). The tile is as high as before: picture and bar
+together take the room of today's picture (64 high).
+| Tile                    | Bar                           | Tile height     |
+| ----------------------- | ----------------------------- | --------------- |
+| "Basmatireis"           | "350 kcal" over "je 100 g"    | as before       |
+| "Chili sin Carne"       | "388 kcal" over "pro Portion" | as before       |
+| a food without kcal     | none; the picture fills the piece | as before   |
+And: a long name still wraps (K55).
+Must not: a taller tile; a kcal text elsewhere on the tile.
+
+### K164 – The sheet "Vom Vorrat abziehen?" shows the comparison bar
+Source: Stellen 2026-12-26, place 10 (named "Aus welcher Packung?" in the
+note: the sheet that asks from which pack the stock comes; "Gleiche Zeile
+wie im Vorrat, also gleiche Regel"); core widgets L8.
+Given: I eat a food that lies in the Vorrat in several packs, and the sheet
+"Vom Vorrat abziehen?" opens.
+Then: each pack stands as its Vorrat row, so K162 holds for it: the
+comparison piece ("350 kcal" over "je 100 g", "47 kcal" over "je 100 ml"),
+and no "kcal/100 g" in its info line. The rest of the row, what open plans
+keep of it, and "Nicht abziehen" stay.
+Must not: "kcal/100 g" as a text in the row; an amount bar.
+
+### K165 – "Zutat aus dem Vorrat ergänzen" shows the comparison bar
+Source: Stellen 2026-12-26, place 11 ("Eine Menge gibt es noch nicht.");
+core widgets L8.
+Given: the sheet "Zutat aus dem Vorrat ergänzen" lists "Mehl" (348 kcal per
+100 g) and "Milch 1,5 %" (47 kcal per 100 ml).
+Then: each row shows the comparison piece ("348 kcal" over "je 100 g", "47
+kcal" over "je 100 ml"); its amount in the Vorrat stays as today. A food
+without kcal has no bar.
+Must not: an amount bar; a kcal text beside the amount.
+
+### K166 – Places without a kcal bar
+Source: Stellen 2026-12-26, places 9 and 22.
+Must not:
+- a kcal bar in the head of "Gericht bearbeiten" (a tap on its picture
+  changes the photo, and its values are changing there);
+- a kcal bar or kcal in the Verlauf (its events store no kcal).

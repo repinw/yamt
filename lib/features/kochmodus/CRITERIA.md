@@ -954,7 +954,8 @@ Description `side-session-notes/…/suche-940/zeile-k2.md` with the picture
 `bilder/Kcal-am-Bild.png`; its look and measures are #940's and are not
 repeated here:
 - at the left the picture, and directly under it the light bar with the
-  kcal ("58 kcal");
+  kcal ("58 kcal"); changed 2026-12-28 (P46): the comparison bar with the
+  kcal and its reference ("58 kcal" over "je 100 g");
 - at the right, on the first line, the name, and at its right end the text
   of this sheet: "560 g da" (accent colour), "nur 180 g da" (warning
   colour), "typische Werte" or "für Risotto verplant" (grey) (P14, P17);
@@ -1002,7 +1003,9 @@ household-wide; it comes only from running or paused cookings, user
 When: the sheet opens and the field is empty.
 Then, from the top:
 1. the heading "Passt vielleicht" with "je 100 g/ml" at its right, and the
-   Vorrat foods that fit the line, only when at least one fits. Which foods
+   Vorrat foods that fit the line, only when at least one fits.
+   (Changed 2026-12-28, P46: no "je 100 g/ml" at the heading; each row's
+   bar says "je 100 g" or "je 100 ml".) Which foods
    fit: by name, as the table below says, and not cooked food (P22); no word list decides
    it.
 2. one framed card with the plain food of the line (the first reading of
@@ -1150,6 +1153,8 @@ the heading "Bestimmte Marke" with "je 100 g/ml" and the brand hits (#940
 K17, K20). Every row is the row "K2" of P13: the free amount or "typische
 Werte" at the top right; a brand hit's pack size at the bottom right, the
 other rows nothing there (changed 2026-12-24).
+Changed 2026-12-28 (P46): "Bestimmte Marke" stands without "je 100 g/ml";
+each row's comparison bar says its reference.
 And: the "x" empties the field and the list of P14 shows again.
 | I tap              | Afterwards                                       |
 | ------------------ | ------------------------------------------------ |
@@ -1686,6 +1691,9 @@ And: its steps are the base's steps.
 And: it shows this cooking's values without "≈", "pro Portion · zuletzt
 gekocht am <date of this cooking>", as F14 says, and the Kochbuch card the
 values of the Fassung cooked last (F7).
+Changed 2026-12-28 (cookbook_new ZS4): with "≈" when a line of this
+cooking was "nicht gewogen" (here "2 TL Paprikapulver"); without "≈" only
+when no line of it was.
 And: the AI is never asked for its estimate; it is asked once for the step
 assignment when the cooking swapped or added a line (as Z7's rows for "Als
 Fassung merken" and for a swapped line), otherwise not; the lines keep
@@ -3630,3 +3638,39 @@ K90 (Look): On "Wiegen" of a line no word of the title or of the line below it b
 
 ### K91 (Look) – A cut place in the bar fades
 K91 (Look): Where the bar of places scrolls, an edge beyond which places are hidden fades softly into the page, so a cut word reads as "more follows"; an edge with nothing beyond it does not fade. Which place scrolls into view and what a tap does stay, also a tap on a place under the fade. Source: phone test 2026-12-27 (the first place read "ereitlegen", cut hard); the fade: proposal 2026-12-27, user may object.
+
+## kcal am Bild (#1021, 2026-12-28)
+
+Sources: **Indikator 2026-12-26** and **Stellen 2026-12-26** as named in
+`lib/core/widgets/CRITERIA.md`, section "Two roles of the bar" (note
+`side-session-notes/local_1944b9ec-9af2-4ff2-83a8-86f1f94a1ba3/kcal-am-bild.md`):
+place 31 ("Welches nimmst du?", "Nutzt dieselbe Zeile wie die
+Trefferliste") takes the comparison bar; places 33, 34, 35 stay without a
+bar. Places 32 and 36 (the ingredient rows) are not covered here.
+
+### P46 – "Welches nimmst du?" shows the comparison bar; the headings lose "je 100 g/ml"
+Source: Stellen 2026-12-26, place 31; Indikator 2026-12-26 (it changes K2
+here too); product_search_hub K88; P13, P14, P17.
+Every food row of the sheet (P13) shows the comparison piece of
+product_search_hub K88: "58 kcal" over "je 100 g", "47 kcal" over "je 100
+ml" by the food's basis. The headings "Passt vielleicht" and "Bestimmte
+Marke" stand without "je 100 g/ml". The texts at the top right of a row
+("560 g da", "nur 180 g da", "typische Werte", "für Risotto verplant") and
+the pack size of a brand hit stay as P13, P14 and P17 say.
+| Row                                                   | Bar                              |
+| ----------------------------------------------------- | -------------------------------- |
+| Vorrat "Langkornreis", 349 kcal per 100 g, "560 g da" | "349 kcal" over "je 100 g"       |
+| the plain food "Reis, roh", "typische Werte"          | its kcal over "je 100 g"         |
+| Vorrat "Milch 1,5 %", 47 kcal per 100 ml              | "47 kcal" over "je 100 ml"       |
+| a Vorrat food without a kcal value                    | no bar; "Nährwerte fehlen" (P13) |
+Must not: "je 100 g/ml" at a heading; the light amount bar in this sheet.
+
+### P47 – Places in the cooking without a kcal bar
+Source: Stellen 2026-12-26, places 33, 34, 35.
+Must not:
+- a kcal bar on the card "eine Zutat nach der anderen" (it asks first which
+  food I take);
+- a kcal bar on the tiles of a cooking step (too small; only the weight
+  counts there);
+- a kcal bar on the ingredients while cooking, weighing, or changing during
+  the cooking (a second number beside the weight is easily mistaken).
