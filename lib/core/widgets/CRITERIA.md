@@ -494,6 +494,10 @@ Sources and their short names:
 - **Proposal 2026-12-22**: a choice of the #967 session or of this criteria
   run, listed under "Von der Session entschieden (#967)" below; the user may
   object.
+- **User 2026-12-28**: "Ja, Schalter bauen", the user's answer to the
+  coordinator's question on a switch that turns icon requests off per
+  person (quoted in G19). **Proposal 2026-12-28**: the coordinator's
+  choices for that switch (E76 to E81); the user may object.
 
 Words used below: an **item** is a Vorrat item, an entry of the shopping
 list, or a recipe line. Its **name** is the food name the user sees, without
@@ -533,6 +537,10 @@ own choice belongs to the name, not to one item. Step 1 of the order is
 a same-named item's icon and the server's answer.
 Must not: an icon in place of a product picture that loads; a picture of a
 shelf or a single-colour sign in place of the drawn icon.
+Changed 2026-12-28 (user 2026-12-28, "Ja, Schalter bauen"; G19): while my
+switch "Icons für Artikel ohne Bild" (settings Q17) is off, step 4 is
+left out: the rows that show `joghurt` show the letter "M" instead; every
+other row stays.
 
 ### G2 – The drawn icon stands where the letter stood
 Source: mock C ("Main", "Tagebuch", "Rezept", "Einkauf"); theme B5.
@@ -615,6 +623,10 @@ and a sent name cannot be taken back.
 And (E60): a list entry that came from a Vorrat item is never asked by
 itself; it takes the icon of its Vorrat item, also when that icon comes
 later (G15).
+Changed 2026-12-28 (user 2026-12-28; G19, G22): the rows above say what
+goes out while my switch "Icons für Artikel ohne Bild" (settings Q17) is
+on. While it is off, or while the app does not know my choice yet, no
+name goes out at all.
 
 ### G4 – Names are asked in the background, collected, each once
 Source: Order 967 (the letter shows while no answer has come); proposal
@@ -636,6 +648,10 @@ the page.
 And: items that existed before this version and have no icon are asked
 once, the same way, without the user doing anything.
 Must not: a spinner, a price tag, a box or a message while the app asks.
+Changed 2026-12-28 (user 2026-12-28; G19 to G22): this table holds while
+my switch "Icons für Artikel ohne Bild" (settings Q17) is on and the app
+knows it. While it is off, every row sends nothing; turning it on asks
+the open names by these rules (G21).
 
 ### G5 – "Nothing fits" is kept until the drawings change
 Source: proposal 2026-12-22 (E42), after the server contract.
@@ -711,6 +727,9 @@ And: once the drawings of "B" are fetched, an answer naming "B" again
 fetches nothing; a fetched drawing of an icon the app already carried
 takes the place of the carried one.
 Must not: a message or a wait while drawings are fetched.
+And (proposal 2026-12-28, user may object; E77): the check of the state
+and the fetch of drawings carry no name, so they go on while my switch
+"Icons für Artikel ohne Bild" (settings Q17) is off (G19).
 
 "Icon ändern" brings the newest drawings. Source: phone test 2026-12-23,
 session decision, user may object (E71).
@@ -762,6 +781,9 @@ and "Butter" with my own choice `kaese`; the other member saves the list
 with the older app version, which rewrites the whole list without icons.
 Then: "Milch" shows `milch` again, as above, and "Butter" still shows
 `kaese`.
+Changed 2026-12-28 (G19): while my switch "Icons für Artikel ohne Bild"
+(settings Q17) is off, the icon comes back only from a same-named item;
+without one, "Milch" shows "M" and is not asked.
 Phone only: the older app version on a second phone.
 
 ### G11 – "Icon ändern": I choose the icon myself
@@ -833,6 +855,10 @@ and "Olivenöl" still shows `oel` outside the sheet. Changed 2026-12-23
 (E74): the header keeps my pick after a failed save.
 Must not: the error shows only behind the sheet; the choice is queued and
 applied later without me.
+Changed 2026-12-28 (user 2026-12-28, "'Icon ändern' geht weiter von
+Hand"; G19): everything in this criterion works the same while my switch
+"Icons für Artikel ohne Bild" (settings Q17) is off, the newest drawings
+of G9 included.
 Phone only: how the grid looks and scrolls, light and dark; that the
 header changes without a flicker and the grid opens without a visible
 jump.
@@ -941,7 +967,10 @@ issue comment 2026-12-22, note for #987 (a line with a Vorrat item shows
 that item's picture or icon); proposal 2026-12-22 for the rows marked P
 (E52).
 "Takes along" means: the new item gets the picture or the icon of the item
-it came from, without asking. "Asks" means: G1 steps 3 to 5 for its name.
+it came from, without asking. "Asks" means: G1 steps 3 to 5 for its name;
+while my switch "Icons für Artikel ohne Bild" (settings Q17) is off, only
+steps 3 and 5 (G19; changed 2026-12-28). "Takes along" works the same
+with the switch off.
 In every row, an own choice for the new item's name (G12) shows first,
 and then the name is not asked (E63).
 | Flow                                                                                   | The new item                                         |
@@ -987,6 +1016,114 @@ and diary entries.
 | I remove an entry from the household list or my private list while its icon is stored (E69) | the entry stays removed                                                  |
 | I change the amount of a diary entry while its icon is stored (E69)                         | my amount stays everywhere, also when I open the entry right after       |
 Phone only: two phones of one household at the same moment.
+
+### G19 – With my switch off, no name leaves my phone for an icon
+Source: user 2026-12-28, "Ja, Schalter bauen" (asked: "Hat ein Artikel
+kein Bild, schickt die App seinen Namen an unseren Server … Mit dem
+Schalter könnte jeder das für sich abstellen. Neue Artikel ohne Bild
+zeigen dann den Anfangsbuchstaben, und 'Icon ändern' geht weiter von
+Hand."); proposal 2026-12-28, user may object, for which flows and what
+still works (E76, E77).
+Words: **my switch** is the row "Icons für Artikel ohne Bild" in
+Einstellungen (settings Q17). An **icon request** is a question to the
+server that carries names (G3, G4).
+Given: my switch is off and the app knows it (G22); the fake server
+would answer `milch` for every name and counts every icon request.
+| What happens on my phone                                                                         | Icon requests | The item shows                                   |
+| ------------------------------------------------------------------------------------------------ | ------------- | ------------------------------------------------ |
+| I type "Hafermilch" in the add line of the household list                                        | none          | "H"                                              |
+| a list is imported as text: "Brot, Eier"                                                         | none          | "B" and "E"                                      |
+| I add the catalog hit "Skyr" to the household list                                               | none          | "S"                                              |
+| I create the Vorrat product "Halloumi" by hand, without a picture                                | none          | "H"                                              |
+| I scan the barcode of "Skyr", which has no product picture                                       | none          | "S"                                              |
+| I scan the barcode of a product with a picture                                                   | none          | the picture                                      |
+| a receipt line is saved as the catalog product "Rispentomaten", no picture (G3, E70)            | none          | "R"                                              |
+| I save a recipe with the line "2 EL Olivenöl"                                                    | none          | "O"                                              |
+| I open the Vorlage with the food "GURKEN" (the catalog product, G3)                              | none          | "G"                                              |
+| I pick "Skyr" in the search and eat it straight into the diary (it lies in the Vorrat as used up) | none          | "S", in the diary and in the Vorrat              |
+| items from before this version without an icon, at the start                                     | none          | their letters                                    |
+| "Pandanblatt" got "later" (G6); the app starts again                                             | none          | "P"                                              |
+| an older app dropped the icon of "Milch" (G10); nothing else is named "Milch"                    | none          | "M"                                              |
+| I add "Milch" to the list; the Vorrat holds "Milch" with icon `butter`                           | none          | `butter` (G1 step 3)                             |
+| the list entry "Milch" has the stored icon `milch`                                               | none          | `milch` (G1 step 2)                              |
+| I chose `kaese` for "Quark" (G12); a new "Quark" comes into the Vorrat                           | none          | `kaese` (G1 step 1)                              |
+| a Vorrat item "Butter" showed `butter` before I turned the switch off                            | none          | `butter`; icons already there stay               |
+| a Vorrat item that came from a household list entry with `milch` (takes along, G15)             | none          | `milch`                                          |
+| the plain food "Banane" from the server list goes into the Vorrat (inventory GF3)               | none          | the icon the list gives it, e.g. `banane`        |
+Then: every page works as with the switch on; nothing waits and no
+message shows.
+And (E77): the check of the drawings' state and the fetch of new drawings
+go on (G9): an item with the icon `halloumi` from another member's phone
+shows `halloumi` once "B" is fetched, and "Icon ändern" (G11) offers the
+newest drawings; my pick there saves and holds as in G12.
+Must not: a name goes out for an icon by any way while my switch is off.
+Not covered: the product search and the lookup of plain foods (the
+server list of inventory GF3). They work as without this switch; the
+switch turns off only icon requests.
+
+### G20 – Turning my switch off counts at once
+Source: proposal 2026-12-28, user may object (E78).
+Given: my switch is on.
+| When I turn it off                                                                                    | Then                                                                                 |
+| ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| 30 names are collected and not yet sent, e.g. "Hafermilch" and "Halloumi"                            | none of them is sent, not in this start, not after a restart, not once online        |
+| the phone is offline; "Pandanblatt" waits for the next start (G7)                                    | the switch is off at once; "Pandanblatt" is not sent, also when the phone is online again |
+| an icon request with "Milch" is already on its way; its answer `milch` comes after I turned it off    | not checked: "Milch" may show and store `milch`, or keep "M"                        |
+| right after, I add "Brot" to the list                                                                 | no icon request; "B"                                                                  |
+And: the items keep the letter or the icon they show; nothing is taken away.
+Phone only: a request already on its way on a real connection.
+
+### G21 – Turning my switch on asks the open names without a restart
+Source: proposal 2026-12-28, user may object (E79); G4 to G7.
+Given: my switch is off; the Vorrat holds "Hafermilch" and "Halloumi"
+without an icon; "Pandanblatt" got "nothing fits" of generation 1 before
+(G5); every answer still says generation 1.
+When: I turn my switch on.
+| Then                                                                       | Expected                                                            |
+| -------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| without leaving Einstellungen and without a restart                         | "Hafermilch" and "Halloumi" are asked once, in the background (G4)   |
+| when the answers are in                                                    | the icons take the letters' place, without a tap and without a message |
+| "Pandanblatt"                                                              | not asked (G5)                                                       |
+| 120 open names                                                             | 3 icon requests: 50, 50 and 20 names (G4)                            |
+| the phone is offline, or the server fails                                  | the letters stay, no message; asked again at the next start (G7)      |
+| I turn it off and on again three times in a row                            | each open name is sent at most once while it waits for its answer (G4) |
+
+### G22 – No name goes out until the app knows my choice
+Source: proposal 2026-12-28, user may object (E80); user 2026-12-28 (a
+person's own choice).
+Rule: the app sends icon requests only once it has read my switch for
+the account I am signed in with and it says on. A switch this phone has
+already read for this account counts, also offline. An account that never
+set the switch counts as on (settings Q17), but only once the account has
+said so.
+| Situation                                                                                      | Icon requests                                           | Message |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------- |
+| the app starts; my choice is on and is read after a while; "Hafermilch" waits                  | none before the choice is read; then "Hafermilch"       | none    |
+| the app starts; my choice is off and is read after a while                                     | none, before or after                                   | none    |
+| I sign in on a new phone; my choice is still being read                                        | none until it is read                                   | none    |
+| a new phone is offline at first and has never read my choice                                   | none                                                    | none    |
+| this phone read "on" for my account before and is offline now                                  | as with the switch on; nothing goes out while offline (G7) | none |
+| my choice cannot be read (an error)                                                            | none; once it is read later as on, in this start or a later one, the open names are asked (G21) | none |
+| I sign out; account B, which never set the switch, signs in on this phone after my "off"       | B's names are asked once B's choice is read; my "off" does not count for B | none |
+| account B is on; I sign in after B on this phone, my choice is off                             | none for me; B's "on" does not count for me             | none    |
+And: the items show what G1 steps 1 to 3 give, else the letter, while the
+choice is not known.
+Must not: a name goes out before the choice of this account is known; a
+message, a spinner or a wait because the choice is not known yet.
+
+### G23 – My switch is mine; the household's icons still reach me
+Source: user 2026-12-28 ("jeder für sich abstellen"); proposal
+2026-12-28, user may object (E81).
+Given: my switch is off; the switch of Anna, a member of my household, is
+on; the household list holds "Milch" without an icon, added by me.
+| Then                                                                         | Expected                                                     |
+| ---------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| Anna's phone                                                                 | asks "Milch", as G3 and G4 say; my switch changes nothing there |
+| once Anna's phone has stored `milch` at "Milch"                              | I see `milch` too, on my phone                               |
+| a new "Milch" comes into my Vorrat later                                     | `milch` from the same-named item (G1 step 3); my phone sends nothing |
+| an entry on my private list "Deo"                                            | asked by no phone (G3, question Q4 of #967); "D"             |
+| Anna turns her switch off                                                    | my switch stays as I set it                                  |
+Phone only: what a second account sees and sends.
 
 ## Bild mit kcal-Leiste (#940, #1062)
 
@@ -1358,6 +1495,34 @@ object to each.
   stands below the first visible part; else at the top; after that only
   I scroll. Reason: the grid opened at the fruit, and the framed icon
   stood about two screens below.
+- E76 (G19, settings Q17; coordinator 2026-12-28, user may object) With
+  my switch "Icons für Artikel ohne Bild" off, no icon request leaves my
+  phone from any flow (Vorrat, household list, recipe lines, Vorlagen,
+  start, older-app repair, "later"); the own choice, the stored icon, a
+  same-named item's icon, taken-along icons and plain foods' list icons
+  still show, and icons already there stay. Reason: the user decided
+  "off means no names go out" and "the letter shows"; what the phone
+  knows without the server costs nothing.
+- E77 (G9, G11, G19; coordinator 2026-12-28) The check of the drawings'
+  state and their fetch go on with the switch off: they carry no name,
+  and "Icon ändern" must keep the newest drawings.
+- E78 (G20; coordinator 2026-12-28) Turning the switch off counts at
+  once, also offline, and drops every name still waiting; the answer to a
+  request already on its way may still be used (not checked): it cannot be
+  called back.
+- E79 (G21; coordinator 2026-12-28) Turning the switch on asks the open
+  names at once, without a restart, by G4 to G7; "nothing fits" stays
+  kept. Reason: the user expects icons right after turning it on.
+- E80 (G22; coordinator 2026-12-28) Until the app has read the choice of
+  the signed-in account, no name goes out; a failed read sends nothing,
+  without a message, until a later read says on. A choice this phone
+  already read for this account counts offline. This differs from the
+  rest question, which asks when its read fails: there, asking once too
+  many is harmless; a sent name cannot be taken back.
+- E81 (G23; coordinator 2026-12-28) The switch belongs to my account and
+  changes nothing for the other members: their phones still ask shared
+  items, and I see the icons they store. Reason: the user's "jeder für
+  sich".
 
 ## Offene Fragen
 

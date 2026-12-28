@@ -1,7 +1,9 @@
 # Settings – acceptance criteria
 
 Criteria for the page "Quellen" in Einstellungen, which names where our
-product data comes from and under which licences. Further blocks below
+product data comes from and under which licences, and for the row "Icons
+für Artikel ohne Bild" (Q17 ff.). What the app does while that row is off
+lives in `lib/core/widgets/CRITERIA.md`, G19 to G23. Further blocks below
 cover the colour preview (V) and the sheet "Nährwert-Verteilung" (N); the
 rest of Settings has no criteria in this file yet.
 
@@ -50,6 +52,13 @@ Sources and their short names:
     portion sizes.
 - **Proposal 2026-12-23**: the orchestrator's wording proposal in the same
   brief, or the criteria agent's change of it; the user may object to each.
+- **User 2026-12-28**: "Ja, Schalter bauen" (#967), the answer to the
+  question whether everyone may turn off for themselves that the name of an
+  item without a picture goes to our server and on to an AI service; then
+  new items show their initial and "Icon ändern" still works by hand.
+- **Proposal 2026-12-28**: the coordinator's choices for that row (default,
+  account, place, texts, save failure), or the criteria agent's change of
+  them; the user may object to each.
 
 Numbering: the criteria here use the prefix **Q**. The tests in
 `test/features/settings/acceptance/m5_m6_settings_texts_test.dart` cite M5
@@ -58,7 +67,9 @@ and M6 of `lib/core/theme/CRITERIA.md`; other tests under
 None of them live in this file.
 
 Not covered: a list of open source packages; the page "Datenschutz"; what the row "Über die App"
-does; any notice next to a single product or photo.
+does; any notice next to a single product or photo. For the row "Icons für
+Artikel ohne Bild": the product search and the lookup of plain foods, which
+that row does not touch (see Q17).
 
 ## Der Weg zur Seite
 
@@ -279,6 +290,73 @@ Then: the titles of rows 1 to 3 of Q14 say in plain words, in the phone's
 language, what each table is (words as in Q9 and Q14). The credit line below
 each title keeps the table's proper name and version word for word.
 Must not: a title of these rows that is only the table's proper name.
+
+## Icons für Artikel ohne Bild (#967)
+
+What the app does while this row is off: `lib/core/widgets/CRITERIA.md`
+G19 to G23. "The server" and "icon request" as defined there.
+
+### Q17 – A switch "Icons für Artikel ohne Bild" under "Rest-Frage nach dem Essen", on by default
+Source: user 2026-12-28; proposal 2026-12-28, user may object (place,
+texts, default); user 2026-12-17 (texts wrap); inventory K50 (the look and
+behavior of the switch row above it).
+Given: I open Einstellungen, German.
+Then: the group "Personalisierung" shows the row "Icons für Artikel ohne
+Bild" directly below the row "Rest-Frage nach dem Essen", with the second
+line „Dafür geht der Name des Artikels an unseren Server und an einen
+KI-Dienst“ and a switch on the right.
+| Start                                                         | The switch shows | I tap                     | Then                                                       |
+| ------------------------------------------------------------- | ---------------- | ------------------------- | ---------------------------------------------------------- |
+| a new account, never touched                                  | on               | –                         | icon requests go out as in G3 and G4                       |
+| I update from a version without the row                       | on               | –                         | icon requests go out as before; no question, no hint, no message |
+| on                                                            | on               | the switch                | the switch shows off at once; no name goes out (G19, G20)  |
+| on                                                            | on               | the row's text            | the same as a tap on the switch                            |
+| off                                                           | off              | the switch                | on at once; the open names are asked (G21)                 |
+And: a change works at once, without a save button and without a message.
+And: the row is always there, also with an empty Vorrat and list.
+Must not: the app's name or the name of any provider in the row; a
+question about the switch at the start or after an update.
+Not covered: the product search and the lookup of plain foods; they work
+the same with the row off.
+
+### Q18 – The choice follows my account, not the phone and not the household
+Source: user 2026-12-28 ("jeder für sich"); proposal 2026-12-28, user may
+object (like "Rest-Frage nach dem Essen", inventory K49).
+| Situation                                                                  | The row shows on that phone |
+| -------------------------------------------------------------------------- | ---------------------------- |
+| I turned it off; the app is closed and opened again                        | off                          |
+| I turned it off; I sign in on my second phone                              | off, once that phone has read my choice; no name goes out before that (G22) |
+| I turned it off; Anna of my household opens her Einstellungen               | her own choice; on if she never touched it |
+| I turned it off; I sign out and account B signs in on the same phone       | B's choice; on if B never touched it |
+Phone only: the second phone and the second account.
+
+### Q19 – A choice that cannot be saved
+Source: proposal 2026-12-28, user may object (as the row "Rest-Frage nach
+dem Essen" behaves today).
+| Situation when I tap the switch                         | Then                                                                                       |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| the phone is offline                                    | the switch shows the new position at once and it counts on this phone (G20); my other phones get it once this phone is online again; no message |
+| the account refuses the save later                      | the row shows again what my account holds, without a message, and the app acts on that     |
+Must not: an error message, a dialog or a wait in the row.
+
+### Q20 – The row in English
+Source: proposal 2026-12-28, user may object.
+Given: the phone's language is English.
+| Where       | German                                                                     | English                                                    |
+| ----------- | -------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| title       | „Icons für Artikel ohne Bild“                                              | "Icons for items without a picture"                        |
+| second line | „Dafür geht der Name des Artikels an unseren Server und an einen KI-Dienst“ | "The item's name goes to our server and an AI service for this" |
+
+### Q21 (Look) – The row shows in full at large text
+Source: user 2026-12-17 ("ganz zeigen"); UI rules; text sizes.
+Given: Einstellungen in light and in dark mode, at text size 1.0, 1.3 and
+2.0, German and English.
+Then: title and second line of Q17 show in full: they wrap at word
+boundaries, with no „…“; the switch stays whole beside them; nothing
+overflows. The row is at least 48 × 48 logical pixels to tap, and a screen
+reader reads the title, the second line and whether the switch is on or
+off.
+Phone only: how TalkBack really reads the row.
 
 ## Farbvorschau (#1043)
 
