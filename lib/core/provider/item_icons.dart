@@ -8,6 +8,7 @@ import 'package:yamt/core/data/item_icon_repository.dart';
 import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/core/provider/item_icon_drawings_update.dart';
+import 'package:yamt/core/provider/item_icon_queue.dart';
 
 part 'item_icons.g.dart';
 
@@ -21,19 +22,14 @@ const _choicesHold = 'choices';
 /// picture. Names are collected and sent in the background, each once per app
 /// run, at most fifty per request. A name answered "later" and one of a failed
 /// request are not asked again before the next app start. The user sees
-/// nothing of a failure, and no name is logged.
+/// nothing of a failure, and no name is logged. While [allowAsking] says no,
+/// no name is collected or sent.
 ///
 /// It also holds the own choices of [useChoices], which show before every
 /// other icon; a name with a choice is not asked.
 @Riverpod(keepAlive: true)
 class ItemIcons extends _$ItemIcons {
-  /// The keys of the names asked or waiting in this run, each with the state
-  /// of the server's list at that time.
-  final _asked = <String, int?>{};
-
-  /// The names that wait for the next request, by key, each with the food name
-  /// the user sees.
-  final _waiting = <String, ({String name, String shown})>{};
+  final _queue = ItemIconQueue();
 
   /// The features that still load their items.
   final _holds = <String, Completer<void>>{};
@@ -47,6 +43,23 @@ class ItemIcons extends _$ItemIcons {
   KnownItemIcons build() {
     ref.onDispose(_stopReadingChoices);
     return KnownItemIcons();
+  }
+
+  /// Lets names be sent, or not: until the app says otherwise, they are.
+  /// With no, the waiting names are dropped and may be asked again later.
+  /// With yes again, every feature hands in its open names anew.
+  void allowAsking({required bool allowed}) {
+    if (allowed == _queue.isOpen) return;
+    if (!allowed) {
+      _queue.close();
+      return;
+    }
+    _queue.open();
+    // Later: the caller may still build.
+    scheduleMicrotask(() {
+      // The features listen to this provider and resolve their items again.
+      if (ref.mounted && _queue.isOpen) ref.notifyListeners();
+    });
   }
 
   /// Reads the own choices from [repository] from now on. While those of the
@@ -206,32 +219,15 @@ class ItemIcons extends _$ItemIcons {
         if (known != stored) found[item.id] = (name: item.name, icon: known);
         if (known.name case final name?) shown.add(name);
       } else if (item.mayAsk) {
-        _queue(item.name, shownAs[item.id] ?? item.name);
+        _queue.add(item.name, shownAs[item.id] ?? item.name, state);
       }
     }
     if (shown.isNotEmpty) {
       ref.read(itemIconDrawingsUpdateProvider.notifier).shows(shown);
     }
-    if (_waiting.isNotEmpty) unawaited(_send());
+    if (_queue.hasWaiting) unawaited(_send());
     return found;
   }
-
-  void _queue(String name, String shown) {
-    final sent = name.trim();
-    if (!ItemIconRepository.canAsk(sent) || _hasChoice(sent, shown)) return;
-    final key = KnownItemIcons.keyOf(name);
-    final generation = state.generation;
-    // Asked before: only again when its answer is from an older state.
-    if (_asked.containsKey(key) &&
-        (_asked[key] == generation || !state.answers.containsKey(key))) {
-      return;
-    }
-    _asked[key] = generation;
-    _waiting[key] = (name: sent, shown: shown);
-  }
-
-  bool _hasChoice(String name, String shown) =>
-      state.hasChoice(name) || state.hasChoice(shown);
 
   Future<void> _send() async {
     if (_sending) return;
@@ -241,30 +237,15 @@ class ItemIcons extends _$ItemIcons {
     while (_holds.isNotEmpty) {
       await Future.wait([for (final hold in _holds.values) hold.future]);
     }
-    while (ref.mounted && _waiting.isNotEmpty) {
-      await _request(_nextBatch());
+    while (ref.mounted && _queue.hasWaiting) {
+      await _request(_queue.nextBatch(state));
     }
     _sending = false;
   }
 
-  /// Up to one request of waiting names, without those for which an item of
-  /// the household has an icon or the household a choice by now.
-  Map<String, String> _nextBatch() {
-    final batch = <String, String>{};
-    for (final key in _waiting.keys.toList()) {
-      if (batch.length == ItemIconRepository.maxNamesPerRequest) break;
-      final (:name, :shown) = _waiting.remove(key)!;
-      if (state.storedByName(name) == null && !_hasChoice(name, shown)) {
-        batch[key] = name;
-      } else {
-        _asked.remove(key);
-      }
-    }
-    return batch;
-  }
-
   Future<void> _request(Map<String, String> batch) async {
-    if (batch.isEmpty) return;
+    // Closing the gate empties the queue; this keeps every path shut.
+    if (!_queue.isOpen || batch.isEmpty) return;
     try {
       final answer = await ref
           .read(itemIconRepositoryProvider)
