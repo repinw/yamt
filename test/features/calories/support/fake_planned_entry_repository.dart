@@ -54,10 +54,11 @@ class FakePlannedEntryRepository extends PlannedEntryRepository {
   }
 
   @override
-  Future<void> updatePlannedEntry(CalorieEntry entry) async {
+  Future<CalorieEntry> updatePlannedEntry(CalorieEntry entry) async {
     if (plans.any((plan) => plan.id == entry.id)) {
       await savePlannedEntry(entry);
     }
+    return entry;
   }
 
   @override

@@ -44,7 +44,7 @@ class _Plans extends FakePlannedEntryRepository {
   }
 
   @override
-  Future<void> updatePlannedEntry(CalorieEntry entry) {
+  Future<CalorieEntry> updatePlannedEntry(CalorieEntry entry) {
     updated.add(entry.id);
     return super.updatePlannedEntry(entry);
   }

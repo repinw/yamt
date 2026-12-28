@@ -36,15 +36,23 @@ class _HidesLastWrites extends PlannedEntryRepository {
   List<CalorieEntry>? _answer;
 
   @override
-  Future<void> savePlannedEntry(CalorieEntry entry) async {
+  Future<void> savePlannedEntry(CalorieEntry entry) =>
+      _hiding(() => super.savePlannedEntry(entry));
+
+  @override
+  Future<CalorieEntry> updatePlannedEntry(CalorieEntry entry) =>
+      _hiding(() => super.updatePlannedEntry(entry));
+
+  Future<T> _hiding<T>(Future<T> Function() write) async {
     if (armed && _before == null) {
       _before = await super.loadPlannedEntries(
         DateTime(2026, 11, 20),
         DateTime(2026, 12, 20),
       );
     }
-    await super.savePlannedEntry(entry);
+    final result = await write();
     _answer = _before;
+    return result;
   }
 
   @override

@@ -66,8 +66,7 @@ class PreparedMealsController extends _$PreparedMealsController {
     List<PreparedMealItemInput>? items,
     List<String> deletedRows = const <String>[],
   }) => _rowsChanged(
-    mealId,
-    (service) => service.updatePreparedMealDetails(
+    (service, onSaved) => service.updatePreparedMealDetails(
       mealId: mealId,
       name: name,
       imageChanged: imageChanged,
@@ -75,13 +74,14 @@ class PreparedMealsController extends _$PreparedMealsController {
       totalPortions: totalPortions,
       items: items,
       deletedRows: deletedRows,
+      onSaved: onSaved,
     ),
   );
 
   /// Puts the meal back as [previous] was before an edit.
   Future<bool> restorePreparedMeal(PreparedMeal previous) => _rowsChanged(
-    previous.id,
-    (service) => service.restorePreparedMeal(previous),
+    (service, onSaved) =>
+        service.restorePreparedMeal(previous, onSaved: onSaved),
   );
 
   /// Fills the open row [ingredient] with the Vorrat items [inventoryItemIds].
@@ -90,11 +90,11 @@ class PreparedMealsController extends _$PreparedMealsController {
     required String ingredient,
     required List<String> inventoryItemIds,
   }) => _rowsChanged(
-    mealId,
-    (service) => service.fillPreparedMealPendingIngredient(
+    (service, onSaved) => service.fillPreparedMealPendingIngredient(
       mealId: mealId,
       ingredient: ingredient,
       inventoryItemIds: inventoryItemIds,
+      onSaved: onSaved,
     ),
   );
 
@@ -120,12 +120,12 @@ class PreparedMealsController extends _$PreparedMealsController {
     required String itemId,
     required int usedAmount,
   }) => _rowsChanged(
-    mealId,
-    (service) => service.fillPreparedMealPendingIngredientWithItem(
+    (service, onSaved) => service.fillPreparedMealPendingIngredientWithItem(
       mealId: mealId,
       ingredient: ingredient,
       itemId: itemId,
       usedAmount: usedAmount,
+      onSaved: onSaved,
     ),
   );
 
@@ -134,10 +134,10 @@ class PreparedMealsController extends _$PreparedMealsController {
     required String mealId,
     required String ingredient,
   }) => _rowsChanged(
-    mealId,
-    (service) => service.ignorePreparedMealPendingIngredient(
+    (service, onSaved) => service.ignorePreparedMealPendingIngredient(
       mealId: mealId,
       ingredient: ingredient,
+      onSaved: onSaved,
     ),
   );
 
@@ -146,10 +146,10 @@ class PreparedMealsController extends _$PreparedMealsController {
     required String mealId,
     required String ingredient,
   }) => _rowsChanged(
-    mealId,
-    (service) => service.unignorePreparedMealPendingIngredient(
+    (service, onSaved) => service.unignorePreparedMealPendingIngredient(
       mealId: mealId,
       ingredient: ingredient,
+      onSaved: onSaved,
     ),
   );
 
@@ -159,10 +159,10 @@ class PreparedMealsController extends _$PreparedMealsController {
     required String mealId,
     required PreparedMealComponent component,
   }) => _rowsChanged(
-    mealId,
-    (service) => service.unassignPreparedMealComponent(
+    (service, onSaved) => service.unassignPreparedMealComponent(
       mealId: mealId,
       component: component,
+      onSaved: onSaved,
     ),
   );
 
@@ -233,13 +233,15 @@ class PreparedMealsController extends _$PreparedMealsController {
     }
   }
 
-  /// Runs [mutation], which changes the rows of the meal [mealId], and
-  /// then brings the meal's plans in step with its rows
-  /// (`PreparedMealReminderPlanService`); a failure there is only logged and
-  /// leaves the saved rows alone.
+  /// Runs [mutation], which changes the rows of a meal, and then brings the
+  /// meal's plans in step with them
+  /// ([PreparedMealReminderPlanService.refresh]).
   Future<bool> _rowsChanged(
-    String mealId,
-    Future<bool> Function(PreparedMealMutationService service) mutation,
+    Future<bool> Function(
+      PreparedMealMutationService service,
+      PreparedMealSaved onSaved,
+    )
+    mutation,
   ) => _keptAlive((service) async {
     // Subscribed before the save, so a rebuild during it cannot drop the ref.
     final reminders = ref.listen(
@@ -247,20 +249,13 @@ class PreparedMealsController extends _$PreparedMealsController {
       (_, _) {},
     );
     try {
-      if (!await mutation(service)) {
-        return false;
-      }
-      try {
-        await reminders.read().refresh(mealId);
-      } on Object catch (error, stackTrace) {
-        log(
-          'Plans of $mealId kept their kind.',
-          name: _preparedMealsControllerLogName,
-          error: error,
-          stackTrace: stackTrace,
-        );
-      }
-      return true;
+      // Started by the save, awaited outside the queue of the mutations.
+      var refreshed = Future<void>.value();
+      final saved = await mutation(service, (previous, meal) {
+        refreshed = reminders.read().refresh(meal, previous: previous);
+      });
+      await refreshed;
+      return saved;
     } finally {
       reminders.close();
     }

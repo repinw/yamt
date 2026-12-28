@@ -1,6 +1,7 @@
 import 'dart:developer' show log;
 
 import 'package:uuid/uuid.dart';
+import 'package:yamt/features/inventory/application/prepared_meal_mutation_models.dart';
 import 'package:yamt/features/inventory/data/meal_stock_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_activity_event.dart';
@@ -20,6 +21,7 @@ class PreparedMealWriter {
     required this._clock,
     required this._logName,
     this._newMealsInPot = false,
+    this._onSaved,
     String Function()? newId,
   }) : _newId = newId ?? const Uuid().v4;
 
@@ -30,6 +32,20 @@ class PreparedMealWriter {
   final String _logName;
   final bool _newMealsInPot;
   final String Function() _newId;
+  final PreparedMealSaved? _onSaved;
+
+  /// This writer, which also tells [onSaved] each meal that a save changes.
+  PreparedMealWriter reportingTo(PreparedMealSaved? onSaved) =>
+      PreparedMealWriter(
+        meals: _meals,
+        stock: _stock,
+        actor: _actor,
+        clock: _clock,
+        logName: _logName,
+        newMealsInPot: _newMealsInPot,
+        newId: _newId,
+        onSaved: onSaved,
+      );
 
   /// Reads the meals of the household that a change starts from.
   Future<List<PreparedMeal>> loadMeals() => _meals.readAllForChange();
@@ -39,11 +55,13 @@ class PreparedMealWriter {
   Future<bool> saveMeals({
     required List<PreparedMeal> previousMeals,
     required List<PreparedMeal> nextMeals,
-  }) {
-    return _meals.saveChanges(
-      previous: previousMeals,
-      next: _withPotState(previousMeals, nextMeals),
-    );
+  }) async {
+    final next = _withPotState(previousMeals, nextMeals);
+    final saved = await _meals.saveChanges(previous: previousMeals, next: next);
+    if (saved) {
+      _report(previousMeals, next);
+    }
+    return saved;
   }
 
   /// Writes what [nextItems] and [nextMeals] change against the previous
@@ -54,7 +72,7 @@ class PreparedMealWriter {
     required List<InventoryItem> nextItems,
     required List<PreparedMeal> previousMeals,
     required List<PreparedMeal> nextMeals,
-  }) {
+  }) async {
     final items = _changes(previousItems, nextItems, (item) => item.id);
     final meals = _changes(
       previousMeals,
@@ -62,7 +80,7 @@ class PreparedMealWriter {
       (meal) => meal.id,
     );
     final actor = _actor;
-    return _stock.saveStockChange(
+    await _stock.saveStockChange(
       items: items.saved,
       deletedItemIds: items.deletedIds,
       meals: meals.saved,
@@ -71,6 +89,21 @@ class PreparedMealWriter {
           ? const <InventoryActivityEvent>[]
           : _stockEvents(actor, previousItems, nextItems),
     );
+    _report(previousMeals, meals.saved);
+  }
+
+  /// Tells [_onSaved] each of [savedMeals] that differs from [previousMeals].
+  void _report(
+    List<PreparedMeal> previousMeals,
+    List<PreparedMeal> savedMeals,
+  ) {
+    final before = {for (final meal in previousMeals) meal.id: meal};
+    for (final meal in savedMeals) {
+      final previous = before[meal.id];
+      if (previous != null && previous != meal) {
+        _onSaved?.call(previous, meal);
+      }
+    }
   }
 
   /// A new id for a saved meal or event.
