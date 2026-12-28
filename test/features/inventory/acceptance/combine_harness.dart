@@ -9,9 +9,12 @@ import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_combine_controller.dart';
+import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_sheet_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_hub_page.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_item_hub_result.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_combine_section.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart'
+    show eatPortionNames;
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/auth_user_data_key_session.dart';
@@ -58,7 +61,10 @@ InventoryItem _food(
 /// The app of the Kombinieren tests.
 class CombineApp {
   /// Creates it.
-  const new(this.container, this.results);
+  const new(this.container, this.results, {this.startId = 'oats'});
+
+  /// The id of the start food, the food whose page Kombinieren started from.
+  final String startId;
 
   /// The providers of the app.
   final ProviderContainer container;
@@ -68,7 +74,7 @@ class CombineApp {
 
   /// The picked foods of the meal now.
   List<InventoryCombinePick> get picks =>
-      container.read(inventoryItemCombineControllerProvider('oats'));
+      container.read(inventoryItemCombineControllerProvider(startId));
 
   /// The amount in the pick of [itemId].
   int amountOf(String itemId) => picks
@@ -85,6 +91,7 @@ Future<CombineApp> pumpCombine(
   Size? size,
   ThemeData? theme,
   InventoryAmountUnit unit = InventoryAmountUnit.gram,
+  InventoryItem? start,
 }) async {
   if (size != null) {
     tester.view.physicalSize = size;
@@ -107,7 +114,8 @@ Future<CombineApp> pumpCombine(
     ],
   );
   addTearDown(container.dispose);
-  final oats = _food('oats', 'Haferflocken', stock: 500);
+  // [start] is the start food of the K162 tests; without it "Haferflocken".
+  final oats = start ?? _food('oats', 'Haferflocken', stock: 500);
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
@@ -161,10 +169,10 @@ Future<CombineApp> pumpCombine(
   await tester.pumpAndSettle();
   // "Reis" starts with 125 g, as the criteria say.
   container
-      .read(inventoryItemCombineControllerProvider('oats').notifier)
+      .read(inventoryItemCombineControllerProvider(oats.id).notifier)
       .setAmountText('reis', '125');
   await tester.pumpAndSettle();
-  return CombineApp(container, results);
+  return CombineApp(container, results, startId: oats.id);
 }
 
 /// The row of the food [id] ("reis", "linsen").
@@ -195,4 +203,22 @@ Future<void> combineTap(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
   await tester.tap(finder);
   await tester.pumpAndSettle();
+}
+
+/// The eat page's own controller of the start food [start]: what was entered
+/// on its eat page and carried into Kombinieren (K157, K162).
+InventoryItemEatSheetController carriedIn(
+  WidgetTester tester,
+  CombineApp app,
+  InventoryItem start,
+) {
+  final l10n = AppLocalizations.of(
+    tester.element(find.byType(InventoryItemHubPage)),
+  )!;
+  return app.container.read(
+    inventoryItemEatSheetControllerProvider(
+      item: start,
+      names: eatPortionNames(l10n),
+    ).notifier,
+  );
 }
