@@ -44,6 +44,7 @@ import '../../test/features/inventory/acceptance/eat_dock_handles.dart';
 import '../../test/features/shoppinglist/support/fake_shopping_list_repository.dart';
 import '../../test/helpers/fake_meal_stock_repository.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
+import '../../test/helpers/soft_keyboard_test_utils.dart';
 import '../../test/support/prepared_meal_test_data.dart';
 
 const _row = '200 g Reis';
@@ -196,7 +197,16 @@ Future<void> _openFillSheet(WidgetTester tester) async {
   await tester.tap(fill);
   await _settle(tester);
   expect(find.byType(PreparedMealPendingFillSheet), findsOneWidget);
+  // The sheet slides in; a button tapped while it moves is missed.
+  await _pumpUntilIdle(tester);
 }
+
+/// Pumps until no animation runs, at most ten seconds.
+Future<void> _pumpUntilIdle(WidgetTester tester) => tester.pumpAndSettle(
+  const Duration(milliseconds: 100),
+  EnginePhase.sendSemanticsUpdate,
+  const Duration(seconds: 10),
+);
 
 const _sauceRow = '300 g Tomatensauce';
 const _openMealKey = Key('open_meal_detail');
@@ -356,7 +366,9 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
       LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
-  testWidgets('an open row takes its best Vorrat match', (tester) async {
+  testWidgetsKeyboardClosed('an open row takes its best Vorrat match', (
+    tester,
+  ) async {
     final calls = <String>[];
     await tester.pumpWidget(_harness(calls));
     await _settle(tester);
@@ -370,30 +382,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets("the Vorrat pick offers only items in the row's unit (#860)", (
-    tester,
-  ) async {
-    final calls = <String>[];
-    await tester.pumpWidget(_harness(calls));
-    await _settle(tester);
-    await _openFillSheet(tester);
+  testWidgetsKeyboardClosed(
+    "the Vorrat pick offers only items in the row's unit (#860)",
+    (tester) async {
+      final calls = <String>[];
+      await tester.pumpWidget(_harness(calls));
+      await _settle(tester);
+      await _openFillSheet(tester);
 
-    final stock = find.byKey(PreparedMealPendingFillSheet.stockKey);
-    await tester.ensureVisible(stock);
-    await tester.tap(stock);
-    await _settle(tester);
-    expect(find.byKey(pendingIngredientOptionKey('rice-bags')), findsNothing);
-    expect(find.byKey(pendingIngredientUnitHintKey), findsOneWidget);
-    await tester.tap(find.byKey(pendingIngredientOptionKey('rice')));
-    await tester.pump();
-    await tester.tap(find.byKey(pendingIngredientSaveKey));
-    await _settle(tester);
+      final stock = find.byKey(PreparedMealPendingFillSheet.stockKey);
+      await tester.ensureVisible(stock);
+      await tester.tap(stock);
+      await _settle(tester);
+      expect(find.byKey(pendingIngredientOptionKey('rice-bags')), findsNothing);
+      expect(find.byKey(pendingIngredientUnitHintKey), findsOneWidget);
+      await tester.tap(find.byKey(pendingIngredientOptionKey('rice')));
+      await tester.pump();
+      await tester.tap(find.byKey(pendingIngredientSaveKey));
+      await _settle(tester);
 
-    expect(calls, ['fill pan $_row rice']);
-    expect(tester.takeException(), isNull);
-  });
+      expect(calls, ['fill pan $_row rice']);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('an open row can be ignored', (tester) async {
+  testWidgetsKeyboardClosed('an open row can be ignored', (tester) async {
     final calls = <String>[];
     await tester.pumpWidget(_harness(calls));
     await _settle(tester);
@@ -409,7 +422,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('an open row goes on the shopping list', (tester) async {
+  testWidgetsKeyboardClosed('an open row goes on the shopping list', (
+    tester,
+  ) async {
     final calls = <String>[];
     await tester.pumpWidget(_harness(calls));
     await _settle(tester);
@@ -430,131 +445,138 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a meal in the pot says so, waits for "Gekocht", and plans a '
-      'share of the pot', (tester) async {
-    await tester.pumpWidget(_harness(<String>[], inPot: true));
-    await _settle(tester);
+  testWidgetsKeyboardClosed(
+    'a meal in the pot says so, waits for "Gekocht", and plans a '
+    'share of the pot',
+    (tester) async {
+      await tester.pumpWidget(_harness(<String>[], inPot: true));
+      await _settle(tester);
 
-    expect(find.text('Im Topf'), findsOneWidget);
+      expect(find.text('Im Topf'), findsOneWidget);
 
-    await tester.tap(find.byKey(const ValueKey('inventory_entry_row_pan')));
-    await _settle(tester);
+      await tester.tap(find.byKey(const ValueKey('inventory_entry_row_pan')));
+      await _settle(tester);
 
-    // The detail page keeps its actions, but "Ins Tagebuch" stays off.
-    expect(
-      find.descendant(
-        of: find.byType(EatPageHeader),
-        matching: find.text('Im Topf'),
-      ),
-      findsOneWidget,
-    );
-    final confirm = tester.widget<FilledButton>(
-      find.byKey(eatDockMainButtonKey),
-    );
-    expect(confirm.onPressed, isNull);
-    // Its rows are filled, so it plans with kcal, measured in pots.
-    expect(
-      tester
-          .widget<FilledButton>(find.byKey(EatPageScaffold.planButtonKey))
-          .onPressed,
-      isNotNull,
-    );
-    expect(find.text('Topf'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      // The detail page keeps its actions, but "Ins Tagebuch" stays off.
+      expect(
+        find.descendant(
+          of: find.byType(EatPageHeader),
+          matching: find.text('Im Topf'),
+        ),
+        findsOneWidget,
+      );
+      final confirm = tester.widget<FilledButton>(
+        find.byKey(eatDockMainButtonKey),
+      );
+      expect(confirm.onPressed, isNull);
+      // Its rows are filled, so it plans with kcal, measured in pots.
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(EatPageScaffold.planButtonKey))
+            .onPressed,
+        isNotNull,
+      );
+      expect(find.text('Topf'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('a meal with an open row plans only as a reminder', (
-    tester,
-  ) async {
-    await tester.pumpWidget(_harness(<String>[]));
-    await _settle(tester);
+  testWidgetsKeyboardClosed(
+    'a meal with an open row plans only as a reminder',
+    (tester) async {
+      await tester.pumpWidget(_harness(<String>[]));
+      await _settle(tester);
 
-    await tester.tap(find.byKey(const ValueKey('inventory_entry_row_pan')));
-    await _settle(tester);
+      await tester.tap(find.byKey(const ValueKey('inventory_entry_row_pan')));
+      await _settle(tester);
 
-    expect(
-      tester.widget<FilledButton>(find.byKey(eatDockMainButtonKey)).onPressed,
-      isNull,
-    );
-    expect(
-      tester
-          .widget<FilledButton>(find.byKey(EatPageScaffold.planButtonKey))
-          .onPressed,
-      isNotNull,
-    );
-    expect(
-      find.byKey(PreparedMealEatSheetBody.reminderHintKey),
-      findsOneWidget,
-    );
-    expect(tester.takeException(), isNull);
-  });
+      expect(
+        tester.widget<FilledButton>(find.byKey(eatDockMainButtonKey)).onPressed,
+        isNull,
+      );
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(EatPageScaffold.planButtonKey))
+            .onPressed,
+        isNotNull,
+      );
+      expect(
+        find.byKey(PreparedMealEatSheetBody.reminderHintKey),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('the meal shows every nutrient of its ingredients, and a row '
-      'filled with a food that lacks values marks it', (tester) async {
-    final rice = labeledFoodTestData(
-      id: 'rice',
-      name: 'Reis',
-      grams: 1000,
-      label: riceLabelTestData,
-    );
-    final items = _LiveInventoryItems([
-      rice.reducedBy(200)!,
-      labeledFoodTestData(
-        id: 'sauce',
-        name: 'Tomatensauce',
-        grams: 500,
-        label: sauceLabelTestData,
-      ),
-    ]);
-    final meals = _LiveMeals([
-      labeledMealTestData(
-        ingredients: [labeledIngredientTestData(rice, 200)],
-        pending: const [_sauceRow],
-      ),
-    ]);
-    await tester.pumpWidget(_detailHarness(items: items, meals: meals));
-    await _settleData(tester);
-    await tester.tap(find.byKey(_openMealKey));
-    await _settleData(tester);
+  testWidgetsKeyboardClosed(
+    'the meal shows every nutrient of its ingredients, and a row '
+    'filled with a food that lacks values marks it',
+    (tester) async {
+      final rice = labeledFoodTestData(
+        id: 'rice',
+        name: 'Reis',
+        grams: 1000,
+        label: riceLabelTestData,
+      );
+      final items = _LiveInventoryItems([
+        rice.reducedBy(200)!,
+        labeledFoodTestData(
+          id: 'sauce',
+          name: 'Tomatensauce',
+          grams: 500,
+          label: sauceLabelTestData,
+        ),
+      ]);
+      final meals = _LiveMeals([
+        labeledMealTestData(
+          ingredients: [labeledIngredientTestData(rice, 200)],
+          pending: const [_sauceRow],
+        ),
+      ]);
+      await tester.pumpWidget(_detailHarness(items: items, meals: meals));
+      await _settleData(tester);
+      await tester.tap(find.byKey(_openMealKey));
+      await _settleData(tester);
 
-    // Rice alone: its whole label, beyond energy and the macros.
-    expect(_labelValue(tester, 'Fett'), '2 g');
-    expect(_labelValue(tester, 'davon gesättigte Fettsäuren'), '1 g');
-    expect(_labelValue(tester, 'davon Zucker'), '2 g');
-    expect(_labelValue(tester, 'Ballaststoffe'), '4 g');
-    expect(_labelValue(tester, 'Salz'), '0,5 g');
-    expect(
-      find.byKey(EatMealIngredientsBox.incompleteKey('rice')),
-      findsNothing,
-    );
+      // Rice alone: its whole label, beyond energy and the macros.
+      expect(_labelValue(tester, 'Fett'), '2 g');
+      expect(_labelValue(tester, 'davon gesättigte Fettsäuren'), '1 g');
+      expect(_labelValue(tester, 'davon Zucker'), '2 g');
+      expect(_labelValue(tester, 'Ballaststoffe'), '4 g');
+      expect(_labelValue(tester, 'Salz'), '0,5 g');
+      expect(
+        find.byKey(EatMealIngredientsBox.incompleteKey('rice')),
+        findsNothing,
+      );
 
-    // The open row takes the sauce, whose label has only energy and macros.
-    final fill = find.byKey(const ValueKey('eat_meal_fill_$_sauceRow'));
-    await tester.ensureVisible(fill);
-    await tester.tap(fill);
-    await _settleData(tester);
-    await tester.tap(find.byKey(PreparedMealPendingFillSheet.takeKey));
-    await _settleData(tester);
+      // The open row takes the sauce, whose label has only energy and macros.
+      final fill = find.byKey(const ValueKey('eat_meal_fill_$_sauceRow'));
+      await tester.ensureVisible(fill);
+      await tester.tap(fill);
+      await _settleData(tester);
+      await tester.tap(find.byKey(PreparedMealPendingFillSheet.takeKey));
+      await _settleData(tester);
 
-    expect(meals.meals.single.components, hasLength(2));
-    expect(meals.meals.single.pendingRecipeIngredients, isEmpty);
-    final note = find.byKey(EatMealIngredientsBox.incompleteKey('sauce'));
-    await tester.ensureVisible(note);
-    expect(tester.widget<Text>(note).data, 'Nährwerte unvollständig');
-    expect(
-      find.byKey(EatMealIngredientsBox.incompleteKey('rice')),
-      findsNothing,
-    );
-    expect(_labelValue(tester, 'Fett'), '8 g');
-    expect(_labelValue(tester, 'Eiweiß'), '20,5 g');
-    // The sauce lacks the rest, so the rice's values become minimums.
-    expect(
-      _labelValue(tester, 'davon gesättigte Fettsäuren'),
-      'mind. 1\u00A0g',
-    );
-    expect(_labelValue(tester, 'davon Zucker'), 'mind. 2\u00A0g');
-    expect(_labelValue(tester, 'Ballaststoffe'), 'mind. 4\u00A0g');
-    expect(_labelValue(tester, 'Salz'), 'mind. 0,5\u00A0g');
-    expect(tester.takeException(), isNull);
-  });
+      expect(meals.meals.single.components, hasLength(2));
+      expect(meals.meals.single.pendingRecipeIngredients, isEmpty);
+      final note = find.byKey(EatMealIngredientsBox.incompleteKey('sauce'));
+      await tester.ensureVisible(note);
+      expect(tester.widget<Text>(note).data, 'Nährwerte unvollständig');
+      expect(
+        find.byKey(EatMealIngredientsBox.incompleteKey('rice')),
+        findsNothing,
+      );
+      expect(_labelValue(tester, 'Fett'), '8 g');
+      expect(_labelValue(tester, 'Eiweiß'), '20,5 g');
+      // The sauce lacks the rest, so the rice's values become minimums.
+      expect(
+        _labelValue(tester, 'davon gesättigte Fettsäuren'),
+        'mind. 1\u00A0g',
+      );
+      expect(_labelValue(tester, 'davon Zucker'), 'mind. 2\u00A0g');
+      expect(_labelValue(tester, 'Ballaststoffe'), 'mind. 4\u00A0g');
+      expect(_labelValue(tester, 'Salz'), 'mind. 0,5\u00A0g');
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

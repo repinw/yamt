@@ -40,6 +40,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../test/features/inventory/acceptance/eat_dock_handles.dart';
 import '../../test/helpers/fake_meal_stock_repository.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
+import '../../test/helpers/soft_keyboard_test_utils.dart';
 
 const _openKey = Key('open_meal_detail');
 const _chickenRow = '200 g Hähnchen';
@@ -50,191 +51,208 @@ final _now = DateTime.utc(2026, 10, 10, 19);
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets('a food is taken out again, its row ignored and filled later', (
-    tester,
-  ) async {
-    final world = _World();
-    await tester.pumpWidget(world.app());
-    await _openDetail(tester);
+  testWidgetsKeyboardClosed(
+    'a food is taken out again, its row ignored and filled later',
+    (tester) async {
+      final world = _World();
+      await tester.pumpWidget(world.app());
+      await _openDetail(tester);
 
-    // Assign the open row, then take the chicken out again with its x.
-    await _fillFromBestMatch(tester, _chickenRow);
-    await _pumpUntil(tester, () => world.stock('chicken') == 300);
-    final unassign = find.byKey(EatMealIngredientsBox.unassignKey('chicken'));
-    await _pumpUntilFound(tester, unassign);
-    await _tap(tester, unassign);
+      // Assign the open row, then take the chicken out again with its x.
+      await _fillFromBestMatch(tester, _chickenRow);
+      await _pumpUntil(tester, () => world.stock('chicken') == 300);
+      final unassign = find.byKey(EatMealIngredientsBox.unassignKey('chicken'));
+      await _pumpUntilFound(tester, unassign);
+      await _tap(tester, unassign);
 
-    await _pumpUntilFound(
-      tester,
-      find.byKey(EatMealIngredientsBox.openRowKey(_chickenRow)),
-    );
-    expect(
-      find.byKey(EatMealIngredientsBox.unassignKey('chicken')),
-      findsNothing,
-    );
-    expect(world.stock('chicken'), 500);
-    expect(world.meal.components.single.inventoryItemId, 'rice');
-    expect(world.meal.totalKcal, _cookedMeal().totalKcal);
-    expect(_confirm(tester).onPressed, isNull);
+      await _pumpUntilFound(
+        tester,
+        find.byKey(EatMealIngredientsBox.openRowKey(_chickenRow)),
+      );
+      expect(
+        find.byKey(EatMealIngredientsBox.unassignKey('chicken')),
+        findsNothing,
+      );
+      expect(world.stock('chicken'), 500);
+      expect(world.meal.components.single.inventoryItemId, 'rice');
+      expect(world.meal.totalKcal, _cookedMeal().totalKcal);
+      expect(_confirm(tester).onPressed, isNull);
 
-    // Ignoring keeps the row, struck through, and the meal can be eaten.
-    await _tap(
-      tester,
-      find.byKey(const ValueKey('eat_meal_ignore_$_chickenRow')),
-    );
-    await _pumpUntilFound(
-      tester,
-      find.byKey(EatMealIngredientsBox.ignoredRowKey(_chickenRow)),
-    );
-    expect(world.meal.ignoredPendingRecipeIngredients, [_chickenRow]);
-    expect(_confirm(tester).onPressed, isNotNull);
+      // Ignoring keeps the row, struck through, and the meal can be eaten.
+      await _tap(
+        tester,
+        find.byKey(const ValueKey('eat_meal_ignore_$_chickenRow')),
+      );
+      await _pumpUntilFound(
+        tester,
+        find.byKey(EatMealIngredientsBox.ignoredRowKey(_chickenRow)),
+      );
+      expect(world.meal.ignoredPendingRecipeIngredients, [_chickenRow]);
+      expect(_confirm(tester).onPressed, isNotNull);
 
-    // The ignored row can still be filled.
-    await _fillFromBestMatch(tester, _chickenRow, ignored: true);
-    await _pumpUntilFound(
-      tester,
-      find.byKey(EatMealIngredientsBox.unassignKey('chicken')),
-    );
-    expect(
-      find.byKey(EatMealIngredientsBox.ignoredRowKey(_chickenRow)),
-      findsNothing,
-    );
-    expect(world.meal.ignoredPendingRecipeIngredients, isEmpty);
-    expect(world.stock('chicken'), 300);
-    expect(tester.takeException(), isNull);
-  });
+      // The ignored row can still be filled.
+      await _fillFromBestMatch(tester, _chickenRow, ignored: true);
+      await _pumpUntilFound(
+        tester,
+        find.byKey(EatMealIngredientsBox.unassignKey('chicken')),
+      );
+      expect(
+        find.byKey(EatMealIngredientsBox.ignoredRowKey(_chickenRow)),
+        findsNothing,
+      );
+      expect(world.meal.ignoredPendingRecipeIngredients, isEmpty);
+      expect(world.stock('chicken'), 300);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('removing a food in the editor leaves its row open, and undo '
-      'brings the food back', (tester) async {
-    final world = _World();
-    await tester.pumpWidget(world.app());
-    await _openDetail(tester);
+  testWidgetsKeyboardClosed(
+    'removing a food in the editor leaves its row open, and undo '
+    'brings the food back',
+    (tester) async {
+      final world = _World();
+      await tester.pumpWidget(world.app());
+      await _openDetail(tester);
 
-    await _tap(tester, find.byKey(const Key('eat_meal_action_edit')));
-    await _pumpUntilFound(tester, find.byKey(PreparedMealEditPage.saveKey));
-    await _tap(tester, find.byKey(PreparedMealEditPage.removeKey('rice')));
-    expect(
-      find.byKey(PreparedMealEditOpenRows.openKey(_riceRow)),
-      findsOneWidget,
-    );
-    // More stock foods come from the pick page; closing it adds nothing.
-    await _tap(tester, find.byKey(PreparedMealEditPage.addKey));
-    await _pumpUntilFound(tester, find.byType(InventoryCombinePickPage));
-    await _tap(
-      tester,
-      find.descendant(
-        of: find.byType(InventoryCombinePickPage),
-        matching: find.byIcon(Icons.close),
-      ),
-    );
-    await _pumpUntil(
-      tester,
-      () => find.byType(InventoryCombinePickPage).evaluate().isEmpty,
-    );
-    await _tap(tester, find.byKey(PreparedMealEditPage.saveKey));
+      await _tap(tester, find.byKey(const Key('eat_meal_action_edit')));
+      await _pumpUntilFound(tester, find.byKey(PreparedMealEditPage.saveKey));
+      await _tap(tester, find.byKey(PreparedMealEditPage.removeKey('rice')));
+      expect(
+        find.byKey(PreparedMealEditOpenRows.openKey(_riceRow)),
+        findsOneWidget,
+      );
+      // More stock foods come from the pick page; closing it adds nothing.
+      await _tap(tester, find.byKey(PreparedMealEditPage.addKey));
+      await _pumpUntilFound(tester, find.byType(InventoryCombinePickPage));
+      await _tap(
+        tester,
+        find.descendant(
+          of: find.byType(InventoryCombinePickPage),
+          matching: find.byIcon(Icons.close),
+        ),
+      );
+      await _pumpUntil(
+        tester,
+        () => find.byType(InventoryCombinePickPage).evaluate().isEmpty,
+      );
+      await _tap(tester, find.byKey(PreparedMealEditPage.saveKey));
 
-    await _pumpUntilFound(
-      tester,
-      find.byKey(EatMealIngredientsBox.openRowKey(_riceRow)),
-    );
-    expect(world.meal.components, isEmpty);
-    expect(world.meal.pendingRecipeIngredients, [_chickenRow, _riceRow]);
-    expect(world.stock('rice'), 1000);
+      await _pumpUntilFound(
+        tester,
+        find.byKey(EatMealIngredientsBox.openRowKey(_riceRow)),
+      );
+      expect(world.meal.components, isEmpty);
+      expect(world.meal.pendingRecipeIngredients, [_chickenRow, _riceRow]);
+      expect(world.stock('rice'), 1000);
 
-    final undo = find.descendant(
-      of: find.byType(AppSnackBarView),
-      matching: find.byType(TextButton),
-    );
-    await _pumpUntilFound(tester, undo);
-    // Let the snack bar finish sliding in, so the tap lands on the button.
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(undo);
+      final undo = find.descendant(
+        of: find.byType(AppSnackBarView),
+        matching: find.byType(TextButton),
+      );
+      await _pumpUntilFound(tester, undo);
+      // Let the snack bar finish sliding in, so the tap lands on the button.
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.tap(undo);
 
-    await _pumpUntil(tester, () => world.meal.components.isNotEmpty);
-    expect(world.meal, _cookedMeal().copyWith(updatedAt: _now));
-    expect(world.stock('rice'), 850);
-    await _pumpUntilFound(
-      tester,
-      find.byKey(EatMealIngredientsBox.unassignKey('rice')),
-    );
-    expect(tester.takeException(), isNull);
-  });
+      await _pumpUntil(tester, () => world.meal.components.isNotEmpty);
+      expect(world.meal, _cookedMeal().copyWith(updatedAt: _now));
+      expect(world.stock('rice'), 850);
+      await _pumpUntilFound(
+        tester,
+        find.byKey(EatMealIngredientsBox.unassignKey('rice')),
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('an amount typed into the row of the editor is saved with the '
-      'meal and its stock (K158)', (tester) async {
-    final world = _World();
-    await tester.pumpWidget(world.app());
-    await _openDetail(tester);
-    expect(world.stock('rice'), 850);
+  testWidgetsKeyboardClosed(
+    'an amount typed into the row of the editor is saved with the '
+    'meal and its stock (K158)',
+    (tester) async {
+      final world = _World();
+      await tester.pumpWidget(world.app());
+      await _openDetail(tester);
+      expect(world.stock('rice'), 850);
 
-    await _tap(tester, find.byKey(const Key('eat_meal_action_edit')));
-    await _pumpUntilFound(tester, find.byKey(PreparedMealEditPage.saveKey));
-    await _tap(
-      tester,
-      find.descendant(
+      await _tap(tester, find.byKey(const Key('eat_meal_action_edit')));
+      await _pumpUntilFound(tester, find.byKey(PreparedMealEditPage.saveKey));
+      await _tap(
+        tester,
+        find.descendant(
+          of: find.byType(EatCombineFoodRow),
+          matching: find.text('Reis'),
+        ),
+      );
+      final field = find.descendant(
         of: find.byType(EatCombineFoodRow),
-        matching: find.text('Reis'),
-      ),
-    );
-    final field = find.descendant(
-      of: find.byType(EatCombineFoodRow),
-      matching: find.byType(TextField),
-    );
-    expect(field, findsOneWidget, reason: 'the tapped row opens its field');
-    await tester.enterText(field, '100');
-    await _settle(tester);
-    expect(find.byType(Slider), findsNothing, reason: 'no ruler (K149)');
-    await _tap(tester, find.byKey(PreparedMealEditPage.saveKey));
+        matching: find.byType(TextField),
+      );
+      expect(field, findsOneWidget, reason: 'the tapped row opens its field');
+      await tester.enterText(field, '100');
+      await _settle(tester);
+      expect(find.byType(Slider), findsNothing, reason: 'no ruler (K149)');
+      await _tap(tester, find.byKey(PreparedMealEditPage.saveKey));
 
-    await _pumpUntil(tester, () => world.stock('rice') == 900);
-    final rice = world.meal.components.firstWhere(
-      (c) => c.inventoryItemId == 'rice',
-    );
-    expect(rice.usedAmount, 100);
-    expect(tester.takeException(), isNull);
-  });
+      await _pumpUntil(tester, () => world.stock('rice') == 900);
+      final rice = world.meal.components.firstWhere(
+        (c) => c.inventoryItemId == 'rice',
+      );
+      expect(rice.usedAmount, 100);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('"Wegwerfen" takes a part of the portions at once, without a '
-      'question', (tester) async {
-    final world = _World();
-    await tester.pumpWidget(world.app());
-    await _openDetail(tester);
+  testWidgetsKeyboardClosed(
+    '"Wegwerfen" takes a part of the portions at once, without a '
+    'question',
+    (tester) async {
+      final world = _World();
+      await tester.pumpWidget(world.app());
+      await _openDetail(tester);
 
-    await _tap(tester, find.byKey(const Key('eat_meal_action_throw_away')));
-    await _pumpUntilFound(tester, _portionsDialog);
-    await tester.enterText(
-      find.descendant(of: _portionsDialog, matching: find.byType(TextField)),
-      '1',
-    );
-    await _tap(tester, _throwAwayButton);
+      await _tap(tester, find.byKey(const Key('eat_meal_action_throw_away')));
+      await _pumpUntilFound(tester, _portionsDialog);
+      await tester.enterText(
+        find.descendant(of: _portionsDialog, matching: find.byType(TextField)),
+        '1',
+      );
+      await _tap(tester, _throwAwayButton);
 
-    await _pumpUntil(tester, () => world.meal.remainingPortions == 1);
-    expect(find.byKey(AppConfirmDialog.deedKey), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      await _pumpUntil(tester, () => world.meal.remainingPortions == 1);
+      expect(find.byKey(AppConfirmDialog.deedKey), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('"Wegwerfen" of all portions asks once, and the deed deletes '
-      'the meal', (tester) async {
-    final world = _World();
-    await tester.pumpWidget(world.app());
-    await _openDetail(tester);
+  testWidgetsKeyboardClosed(
+    '"Wegwerfen" of all portions asks once, and the deed deletes '
+    'the meal',
+    (tester) async {
+      final world = _World();
+      await tester.pumpWidget(world.app());
+      await _openDetail(tester);
 
-    await _tap(tester, find.byKey(const Key('eat_meal_action_throw_away')));
-    await _pumpUntilFound(tester, _portionsDialog);
-    await _tap(
-      tester,
-      find.byKey(const Key('prepared_meal_portion_dialog_fill_button')),
-    );
-    await _tap(tester, _throwAwayButton);
+      await _tap(tester, find.byKey(const Key('eat_meal_action_throw_away')));
+      await _pumpUntilFound(tester, _portionsDialog);
+      await _tap(
+        tester,
+        find.byKey(const Key('prepared_meal_portion_dialog_fill_button')),
+      );
+      await _tap(tester, _throwAwayButton);
 
-    await _pumpUntilFound(tester, find.byKey(AppConfirmDialog.deedKey));
-    expect(world.meal.remainingPortions, 2, reason: 'not gone before the deed');
+      await _pumpUntilFound(tester, find.byKey(AppConfirmDialog.deedKey));
+      expect(
+        world.meal.remainingPortions,
+        2,
+        reason: 'not gone before the deed',
+      );
 
-    await _tap(tester, find.byKey(AppConfirmDialog.deedKey));
+      await _tap(tester, find.byKey(AppConfirmDialog.deedKey));
 
-    await _pumpUntil(tester, () => world._meals.meals.isEmpty);
-    expect(tester.takeException(), isNull);
-  });
+      await _pumpUntil(tester, () => world._meals.meals.isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 final Finder _portionsDialog = find.ancestor(

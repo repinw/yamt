@@ -141,12 +141,6 @@ Future<void> _pumpVisibleStep(
   await tester.pump();
 }
 
-/// Waits until the soft keyboard is gone again, then shows the screen.
-Future<void> _waitForKeyboardClosed(WidgetTester tester) async {
-  await waitForKeyboardClosed(tester);
-  await _pumpVisibleStep(tester);
-}
-
 /// Searches for milk and opens the result on its eat page.
 Future<void> _openMilkEatPage(WidgetTester tester) async {
   expect(find.byType(ProductSearchHubPage), findsOneWidget);
@@ -157,7 +151,7 @@ Future<void> _openMilkEatPage(WidgetTester tester) async {
   // The search key closes the keyboard, so the eat page gets the full
   // screen.
   await tester.testTextInput.receiveAction(TextInputAction.search);
-  await _waitForKeyboardClosed(tester);
+  await _pumpVisibleStep(tester);
   await tester.tap(find.byKey(_resultKey));
   await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
 
@@ -198,40 +192,43 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
       LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
-  testWidgets('a searched meal food opens on its eat page and comes back '
-      'with its amount', (tester) async {
-    InventoryMealFoodPick? searched;
-    await tester.pumpWidget(
-      _buildHarness(
-        open: (context) async =>
-            searched = await context.push<InventoryMealFoodPick>(
-              AppRoutes.homeFoodPick,
-              extra: const FoodPickRouteArgs(
-                genericFoodOrder: GenericFoodOrder.eaten,
+  testWidgetsKeyboardClosed(
+    'a searched meal food opens on its eat page and comes back '
+    'with its amount',
+    (tester) async {
+      InventoryMealFoodPick? searched;
+      await tester.pumpWidget(
+        _buildHarness(
+          open: (context) async =>
+              searched = await context.push<InventoryMealFoodPick>(
+                AppRoutes.homeFoodPick,
+                extra: const FoodPickRouteArgs(
+                  genericFoodOrder: GenericFoodOrder.eaten,
+                ),
               ),
-            ),
-      ),
-    );
-    await _pumpVisibleStep(tester);
+        ),
+      );
+      await _pumpVisibleStep(tester);
 
-    await tester.tap(find.byKey(_openKey));
-    await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
-    await _openMilkEatPage(tester);
-    await _editAndComeBack(tester);
+      await tester.tap(find.byKey(_openKey));
+      await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
+      await _openMilkEatPage(tester);
+      await _editAndComeBack(tester);
 
-    await dockEnterAmount(tester, '250');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await _waitForKeyboardClosed(tester);
-    await tester.tap(find.byKey(_addKey));
-    await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
+      await dockEnterAmount(tester, '250');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await _pumpVisibleStep(tester);
+      await tester.tap(find.byKey(_addKey));
+      await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
 
-    expect(find.byKey(_openKey), findsOneWidget);
-    expect(searched?.result.item.name, 'Vollmilch');
-    expect(searched?.request.inventoryAmount, 250);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.byKey(_openKey), findsOneWidget);
+      expect(searched?.result.item.name, 'Vollmilch');
+      expect(searched?.request.inventoryAmount, 250);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets(
+  testWidgetsKeyboardClosed(
     'a food searched in the diary opens the editor from its eat page',
     (tester) async {
       await tester.pumpWidget(
@@ -257,7 +254,9 @@ void main() {
     },
   );
 
-  testWidgets('a food searched for tomorrow becomes a plan', (tester) async {
+  testWidgetsKeyboardClosed('a food searched for tomorrow becomes a plan', (
+    tester,
+  ) async {
     final plans = FakePlannedEntryRepository();
     final user = _MockUser();
     when(() => user.uid).thenReturn('user-1');
@@ -290,7 +289,7 @@ void main() {
     await _openMilkEatPage(tester);
     await dockEnterAmount(tester, '250');
     await tester.testTextInput.receiveAction(TextInputAction.done);
-    await _waitForKeyboardClosed(tester);
+    await _pumpVisibleStep(tester);
     await tester.tap(find.byKey(_addKey));
     await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
 
@@ -304,55 +303,56 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a food searched in the diary goes into the Vorrat instead', (
-    tester,
-  ) async {
-    final plans = FakePlannedEntryRepository();
-    final items = _FakeItems();
-    final user = _MockUser();
-    when(() => user.uid).thenReturn('user-1');
-    final auth = _MockFirebaseAuth();
-    when(() => auth.currentUser).thenReturn(user);
-    await tester.pumpWidget(
-      _buildHarness(
-        args: ProductSearchHubRouteArgs.diary(
-          initialIntent: ProductSearchHubInitialIntent.search,
-          preselectedMealType: MealType.lunch,
-          preselectedLoggedAt: DateTime(2026, 5, 13, 12),
-        ),
-        open: (context) => context.push<void>(
-          AppRoutes.homeFoodPick,
-          extra: const FoodPickRouteArgs(
-            genericFoodOrder: GenericFoodOrder.eaten,
+  testWidgetsKeyboardClosed(
+    'a food searched in the diary goes into the Vorrat instead',
+    (tester) async {
+      final plans = FakePlannedEntryRepository();
+      final items = _FakeItems();
+      final user = _MockUser();
+      when(() => user.uid).thenReturn('user-1');
+      final auth = _MockFirebaseAuth();
+      when(() => auth.currentUser).thenReturn(user);
+      await tester.pumpWidget(
+        _buildHarness(
+          args: ProductSearchHubRouteArgs.diary(
+            initialIntent: ProductSearchHubInitialIntent.search,
+            preselectedMealType: MealType.lunch,
+            preselectedLoggedAt: DateTime(2026, 5, 13, 12),
           ),
+          open: (context) => context.push<void>(
+            AppRoutes.homeFoodPick,
+            extra: const FoodPickRouteArgs(
+              genericFoodOrder: GenericFoodOrder.eaten,
+            ),
+          ),
+          overrides: [
+            firebaseAuthProvider.overrideWithValue(auth),
+            plannedEntryRepositoryProvider.overrideWithValue(plans),
+            inventoryItemRepositoryProvider.overrideWithValue(items),
+            clockProvider.overrideWithValue(() => DateTime(2026, 5, 13, 20)),
+          ],
         ),
-        overrides: [
-          firebaseAuthProvider.overrideWithValue(auth),
-          plannedEntryRepositoryProvider.overrideWithValue(plans),
-          inventoryItemRepositoryProvider.overrideWithValue(items),
-          clockProvider.overrideWithValue(() => DateTime(2026, 5, 13, 20)),
-        ],
-      ),
-    );
-    await _pumpVisibleStep(tester);
+      );
+      await _pumpVisibleStep(tester);
 
-    await tester.tap(find.byKey(_openKey));
-    await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
-    await _openMilkEatPage(tester);
-    await tester.tap(find.byKey(eatDockToVorratKey));
-    await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
+      await tester.tap(find.byKey(_openKey));
+      await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
+      await _openMilkEatPage(tester);
+      await tester.tap(find.byKey(eatDockToVorratKey));
+      await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
 
-    // The Vorrat page takes over, as from the Vorrat search.
-    expect(find.byKey(InventoryStockAddPage.confirmKey), findsOneWidget);
-    await tester.tap(find.byKey(InventoryStockAddPage.confirmKey));
-    await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
+      // The Vorrat page takes over, as from the Vorrat search.
+      expect(find.byKey(InventoryStockAddPage.confirmKey), findsOneWidget);
+      await tester.tap(find.byKey(InventoryStockAddPage.confirmKey));
+      await _pumpVisibleStep(tester, observeFor: const Duration(seconds: 1));
 
-    expect(items.items.single.name, 'Vollmilch');
-    expect(plans.plans, isEmpty);
-    // It ends like one eaten food: the search closes.
-    expect(find.byKey(_openKey), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(items.items.single.name, 'Vollmilch');
+      expect(plans.plans, isEmpty);
+      // It ends like one eaten food: the search closes.
+      expect(find.byKey(_openKey), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
 
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;
