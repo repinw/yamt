@@ -1,9 +1,8 @@
 import 'dart:async';
-import 'dart:developer' show log;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
-import 'package:yamt/core/data/sealed_document.dart';
+import 'package:yamt/core/data/sealed_switch.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 
@@ -13,7 +12,6 @@ const _logName = 'RestToStockQuestionRepository';
 const _usersCollection = 'users';
 const _settingsCollection = 'inventory_settings';
 const _documentId = 'rest_question';
-const _enabledField = 'enabled';
 const _serverWait = Duration(seconds: 2);
 
 /// Rest-to-stock question repository provider.
@@ -50,15 +48,10 @@ class RestToStockQuestionRepository {
     if (firestore == null || dataCipher == null) {
       return const Stream<bool>.empty();
     }
-    // A missing document read from the cache only says the device has not
-    // seen the setting yet; only the server can say there is none. The
-    // server's word on a document the cache already knows as missing changes
-    // only the metadata, so metadata changes must come through.
-    return _document(firestore, dataCipher.uid)
-        .snapshots(includeMetadataChanges: true)
-        .where((snapshot) => snapshot.exists || !snapshot.metadata.isFromCache)
-        .asyncMap((snapshot) => _decode(dataCipher, snapshot))
-        .distinct();
+    return watchSealedSwitch(
+      _document(firestore, dataCipher.uid),
+      cipher: dataCipher.cipher,
+    );
   }
 
   /// Loads whether the question shows, as the account holds it now.
@@ -82,7 +75,7 @@ class RestToStockQuestionRepository {
     } on TimeoutException {
       snapshot = await document.get(const GetOptions(source: Source.cache));
     }
-    return await _decode(dataCipher, snapshot);
+    return await openSealedSwitch(snapshot, cipher: dataCipher.cipher);
   }
 
   /// Saves whether the question shows.
@@ -96,21 +89,12 @@ class RestToStockQuestionRepository {
     if (firestore == null || dataCipher == null) {
       throw StateError('Cannot save the rest question while signed out.');
     }
-    final reference = _document(firestore, dataCipher.uid);
-    final sealed = await sealDocument(
-      <String, dynamic>{_enabledField: enabled},
-      path: reference.path,
+    await saveSealedSwitch(
+      _document(firestore, dataCipher.uid),
+      enabled: enabled,
       cipher: dataCipher.cipher,
-    );
-    unawaited(
-      reference.set(sealed).catchError((Object error, StackTrace stackTrace) {
-        log(
-          'The server rejected the rest question setting.',
-          name: _logName,
-          error: error,
-          stackTrace: stackTrace,
-        );
-      }),
+      failureMessage: 'The server rejected the rest question setting.',
+      logName: _logName,
     );
   }
 
@@ -123,21 +107,5 @@ class RestToStockQuestionRepository {
         .doc(userId)
         .collection(_settingsCollection)
         .doc(_documentId);
-  }
-
-  Future<bool> _decode(
-    UserDataCipher dataCipher,
-    DocumentSnapshot<Map<String, dynamic>> snapshot,
-  ) async {
-    final raw = snapshot.data();
-    if (raw == null) {
-      return true;
-    }
-    final data = await openDocument(
-      raw,
-      path: snapshot.reference.path,
-      cipher: dataCipher.cipher,
-    );
-    return data[_enabledField]! as bool;
   }
 }
