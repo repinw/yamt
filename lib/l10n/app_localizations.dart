@@ -6630,7 +6630,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMacroGoalsSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Protein, fat & carbohydrate distribution'**
+  /// **'Fat, carbs and protein'**
   String get settingsMacroGoalsSubtitle;
 
   /// No description provided for @settingsMacroGoalsSheetTitle.
