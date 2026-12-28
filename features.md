@@ -2437,6 +2437,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   member enters it on the household page and gets the key back. When the
   others leave before anybody unlocked it, the household data is wiped and a
   new key follows.
+- Without network the household lists show what the phone has loaded before,
+  also after a restart of the app, and load by themselves once the server
+  answers. Nothing is wiped and no key is created or replaced until then.
 - Shared household scope for inventory, shopping lists, utensils, prepared
   meals, and related household-owned data.
 

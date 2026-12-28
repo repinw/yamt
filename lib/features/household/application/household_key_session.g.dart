@@ -10,28 +10,34 @@ part of 'household_key_session.dart';
 // ignore_for_file: type=lint, type=warning
 /// Resolves the household key of the active household.
 ///
-/// Creates the own household when the user has none yet. Each member holds
-/// the household key wrapped with their own data key. A member who started
-/// fresh lost that entry: with other members left, they ask them for the key;
-/// alone, the household data is wiped and a new key follows.
+/// The [HouseholdKeyResolver] says which key the user has and what happens
+/// when it is lost.
+///
+/// Without network the key in the phone's copy opens the household. Such a
+/// session, and one that failed, asks the server again once there is network,
+/// without a tap, and changes only when it has something new to say.
 
 @ProviderFor(HouseholdKeySession)
 final householdKeySessionProvider = HouseholdKeySessionProvider._();
 
 /// Resolves the household key of the active household.
 ///
-/// Creates the own household when the user has none yet. Each member holds
-/// the household key wrapped with their own data key. A member who started
-/// fresh lost that entry: with other members left, they ask them for the key;
-/// alone, the household data is wiped and a new key follows.
+/// The [HouseholdKeyResolver] says which key the user has and what happens
+/// when it is lost.
+///
+/// Without network the key in the phone's copy opens the household. Such a
+/// session, and one that failed, asks the server again once there is network,
+/// without a tap, and changes only when it has something new to say.
 final class HouseholdKeySessionProvider
     extends $AsyncNotifierProvider<HouseholdKeySession, HouseholdKeyState> {
   /// Resolves the household key of the active household.
   ///
-  /// Creates the own household when the user has none yet. Each member holds
-  /// the household key wrapped with their own data key. A member who started
-  /// fresh lost that entry: with other members left, they ask them for the key;
-  /// alone, the household data is wiped and a new key follows.
+  /// The [HouseholdKeyResolver] says which key the user has and what happens
+  /// when it is lost.
+  ///
+  /// Without network the key in the phone's copy opens the household. Such a
+  /// session, and one that failed, asks the server again once there is network,
+  /// without a tap, and changes only when it has something new to say.
   HouseholdKeySessionProvider._()
     : super(
         from: null,
@@ -52,14 +58,16 @@ final class HouseholdKeySessionProvider
 }
 
 String _$householdKeySessionHash() =>
-    r'771a4718f24640798f9f633941e9cf90492c6c88';
+    r'c3212457768ab7359512b38b5a112ec72fc5651d';
 
 /// Resolves the household key of the active household.
 ///
-/// Creates the own household when the user has none yet. Each member holds
-/// the household key wrapped with their own data key. A member who started
-/// fresh lost that entry: with other members left, they ask them for the key;
-/// alone, the household data is wiped and a new key follows.
+/// The [HouseholdKeyResolver] says which key the user has and what happens
+/// when it is lost.
+///
+/// Without network the key in the phone's copy opens the household. Such a
+/// session, and one that failed, asks the server again once there is network,
+/// without a tap, and changes only when it has something new to say.
 
 abstract class _$HouseholdKeySession extends $AsyncNotifier<HouseholdKeyState> {
   FutureOr<HouseholdKeyState> build();
@@ -132,4 +140,4 @@ final class HouseholdCipherProvider
   }
 }
 
-String _$householdCipherHash() => r'437b224a4329acce1ce81474a83490a6b06103af';
+String _$householdCipherHash() => r'130c8d13f4d2724731d34c93929d7bb01653531d';
