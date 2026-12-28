@@ -1508,6 +1508,8 @@ whole numbers): the "ganze Zahl" text for g and ml and the row "12,5 g".
 And: the texts of the eat page and of the combine section that share
 "Bitte gültige Zahlen eingeben." today stay unchanged; so does the text
 for a number that is not accepted in the meal's portions dialog (K75).
+(Changed 2026-12-26 and 2026-12-28: on Kombinieren more than the stock now
+shows "Nur noch … da.", K155 and K162.)
 Must not: a question or a change for an amount that is not accepted;
 "Bitte gültige Zahlen eingeben." in this dialog.
 
@@ -4430,10 +4432,49 @@ digit leaves the food at its amount from opening, not at 1 g. (Proposal
 2026-12-26, user may object; bug found by reading: today an emptied field
 leaves the food at the last digit that stood there.) This rule on
 Kombinieren is for picked foods; the food whose page it is (the hub item)
-keeps today's behaviour, where its empty or wrong amount is the page's own
-(existing criteria).
+keeps today's behaviour, where its empty or wrong amount is the page's own,
+except for its text above its stock (K162).
+Changed 2026-12-28 (#1062): the start food said "Bitte gültige Zahlen
+eingeben." above its stock; its text is now K162.
 Must not: the row jumps to the largest amount; the text "Nur noch … da."
 for a number below the limit; an error for an empty field.
+
+### K162 – On Kombinieren the start food above its stock says "Nur noch … da."
+Source: issue #1062, bug of 2026-12-26 (the start food said "Bitte gültige
+Zahlen eingeben." above its stock, the picked foods "Nur noch … da.");
+orchestrator brief 2026-12-28; the text as K155; the rows "Eier" and "4
+entered on the eat page": proposal 2026-12-28, user may object.
+Given: Kombinieren started from the eat page of a Vorrat item (the start
+food) with "Haferflocken" picked. I enter the start food's amount, then
+tap "In Vorrat" or "Mahlzeit ins Tagebuch".
+| Start food                                  | Its amount                                              | Text                              |
+| ------------------------------------------- | ------------------------------------------------------- | --------------------------------- |
+| "Skyr", 500 g left                          | 600 typed into its row                                  | "Nur noch 500 g da."              |
+| "Skyr", 500 g left                          | 501 typed into its row                                  | "Nur noch 500 g da."              |
+| "Skyr", 500 g left                          | 500 typed into its row                                  | none; the meal is saved           |
+| "Milch", 1000 ml left                       | 1200 typed into its row                                 | "Nur noch 1000 ml da."            |
+| "Banane", 500 g left, 150 g with 30 g inedible entered on its eat page | 600 typed into its row (the inedible part is gone, K157) | "Nur noch 500 g da." |
+| "Skyr", 500 g left                          | 600 g entered on its eat page, carried in (K157)        | "Nur noch 500 g da."              |
+| "Eier", 3 Stück left, in pieces (no field, K156) | 4 entered on its eat page, carried in (K157)       | "In Vorrat" stays locked, as today (the dock says "Nur noch 3 Stück da", K109): a tap does nothing and brings no row text; a tap on "Mahlzeit ins Tagebuch" shows "Nur noch 3 Stk da." in the row |
+| "Skyr", 500 g left                          | 0 typed into its row                                    | "Bitte gültige Zahlen eingeben."  |
+| "Skyr", 500 g left                          | only "," typed into its row                             | "Bitte gültige Zahlen eingeben."  |
+| "Skyr", 500 g left                          | its field emptied                                       | "Bitte gültige Zahlen eingeben."  |
+The amount in "Nur noch … da." is what the item has left, with its unit,
+in the format of K81, as in K155 and K74.
+And: only the text changes. As today, the text comes when I tap "In Vorrat"
+or "Mahlzeit ins Tagebuch", not while I type (for a start food in pieces,
+whose "In Vorrat" is locked, only "Mahlzeit ins Tagebuch"; changed
+2026-12-28: proposal 2026-12-28, user may object, after the builder showed
+that the dock and its lock stay for pieces); it stands where the start
+food's error stands today; nothing is saved and the page stays open; the
+field keeps what I typed; the row and the totals stay as today; the start
+food does not go back to its amount from opening the field.
+And: the text goes as soon as I type an amount the start food can take, e.g.
+"450" after "600" with 500 g left.
+Not covered: a start food without a stock limit; the start food is always
+a Vorrat item with a stock.
+Must not: "Bitte gültige Zahlen eingeben." for an amount above the stock;
+"Nur noch … da." for 0, only "," or an empty field.
 
 ### K156 – An ingredient in pieces shows its count, and has no field
 Source: finding 2026-12-26 (#1062); issue #1062 ("Zwiebel 1 Stk", not

@@ -21,6 +21,7 @@ const Key _confirmKey = eatDockMainButtonKey;
 const _mealToDiaryKey = Key('inventory_item_amount_dialog_add_more_button');
 const _invalidAmount = 'Please enter valid numbers.';
 const _onlyLeft = 'Only 250 g left.';
+const _onlyLeft500 = 'Only 500 g left.';
 
 final _now = DateTime(2026, 10, 12, 12);
 
@@ -287,7 +288,7 @@ void main() {
     await _tap(tester, find.byKey(_mealToDiaryKey));
 
     expect(results, isEmpty);
-    expect(_inRow('Oats', _invalidAmount), findsOneWidget);
+    expect(_inRow('Oats', _onlyLeft500), findsOneWidget);
 
     await _tap(tester, find.byKey(EatCombineSection.amountKey('oats')));
     await _type(tester, '137');
