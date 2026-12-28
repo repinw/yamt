@@ -1566,6 +1566,189 @@ width of L6 and L12 counts the "≈".
 | 324 kcal per portion, not estimated   | "324 kcal" over "pro Portion", no "≈" |
 Must not: "~" in place of "≈"; "≈" on line 2; "≈" alone on a line.
 
+## Eine Zutatenzeile für alle Seiten (#1021, 2026-12-28)
+
+One shared ingredient row for every page that lists the ingredients of a
+recipe, a cooking or a meal. It lives here, beside the piece of L1 to L15,
+because three features use it (inventory, cookbook_new, kochmodus) and none
+of them owns the others' pages. Each page's own CRITERIA.md says which rows
+it shows, what a tap does, which states and buttons it has, and where the
+values come from; this section says how one row looks and reads. Numbered
+**ZR1 ff.** Sources and their short names:
+
+- **Zutatenansicht 2026-12-28** = the user's choice "A." on the canvas
+  "Gemeinsame Zutatenansicht" (board `zutaten-ansicht/v_Main.png` in
+  `side-session-notes/local_1944b9ec-9af2-4ff2-83a8-86f1f94a1ba3`): "Menge
+  rechts wie auf der Essen-Seite, auf allen Seiten mit Zutaten"; name left,
+  amount right, the kcal under the picture, F, KH, E below the name, the
+  state of a cooking under the amount. Board `v_Weitere.png` draws the same
+  row on the other pages, `v_Hell.png` in the light theme. Variant B
+  ("Menge vorn", `v_MengeVorn.png`) is rejected. Foods, amounts and values
+  on the boards are examples.
+- **Pfeil 2026-12-28** = the user: "Verschwindet der Pfeil nach rechts? Er
+  soll bleiben als Indikator für offenbar". The arrow stands at the right of
+  every row whose tap opens something, else not.
+- **Session 2026-12-28** = what the session decided after these answers
+  (note `zutaten-ansicht/entscheidungen.md`); the user may object.
+- **Proposal 2026-12-28** = this criteria run; the user may object.
+- inventory K134 is the earlier form of this row on the eat page (list A);
+  this section takes it over for all pages.
+
+### ZR1 – One row: picture with the amount bar, name left, amount right, F KH E under the name
+Source: Zutatenansicht 2026-12-28; L1 to L15 (the amount bar, L8); inventory
+K134 (measures, columns, rounding); macro order F, KH, E (user 2026-12-23).
+Every ingredient row is built the same way:
+1. at the left the piece of L1 with the **amount bar** (L8): the picture the
+   page gives (photo, drawn icon or letter), below it the kcal of the amount
+   the row shows; measures as inventory K134 (picture 36, bar 18, corners
+   10, one width for the list, L6);
+2. right of it, line 1: the name; at the right end of line 1 the amount,
+   bold ("400 g", "2 Zehen", "4", "1 Prise");
+3. line 2, level with the bar: "F", "KH", "E" with their values, in this
+   order, in fixed columns from row to row, the letters grey, the numbers in
+   the fixed fat, carbs and protein colours, without "g"; at most one
+   decimal, a whole value whole (K97 of inventory);
+4. at the right end of line 2, under the amount, the state where the page
+   has one (ZR2);
+5. under line 2, at the left, a muted second line where the page has one
+   ("statt rote Paprika", "Im Rezept 400 g") (ZR2);
+6. at the very right the arrow (ZR6) or the page's buttons (pencil, x).
+| Row (board A)                                  | Bar           | Line 1                    | Line 2                 |
+| ---------------------------------------------- | ------------- | ------------------------- | ---------------------- |
+| "Eier", 4, estimated                           | "≈ 329 kcal"  | "Eier" … "4"              | F 22 · KH 4 · E 29     |
+| "Rispentomaten", 400 g, estimated              | "≈ 76 kcal"   | "Rispentomaten" … "400 g" | F 1 · KH 14 · E 4      |
+| "Knoblauch", 2 Zehen, estimated                | "≈ 8 kcal"    | "Knoblauch" … "2 Zehen"   | F 0 · KH 2 · E 0       |
+| "Salz", 1 Prise, estimated 0                   | "≈ 0 kcal"    | "Salz" … "1 Prise"        | F 0 · KH 0 · E 0       |
+| "Spitzpaprika", 1, a picked food (exact)       | "43 kcal"     | "Spitzpaprika" … "1"      | F 0 · KH 8 · E 1       |
+In the light theme the amount bar is dark with light text (L4, board
+`v_Hell.png`).
+Must not: the amount before the name ("2 Zehen Knoblauch", variant B); kcal
+beside the amount or in line 2; the macros in another order; a comparison
+bar in an ingredient row.
+Phone only: how the rows look, light and dark.
+
+### ZR2 – The state stands under the amount; "statt …" and "Im Rezept …" under the macros
+Source: Zutatenansicht 2026-12-28 ("Der Stand beim Kochen steht unter der
+Menge"; board A: "bereit", "im Einkauf", "offen", "weggelassen", "nicht
+gewogen" under the amount, "statt rote Paprika" under the macros; board
+"Fertig gekocht": "Im Rezept 400 g" under the macros).
+The state word of a row stands at the right end of line 2, under the
+amount, muted, right-aligned with the amount. Which words a page shows is
+that page's (cookbook_new R1, kochmodus P4, P7). A second line ("statt …",
+"Im Rezept …", the stock line of kochmodus P10) stands under line 2 at the
+left, below the macros.
+| Row                                                   | Under the amount | Under the macros     |
+| ----------------------------------------------------- | ---------------- | -------------------- |
+| "Spitzpaprika", swapped from rote Paprika, picked      | "bereit"         | "statt rote Paprika" |
+| "Rispentomaten", on the shopping list                  | "im Einkauf"     | –                    |
+| "Rispentomaten", 420 g used, the recipe said 400 g     | –                | "Im Rezept 400 g"    |
+| a page without states                                  | –                | –                    |
+Must not: the state left of the amount or under the name; the second line
+at the right.
+
+### ZR3 – "≈" marks every estimated value of the row
+Source: Zutatenansicht 2026-12-28 (board A: "„≈“ heißt: von der KI
+geschätzt"; "Mit gewähltem Lebensmittel steht der genaue Wert da"; "≈ 20 g"
+for an amount not weighed); L15; cookbook_new R3 ("≈" whenever any part is
+estimated); proposal 2026-12-28 for an estimated piece weight.
+The page says for each row whether its values are estimated or exact, by the same rule
+its page uses for "≈" on the meal's values (cookbook_new R3, kochmodus K72):
+the recipe's estimate per line and an estimated food are estimated; a
+picked food for its amount is exact. Estimated kcal show "≈" in the bar (L15).
+An amount that is only estimated shows "≈" before it ("≈ 20 g"). The
+macros carry no sign of their own; the "≈" of the bar holds for the row.
+While cooking, a picked food whose weight is only a guess ("nicht gewogen ·
+≈ 20 g") is estimated until the cook weighs it (K72; emulator test
+2026-12-29).
+| Row                                                          | Bar          | Amount   |
+| ------------------------------------------------------------ | ------------ | -------- |
+| an open recipe line, values from the estimate                 | "≈ 76 kcal"  | "400 g"  |
+| a picked food, 4 Eier with a known piece weight               | "329 kcal"   | "4"      |
+| while cooking, "2 EL Olivenöl" from a bottle kept in g, not weighed | "≈ 166 kcal" | "2 EL" |
+| "Butter", "Nicht wiegen", its estimated food came             | "≈ 148 kcal" | "≈ 20 g" |
+Must not: "≈" on an exact value; an estimated value without "≈".
+
+### ZR4 – A row without values has no bar and no macro line
+Source: L13; inventory K134 (a food without kcal); proposal 2026-12-28 for
+a row with no value at all.
+| Values of the row                         | Bar                                 | Line 2                   |
+| ----------------------------------------- | ----------------------------------- | ------------------------ |
+| none (an old estimate without line values, an added line not answered yet, an estimate still on its way) | none: the picture fills the piece, the list's width kept (L2) | empty; the state stays under the amount |
+| kcal known, fat missing                   | the kcal                            | "F –" · KH · E (K134)    |
+| kcal unknown, the macros known            | none                                | F · KH · E               |
+The row keeps the height of a row with values, so the list does not jump
+when the values come.
+Must not: "0 kcal", "– kcal" or "F 0" for a value that is not known.
+
+### ZR5 – A left-out row is struck through and pale
+Source: Zutatenansicht 2026-12-28 (board A, "Zwiebel": no bar, name and
+amount struck through, the picture pale, "weggelassen" under the amount);
+kochmodus K60 and P7 (struck through and muted).
+A row whose line is left out ("weggelassen") shows its picture pale and
+without a bar, its name and amount struck through and muted, and no macro
+line. "weggelassen" stands where the page puts its state: under the amount
+where the page shows state words (ZR2), else as the second line (kochmodus
+P7 on "Alles bereit"). The arrow or buttons of the page stay.
+| Row                         | Picture | Bar  | Name, amount        | Line 2 | Under the amount |
+| --------------------------- | ------- | ---- | ------------------- | ------ | ---------------- |
+| "Zwiebel", 1, weggelassen, recipe page while cooking | pale | none | struck, muted | none | "weggelassen" |
+| "1 TL Kümmel", weggelassen, "Alles bereit" | pale | none | struck, muted | none; "weggelassen" as the second line under it | none |
+| "Butter", "nicht gewogen"   | as usual | "≈ 148 kcal" | not struck | F 16 · KH 0 · E 0 | "nicht gewogen" |
+Must not: a "nicht gewogen" row struck through (kochmodus K60).
+
+### ZR6 – The arrow stands only where a tap on the row opens something
+Source: Pfeil 2026-12-28; Session 2026-12-28 (an underlined amount needs no
+arrow).
+At the right end of a row whose tap opens something (a page, a sheet, a
+card) stands an arrow "›", centred on the row. A row whose tap opens nothing
+has none. A row whose page offers its own buttons (pencil, x) or an
+underlined amount that opens a field shows those, and no arrow. Which rows
+open something is each page's: cookbook_new R2 and R14 to R19, kochmodus
+P48 to P50, inventory K167 and K168.
+| Row's tap                                  | At the right end      |
+| ------------------------------------------ | --------------------- |
+| opens a sheet, a page or a card            | "›"                   |
+| opens nothing                              | nothing               |
+| the amount is underlined and opens a field | the x of the page; no "›" |
+| the page has a pencil and an x             | pencil and x; no "›"  |
+Must not: an arrow on a row that opens nothing; an arrow beside a pencil or
+an x.
+
+### ZR7 – Long names and large text: nothing is cut
+Source: inventory K134 (large text), K58; cookbook_new F21, B14; proposal
+2026-12-28 for where amount and state go when they do not fit.
+A long name wraps between words, shows every word, never "…", and never
+breaks inside a word that fits the width. The amount stays on one line,
+number and unit together. The bar follows L5. At text size 2.0 on a phone
+320 dp wide, when name and amount do not fit side by side, the amount and
+the state go under the macros, at the right; F, KH, E wrap only between
+their groups ("KH 14" whole); the arrow or buttons stay beside the row.
+| Text size | Width  | Row                                     | Expected                                     |
+| --------- | ------ | --------------------------------------- | -------------------------------------------- |
+| 1.0       | 360 dp | "Rispentomaten", "400 g", "im Einkauf"  | as ZR1, one line 1                           |
+| 1.0       | 360 dp | "Ägyptische Koshari-Linsen, rot", "2 Zehen" | the name on two lines beside "2 Zehen"   |
+| 2.0       | 320 dp | "Rispentomaten", "400 g", "im Einkauf"  | nothing cut; "Rispentomaten" whole; "400 g" and "im Einkauf" whole, under the macros where needed |
+| 2.0       | 320 dp | "≈ 1.250 kcal" in the bar               | whole on one line; the piece wider; every piece of the list as wide (L5, L6) |
+Must not: "…"; "Rispento-" / "maten"; "400" and "g" on two lines; an
+overflow; the arrow pushed out of the row.
+Phone only: whether a row at 2.0 still reads well.
+
+### ZR8 – The screen reader reads a row once
+Source: L7, L14; proposal 2026-12-28, user may object, for the order.
+A row is read as one text, in this order: the name, the amount, the kcal
+(L14, "ungefähr" for "≈"), "Fett", "Kohlenhydrate", "Eiweiß" with their
+values, the second line, the state. The picture and the letters F, KH, E
+are not read on their own; what a row does not show is not read. A
+struck-through row reads "weggelassen". A row with an arrow is read as a
+button. Pencil and x keep their own labels.
+| Row                                                       | Read as |
+| --------------------------------------------------------- | ------- |
+| "Rispentomaten", 400 g, ≈ 76 kcal, F 1, KH 14, E 4, "im Einkauf" | "Rispentomaten, 400 g, ungefähr 76 kcal, Fett 1, Kohlenhydrate 14, Eiweiß 4, im Einkauf" |
+| "Spitzpaprika", 1, 43 kcal, F 0, KH 8, E 1, "statt rote Paprika", "bereit" | "Spitzpaprika, 1, 43 kcal, Fett 0, Kohlenhydrate 8, Eiweiß 1, statt rote Paprika, bereit" |
+| "Zwiebel", 1, weggelassen                                 | "Zwiebel, 1, weggelassen" |
+| a row without values, "offen"                             | "<name>, <amount>, offen" |
+Must not: the kcal read twice; "F", "KH", "E" read as letters.
+
 ## Von der Session entschieden
 
 Small gaps settled while writing (2026-12-10). The user may object to each.

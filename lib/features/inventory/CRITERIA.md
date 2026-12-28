@@ -3776,6 +3776,9 @@ dark type" (orchestrator, board P1-lang and commit 966335c04).
 Must not: kcal right of the amount (today on Kombinieren); kcal in line 2;
 a row without a picture; the macros in another order; strips of different
 widths in one list.
+Changed 2026-12-28 (#1021, K167): this row is now the shared row of
+`lib/core/widgets` ZR1 to ZR8 for every page with ingredients; where the
+two differ, ZR1 to ZR8 win (large text: ZR7; screen reader: ZR8).
 
 ### K135 – What the rows of list A do, per page
 Source: User 2026-12-24 (list A for both pages); what a tap does stays as
@@ -3794,6 +3797,9 @@ And: on Kombinieren a tap on a row opens its field (K158; changed
 2026-12-26: no ruler);
 typed amounts change the row's second line, the macros in the head (K127)
 and the table.
+Changed 2026-12-28 (#1021, Zutatenansicht 2026-12-28; K168): the Must not
+on the meal editor below is retired; "Gericht bearbeiten" takes the shared
+row too. Its amount, field and x stay as K17, K18 say.
 Must not: list A in the meal editor ("Gericht bearbeiten"), which keeps its
 rows (K17, K18; changed 2026-12-26: its ruler is replaced by the field of
 K158); an X or an add row on the cooked meal's page that
@@ -4688,3 +4694,53 @@ Must not:
 - a kcal bar in the head of "Gericht bearbeiten" (a tap on its picture
   changes the photo, and its values are changing there);
 - a kcal bar or kcal in the Verlauf (its events store no kcal).
+
+## Die gemeinsame Zutatenzeile (#1021, 2026-12-28)
+
+Sources as named in `lib/core/widgets/CRITERIA.md`, section "Eine
+Zutatenzeile für alle Seiten" (**Zutatenansicht 2026-12-28**, **Pfeil
+2026-12-28**, **Session 2026-12-28**), and **Stellen 2026-12-26**, place 8
+(the list of a meal's ingredients, list A, the amount in the row). List A
+(K134) was the first form of the shared row; core widgets ZR1 to ZR8 now
+hold the row for every page, and K134 keeps only what it adds (its example
+values and its own Must not).
+
+### K167 – List A is the shared row, without an arrow
+Source: Zutatenansicht 2026-12-28 ("Menge rechts wie auf der Essen-Seite,
+auf allen Seiten mit Zutaten"); Pfeil 2026-12-28; Session 2026-12-28 (an
+underlined amount needs no arrow); K134, K135.
+Given: list A on each page of K135.
+Then: every row is the shared row of core widgets ZR1 to ZR8, with the
+values of the amount it shows (K134). What a tap, the amount and the X do
+stays as K135 says.
+| Page                                  | Amount            | Arrow | At the right end            |
+| ------------------------------------- | ----------------- | ----- | --------------------------- |
+| cooked meal from the Vorrat or the cookbook | plain, bold  | no    | the X where K135 has one    |
+| Kombinieren                           | underlined, a tap opens its field (K135) | no | the X              |
+And: an ingredient whose values are estimated (an AI food) shows "≈" in
+its bar (core widgets ZR3).
+And: the struck-through ignored recipe rows of the cooked meal's page stay
+as today; they are not shared rows.
+Must not: an arrow in list A.
+
+### K168 – "Gericht bearbeiten" shows the shared row with underlined amount and x
+Source: Zutatenansicht 2026-12-28 (board "Weitere", column "Gericht
+bearbeiten": "Rinderhack" "250 g" "620 kcal", "Kidneybohnen" "240 g" "252
+kcal", "Zwiebel" "90 g" "25 kcal", the amounts underlined, an x per row;
+note "Tipp auf die Menge öffnet das Feld, x nimmt die Zutat heraus");
+Session 2026-12-28 (no arrow); K17, K18 (what amount and x do).
+Given: the meal editor of "Chili sin Carne" with Rinderhack 250 g,
+Kidneybohnen 240 g (252 kcal, F 1,2, KH 36, E 19), Zwiebel 90 g (25 kcal,
+F 0,2, KH 4,4, E 1).
+Then: every ingredient is the shared row (core widgets ZR1): its picture
+with the amount bar of the amount it holds, the food left, the amount right
+and underlined, F KH E below, and the x at the right end. No arrow.
+| Ingredient          | Bar         | Line 1                      | F KH E                 |
+| ------------------- | ----------- | --------------------------- | ---------------------- |
+| Kidneybohnen 240 g  | "252 kcal"  | "Kidneybohnen" … "240 g"    | F 1,2 · KH 36 · E 19   |
+| Zwiebel 90 g        | "25 kcal"   | "Zwiebel" … "90 g"          | F 0,2 · KH 4,4 · E 1   |
+And: a tap on the amount opens the field of the row, and the x takes the
+ingredient out, as K17 and K18 say; what the field looks like and does is
+not part of this criterion.
+And: a typed amount changes the row's bar and F KH E to that amount.
+Must not: an arrow; the head of the page with a bar (K166).
