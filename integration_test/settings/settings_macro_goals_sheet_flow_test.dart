@@ -70,7 +70,7 @@ void main() {
     final preferences = MemoryAppPreferences();
     await _pumpSheet(tester, preferences);
 
-    // Without a profile the default rule gives 2.0 g/kg (80 kg, 2200 kcal,
+    // Without a profile the default rule gives 2,0 g/kg (80 kg, 2500 kcal,
     // carbs capped at 40 %); the slider starts there.
     final slider = find.byKey(SettingsMacroGoalsSheetKeys.proteinSlider);
     await tester.ensureVisible(slider);

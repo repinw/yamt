@@ -1,8 +1,9 @@
 # Settings – acceptance criteria
 
 Criteria for the page "Quellen" in Einstellungen, which names where our
-product data comes from and under which licences. The rest of Settings has
-no criteria in this file yet.
+product data comes from and under which licences. Further blocks below
+cover the colour preview (V) and the sheet "Nährwert-Verteilung" (N); the
+rest of Settings has no criteria in this file yet.
 
 Sources and their short names:
 
@@ -289,3 +290,322 @@ object.
 Given: the page of the own colours, German.
 Then: the preview's budget card lists from the top "Eiweiß", "Kohlenh.",
 "Fett".
+
+## Nährwert-Verteilung (#1064)
+
+The sheet "Nährwert-Verteilung" that opens from Einstellungen, row
+"Nährwert-Ziele": the switch "Sportlich aktiv", one slider each for fat and
+protein in g/kg, the card "Vorschau Tagesziel" with kcal, grams and
+percents, and the buttons "Speichern" and "Auf Empfehlung zurücksetzen".
+
+Numbering: the criteria of this block use the prefix **N** (free in every
+`CRITERIA.md` of the app on 2026-12-28; Z is taken in
+`lib/features/cookbook_new/CRITERIA.md`).
+
+Sources and their short names:
+
+- **Handytest 2026-12-25**: issue #1064, comment "Funde aus dem Handytest
+  „Tagesbudget aus einer Hand“ (25.12.2026)", page „Nährwert-Verteilung“.
+- **Order 2026-12-28**: the orchestrator's order of 2026-12-28 to fix these
+  findings before release 3.12.0, with its required behavior.
+- **Proposal 2026-12-28**: a detail the order marks as the session's
+  decision, or a small choice of the criteria agent; the user may object to
+  each.
+- **Fund #1043**: issue #1064, comment "Fund bei #1043 (nicht gebaut):
+  Profil, Farben, Nährwert-Ziele und Wochen-Check-in zeigen noch Eiweiß,
+  Kohlenhydrate, Fett statt der festen Reihenfolge Fett, Kohlenhydrate,
+  Eiweiß."
+- **User 2026-12-27**: „sonst über all in der app die reihenfolge fett, kh,
+  eiweiß behalten“ (quoted in full under V1).
+- **User rule (b)** and **(c)**: as at the top of this file ("wir", minimal
+  UI).
+
+Words used here:
+
+- **Automatic**: a value the user has not set in this sheet. The switch
+  then follows the training days of the profile; protein and fat follow our
+  recommendation.
+- **Training days of the profile**: the weekly training schedule chosen in
+  the Einführung or the Kalorienrechner. The training days of a single
+  7-day run, as the profile page changes them, are not meant (proposal
+  2026-12-28, user may object).
+- **Set**: a value the user chose in this sheet and saved: the switch
+  tapped, a slider moved.
+- **Base goal of today**: the diary's kcal goal for today without the
+  carryover and without the training-day or normal-day adjustment. In the
+  diary's "Tagesbudget-Details" it is the row „Basisziel (Wochenschnitt)“
+  when that row shows, otherwise the row „Basis-Tagesziel“ (proposal
+  2026-12-28, user may object: the naming by rows).
+- **Counting weight**: the weight the sheet counts protein and fat with (the
+  adjusted weight of the note under the sliders when that note shows).
+  Examples below use a profile of 80 kg at 180 cm, where no adjusted weight
+  shows, so the counting weight is 80 kg.
+
+Not covered: the words „Multiplikator“ and „g/kg“ as such, the
+„Mehr“/„Weniger“ notice and the note cut at „Fettgewe…“ (other findings of
+the same comment); what a tap on the switch does to slider values set in
+the same opening; what the preview shows before the daily value has
+loaded.
+
+### N1 – An untouched "Sportlich aktiv" stays automatic after Speichern
+Source: Handytest 2026-12-25 („Speichern legt Sportlich aktiv fest, auch
+wenn man es nicht berührt“); Order 2026-12-28; proposal 2026-12-28, user
+may object (a switch tapped twice back to its first state counts as set).
+
+| Before opening the sheet                     | In the sheet                              | Then, later in the Kalorienrechner                                      |
+| -------------------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
+| automatic, training days Mo, Mi (on)         | switch not touched, protein slider moved; "Speichern" | training days all removed: switch shows off                 |
+| automatic, no training days (off)            | switch not touched, nothing else changed; "Speichern" | training days Mo, Mi, Fr added: switch shows on, protein follows the recommendation for sport |
+| set to on, no training days                  | switch not touched; "Speichern"           | training days added, then all removed again: switch stays on            |
+| set to off, training days Mo, Mi             | switch not touched; "Speichern"           | training day Fr added (Mo, Mi, Fr): switch stays off                    |
+| automatic, training days Mo, Mi (on)         | switch tapped to off; "Speichern"         | training day Fr added (Mo, Mi, Fr): switch stays off                    |
+| automatic, training days Mo, Mi (on)         | switch tapped to off, then on again; "Speichern" | training days all removed: switch stays on                       |
+| automatic, training days Mo, Mi (on)         | switch tapped to off; sheet closed without "Speichern" | nothing changed: switch shows on when I open the sheet again; after all training days are removed it shows off |
+
+"Follows" means: when I open the sheet again, the switch shows the state
+the training days give, and the preview and the diary count with it.
+Must not: "Speichern" turns an automatic switch into a set one; a set
+choice (on or off) is ever reset to automatic without my doing, also one
+that was stored by the old fault (we cannot tell whether it was wanted).
+
+### N2 – The automatic switch follows every way training days change
+Source: Order 2026-12-28 ("follows the training days of the profile");
+proposal 2026-12-28, user may object (a single day marked in the diary is
+no profile training day).
+Given: "Sportlich aktiv" is automatic and the profile has no training days.
+
+| Where the training days change                                 | Switch when I open the sheet next |
+| -------------------------------------------------------------- | --------------------------------- |
+| Einführung (first start): I pick Di and Do                     | on                                |
+| Kalorienrechner: I pick Mo and save                            | on                                |
+| Profile: I add Sa to the training days of this run             | off (unchanged, one run only)     |
+| Profile, with Mo, Mi in the weekly schedule: I remove this run's training days | on (unchanged, the schedule counts) |
+| Diary: I mark today alone as „Trainingstag“                    | off (unchanged)                   |
+| No profile at all (no Kalorienrechner run yet)                 | off                               |
+
+Given: "Sportlich aktiv" is automatic and the profile has the training days
+Mo and Mi (switch on).
+
+| Flow that saves a new goal and carries the training days over                | Switch when I open the sheet next |
+| ----------------------------------------------------------------------------- | --------------------------------- |
+| Wochen-Check-in: I accept the new goal                                        | on (unchanged)                    |
+| „Berechneter Verbrauch: Ziel neu berechnen“: I save the new goal              | on (unchanged)                    |
+| Kalorienrechner: I save again without changing the training days              | on (unchanged)                    |
+
+### N3 – Untouched protein and fat stay automatic after Speichern
+Source: Order 2026-12-28; proposal 2026-12-28, user may object (a slider
+moved and put back onto the recommended value counts as set; the button
+"Auf Empfehlung zurücksetzen" makes both automatic again).
+
+| Before opening        | In the sheet                                                     | After "Speichern"                                                                  |
+| --------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| both automatic        | nothing touched; the preview shows fat lowered (N10)             | both automatic: when the base goal later rises so far that no adjustment is needed, I open the sheet and fat stands at the recommendation; when the automatic switch later turns on (N1), protein moves to the recommendation for sport |
+| both automatic        | only the switch tapped                                           | protein and fat automatic, the switch set                                          |
+| fat automatic         | protein moved to 2,4 g/kg                                        | protein set to 2,4 g/kg, fat automatic                                             |
+| protein set 2,2 g/kg  | nothing touched                                                  | protein stays set to 2,2 g/kg                                                      |
+| fat set 1,0 g/kg      | nothing touched; the preview shows fat adjusted (N10)            | fat stays set to 1,0 g/kg, not the adjusted value                                  |
+| both automatic        | fat moved away and back onto the value the thumb showed          | fat set to that value                                                              |
+| protein and fat set   | "Auf Empfehlung zurücksetzen", then "Speichern"                  | protein and fat automatic                                                          |
+
+Must not: "Speichern" stores the value that the app itself lowered or
+raised as if I had set it.
+Open: whether "Auf Empfehlung zurücksetzen" also makes a set switch
+automatic again (question to the user, 2026-12-28).
+
+### N4 – The preview counts with the base goal of today
+Source: Handytest 2026-12-25 (preview 2.094 kcal and 157 g, diary 2.480
+kcal base and 186 g); Order 2026-12-28; proposal 2026-12-28, user may
+object (goal that starts later; no goal; pause day).
+Given: German; the base goal of today as the diary's "Tagesbudget-Details"
+show it.
+Then: „Vorschau Tagesziel“ shows this kcal value:
+
+| Today                                                                                                   | Diary rows today                                                                   | Preview kcal |
+| ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- | ------------ |
+| stored goal 2.094; the daily calculated Verbrauch has moved the diary's goal since                      | „Basis-Tagesziel“ 2.480                                                            | 2.480 kcal   |
+| a check-in today accepted a new goal                                                                    | „Basis-Tagesziel“ 2.300                                                            | 2.300 kcal   |
+| I saved a new goal in the Kalorienrechner today                                                         | „Basis-Tagesziel“ 1.950                                                            | 1.950 kcal   |
+| training day; three training days a week                                                                | „Basisziel (Wochenschnitt)“ 2.480, „Trainingstag-Anpassung“ +200, „Basis-Tagesziel“ 2.680 | 2.480 kcal   |
+| normal day in the same week                                                                             | „Basisziel (Wochenschnitt)“ 2.480, „Normaler-Tag-Anpassung“ −150, „Basis-Tagesziel“ 2.330 | 2.480 kcal   |
+| mode „Mit Übertrag“, carryover −125                                                                     | „Basis-Tagesziel“ 2.480, „Übertrag aus Vortagen“ −125                              | 2.480 kcal   |
+| pause day                                                                                               | (the goal that counts today has the base goal 2.480)                               | 2.480 kcal   |
+| a new goal of 2.100 takes effect today and counts from a „Zielstart“ in 3 days (practice days, diary K49) | the budget card counts against 2.100                                             | 2.100 kcal   |
+| no goal gives the diary a goal today; a goal with the base goal 2.100 takes effect later                | —                                                                                  | 2.100 kcal   |
+| no goal at all                                                                                          | „counts against 2.500“                                                             | 2.500 kcal   |
+
+Must not: the preview counts with the stored goal while the diary counts
+with another; with the carryover; with the training-day or normal-day
+adjustment.
+
+### N5 – The preview follows when the daily value finishes loading
+Source: Order 2026-12-28.
+Given: I open the sheet before the daily calculated Verbrauch of today has
+loaded.
+When: it finishes loading while the sheet is open, and it gives the base
+goal 2.480.
+Then: the preview shows 2.480 kcal, and its grams and percents follow
+(N6), without closing and opening the sheet.
+
+### N6 – The preview's grams are the diary's rule for the base goal
+Source: Handytest 2026-12-25; Order 2026-12-28.
+Given: the base goal of today (N4) and the switch and sliders as the sheet
+shows them, also before "Speichern".
+Then: fat, carbs and protein in the preview are the targets the diary's own
+rule gives for that kcal value and these settings, with the same rounding
+to whole grams.
+When: I save and look at the diary on a day without adjustment and without
+carryover (mode „Aus“ or „Anzeigen“, no training days).
+Then: the diary's macro targets of today are the preview's grams.
+Note: on a training day, a normal day of a training week or with a
+carryover, the diary's targets follow the day's goal (diary K8, K12) and so
+differ from the preview by design; the preview shows the base.
+
+### N7 – The warning shows only when the rule cannot make it fit
+Source: Handytest 2026-12-25; Order 2026-12-28 (same rule as the diary;
+the warning only when protein plus fat still exceed the goal after it).
+Given: counting weight 80 kg; protein and fat set so high that protein plus
+fat, as set, hold more kcal than the base goal (for example base goal
+1.500, protein 2,5 g/kg = 200 g = 800 kcal, fat 1,0 g/kg = 80 g = 720 kcal).
+Then: fat, carbs and protein in the preview are what the diary shows for
+this goal and these settings (N6).
+And: the warning „Eiweiß und Fett übersteigen das Tages-Kalorienziel“
+shows exactly when protein and fat in the preview, after the rule, still
+hold more kcal than the base goal; otherwise it does not show.
+And: with base goal 2.000, protein 2,5 g/kg and fat 0,8 g/kg (800 + 576
+kcal) no warning shows.
+Must not: the preview keeps the set fat and shows 0 g carbs where the diary
+lowers fat.
+
+### N8 – The g/kg beside the grams matches the grams shown
+Source: Handytest 2026-12-25 (fat 61 g beside 0,8); Order 2026-12-28 (a);
+proposal 2026-12-28, user may object (grams ÷ counting weight, one
+decimal).
+Then: beside fat and beside protein, the g/kg text is the grams shown
+divided by the counting weight, rounded to one decimal.
+
+| Counting weight | Grams shown | g/kg text   |
+| --------------- | ----------- | ----------- |
+| 80 kg           | 64 g fat    | „0,8 g/kg“  |
+| 80 kg           | 56 g fat    | „0,7 g/kg“  |
+| 80 kg           | 111 g fat   | „1,4 g/kg“  |
+| 80 kg           | 168 g protein | „2,1 g/kg“ |
+
+### N9 – The fat thumb: moves along while automatic, stays when set
+Source: Handytest 2026-12-25 („Eiweiß hochschieben senkt Fett von 70 auf
+61 g, der Fett-Regler bleibt aber bei 0,8 stehen“); Order 2026-12-28 (b),
+(c); proposal 2026-12-28, user may object (a result beyond the slider's
+range puts the thumb at the slider's end).
+Given: counting weight 80 kg; protein set 2,5 g/kg (200 g); the base goals
+and results of N10.
+
+| Fat                                | Base goal                    | Thumb         | Text beside the grams                            |
+| ---------------------------------- | ---------------------------- | ------------- | ------------------------------------------------ |
+| automatic, recommendation 0,8 g/kg | 1.700 (fat lowered to 56 g)  | moves to 0,7  | „56 g“, „0,7 g/kg“                               |
+| automatic, recommendation 0,8 g/kg | 3.000 (fat raised to 111 g)  | moves to 1,4  | „111 g“, „1,4 g/kg“                              |
+| automatic                          | the result lies beyond the slider's largest value | at the slider's end | the real grams and g/kg     |
+| set 0,8 g/kg                       | 1.700 (fat lowered to 56 g)  | stays at 0,8  | „56 g“, „0,7 g/kg“, and the line of N10 explains |
+| set 0,8 g/kg                       | 3.000 (fat raised to 111 g)  | stays at 0,8  | „111 g“, „1,4 g/kg“, and the line of N10 explains |
+
+When: I drag the fat thumb and the result is adjusted while I drag.
+Then: the thumb stays under my finger.
+
+Must not: the thumb of a set fat value snaps to the adjusted value; the
+thumb of an automatic fat value stays at the recommendation while the
+grams change.
+
+### N10 – One line says when and why we adjusted fat
+Source: Order 2026-12-28 (d) (fat lowered so that enough carbs are left,
+100 g floor; fat raised because carbs take at most 40 %); user rule (b);
+user rule (c); proposal 2026-12-28, user may object (wording).
+Given: German; counting weight 80 kg; protein set 2,5 g/kg (200 g) and
+fat set 0,8 g/kg (64 g).
+
+| Base goal | Fat / carbs / protein in the preview                                  | Line at the fat card                                              |
+| --------- | --------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| 1.700     | 56 g / 100 g / 200 g (fat lowered just so far that 100 g carbs are left) | „Wir senken Fett, damit genug Kohlenhydrate bleiben.“          |
+| 3.000     | 111 g / 300 g / 200 g (carbs at 40 % of 3.000 kcal, the rest to fat)  | „Wir erhöhen Fett, weil Kohlenhydrate höchstens 40 % ausmachen.“  |
+| 2.000     | 64 g / 156 g / 200 g (not adjusted)                                   | no line                                                           |
+
+The same holds for automatic fat: the line shows whenever the fat shown
+differs from the recommendation because we adjusted it. The "lower" line
+also shows when even the lowered fat leaves fewer than 100 g carbs (N7).
+English: "We lower fat so that enough carbs remain." and "We raise fat
+because carbs make up at most 40%."
+Must not: the app's name in the line; more than one line; the line when fat
+is not adjusted.
+
+### N11 – The three percents add up to 100
+Source: Handytest 2026-12-25 („Die Prozente ergeben 99“); Order 2026-12-28
+(e); proposal 2026-12-28, user may object (the share is that of the kcal of
+the three gram values shown, fat 9 kcal per gram, carbs and protein 4; a
+leftover point goes to the largest remainder, on a tie in the order fat,
+carbs, protein).
+Then: for every base goal above 0, fat, carbs and protein percent add up to
+exactly 100, and each differs from its exact share by less than 1 point.
+
+| Fat   | Carbs | Protein | Exact shares (fat / carbs / protein) | Percents shown   |
+| ----- | ----- | ------- | ------------------------------------ | ---------------- |
+| 70 g  | 209 g | 157 g   | 30,09 / 39,92 / 29,99                | 30 / 40 / 30     |
+| 63 g  | 214 g | 160 g   | 27,48 / 41,49 / 31,02                | 27 / 42 / 31     |
+| 55 g  | 180 g | 140 g   | 27,89 / 40,56 / 31,55                | 28 / 41 / 31     |
+| 40 g  | 90 g  | 90 g    | 33,33 / 33,33 / 33,33                | 34 / 33 / 33     |
+| 80 g  | 0 g   | 150 g   | 54,55 / 0 / 45,45                    | 55 / 0 / 45      |
+
+Must not: a sum of 99 or 101 (rows 2 and 3 give that when each share is
+rounded alone).
+
+### N12 – Speichern closes the sheet and says „Gespeichert.“
+Source: Handytest 2026-12-25 („Nach Speichern kommt keine Bestätigung“);
+Order 2026-12-28; proposal 2026-12-28, user may object (wording as the
+export's „Gespeichert.“).
+When: I tap "Speichern" and saving works.
+Then: the sheet closes, and the short message „Gespeichert.“ (English
+"Saved.") shows above the settings page, visible and not covered by
+anything.
+
+### N13 – A failed save keeps the sheet open with an error in it
+Source: Order 2026-12-28; proposal 2026-12-28, user may object (wording
+after „Kalorienziel konnte nicht gespeichert werden.“).
+Given: saving fails: an error occurs, or the phone reports that the value
+was not stored.
+When: I tap "Speichern".
+Then: the sheet stays open with the switch and sliders as I left them, and
+inside the sheet the error „Nährwert-Verteilung konnte nicht gespeichert
+werden.“ (English "Could not save macro distribution.") shows. A second tap
+on "Speichern" tries again.
+Must not: the sheet closes; „Gespeichert.“ shows; the error shows only in a
+message behind the sheet.
+
+Given (closed meanwhile): I closed the sheet while saving still runs, and
+saving then fails.
+Then: the error „Nährwert-Verteilung konnte nicht gespeichert werden.“
+(English "Could not save macro distribution.") shows as a short message above
+the settings page, visible and not covered by anything. Source: proposal
+2026-12-28, user may object.
+
+### N14 (Look) – Fat first, then carbs, then protein
+Source: Fund #1043; User 2026-12-27.
+Given: the sheet is open.
+Then: the fat slider stands above the protein slider, and „Vorschau
+Tagesziel“ lists fat, carbs, protein in this order.
+
+### N15 (Look) – Numbers in the phone's language, with a space before the unit
+Source: Handytest 2026-12-25 („2.1“ mit Punkt, „2094“ ohne Tausenderpunkt,
+„157g“ ohne Leerzeichen); Order 2026-12-28; proposal 2026-12-28, user may
+object (English percent without a space, as the sheet's own line
+"up to {percent}%").
+Then: every number of the sheet reads like this:
+
+| Value          | German        | English       |
+| -------------- | ------------- | ------------- |
+| kcal           | „2.480 kcal“  | "2,480 kcal"  |
+| grams          | „157 g“       | "157 g"       |
+| g/kg           | „2,1 g/kg“    | "2.1 g/kg"    |
+| percent        | „49 %“        | "49%"         |
+
+### N16 (Look) – Large text: nothing in the sheet overflows or is cut
+Source: UI rules (large text); review 2026-12-28, proposal, user may object.
+Given: the sheet is open on a 360 wide screen, in German and in English, at
+text size 1.0, 1.3 and 2.0.
+Then: nothing in the sheet overflows or is cut, in the headers of the fat
+card, the protein card and the preview card; labels wrap instead.

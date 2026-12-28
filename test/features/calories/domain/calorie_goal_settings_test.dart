@@ -567,4 +567,40 @@ void main() {
       );
     });
   });
+
+  group('plannedBaseGoalKcalForDay', () {
+    test('a day with a goal: the goal plus the offset of that day', () {
+      final settings = const CalorieGoalSettings.empty()
+          .applyGoalChange(
+            changedAt: DateTime(2026, 2, 20, 8),
+            dailyKcalGoal: 2000,
+            calculatorProfile: null,
+          )
+          .copyWith(
+            goalOffsetsByDay: {localDayKey(DateTime(2026, 2, 22)): 300},
+          );
+
+      expect(settings.plannedBaseGoalKcalForDay(DateTime(2026, 2, 21)), 2000);
+      expect(settings.plannedBaseGoalKcalForDay(DateTime(2026, 2, 22)), 2300);
+    });
+
+    test('a day before the first goal takes the goal that comes next', () {
+      final settings = const CalorieGoalSettings.empty().applyGoalChange(
+        changedAt: DateTime(2026, 2, 25, 8),
+        dailyKcalGoal: 1800,
+        calculatorProfile: null,
+      );
+
+      expect(settings.plannedBaseGoalKcalForDay(DateTime(2026, 2, 21)), 1800);
+    });
+
+    test('without any goal: the default goal of 2.500 kcal', () {
+      expect(
+        const CalorieGoalSettings.empty().plannedBaseGoalKcalForDay(
+          DateTime(2026, 2, 21),
+        ),
+        2500,
+      );
+    });
+  });
 }
