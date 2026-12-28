@@ -2,9 +2,7 @@
 // user did not set stay automatic after "Speichern", also when the app itself
 // lowered or raised them in the preview. What the device stores says which
 // is which; what the sheet shows when it opens again says that they follow.
-//
-// Not tested, by the open question of N3: whether "Auf Empfehlung
-// zurücksetzen" also makes a set switch automatic again.
+// "Auf Empfehlung zurücksetzen" makes them and the switch automatic again.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_macro_goals_sheet/settings_macro_goals_sheet_keys.dart';
@@ -16,13 +14,17 @@ const Key _proteinSlider = SettingsMacroGoalsSheetKeys.proteinSlider;
 
 /// Losing weight at [goalKcal]; 1.300 kcal is so small that the preview lowers
 /// fat from 64 g to keep 100 g of carbs (N10).
-DiaryAcceptanceHarness _account(double goalKcal, {bool newGoalRun = false}) =>
-    DiaryAcceptanceHarness(
-      now: morningOf(runDay(0)),
-      goalKcal: goalKcal,
-      // The first goal started a week ago, so a goal set today is a new one.
-      goalStart: newGoalRun ? runDay(-7) : null,
-    );
+DiaryAcceptanceHarness _account(
+  double goalKcal, {
+  bool newGoalRun = false,
+  List<int> weekdays = const [],
+}) => DiaryAcceptanceHarness(
+  trainingWeekdays: weekdays,
+  now: morningOf(runDay(0)),
+  goalKcal: goalKcal,
+  // The first goal started a week ago, so a goal set today is a new one.
+  goalStart: newGoalRun ? runDay(-7) : null,
+);
 
 Future<Map<String, dynamic>> _save(
   WidgetTester tester,
@@ -195,5 +197,45 @@ void main() {
 
     expect(stored.containsKey('custom_protein_multiplier'), isFalse);
     expect(stored.containsKey('custom_fat_multiplier'), isFalse);
+  });
+
+  for (final (set, before, later) in [
+    (true, <int>[], [DateTime.monday, DateTime.wednesday]),
+    (false, [DateTime.monday, DateTime.wednesday], <int>[]),
+  ]) {
+    testWidgets('N3: switch set to ${set ? 'on' : 'off'}: "Auf Empfehlung '
+        'zurücksetzen" then Speichern makes it follow the training days '
+        'again', (tester) async {
+      final account = _account(2200, newGoalRun: true, weekdays: before);
+      await seedMacroSettings(account, {'is_sport_active': set});
+      await openSettings(tester, account);
+      await openSheet(tester);
+      expect(sportSwitchOn(tester), set, reason: 'fixture: the set choice');
+
+      await tapReset(tester);
+      expect(sportSwitchOn(tester), !set, reason: 'follows the training days');
+
+      final stored = await _save(tester, account);
+      expect(stored.containsKey('is_sport_active'), isFalse);
+
+      await saveProfileWithTrainingWeekdays(tester, account, later);
+      await reopenSheet(tester);
+      expect(sportSwitchOn(tester), set, reason: 'follows the later change');
+    });
+  }
+
+  testWidgets('N3: "Auf Empfehlung zurücksetzen" without Speichern: the '
+      'switch stays set', (tester) async {
+    final account = _account(2200);
+    await seedMacroSettings(account, {'is_sport_active': true});
+    await openSettings(tester, account);
+    await openSheet(tester);
+    await tapReset(tester);
+    await closeSheetWithoutSaving(tester);
+
+    await reopenSheet(tester);
+    expect(sportSwitchOn(tester), isTrue);
+    final stored = await storedMacroSettings(account.preferences);
+    expect(stored?['is_sport_active'], isTrue);
   });
 }

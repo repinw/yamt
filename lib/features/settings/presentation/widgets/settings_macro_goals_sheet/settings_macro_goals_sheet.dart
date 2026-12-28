@@ -84,6 +84,7 @@ class _SettingsMacroGoalsSheetState
 
   void _onResetToDefaults() {
     setState(() {
+      _isSportActive = null;
       _customProteinMultiplier = null;
       _customFatMultiplier = null;
     });
