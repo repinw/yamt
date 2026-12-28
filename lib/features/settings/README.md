@@ -11,6 +11,11 @@ settings.
 - Settings tiles, account cards, the profile page sections, and account
   dialogs under `presentation/widgets/<widget_name>/`.
 - Account page flow and account controller state under `presentation/controllers/`.
+- The account's choice "Icons für Artikel ohne Bild" in Personalisierung: its
+  row `presentation/widgets/settings_item_icon_requests_tile.dart`, its
+  controller, and the repository that keeps it with the account.
+  `lib/app.dart` follows the controller and lets item names go out for icons
+  only while it is on.
 
 ## Does Not Own
 
@@ -18,6 +23,7 @@ settings.
 - Health Connect infrastructure, platform permissions, or health data.
 - Calorie goal calculation, calorie state refresh, or calorie trend state.
 - Home shell navigation state.
+- Asking for icons (core `ItemIcons`); Settings owns only the choice.
 
 ## Public Edge
 

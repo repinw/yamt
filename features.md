@@ -1497,6 +1497,12 @@ and feature description docs. This is product-facing; architecture rules stay in
   holds for every item of that name in the household, also for ones added
   later, and wins over the server's icon. An item with a photo keeps its
   photo. A choice on an entry of the private list stays private.
+- Einstellungen → Personalisierung → "Icons für Artikel ohne Bild" is on by
+  default and belongs to the account, on every phone. Off, no item name goes
+  out for an icon, and names that wait are dropped. Items show the icon they
+  already have, else their first letter. Turning it on asks the open names
+  again. "Icon ändern" and the fetch of new drawings work as before. The
+  product search is not affected.
 - Link intake: "Aus Link" reads a recipe page, shows its review, and opens the
   saved recipe. A page the app cannot read, or one without ingredient lines,
   opens the editor with the link as the recipe's source and with the name and
