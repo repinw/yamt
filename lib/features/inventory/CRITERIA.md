@@ -4646,8 +4646,18 @@ L10: 36 + 18 given, so picture about 26 and bar about 28), one width for
 the whole list (proposal 2026-12-28).
 And: while selecting, the selection mark stays on the picture (K13), never
 on the bar (proposal 2026-12-28).
-Not decided: a cooked meal kept in pieces; see the question of 2026-12-28.
-Tests leave it out until it is answered.
+And: a cooked meal kept in pieces shows the kcal of one piece over "pro
+Stück", as the app already says it ("{kcal} kcal pro Stück") (Session
+2026-12-28, user may object). Its pieces are its portions (K101 "Gekocht ·
+6 von 6 Stück"), so the value is the whole meal divided by its pieces,
+rounded once.
+| Meal                                                                   | Bar                         | Right       |
+| ---------------------------------------------------------------------- | --------------------------- | ----------- |
+| "Frikadellen", "Ohne Topf", 12 Stück, whole meal 1.552 kcal (4 portions of 388 kcal), none eaten | "129 kcal" over "pro Stück" | as today ("12 Stück") |
+| the same, 7 pieces eaten                                               | "129 kcal" over "pro Stück" | as today    |
+| "Muffins", 6 Stück, whole meal 1.800 kcal                              | "300 kcal" over "pro Stück" | as today    |
+Must not: "pro Portion" on a meal in pieces; 388 kcal (a portion's share)
+over "pro Stück".
 Must not: "350 kcal/100 g" or any "kcal" in the info line; an amount bar
 here.
 Phone only: how the list looks with the bars, light and dark.
@@ -4662,6 +4672,7 @@ together take the room of today's picture (64 high).
 | ----------------------- | ----------------------------- | --------------- |
 | "Basmatireis"           | "350 kcal" over "je 100 g"    | as before       |
 | "Chili sin Carne"       | "388 kcal" over "pro Portion" | as before       |
+| "Frikadellen", 12 Stück, whole meal 1.552 kcal (K162) | "129 kcal" over "pro Stück" | as before |
 | a food without kcal     | none; the picture fills the piece | as before   |
 And: a long name still wraps (K55).
 Must not: a taller tile; a kcal text elsewhere on the tile.
