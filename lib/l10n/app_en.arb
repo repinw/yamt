@@ -9677,6 +9677,10 @@
   "@settingsRestToStockQuestionTitle": {
     "description": "Settings switch row in section Personalization (settingsPersonalizationSection); on means the app asks whether the rest of a package goes into stock after eating less than the package."
   },
+  "settingsItemIconRequestsTitle": "Icons for items without a picture",
+  "@settingsItemIconRequestsTitle": {
+    "description": "Title of the settings switch row in section Personalization (settingsPersonalizationSection); on means items without a picture get an icon requested for them."
+  },
   "inventoryRestToStockTitle": "{amount} {food} left – put it into stock?",
   "@inventoryRestToStockTitle": {
     "description": "Title of the question dialog after eating less than a package; asks whether the rest goes into stock. {amount} is a formatted amount like '300 g', {food} is the food name.",
@@ -9700,5 +9704,9 @@
   "settingsRestToStockQuestionSubtitle": "Ask after eating whether the rest of a package goes into stock",
   "@settingsRestToStockQuestionSubtitle": {
     "description": "Subtitle of the settings switch row about the rest question; explains that the app asks after eating whether the rest of a package goes into stock."
+  },
+  "settingsItemIconRequestsSubtitle": "The item's name goes to our server and an AI service for this",
+  "@settingsItemIconRequestsSubtitle": {
+    "description": "Subtitle of the settings switch row about icons for items without a picture; says that the item's name is sent to the app's own server and to an AI service to get the icon."
   }
 }

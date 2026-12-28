@@ -15917,6 +15917,12 @@ abstract class AppLocalizations {
   /// **'Ask about the rest after eating'**
   String get settingsRestToStockQuestionTitle;
 
+  /// Title of the settings switch row in section Personalization (settingsPersonalizationSection); on means items without a picture get an icon requested for them.
+  ///
+  /// In en, this message translates to:
+  /// **'Icons for items without a picture'**
+  String get settingsItemIconRequestsTitle;
+
   /// Title of the question dialog after eating less than a package; asks whether the rest goes into stock. {amount} is a formatted amount like '300 g', {food} is the food name.
   ///
   /// In en, this message translates to:
@@ -15940,6 +15946,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ask after eating whether the rest of a package goes into stock'**
   String get settingsRestToStockQuestionSubtitle;
+
+  /// Subtitle of the settings switch row about icons for items without a picture; says that the item's name is sent to the app's own server and to an AI service to get the icon.
+  ///
+  /// In en, this message translates to:
+  /// **'The item\'s name goes to our server and an AI service for this'**
+  String get settingsItemIconRequestsSubtitle;
 }
 
 class _AppLocalizationsDelegate

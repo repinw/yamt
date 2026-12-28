@@ -10236,6 +10236,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsRestToStockQuestionTitle => 'Rest-Frage nach dem Essen';
 
   @override
+  String get settingsItemIconRequestsTitle => 'Icons für Artikel ohne Bild';
+
+  @override
   String inventoryRestToStockTitle(String amount, String food) {
     return '$amount $food übrig – in den Vorrat?';
   }
@@ -10249,4 +10252,8 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsRestToStockQuestionSubtitle =>
       'Nach dem Essen fragen, ob der Rest einer Packung in den Vorrat kommt';
+
+  @override
+  String get settingsItemIconRequestsSubtitle =>
+      'Dafür geht der Name des Artikels an unseren Server und an einen KI-Dienst';
 }
