@@ -68,5 +68,63 @@ void main() {
         next,
       );
     });
+
+    for (final failByFalse in [true, false]) {
+      test('updateSettings returns false and keeps the state when the write '
+          '${failByFalse ? 'returns false' : 'throws'}', () async {
+        final preferences = _FailingPreferences(failByFalse: failByFalse);
+        final container = ProviderContainer(
+          overrides: [appPreferencesProvider.overrideWithValue(preferences)],
+        );
+        addTearDown(container.dispose);
+        final before = container.read(macroGoalSettingsControllerProvider);
+        final states = <MacroGoalSettings>[];
+        container.listen(
+          macroGoalSettingsControllerProvider,
+          (_, next) => states.add(next),
+        );
+
+        final saved = await container
+            .read(macroGoalSettingsControllerProvider.notifier)
+            .updateSettings(
+              const MacroGoalSettings(
+                isSportActive: true,
+                customProteinMultiplier: 2,
+              ),
+            );
+
+        expect(saved, isFalse);
+        expect(states, isEmpty);
+        expect(container.read(macroGoalSettingsControllerProvider), before);
+        expect(await preferences.getString('macro_goal_settings_v1'), isNull);
+      });
+    }
+
+    test('updateSettings returns true when the write works', () async {
+      final container = ProviderContainer(
+        overrides: [
+          appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final saved = await container
+          .read(macroGoalSettingsControllerProvider.notifier)
+          .updateSettings(const MacroGoalSettings(isSportActive: true));
+
+      expect(saved, isTrue);
+    });
   });
+}
+
+class _FailingPreferences extends MemoryAppPreferences {
+  new({required this.failByFalse});
+
+  final bool failByFalse;
+
+  @override
+  Future<bool> setString(String key, String value) async {
+    if (failByFalse) return false;
+    throw StateError('write failed');
+  }
 }

@@ -119,8 +119,6 @@ const lookBaseline = <String, Map<String, int>>{
         1,
     'lib/features/settings/presentation/widgets/settings_macro_goals_sheet/settings_macro_goals_adjusted_weight_notice.dart':
         1,
-    'lib/features/settings/presentation/widgets/settings_macro_goals_sheet/settings_macro_goals_preview_card.dart':
-        1,
     'lib/features/settings/presentation/widgets/settings_profile_card/settings_profile_card.dart':
         2,
     'lib/features/settings/presentation/widgets/settings_tiles/settings_tiles.dart':
