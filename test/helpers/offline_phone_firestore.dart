@@ -28,8 +28,9 @@
 // [OfflinePhoneMode.hanging] is a phone that is connected to a network that
 // does not answer. A read without a source then never answers, as long as
 // [hangingGivesUpAfter] is null. The real SDK gives up after about ten
-// seconds and then behaves as offline; set [hangingGivesUpAfter] to that
-// time (with fake time in a widget test) to get it.
+// seconds and then behaves as offline, for every later read too; set
+// [hangingGivesUpAfter] to that time (with fake time in a widget test) to get
+// it.
 //
 // Not built: a transaction's own writes do not reach the cache (a real
 // phone's cache learns them at the next read or listener), `docChanges`, and
@@ -144,8 +145,14 @@ class OfflinePhoneFirestore extends Fake implements FirebaseFirestore {
 
   set mode(OfflinePhoneMode value) {
     _mode = value;
+    _gaveUp = false;
     _modeChanges.add(null);
   }
+
+  /// Whether the phone found out that no server answers (hanging mode): from
+  /// then on a read does not wait again, as the SDK's online state says
+  /// offline until a connection works.
+  bool _gaveUp = false;
 
   /// With [OfflinePhoneMode.hanging]: after this time a read without a source
   /// gives up and behaves as offline, as the real SDK does after about ten
@@ -227,7 +234,10 @@ class OfflinePhoneFirestore extends Fake implements FirebaseFirestore {
       if (giveUp == null) {
         return await Completer<bool>().future;
       }
-      await Future<void>.delayed(giveUp);
+      if (!_gaveUp) {
+        await Future<void>.delayed(giveUp);
+        if (mode == OfflinePhoneMode.hanging) _gaveUp = true;
+      }
     }
     return isOnline;
   }
@@ -347,7 +357,14 @@ class OfflinePhoneFirestore extends Fake implements FirebaseFirestore {
         listenTo(fromServer());
       } else if (mode == OfflinePhoneMode.hanging) {
         final wait = hangingGivesUpAfter;
-        if (wait != null) giveUp = Timer(wait, () => listenTo(fromCache()));
+        if (_gaveUp) {
+          listenTo(fromCache());
+        } else if (wait != null) {
+          giveUp = Timer(wait, () {
+            _gaveUp = true;
+            listenTo(fromCache());
+          });
+        }
       } else {
         listenTo(fromCache());
       }
