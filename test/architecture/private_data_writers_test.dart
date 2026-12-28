@@ -57,6 +57,7 @@ const _allowedFiles = <String>{
   'lib/features/recipes/data/cook_run_repository.dart',
   'lib/features/recipes/data/recipe_ai_picture_repository.dart',
   'lib/features/recipes/data/recipe_last_cook_repository.dart',
+  'lib/features/settings/data/item_icon_requests_repository.dart',
   'lib/features/shoppinglist/data/shopping_list_repository.dart',
   'lib/features/shoppinglist/data/shopping_shelf_choice_repository.dart',
   'lib/features/inventory/data/firestore_inventory_calorie_entry_commit_store.dart',
