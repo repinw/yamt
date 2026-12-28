@@ -392,10 +392,11 @@ Mo and Mi (switch on).
 | „Berechneter Verbrauch: Ziel neu berechnen“: I save the new goal              | on (unchanged)                    |
 | Kalorienrechner: I save again without changing the training days              | on (unchanged)                    |
 
-### N3 – Untouched protein and fat stay automatic after Speichern
+### N3 – Untouched protein and fat stay automatic; the reset button makes all automatic
 Source: Order 2026-12-28; proposal 2026-12-28, user may object (a slider
 moved and put back onto the recommended value counts as set; the button
-"Auf Empfehlung zurücksetzen" makes both automatic again).
+"Auf Empfehlung zurücksetzen" makes both and the switch automatic again,
+so that nothing unwanted stays set, also not what the old fault stored).
 
 | Before opening        | In the sheet                                                     | After "Speichern"                                                                  |
 | --------------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -406,11 +407,12 @@ moved and put back onto the recommended value counts as set; the button
 | fat set 1,0 g/kg      | nothing touched; the preview shows fat adjusted (N10)            | fat stays set to 1,0 g/kg, not the adjusted value                                  |
 | both automatic        | fat moved away and back onto the value the thumb showed          | fat set to that value                                                              |
 | protein and fat set   | "Auf Empfehlung zurücksetzen", then "Speichern"                  | protein and fat automatic                                                          |
+| switch set to on, no training days    | "Auf Empfehlung zurücksetzen", then "Speichern" | the switch shows off right after the tap on the button; it is automatic: when training days are added later, it shows on |
+| switch set to off, training days Mo, Mi | "Auf Empfehlung zurücksetzen", then "Speichern" | the switch shows on right after the tap on the button; it is automatic: when all training days are removed later, it shows off |
+| switch set to on, no training days    | "Auf Empfehlung zurücksetzen", closed without "Speichern" | the switch stays set to on |
 
 Must not: "Speichern" stores the value that the app itself lowered or
 raised as if I had set it.
-Open: whether "Auf Empfehlung zurücksetzen" also makes a set switch
-automatic again (question to the user, 2026-12-28).
 
 ### N4 – The preview counts with the base goal of today
 Source: Handytest 2026-12-25 (preview 2.094 kcal and 157 g, diary 2.480
