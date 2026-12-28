@@ -64,6 +64,8 @@ class _HidesLastWrites extends PlannedEntryRepository {
     if (answer != null) {
       _answer = null;
       _before = null;
+      // It hides exactly one burst of writes.
+      armed = false;
       return answer;
     }
     return await super.loadPlannedEntries(first, last);
