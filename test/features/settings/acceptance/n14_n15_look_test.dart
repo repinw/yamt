@@ -49,6 +49,24 @@ void main() {
         reason: 'carbs before protein',
       );
     });
+
+    for (final (locale, words) in [
+      (const Locale('de'), ['Fett', 'Kohlenhydrate', 'Eiweiß']),
+      (const Locale('en'), ['fat', 'carb', 'protein']),
+    ]) {
+      testWidgets('N14: the line below the title names fat, carbs, protein in '
+          'this order ($locale)', (tester) async {
+        await _open(tester, locale: locale);
+
+        final line = _sheet(tester, english: locale.languageCode == 'en')
+            .map((text) => text.toLowerCase())
+            .firstWhere(
+              (text) => words.every((w) => text.contains(w.toLowerCase())),
+            );
+        final places = [for (final w in words) line.indexOf(w.toLowerCase())];
+        expect(places, orderedEquals([...places]..sort()), reason: line);
+      });
+    }
   });
 
   group('N15', () {

@@ -4227,8 +4227,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsMacroGoalsTitle => 'Nährwert-Ziele';
 
   @override
-  String get settingsMacroGoalsSubtitle =>
-      'Eiweiß-, Fett- & Kohlenhydrate-Verteilung';
+  String get settingsMacroGoalsSubtitle => 'Fett, Kohlenhydrate und Eiweiß';
 
   @override
   String get settingsMacroGoalsSheetTitle => 'Nährwert-Verteilung';

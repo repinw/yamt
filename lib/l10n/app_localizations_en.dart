@@ -4183,8 +4183,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMacroGoalsTitle => 'Macro Goals';
 
   @override
-  String get settingsMacroGoalsSubtitle =>
-      'Protein, fat & carbohydrate distribution';
+  String get settingsMacroGoalsSubtitle => 'Fat, carbs and protein';
 
   @override
   String get settingsMacroGoalsSheetTitle => 'Macro Distribution';

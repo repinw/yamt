@@ -586,10 +586,12 @@ the settings page, visible and not covered by anything. Source: proposal
 2026-12-28, user may object.
 
 ### N14 (Look) – Fat first, then carbs, then protein
-Source: Fund #1043; User 2026-12-27.
+Source: Fund #1043; User 2026-12-27; Handytest 2026-12-28 (the line below
+the title).
 Given: the sheet is open.
 Then: the fat slider stands above the protein slider, and „Vorschau
-Tagesziel“ lists fat, carbs, protein in this order.
+Tagesziel“ and the line below the title name fat, carbs, protein in this
+order.
 
 ### N15 (Look) – Numbers in the phone's language, with a space before the unit
 Source: Handytest 2026-12-25 („2.1“ mit Punkt, „2094“ ohne Tausenderpunkt,
