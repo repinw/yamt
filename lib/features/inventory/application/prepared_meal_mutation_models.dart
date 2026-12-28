@@ -4,6 +4,12 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 
+/// Told a meal that a save changed: as it was before and as it was saved.
+typedef PreparedMealSaved = void Function(
+  PreparedMeal previous,
+  PreparedMeal meal,
+);
+
 /// Defines prepared meal creation failure reason.
 enum PreparedMealCreationFailureReason {
   /// Documented member.

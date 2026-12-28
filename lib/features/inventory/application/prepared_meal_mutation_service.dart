@@ -125,23 +125,29 @@ class PreparedMealMutationService {
     int? totalPortions,
     List<PreparedMealItemInput>? items,
     List<String> deletedRows = const <String>[],
+    PreparedMealSaved? onSaved,
   }) => _queue.enqueue(
-    () => PreparedMealEditing(writer: _writer).updatePreparedMealDetails(
-      mealId: mealId,
-      name: name,
-      imageChanged: imageChanged,
-      imageAssetId: imageAssetId,
-      totalPortions: totalPortions,
-      items: items,
-      deletedRows: deletedRows,
-      inventoryRepository: _inventory,
-    ),
+    () =>
+        PreparedMealEditing(writer: _writer.reportingTo(onSaved))
+            .updatePreparedMealDetails(
+              mealId: mealId,
+              name: name,
+              imageChanged: imageChanged,
+              imageAssetId: imageAssetId,
+              totalPortions: totalPortions,
+              items: items,
+              deletedRows: deletedRows,
+              inventoryRepository: _inventory,
+            ),
   );
 
   /// Puts the meal back as [previous] was before an edit.
-  Future<bool> restorePreparedMeal(PreparedMeal previous) => _queue.enqueue(
+  Future<bool> restorePreparedMeal(
+    PreparedMeal previous, {
+    PreparedMealSaved? onSaved,
+  }) => _queue.enqueue(
     () => PreparedMealEditing(
-      writer: _writer,
+      writer: _writer.reportingTo(onSaved),
     ).restorePreparedMeal(previous: previous, inventoryRepository: _inventory),
   );
 
@@ -150,15 +156,17 @@ class PreparedMealMutationService {
     required String mealId,
     required String ingredient,
     required List<String> inventoryItemIds,
+    PreparedMealSaved? onSaved,
   }) => _queue.enqueue(
     () =>
-        PreparedMealOpenRows(writer: _writer).fillPreparedMealPendingIngredient(
-          mealId: mealId,
-          ingredient: ingredient,
-          inventoryItemIds: inventoryItemIds,
-          inventoryRepository: _inventory,
-          ingredientParser: _ingredientParser,
-        ),
+        PreparedMealOpenRows(writer: _writer.reportingTo(onSaved))
+            .fillPreparedMealPendingIngredient(
+              mealId: mealId,
+              ingredient: ingredient,
+              inventoryItemIds: inventoryItemIds,
+              inventoryRepository: _inventory,
+              ingredientParser: _ingredientParser,
+            ),
   );
 
   /// Fills the open row [ingredient] with [usedAmount] of the item [itemId].
@@ -167,22 +175,25 @@ class PreparedMealMutationService {
     required String ingredient,
     required String itemId,
     required int usedAmount,
+    PreparedMealSaved? onSaved,
   }) => _queue.enqueue(
-    () => PreparedMealPendingItemFill(writer: _writer).fill(
-      mealId: mealId,
-      ingredient: ingredient,
-      itemId: itemId,
-      usedAmount: usedAmount,
-      inventoryRepository: _inventory,
-    ),
+    () =>
+        PreparedMealPendingItemFill(writer: _writer.reportingTo(onSaved)).fill(
+          mealId: mealId,
+          ingredient: ingredient,
+          itemId: itemId,
+          usedAmount: usedAmount,
+          inventoryRepository: _inventory,
+        ),
   );
 
   /// Marks the open row [ingredient] as left out on purpose.
   Future<bool> ignorePreparedMealPendingIngredient({
     required String mealId,
     required String ingredient,
+    PreparedMealSaved? onSaved,
   }) => _queue.enqueue(
-    () => PreparedMealOpenRows(writer: _writer)
+    () => PreparedMealOpenRows(writer: _writer.reportingTo(onSaved))
         .ignorePreparedMealPendingIngredient(
           mealId: mealId,
           ingredient: ingredient,
@@ -193,8 +204,9 @@ class PreparedMealMutationService {
   Future<bool> unignorePreparedMealPendingIngredient({
     required String mealId,
     required String ingredient,
+    PreparedMealSaved? onSaved,
   }) => _queue.enqueue(
-    () => PreparedMealOpenRows(writer: _writer)
+    () => PreparedMealOpenRows(writer: _writer.reportingTo(onSaved))
         .unignorePreparedMealPendingIngredient(
           mealId: mealId,
           ingredient: ingredient,
@@ -206,12 +218,14 @@ class PreparedMealMutationService {
   Future<bool> unassignPreparedMealComponent({
     required String mealId,
     required PreparedMealComponent component,
+    PreparedMealSaved? onSaved,
   }) => _queue.enqueue(
-    () => PreparedMealOpenRows(writer: _writer).unassignPreparedMealComponent(
-      mealId: mealId,
-      component: component,
-      inventoryRepository: _inventory,
-    ),
+    () => PreparedMealOpenRows(writer: _writer.reportingTo(onSaved))
+        .unassignPreparedMealComponent(
+          mealId: mealId,
+          component: component,
+          inventoryRepository: _inventory,
+        ),
   );
 
   /// Throws away [discardedPortions] of a meal.

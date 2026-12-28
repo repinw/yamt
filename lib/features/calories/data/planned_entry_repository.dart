@@ -121,21 +121,22 @@ class PlannedEntryRepository {
   }
 
   /// Saves [entry] over its stored plan; a plan deleted meanwhile stays
-  /// deleted. Throws while signed out.
+  /// deleted. Returns the entry as it is stored. Throws while signed out.
   ///
   /// Like [savePlannedEntry], this does not wait for the server.
-  Future<void> updatePlannedEntry(CalorieEntry entry) async {
+  Future<CalorieEntry> updatePlannedEntry(CalorieEntry entry) async {
     final (firestore, dataCipher) = _requireSignedIn();
     final document = _collection(firestore, dataCipher.uid).doc(entry.id);
+    final stored = calorieEntryAsStored(
+      entry,
+      userId: dataCipher.uid,
+      updatedAt: _now(),
+    );
     final batch = firestore.batch()
       ..update(
         document,
         await encodeCalorieEntryDocument(
-          calorieEntryAsStored(
-            entry,
-            userId: dataCipher.uid,
-            updatedAt: _now(),
-          ),
+          stored,
           reference: document,
           cipher: dataCipher.cipher,
         ),
@@ -145,6 +146,7 @@ class PlannedEntryRepository {
       failureMessage: 'The server rejected plan ${entry.id}.',
       logName: _logName,
     );
+    return stored;
   }
 
   /// Deletes the plan [entryId]. Throws while signed out.
