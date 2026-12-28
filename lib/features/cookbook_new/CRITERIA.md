@@ -2986,8 +2986,8 @@ versions.
 And: the recipe page, the Kochbuch row and the plans show these values
 without "≈" from then on (B39, P2, diary RP2).
 Changed 2026-12-28 (ZS4): on the recipe page and in the Kochbuch, with "≈"
-when a line of that cooking was "nicht gewogen"; the plans: question of
-2026-12-28, unchanged until answered.
+when a line of that cooking was "nicht gewogen"; the plans of the diary
+too (Session 2026-12-28, user may object; ZS4, diary RP2).
 
 ### LK2 – Values per portion, for one meal, several meals and free cooking
 Source: Datenmodell (sections "Nachtrag: zwei Töpfe" and "Korrektur: zwei
@@ -3586,11 +3586,15 @@ on 22 December, 351 kcal per portion (B39).
 | the record cannot be read (LK7)                                          | the estimate, "≈", as never cooked                      | as never cooked          |
 And: the table of R4 carries "≈" before the values of such a cooking, as on
 top.
-Not decided: whether the plans of the diary (diary RP1, RP2) also show
-"≈" after such a cooking; see the question of 2026-12-28. Until it is
-answered they stay as they are.
-Must not: such a cooking's values without "≈" on the recipe page or in the
-Kochbuch.
+And: the plans of the diary that show such a cooking's values (linked to
+its meal, or the last cooking of RP3) carry "≈" too, as diary RP13 says
+(Session 2026-12-28, user may object: estimated values carry "≈").
+| Cooking that ended with "Fertig"                              | My Thursday plan of "Shakshuka" in the diary         |
+| ------------------------------------------------------------- | ---------------------------------------------------- |
+| "1 TL Salz" "Nicht wiegen", 4 portions into the Vorrat        | linked: "≈ 351 kcal", "Gekocht, im Vorrat"           |
+| every line weighed, taken or weggelassen                      | linked: "351 kcal", "Gekocht, im Vorrat"             |
+Must not: such a cooking's values without "≈" on the recipe page, in the
+Kochbuch or in a plan of the diary.
 
 ### ZS5 – An answer that is cut, has another number of lines, or lacks a value is not used
 Source: Schätzung je Zutat 2026-12-28 (a cut answer is thrown away; one

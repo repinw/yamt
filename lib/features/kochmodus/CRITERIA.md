@@ -3746,11 +3746,11 @@ And: the picture of a row answered with "Hab ich", "Austauschen" or "Nicht
 wiegen" carries a check on its top right corner in the accent colour, as
 board A draws it; board A draws no mark on "im Einkauf" and "offen", and
 this criterion fixes none for "weggelassen".
-Not decided: board A draws the state "da" and the head "Alle Zutaten" with
-"3 von 5 bereit", while P3 and P4 (2026-12-23) say "bereit" and "Noch 3
-offen" under the bar; see the question of 2026-12-28. Until it is answered,
-P3 and P4 hold.
-Must not: an arrow on an open row.
+And: the state words and the count stay as P3 and P4 say ("bereit", "Noch
+3 offen" under the bar); board A's "da" and "3 von 5 bereit" were drawing
+errors (Session 2026-12-28, user may object).
+Must not: an arrow on an open row; "da" as a state; "3 von 5 bereit" or any
+other count in the head of "Alle Zutaten".
 Phone only: whether the arrow on answered rows is found and understood.
 
 ### P49 – "Alles bereit": the shared row with the second line of P7

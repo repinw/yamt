@@ -1444,6 +1444,7 @@ kcal text, the role, and for the comparison bar the reference.
 | 350 kcal per 100 g                             | comparison | "350 kcal"   | "je 100 g"    |
 | 47 kcal per 100 ml                             | comparison | "47 kcal"    | "je 100 ml"   |
 | 388 kcal per portion                           | comparison | "388 kcal"   | "pro Portion" |
+| 129 kcal per piece (a meal kept in pieces; added 2026-12-28, Session 2026-12-28, user may object) | comparison | "129 kcal" | "pro Stück" |
 | 3480 kcal for a typed 1 kg                     | comparison | "3.480 kcal" | "für 1 kg"    |
 | 116 kcal for a typed 200 g                     | comparison | "116 kcal"   | "für 200 g"   |
 | 930 kcal for a typed 1,5 l                     | comparison | "930 kcal"   | "für 1500 ml" |

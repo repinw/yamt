@@ -3821,6 +3821,9 @@ only a plan of a never-cooked version, or on a past day, keeps the estimate
 (RP3; proposal 2026-12-24, user may object).
 And: a recipe plan row never shows "Fehlt im Vorrat"; the shopping list
 still offers the missing ingredients (proposal 2026-12-24, user may object).
+Changed 2026-12-28 (RP13, Session 2026-12-28, user may object): "without
+'≈'" for last-cooking values holds only when that cooking had no line
+"nicht gewogen" without a weight; else they show "≈".
 
 #### RP2 – After cooking, the plans of the recipe take the real values by themselves
 Source: User 2026-12-23 (5); mock 4 ("Tagebuch: nach dem Kochen");
@@ -3857,6 +3860,9 @@ plan after "Jetzt essen" (proposal 2026-12-23, user may object).
 And: recipe plans saved before this package, also reminders without kcal,
 are linked like any other recipe plan when the recipe is cooked; until then
 they stay as they are (proposal 2026-12-23, user may object).
+Changed 2026-12-28 (RP13, Session 2026-12-28, user may object): every "no
+'≈'" in this criterion and in RP3, RP6 and RP11 holds only when the cooking
+had no line "nicht gewogen" without a weight; else the values show "≈".
 Plans that are not recipe plans stay as they are: a plan of the cooked meal
 made on its eat page (inventory K35) is already the meal's; plans of Vorrat
 items, of foods from the search, quick entries and reminders do not change.
@@ -4100,6 +4106,27 @@ meal, a linked, unticked plan stays linked at one portion of the new
 sharing (e.g. 4 portions shared into 5: "1 Portion", 560 kcal instead of
 700).
 Phone only: the sheet in light and dark and at text size 2.0.
+
+#### RP13 – A plan with the values of a cooking with a "nicht gewogen" line shows "≈"
+Source: Session 2026-12-28, user may object (estimated values carry "≈",
+as cookbook_new R3 and ZS4); cookbook_new ZS4 (when a cooking's values are
+estimated: a line "Nicht wiegen" whose weight was never given); kochmodus
+P43. It changes every "no ≈" of RP1, RP2, RP3, RP6 and RP11 for a cooking
+of that kind; the lines "Gekocht, im Vorrat" and "no line" stay.
+Given: plans "Shakshuka" for Thursday and Saturday, never cooked, ≈ 324
+kcal; today is Wednesday. "Shakshuka" is cooked with 351 kcal, F 22, K 17,
+E 22 per portion and "Fertig" is tapped.
+| The cooking                                                    | Thursday plan (linked, RP2)              | Saturday plan, not linked (RP3: 1 portion cooked into the Vorrat) | Saturday plan ticked off (RP6) |
+| -------------------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------- | ------------------------------ |
+| "1 TL Salz" "Nicht wiegen", its estimate came                  | "≈ 351 kcal", "Gekocht, im Vorrat"       | "≈ 351 kcal", no line                                             | eaten with "≈ 351 kcal"        |
+| "1 TL Salz" "Nicht wiegen", then weighed 2 g in a step (P43)   | "351 kcal", "Gekocht, im Vorrat"         | "351 kcal", no line                                               | eaten with "351 kcal"          |
+| every line weighed, taken or weggelassen                       | "351 kcal", "Gekocht, im Vorrat"         | "351 kcal", no line                                               | eaten with "351 kcal"          |
+| the next cooking of the same version has no "Nicht wiegen" line | its values without "≈" (RP10)            | the new last cooking, no "≈"                                      | as that row                    |
+And: the page opened from such a plan shows "≈" as M70 says.
+And: a plan of a never-cooked version keeps "Geschätzt, noch nicht gekocht"
+as before.
+Must not: "Geschätzt, noch nicht gekocht" under a plan of a cooked version;
+the values of such a cooking without "≈" in a plan.
 
 ## Reihenfolge der Nährwerte (#1043)
 
@@ -4501,8 +4528,18 @@ Then: each row shows at the left the comparison piece; name and subtitle
 | a cooked meal still "Im Topf"             | no bar: its portion is not set yet (proposal 2026-12-28, as the running cards of cookbook_new have no bar) |
 | a food that counts per 100 ml by product_search_hub K12 (no pack size, the Vorrat holds it in ml) | "… kcal" over "je 100 ml" |
 And: all pieces of the list have one width (core widgets L12).
-Not decided: a cooked meal kept in pieces ("12 Stück"); see the question of
-2026-12-28. Tests leave it out until it is answered.
+And: a cooked meal kept in pieces shows the kcal of one piece over "pro
+Stück", as the app already says it ("{kcal} kcal pro Stück") (Session
+2026-12-28, user may object). A meal in pieces counts its pieces as its
+portions, so its value per portion is the value of one piece: the whole
+meal divided by its pieces, rounded once.
+| Meal in the Vorrat                                                     | Bar                          |
+| ---------------------------------------------------------------------- | ---------------------------- |
+| "Frikadellen", cooked "Ohne Topf" as 12 Stück, whole meal 1.552 kcal (4 portions of 388 kcal), 12 von 12 Stück | "129 kcal" over "pro Stück" |
+| the same, 5 von 12 Stück left                                          | "129 kcal" over "pro Stück"  |
+| "Muffins", 6 Stück, whole meal 1.800 kcal                              | "300 kcal" over "pro Stück"  |
+Must not: "pro Portion" or the kcal of 4 portions' share (388) on a meal in
+pieces.
 Must not: an amount bar here; "kcal/100 g" as a text in the row.
 
 ### K155 – The small image row under the meal bar has no kcal bar
