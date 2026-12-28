@@ -14,7 +14,11 @@ void main() {
       'entry is deleted', (tester) async {
     final world = await pumpSplit(tester, meals: [pfanne()]);
     await openMealPage(tester);
-    expect(splitRow, findsOneWidget, reason: 'all 4 portions are there');
+    await expectSplitRow(
+      tester,
+      shown: true,
+      reason: 'all 4 portions are there',
+    );
 
     await splitInto(tester, 3);
 
@@ -27,7 +31,7 @@ void main() {
 
     expect(world.diary.entries, hasLength(1));
     expect(world.meal().remainingPortions, 2);
-    expect(splitRow, findsNothing, reason: 'a portion is gone');
+    await expectSplitRow(tester, shown: false, reason: 'a portion is gone');
 
     await deleteEntry(tester, world, world.diary.entries.single);
 
@@ -35,6 +39,6 @@ void main() {
     expect(world.meal().remainingPortions, 3);
     expect(world.meal().totalPortions, 3);
     expect(world.meal().remainingNetWeight, 1892);
-    expect(splitRow, findsOneWidget, reason: 'all 3 are there again');
+    await expectSplitRow(tester, shown: true, reason: 'all 3 are there again');
   });
 }

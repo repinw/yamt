@@ -1,5 +1,35 @@
 import 'package:flutter_test/flutter_test.dart';
 
+/// Reports a closed soft keyboard to the app for the rest of the test, whatever
+/// the real one does.
+///
+/// Use it in an integration test whose subject is a flow, not the keyboard.
+/// On the emulator the real keyboard comes up and goes away seconds after the
+/// focus changes. Every arrival or departure moves the page, so a tap whose
+/// position was taken a moment before misses its widget, or lands on a
+/// neighbouring row. For the inventory feature (K102, K103, K124 and K138 in
+/// its CRITERIA.md) the keyboard itself is checked by widget tests that set
+/// the inset themselves.
+///
+/// The test view reports this inset instead of the real one, so the text
+/// fields keep their real connection to the input method.
+void pinSoftKeyboardClosed(WidgetTester tester) {
+  tester.view.viewInsets = FakeViewPadding.zero;
+  addTearDown(tester.view.resetViewInsets);
+}
+
+/// `testWidgets` for a flow test: runs [callback] with
+/// [pinSoftKeyboardClosed] already set.
+void testWidgetsKeyboardClosed(
+  String description,
+  WidgetTesterCallback callback,
+) {
+  testWidgets(description, (tester) async {
+    pinSoftKeyboardClosed(tester);
+    await callback(tester);
+  });
+}
+
 /// Waits until the soft keyboard that `enterText` opened is gone again.
 ///
 /// The emulator keyboard can show up seconds after the key or the tap that

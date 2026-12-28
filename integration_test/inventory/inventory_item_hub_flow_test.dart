@@ -50,6 +50,7 @@ import '../../test/helpers/auth_user_data_key_session.dart';
 import '../../test/helpers/fake_inventory_item_repository.dart';
 import '../../test/helpers/fake_item_icon_server.dart';
 import '../../test/helpers/item_icon_finders.dart';
+import '../../test/helpers/soft_keyboard_test_utils.dart';
 
 const _openKey = Key('open_item_hub');
 const Key _confirmKey = eatDockMainButtonKey;
@@ -290,115 +291,130 @@ void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized().framePolicy =
       LiveTestWidgetsFlutterBindingFramePolicy.fullyLive;
 
-  testWidgets('a stock item without grams per piece names it and opens the '
-      'editor from the line', (tester) async {
-    final actions = <InventoryItemHubAction>[];
-    await tester.pumpWidget(_buildHarness(open: _openRecording(actions)));
-    await _pumpVisibleStep(tester);
+  testWidgetsKeyboardClosed(
+    'a stock item without grams per piece names it and opens the '
+    'editor from the line',
+    (tester) async {
+      final actions = <InventoryItemHubAction>[];
+      await tester.pumpWidget(_buildHarness(open: _openRecording(actions)));
+      await _pumpVisibleStep(tester);
 
-    await tester.tap(find.byKey(_openKey));
-    await _pumpVisibleStep(tester);
-    expect(find.byType(InventoryItemHubPage), findsOneWidget);
+      await tester.tap(find.byKey(_openKey));
+      await _pumpVisibleStep(tester);
+      expect(find.byType(InventoryItemHubPage), findsOneWidget);
 
-    await tester.ensureVisible(find.byKey(EatMissingValuesHint.buttonKey));
-    await tester.tap(find.byKey(EatMissingValuesHint.buttonKey));
-    await _pumpVisibleStep(tester);
+      await tester.ensureVisible(find.byKey(EatMissingValuesHint.buttonKey));
+      await tester.tap(find.byKey(EatMissingValuesHint.buttonKey));
+      await _pumpVisibleStep(tester);
 
-    expect(actions, [InventoryItemHubAction.edit]);
-    expect(find.byType(InventoryItemHubPage), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(actions, [InventoryItemHubAction.edit]);
+      expect(find.byType(InventoryItemHubPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('a meal adds up a value that one food lacks and marks it as '
-      'a minimum', (tester) async {
-    await tester.pumpWidget(
-      _buildHarness(
-        open: _openRecording(
-          <InventoryItemHubAction>[],
-          item: _oats,
-          initialPicks: [_skyr, _blueberries],
+  testWidgetsKeyboardClosed(
+    'a meal adds up a value that one food lacks and marks it as '
+    'a minimum',
+    (tester) async {
+      await tester.pumpWidget(
+        _buildHarness(
+          open: _openRecording(
+            <InventoryItemHubAction>[],
+            item: _oats,
+            initialPicks: [_skyr, _blueberries],
+          ),
         ),
-      ),
-    );
-    await _pumpVisibleStep(tester);
+      );
+      await _pumpVisibleStep(tester);
 
-    await tester.tap(find.byKey(_openKey));
-    await _pumpVisibleStep(tester);
-    // Without the hub's oats the meal is 100 g each of skyr and blueberries.
-    await tester.ensureVisible(
-      find.byKey(Key('eat_ingredient_remove_${_oats.id}')),
-    );
-    await tester.tap(find.byKey(Key('eat_ingredient_remove_${_oats.id}')));
-    await _pumpVisibleStep(tester);
+      await tester.tap(find.byKey(_openKey));
+      await _pumpVisibleStep(tester);
+      // Without the hub's oats the meal is 100 g each of skyr and blueberries.
+      await tester.ensureVisible(
+        find.byKey(Key('eat_ingredient_remove_${_oats.id}')),
+      );
+      await tester.tap(find.byKey(Key('eat_ingredient_remove_${_oats.id}')));
+      await _pumpVisibleStep(tester);
 
-    final table = find.byKey(EatMealTable.tableKey);
-    await tester.ensureVisible(table);
-    await _pumpVisibleStep(tester);
-    Finder inTable(String text) =>
-        find.descendant(of: table, matching: find.text(text));
-    // Only the blueberries list fiber and only the skyr lists salt: per
-    // 100 g and in total, each is at least the known part.
-    expect(inTable('≥ 1.2\u00A0g'), findsOneWidget);
-    expect(inTable('≥ 2.4\u00A0g'), findsOneWidget);
-    // One decimal (K97): 0.05 g per 100 g and 0.1 g in total both show as
-    // "0.1 g".
-    expect(inTable('≥ 0.1\u00A0g'), findsNWidgets(2));
-    // Both list sugar, so its sum is exact.
-    expect(inTable('7 g'), findsOneWidget);
-    expect(inTable('14 g'), findsOneWidget);
-    expect(inTable('–'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      final table = find.byKey(EatMealTable.tableKey);
+      await tester.ensureVisible(table);
+      await _pumpVisibleStep(tester);
+      Finder inTable(String text) =>
+          find.descendant(of: table, matching: find.text(text));
+      // Only the blueberries list fiber and only the skyr lists salt: per
+      // 100 g and in total, each is at least the known part.
+      expect(inTable('≥ 1.2\u00A0g'), findsOneWidget);
+      expect(inTable('≥ 2.4\u00A0g'), findsOneWidget);
+      // One decimal (K97): 0.05 g per 100 g and 0.1 g in total both show as
+      // "0.1 g".
+      expect(inTable('≥ 0.1\u00A0g'), findsNWidgets(2));
+      // Both list sugar, so its sum is exact.
+      expect(inTable('7 g'), findsOneWidget);
+      expect(inTable('14 g'), findsOneWidget);
+      expect(inTable('–'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('the picture of an item without a photo opens "Icon ändern", '
-      'and the icon that is picked shows', (tester) async {
-    final choices = ItemIconChoiceRepository(
-      firestore: FakeFirebaseFirestore(),
-      household: (
-        id: 'household-1',
-        cipher: PayloadCipher(SecretKey(List<int>.filled(32, 2))),
-      ),
-    );
-    await tester.pumpWidget(
-      _buildHarness(
-        choices: choices,
-        open: _openRecording(
-          <InventoryItemHubAction>[],
-          item: withStoredIcon(_eggs, 'oel'),
+  testWidgetsKeyboardClosed(
+    'the picture of an item without a photo opens "Icon ändern", '
+    'and the icon that is picked shows',
+    (tester) async {
+      final choices = ItemIconChoiceRepository(
+        firestore: FakeFirebaseFirestore(),
+        household: (
+          id: 'household-1',
+          cipher: PayloadCipher(SecretKey(List<int>.filled(32, 2))),
         ),
-      ),
-    );
-    await _pumpVisibleStep(tester);
+      );
+      await tester.pumpWidget(
+        _buildHarness(
+          choices: choices,
+          open: _openRecording(
+            <InventoryItemHubAction>[],
+            item: withStoredIcon(_eggs, 'oel'),
+          ),
+        ),
+      );
+      await _pumpVisibleStep(tester);
 
-    await tester.tap(find.byKey(_openKey));
-    await _pumpVisibleStep(tester);
-    final before = find.byKey(AppItemPicture.iconKey('oel'));
-    expect(before, findsWidgets, reason: 'The item shows its icon.');
+      await tester.tap(find.byKey(_openKey));
+      await _pumpVisibleStep(tester);
+      final before = find.byKey(AppItemPicture.iconKey('oel'));
+      expect(before, findsWidgets, reason: 'The item shows its icon.');
 
-    await tester.tap(before.first);
-    await _pumpVisibleStep(tester);
-    final sheet = find.byType(BottomSheet);
-    expect(sheet, findsOneWidget, reason: 'The picture opens the sheet.');
-    final tomato = find.descendant(
-      of: sheet,
-      matching: find.byKey(AppItemPicture.iconKey('tomate')),
-    );
-    expect(tomato, findsWidgets, reason: 'The grid holds the other icon.');
-    await tester.ensureVisible(tomato.last);
-    await tester.tap(tomato.last);
-    await _pumpVisibleStep(tester);
-    await tester.tap(
-      find.descendant(of: sheet, matching: find.byType(AppProgressButton)),
-    );
-    await _pumpVisibleStep(tester);
+      await tester.tap(before.first);
+      await _pumpVisibleStep(tester);
+      final sheet = find.byType(BottomSheet);
+      expect(sheet, findsOneWidget, reason: 'The picture opens the sheet.');
+      final tomato = find.descendant(
+        of: sheet,
+        matching: find.byKey(AppItemPicture.iconKey('tomate')),
+      );
+      expect(tomato, findsWidgets, reason: 'The grid holds the other icon.');
+      await tester.ensureVisible(tomato.last);
+      await tester.tap(tomato.last);
+      await _pumpVisibleStep(tester);
+      await tester.tap(
+        find.descendant(of: sheet, matching: find.byType(AppProgressButton)),
+      );
+      await _pumpVisibleStep(tester);
 
-    expect(find.byType(BottomSheet), findsNothing, reason: 'The sheet closed.');
-    expect(find.byKey(AppItemPicture.iconKey('tomate')), findsWidgets);
-    expect(find.byKey(AppItemPicture.iconKey('oel')), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      expect(
+        find.byType(BottomSheet),
+        findsNothing,
+        reason: 'The sheet closed.',
+      );
+      expect(find.byKey(AppItemPicture.iconKey('tomate')), findsWidgets);
+      expect(find.byKey(AppItemPicture.iconKey('oel')), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('the inedible part opens from the item card', (tester) async {
+  testWidgetsKeyboardClosed('the inedible part opens from the item card', (
+    tester,
+  ) async {
     InventoryItemHubResult? result;
     await tester.pumpWidget(
       _buildHarness(
@@ -445,144 +461,161 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('combining closes the hub for the Vorrat selection', (
-    tester,
-  ) async {
-    InventoryItemHubResult? result;
-    await tester.pumpWidget(
-      _buildHarness(
-        open: _openRecording(
-          <InventoryItemHubAction>[],
-          item: _chicken,
-          onResult: (value) => result = value,
+  testWidgetsKeyboardClosed(
+    'combining closes the hub for the Vorrat selection',
+    (tester) async {
+      InventoryItemHubResult? result;
+      await tester.pumpWidget(
+        _buildHarness(
+          open: _openRecording(
+            <InventoryItemHubAction>[],
+            item: _chicken,
+            onResult: (value) => result = value,
+          ),
         ),
-      ),
-    );
-    await _pumpVisibleStep(tester);
+      );
+      await _pumpVisibleStep(tester);
 
-    await tester.tap(find.byKey(_openKey));
-    await _pumpVisibleStep(tester);
-    await tester.ensureVisible(find.byKey(EatItemActionsCard.combineKey));
-    await _pumpVisibleStep(tester);
-    await tester.tap(find.byKey(EatItemActionsCard.combineKey));
-    await _pumpVisibleStep(tester);
+      await tester.tap(find.byKey(_openKey));
+      await _pumpVisibleStep(tester);
+      await tester.ensureVisible(find.byKey(EatItemActionsCard.combineKey));
+      await _pumpVisibleStep(tester);
+      await tester.tap(find.byKey(EatItemActionsCard.combineKey));
+      await _pumpVisibleStep(tester);
 
-    expect(find.byKey(_openKey), findsOneWidget);
-    final combine = result! as InventoryItemHubCombine;
-    expect(combine.includesItem, isTrue);
-    expect(combine.picks, isEmpty);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.byKey(_openKey), findsOneWidget);
+      final combine = result! as InventoryItemHubCombine;
+      expect(combine.includesItem, isTrue);
+      expect(combine.picks, isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('the trash button runs the remove action; the item card no '
-      'longer lists it', (tester) async {
-    final actions = <InventoryItemHubAction>[];
-    await tester.pumpWidget(_buildHarness(open: _openRecording(actions)));
-    await _pumpVisibleStep(tester);
+  testWidgetsKeyboardClosed(
+    'the trash button runs the remove action; the item card no '
+    'longer lists it',
+    (tester) async {
+      final actions = <InventoryItemHubAction>[];
+      await tester.pumpWidget(_buildHarness(open: _openRecording(actions)));
+      await _pumpVisibleStep(tester);
 
-    await tester.tap(find.byKey(_openKey));
-    await _pumpVisibleStep(tester);
+      await tester.tap(find.byKey(_openKey));
+      await _pumpVisibleStep(tester);
 
-    final trash = find.byKey(eatDockBinKey);
-    expect(trash, findsOneWidget);
-    expect(tester.widget<IconButton>(trash).tooltip, 'Remove');
-    expect(find.byType(EatItemActionsCard), findsOneWidget);
-    expect(find.byKey(const Key('eat_item_action_remove')), findsNothing);
-    expect(find.byKey(const Key('eat_item_action_edit')), findsOneWidget);
+      final trash = find.byKey(eatDockBinKey);
+      expect(trash, findsOneWidget);
+      expect(tester.widget<IconButton>(trash).tooltip, 'Remove');
+      expect(find.byType(EatItemActionsCard), findsOneWidget);
+      expect(find.byKey(const Key('eat_item_action_remove')), findsNothing);
+      expect(find.byKey(const Key('eat_item_action_edit')), findsOneWidget);
 
-    await tester.tap(trash);
-    await _pumpVisibleStep(tester);
+      await tester.tap(trash);
+      await _pumpVisibleStep(tester);
 
-    expect(actions, [InventoryItemHubAction.remove]);
-    expect(find.byType(InventoryItemHubPage), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(actions, [InventoryItemHubAction.remove]);
+      expect(find.byType(InventoryItemHubPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('the trash button opens the amount dialog over the hub, and '
-      'cancelling returns to the hub', (tester) async {
-    await tester.pumpWidget(_buildHarness(open: _openFlow));
-    await _pumpVisibleStep(tester);
+  testWidgetsKeyboardClosed(
+    'the trash button opens the amount dialog over the hub, and '
+    'cancelling returns to the hub',
+    (tester) async {
+      await tester.pumpWidget(_buildHarness(open: _openFlow));
+      await _pumpVisibleStep(tester);
 
-    await tester.tap(find.byKey(_openKey));
-    await _pumpVisibleStep(tester);
+      await tester.tap(find.byKey(_openKey));
+      await _pumpVisibleStep(tester);
 
-    await tester.tap(find.byKey(eatDockBinKey));
-    await _pumpVisibleStep(tester);
-    final dialog = find.byType(InventoryItemAmountInputDialog);
-    expect(dialog, findsOneWidget);
-    expect(find.byType(InventoryItemHubPage), findsOneWidget);
+      await tester.tap(find.byKey(eatDockBinKey));
+      await _pumpVisibleStep(tester);
+      final dialog = find.byType(InventoryItemAmountInputDialog);
+      expect(dialog, findsOneWidget);
+      expect(find.byType(InventoryItemHubPage), findsOneWidget);
 
-    // The hub's own button shares the key, so the dialog's is the last.
-    await tester.tap(
-      find.byKey(const Key('inventory_item_amount_dialog_cancel_button')).last,
-    );
-    await _pumpVisibleStep(tester);
+      // The hub's own button shares the key, so the dialog's is the last.
+      await tester.tap(
+        find
+            .byKey(const Key('inventory_item_amount_dialog_cancel_button'))
+            .last,
+      );
+      await _pumpVisibleStep(tester);
 
-    expect(dialog, findsNothing);
-    expect(find.byType(InventoryItemHubPage), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(dialog, findsNothing);
+      expect(find.byType(InventoryItemHubPage), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   /// The key is shared with the hub's own buttons, so the dialog's is last.
   Finder inAmountDialog(String key) => find.byKey(Key(key)).last;
 
-  testWidgets('the trash takes a part of the stock at once, without a '
-      'question', (tester) async {
-    final items = FakeInventoryItemRepository([_eggs]);
-    await tester.pumpWidget(_buildHarness(open: _openFlow, items: items));
-    await _pumpVisibleStep(tester);
-    await tester.tap(find.byKey(_openKey));
-    await _pumpVisibleStep(tester);
-    await tester.tap(find.byKey(eatDockBinKey));
-    await _pumpVisibleStep(tester);
+  testWidgetsKeyboardClosed(
+    'the trash takes a part of the stock at once, without a '
+    'question',
+    (tester) async {
+      final items = FakeInventoryItemRepository([_eggs]);
+      await tester.pumpWidget(_buildHarness(open: _openFlow, items: items));
+      await _pumpVisibleStep(tester);
+      await tester.tap(find.byKey(_openKey));
+      await _pumpVisibleStep(tester);
+      await tester.tap(find.byKey(eatDockBinKey));
+      await _pumpVisibleStep(tester);
 
-    await tester.enterText(
-      inAmountDialog('inventory_item_amount_dialog_field'),
-      '3',
-    );
-    await tester.tap(
-      inAmountDialog('inventory_item_amount_dialog_confirm_button'),
-    );
-    await _pumpVisibleStep(tester);
+      await tester.enterText(
+        inAmountDialog('inventory_item_amount_dialog_field'),
+        '3',
+      );
+      await tester.tap(
+        inAmountDialog('inventory_item_amount_dialog_confirm_button'),
+      );
+      await _pumpVisibleStep(tester);
 
-    expect(find.byKey(AppConfirmDialog.deedKey), findsNothing);
-    // Pieces count in thousandths: 7 of the 10 eggs are left.
-    expect(items.items.single.currentAmount, 7000);
-    expect(find.byType(InventoryItemHubPage), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.byKey(AppConfirmDialog.deedKey), findsNothing);
+      // Pieces count in thousandths: 7 of the 10 eggs are left.
+      expect(items.items.single.currentAmount, 7000);
+      expect(find.byType(InventoryItemHubPage), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('the trash asks once before it removes everything, and the '
-      'deed deletes the item', (tester) async {
-    final items = FakeInventoryItemRepository([_eggs]);
-    await tester.pumpWidget(_buildHarness(open: _openFlow, items: items));
-    await _pumpVisibleStep(tester);
-    await tester.tap(find.byKey(_openKey));
-    await _pumpVisibleStep(tester);
-    await tester.tap(find.byKey(eatDockBinKey));
-    await _pumpVisibleStep(tester);
+  testWidgetsKeyboardClosed(
+    'the trash asks once before it removes everything, and the '
+    'deed deletes the item',
+    (tester) async {
+      final items = FakeInventoryItemRepository([_eggs]);
+      await tester.pumpWidget(_buildHarness(open: _openFlow, items: items));
+      await _pumpVisibleStep(tester);
+      await tester.tap(find.byKey(_openKey));
+      await _pumpVisibleStep(tester);
+      await tester.tap(find.byKey(eatDockBinKey));
+      await _pumpVisibleStep(tester);
 
-    await tester.tap(
-      inAmountDialog('inventory_item_amount_dialog_fill_button'),
-    );
-    await _pumpVisibleStep(tester);
-    await tester.tap(
-      inAmountDialog('inventory_item_amount_dialog_confirm_button'),
-    );
-    await _pumpVisibleStep(tester);
+      await tester.tap(
+        inAmountDialog('inventory_item_amount_dialog_fill_button'),
+      );
+      await _pumpVisibleStep(tester);
+      await tester.tap(
+        inAmountDialog('inventory_item_amount_dialog_confirm_button'),
+      );
+      await _pumpVisibleStep(tester);
 
-    expect(find.byKey(AppConfirmDialog.deedKey), findsOneWidget);
-    expect(items.items, hasLength(1), reason: 'not gone before the deed');
+      expect(find.byKey(AppConfirmDialog.deedKey), findsOneWidget);
+      expect(items.items, hasLength(1), reason: 'not gone before the deed');
 
-    await tester.tap(find.byKey(AppConfirmDialog.deedKey));
-    await _pumpVisibleStep(tester);
+      await tester.tap(find.byKey(AppConfirmDialog.deedKey));
+      await _pumpVisibleStep(tester);
 
-    expect(items.items, isEmpty);
-    expect(find.byType(InventoryItemHubPage), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      expect(items.items, isEmpty);
+      expect(find.byType(InventoryItemHubPage), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('a combined food takes typed grams', (tester) async {
+  testWidgetsKeyboardClosed('a combined food takes typed grams', (
+    tester,
+  ) async {
     final results = <InventoryItemHubResult?>[];
     await tester.pumpWidget(
       _buildHarness(
@@ -645,73 +678,79 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('an AI food saves a new level from its chip and eats the '
-      'amount entered before (#763)', (tester) async {
-    final items = FakeInventoryItemRepository([_bowl]);
-    final results = <InventoryItemHubResult?>[];
-    await tester.pumpWidget(
-      _buildHarness(
-        open: _openRecording(
-          <InventoryItemHubAction>[],
-          item: _bowl,
-          onResult: results.add,
+  testWidgetsKeyboardClosed(
+    'an AI food saves a new level from its chip and eats the '
+    'amount entered before (#763)',
+    (tester) async {
+      final items = FakeInventoryItemRepository([_bowl]);
+      final results = <InventoryItemHubResult?>[];
+      await tester.pumpWidget(
+        _buildHarness(
+          open: _openRecording(
+            <InventoryItemHubAction>[],
+            item: _bowl,
+            onResult: results.add,
+          ),
+          items: items,
         ),
-        items: items,
-      ),
-    );
-    await _pumpVisibleStep(tester);
-    await tester.tap(find.byKey(_openKey));
-    await _pumpVisibleStep(tester);
+      );
+      await _pumpVisibleStep(tester);
+      await tester.tap(find.byKey(_openKey));
+      await _pumpVisibleStep(tester);
 
-    await dockEnterAmount(tester, '120');
-    await tester.testTextInput.receiveAction(TextInputAction.done);
-    await _pumpVisibleStep(tester);
-    final rich = find.byKey(
-      EatFoodEstimateHeader.levelKey(FoodEstimateLevel.rich),
-    );
-    await tester.ensureVisible(rich);
-    await _pumpVisibleStep(tester);
-    await tester.tap(rich);
-    await _pumpVisibleStep(tester);
+      await dockEnterAmount(tester, '120');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await _pumpVisibleStep(tester);
+      final rich = find.byKey(
+        EatFoodEstimateHeader.levelKey(FoodEstimateLevel.rich),
+      );
+      await tester.ensureVisible(rich);
+      await _pumpVisibleStep(tester);
+      await tester.tap(rich);
+      await _pumpVisibleStep(tester);
 
-    final saved = items.items.single;
-    expect(saved.productSnapshot.aiEstimate!.level, FoodEstimateLevel.rich);
-    expect(
-      saved.nutrition,
-      saved.productSnapshot.aiEstimate!.estimate.per100At(
-        FoodEstimateLevel.rich,
-      ),
-    );
-    expect(numberText(tester), '120');
-    await tester.tap(find.byKey(_confirmKey));
-    await _pumpVisibleStep(tester);
+      final saved = items.items.single;
+      expect(saved.productSnapshot.aiEstimate!.level, FoodEstimateLevel.rich);
+      expect(
+        saved.nutrition,
+        saved.productSnapshot.aiEstimate!.estimate.per100At(
+          FoodEstimateLevel.rich,
+        ),
+      );
+      expect(numberText(tester), '120');
+      await tester.tap(find.byKey(_confirmKey));
+      await _pumpVisibleStep(tester);
 
-    final eat = results.single;
-    expect(eat, isA<InventoryItemHubEat>());
-    expect((eat! as InventoryItemHubEat).request.inventoryAmount, 120);
-    expect(tester.takeException(), isNull);
-  });
+      final eat = results.single;
+      expect(eat, isA<InventoryItemHubEat>());
+      expect((eat! as InventoryItemHubEat).request.inventoryAmount, 120);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('an AI food offers to estimate it again from the item card '
-      '(#763)', (tester) async {
-    final actions = <InventoryItemHubAction>[];
-    await tester.pumpWidget(
-      _buildHarness(
-        open: _openRecording(actions, item: _bowl),
-        items: FakeInventoryItemRepository([_bowl]),
-      ),
-    );
-    await _pumpVisibleStep(tester);
-    await tester.tap(find.byKey(_openKey));
-    await _pumpVisibleStep(tester);
+  testWidgetsKeyboardClosed(
+    'an AI food offers to estimate it again from the item card '
+    '(#763)',
+    (tester) async {
+      final actions = <InventoryItemHubAction>[];
+      await tester.pumpWidget(
+        _buildHarness(
+          open: _openRecording(actions, item: _bowl),
+          items: FakeInventoryItemRepository([_bowl]),
+        ),
+      );
+      await _pumpVisibleStep(tester);
+      await tester.tap(find.byKey(_openKey));
+      await _pumpVisibleStep(tester);
 
-    final reanalyze = find.byKey(EatItemActionsCard.reanalyzeKey);
-    await tester.ensureVisible(reanalyze);
-    await _pumpVisibleStep(tester);
-    await tester.tap(reanalyze);
-    await _pumpVisibleStep(tester);
+      final reanalyze = find.byKey(EatItemActionsCard.reanalyzeKey);
+      await tester.ensureVisible(reanalyze);
+      await _pumpVisibleStep(tester);
+      await tester.tap(reanalyze);
+      await _pumpVisibleStep(tester);
 
-    expect(actions, [InventoryItemHubAction.reanalyze]);
-    expect(tester.takeException(), isNull);
-  });
+      expect(actions, [InventoryItemHubAction.reanalyze]);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

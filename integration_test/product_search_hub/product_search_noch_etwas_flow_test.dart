@@ -10,6 +10,8 @@ import 'package:yamt/features/product_search_hub/data/'
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_collection_bar.dart';
 
+import '../../test/features/inventory/acceptance/eat_dock_handles.dart'
+    show eatDockMainButtonKey;
 import '../../test/features/product_search_hub/acceptance/acceptance_harness.dart';
 import '../../test/features/product_search_hub/acceptance/collect_scenario.dart';
 import '../../test/features/product_search_hub/acceptance/search_hub_scenario.dart';
@@ -17,7 +19,6 @@ import '../../test/features/product_search_hub/support/fake_search_vorrat.dart';
 
 const _appleCode = '4000000000100';
 const _moreKey = Key('eat_page_more_button');
-const _confirmKey = Key('inventory_item_amount_dialog_confirm_button');
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -45,7 +46,11 @@ void main() {
 
     await askTheAi(tester);
     expect(find.byKey(_moreKey), findsOneWidget, reason: 'the page has it');
-    expect(find.byKey(_confirmKey), findsOneWidget, reason: 'the main button');
+    expect(
+      find.byKey(eatDockMainButtonKey),
+      findsOneWidget,
+      reason: 'the main button',
+    );
     await tester.tap(find.byKey(_moreKey));
     await settle(tester);
 

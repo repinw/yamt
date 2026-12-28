@@ -16,6 +16,7 @@ import '../../test/features/shoppinglist/support/fake_shopping_list_repository.d
 import '../../test/helpers/fake_shopping_shelf_choice_repository.dart';
 import '../../test/helpers/household_members_overrides.dart';
 import '../../test/helpers/memory_app_preferences.dart';
+import '../../test/helpers/soft_keyboard_test_utils.dart';
 
 ShoppingListItem _item(String id, String name, int minute) => ShoppingListItem(
   id: id,
@@ -67,7 +68,7 @@ Future<void> _addInTray(WidgetTester tester, String text) async {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  testWidgets(
+  testWidgetsKeyboardClosed(
     'ticking off in the shop, taking back, the entry sheet, the tray and '
     'finding the ticked entries under "Zuletzt verwendet"',
     (tester) async {
