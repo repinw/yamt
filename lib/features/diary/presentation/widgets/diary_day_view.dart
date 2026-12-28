@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
@@ -28,7 +27,6 @@ class DiaryDayView extends ConsumerWidget {
     return CustomScrollView(
       scrollCacheExtent: const ScrollCacheExtent.pixels(0),
       slivers: [
-        const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
         // Above the tiles, so the food list tile cannot push it away. Not
         // in a lazy list: the weekly check-in in the header opens itself.
         SliverPadding(

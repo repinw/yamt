@@ -76,6 +76,7 @@ void main() {
         'without background, from the left edge of the tile to its right edge, '
         'at the same height; the sheet stays open', (tester) async {
       await _pump(tester);
+      await _openSettings(tester, DiaryTileIds.week);
       final before = _weekDays(tester);
       final slot = slotRect(tester, DiaryTileIds.week);
       expect(before, isNotEmpty, reason: 'the week strip is shown');
@@ -85,7 +86,6 @@ void main() {
         reason:
             'with the background the strip has the side padding of the card',
       );
-      await _openSettings(tester, DiaryTileIds.week);
 
       await _switchOff(tester);
 
@@ -266,9 +266,9 @@ void main() {
         [place(DiaryTileIds.budget), place(DiaryTileIds.weight)],
         const [DiaryTileIds.kcal],
       );
+      await _openSettings(tester, DiaryTileIds.weight);
       final slot = slotRect(tester, DiaryTileIds.weight);
       final texts = textUnder(tester, tileSlot(DiaryTileIds.weight));
-      await _openSettings(tester, DiaryTileIds.weight);
 
       await _switchOff(tester);
       await tester.tapAt(const Offset(10, 10));

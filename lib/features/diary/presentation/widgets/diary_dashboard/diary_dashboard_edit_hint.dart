@@ -4,8 +4,8 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The line above the tiles in edit mode that says what a tap and a hold
-/// do, until the user tapped another tile once. It stands in the room above
-/// the dashboard, so the tiles do not move when edit mode starts.
+/// do, until the user tapped another tile once. It stands in the room that
+/// DiaryDashboardEditRoom opens above the tiles.
 class DiaryDashboardEditHint extends StatelessWidget {
   /// Creates the hint.
   const new({super.key});
