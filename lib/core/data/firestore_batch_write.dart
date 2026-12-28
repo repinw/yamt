@@ -48,15 +48,16 @@ class FirestoreBatchChunker {
 
 /// Deletes the documents that [collections] hold when this reads them, in
 /// batches of at most [maxBatchSize] deletes. A document written after the
-/// read stays.
+/// read stays. [source] says where the documents are read from.
 Future<void> deleteFirestoreCollections(
   FirebaseFirestore firestore,
   Iterable<CollectionReference<Map<String, dynamic>>> collections, {
   int maxBatchSize = 400,
+  Source source = Source.serverAndCache,
 }) async {
   final references = <DocumentReference<Map<String, dynamic>>>[];
   for (final collection in collections) {
-    final snapshot = await collection.get();
+    final snapshot = await collection.get(GetOptions(source: source));
     references.addAll(snapshot.docs.map((document) => document.reference));
   }
   for (final chunk in FirestoreBatchChunker.chunk(

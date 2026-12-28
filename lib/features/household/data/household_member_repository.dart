@@ -132,10 +132,15 @@ class HouseholdMemberRepository {
     return successorUid;
   }
 
-  /// Whether users other than the current one are members of [householdId].
+  /// Whether users other than the current one are members of [householdId],
+  /// as the server says. Without them a household may be wiped, and the
+  /// phone's copy of a query answers "nobody" without an error.
   Future<bool> loadHasOtherMembers(String householdId) async {
-    final members = await loadMembers(householdId);
-    return members.any((member) => member.uid != _currentUserId);
+    final snapshot = await _members(householdId)
+        .get(const GetOptions(source: Source.server));
+    return snapshot.docs.any(
+      (document) => _parse(document).uid != _currentUserId,
+    );
   }
 
   /// Emits once when the server reports that the current user is no longer a

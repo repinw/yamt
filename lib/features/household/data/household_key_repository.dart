@@ -50,6 +50,11 @@ const householdEncryptedCollections = <String>[
 /// images.
 const householdImageFolders = <String>['kitchen_utensils', 'recipes'];
 
+/// What a read asks for when something may be deleted, created or replaced
+/// because of the answer. Without the server it throws; the phone's copy, also
+/// an empty one, never answers.
+const _serverOnly = GetOptions(source: Source.server);
+
 /// Stores the household key, wrapped separately for every member with that
 /// member's own data key, and hands it back to a member who lost it.
 ///
@@ -95,13 +100,33 @@ class HouseholdKeyRepository {
 
   /// Loads the household key of [householdId] for [memberUid], opened with
   /// the member's [dataCipher]. Returns `null` when the member has no entry.
+  /// Without the server the phone's copy answers.
   Future<SecretKey?> loadKey({
     required String householdId,
     required String memberUid,
     required PayloadCipher dataCipher,
   }) async {
     final reference = keyDocument(householdId, memberUid);
-    final wrapped = (await reference.get()).data()?[_wrappedKeyField];
+    return await _openKey(reference, await reference.get(), dataCipher);
+  }
+
+  /// As [loadKey], but only the server's answer counts.
+  Future<SecretKey?> loadKeyFromServer({
+    required String householdId,
+    required String memberUid,
+    required PayloadCipher dataCipher,
+  }) async {
+    final reference = keyDocument(householdId, memberUid);
+    final snapshot = await reference.get(_serverOnly);
+    return await _openKey(reference, snapshot, dataCipher);
+  }
+
+  Future<SecretKey?> _openKey(
+    DocumentReference<Map<String, dynamic>> reference,
+    DocumentSnapshot<Map<String, dynamic>> snapshot,
+    PayloadCipher dataCipher,
+  ) async {
+    final wrapped = snapshot.data()?[_wrappedKeyField];
     if (wrapped is! String) {
       return null;
     }
@@ -151,12 +176,14 @@ class HouseholdKeyRepository {
     return restoreDocument(householdId, memberUid).set(<String, dynamic>{});
   }
 
-  /// Whether [memberUid] waits for the key of [householdId].
+  /// Whether [memberUid] waits for the key of [householdId], as the server
+  /// says. A request can wipe a household, so the phone's copy never answers.
   Future<bool> loadKeyRestoreRequested({
     required String householdId,
     required String memberUid,
   }) async {
-    return (await restoreDocument(householdId, memberUid).get()).exists;
+    final request = restoreDocument(householdId, memberUid);
+    return (await request.get(_serverOnly)).exists;
   }
 
   /// Watches the members of [householdId] who wait for the key.
@@ -185,6 +212,7 @@ class HouseholdKeyRepository {
   }
 
   /// Opens the household key that a member left for [memberUid] with [code].
+  /// The key replaces the member's entry, so only the server's answer counts.
   ///
   /// Throws [InvalidHouseholdRestoreCodeException] if no member left a key or
   /// [code] does not open it.
@@ -194,7 +222,8 @@ class HouseholdKeyRepository {
     required RecoveryKey code,
   }) async {
     final reference = restoreDocument(householdId, memberUid);
-    final wrapped = (await reference.get()).data()?[_restoreWrappedKeyField];
+    final wrapped = (await reference.get(_serverOnly))
+        .data()?[_restoreWrappedKeyField];
     if (wrapped is! String) {
       throw const InvalidHouseholdRestoreCodeException();
     }

@@ -21,7 +21,8 @@ class HouseholdDataRepository {
   final FirebaseStorage _storage;
 
   /// Deletes the documents and images of [householdId]. The household, its
-  /// members and their key entries stay.
+  /// members and their key entries stay. What to delete is read from the
+  /// server, so without it nothing is queued to be deleted later.
   Future<void> wipeHouseholdData(String householdId) async {
     final household = _firestore
         .collection(_householdsCollection)
@@ -29,6 +30,7 @@ class HouseholdDataRepository {
     await deleteFirestoreCollections(
       _firestore,
       householdEncryptedCollections.map(household.collection),
+      source: Source.server,
     );
     for (final folder in householdImageFolders) {
       await deleteStorageFolder(

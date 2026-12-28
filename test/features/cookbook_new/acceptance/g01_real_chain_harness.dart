@@ -97,14 +97,14 @@ class _Keys extends HouseholdKeyRepository {
   int reads = 0;
 
   @override
-  Future<SecretKey?> loadKey({
+  Future<SecretKey?> loadKeyFromServer({
     required String householdId,
     required String memberUid,
     required PayloadCipher dataCipher,
   }) async {
     reads++;
     await Future<void>.delayed(keyLoad);
-    return await super.loadKey(
+    return await super.loadKeyFromServer(
       householdId: householdId,
       memberUid: memberUid,
       dataCipher: dataCipher,

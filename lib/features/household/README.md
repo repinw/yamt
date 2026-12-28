@@ -50,5 +50,10 @@ shared data.
   rules cannot count its members. The same function names the member who
   joined first as admin when no admin is left.
 - An invite lets one person in: the join deletes it in the same write.
+- Without the server, the household key in the phone's copy opens the
+  household. Whatever deletes, creates or replaces a key, a request or
+  household data rests on server answers only (`Source.server`): the phone's
+  copy answers a query "nobody" without an error. The session asks the
+  server again by itself once there is network.
 - Switching the active household runs in a transaction, so the profile never
   names a household before the membership there exists.

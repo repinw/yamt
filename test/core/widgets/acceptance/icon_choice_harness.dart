@@ -73,13 +73,13 @@ class _SlowKeys extends HouseholdKeyRepository {
   final Future<void>? Function() _gate;
 
   @override
-  Future<SecretKey?> loadKey({
+  Future<SecretKey?> loadKeyFromServer({
     required String householdId,
     required String memberUid,
     required PayloadCipher dataCipher,
   }) async {
     await _gate();
-    return await super.loadKey(
+    return await super.loadKeyFromServer(
       householdId: householdId,
       memberUid: memberUid,
       dataCipher: dataCipher,
