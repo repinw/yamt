@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# Runs a command in one of two test slots, so at most two sessions on this
-# PC run Flutter tests at the same time, or four while memory allows. Takes
-# whichever slot is free, else waits until one frees up, then runs the command
-# once and returns its exit code.
+# Runs a command in one of four slots, so parallel sessions on this PC do not
+# exhaust its memory. Waits until a slot for its kind is free, then runs the
+# command once and returns its exit code.
 #
 #   tool/test_slot.sh rtk test flutter test -j 2 -d flutter-tester <paths>
 #
@@ -10,11 +9,16 @@
 # (`flock -o ~/.cache/yamt-flutter-test.lock …`), so runs that still use that
 # command count as slot 1.
 #
-# Slots 3 and 4 are only for `flutter test` runs (the analyzer needs too much
-# memory), and each opens only while all slots before it are busy. Slot 3
-# needs 8 GB of free memory, slot 4 needs 10 GB, and both need 8 GB of free
-# swap. Both also wait until the last start in any slot is 90 seconds ago: a
-# run takes its memory only after a while, so an earlier reading is too good.
+# `flutter test` runs take slot 1, then 3, then 4, never 2. Everything else
+# (analyzer, code generation, rules tests) takes slot 2, then 1, so a short
+# check does not wait for long test runs.
+#
+# Slot 3 opens only while slot 1 is busy, slot 4 only while 1 and 3 are busy.
+# Slot 3 needs 8 GB of free memory, or 10 GB while slot 2 is empty: a check may
+# start there at any time without a memory check, and the analyzer takes over
+# 6 GB. Slot 4 needs 10 GB, and both need 8 GB of free swap. Both also wait
+# until the last start in any slot is 90 seconds ago: a run takes its memory
+# only after a while, so an earlier reading is too good.
 #
 # A command that does nothing for five minutes is ended with all its
 # processes, and the script exits with 124: a hung test would block the slot
@@ -29,7 +33,8 @@ if (($# == 0)); then
 fi
 
 lock_dir=${YAMT_TEST_LOCK_DIR:-$HOME/.cache}
-slots=("$lock_dir/yamt-flutter-test.lock" "$lock_dir/yamt-flutter-test-2.lock")
+first_slot="$lock_dir/yamt-flutter-test.lock"
+second_slot="$lock_dir/yamt-flutter-test-2.lock"
 third_slot="$lock_dir/yamt-flutter-test-3.lock"
 fourth_slot="$lock_dir/yamt-flutter-test-4.lock"
 # Its lock lets one run at a time decide about slots 3 and 4, and its
@@ -37,6 +42,7 @@ fourth_slot="$lock_dir/yamt-flutter-test-4.lock"
 start_file="$lock_dir/yamt-flutter-test-start.lock"
 start_gap_seconds=90
 third_min_available_kb=$((8 * 1024 * 1024))
+third_min_available_kb_second_empty=$((10 * 1024 * 1024))
 fourth_min_available_kb=$((10 * 1024 * 1024))
 min_swap_free_kb=$((8 * 1024 * 1024))
 meminfo=/proc/meminfo
@@ -102,6 +108,8 @@ take_checked_slot() {
   if ! take_slot "$third_slot"; then
     take_slot "$fourth_slot" || return 1
     min_available_kb=$fourth_min_available_kb
+  elif flock -n "$second_slot" true; then
+    min_available_kb=$third_min_available_kb_second_empty
   fi
   if memory_allows "$min_available_kb"; then
     touch "$start_file"
@@ -174,11 +182,13 @@ end_tree() {
   done
 }
 
-waiting_message="both test slots are busy, waiting…"
+slots=("$second_slot" "$first_slot")
+waiting_message="slots 1 and 2 are busy, waiting…"
 extra_allowed=
 if is_flutter_test "$@"; then
+  slots=("$first_slot")
   extra_allowed=1
-  waiting_message="both test slots are busy and slots 3 and 4 are taken, lack memory, or wait for the last start to settle, waiting…"
+  waiting_message="slot 1 is busy and slots 3 and 4 are taken, lack memory, or wait for the last start to settle, waiting…"
 fi
 
 announced=
