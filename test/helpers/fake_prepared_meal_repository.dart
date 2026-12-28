@@ -14,6 +14,15 @@ class FakePreparedMealRepository implements PreparedMealRepository {
   List<PreparedMeal> meals;
   final List<bool> _writeResults;
 
+  /// Armed by a test: the next read for a change after the next [save]
+  /// still answers with the meals as they were before that save, once. On
+  /// Android the plugin runs each write batch and each query get on its own
+  /// pool thread (`cachedThreadPool.execute`), so a get that starts right
+  /// after an unawaited commit can reach Firestore first and answer without
+  /// that write.
+  bool staleReadAfterNextSave = false;
+  List<PreparedMeal>? _staleAnswer;
+
   /// How often the meals were read.
   int readCount = 0;
 
@@ -31,6 +40,10 @@ class FakePreparedMealRepository implements PreparedMealRepository {
 
   @override
   Future<bool> save(PreparedMeal meal) async {
+    if (staleReadAfterNextSave) {
+      staleReadAfterNextSave = false;
+      _staleAnswer = List<PreparedMeal>.from(meals);
+    }
     if (!_nextWrite()) {
       return false;
     }
@@ -61,5 +74,12 @@ class FakePreparedMealRepository implements PreparedMealRepository {
   }
 
   @override
-  Future<List<PreparedMeal>> readAllForChange() => readAll();
+  Future<List<PreparedMeal>> readAllForChange() {
+    final stale = _staleAnswer;
+    if (stale != null) {
+      _staleAnswer = null;
+      return Future.value(stale);
+    }
+    return readAll();
+  }
 }
