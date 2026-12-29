@@ -1212,6 +1212,9 @@ Widget _app({
   addTearDown(container.dispose);
 
   return UncontrolledProviderScope(
+    // A test may show a second app: the scope syncs only the container it
+    // started with to the frames, so each container needs a scope of its own.
+    key: ObjectKey(container),
     container: container,
     child: MaterialApp.router(
       locale: locale,
