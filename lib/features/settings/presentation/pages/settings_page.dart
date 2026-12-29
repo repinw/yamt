@@ -10,7 +10,6 @@ import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/provider/app_version_provider.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
-import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/application/calorie_goal_controller.dart';
 import 'package:yamt/features/calories/presentation/widgets/'
     'calorie_goal_calculator_sheet.dart';
@@ -23,6 +22,7 @@ import 'package:yamt/features/settings/presentation/widgets/settings_appearance_
 import 'package:yamt/features/settings/presentation/widgets/settings_health_connect_tile/settings_health_connect_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_home_widget_tile/settings_home_widget_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_item_icon_requests_tile.dart';
+import 'package:yamt/features/settings/presentation/widgets/settings_link_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_macro_goals_sheet/settings_macro_goals_sheet.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_plan_shortage_reminder_tile/settings_plan_shortage_reminder_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_profile_card/settings_profile_card.dart';
@@ -86,15 +86,12 @@ class SettingsPage extends ConsumerWidget {
                           children: [
                             const SettingsPlanShortageReminderTile(),
                             const SettingsPlanShortageReminderTimeTile(),
-                            SettingsTile(
+                            SettingsLinkTile(
                               key: SettingsPageKeys.privacyTile,
                               icon: Icons.lock_outline_rounded,
                               title: l10n.settingsPrivacyTitle,
-                              subtitle: l10n.settingsPrivacySubtitle,
-                              onTap: () => _showNotImplementedSnackBar(
-                                context,
-                                l10n.commonNotImplementedYet,
-                              ),
+                              detail: l10n.settingsPrivacySubtitle,
+                              url: l10n.settingsPrivacyUrl,
                             ),
                             SettingsTile(
                               key: SettingsPageKeys.dataExportTile,
@@ -290,9 +287,4 @@ class _HouseholdTile extends StatelessWidget {
       onTap: () => context.push(AppRoutes.homeSettingsHousehold),
     );
   }
-}
-
-void _showNotImplementedSnackBar(BuildContext context, String message) {
-  ScaffoldMessenger.of(context)
-      .showAppSnackBar(message, tone: AppSnackBarTone.info);
 }

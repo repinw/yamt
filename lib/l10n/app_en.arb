@@ -3710,7 +3710,11 @@
   },
   "settingsDiaryGoalSetGoalFirst": "Set a goal first",
   "settingsPrivacyTitle": "Privacy",
-  "settingsPrivacySubtitle": "Permissions and data controls",
+  "settingsPrivacySubtitle": "Which data we store and what for",
+  "settingsPrivacyUrl": "https://yamt.de/datenschutz-app/en/",
+  "@settingsPrivacyUrl": {
+    "description": "Address of the app's privacy text in this language, opened in the browser. It is not shown on screen."
+  },
   "settingsHouseholdTitle": "Household",
   "settingsHouseholdSubtitle": "Invite members and manage shared access",
   "settingsAccountTitle": "Account",

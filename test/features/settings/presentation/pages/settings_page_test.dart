@@ -1125,7 +1125,9 @@ void main() {
     expect(find.text('Invite link'), findsOneWidget);
   });
 
-  testWidgets('non-implemented tiles show snackbar', (tester) async {
+  testWidgets('the non-implemented language tile shows a snackbar', (
+    tester,
+  ) async {
     await _pumpSettingsPage(
       tester,
       appVersionOverride: (ref) async => '1.1.0+2',
@@ -1134,11 +1136,6 @@ void main() {
 
     await _scrollToText(tester, 'Language');
     await tester.tap(_settingsTile(SettingsPageKeys.languageTile));
-    await tester.pumpAndSettle();
-    expect(find.text('Not implemented yet'), findsOneWidget);
-
-    await _scrollToText(tester, 'Privacy');
-    await tester.tap(_settingsTile(SettingsPageKeys.privacyTile));
     await tester.pumpAndSettle();
     expect(find.text('Not implemented yet'), findsOneWidget);
 

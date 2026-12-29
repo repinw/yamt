@@ -44,6 +44,9 @@ settings.
   names the sources and licences of our product data. It is at
   `AppRoutes.homeSettingsSources`, opened from the row "Quellen" directly
   above "Über die App". It has no provider. Criteria: `CRITERIA.md`.
+- `presentation/widgets/settings_link_tile.dart` is a row that opens an address
+  in the browser: every row of "Quellen", and the row "Datenschutz", whose
+  address per language is the text `settingsPrivacyUrl`.
 - `presentation/profile_page.dart` is the profile page. It is a pushed page
   with its own app bar, opened from the Home side menu at
   `AppRoutes.homeProfile`. It shows who the user is, the weight (trend
