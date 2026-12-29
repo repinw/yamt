@@ -83,8 +83,8 @@ Future<void> _waitFor(WidgetTester tester, Finder finder) async {
 /// Pumps until the Vorrat page has finished loading. The list shows at once,
 /// then the plans arrive and the list is built anew a moment later (the rows
 /// are gone for a few frames, about 0.4 s on flutter-tester, longer on the
-/// emulator). A row tapped in that gap opens an eat page whose caller is gone
-/// when it closes, so "Kombinieren" would start no selection.
+/// emulator), and a tap in that gap finds no row. A page opened right before
+/// it keeps what it closes with (K169).
 Future<void> _waitForLoadedPage(
   WidgetTester tester,
   ProviderContainer container,
