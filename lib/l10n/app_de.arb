@@ -1462,7 +1462,7 @@
   "caloriesCalculatorHeightInvalid": "Bitte gib eine gültige Größe ein.",
   "caloriesCalculatorAgeLabel": "Alter (Jahre)",
   "caloriesCalculatorAgeEmpty": "Bitte gib dein Alter ein.",
-  "caloriesCalculatorAgeInvalid": "Bitte gib ein gültiges Alter ein.",
+  "caloriesCalculatorAgeInvalid": "Bitte gib ein Alter von {minimum} bis {maximum} Jahren ein.",
   "caloriesCalculatorActivityLevelLabel": "Aktivitätslevel (PAL)",
   "caloriesCalculatorActivityLevelHelp": "Wähle, was zu deinem Alltag passt. Training zählt über die Trainingstage extra.",
   "caloriesCalculatorActivityLevelNoneTitle": "Kaum aktiv",

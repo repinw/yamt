@@ -32,6 +32,7 @@ Widget _buildHarness({
   required FakeCalorieSettingsRepository settingsRepository,
   CalorieGoalSettings initialSettings = const CalorieGoalSettings.empty(),
   FakeCalorieLogRepository? logRepository,
+  String locale = 'en',
 }) {
   final container = ProviderContainer(
     overrides: [
@@ -44,7 +45,7 @@ Widget _buildHarness({
   return UncontrolledProviderScope(
     container: container,
     child: MaterialApp(
-      locale: const Locale('en'),
+      locale: Locale(locale),
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
@@ -708,4 +709,78 @@ void main() {
     );
     expect(find.byKey(CalorieGoalCalculatorSheetKeys.ageField), findsNothing);
   });
+
+  testWidgets('A4: a saved age of 17 still gets a new goal', (tester) async {
+    final repository = FakeCalorieSettingsRepository();
+    addTearDown(repository.dispose);
+    await tester.pumpWidget(
+      _buildHarness(
+        settingsRepository: repository,
+        initialSettings: CalorieGoalSettings.single(
+          dailyKcalGoal: 2136,
+          calculatorProfile: const CalorieCalculatorProfile.defaults().copyWith(
+            ageYears: 17,
+            birthDate: DateTime(2009, 5, 5),
+          ),
+          effectiveDate: DateTime(2026, 4, 10),
+          source: CalorieGoalSource.calculator,
+        ),
+      ),
+    );
+    await _openSheet(tester);
+    await _goToResultsWithDefaults(tester);
+    await _ensureSaveButtonVisible(tester);
+    await tester.tap(find.byKey(CalorieGoalCalculatorSheetKeys.saveButton));
+    await tester.pumpAndSettle();
+
+    final settings = await repository.readSettings();
+    final profile = settings.latestGoalEntry?.calculatorProfile;
+    expect(profile?.ageYears, 17);
+    expect(profile?.birthDate, DateTime(2009, 5, 5));
+  });
+
+  for (final (locale, message) in [
+    ('de', 'Bitte gib ein Alter von 18 bis 100 Jahren ein.'),
+    ('en', 'Please enter an age from 18 to 100.'),
+  ]) {
+    testWidgets('A3: a typed age has to be 18 to 100 ($locale)', (
+      tester,
+    ) async {
+      final repository = FakeCalorieSettingsRepository();
+      addTearDown(repository.dispose);
+      await tester.pumpWidget(
+        _buildHarness(settingsRepository: repository, locale: locale),
+      );
+      await _openSheet(tester);
+
+      final ageField = find.byKey(CalorieGoalCalculatorSheetKeys.ageField);
+      await _tapNext(tester);
+      await tester.enterText(
+        find.byKey(CalorieGoalCalculatorSheetKeys.weightField),
+        '70',
+      );
+      await _tapNext(tester);
+      await tester.enterText(
+        find.byKey(CalorieGoalCalculatorSheetKeys.heightField),
+        '170',
+      );
+      await _tapNext(tester);
+
+      for (final age in ['17', '101']) {
+        await tester.enterText(ageField, age);
+        await tester.pump();
+        expect(find.text(message), findsOneWidget, reason: age);
+        await _tapNext(tester);
+        expect(ageField, findsOneWidget, reason: age);
+      }
+      for (final age in ['18', '100']) {
+        await tester.enterText(ageField, age);
+        await tester.pump();
+        expect(find.text(message), findsNothing, reason: age);
+        await _tapNext(tester);
+        expect(ageField, findsNothing, reason: age);
+        await _tapBack(tester);
+      }
+    });
+  }
 }

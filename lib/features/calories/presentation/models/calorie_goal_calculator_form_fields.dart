@@ -1,3 +1,5 @@
+import 'package:yamt/features/calories/domain/calorie_body_edit.dart';
+
 /// Defines calorie calculator field error.
 enum CalorieCalculatorFieldError {
   /// Empty.
@@ -78,13 +80,13 @@ CalorieCalculatorFieldError? validateCalculatorHeight(String rawValue) {
   return null;
 }
 
-/// Validates an age in years (16 to 100).
+/// Validates an age in years ([minimumBodyAgeYears] to [maximumBodyAgeYears]).
 CalorieCalculatorFieldError? validateCalculatorAge(String rawValue) {
   if (rawValue.trim().isEmpty) {
     return CalorieCalculatorFieldError.empty;
   }
   final val = parsePositiveCalculatorInt(rawValue);
-  if (val == null || val < 16 || val > 100) {
+  if (val == null || val < minimumBodyAgeYears || val > maximumBodyAgeYears) {
     return CalorieCalculatorFieldError.invalid;
   }
   return null;

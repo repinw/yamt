@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_intro_layout_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/features/calories/domain/calorie_body_edit.dart';
 import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/features/calories/presentation/models/calorie_goal_calculator_form_fields.dart';
 import 'package:yamt/features/onboarding/presentation/models/'
@@ -100,7 +101,10 @@ class IntroIdentityPage extends StatelessWidget {
     AppLocalizations l10n,
   ) {
     return switch (error) {
-      CalorieCalculatorFieldError.invalid => l10n.caloriesCalculatorAgeInvalid,
+      CalorieCalculatorFieldError.invalid => l10n.caloriesCalculatorAgeInvalid(
+        minimumBodyAgeYears,
+        maximumBodyAgeYears,
+      ),
       _ => l10n.introBirthDateEmpty,
     };
   }

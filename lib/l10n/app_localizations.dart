@@ -3939,8 +3939,8 @@ abstract class AppLocalizations {
   /// No description provided for @caloriesCalculatorAgeInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Please enter a valid age.'**
-  String get caloriesCalculatorAgeInvalid;
+  /// **'Please enter an age from {minimum} to {maximum}.'**
+  String caloriesCalculatorAgeInvalid(int minimum, int maximum);
 
   /// No description provided for @caloriesCalculatorActivityLevelLabel.
   ///

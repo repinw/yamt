@@ -262,7 +262,7 @@ Generated Riverpod files. They should not be edited manually.
 
 ### Birthday And Age
 
-1. The identity page offers day, month, and year wheels between 16 and 100 years
+1. The identity page offers day, month, and year wheels between 18 and 100 years
    back. Any wheel move emits one complete date; the day is clamped to the days
    of the selected month and the whole date to the age bounds.
 2. `CalorieGoalCalculatorFormController.updateBirthDate` stores the birth date

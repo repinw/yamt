@@ -142,11 +142,7 @@ class _State extends ConsumerState<ProfileBodyEditSheet> {
 
   Future<void> _pickBirthDate() async {
     final today = ref.read(clockProvider)();
-    final latest = DateTime(
-      today.year - minimumBodyAgeYears,
-      today.month,
-      today.day,
-    );
+    final latest = latestBirthDateAt(today);
     final current = _birthDate;
     final picked = await showDatePicker(
       context: context,
