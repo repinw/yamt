@@ -4760,3 +4760,23 @@ ingredient out, as K17 and K18 say; what the field looks like and does is
 not part of this criterion.
 And: a typed amount changes the row's bar and F KH E to that amount.
 Must not: an arrow; the head of the page with a bar (K166).
+
+## The Vorrat stays while nothing changed (2026-12-29)
+
+### K172 – A renewed sign-in keeps the Vorrat as it is
+Source: integration test run 52485723882 on master (42e7360c9): the list was
+gone for a moment after "Kombinieren", because the Vorrat loaded anew. In the
+app a new sign-in token, which Firebase sends by itself, does the same; shown
+by the tests of this criterion. Details: proposal 2026-12-29, user may object.
+Given: the Vorrat shows my foods and meals.
+| What happens                                              | The Vorrat                                   |
+| --------------------------------------------------------- | -------------------------------------------- |
+| my sign-in is renewed in the background                   | stays, nothing loads anew                    |
+| something else in my stored profile changes, not my name or email | stays, nothing loads anew            |
+| I sign out                                                | loads anew, none of my foods is left         |
+| I sign in with another account, also without signing out  | loads anew, shows only what that account sees |
+| I join or leave a household                               | loads anew, shows only that household's foods |
+| my anonymous account becomes a lasting one                | loads anew                                   |
+| my account could not be loaded at first, then it can      | shows my foods                               |
+Must not: the list gives way to the loading view while nothing changed.
+Must not: foods of another account or household shown as loaded.
