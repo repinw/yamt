@@ -1915,6 +1915,7 @@ Changes K1.
 | a stack with "Schritte" in front | starts    | the stack; the menu of "Schritte" |
 Not: a long press opens a tile's own settings sheet (the bug of #1061), the budget card's menu, or the sheet "Wochenbudget" with its modes.
 When I keep the finger down after the hold and move it, the tile moves along (D14).
+Changed 2026-12-29 (GP10): in "Essensliste" holding a row of a food lifts that row; holding a heading, a bar or the image row starts edit mode as before.
 
 #### D5 – Outside edit mode a tile's own taps work as before; no tap opens a settings sheet
 Source: User 2026-12-15/16 (goal: one uniform menu); Prototype only (the tap on the steps card).
@@ -3575,6 +3576,7 @@ Not: a grey placeholder for a planned entry without a picture.
 And (Review 2026-12-20, session decision, user may object): the letter is the capital first letter, as everywhere else in the app ("skyr" → "S").
 And (Review 2026-12-20, session decision, user may object): a planned entry whose picture cannot be shown on this phone (stored on another device, or it failed to load) also shows the plan-colour letter, never a grey placeholder.
 Sharpens M13. Phone only, in part: how pale.
+Changed 2026-12-29 (GP7): no longer pale; the picture is in full colour.
 A drawn icon stands in place of the letter where an entry has one (I1).
 
 #### M49 – After unfolding: one row of air at the bottom, a little air at the top
@@ -3677,6 +3679,7 @@ And: "Alle essen" and "Mahlzeit kopieren" each show under the same conditions as
 And: "Mahlzeit kopieren" does the same as the copy icon in the view "Liste": it copies the meal time's eaten and planned entries (Session decision 2026-12-22, not yet confirmed by the user).
 Not: a row of two icons without words (F5).
 Phone only, in part: whether the opened meal time reads calm.
+Changed 2026-12-29 (GP7): the line "Geplant" shows only where it carries "Alle essen" or the arrow.
 
 #### M57 – Opened in "Balken", planned rows have no dashed frame
 Source: Mock E; Session decision 2026-12-22, not yet confirmed by the user.
@@ -3687,6 +3690,7 @@ And: only where the 48 dp tap area of a check button needs it, the planned rows 
 Changed 2026-12-22, source: phone finding 33 (about 34 against 20 dp under the words, 24 against 4 dp between the rows' images); Session decision 2026-12-22, not yet confirmed by the user.
 And: the dashed frame of planned images in the image row stays (M13, M48).
 And: in the view "Liste" and on the meal page the planned rows keep their look (L16, L17).
+Retired 2026-12-29 (GP7): the opened rows have the dashed frame of "Liste" again and are no longer pale; the gaps of L17 hold.
 
 #### M58 – The meal page's kcal line stands on one baseline
 Source: F7; Session decision 2026-12-22, not yet confirmed by the user.
@@ -3986,6 +3990,7 @@ coordinator 2026-12-24).
 Changed 2026-12-24: the plans without a portion stayed "≈ 324 kcal" with
 "Geschätzt, noch nicht gekocht".
 Within one day the order is Frühstück, Mittagessen, Abendessen, Snack.
+Changed 2026-12-29: then the plans without a meal (GP14).
 
 #### RP4 – Plans on past days are not linked
 Source: proposal 2026-12-23, user may object.
@@ -4912,3 +4917,207 @@ Source: board 2, variant A, user 2026-12-30 ("2a", #1021); English: proposal 202
 Given: a plan of a portion of a cooked meal, and a plan of a bread.
 Then: the cooked meal carries the tag „Vorgekocht“ in the plan colour, the bread carries none.
 Must not: „Meal Prep“, German or English. English: "Pre-cooked".
+
+## Abschnitt „Geplant“, Ziehen und die Einführung (#1061, Lösung 6)
+
+Sources:
+
+- **Issue** = issue #1061, comment "Entschiedene Lösungen zu den
+  Tagebuch-Funden", point 6, with the user's words of 2026-12-29.
+- **Mock D1 … Mock D6** = the pictures of page 6 of the canvas named there.
+  They are not the criteria D1 to D6 of this file.
+- **Proposal 2026-12-29** = decided by the session; the user may object.
+
+Words: a plan **without a meal** is a planned entry that belongs to no meal
+time yet. A plan **with a meal** belongs to one, as every plan did before.
+The **section "Geplant"** is the part of "Essensliste" that shows the plans
+without a meal.
+
+### GP1 – Plans without a meal stand in the section "Geplant" before "Frühstück"
+Source: Issue ("dass alles geplante im tagebuch in einem eigenen reiter vor frühstück steht"); Mock D1; proposal 2026-12-29 for "Liste".
+Given: today holds the plans "Lasagne" (480 kcal, F 20, K 48, E 27) and "Gurkensalat" (141 kcal, F 9, K 12, E 3), both without a meal.
+Then: "Essensliste" starts with the section "Geplant", above "Frühstück":
+| View     | Heading                                                             | Under it                                  |
+| -------- | ------------------------------------------------------------------- | ----------------------------------------- |
+| "Balken" | a calendar sign, "Geplant", at the right F 29, K 60, E 30           | a full bar in the plan colour with "621 kcal", then both rows |
+| "Liste"  | a calendar sign, "Geplant", at the right "621 kcal"                 | both rows                                 |
+And: the rows stand open at once, in full colour, without a dashed frame, each with its check button. A tap on a row opens the page of the plan, as before.
+And: the numbers of the section do not depend on "Nach Plan" (proposal 2026-12-29).
+And: a plan without values ("kcal offen") stands in the section and counts nothing in its numbers (proposal 2026-12-29).
+Not: "Alle essen", "Mahlzeit kopieren", a target, or an arrow in this section (Mock D1).
+
+### GP2 – Nothing open, no section
+Source: Issue; Mock D5.
+| The day holds                                  | Section "Geplant" |
+| ---------------------------------------------- | ----------------- |
+| no plan                                        | not there         |
+| only plans with a meal                         | not there         |
+| one plan without a meal, nothing else          | there, in "Liste" too |
+| its last plan without a meal was moved, eaten or removed | gone    |
+
+### GP3 – A new plan has no meal; I pick only the day
+Source: Issue ("geplantes landet also erstmal in einem unzugeordneten geplant-tagesabschnitt"); Issue, proposals from the mock ("beim Planen wählt man nur den Tag").
+Every way to plan puts the new plan into the section "Geplant" of its day:
+| I plan with                                                         | Was the meal asked before | Now                              |
+| ------------------------------------------------------------------- | ------------------------- | -------------------------------- |
+| "Planen" on the eat page of a Vorrat item, a search result or a cooked meal | taken from the top | the day at the top; no meal      |
+| the arrow beside it, "Für welche Tage?"                             | taken from the top        | the picked days; no meal         |
+| a later day at the top of the eat page or of the quick entry        | taken from the top        | that day; no meal                |
+| "Planen" in the quick entry                                         | taken from the top        | the day at the top; no meal      |
+| "Planen" for a recipe or a Vorlage (recipe page, Kochbuch)          | chips in the sheet        | the picked days; no chips        |
+| several foods collected in the search                               | taken from the top        | the day; no meal                 |
+| "Planen" on the page of an eaten entry                              | the entry's meal          | the day; no meal                 |
+| "Auch planen für" on the page of a plan                             | chips in the sheet        | the picked days; no chips        |
+| "Mahlzeit kopieren"                                                 | the meals of the entries  | the picked days; no meal         |
+And: once the top of a page names a later day, it shows only the day, and its menu offers no meals (proposal 2026-12-29).
+And: changing the day, the amount or the portions of a plan keeps its meal, or keeps it without one (proposal 2026-12-29).
+And: "Rückgängig" after removing or eating a plan brings it back as it was, with or without its meal.
+Changes: inventory K35 (the plan's meal), K161 (no chips any more), cookbook_new P1 (the choice of the meal).
+
+### GP4 – Plans that already have a meal keep it
+Source: task 2026-12-29 ("Pläne, die schon eine Mahlzeit haben, behalten sie").
+Given: a plan for Friday "Abendessen", made with version 3.11.1.
+Then: after the update it stands at "Abendessen" on Friday, not in "Geplant".
+
+### GP5 – Hold a row and drag it to a meal
+Source: Issue ("per drag an drop schiebt man es dann zu einer mahlzeit"); Mock D2, D5.
+Given: outside edit mode, view "Balken" or "Liste".
+When: I hold the row of a food and move the finger.
+Then: a copy of the row follows the finger, and an empty dashed place stays where the row was.
+When: the finger is over a meal time.
+Then: that meal time, its heading, bar and rows, has one frame and says at its lower end what letting go does:
+| I drag                              | Over "Abendessen"                       |
+| ----------------------------------- | --------------------------------------- |
+| a plan, with or without a meal      | "Loslassen: Für Abendessen planen"      |
+| an eaten entry                      | "Loslassen: Zum Abendessen verschieben" |
+| for "Snack", an eaten entry         | "Loslassen: Zum Snack verschieben"      |
+| anything, over its own meal time    | no frame, no words                      |
+When: I let go beside every meal time, or over its own.
+Then: nothing changes.
+And: near the upper or lower edge of the screen the page scrolls while I hold the row (proposal 2026-12-29).
+Phone only: how holding, dragging and the scrolling feel.
+
+### GP6 – Dropped on a meal, a plan belongs to it and stays planned
+Source: Issue ("wenn man geplantes runter schiebt dann soll es nicht direkt gegessen werden sondern man teilt es zunächst nur der mehrlezit zu"); Mock D3.
+Given: "Lasagne" (480 kcal) without a meal; "Abendessen" with the eaten "Apfel" (105 kcal) and a target of 730 kcal; "Nach Plan" on.
+When: I drop "Lasagne" on "Abendessen".
+Then: it is gone from "Geplant" and stands at "Abendessen", still planned: it counts as planned in the bar ("105 / 730", the planned part 480 kcal; M10), in the macro line (M8) and in the image row (M13). Nothing leaves the Vorrat.
+And: a message says "Für Abendessen geplant" with "Rückgängig"; that brings it back to where it was (proposal 2026-12-29).
+And: a plan with a meal moves to another meal the same way.
+Not: a way to drag a plan back into "Geplant" (proposal 2026-12-29).
+
+### GP7 – A planned row in a meal: dashed frame, full colour, the word "Geplant"
+Source: Issue; Mock D3.
+Changes M48 (pale), M56 and M57 (no frame in "Balken"), and the pale row of "Liste".
+Given: "Abendessen" holds the plan "Lasagne".
+Then: its row has a dashed frame in the plan colour, stands in full colour and shows "Geplant" in the plan colour under the macro line, and its check button. This holds in "Liste", opened in "Balken" and on the meal page.
+And: another line such as "Gekocht, im Vorrat" (RP2) or "Reicht nicht" stands under "Geplant" (proposal 2026-12-29).
+And: its small picture in the image row keeps the dashed frame (M13) and is in full colour too (proposal 2026-12-29).
+And: opened in "Balken", the line "Geplant" over the planned rows (M56) shows only where it carries "Alle essen" or the arrow that closes the meal (proposal 2026-12-29, because each row says the word now).
+
+### GP8 – The check in the section "Geplant" asks for the meal
+Source: Issue, proposals from the mock; Mock D1; never guess the meal: task 2026-12-29.
+Given: 19:00, "Gurkensalat" in the section "Geplant" of today.
+When: I tap its check button, or "Wie geplant gegessen" on its page.
+Then: a sheet asks "Zu welcher Mahlzeit?" with "Frühstück", "Mittagessen", "Abendessen" and "Snack"; none is picked.
+| I then                              | Then                                                                 |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| tap "Abendessen"                    | it is eaten at "Abendessen", as a tick there does today (RP5, RP6, K for the Vorrat) |
+| close the sheet                     | nothing changes; the plan stays in "Geplant" and can be ticked again |
+| tap "Rückgängig" after eating       | the entry is gone and the plan is back in "Geplant", without a meal  |
+And: when eating fails, the plan stays in "Geplant", without a meal.
+And: a plan of a cooking with several meals (RP12) asks first for the meal, then how much was taken (proposal 2026-12-29).
+And: a plan with a meal is eaten with one tap, without this question.
+And: before the plan's day has come there is no check button, as before.
+
+### GP9 – Eaten entries change the meal by dragging too
+Source: Issue ("generell sollen artikel per drag and drop die tageszeit wechseln können"); Mock D5.
+Given: "Apfel" (105 kcal) eaten at "Abendessen".
+When: I drop it on "Mittagessen".
+Then: it stands eaten at "Mittagessen" of the same day, with the same time and amount, and both meals count anew. Nothing changes in the Vorrat.
+And: a message says "Zum Mittagessen verschoben" with "Rückgängig" (proposal 2026-12-29).
+And: a merged row ("2", L5) moves with all its entries, and one "Rückgängig" brings all back; a sub row of an opened merged row moves alone (proposal 2026-12-29).
+When: saving fails. Then: the entry stays where it was and a message says so.
+
+### GP10 – Holding a row drags it; holding anything else edits the tiles as before
+Source: Issue, proposals from the mock ("Halten auf einer Zeile zieht, statt die Kacheln zu bearbeiten"); task 2026-12-29 ("auf Überschriften bleibt es wie heute").
+Changes D4 for the tile "Essensliste".
+| I hold, outside edit mode                                    | Then                          |
+| ------------------------------------------------------------ | ----------------------------- |
+| a row: in "Geplant", eaten, or planned in a meal             | the row is lifted (GP5)       |
+| a heading, a bar, an empty meal time, the image row, "Alle essen", "Mahlzeit kopieren" | edit mode starts (D4) |
+| any other tile                                               | edit mode starts (D4)         |
+| a row on the meal page (M20)                                 | nothing: there is no other meal to drop it on |
+In edit mode, holding a row lifts the tile (D13, D14), not the row.
+
+### GP11 – While I drag in "Liste", every meal time shows
+Source: proposal 2026-12-29 ("Liste" hides empty meal times, R5, so there would be no place to drop).
+Given: view "Liste", only "Abendessen" has entries.
+When: I lift a row.
+Then: "Frühstück", "Mittagessen" and "Snack" show too, each as its heading, and take the row. After letting go the empty ones are gone again.
+
+### GP12 – Without dragging: the page of the entry
+Source: task 2026-12-29 ("Wer nicht ziehen kann, braucht einen Weg ohne Ziehen").
+| Entry                 | Way                                                                                       |
+| --------------------- | ----------------------------------------------------------------------------------------- |
+| a plan without a meal | tap the row; the control at the top shows only the day, "Heute"; its menu offers the four meals, none ticked; pick one, "Plan speichern" |
+| a plan with a meal    | the same, its meal ticked, as before                                                      |
+| an eaten entry        | tap the row, "Verschieben" (AM9)                                                          |
+Then: the entry stands at the picked meal, as after a drag (GP6, GP9).
+And: a screen reader offers the meals as actions on the row itself, e.g. "Für Abendessen planen" (proposal 2026-12-29).
+
+### GP13 – Plans without a meal count for the day, in no meal
+Source: Issue ("im Balken der Teil in der Planfarbe wie heute"); B12; proposal 2026-12-29 for the tile "Mahlzeiten".
+Given: today, eaten 105 kcal at "Abendessen", the plans "Lasagne" 480 kcal without a meal and "Skyr" 99 kcal at "Frühstück".
+| Place                                              | "Nach Plan" on          | "Nach Plan" off |
+| -------------------------------------------------- | ----------------------- | --------------- |
+| the day's planned kcal in "Tagesbudget"            | 579                     | –               |
+| "Frühstück": planned part                          | 99                      | none            |
+| "Abendessen": planned part                         | none                    | none            |
+| the tile "Mahlzeiten"                              | Frühstück 99, Abendessen 105 | Abendessen 105 |
+On a coming planned day both plans count in the day's kcal and macros, as before.
+And: open plans of past days (the hint, M27), the calendar dots, "verplant" in the Vorrat and the linked portions of recipes (RP2) count a plan the same, with or without a meal.
+
+### GP14 – One day's order for the portions of a cooking
+Source: RP3; proposal 2026-12-29.
+Changes RP3 ("Within one day the order is …").
+Within one day: Frühstück, Mittagessen, Abendessen, Snack, then the plans without a meal, the one planned first before the others.
+| Plans of "Shakshuka" on Friday, 2 portions cooked                      | Linked                      |
+| ---------------------------------------------------------------------- | --------------------------- |
+| without a meal (made 10:00), Abendessen, Mittagessen                    | Mittagessen, Abendessen     |
+| without a meal (made 10:00), without a meal (made 9:00), Snack          | Snack, the one made at 9:00 |
+And: giving a linked plan a meal keeps its portion.
+
+### GP15 – The first time, a sheet explains the diary
+Source: Issue ("wir brauchen ein leines tutorial wenn man tagebuch das erste mal öffnet"; "fürs erste reicht das tutorial für seite 6"); Mock D6.
+When: I open the diary for the first time and its day has loaded.
+Then: a sheet "So geht dein Tagebuch" shows three rows, each with a sign, and the button "Verstanden":
+| Row                         | Text                                                                 |
+| --------------------------- | -------------------------------------------------------------------- |
+| "Geplantes steht oben"      | "Was du planst, landet zuerst im Abschnitt „Geplant“."               |
+| "Halten und ziehen"         | "So kommt es zu einer Mahlzeit. Das geht auch mit Gegessenem."       |
+| "Gegessen? Haken antippen"  | "Erst dann zählt es als gegessen."                                   |
+| I                                                         | The next time I open the diary |
+| --------------------------------------------------------- | ------------------------------ |
+| tap "Verstanden"                                          | no sheet                       |
+| close it by a tap beside it, back, or dragging it down    | no sheet                       |
+And: who used the app before the update sees it once too, because planning and holding work differently now; it is remembered on the phone (proposal 2026-12-29).
+And: it never stands over another sheet, question or page; it then comes the next time the diary is free (proposal 2026-12-29).
+Not: animations (an idea in #329).
+
+### GP16 – The shopping list names the day of a plan without a meal
+Source: shoppinglist K14; proposal 2026-12-29.
+| The food is missing for                    | Note on the shopping list |
+| ------------------------------------------ | ------------------------- |
+| a plan on Wednesday, "Frühstück"           | "Für Mi · Frühstück"      |
+| a plan on Wednesday, without a meal        | "Für Mi"                  |
+And: on one day the foods for plans without a meal stand before those for "Frühstück".
+
+### GP17 – Older versions of the app read it without a crash
+Source: task 2026-12-29 ("ältere App-Versionen dürfen an einem Plan ohne Mahlzeit nicht abstürzen"); read in version 3.11.1.
+| A phone with 3.11.1 reads                          | It shows                                         |
+| -------------------------------------------------- | ------------------------------------------------ |
+| a plan without a meal                              | the plan at the meal that fits the time it was planned at, as if it was made there |
+| a food on the household's list for such a plan     | the food, without the note                       |
+And: when that phone saves such a plan again (a changed amount, a cooked recipe), the plan keeps that meal from then on. Accepted: nothing is lost, and only a person with two phones on two versions can see it; no minimum version is needed (proposal 2026-12-29).
+And: the Firestore rules stay as they are: they see only the day of a plan, the rest is encrypted.

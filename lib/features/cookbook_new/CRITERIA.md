@@ -3174,6 +3174,7 @@ Deleting a single version is Paket 1's.
 ## Planen aus dem Rezept (#1043)
 
 ### P1 – "Planen" opens the eat page's sheet "Für welche Tage?", with the meal choice
+Changed 2026-12-29 (diary GP3): the sheet no longer offers the meal; the plan stands in the section "Geplant" of its day until I give it a meal in the diary.
 Source: User 2026-12-24 (Planen) ("es gibt bereits einen plan knopf bei
 mahlzeiten mit 14tage auswahl. verwende ihn wieder"): the sheet of the eat
 page, inventory K31, K32, K34, K42, K43; User 2026-12-24 on the meal choice
