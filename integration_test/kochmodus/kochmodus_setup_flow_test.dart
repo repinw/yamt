@@ -23,6 +23,7 @@ import '../../test/features/kochmodus/pick_window_keys.dart';
 import '../../test/features/kochmodus/presentation/kochmodus_cooking_harness.dart';
 import '../../test/features/kochmodus/presentation/kochmodus_page_harness.dart';
 import '../../test/features/recipes/cook_run_fixtures.dart';
+import '../../test/helpers/kcal_bar_handles.dart';
 
 /// "Alles liegt bereit" on "Mise en place" (K32).
 Future<void> _prepReady(
@@ -110,6 +111,11 @@ void main() {
     await harness.idle(tester);
     await tester.tap(find.byKey(KochmodusAmountSheet.applyKey));
     await harness.idle(tester);
+    // The row shows the amount and the kcal of the food taken.
+    expect(
+      ingredientRowText(tester, 'assign-line-0'),
+      startsWith('Hackfleisch | 170 g | '),
+    );
     // The carrots are left out.
     await tester.tap(find.byKey(KochmodusCardAnswers.ignoreKey));
     await harness.idle(tester);

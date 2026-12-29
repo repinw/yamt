@@ -123,8 +123,7 @@ void main() {
     await waitForKeyboardClosed(tester);
     await tester.pumpAndSettle();
     await _showCookbookSwitch(tester);
-    await tester.tap(find.byKey(CookedMealCookbookSwitch.switchKey));
-    await tester.pumpAndSettle();
+    await _tapSteady(tester, find.byKey(CookedMealCookbookSwitch.switchKey));
     await tester.tap(find.byKey(CookedMealSaveBar.saveKey));
     await tester.pumpAndSettle();
 
@@ -150,8 +149,7 @@ void main() {
     await _openCooked(tester, 'combo');
 
     await _showCookbookSwitch(tester);
-    await tester.tap(find.byKey(CookedMealCookbookSwitch.switchKey));
-    await tester.pumpAndSettle();
+    await _tapSteady(tester, find.byKey(CookedMealCookbookSwitch.switchKey));
     await tester.tap(find.byKey(CookedMealSaveBar.saveKey));
     await tester.pumpAndSettle();
 

@@ -180,7 +180,10 @@ void main() {
       await _tap(
         tester,
         find.descendant(
-          of: find.byType(AppIngredientRow),
+          of: find.descendant(
+            of: find.byType(PreparedMealEditPage),
+            matching: find.byType(AppIngredientRow),
+          ),
           matching: find.text('Reis'),
         ),
       );
