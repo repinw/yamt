@@ -3678,8 +3678,6 @@
       }
     }
   },
-  "settingsCustomAllMacrosColored": "Macros always in color",
-  "settingsCustomAllMacrosColoredHint": "Off: only the lowest macro shows its color",
   "settingsCustomColorPaper": "Background",
   "settingsCustomColorCard": "Cards",
   "settingsCustomColorInk": "Text",
@@ -6529,6 +6527,14 @@
       "time": {"type": "String", "example": "9:00 AM"}
     }
   },
+  "diaryBudgetNowWord": "now",
+  "@diaryBudgetNowWord": {
+    "description": "Word over the marker of the kcal bar that shows how much fits by now."
+  },
+  "diaryBudgetGoalWord": "Goal",
+  "@diaryBudgetGoalWord": {
+    "description": "Word over the mark of the daily target on the kcal bar."
+  },
   "diaryBudgetMenuOpen": "Open the daily budget menu",
   "@diaryBudgetMenuOpen": {
     "description": "Screen reader action of the daily budget card that opens its menu, which a long press opens too."
@@ -6546,8 +6552,6 @@
   "@diaryBudgetMenuPaceOffNote": {
     "description": "Always shown under the switch Soll-Strich (pace marker) in the daily budget menu; says what the off state does: the food list shows the list instead of the bars."
   },
-  "diaryBudgetMenuAllMacros": "Macros always in color",
-  "diaryBudgetMenuAllMacrosHint": "Off: only the lowest macro shows its color",
   "@diaryBudgetMenuPaceHint": {
     "description": "Hint below the pace marker switch in the budget card menu."
   },
@@ -6600,9 +6604,9 @@
       }
     }
   },
-  "diaryStepsOfGoal": "{steps} / {goal}",
+  "diaryStepsOfGoal": "{steps} of {goal} steps",
   "@diaryStepsOfGoal": {
-    "description": "The steps of the day and the steps goal on the diary's steps card, e.g. 8,432 / 10,000. steps is the formatted number, which the card shows larger. Keep it short; an icon says these are steps.",
+    "description": "The steps of the day and the steps goal on the diary's steps card, e.g. 8,432 of 10,000 steps. steps is the formatted number, which the card shows larger. Keep it short; it stands beside the bars of the week, in one line at the normal text size.",
     "placeholders": {
       "steps": {
         "type": "String"

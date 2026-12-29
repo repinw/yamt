@@ -11,6 +11,7 @@ import 'package:yamt/core/theme/app_themes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/core/widgets/app_color_picker.dart';
+import 'package:yamt/core/widgets/app_switch_list_tile.dart';
 import 'package:yamt/features/settings/presentation/settings_custom_colors_page.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_custom_colors/settings_custom_base_dialog.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_custom_colors/settings_custom_color_panel.dart';
@@ -70,6 +71,16 @@ AppCustomColors _saved(MemoryAppPreferences preferences) =>
     );
 
 void main() {
+  testWidgets('B17 (diary): the page has no switch "Nährwerte immer bunt"', (
+    tester,
+  ) async {
+    await _pumpPage(tester, physicalSize: const Size(1080, 12000));
+
+    expect(find.byType(SettingsCustomColorsPreview), findsOneWidget);
+    expect(find.byType(AppSwitchListTile), findsNothing);
+    expect(find.textContaining('immer bunt'), findsNothing);
+  });
+
   testWidgets('a picked color shows live across the app, the editor too, '
       'and is saved when taken', (tester) async {
     final preferences = await _pumpPage(tester);
@@ -161,21 +172,8 @@ void main() {
     expect(tester.widget<IconButton>(undo).onPressed, isNull);
   });
 
-  testWidgets('"Makros immer bunt" and reset', (tester) async {
+  testWidgets('reset takes back a picked color', (tester) async {
     final preferences = await _pumpPage(tester);
-
-    final allMacros = find.byKey(SettingsCustomColorsPage.allMacrosKey);
-    await tester.ensureVisible(allMacros);
-    await tester.pumpAndSettle();
-    await tester.tap(allMacros);
-    await tester.pumpAndSettle();
-    expect(preferences.getStringSync('app_all_macros_colored_v1'), '1');
-    expect(
-      MetricAccentColors.of(
-        tester.element(find.byKey(SettingsCustomColorsPreview.previewKey)),
-      ).allMacrosColored,
-      isTrue,
-    );
 
     await tester.tap(
       find.byKey(SettingsCustomColorStrip.swatchKey(AppCustomColor.protein)),
@@ -252,7 +250,9 @@ void main() {
       findsNothing,
     );
     expect(
-      find.byKey(SettingsCustomColorsPage.allMacrosKey).hitTestable(),
+      find
+          .byKey(SettingsCustomColorStrip.swatchKey(AppCustomColor.protein))
+          .hitTestable(),
       findsOneWidget,
     );
   });

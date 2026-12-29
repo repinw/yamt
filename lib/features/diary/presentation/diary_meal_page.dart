@@ -132,6 +132,7 @@ class _MealBody extends StatelessWidget {
           barPlanned: barKcal.planned.round(),
           openPlanned: section.barKcal(withOpenPlans: true).planned.round(),
           target: group.targetKcal?.round(),
+          overIsMiss: group.overIsMiss,
         ),
         DiaryMealMacroTiles(
           protein: total.protein,

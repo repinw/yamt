@@ -11,6 +11,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_group.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_image_row.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_kcal_bar.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_kcal_bar_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_opened.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_unfold_scroll.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -164,6 +165,7 @@ class _DiaryMealBarsState extends State<DiaryMealBars>
                   planned: kcal.planned.round(),
                   target: group.targetKcal?.round(),
                   format: numberFormat.format,
+                  overIsMiss: group.overIsMiss,
                 ),
               ],
             ),

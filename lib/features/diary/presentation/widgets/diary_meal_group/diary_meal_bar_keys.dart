@@ -47,6 +47,10 @@ abstract final class DiaryMealBarKeys {
   static ValueKey<String> barPlannedLabel(MealType meal) =>
       ValueKey<String>('diary-meal-bar-planned-label-${meal.name}');
 
+  /// The label "+N" inside the part above the target.
+  static ValueKey<String> barOverLabel(MealType meal) =>
+      ValueKey<String>('diary-meal-bar-over-label-${meal.name}');
+
   /// The image row with the arrow at its end.
   static ValueKey<String> imageRow(MealType meal) =>
       ValueKey<String>('diary-meal-image-row-${meal.name}');

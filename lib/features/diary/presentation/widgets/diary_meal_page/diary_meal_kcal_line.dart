@@ -6,6 +6,7 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_kcal_bar.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_kcal_bar_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -20,6 +21,7 @@ class DiaryMealKcalLine extends StatelessWidget {
     required this.barPlanned,
     required this.openPlanned,
     required this.target,
+    this.overIsMiss = true,
     super.key,
   });
 
@@ -34,6 +36,9 @@ class DiaryMealKcalLine extends StatelessWidget {
 
   /// The meal's target, or null without one.
   final int? target;
+
+  /// Whether going over the target is a miss, which shows in orange.
+  final bool overIsMiss;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +55,7 @@ class DiaryMealKcalLine extends StatelessWidget {
     final numberText = numberFormat.format(eaten);
     final numberStyle = context.graphitStrongNumberStyle.copyWith(
       fontSize: AppMealView.pageKcalSize,
-      color: isOver ? label.over : colors.onSurface,
+      color: isOver && overIsMiss ? label.over : colors.onSurface,
     );
     final targetText = hasTarget
         ? l10n.diaryMealPageKcalTarget(numberFormat.format(target))
@@ -144,6 +149,7 @@ class DiaryMealKcalLine extends StatelessWidget {
           planned: barPlanned,
           target: hasTarget ? target : null,
           format: numberFormat.format,
+          overIsMiss: overIsMiss,
         ),
         const SizedBox(height: AppSpacing.md),
       ],

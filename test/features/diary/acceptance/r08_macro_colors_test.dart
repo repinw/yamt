@@ -11,7 +11,6 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 Future<ThemeData> _pump(
   WidgetTester tester, {
-  required bool allMacrosColored,
   required Brightness brightness,
 }) async {
   const entry = DiaryMealEntry(
@@ -23,10 +22,9 @@ Future<ThemeData> _pump(
     totalCarbs: 42,
     totalFat: 13,
   );
-  final base = brightness == Brightness.dark
+  final theme = brightness == Brightness.dark
       ? AppTheme.dark()
       : AppTheme.light();
-  final theme = base.withAllMacrosColored(value: allMacrosColored);
   await tester.pumpWidget(
     MaterialApp(
       locale: const Locale('de'),
@@ -80,44 +78,38 @@ List<(String, Color?, bool)> _leaves(WidgetTester tester) {
 
 void main() {
   for (final brightness in Brightness.values) {
-    for (final setting in [true, false]) {
-      testWidgets(
-        'R8 (${brightness.name}): macro numbers are red, blue, yellow with '
-        '"Makros immer bunt" ${setting ? 'on' : 'off'}',
-        (tester) async {
-          final theme = await _pump(
-            tester,
-            allMacrosColored: setting,
-            brightness: brightness,
+    testWidgets(
+      'R8 (${brightness.name}): macro numbers are red, blue, yellow',
+
+      (tester) async {
+        final theme = await _pump(tester, brightness: brightness);
+        final colors = theme.extension<MetricAccentColors>()!;
+        final leaves = _leaves(tester);
+
+        Color? colorOf(String number) {
+          final matches = leaves.where(
+            (leaf) => RegExp('(^|\\D)$number(\\D|\$)').hasMatch(leaf.$1),
           );
-          final colors = theme.extension<MetricAccentColors>()!;
-          final leaves = _leaves(tester);
+          expect(matches, hasLength(1), reason: 'number $number in $leaves');
+          return matches.single.$2;
+        }
 
-          Color? colorOf(String number) {
-            final matches = leaves.where(
-              (leaf) => RegExp('(^|\\D)$number(\\D|\$)').hasMatch(leaf.$1),
+        expect(colorOf('31'), colors.protein, reason: 'protein');
+        expect(colorOf('42'), colors.carbs, reason: 'carbs');
+        expect(colorOf('13'), colors.fat, reason: 'fat');
+        // Only the numbers carry a macro colour; no backgrounds anywhere.
+        final macroColors = {colors.protein, colors.carbs, colors.fat};
+        for (final leaf in leaves) {
+          expect(leaf.$3, isFalse, reason: 'background on "${leaf.$1}"');
+          if (!RegExp('^(31|42|13)').hasMatch(leaf.$1.trim())) {
+            expect(
+              macroColors.contains(leaf.$2),
+              isFalse,
+              reason: 'text "${leaf.$1}" must not be macro-coloured',
             );
-            expect(matches, hasLength(1), reason: 'number $number in $leaves');
-            return matches.single.$2;
           }
-
-          expect(colorOf('31'), colors.protein, reason: 'protein');
-          expect(colorOf('42'), colors.carbs, reason: 'carbs');
-          expect(colorOf('13'), colors.fat, reason: 'fat');
-          // Only the numbers carry a macro colour; no backgrounds anywhere.
-          final macroColors = {colors.protein, colors.carbs, colors.fat};
-          for (final leaf in leaves) {
-            expect(leaf.$3, isFalse, reason: 'background on "${leaf.$1}"');
-            if (!RegExp('^(31|42|13)').hasMatch(leaf.$1.trim())) {
-              expect(
-                macroColors.contains(leaf.$2),
-                isFalse,
-                reason: 'text "${leaf.$1}" must not be macro-coloured',
-              );
-            }
-          }
-        },
-      );
-    }
+        }
+      },
+    );
   }
 }

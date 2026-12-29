@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,7 +6,6 @@ import 'package:yamt/core/constants/app_dashboard_constants.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_balance_metrics.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
@@ -106,7 +106,6 @@ Future<void> _pump(
   String mode, {
   DiaryBudgetCardData? data,
   bool dashboardFails = false,
-  bool allMacrosColored = false,
 }) async {
   await tester.pumpWidget(
     ProviderScope(
@@ -116,7 +115,7 @@ Future<void> _pump(
         diaryBudgetCardDataProvider(_day).overrideWithValue(data),
       ],
       child: MaterialApp(
-        theme: AppTheme.dark().withAllMacrosColored(value: allMacrosColored),
+        theme: AppTheme.dark(),
         locale: const Locale('de'),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -146,6 +145,17 @@ List<Color?> _eatenColors(WidgetTester tester) => [
   ))
     line.eatenColor,
 ];
+
+/// The color of the first words of [span]: a number stands in a span of its
+/// own, beside its unit.
+Color? _firstColor(InlineSpan span) {
+  Color? color;
+  span.visitChildren((child) {
+    color = child.style?.color ?? span.style?.color;
+    return (child as TextSpan).text?.isEmpty ?? true;
+  });
+  return color;
+}
 
 void main() {
   group('kcal tile', () {
@@ -247,7 +257,28 @@ void main() {
   });
 
   group('macros tile colors', () {
-    testWidgets('only the lowest macro is colored', (tester) async {
+    for (final status in [DiaryDayStatus.today, DiaryDayStatus.past]) {
+      testWidgets('B16: every bar has its color on a ${status.name} day', (
+        tester,
+      ) async {
+        await _pump(
+          tester,
+          diaryMacrosTile,
+          DiaryTileSize.s4x2,
+          DiaryTileModes.bars,
+          data: _data(status: status),
+        );
+        final context = tester.element(find.byType(DiaryBudgetLine).first);
+
+        expect(_eatenColors(tester), [
+          for (final kind in DiaryBudgetMacroKind.values.reversed)
+            diaryBudgetMacroColor(context, kind),
+        ]);
+      });
+    }
+
+    testWidgets('B16: names are grey and only the number of the lowest macro '
+        'is colored', (tester) async {
       await _pump(
         tester,
         diaryMacrosTile,
@@ -255,49 +286,33 @@ void main() {
         DiaryTileModes.bars,
         data: _data(),
       );
-      final context = tester.element(find.byType(DiaryBudgetLine).first);
-      final ink = FoodLabelColors.of(context).ink;
-
-      expect(_eatenColors(tester), [
-        diaryBudgetMacroColor(context, DiaryBudgetMacroKind.fat),
-        ink,
-        ink,
-      ]);
-    });
-
-    testWidgets('all are colored when the user wants it', (tester) async {
-      await _pump(
-        tester,
-        diaryMacrosTile,
-        DiaryTileSize.s4x2,
-        DiaryTileModes.bars,
-        data: _data(),
-        allMacrosColored: true,
+      final colors = FoodLabelColors.of(
+        tester.element(find.byType(DiaryBudgetLine).first),
       );
-      final context = tester.element(find.byType(DiaryBudgetLine).first);
-
-      expect(MetricAccentColors.of(context).allMacrosColored, isTrue);
-      expect(_eatenColors(tester), [
-        for (final kind in DiaryBudgetMacroKind.values.reversed)
-          diaryBudgetMacroColor(context, kind),
-      ]);
-    });
-
-    testWidgets('none is colored on a past day, also when all should be', (
-      tester,
-    ) async {
-      await _pump(
-        tester,
-        diaryMacrosTile,
-        DiaryTileSize.s4x2,
-        DiaryTileModes.bars,
-        data: _data(status: DiaryDayStatus.past),
-        allMacrosColored: true,
+      final words = {
+        for (final text in tester.renderObjectList<RenderParagraph>(
+          find.descendant(
+            of: find.byType(Scaffold),
+            matching: find.byType(RichText),
+          ),
+        ))
+          text.text.toPlainText(): _firstColor(text.text),
+      };
+      final names = words.entries.where(
+        (word) => !word.key.contains(RegExp(r'\d')),
       );
-      final context = tester.element(find.byType(DiaryBudgetLine).first);
-      final ink = FoodLabelColors.of(context).ink;
+      final numbers = words.entries.where(
+        (word) => word.key.contains(RegExp(r'\d')),
+      );
 
-      expect(_eatenColors(tester), [ink, ink, ink]);
+      expect(names, hasLength(3), reason: '$words');
+      expect(names.map((word) => word.value).toSet(), {colors.muted});
+      expect(numbers, hasLength(3), reason: '$words');
+      expect(
+        numbers.where((word) => word.value != colors.ink).map((w) => w.key),
+        [startsWith('40')],
+        reason: 'fat has the lowest share of its target: $words',
+      );
     });
 
     testWidgets('none is colored on a pause day', (tester) async {
@@ -307,7 +322,6 @@ void main() {
         DiaryTileSize.s4x2,
         DiaryTileModes.bars,
         data: _data(isPauseDay: true),
-        allMacrosColored: true,
       );
       final context = tester.element(find.byType(DiaryBudgetLine).first);
       final muted = FoodLabelColors.of(context).muted;

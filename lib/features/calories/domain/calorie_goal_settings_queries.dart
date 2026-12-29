@@ -1,9 +1,16 @@
 import 'package:yamt/core/domain/local_day_window.dart';
+import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_history_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 
 /// Goal resolution and querying extension for [CalorieGoalSettings].
 extension CalorieGoalSettingsQueries on CalorieGoalSettings {
+  /// The weight goal that holds on [day], also before the goal counts.
+  CalorieGoalMode weightGoalForDay(DateTime day) =>
+      goalEntryForDay(day)?.calculatorProfile?.goalMode ??
+      calculatorProfile?.goalMode ??
+      CalorieGoalMode.maintain;
+
   /// Earliest counting start day of any user-set goal, if a plan exists.
   DateTime? get firstGoalStartDay {
     DateTime? earliest;

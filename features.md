@@ -136,7 +136,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   per day of the run week, which fill day by day. "Einstellungen" in the
   tile menu opens its menu
   with the "Schrittziel" (minus and plus in steps of 500, or 5.000, 7.500
-  and 10.000 with one tap). With a goal the card names it, a line fills up
+  and 10.000 with one tap). With a goal the card names it ("2.142 von 5.100 Schritten"), a line fills up
   to it, a full slot is the goal, the card shines in gold foil once the day
   reaches it, and a flame shows at twice the goal. After a week whose seven
   days met the goal on average, today's card asks whether the goal goes up
@@ -150,8 +150,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   shopping lists have open items, with the count ("99+" from 100). On another
   day of the diary the Heute button takes its place. Header tool words are
   in normal case. The eaten number of a meal header turns orange when over
-  the target. The macro numbers under each entry always show in the macro
-  colors; "Makros immer bunt" does not change them. They stand in fixed
+  the target, but not with the weight goal "Zunehmen". The macro numbers under each entry always show in the macro
+  colors. They stand in fixed
   columns under each entry, planned rows and opened sub rows too: a grey
   letter (F, K, E) and the whole number in its color, with no "g", a thin line
   between F and K and between K and E. The details page keeps the
@@ -282,18 +282,16 @@ and feature description docs. This is product-facing; architecture rules stay in
   app opens does not come late. Tomorrow's day-start notice is planned
   today with tomorrow's real budget (training day, carryover) and not for
   a pause day.
-  Last in the menu is the switch "Makros
-  immer bunt" (off by default, saved on the device), the same choice as in
-  the Individuell color editor. Over the goal
+  Over the goal
   the number turns orange as "+N" with "kcal drüber", and so does the
   over part of the kcal bar; with the goal "Zunehmen" it stays plain. A
-  macro over its target shows "+N g" in normal text and only the overage
-  part of its line is orange. The big kcal number fills the kcal column, up
+  macro over its target shows "+N g" in orange, as the over part of its line;
+  with "Zunehmen" both stay plain, too. The big kcal number fills the kcal column, up
   to size 56, and shrinks only when it does not fit; the kcal bar is level
   with the Fett bar. The bars and the card move on springs; Reduce Motion
-  keeps them still. On today and later days the macro with the lowest share of its
-  target takes its macro color; with "Makros immer bunt" every macro
-  does. A pause day shows "Pausentag" in grey,
+  keeps them still. Every macro bar has its macro color. On
+  today and later days the number of the macro with the lowest share of its
+  target takes its color, too. A pause day shows "Pausentag" in grey,
   "N kcal gegessen", and "Fürs Lernen ignoriert", with the eaten grams of
   the macros in grey. A practice day before the goal starts, and a day
   after a run ended before the new run starts, can be tracked but do not
@@ -301,7 +299,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   the card's lower edge opens the details (it turns when open; not saved,
   closed after a restart). They show eaten of target per macro, a ledger
   (base, training or normal day, buffer, carryover, eaten, counted plans,
-  and what is left) with the link "Alle Tage" to the budget sheet, and the
+  and what is left) with the link "Alle Tage" to the budget sheet, the words
+  "jetzt" and "Ziel" over the marks of the kcal bar, and the
   day types of the run week, where a tap on a day switches it between
   normal and training, past days included. Pause days show there too, but a
   tap leaves them alone: only the pause button at the top of the card sets
@@ -386,7 +385,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   arrow and "0 / 677". Any other shows a heading with the name, an arrow and
   the fat, carbs and protein of the meal, a thick kcal bar (what was eaten,
   the planned part in the plan colour with "Nach Plan", and "drüber" past the
-  meal's part of the day), and a row of food images. A tap on the image row
+  meal's part of the day, with "+N" in it where it fits), and a row of food images. A tap on the image row
   opens the meal time: the rows take the place of the images, under the
   words "Gegessen" and "Geplant" (with "Alle essen"), and "Mahlzeit kopieren"
   ends them; a tap on "Gegessen" closes it again. A tap on the heading or
@@ -440,7 +439,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   when over. With the carryover, a day with less budget has a dark piece at
   the front of its field and a day with more has a dashed piece at the end;
   today and every coming day show a preview that assumes the days until then
-  hit their budget. A tap does nothing. Without a goal run there is no card.
+  hit their budget. A tap on a day opens it in the diary. Without a goal run there is no card.
 - "<Wochentag> abschließen" exists only with the carryover. On tomorrow's
   card the button names today's weekday and closes today: today then counts
   as a finished day for tomorrow and every later day of the run, in the
@@ -2473,9 +2472,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   shows "Farben bearbeiten" (with "Aufgebaut auf Hell/Dunkel") instead of
   the accent row. The editor shows a small diary day in the own colors
   (the app's snack bar, the budget card, a lunch with a plan, the scan
-  button), a row of swatches (Eiweiß, Kohlenh., Fett, Plan, Akzent, Signal,
-  Hintergrund, Karten, Text, Nebentext, Linien), and the switch "Makros
-  immer bunt" under it. Nothing scrolls: the preview shrinks when room is
+  button) and a row of swatches (Eiweiß, Kohlenh., Fett, Plan, Akzent, Signal,
+  Hintergrund, Karten, Text, Nebentext, Linien). Nothing scrolls: the preview shrinks when room is
   short. A tap on a swatch or on a part of the preview opens a panel for
   that color in place of the swatches, so the preview stays in view: a
   color wheel (hue around, saturation out from the middle), beside it the
@@ -2486,12 +2484,10 @@ and feature description docs. This is product-facing; architecture rules stay in
   first in "Zuletzt"; "Abbrechen", back, or leaving the editor drops it.
   The undo arrow takes back the last saved color or reset, step by step,
   while the editor is open.
-  Signal is the error color (errors, deleting, the over part of budget
-  lines); snack bars stand on the picture tile color, text in the text color,
+  Signal is the error color (errors, deleting); the over part of budget lines
+  keeps its orange; snack bars stand on the picture tile color, text in the text color,
   their button and ring in the accent.
-  "Makros immer bunt" shows every macro of the budget card in its color
-  instead of only the lowest one; it is one choice for every design, off by
-  default, and the reset leaves it alone. The reset icon ("Farben
+  The reset icon ("Farben
   zurücksetzen") asks "Worauf aufbauen?" again and starts the colors over
   as a copy of Hell or Dunkel; cancel keeps them. Picked
   macro colors show as picked, also as text on light paper. The choice is

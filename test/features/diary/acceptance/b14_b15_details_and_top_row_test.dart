@@ -4,6 +4,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_budget_card_constants.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/diary/domain/diary_day_type.dart';
@@ -228,6 +229,25 @@ void main() {
         final button = globalRect(tester, _training);
         expect(button.center.dy, closeTo(left.center.dy, 1));
         expect(eaten.right, lessThanOrEqualTo(button.left + 0.5));
+        final pause = find.byKey(
+          DiaryBudgetCardKeys.dayTypeButton(DiaryDayType.pause),
+        );
+        expect(
+          button.right,
+          lessThanOrEqualTo(globalRect(tester, pause).left + 0.5),
+        );
+        expect(
+          globalRect(
+            tester,
+            find.descendant(of: pause, matching: find.byType(DecoratedBox)),
+          ).right,
+          closeTo(
+            globalRect(tester, find.byKey(DiaryBudgetCardKeys.card)).right -
+                AppBudgetCard.padding,
+            1,
+          ),
+          reason: 'the pause button ends the row at size $scale',
+        );
       }
       expect(wordGone, isTrue);
       expect(shrunk, isTrue);

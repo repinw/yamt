@@ -4466,13 +4466,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsCustomAllMacrosColored => 'Macros always in color';
-
-  @override
-  String get settingsCustomAllMacrosColoredHint =>
-      'Off: only the lowest macro shows its color';
-
-  @override
   String get settingsCustomColorPaper => 'Background';
 
   @override
@@ -8003,6 +7996,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get diaryBudgetNowWord => 'now';
+
+  @override
+  String get diaryBudgetGoalWord => 'Goal';
+
+  @override
   String get diaryBudgetMenuOpen => 'Open the daily budget menu';
 
   @override
@@ -8018,13 +8017,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get diaryBudgetMenuPaceOffNote =>
       'Off: the food list shows the list instead of the bars.';
-
-  @override
-  String get diaryBudgetMenuAllMacros => 'Macros always in color';
-
-  @override
-  String get diaryBudgetMenuAllMacrosHint =>
-      'Off: only the lowest macro shows its color';
 
   @override
   String get diaryBudgetMenuPaceNotice => 'Notify on free kcal';
@@ -8071,7 +8063,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String diaryStepsOfGoal(String steps, String goal) {
-    return '$steps / $goal';
+    return '$steps of $goal steps';
   }
 
   @override

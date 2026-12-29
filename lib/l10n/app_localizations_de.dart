@@ -4512,13 +4512,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get settingsCustomAllMacrosColored => 'Nährwerte immer bunt';
-
-  @override
-  String get settingsCustomAllMacrosColoredHint =>
-      'Aus: nur der niedrigste Nährwert ist farbig';
-
-  @override
   String get settingsCustomColorPaper => 'Hintergrund';
 
   @override
@@ -8073,6 +8066,12 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get diaryBudgetNowWord => 'jetzt';
+
+  @override
+  String get diaryBudgetGoalWord => 'Ziel';
+
+  @override
   String get diaryBudgetMenuOpen => 'Tagesbudget-Menü öffnen';
 
   @override
@@ -8088,13 +8087,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get diaryBudgetMenuPaceOffNote =>
       'Aus: Die Essensliste zeigt die Liste statt der Balken.';
-
-  @override
-  String get diaryBudgetMenuAllMacros => 'Nährwerte immer bunt';
-
-  @override
-  String get diaryBudgetMenuAllMacrosHint =>
-      'Aus: nur der niedrigste Nährwert ist farbig';
 
   @override
   String get diaryBudgetMenuPaceNotice => 'Meldung bei freien kcal';
@@ -8140,7 +8132,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String diaryStepsOfGoal(String steps, String goal) {
-    return '$steps / $goal';
+    return '$steps von $goal Schritten';
   }
 
   @override

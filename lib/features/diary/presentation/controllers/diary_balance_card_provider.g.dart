@@ -316,3 +316,99 @@ final class DiaryWeekBalanceFamily extends $Family
   @override
   String toString() => r'diaryWeekBalanceProvider';
 }
+
+/// Whether going over a target on [day] is a miss, which shows in orange: for
+/// every weight goal but gaining (K22, K23). A day that belongs to no run,
+/// such as a practice day, takes the weight goal from the goal settings.
+
+@ProviderFor(diaryOverIsMiss)
+final diaryOverIsMissProvider = DiaryOverIsMissFamily._();
+
+/// Whether going over a target on [day] is a miss, which shows in orange: for
+/// every weight goal but gaining (K22, K23). A day that belongs to no run,
+/// such as a practice day, takes the weight goal from the goal settings.
+
+final class DiaryOverIsMissProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Whether going over a target on [day] is a miss, which shows in orange: for
+  /// every weight goal but gaining (K22, K23). A day that belongs to no run,
+  /// such as a practice day, takes the weight goal from the goal settings.
+  DiaryOverIsMissProvider._({
+    required DiaryOverIsMissFamily super.from,
+    required DateTime super.argument,
+  }) : super(
+         retry: null,
+         name: r'diaryOverIsMissProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$diaryOverIsMissHash();
+
+  @override
+  String toString() {
+    return r'diaryOverIsMissProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    final argument = this.argument as DateTime;
+    return diaryOverIsMiss(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is DiaryOverIsMissProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$diaryOverIsMissHash() => r'ca806d39970ed8e46c58ee430592f904fe55c14f';
+
+/// Whether going over a target on [day] is a miss, which shows in orange: for
+/// every weight goal but gaining (K22, K23). A day that belongs to no run,
+/// such as a practice day, takes the weight goal from the goal settings.
+
+final class DiaryOverIsMissFamily extends $Family
+    with $FunctionalFamilyOverride<bool, DateTime> {
+  DiaryOverIsMissFamily._()
+    : super(
+        retry: null,
+        name: r'diaryOverIsMissProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Whether going over a target on [day] is a miss, which shows in orange: for
+  /// every weight goal but gaining (K22, K23). A day that belongs to no run,
+  /// such as a practice day, takes the weight goal from the goal settings.
+
+  DiaryOverIsMissProvider call(DateTime day) =>
+      DiaryOverIsMissProvider._(argument: day, from: this);
+
+  @override
+  String toString() => r'diaryOverIsMissProvider';
+}

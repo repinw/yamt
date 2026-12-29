@@ -7,7 +7,6 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_steps_card_constants.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/holo_foil_card.dart';
 import 'package:yamt/features/calories/application/diary_today_provider.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card_fire.dart';
@@ -86,7 +85,6 @@ class DiaryStepsCard extends ConsumerWidget {
 
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
-    final textTheme = Theme.of(context).textTheme;
     final numberFormat = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),
     );
@@ -97,8 +95,6 @@ class DiaryStepsCard extends ConsumerWidget {
     final line = goal == null
         ? l10n.diaryStepsValue(value, steps ?? 0)
         : l10n.diaryStepsOfGoal(value, numberFormat.format(goal));
-    final numberAt = line.indexOf(value);
-    final quiet = textTheme.bodyMedium?.copyWith(color: colors.muted);
     final radius = BorderRadius.circular(AppStepsCard.radius);
     final reached = goal != null && steps != null && steps >= goal;
     // Twice the goal sets the card on fire.
@@ -136,37 +132,11 @@ class DiaryStepsCard extends ConsumerWidget {
                     size: AppStepsCard.icon,
                     color: colors.muted,
                   ),
-                // One line that shrinks as a whole, so large text or a
-                // long goal never cuts it off or pushes the bars out.
                 Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text.rich(
-                      key: valueKey,
-                      TextSpan(
-                        style: quiet,
-                        children: [
-                          TextSpan(text: line.substring(0, numberAt)),
-                          TextSpan(
-                            text: value,
-                            style: context
-                                .graphitRegularNumberOn(textTheme.titleLarge)
-                                ?.copyWith(
-                                  fontSize: AppStepsCard.value,
-                                  color: colors.ink,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                          ),
-                          TextSpan(
-                            text: line.substring(numberAt + value.length),
-                          ),
-                        ],
-                      ),
-                      maxLines: 1,
-                    ),
+                  child: DiaryStepsText(
+                    key: valueKey,
+                    line: line,
+                    value: value,
                   ),
                 ),
                 if (days != null && dayIndex != null)
