@@ -88,11 +88,10 @@ Future<void> _accept(
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: Consumer(
-            builder: (context, ref, _) => TextButton(
+          body: Builder(
+            builder: (context) => TextButton(
               key: _acceptKey,
-              onPressed: () =>
-                  acceptDiaryPlanFlow(context, ref, plan: accepted),
+              onPressed: () => acceptDiaryPlanFlow(context, plan: accepted),
               child: const Text('Annehmen'),
             ),
           ),

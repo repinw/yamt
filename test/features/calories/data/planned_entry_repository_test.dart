@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
@@ -5,7 +7,10 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/domain/calorie_nutrient_details.dart';
 import 'package:yamt/features/calories/domain/planned_recipe_cooking.dart';
+
+import '../../../helpers/offline_phone_firestore.dart';
 
 late UserDataCipher signedIn;
 
@@ -25,6 +30,47 @@ CalorieEntry _plan(String id, {required DateTime loggedAt}) {
     createdAt: loggedAt,
     updatedAt: loggedAt,
   );
+}
+
+/// A plan with everything a plan can carry.
+CalorieEntry _fullPlan(DateTime loggedAt) =>
+    _plan('full', loggedAt: loggedAt).copyWith(
+      brand: 'Kölln',
+      imageAssetId: 'asset-1',
+      sourceInventoryItemId: 'item-1',
+      sourceInventoryAmountToRestore: 150,
+      portionAmount: 40.0,
+      portionLabel: 'Schale',
+      nutrientDetails: const CalorieNutrientDetails(
+        per100Sugar: 1.2,
+        per100Fiber: 10,
+        per100Salt: 0.02,
+      ),
+      bundleSourceTemplateId: 'shakshuka',
+      bundleSourceVersionId: 'scharf',
+      bundleSourcePreparedMealId: 'm1',
+      recipeCooking: const PlannedRecipeCooking(
+        cookingId: 'c1',
+        mealIds: ['m1', 'm2'],
+        portions: 4,
+        totalKcal: 2800,
+      ),
+    );
+
+Object? _encodable(Object? value) =>
+    value is DateTime ? value.toIso8601String() : (value as dynamic).toJson();
+
+/// Plan [id] of [day] as stored, without the time it was last written.
+Future<Map<String, dynamic>> _stored(
+  PlannedEntryRepository repository,
+  String id,
+  DateTime day,
+) async {
+  final plans = await repository.loadPlannedEntriesForDay(day);
+  final json = plans.singleWhere((plan) => plan.id == id).toJson();
+  return (jsonDecode(jsonEncode(json, toEncodable: _encodable))
+        as Map<String, dynamic>)
+    ..removeWhere((key, _) => key.toLowerCase().startsWith('updated'));
 }
 
 void main() {
@@ -178,6 +224,37 @@ void main() {
 
     expect(await repository.loadPlannedEntriesForDay(plan.loggedAt), isEmpty);
   });
+
+  for (final mode in OfflinePhoneMode.values) {
+    test('D1: a plan removed and brought back keeps meal, amount, values, '
+        'stock and recipe (phone ${mode.name})', () async {
+      final phone = OfflinePhoneFirestore();
+      final repository = PlannedEntryRepository(
+        dataCipher: signedIn,
+        firestore: phone,
+      );
+      final day = DateTime(2026, 10, 6, 8);
+      await repository.savePlannedEntry(_plan('other', loggedAt: day));
+      await repository.savePlannedEntry(_fullPlan(day));
+      await pumpEventQueue();
+      final before = await _stored(repository, 'full', day);
+      expect(before.values, containsAll(<Object>['item-1', 150, 'shakshuka']));
+
+      phone.mode = mode;
+      // Neither call waits for the server.
+      await repository.deletePlannedEntry('full');
+      await repository.savePlannedEntry(_fullPlan(day));
+      await pumpEventQueue();
+      if (mode != OfflinePhoneMode.online) {
+        expect(phone.queuedWrites, hasLength(2));
+      }
+      await phone.goOnline();
+      await pumpEventQueue();
+
+      expect(await _stored(repository, 'full', day), before);
+      expect(await repository.loadPlannedEntriesForDay(day), hasLength(2));
+    });
+  }
 
   test('signed out reads nothing and refuses writes', () async {
     const repository = PlannedEntryRepository(

@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/date_utils.dart';
-import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_state.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_controller.dart';
@@ -24,17 +23,6 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
 import 'package:yamt/l10n/app_localizations.dart';
-
-/// Asks whether to remove [plan] from the plan; true when the user said yes.
-Future<bool> askRemoveDiaryPlan(BuildContext context, CalorieEntry plan) {
-  final l10n = AppLocalizations.of(context)!;
-  return askConfirmation(
-    context,
-    title: l10n.diaryPlanRemoveQuestion(plan.name),
-    deed: l10n.diaryPlanRemoveAction,
-    consequence: l10n.diaryPlanRemoveConsequence,
-  );
-}
 
 /// Details of a plan, in the food label look of the entry details.
 ///
@@ -142,16 +130,6 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
             onDeletePortion: controller.deletePortion,
           )
         : null;
-  }
-
-  /// Asks first, then closes the page with the removal.
-  Future<void> askThenRemove(
-    CalorieEntry plan,
-    void Function(DiaryPlanDetailsAction action) pop,
-  ) async {
-    if (await askRemoveDiaryPlan(context, plan) && mounted) {
-      pop(DiaryPlanRemove(plan));
-    }
   }
 
   // A plan moves to today or a later day only.
@@ -287,7 +265,7 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
                 label: l10n.diaryPlanRemoveAction,
                 color: Theme.of(context).colorScheme.error,
                 onPressed: () {
-                  if (!_isMoving) unawaited(askThenRemove(plan, pop));
+                  if (!_isMoving) pop(DiaryPlanRemove(plan));
                 },
               ),
             ],

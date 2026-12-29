@@ -34,6 +34,7 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/food_snack_bar_test_utils.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 import '../../inventory/acceptance/eat_dock_handles.dart';
 import '../support/diary_dashboard_test_support.dart';
@@ -120,6 +121,32 @@ void main() {
     expect(find.text('mode:diary'), findsOneWidget);
     expect(find.text('mealType:${MealType.snack.jsonValue}'), findsOneWidget);
     expect(find.text('loggedDay:2026-09-26'), findsOneWidget);
+  });
+
+  testWidgets('AM9: the message of a planned quick entry shows the food', (
+    tester,
+  ) async {
+    final calorieLog = FakeCalorieLogRepository();
+    addTearDown(calorieLog.dispose);
+    await tester.pumpWidget(
+      _RouteHarness(
+        source: DiaryQuickEatSource.quickEntry,
+        selectedDay: addLocalDays(quickEntryNow, 1),
+        overrides: quickEntryOverrides(calorieLog),
+      ),
+    );
+
+    await tester.tap(find.byKey(_openFlowButtonKey));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(DiaryQuickEntryLabel.valueKey(DiaryQuickEntryValue.kcal)),
+      '300',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(DiaryQuickEntryPage.confirmKey));
+    await tester.pumpAndSettle();
+
+    expectFoodSnackBar(tester, 'Planned for the day', 'Quick entry');
   });
 
   testWidgets('a logged quick entry can be undone from the diary', (

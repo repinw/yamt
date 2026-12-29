@@ -2425,7 +2425,7 @@ Sources and their short names:
 | Site                                                  | Feature file       | Criterion | Safe button (Decision Dialog) |
 | ----------------------------------------------------- | ------------------ | --------- | ----------------------------- |
 | Kochbuch: "Entfernen" (long press, recipe page)       | cookbook_new       | D1        | "Behalten"                    |
-| Tagebuch: "Aus Plan entfernen"                        | diary              | D1        | "Behalten"                    |
+| Tagebuch: "Aus Plan entfernen" (no question since 2026-12-29, user) | diary | D1 | none, "Rückgängig" |
 | Tagebuch: "Eintrag entfernen"                         | diary              | D2        | "Behalten"                    |
 | Tagebuch: tiles "Zurücksetzen"                        | diary              | D3        | "Behalten"                    |
 | Tagebuch: meal shares and times "Zurücksetzen"        | diary              | D4        | "Behalten"                    |
@@ -2596,7 +2596,7 @@ inventory K76.
   product editor (product_search_hub K7) asks wherever it opens, also from
   a receipt line.
 - E25 (RA2) Leaving the question keeps the page or sheet where the deed was
-  tapped open as it was (recipe page, plan details, entry details, meal
+  tapped open as it was (recipe page, entry details, meal
   page, "Gewicht bearbeiten", the shopping details sheet), its input kept:
   "nothing happens" means the user is back where they were. Since
   2026-12-19 this holds for the safe button, the scrim and back (C9).
@@ -2620,8 +2620,8 @@ inventory K76.
   bring it back (caller brief 2026-12-17), so the sentence must say it
   first.
 - E33 (diary D1) "Aus Plan entfernen" on the error snackbar of a failed
-  eat (its meal is gone) asks too: it is the same deed as on the details
-  page.
+  eat (its meal is gone) does the same as on the details page: since
+  2026-12-29 (user) neither asks.
 
 ## Rückfrage vor Datenverlust (Issue: #1091)
 
@@ -2651,24 +2651,32 @@ Sources:
   and the session decisions E21–E33 in the section „Rückfrage vor
   Datenverlust (gemeinsame Regel)“ above; the user may object. Titles and sentences are proposals (E30, E31).
 
-#### D1 – "Aus Plan entfernen" asks first
-Source: Decision A; Funde (#1061); proposal 2026-12-17 for title and
-sentence (E30), for the page below (E25), and for the snackbar way in
-(E33). Changed 2026-12-19: Decision Dialog (confirm dialog, safe button
-"Behalten").
+#### D1 – "Aus Plan entfernen" removes at once, with undo
+Source: User 2026-12-29 ("plan entfernen soll nicht nochmal fragen. dafür
+gibt es ja die rückgängi funktion"). It replaces, for plans only, the
+question of Decision A (2026-12-17), as an exception to RA1 and RA2. The message with name and picture: user
+2026-12-29, AM9; its wording: session decision 2026-12-29, user may object.
 Given: "Haferflocken" is planned for tomorrow's Frühstück.
-| Way in                                                                                   | Dialog title                            | Deed button           | Sentence                               | Safe button |
-| ---------------------------------------------------------------------------------------- | --------------------------------------- | --------------------- | -------------------------------------- | ----------- |
-| I open the plan's details and tap "Aus Plan entfernen"                                    | "Haferflocken aus dem Plan entfernen?"  | "Aus Plan entfernen"  | "Wir löschen den geplanten Eintrag."   | "Behalten"  |
-| eating the plan failed because its meal is gone, and I tap "Aus Plan entfernen" on that error snackbar | "Haferflocken aus dem Plan entfernen?" | "Aus Plan entfernen" | "Wir löschen den geplanten Eintrag." | "Behalten"  |
+| Way in                                                                                   |
+| ---------------------------------------------------------------------------------------- |
+| I open the plan's details and tap "Aus Plan entfernen"                                    |
+| eating the plan failed because its meal is gone, and I tap "Aus Plan entfernen" on that error snackbar |
 
-Then, on the question:
-| What I do on the question          | Expected                                                                 |
-| ---------------------------------- | ------------------------------------------------------------------------ |
-| tap "Aus Plan entfernen"           | the plan is gone; "Plan gelöscht" with "Rückgängig" shows, as today       |
-| tap "Behalten", the scrim, or back | the plan stays; from the details, the details page stays open as it was |
-Must not: the plan is gone before the deed button is tapped; an X; a
-button "OK", "Ja" or "Abbrechen".
+Then: no question comes. The plan is gone, the details page closes, and
+"Haferflocken aus dem Plan entfernt" shows with the picture, icon or initial
+of the food and "Rückgängig".
+When: I tap "Rückgängig".
+Then: the plan is back as it was: day, meal, amount, all nutrients, the
+linked Vorrat item and its stock amount, recipe and cooking. This works
+without a connection too; the change reaches the server later.
+And: when I remove two plans right after each other, "Rückgängig" brings
+the last one back, and no other plan changes.
+And: a long name shows in full, also at large text, and "Rückgängig" stays
+in reach.
+An eaten entry keeps its question (D2 and the rules for its stock).
+Must not: a question; a check mark in place of the food's picture.
+Retired: the question "Haferflocken aus dem Plan entfernen?" with "Behalten"
+(Decision A and Decision Dialog, until 2026-12-29).
 
 #### D2 – "Eintrag entfernen" never deletes without a question
 Source: Decision A; session 2026-12-17 (E21: the stock question stays as
@@ -3143,7 +3151,7 @@ Retired 2026-12-22: opened, the rows replace the image row, so there is no pale 
 #### M16 – The opened entries behave like the rows of the view "Liste"
 Source: Session decision 2026-12-19, not yet confirmed by the user (End state 2026-12-19, 2.15).
 Given: view "Balken", "Abendessen" open, with an eaten entry, a merged row, a several-food entry and a planned entry.
-Then: the opened rows look and behave like the rows of "Abendessen" in the view "Liste": macro line (L1–L4, L9), badge and arrow (L5, L10, L11), a tap opens a merged row (L7), planned rows with their check button (L16); a tap and a swipe on a row do what they do in "Liste". Removing an entry or a plan from there asks first as in D1 and D2 of the section "Rückfrage vor Datenverlust (Issue: #1091)"; the same holds for the rows on the meal page (M20).
+Then: the opened rows look and behave like the rows of "Abendessen" in the view "Liste": macro line (L1–L4, L9), badge and arrow (L5, L10, L11), a tap opens a merged row (L7), planned rows with their check button (L16); a tap and a swipe on a row do what they do in "Liste". Removing an entry from there asks first as in D2, and a plan goes at once as in D1 (since 2026-12-29), of the section "Rückfrage vor Datenverlust (Issue: #1091)"; the same holds for the rows on the meal page (M20).
 And: planned rows opened in "Balken" have no dashed frame (M57); the view "Liste" keeps it (L17).
 And: the actions of the meal time (copying it; eating all its planned entries) stand where M56 puts them, with words.
 Changed 2026-12-22: before, planned rows kept their dashed frame and the place of the actions was the builder's choice. Source: User 2026-12-22, mock E ("e gefällt mir."); F5.
@@ -4469,10 +4477,15 @@ where the entry went; wording session decision, user may object):
 
 | I pick                      | Text beside the close button | Message                          |
 | --------------------------- | ---------------------------- | -------------------------------- |
-| "Frühstück"                 | "Heute" above "Frühstück"    | "Zum Frühstück verschoben"       |
-| "Anderer Tag…", 10 December | "10. Dez." above "Snack"     | "Auf den 10. Dez. verschoben"    |
-| from there back to today    | "Heute" above "Snack"        | "Auf heute verschoben"           |
+| "Frühstück"                 | "Heute" above "Frühstück"    | "Banane zum Frühstück verschoben" |
+| "Anderer Tag…", 10 December | "10. Dez." above "Snack"     | "Banane auf den 10. Dez. verschoben" |
+| from there back to today    | "Heute" above "Snack"        | "Banane auf heute verschoben"    |
 
+And: the message shows the picture, icon or initial of the food in its ring,
+not a check mark, as core/widgets SB3 says for one food; so do the messages
+of this page after a changed amount and after "Planen", with the name of the
+food below the words, and so does the message of a planned quick entry (user 2026-12-29:
+"warum wird in der snackbar ein haken angzeigt statt des produktnamens").
 And: the open choice lies below the button, so the day, the meal and the
 button stay in sight. The calendar of "Anderer Tag…" is titled "Verschieben
 auf", the one of "Planen" "Planen für" (phone test findings 2026-12-29:
@@ -4521,14 +4534,18 @@ the plan back, on the page too:
 
 | I pick                      | Text beside the close button  | Message                       | Main button                             |
 | --------------------------- | ----------------------------- | ----------------------------- | --------------------------------------- |
-| "Abendessen"                | "13. Dez." above "Abendessen" | "Zum Abendessen verschoben"   | "Wie geplant gegessen", locked          |
-| "Anderer Tag…", 15 December | "15. Dez." above "Frühstück"  | "Auf den 15. Dez. verschoben" | locked, above it "Geht erst am 15. Dez." |
-| "Anderer Tag…", 12 December | "Heute" above "Frühstück"     | "Auf heute verschoben"        | "Wie geplant gegessen", can be tapped   |
+| "Abendessen"                | "13. Dez." above "Abendessen" | "Haferflocken zum Abendessen verschoben" | "Wie geplant gegessen", locked          |
+| "Anderer Tag…", 15 December | "15. Dez." above "Frühstück"  | "Haferflocken auf den 15. Dez. verschoben" | locked, above it "Geht erst am 15. Dez." |
+| "Anderer Tag…", 12 December | "Heute" above "Frühstück"     | "Haferflocken auf heute verschoben" | "Wie geplant gegessen", can be tapped   |
 
 And: what I do on the page after a move counts for the moved plan: moved to
 Abendessen and to today, "Wie geplant gegessen" logs it at Abendessen today.
 And: a typed amount stays typed and unsaved while the plan moves; the main
 button still reads "Plan speichern", and saving keeps the new place.
+And: the message shows the picture, icon or initial of the food in its ring
+(AM9); so do the message after removing the plan (D1), and "Plan geändert"
+and "An 1 weiteren Tag geplant" with the name of the food below the words.
+A copied meal of several foods keeps the check mark.
 And: when the move cannot be saved, "Plan konnte nicht geändert werden"
 shows and the page shows the old day and meal again.
 And: the calendar of "Anderer Tag…" is titled "Verschieben auf", and the

@@ -197,13 +197,7 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
         context,
         previous: move.previous,
         updated: move.updated,
-        message: diaryMoveMessage(
-          context,
-          previousLoggedAt: move.previous.loggedAt,
-          loggedAt: move.updated.loggedAt,
-          mealType: move.updated.mealType,
-          today: state.today,
-        ),
+        message: diaryMoveMessage(context, move: move, today: state.today),
         onUndone: _reloadAfterUndo(),
       );
       if (!saved && mounted) {
