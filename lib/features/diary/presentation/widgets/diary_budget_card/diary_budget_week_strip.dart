@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
@@ -66,63 +67,57 @@ class DiaryBudgetWeekStrip extends ConsumerWidget {
       color: colors.muted,
     );
 
-    return DecoratedBox(
+    return Padding(
       key: DiaryBudgetCardKeys.weekStrip,
-      decoration: BoxDecoration(
-        color: colors.paper,
-        borderRadius: BorderRadius.circular(AppBudgetCard.boxRadius),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.md),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: AppSpacing.xs,
-          children: [
-            Row(
-              children: [
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      // The days' 48 high tap areas leave the gap under the title.
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.diaryBudgetWeekTitle,
+                  style: small?.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
+              Text(
+                l10n.diaryBudgetTrainingDayCount(trainingDays),
+                style: small,
+              ),
+            ],
+          ),
+          Row(
+            spacing: AppBudgetCard.weekDayGap,
+            children: [
+              for (var i = 0; i < days.length; i++)
                 Expanded(
-                  child: Text(
-                    l10n.diaryBudgetWeekTitle,
-                    style: small?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                ),
-                Text(
-                  l10n.diaryBudgetTrainingDayCount(trainingDays),
-                  style: small,
-                ),
-              ],
-            ),
-            Row(
-              spacing: AppBudgetCard.weekDayGap,
-              children: [
-                for (var i = 0; i < days.length; i++)
-                  Expanded(
-                    child: _WeekDay(
-                      key: DiaryBudgetCardKeys.weekDay(i),
-                      day: days[i],
-                      type: types[i],
-                      isSelected: isSameLocalDay(days[i], selectedDay),
-                      isFuture: days[i].isAfter(normalizeLocalDay(today)),
-                      onTap: switch (_toggled(types[i])) {
-                        final type? => () => unawaited(
-                          selectDiaryDayTypeFlow(
-                            context,
-                            ref,
-                            day: days[i],
-                            type: type,
-                          ),
+                  child: _WeekDay(
+                    key: DiaryBudgetCardKeys.weekDay(i),
+                    day: days[i],
+                    type: types[i],
+                    isSelected: isSameLocalDay(days[i], selectedDay),
+                    isFuture: days[i].isAfter(normalizeLocalDay(today)),
+                    onTap: switch (_toggled(types[i])) {
+                      final type? => () => unawaited(
+                        selectDiaryDayTypeFlow(
+                          context,
+                          ref,
+                          day: days[i],
+                          type: type,
                         ),
-                        null => null,
-                      },
-                    ),
+                      ),
+                      null => null,
+                    },
                   ),
-                // Keeps the width of a day, so a short run does not stretch.
-                for (var i = days.length; i < calorieGoalRunLengthDays; i++)
-                  const Spacer(),
-              ],
-            ),
-          ],
-        ),
+                ),
+              // Keeps the width of a day, so a short run does not stretch.
+              for (var i = days.length; i < calorieGoalRunLengthDays; i++)
+                const Spacer(),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -161,60 +156,63 @@ class _WeekDay extends StatelessWidget {
     // German short weekdays end with a dot, which the strip leaves out.
     final weekday = DateFormat.E(locale).format(day).replaceAll('.', '');
     final isTraining = type == DiaryDayType.training;
-    final foreground = isTraining && !isFuture ? colors.tile : colors.muted;
+    final filled = isTraining && !isFuture;
+    final foreground = filled
+        ? colors.tile
+        : isTraining || isSelected
+        ? colors.ink
+        : colors.muted;
+
+    final accent = colors.accentText;
+    final dark = isTraining ? colors.ink : null;
+    Widget face = Center(
+      child: type == DiaryDayType.pause
+          ? Icon(
+              diaryBudgetDayTypeIcon(type),
+              size: AppBudgetCard.dayIcon,
+              color: foreground,
+            )
+          : Padding(
+              padding: const EdgeInsets.all(AppSpacing.xxs),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  weekday,
+                  style: Theme.of(context).textTheme.labelSmall
+                      ?.copyWith(fontFamily: AppFonts.geist, color: foreground),
+                ),
+              ),
+            ),
+    );
+    if (isSelected && dark != null && !filled) {
+      // The dark outline of a coming training day, inside the accent ring.
+      face = _Circle(ring: dark, child: face);
+    }
 
     final ink = AppInkWell(
       onTap: onTap,
-      customBorder: const StadiumBorder(),
+      customBorder: const CircleBorder(),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
-        child: Column(
-          spacing: AppSpacing.xxs,
-          children: [
-            Text(
-              weekday,
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                fontFamily: AppFonts.geist,
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-                color: isSelected ? colors.ink : colors.muted,
+        child: Center(
+          heightFactor: 1,
+          // Grows with the text as far as the days fit side by side.
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxWidth: math.max(
+                AppBudgetCard.weekDay,
+                MediaQuery.textScalerOf(context).scale(AppBudgetCard.weekDay),
               ),
             ),
-            DecoratedBox(
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isFuture
-                    ? Colors.transparent
-                    : isTraining
-                    ? colors.ink
-                    : colors.track,
-                border: isFuture
-                    ? Border.all(
-                        color: isTraining ? colors.ink : colors.muted,
-                        width: AppBudgetCard.chipOutline,
-                      )
-                    : null,
-              ),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: isSelected
-                      ? Border.all(
-                          color: colors.accentText,
-                          width: AppBudgetCard.weekSelectedRing,
-                        )
-                      : null,
-                ),
-                child: SizedBox.square(
-                  dimension: AppBudgetCard.dayButton,
-                  child: Icon(
-                    diaryBudgetDayTypeIcon(type),
-                    size: AppBudgetCard.dayIcon,
-                    color: isFuture && isTraining ? colors.ink : foreground,
-                  ),
-                ),
+            child: AspectRatio(
+              aspectRatio: 1,
+              child: _Circle(
+                fill: filled ? colors.ink : null,
+                ring: isSelected ? accent : dark ?? colors.rule,
+                child: face,
               ),
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -233,6 +231,31 @@ class _WeekDay extends StatelessWidget {
       excludeSemantics: true,
       // A day that cannot be switched does not give.
       child: onTap == null ? ink : DiaryBudgetPressScale(child: ink),
+    );
+  }
+}
+
+/// A round day with its [ring] and, for a training day until today, its
+/// [fill].
+class _Circle extends StatelessWidget {
+  const new({required this.ring, required this.child, this.fill});
+
+  final Color ring;
+  final Color? fill;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: fill,
+        border: Border.all(color: ring, width: AppBudgetCard.weekDayRing),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(AppBudgetCard.weekDayRing),
+        child: child,
+      ),
     );
   }
 }

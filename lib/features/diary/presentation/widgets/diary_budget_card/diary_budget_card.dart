@@ -6,20 +6,21 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_budget_card_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/app_spring_curve.dart';
 import 'package:yamt/core/widgets/holo_foil_card.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_holo_preview_controller.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_after_plan_button.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_menu.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_details_button.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_end_bleed.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_fade_in.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_kcal_column.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_last_row.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_ledger.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_macro_column.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_not_counting_note.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_previous_day_button.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_toggle_row.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_week_strip.dart';
@@ -27,8 +28,9 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The diary's daily budget: the kcal left next to the macros, the toggles
 /// for the view and the day type, and with details the ledger and the day
-/// types of the run week. The last row holds "Nach Plan" and "Details". Its
-/// menu opens from the tile menu of the dashboard.
+/// types of the run week. "Nach Plan" stands above the kcal left, and a round
+/// arrow on the lower edge opens the details. The card's menu opens from the
+/// tile menu of the dashboard.
 class DiaryBudgetCard extends StatelessWidget {
   /// Creates the card.
   const new({
@@ -76,7 +78,7 @@ class DiaryBudgetCard extends StatelessWidget {
           final gold =
               data.hitsTarget || ref.watch(diaryHoloPreviewControllerProvider);
           final card = background || gold;
-          return HoloFoilCard(
+          final body = HoloFoilCard(
             enabled: gold,
             borderRadius: BorderRadius.circular(AppRadius.xl),
             surface: colors.card,
@@ -94,6 +96,15 @@ class DiaryBudgetCard extends StatelessWidget {
                 child: card ? child : DiaryBudgetEndBleed(child: child!),
               ),
             ),
+          );
+          // Beside the foil, which clips what reaches past the card's edge.
+          return Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.bottomCenter,
+            children: [
+              SizedBox(width: double.infinity, child: body),
+              const DiaryBudgetDetailsButton(),
+            ],
           );
         },
         // The toggle row's last tap area reaches into the end padding.
@@ -120,13 +131,6 @@ class DiaryBudgetCard extends StatelessWidget {
                   today: today,
                 ),
               ),
-            ),
-            // The row's 48 high tap areas leave the gap above it.
-            Padding(
-              padding: const EdgeInsetsDirectional.only(
-                end: AppBudgetCard.dayTypeHitOverhang,
-              ),
-              child: DiaryBudgetLastRow(showAfterPlan: data.offersPlans),
             ),
           ],
         ),
@@ -175,8 +179,15 @@ class _Body extends StatelessWidget {
     );
     final weekStart = data.runWeekStart;
     final notCounting = data.notCounting;
+    final showsPreviousDay = data.canClosePreviousDay && !data.isPauseDay;
+    final kcal = DiaryBudgetKcalColumn(
+      data: data,
+      showDetails: showDetails,
+      showEaten: showEaten,
+      numberFormat: numberFormat,
+    );
 
-    return Column(
+    final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppBudgetCard.sectionGap,
@@ -193,12 +204,9 @@ class _Body extends StatelessWidget {
                 padding: EdgeInsetsDirectional.only(
                   top: diaryBudgetMacroNameInset(context),
                 ),
-                child: DiaryBudgetKcalColumn(
-                  data: data,
-                  showDetails: showDetails,
-                  showEaten: showEaten,
-                  numberFormat: numberFormat,
-                ),
+                child: data.offersPlans
+                    ? DiaryBudgetBelowAfterPlan(child: kcal)
+                    : kcal,
               ),
             ),
             Expanded(
@@ -212,84 +220,45 @@ class _Body extends StatelessWidget {
             ),
           ],
         ),
-        if (data.canClosePreviousDay && !data.isPauseDay)
+        if (showsPreviousDay)
           DiaryBudgetPreviousDayButton(
             day: data.day,
             isClosed: data.isPreviousDayClosed,
           ),
-        if (showDetails) ...[
-          DiaryBudgetFadeIn(
-            order: 1,
-            child: DiaryBudgetLedger(data: data, numberFormat: numberFormat),
-          ),
-          if (weekStart != null)
-            DiaryBudgetFadeIn(
-              order: 2,
-              child: DiaryBudgetWeekStrip(
-                weekStart: weekStart,
-                dayCount: data.runWeekDayCount,
-                selectedDay: data.day,
-                today: today,
-              ),
-            ),
-        ],
-        if (notCounting != null) _NotCountingNote(notCounting),
-      ],
-    );
-  }
-}
-
-/// Note of a practice day or a day after the run ended: tracking works, but
-/// the day counts only from the start date.
-class _NotCountingNote extends StatelessWidget {
-  const new(this.notCounting);
-
-  final DiaryBudgetNotCounting notCounting;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final colors = FoodLabelColors.of(context);
-    final date = DateFormat.MEd(Localizations.localeOf(context).toLanguageTag())
-        .format(notCounting.startDate);
-
-    return DecoratedBox(
-      key: DiaryBudgetCardKeys.notCountingNote,
-      decoration: BoxDecoration(
-        color: colors.paper,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.xs,
-        ),
-        child: Row(
-          spacing: AppSpacing.xs,
-          children: [
-            Icon(
-              Icons.spa_rounded,
-              size: AppBudgetCard.chipIcon,
-              color: colors.accentText,
-            ),
-            Expanded(
-              child: Text(
-                switch (notCounting) {
-                  DiaryBudgetPracticeDay() => l10n.burnWeekPracticeDayBadge(
-                    date,
-                  ),
-                  DiaryBudgetRunEnded() => l10n.diaryBudgetRunEndedNotice(date),
-                },
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                  fontFamily: AppFonts.geist,
-                  fontWeight: FontWeight.w600,
-                  color: colors.accentText,
+        if (showDetails)
+          // The 48 high link "Alle Tage" leaves the gap between the two.
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              DiaryBudgetFadeIn(
+                order: 1,
+                child: DiaryBudgetLedger(
+                  data: data,
+                  numberFormat: numberFormat,
                 ),
               ),
-            ),
-          ],
-        ),
+              if (weekStart != null)
+                DiaryBudgetFadeIn(
+                  order: 2,
+                  child: DiaryBudgetWeekStrip(
+                    weekStart: weekStart,
+                    dayCount: data.runWeekDayCount,
+                    selectedDay: data.day,
+                    today: today,
+                  ),
+                ),
+            ],
+          ),
+        if (notCounting != null) DiaryBudgetNotCountingNote(notCounting),
+      ],
+    );
+    return Padding(
+      padding: EdgeInsets.only(
+        bottom: showDetails || showsPreviousDay || notCounting != null
+            ? AppBudgetCard.openBottomRoom
+            : AppBudgetCard.closedBottomRoom,
       ),
+      child: content,
     );
   }
 }

@@ -31,10 +31,11 @@ class DiaryBudgetToggleRow extends ConsumerWidget {
     final status = ref.watch(diaryDayTypeStatusProvider(day));
     final showEaten = ref.watch(diaryBudgetEatenViewControllerProvider);
 
-    final buttons = status == null
+    Widget? buttonsWith({required bool word}) => status == null
         ? null
         : DiaryBudgetDayTypeButtons(
             selected: status.type,
+            showWord: word,
             onSelect: (type) => unawaited(
               selectDiaryDayTypeFlow(context, ref, day: day, type: type),
             ),
@@ -42,26 +43,40 @@ class DiaryBudgetToggleRow extends ConsumerWidget {
     if (!showViewSwitch) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.end,
-        children: [?buttons],
+        children: [?buttonsWith(word: true)],
       );
     }
-    // With large text the buttons wrap below the switch instead of
-    // pushing it out of the card.
-    return Wrap(
-      alignment: WrapAlignment.spaceBetween,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      children: [
-        DiaryBudgetViewSwitch(
-          showEaten: showEaten,
-          onSelect: (eaten) {
-            final view = ref.read(
-              diaryBudgetEatenViewControllerProvider.notifier,
-            );
-            eaten ? view.showEaten() : view.showLeft();
-          },
-        ),
-        ?buttons,
-      ],
+    // One line at every text size: when it gets narrow, first the word on
+    // the pressed button goes, then the switch shrinks its names.
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final word =
+            diaryBudgetViewSwitchWidth(context) +
+                AppBudgetCard.toggleRowSlack +
+                (status == null
+                    ? 0
+                    : diaryBudgetDayTypeButtonsWidth(context, status.type)) <=
+            constraints.maxWidth;
+        return Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: DiaryBudgetViewSwitch(
+                  showEaten: showEaten,
+                  onSelect: (eaten) {
+                    final view = ref.read(
+                      diaryBudgetEatenViewControllerProvider.notifier,
+                    );
+                    eaten ? view.showEaten() : view.showLeft();
+                  },
+                ),
+              ),
+            ),
+            ?buttonsWith(word: word),
+          ],
+        );
+      },
     );
   }
 }

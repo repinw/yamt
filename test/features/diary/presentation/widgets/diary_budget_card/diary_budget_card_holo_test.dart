@@ -14,6 +14,7 @@ import 'package:yamt/features/diary/presentation/controllers/diary_holo_preview_
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_macro_column.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../../../helpers/fake_accelerometer.dart';
@@ -182,11 +183,11 @@ void main() {
     await _pump(tester, _data(eatenKcal: 1000), background: false);
 
     final card = tester.getRect(find.byKey(DiaryBudgetCardKeys.card));
-    final lastRow = tester.getRect(find.byKey(DiaryBudgetCardKeys.lastRow));
+    final macros = tester.getRect(find.byType(DiaryBudgetMacroColumn));
     expect(
-      lastRow.right,
+      macros.right,
       closeTo(card.right, 1),
-      reason: "the last row reaches the tile's right edge",
+      reason: "the macro column reaches the tile's right edge",
     );
     // The pause button's 48 dp tap area may reach past the edge; what shows
     // of it ends at the edge.

@@ -34,51 +34,43 @@ class DiaryBudgetLedger extends StatelessWidget {
     final planned = data.countedPlannedKcal;
     final rows = _rows(l10n, colors);
 
-    return DecoratedBox(
+    return Padding(
       key: DiaryBudgetCardKeys.ledger,
-      decoration: BoxDecoration(
-        color: colors.paper,
-        borderRadius: BorderRadius.circular(AppBudgetCard.boxRadius),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.md,
-          AppSpacing.xs,
-          AppSpacing.md,
-          AppSpacing.xxs,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ...rows,
-            if (details != null)
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: DiaryBudgetPressScale(
-                  child: TextButton(
-                    key: DiaryBudgetCardKeys.allDaysLink,
-                    style: TextButton.styleFrom(
-                      foregroundColor: colors.muted,
-                      minimumSize: const Size(0, AppSizes.minTapTarget),
-                      textStyle: Theme.of(context).textTheme.labelMedium
-                          ?.copyWith(
-                            fontFamily: AppFonts.geist,
-                            fontWeight: FontWeight.w600,
-                            decoration: TextDecoration.underline,
-                          ),
-                    ),
-                    onPressed: () => showDiaryDailyBudgetDetailsSheet(
-                      context: context,
-                      data: details,
-                      numberFormat: numberFormat,
-                      plannedKcal: data.countsPlans ? planned : null,
-                    ),
-                    child: Text(l10n.diaryBudgetAllDays),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          ...rows,
+          if (details != null)
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: DiaryBudgetPressScale(
+                child: TextButton(
+                  key: DiaryBudgetCardKeys.allDaysLink,
+                  style: TextButton.styleFrom(
+                    foregroundColor: colors.muted,
+                    minimumSize: const Size.square(AppSizes.minTapTarget),
+                    // Its words end where the numbers above it end.
+                    padding: EdgeInsets.zero,
+                    alignment: AlignmentDirectional.centerEnd,
+                    textStyle: Theme.of(context).textTheme.labelMedium
+                        ?.copyWith(
+                          fontFamily: AppFonts.geist,
+                          fontWeight: FontWeight.w600,
+                          decoration: TextDecoration.underline,
+                        ),
                   ),
+                  onPressed: () => showDiaryDailyBudgetDetailsSheet(
+                    context: context,
+                    data: details,
+                    numberFormat: numberFormat,
+                    plannedKcal: data.countsPlans ? planned : null,
+                  ),
+                  child: Text(l10n.diaryBudgetAllDays),
                 ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }

@@ -290,9 +290,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   "N kcal gegessen", and "Fürs Lernen ignoriert", with the eaten grams of
   the macros in grey. A practice day before the goal starts, and a day
   after a run ended before the new run starts, can be tracked but do not
-  count: a note at the bottom of the card says so. The last row of the card ends with
-  "Details ⌄" on the right (the arrow turns when open). "Details" (not
-  saved, closed after a restart) shows eaten of target per macro, a ledger
+  count: a note at the bottom of the card says so. A round arrow in the middle of
+  the card's lower edge opens the details (it turns when open; not saved,
+  closed after a restart). They show eaten of target per macro, a ledger
   (base, training or normal day, buffer, carryover, eaten, counted plans,
   and what is left) with the link "Alle Tage" to the budget sheet, and the
   day types of the run week, where a tap on a day switches it between
@@ -450,7 +450,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   of the old run shows only its own days, and the budgets of the old run's
   past days stay as they were.
 - Plans on today, or on a closed tomorrow, show in the plan color after the
-  eaten share of the kcal and macro lines. The text "Nach Plan" on the left of the card's last row shows only
+  eaten share of the kcal and macro lines. The text "Nach Plan" above the big number shows only
   when the day has such plans; on by default, it counts them: the card then
   reads "kcal übrig nach Plan", the details add "<kcal> ohne Plan" and
   "· N geplant" per macro, and the ledger a row "Geplant · eingerechnet".

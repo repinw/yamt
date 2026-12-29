@@ -37,6 +37,7 @@ const diaryBudgetTile = DiaryDashboardTile(
   modes: _cardMode,
   builder: _buildBudget,
   settings: _budgetSettings,
+  buttonOnEdge: _budgetShowsArrow,
   isMain: true,
 );
 
@@ -113,6 +114,9 @@ Widget _weekSettings(DiaryTileArgs args) =>
     const WeekBalanceMenu(showChangeLater: false, showHeading: false);
 Widget _stepsSettings(DiaryTileArgs args) =>
     const DiaryStepsCardMenu(showHeading: false);
+
+bool _budgetShowsArrow(WidgetRef ref, DateTime day) =>
+    ref.watch(diaryBudgetCardDataProvider(day)) != null;
 
 bool _weekAvailable(WidgetRef ref, DateTime day) {
   final balance = ref.watch(diaryWeekBalanceProvider(day));

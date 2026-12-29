@@ -3,6 +3,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
+import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
 
 import 'acceptance_contract.dart';
@@ -21,10 +22,12 @@ import 'tile_edit_harness.dart';
 }
 
 /// The left and right edge of the budget card's content: its left column
-/// and its last row.
+/// and its macro column.
 (double, double) _budgetContent(WidgetTester tester) => (
   tester.getRect(find.byKey(DiaryBudgetCardKeys.kcalColumn)).left,
-  tester.getRect(find.byKey(DiaryBudgetCardKeys.lastRow)).right,
+  tester
+      .getRect(find.byKey(BudgetCardKeys.macroBar(DiaryBudgetMacroKind.fat)))
+      .right,
 );
 
 /// The first day field is painted smaller than it is laid out: the strip

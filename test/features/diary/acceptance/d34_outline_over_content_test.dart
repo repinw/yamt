@@ -46,6 +46,8 @@ List<(String, Rect)> _content(WidgetTester tester, String id) {
     if (text.trim().isEmpty) {
       continue;
     }
+    // The round arrow of B1 is checked as an icon below.
+    if (inside(element, BudgetCardKeys.detailsArrow)) continue;
     content.add((text, lettersRect(element.renderObject! as RenderParagraph)));
   }
   for (final element
@@ -55,7 +57,11 @@ List<(String, Rect)> _content(WidgetTester tester, String id) {
     if (foreign.any((key) => inside(element, key))) {
       continue;
     }
-    content.add(('an icon', tester.getRect(find.byWidget(element.widget))));
+    final icon = tester.getRect(find.byWidget(element.widget));
+    // The round arrow of B1 sits on the card's edge on purpose; its sign
+    // fills the middle of the icon's box.
+    final onEdge = element.widget.key == BudgetCardKeys.detailsArrow;
+    content.add(('an icon', onEdge ? icon.deflate(icon.height / 4) : icon));
   }
   return content;
 }

@@ -69,6 +69,8 @@ Future<List<double>> _firstMovedWidths(
   fail('no bar moved after 600 kcal were eaten');
 }
 
+final Finder _detailsCircle = find.byKey(DiaryBudgetCardKeys.detailsCircle);
+
 void main() {
   group('B9: motion', () {
     testWidgets('B9: opening the details grows the card softly and turns '
@@ -174,9 +176,9 @@ void main() {
       );
     });
 
-    for (final (name, key) in [
-      ('Details', DiaryBudgetCardKeys.detailsChip),
-      ('Nach Plan', DiaryBudgetCardKeys.afterPlanChip),
+    for (final (name, key, what) in [
+      ('Details', DiaryBudgetCardKeys.detailsChip, _detailsCircle),
+      ('Nach Plan', DiaryBudgetCardKeys.afterPlanChip, find.text('Nach Plan')),
     ]) {
       testWidgets('B9: the button "$name" gives slightly while pressed', (
         tester,
@@ -187,10 +189,7 @@ void main() {
           eaten: {_today: 1198},
           planned: {_today: 630},
         ).pumpDiary(tester);
-        final word = find.descendant(
-          of: find.byKey(key),
-          matching: find.text(name),
-        );
+        final word = find.descendant(of: find.byKey(key), matching: what);
         expect(scaleOf(tester, word), closeTo(1, 0.001));
 
         final gesture = await tester.startGesture(
@@ -283,10 +282,7 @@ void main() {
     testWidgets('B10: no button shrinks while pressed', (tester) async {
       _reduceMotion(tester);
       await _account().pumpDiary(tester);
-      final word = find.descendant(
-        of: _details,
-        matching: find.text('Details'),
-      );
+      final word = find.descendant(of: _details, matching: _detailsCircle);
 
       final gesture = await tester.startGesture(tester.getCenter(_details));
       await tester.pump(const Duration(milliseconds: 200));

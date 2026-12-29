@@ -65,6 +65,7 @@ class DiaryDashboardTile {
     required this.builder,
     this.settings,
     this.available,
+    this.buttonOnEdge,
     this.isMain = false,
     this.ownFrame = false,
     this.sideInset = 0,
@@ -93,6 +94,11 @@ class DiaryDashboardTile {
   /// has. A tile without anything to show leaves no gap, and in edit mode it
   /// shows its name, so its menu stays in reach.
   final bool Function(WidgetRef ref, DateTime day)? available;
+
+  /// Whether a round button of the tile reaches past its lower edge on a day:
+  /// the arrow of the budget card, once its numbers are there. Null when the
+  /// tile never has one.
+  final bool Function(WidgetRef ref, DateTime day)? buttonOnEdge;
 
   /// Whether this is a main tile (the budget, the food list); the others
   /// are extra tiles. The add sheet lists the two kinds apart.

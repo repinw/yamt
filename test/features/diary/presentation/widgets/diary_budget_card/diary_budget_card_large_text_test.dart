@@ -9,6 +9,7 @@ import 'package:yamt/features/calories/data/calorie_settings_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_balance_metrics.dart';
+import 'package:yamt/features/diary/application/diary_day_plans.dart';
 import 'package:yamt/features/diary/domain/diary_day_type.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card.dart';
@@ -32,6 +33,14 @@ const _metrics = DiaryDailyBalanceMetrics(
 );
 
 DiaryBudgetCardData _data(DiaryDayType type) => DiaryBudgetCardData(
+  plans: const DiaryDayPlans(
+    isOffered: true,
+    counted: true,
+    kcal: 630,
+    protein: 39,
+    carbs: 79,
+    fat: 18,
+  ),
   day: _day,
   status: DiaryDayStatus.today,
   metrics: _metrics,
@@ -128,8 +137,8 @@ void main() {
               final card = tester.getRect(find.byKey(DiaryBudgetCardKeys.card));
               expect(card.width, closeTo(cardWidth, 0.01));
 
-              // The day type buttons stay inside the card, whether they sit
-              // beside the view switch or wrapped below it.
+              // B15: the day type buttons stay inside the card, in one row
+              // with the view switch.
               final training = tester.getRect(
                 find.byKey(
                   DiaryBudgetCardKeys.dayTypeButton(DiaryDayType.training),
@@ -163,12 +172,27 @@ void main() {
                 );
                 expect(left.left, greaterThanOrEqualTo(card.left));
                 expect(eaten.right, lessThanOrEqualTo(card.right));
+                expect(training.center.dy, closeTo(left.center.dy, 0.5));
+                expect(pause.center.dy, closeTo(left.center.dy, 0.5));
                 // Neither button covers a segment of the switch.
                 for (final segment in [left, eaten]) {
                   expect(segment.overlaps(training), isFalse);
                   expect(segment.overlaps(pause), isFalse);
                 }
               }
+
+              // "Nach Plan" stays whole inside its column (B12).
+              final afterPlan = tester.getRect(
+                find.descendant(
+                  of: find.byKey(DiaryBudgetCardKeys.afterPlanChip),
+                  matching: find.byType(Text),
+                ),
+              );
+              final column = tester.getRect(
+                find.byKey(DiaryBudgetCardKeys.kcalColumn),
+              );
+              expect(afterPlan.left, greaterThanOrEqualTo(card.left));
+              expect(afterPlan.right, lessThanOrEqualTo(column.right + 0.5));
 
               // The three grams of the macro column stay inside the card.
               for (final kind in DiaryBudgetMacroKind.values) {

@@ -7,6 +7,7 @@ import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/app_spring_curve.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/diary/domain/diary_day_type.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
@@ -37,13 +38,21 @@ const List<(DiaryDayType, EdgeInsetsDirectional)> _dayTypeButtons = [
 /// normal day.
 class DiaryBudgetDayTypeButtons extends StatelessWidget {
   /// Creates the buttons.
-  const new({required this.selected, required this.onSelect, super.key});
+  const new({
+    required this.selected,
+    required this.onSelect,
+    this.showWord = true,
+    super.key,
+  });
 
   /// Type of the day.
   final DiaryDayType selected;
 
   /// Called with the type the day becomes.
   final ValueChanged<DiaryDayType> onSelect;
+
+  /// Whether the pressed button names its type beside the icon.
+  final bool showWord;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +64,7 @@ class DiaryBudgetDayTypeButtons extends StatelessWidget {
             type: type,
             hitPadding: hitPadding,
             selected: selected == type,
+            showWord: showWord,
             onTap: () =>
                 onSelect(selected == type ? DiaryDayType.normal : type),
           ),
@@ -63,19 +73,41 @@ class DiaryBudgetDayTypeButtons extends StatelessWidget {
   }
 }
 
+TextStyle? _wordStyle(BuildContext context) =>
+    Theme.of(context).textTheme.labelMedium
+        ?.copyWith(fontFamily: AppFonts.geist, fontWeight: FontWeight.w600);
+
+/// Width of the [DiaryBudgetDayTypeButtons] on a day of [type], tap areas and
+/// the word of the pressed button included.
+double diaryBudgetDayTypeButtonsWidth(BuildContext context, DiaryDayType type) {
+  const round = 2.0 * AppSizes.minTapTarget;
+  if (type == DiaryDayType.normal) return round;
+  final word = diaryDayTypeShortLabel(type, AppLocalizations.of(context)!);
+  return round -
+      AppBudgetCard.dayButton +
+      AppSpacing.xs +
+      AppBudgetCard.dayIcon +
+      AppSpacing.xxs +
+      measureTextWidth(context, word, _wordStyle(context)) +
+      AppSpacing.md;
+}
+
 /// Round training or pause button; pressed, its word springs open at its
-/// side. [hitPadding] widens the tap area past the visible button.
+/// side unless [showWord] is off. [hitPadding] widens the tap area past the
+/// visible button.
 class _DayTypeButton extends StatelessWidget {
   const new({
     required this.type,
     required this.hitPadding,
     required this.selected,
+    required this.showWord,
     required this.onTap,
   });
 
   final DiaryDayType type;
   final EdgeInsetsDirectional hitPadding;
   final bool selected;
+  final bool showWord;
   final VoidCallback onTap;
 
   @override
@@ -106,7 +138,7 @@ class _DayTypeButton extends StatelessWidget {
                 size: AppBudgetCard.dayIcon,
                 color: foreground,
               ),
-              if (selected)
+              if (selected && showWord)
                 ClipRect(
                   key: DiaryBudgetCardKeys.dayTypeWord(type),
                   child: Align(
@@ -119,12 +151,7 @@ class _DayTypeButton extends StatelessWidget {
                       ),
                       child: Text(
                         diaryDayTypeShortLabel(type, l10n),
-                        style: Theme.of(context).textTheme.labelMedium
-                            ?.copyWith(
-                              fontFamily: AppFonts.geist,
-                              fontWeight: FontWeight.w600,
-                              color: foreground,
-                            ),
+                        style: _wordStyle(context)?.copyWith(color: foreground),
                       ),
                     ),
                   ),
@@ -154,7 +181,7 @@ class _DayTypeButton extends StatelessWidget {
               ),
               child: Center(
                 widthFactor: 1,
-                child: selected
+                child: selected && showWord
                     ? TweenAnimationBuilder<double>(
                         tween: Tween(begin: 0, end: 1),
                         duration: MediaQuery.disableAnimationsOf(context)
