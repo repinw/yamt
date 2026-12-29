@@ -15,7 +15,7 @@ what became of it.
 ## Does Not Own
 
 - Reading all reports, their state and our answers: the developer does that
-  outside the app.
+  in the web app `tools/feedback_admin` (criteria W1 to W6).
 - Deleting reports with the account: `functions/src/delete-user-data.ts`.
 
 ## Public UI

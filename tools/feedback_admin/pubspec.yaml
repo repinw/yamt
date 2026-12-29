@@ -1,0 +1,28 @@
+name: feedback_admin
+description: "Web app where the developer reads and answers feedback (#502)."
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  cloud_firestore: ^7.1.0
+  collection: ^1.19.1
+  firebase_app_check: ^0.5.1
+  firebase_auth: ^7.0.1
+  firebase_core: ^5.1.0
+  firebase_storage: ^14.0.1
+  flutter:
+    sdk: flutter
+  intl: ^0.20.3
+  material_ui: ^1.11.0
+
+dev_dependencies:
+  fake_cloud_firestore: ^4.5.0
+  flutter_test:
+    sdk: flutter
+  very_good_analysis: ^11.0.0
+
+flutter:
+  uses-material-design: true

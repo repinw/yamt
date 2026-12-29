@@ -1,0 +1,48 @@
+name: Feedback admin
+
+# Analyzes, tests and builds the web app of the developer. It is a package of
+# its own, so the app's CI does not cover it.
+on:
+  pull_request:
+    paths:
+      - tools/feedback_admin/**
+      - .github/workflows/feedback_admin.yml
+      # Names the Flutter version.
+      - .github/workflows/ci.yml
+  push:
+    branches:
+      - master
+    paths:
+      - tools/feedback_admin/**
+      - .github/workflows/feedback_admin.yml
+      # Names the Flutter version.
+      - .github/workflows/ci.yml
+
+permissions:
+  contents: read
+
+jobs:
+  feedback-admin:
+    name: Feedback admin web app
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tools/feedback_admin
+    steps:
+      - uses: actions/checkout@v7
+      - id: flutter
+        working-directory: .
+        run: |
+          version=$(sed -n 's/^  FLUTTER_VERSION: //p' .github/workflows/ci.yml)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ steps.flutter.outputs.version }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build web

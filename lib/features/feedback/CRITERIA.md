@@ -1,6 +1,6 @@
 # Feedback – acceptance criteria
 
-Criteria for sending feedback with pictures from the app, the list "Verlauf" (issue #502). A message a user sends is a **Meldung** (`FeedbackReport`).
+Criteria for sending feedback with pictures from the app, the list "Verlauf", and the admin web app where the developer reads and answers (issue #502). A message a user sends is a **Meldung** (`FeedbackReport`).
 
 Sources and their short names:
 
@@ -20,8 +20,8 @@ Sources and their short names:
 - **Proposal 2026-12-29**: a small choice of the session, user may object.
 - **UI rules**: `architecture/widgets-and-ui.md`.
 
-Not part of this, all later: the admin web app, the button "Fehler melden" in
-error messages (1c), and the support chat (3c).
+Not part of this, both later: the button "Fehler melden" in error messages
+(1c) and the support chat (3c).
 
 ## Einstieg
 
@@ -210,3 +210,46 @@ The icon of "Schwärzen" is a crossed-out eye, no light rectangle. Source: phone
 
 ### K29 (Look) – "Fertig" is as wide as "Senden"
 On "Bild bearbeiten", "Fertig" takes the whole width below the tools. Source: phone test 2026-12-30; User 2026-12-30, "Ja, auf master", after seeing the rendered pictures.
+
+## Admin-Web-App
+
+### W1 – Only the developer gets in
+Source: Issue ("Admin-Claim in den Regeln"); mock Webapp.
+| Who opens the address             | Sees                         |
+| --------------------------------- | ---------------------------- |
+| not signed in                     | only the sign-in             |
+| signed in without the admin claim | "Kein Zugang", no Meldung    |
+| signed in with the admin claim    | the Meldungen                |
+The server rules refuse everyone else, whatever the page shows.
+
+### W2 – The list
+Source: mock Webapp.
+Newest first, with state, text, time, number of pictures and version. The filter "Offen" shows new and read, "Behoben" the fixed ones, "Alle" all; "Offen" is chosen at first.
+
+### W3 – A Meldung
+Source: mock Webapp; User 2026-12-16 (account ID only).
+Opening one shows its full text, its pictures (a click opens one in full size), time, version, platform, page, language and account ID.
+
+### W4 – Opening marks it as read
+Source: mock Webapp ("Vorschlag"); Proposal 2026-12-29.
+| State when opened | State after |
+| ----------------- | ----------- |
+| new               | read        |
+| read              | read        |
+| fixed             | fixed       |
+The state on the server counts, also when the page was offline.
+
+### W5 – State and answer
+Source: User 2026-12-16 (web app for state and answers, for 3b); mock Webapp.
+"Behoben" asks for the version and is refused without one. "Antwort speichern" stores the answer, and the user finds it in "Verlauf" (K18). A failed save says so and keeps the typed text and the state.
+| Action                                   | Stored                                 |
+| ---------------------------------------- | -------------------------------------- |
+| "Gelesen" on a fixed Meldung             | read, without a version, at once; no news, unless it has an answer |
+| empty answer saved                       | no answer; no news, unless it is fixed |
+| no connection                            | says that it goes out once online      |
+| answer over 2000, version over 32        | nothing; it says so, and saving is off |
+A typed answer stays while I scroll, turn the phone or change the window. A change from another tab shows up, but never over a draft. Rows and drafts: Proposal 2026-12-30.
+
+### W6 – Small screen
+Source: mock Webapp ("Läuft auch im Browser am Handy").
+On a narrow window the list and the Meldung come one after the other, with a way back.
