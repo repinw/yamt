@@ -3335,9 +3335,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryPlanCopyPlannedLegend => '• already planned';
 
   @override
-  String get diaryPlanCopyMealLabel => 'Meal';
-
-  @override
   String diaryPlanCopyConfirm(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3481,6 +3478,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diaryPlanShortTag => 'Not in stock';
+
+  @override
+  String get diaryPlanMealQuestion => 'Which meal?';
+
+  @override
+  String get diaryPlanSectionTitle => 'Planned';
+
+  @override
+  String diaryPlanForMeal(String meal) {
+    return 'Plan for $meal';
+  }
+
+  @override
+  String diaryPlanForMealDone(String meal) {
+    return 'Planned for $meal';
+  }
+
+  @override
+  String diaryMoveToMeal(String meal) {
+    return 'Move to $meal';
+  }
+
+  @override
+  String diaryMoveToMealDone(String meal) {
+    return 'Moved to $meal';
+  }
+
+  @override
+  String diaryDropHint(String action) {
+    return 'Let go: $action';
+  }
+
+  @override
+  String get diaryIntroTitle => 'How your diary works';
+
+  @override
+  String get diaryIntroPlannedTitle => 'Plans are at the top';
+
+  @override
+  String get diaryIntroPlannedText =>
+      'What you plan goes to the section “Planned” first.';
+
+  @override
+  String get diaryIntroDragTitle => 'Hold and drag';
+
+  @override
+  String get diaryIntroDragText =>
+      'This puts it into a meal. It works with eaten food too.';
+
+  @override
+  String get diaryIntroEatenTitle => 'Eaten? Tap the check';
+
+  @override
+  String get diaryIntroEatenText => 'Only then does it count as eaten.';
+
+  @override
+  String get diaryIntroConfirm => 'Got it';
 
   @override
   String get diaryPlanMealPrepTag => 'Pre-cooked';

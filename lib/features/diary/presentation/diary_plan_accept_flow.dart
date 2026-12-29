@@ -8,13 +8,15 @@ import 'package:yamt/features/calories/domain/calorie_entry_recipe_links.dart';
 import 'package:yamt/features/calories/presentation/widgets/logged_entry_snack_bar.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_plan_delete_flow.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_plan_meal_sheet.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_taken_meals_sheet.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_accept_service.dart';
 import 'package:yamt/features/inventory/domain/inventory_exceptions.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Eats [plan] as planned and offers undo in a snack bar. A plan of a
-/// cooking with several meals or pieces asks first how much was taken.
+/// Eats [plan] as planned and offers undo in a snack bar. A plan without a
+/// meal asks first for the meal, then a plan of a cooking with several meals
+/// or pieces how much was taken.
 Future<void> acceptDiaryPlanFlow(
   BuildContext context, {
   required CalorieEntry plan,
@@ -85,13 +87,18 @@ Future<({InventoryPlanAcceptResult? result, bool left})> _eatDiaryPlan(
   }
 }
 
-/// Eats [plan], asking how much was taken when its cooking has several meals
-/// or pieces with something left.
+/// Eats [plan], asking for the meal when it has none, and how much was taken
+/// when its cooking has several meals or pieces with something left.
 Future<({InventoryPlanAcceptResult? result, bool left})> _askAndEatDiaryPlan(
   BuildContext context,
   DiaryPlanController controller,
   CalorieEntry plan,
 ) async {
+  final mealType =
+      plan.mealOrNone ?? await showDiaryPlanMealSheet(context, plan: plan);
+  if (mealType == null) {
+    return (result: null, left: true);
+  }
   if (plan.recipeCooking case final cooking?) {
     final meals = await controller.mealsToTake(cooking);
     if (meals == null) {
@@ -109,10 +116,16 @@ Future<({InventoryPlanAcceptResult? result, bool left})> _askAndEatDiaryPlan(
       if (taken == null) {
         return (result: null, left: true);
       }
-      return (result: await controller.acceptTaken(plan, taken), left: false);
+      return (
+        result: await controller.acceptTaken(plan, taken, mealType: mealType),
+        left: false,
+      );
     }
   }
-  return (result: await controller.accept(plan), left: false);
+  return (
+    result: await controller.accept(plan, mealType: mealType),
+    left: false,
+  );
 }
 
 /// Eats every plan of [plans] that is not eaten yet and offers one undo for

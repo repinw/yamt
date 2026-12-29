@@ -3,7 +3,6 @@ import 'dart:developer' show log;
 import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
@@ -24,9 +23,9 @@ abstract final class RecipePlanFlow {
   static const snackBarKey = ValueKey<String>('recipe-planned');
 
   /// Plans the recipe or Vorlage [recipeId] with an undo: the eat page's
-  /// sheet "Für welche Tage?" with the choice of the meal, one portion for
-  /// each picked day; a Vorlage away from its page ([onRecipePage]) takes one
-  /// day of the day picker. A recipe plans the Fassung [versionId], `null`
+  /// sheet "Für welche Tage?", one portion for each picked day; a
+  /// Vorlage away from its page ([onRecipePage]) takes one day of the day
+  /// picker. A recipe plans the Fassung [versionId], `null`
   /// for the Original. A failure says so.
   static Future<void> plan({
     required BuildContext context,
@@ -53,13 +52,12 @@ abstract final class RecipePlanFlow {
         ref.read(recipePlanTargetProvider(recipeId, versionId)) == null) {
       return;
     }
-    final choice = await showEatPlanDaysMealSheet(
+    final days = await showEatPlanDaysSheet(
       context,
       name: recipe.name,
       today: today,
-      meal: MealType.defaultForDateTime(today),
     );
-    if (choice == null || !context.mounted) {
+    if (days == null || !context.mounted) {
       return;
     }
     final messenger = ScaffoldMessenger.of(context);
@@ -73,11 +71,11 @@ abstract final class RecipePlanFlow {
           ? null
           : await ref
                 .read(recipePlanControllerProvider(recipeId).notifier)
-                .planVorlage(view, choice.days, choice.mealType);
+                .planVorlage(view, days);
     } else {
       plans = await ref
           .read(recipePlanControllerProvider(recipeId).notifier)
-          .planOnDays(choice.days, choice.mealType, versionId: versionId);
+          .planOnDays(days, versionId: versionId);
     }
     if (plans == null) {
       _showFailure(messenger, l10n);
@@ -94,7 +92,7 @@ abstract final class RecipePlanFlow {
       message: plansSavedMessage(
         l10n,
         name: recipe.name,
-        days: choice.days,
+        days: days,
         today: today,
       ),
     );

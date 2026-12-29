@@ -3,7 +3,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/shoppinglist/application/shopping_plan_needs.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_plan_need.dart';
 
-ShoppingPlanNeed _need(String name, DateTime day, MealType mealType) =>
+ShoppingPlanNeed _need(String name, DateTime day, MealType? mealType) =>
     ShoppingPlanNeed(
       name: name,
       day: day,
@@ -67,5 +67,19 @@ void main() {
       () => groups.first.needs.add(groups.first.needs.first),
       throwsUnsupportedError,
     );
+  });
+
+  test('GP16: on one day the plans without a meal come before breakfast', () {
+    final groups = groupShoppingPlanNeeds([
+      _need('Skyr', thursday, MealType.breakfast),
+      _need('Milk', tuesday, MealType.breakfast),
+      _need('Rice', tuesday, null),
+    ], const {});
+
+    expect(groups.map((group) => (group.day.day, group.mealType)), [
+      (13, null),
+      (13, MealType.breakfast),
+      (15, MealType.breakfast),
+    ]);
   });
 }

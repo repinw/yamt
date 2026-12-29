@@ -12,12 +12,11 @@ import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 
-/// A plan of one portion of the Vorlage [template] on [loggedDay], with its
-/// own values, or null when it has no portions. A recipe plan counts the
-/// recipe's values instead (`newRecipePlan`).
+/// A plan of one portion of the Vorlage [template] on [loggedDay], without a
+/// meal and with its own values, or null when it has no portions. A recipe
+/// plan counts the recipe's values instead (`newRecipePlan`).
 CalorieEntry? buildVorlagePlanEntry({
   required PreparedMeal template,
-  required MealType mealType,
   required DateTime loggedDay,
   required DateTime Function() now,
   required String Function() nextEntryId,
@@ -25,13 +24,14 @@ CalorieEntry? buildVorlagePlanEntry({
     buildConsumedPreparedMealCalorieEntry(
       meal: template,
       consumedPortions: 1,
-      mealType: mealType,
+      mealType: MealType.defaultForDateTime(now()),
       now: now,
       nextEntryId: nextEntryId,
       loggedDay: loggedDay,
     )?.copyWith(
       bundleSourcePreparedMealId: null,
       bundleSourceTemplateId: template.id,
+      withoutMeal: true,
     );
 
 /// The Vorrat items in [items] that supply each ingredient of [recipe], as

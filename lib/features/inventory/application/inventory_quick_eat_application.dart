@@ -120,7 +120,7 @@ class InventoryQuickEatApplication {
             now: _now,
             nextEntryId: const Uuid().v4,
             loggedDay: day,
-          ),
+          )?.copyWith(withoutMeal: true),
       ];
       if (plans.contains(null)) {
         return null;
@@ -195,7 +195,7 @@ class InventoryQuickEatApplication {
       now: _now,
       nextEntryId: const Uuid().v4,
       loggedDay: loggedDay,
-    );
+    )?.copyWith(withoutMeal: true);
     if (plan == null) {
       return null;
     }

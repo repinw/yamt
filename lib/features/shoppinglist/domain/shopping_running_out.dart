@@ -1,8 +1,8 @@
 import 'package:collection/collection.dart';
-import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_match.dart';
+import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_suggestion.dart';
 
 /// The tiles of "Geht aus" from the [items] of the view shown and the
@@ -31,16 +31,8 @@ List<ShoppingSuggestion> shoppingRunningOut(
   ];
   mergeSort(
     planned,
-    compare: (a, b) {
-      final first = a.plannedFor!;
-      final second = b.plannedFor!;
-      final byDay = first.day.compareTo(second.day);
-      return byDay != 0
-          ? byDay
-          : MealType.sectionOrder
-                .indexOf(first.mealType)
-                .compareTo(MealType.sectionOrder.indexOf(second.mealType));
-    },
+    compare: (a, b) =>
+        compareShoppingPlannedMeals(a.plannedFor!, b.plannedFor!),
   );
   // The names that have their place already.
   final taken = {

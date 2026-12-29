@@ -177,6 +177,53 @@ void main() {
       }
     });
 
+    test('GP14: on one day plans with a meal go first, then the older plan '
+        'without one', () {
+      CalorieEntry open(String id, {required int madeAt}) => planOf(
+        id,
+        dec(25),
+        madeAt: dec(15, madeAt),
+      ).copyWith(withoutMeal: true);
+      Set<String> linked(List<CalorieEntry> plans) => relink(
+        plans,
+        cooks: [_cookedFriday],
+        meals: [mealOf('m1', left: 2)],
+      ).linked;
+
+      expect(
+        linked([
+          open('open', madeAt: 10),
+          planOf('dinner', dec(25)),
+          planOf('lunch', dec(25), mealType: MealType.lunch),
+        ]),
+        {'lunch', 'dinner'},
+      );
+      expect(
+        linked([
+          open('ten', madeAt: 10),
+          open('nine', madeAt: 9),
+          planOf('snack', dec(25), mealType: MealType.snack),
+        ]),
+        {'snack', 'nine'},
+      );
+    });
+
+    test('GP14: linking keeps a plan without a meal, and a meal keeps the '
+        'link', () {
+      final cooks = [_cookedFriday];
+      final meals = [mealOf('m1', left: 1)];
+      final open = relink(
+        [planOf('open', dec(25)).copyWith(withoutMeal: true)],
+        cooks: cooks,
+        meals: meals,
+      )['open'];
+      expect(open.isWithoutMeal, isTrue);
+      _real(open, meal: 'm1');
+
+      final assigned = open.copyWith(mealType: MealType.snack);
+      expect(relink([assigned], cooks: cooks, meals: meals).changed, isEmpty);
+    });
+
     test('RP3: plans without a portion show the last cooking, no "≈"', () {
       final result = relink(
         week,

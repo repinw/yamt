@@ -31,12 +31,16 @@ class _FakeAcceptService implements InventoryPlanAcceptService {
     CalorieEntry plan, {
     required List<InventoryItem> items,
     required List<PreparedMeal> meals,
+    MealType? mealType,
   }) async {
     if (fails) {
       throw const PlanAcceptFailedException('Accept failed.');
     }
     accepted.add(plan);
-    return (entry: plan.copyWith(id: 'entry'), missedStock: false);
+    return (
+      entry: plan.copyWith(id: 'entry', mealType: mealType),
+      missedStock: false,
+    );
   }
 
   @override
@@ -161,11 +165,7 @@ void main() {
     final controller = container.read(diaryPlanControllerProvider.notifier);
     final days = [DateTime(2026, 10, 8), DateTime(2026, 10, 10)];
 
-    final copies = await controller.copyToDays(
-      [plan],
-      days: days,
-      mealType: MealType.lunch,
-    );
+    final copies = await controller.copyToDays([plan], days: days);
 
     expect(copies, hasLength(2));
     expect(copies!.map((copy) => copy.id).toSet(), hasLength(2));
@@ -174,7 +174,7 @@ void main() {
       DateTime(2026, 10, 8, 19),
       DateTime(2026, 10, 10, 19),
     ]);
-    expect(copies.map((copy) => copy.mealType), everyElement(MealType.lunch));
+    expect(copies.map((copy) => copy.isWithoutMeal), everyElement(isTrue));
     expect(copies.map((copy) => copy.totalKcal), everyElement(plan.totalKcal));
     expect(repository.plans, [plan, ...copies]);
     expect(container.read(calorieOverviewRevisionProvider), 1);
@@ -185,7 +185,7 @@ void main() {
     expect(states.map((state) => state.isLoading), [true, false, true, false]);
   });
 
-  test('copies a meal as plans, each food in its own meal', () async {
+  test('GP3: copies a meal as plans without a meal', () async {
     final repository = FakePlannedEntryRepository();
     final (container, _) = setUpContainer(repository);
     final bread = plan.copyWith(id: 'bread', mealType: MealType.breakfast);
@@ -194,10 +194,8 @@ void main() {
         .read(diaryPlanControllerProvider.notifier)
         .copyToDays([plan, bread], days: [DateTime(2026, 10, 8)]);
 
-    expect(copies!.map((copy) => copy.mealType), [
-      plan.mealType,
-      MealType.breakfast,
-    ]);
+    expect(copies!.map((copy) => copy.name), ['Pasta', 'Pasta']);
+    expect(copies.map((copy) => copy.isWithoutMeal), everyElement(isTrue));
     expect(copies.map((copy) => copy.loggedAt.day), everyElement(8));
     expect(repository.plans, copies);
   });
@@ -222,7 +220,6 @@ void main() {
     final mealCopies = (await controller.copyToDays(
       [cooked],
       days: [DateTime(2026, 10, 12)],
-      mealType: MealType.lunch,
     ))!;
 
     for (final copy in [...copies, ...mealCopies]) {
@@ -273,13 +270,72 @@ void main() {
         .copyToDays(
           [plan],
           days: [DateTime(2026, 10, 8), DateTime(2026, 10, 9)],
-          mealType: MealType.dinner,
         );
 
     expect(copies, isNull);
     expect(states.last.hasError, isTrue);
     expect(repository.plans, isEmpty);
     expect(container.read(calorieOverviewRevisionProvider), 0);
+  });
+
+  group('GP6: assignMeal', () {
+    final open = plan.copyWith(withoutMeal: true);
+
+    test('puts the plan into the meal, still planned; undo takes it '
+        'out', () async {
+      final repository = FakePlannedEntryRepository(plans: [open]);
+      final (container, _) = setUpContainer(repository);
+      final controller = container.read(diaryPlanControllerProvider.notifier);
+
+      expect(await controller.assignMeal(open, MealType.lunch), isTrue);
+      expect(repository.plans.single.id, open.id);
+      expect(repository.plans.single.mealType, MealType.lunch);
+      expect(repository.plans.single.isWithoutMeal, isFalse);
+      // The diary stays on its day.
+      expect(container.read(lastPlannedDayProvider), isNull);
+
+      expect(await controller.restore(open), isTrue);
+      expect(repository.plans.single.isWithoutMeal, isTrue);
+    });
+
+    test('says when saving failed', () async {
+      final repository = FakePlannedEntryRepository(plans: [open])
+        ..writeShouldFail = true;
+      final (container, _) = setUpContainer(repository);
+
+      expect(
+        await container
+            .read(diaryPlanControllerProvider.notifier)
+            .assignMeal(open, MealType.lunch),
+        isFalse,
+      );
+      expect(repository.plans.single.isWithoutMeal, isTrue);
+    });
+
+    test('leaves a plan alone that is being eaten', () async {
+      final repository = FakePlannedEntryRepository(plans: [open]);
+      final (container, _) = setUpContainer(repository);
+      final controller = container.read(diaryPlanControllerProvider.notifier)
+        ..take(open);
+
+      expect(await controller.assignMeal(open, MealType.lunch), isFalse);
+      expect(repository.plans.single.isWithoutMeal, isTrue);
+    });
+  });
+
+  test('GP8: accept eats a plan without a meal in the picked meal', () async {
+    final service = _FakeAcceptService();
+    final (container, _) = setUpContainer(
+      FakePlannedEntryRepository(),
+      acceptService: service,
+    );
+
+    final result = await container
+        .read(diaryPlanControllerProvider.notifier)
+        .accept(plan.copyWith(withoutMeal: true), mealType: MealType.snack);
+
+    expect(result!.entry.mealType, MealType.snack);
+    expect(service.accepted.single.isWithoutMeal, isTrue);
   });
 
   group('withPlanStock', () {

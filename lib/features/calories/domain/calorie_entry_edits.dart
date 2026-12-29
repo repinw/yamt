@@ -56,8 +56,8 @@ CalorieEntry repeatCalorieEntry(
   );
 }
 
-/// A plan with [id] for the same food and amount as [entry] on [day], in the
-/// entry's meal and at its time of day, made at [now].
+/// A plan with [id] for the same food and amount as [entry] on [day], without
+/// a meal and at the entry's time of day, made at [now].
 ///
 /// A Vorrat food keeps its Vorrat item and stock amount, so eating the plan
 /// takes stock like a plan from the eat page, also for packs counted in
@@ -73,6 +73,7 @@ CalorieEntry planCalorieEntryAgain(
 }) {
   final plan = repeatCalorieEntry(entry, id: id, now: now).copyWith(
     mealType: entry.mealType,
+    withoutMeal: true,
     loggedAt: loggedAtOnDay(day, now: entry.loggedAt),
   );
   if (entry.isCombined) {

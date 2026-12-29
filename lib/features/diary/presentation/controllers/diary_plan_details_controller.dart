@@ -190,7 +190,7 @@ class DiaryPlanDetailsController extends _$DiaryPlanDetailsController {
   /// save, or null when the plan is already in that meal.
   DiaryEntryMove? moveToMeal(MealType mealType) {
     final plan = state?.plan;
-    return plan == null || plan.mealType == mealType
+    return plan == null || plan.mealOrNone == mealType
         ? null
         : _move(plan, plan.copyWith(mealType: mealType));
   }
@@ -241,7 +241,7 @@ class DiaryPlanDetailsController extends _$DiaryPlanDetailsController {
   bool _isWhereAwaited(CalorieEntry plan) {
     final awaited = _awaited;
     return awaited != null &&
-        plan.mealType == awaited.mealType &&
+        plan.mealOrNone == awaited.mealOrNone &&
         isSameCalendarDay(plan.loggedAt, awaited.loggedAt);
   }
 

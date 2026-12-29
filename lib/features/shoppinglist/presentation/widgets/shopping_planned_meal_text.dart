@@ -7,17 +7,21 @@ import 'package:yamt/features/shoppinglist/domain/shopping_planned_meal.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// "Für Mi · Frühstück": the planned meal [plan] stands for, its day as
-/// [shoppingPlanDayText] writes it.
+/// [shoppingPlanDayText] writes it; "Für Mi" for a plan without a meal.
 String shoppingPlannedForText(
   BuildContext context,
   ShoppingPlannedMeal plan, {
   required DateTime now,
 }) {
   final l10n = AppLocalizations.of(context)!;
-  return l10n.shoppingListPlannedFor(
-    shoppingPlanDayText(context, plan.day, now: now),
-    plan.mealType.localizedName(l10n),
-  );
+  final day = shoppingPlanDayText(context, plan.day, now: now);
+  return switch (plan.mealType) {
+    null => l10n.shoppingTrayNeededOn(day),
+    final mealType => l10n.shoppingListPlannedFor(
+      day,
+      mealType.localizedName(l10n),
+    ),
+  };
 }
 
 /// The day of a planned meal. Today and the six days after show as their

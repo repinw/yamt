@@ -15,7 +15,9 @@ import 'package:yamt/l10n/app_localizations.dart';
 ///
 /// Shows "Today · Snack" and opens a menu with the meal types and a date
 /// picker from 2000 up to [today], or up to the last day that can be planned
-/// when [allowsPlanDays] is set, for a page whose save plans a later day.
+/// when [allowsPlanDays] is set, for a page whose save plans a later day. A
+/// new plan belongs to no meal, so for a later day such a page shows and
+/// offers the day alone.
 /// With [buttonLabel], a button with that word opens the same menu, for a page
 /// that shows the day and meal itself.
 class EatWhenMenu extends StatelessWidget {
@@ -50,8 +52,8 @@ class EatWhenMenu extends StatelessWidget {
   /// The current day.
   final DateTime today;
 
-  /// Selected meal.
-  final MealType mealType;
+  /// Selected meal; null for a plan without one.
+  final MealType? mealType;
 
   /// Called with another meal.
   final ValueChanged<MealType> onMealTypeChanged;
@@ -73,18 +75,29 @@ class EatWhenMenu extends StatelessWidget {
   /// Title of the calendar, or null for the one of the platform.
   final String? pickDayTitle;
 
+  /// Whether the page saves a new plan, which belongs to no meal.
+  bool get _plansNew =>
+      allowsPlanDays && dateOnly(loggedAt).isAfter(dateOnly(today));
+
+  /// The meal to show; null for a plan without one.
+  MealType? get shownMeal => _plansNew ? null : mealType;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     final theme = Theme.of(context);
     final word = buttonLabel;
+    final day = eatWhenDayText(context, loggedAt: loggedAt, today: today);
     final label =
         word ??
-        l10n.eatPageWhen(
-          eatWhenDayText(context, loggedAt: loggedAt, today: today),
-          mealType.localizedName(l10n),
-        );
+        switch (shownMeal) {
+          final mealType? => l10n.eatPageWhen(
+            day,
+            mealType.localizedName(l10n),
+          ),
+          _ => day,
+        };
 
     return PopupMenuButton<Object>(
       key: buttonKey,
@@ -102,14 +115,16 @@ class EatWhenMenu extends StatelessWidget {
         }
       },
       itemBuilder: (context) => [
-        for (final type in MealType.sectionOrder)
-          CheckedPopupMenuItem<Object>(
-            key: mealKey(type),
-            value: type,
-            checked: type == mealType,
-            child: Text(type.localizedName(l10n)),
-          ),
-        const PopupMenuDivider(),
+        if (!_plansNew) ...[
+          for (final type in MealType.sectionOrder)
+            CheckedPopupMenuItem<Object>(
+              key: mealKey(type),
+              value: type,
+              checked: type == mealType,
+              child: Text(type.localizedName(l10n)),
+            ),
+          const PopupMenuDivider(),
+        ],
         PopupMenuItem<Object>(
           key: pickDayKey,
           value: _PickDay.choice,

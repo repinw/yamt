@@ -1,6 +1,7 @@
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
+import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/utils/date_utils.dart';
@@ -77,11 +78,20 @@ class RecipePlanTakeService {
   final CalorieOverviewRevision _overviewRevision;
   final DateTime Function() _clock;
 
-  /// Eats [taken], which must not be empty, for [plan] on its day and meal,
-  /// and takes it from the meals in one write. Throws when nothing was
-  /// saved; the plan then stays.
-  Future<CalorieEntry> accept(CalorieEntry plan, List<TakenMeal> taken) async {
-    final entry = _entry(plan, taken);
+  /// Eats [taken], which must not be empty, for [plan] on its day, in
+  /// [mealType] or else its own meal, and takes it from the meals in one
+  /// write. Throws when nothing was saved; the plan then stays as it was. A
+  /// plan without a meal needs [mealType].
+  Future<CalorieEntry> accept(
+    CalorieEntry plan,
+    List<TakenMeal> taken, {
+    MealType? mealType,
+  }) async {
+    final eaten = plan.copyWith(mealType: mealType);
+    if (eaten.isWithoutMeal) {
+      throw PlanAcceptFailedException('The plan ${plan.id} has no meal.');
+    }
+    final entry = _entry(eaten, taken);
     final store = _mealStore;
     // The plan goes first, so the diary never counts it twice.
     await _plans.deletePlannedEntry(plan.id);

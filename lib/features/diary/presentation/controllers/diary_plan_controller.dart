@@ -36,15 +36,22 @@ class DiaryPlanController extends _$DiaryPlanController {
   Future<bool> restore(CalorieEntry plan) =>
       _write((dayLog) => dayLog.savePlans([plan]));
 
-  /// Plans [entries] on [days] too: one copy of each per day, in
-  /// [mealType] or else the entry's own meal, at the entry's time of day,
-  /// with a new id (see [planCalorieEntryAgain]). Returns the copies, or
-  /// null when saving failed; the copies saved before the failure are
-  /// removed again.
+  /// Puts [plan] into the meal [mealType]; it stays planned. [restore] of
+  /// [plan] undoes it. Returns false when it failed, or while the plan is
+  /// being eaten.
+  Future<bool> assignMeal(CalorieEntry plan, MealType mealType) async =>
+      !isAccepted(plan) &&
+      await _write(
+        (dayLog) => dayLog.savePlans([plan.copyWith(mealType: mealType)]),
+      );
+
+  /// Plans [entries] on [days] too: one copy of each per day, without a
+  /// meal, at the entry's time of day, with a new id (see
+  /// [planCalorieEntryAgain]). Returns the copies, or null when saving
+  /// failed; the copies saved before the failure are removed again.
   Future<List<CalorieEntry>?> copyToDays(
     List<CalorieEntry> entries, {
     required List<DateTime> days,
-    MealType? mealType,
   }) async {
     final now = ref.read(clockProvider)();
     final copies = [
@@ -55,7 +62,7 @@ class DiaryPlanController extends _$DiaryPlanController {
             id: const Uuid().v4(),
             day: day,
             now: now,
-          ).copyWith(mealType: mealType ?? entry.mealType),
+          ),
     ];
     final saved = await _write((dayLog) => dayLog.savePlans(copies));
     return saved ? copies : null;
@@ -95,12 +102,16 @@ class DiaryPlanController extends _$DiaryPlanController {
   /// when it failed.
   Future<bool> plan(CalorieEntry plan) => _write((dayLog) => dayLog.plan(plan));
 
-  /// Eats [plan] as planned, with stock from the Vorrat when it has the
-  /// food. Returns null when it failed; the plan then stays.
+  /// Eats [plan] as planned, in [mealType] or else its own meal, with stock
+  /// from the Vorrat when it has the food. Returns null when it failed; the
+  /// plan then stays.
   ///
   /// An eaten plan counts as accepted until its undo, so a tap on its row,
   /// which shows until the plans reload, eats nothing more.
-  Future<InventoryPlanAcceptResult?> accept(CalorieEntry plan) async {
+  Future<InventoryPlanAcceptResult?> accept(
+    CalorieEntry plan, {
+    MealType? mealType,
+  }) async {
     _accepted.add(plan.id);
     final result = await _using(
       inventoryQuickEatInventoryProvider.future,
@@ -110,6 +121,7 @@ class DiaryPlanController extends _$DiaryPlanController {
           inventoryPlanAcceptServiceProvider,
           (service) => service.accept(
             plan,
+            mealType: mealType,
             items: inventory.items,
             meals: inventory.meals,
           ),
@@ -138,17 +150,20 @@ class DiaryPlanController extends _$DiaryPlanController {
         }),
       );
 
-  /// Eats [taken] of the cooked meals for [plan]. Returns null when it
+  /// Eats [taken] of the cooked meals for [plan], in [mealType] or else its
+  /// own meal. Returns null when it
   /// failed; the plan then stays. The plan counts as accepted like after
   /// [accept].
   Future<InventoryPlanAcceptResult?> acceptTaken(
     CalorieEntry plan,
-    List<TakenMeal> taken,
-  ) async {
+    List<TakenMeal> taken, {
+    MealType? mealType,
+  }) async {
     _accepted.add(plan.id);
     final entry = await _using(
       recipePlanTakeServiceProvider,
-      (service) => _guard(() => service.accept(plan, taken)),
+      (service) =>
+          _guard(() => service.accept(plan, taken, mealType: mealType)),
     );
     if (entry == null) {
       _accepted.remove(plan.id);

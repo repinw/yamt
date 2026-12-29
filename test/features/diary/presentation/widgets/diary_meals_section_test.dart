@@ -266,15 +266,13 @@ void main() {
       await tester.tap(find.byKey(DiaryPlanDaysGrid.dayKey(day)));
       await tester.pump();
     }
-    await tester.tap(find.byKey(DiaryPlanDaysSheet.mealKey(MealType.lunch)));
-    await tester.pump();
     await tester.tap(find.byKey(DiaryPlanDaysSheet.confirmKey));
     await tester.pumpAndSettle();
 
     final copies = repository.plans.where((it) => it.id != 'plan').toList()
       ..sort((a, b) => a.loggedAt.compareTo(b.loggedAt));
     expect(copies.map((it) => dateOnly(it.loggedAt)), days);
-    expect(copies.map((it) => it.mealType), everyElement(MealType.lunch));
+    expect(copies.map((it) => it.isWithoutMeal), everyElement(isTrue));
     expect(copies.map((it) => it.loggedAt.hour), everyElement(19));
     expect(find.text('Planned on 2 more days'), findsOneWidget);
 

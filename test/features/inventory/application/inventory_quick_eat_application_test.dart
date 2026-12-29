@@ -411,6 +411,43 @@ void main() {
       expect(container.read(calorieOverviewRevisionProvider), 1);
     });
 
+    test('GP3: a planned cooked meal belongs to no meal, an eaten one '
+        'does', () async {
+      final plans = FakePlannedEntryRepository();
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      final commitStore = _FakeCommitStore();
+      final application = _application(
+        commitStore: commitStore,
+        plans: plans,
+        container: container,
+      );
+
+      await application.planPreparedMealOnDays(
+        meal: _meal(id: 'meal-1'),
+        consumedPortions: 1,
+        mealType: MealType.dinner,
+        days: days,
+      );
+      await application.consumePreparedMeal(
+        meal: _meal(id: 'meal-1'),
+        consumedPortions: 1,
+        mealType: MealType.dinner,
+        loggedDay: days.first,
+        asPlan: true,
+      );
+      expect(plans.plans, hasLength(4));
+      expect(plans.plans.map((e) => e.isWithoutMeal), everyElement(isTrue));
+
+      await application.consumePreparedMeal(
+        meal: _meal(id: 'meal-1'),
+        consumedPortions: 1,
+        mealType: MealType.dinner,
+        loggedDay: DateTime(2026, 9),
+      );
+      expect(commitStore.committed.single.isWithoutMeal, isFalse);
+    });
+
     test('plans more portions than the meal has left', () async {
       final plans = FakePlannedEntryRepository();
       final application = _application(plans: plans);

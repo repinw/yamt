@@ -43,7 +43,7 @@ class ShoppingListItem {
       name: shoppingStringValue(json['name']),
       brand: shoppingNullableStringValue(json['brand']),
       note: shoppingNullableStringValue(json['note']),
-      plannedFor: shoppingPlannedMealFromJson(json['planned_for']),
+      plannedFor: shoppingPlannedMealFromJson(json),
       stock: shoppingStockValue(json['inventory_item_id'], json['image_url']),
       icon: ItemIcon.fromNullableJson(json['icon']),
       sources: shoppingStringListValue(json['sources']),
@@ -76,7 +76,7 @@ class ShoppingListItem {
   /// A free note, such as "500 g".
   final String? note;
 
-  /// The planned meal the entry is for, shown in the language of the reader.
+  /// The plan the entry is for, shown in the language of the reader.
   final ShoppingPlannedMeal? plannedFor;
 
   /// The Vorrat item the entry was put on the list from, with the last image
@@ -156,7 +156,7 @@ class ShoppingListItem {
       'name': name,
       'brand': brand,
       'note': note,
-      'planned_for': shoppingPlannedMealToJson(plannedFor),
+      ...shoppingPlannedMealToJson(plannedFor),
       'inventory_item_id': stock?.itemId,
       'image_url': stock?.imageUrl,
       if (icon != null) 'icon': icon!.toJson(),

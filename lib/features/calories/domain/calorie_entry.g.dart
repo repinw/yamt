@@ -75,6 +75,7 @@ CalorieEntry _$CalorieEntryFromJson(Map<String, dynamic> json) => CalorieEntry(
   portionLabel: json['portion_label'] as String?,
   pendingNutrition: json['nutrition_pending'] as bool?,
   estimatedNutrition: json['nutrition_estimated'] as bool?,
+  openMeal: json['without_meal'] as bool?,
 );
 
 Map<String, dynamic> _$CalorieEntryToJson(
@@ -126,6 +127,7 @@ Map<String, dynamic> _$CalorieEntryToJson(
   'portion_label': instance.portionLabel,
   'nutrition_pending': ?instance.pendingNutrition,
   'nutrition_estimated': ?instance.estimatedNutrition,
+  'without_meal': ?instance.openMeal,
 };
 
 const _$MealTypeEnumMap = {

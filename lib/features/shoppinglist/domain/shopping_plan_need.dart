@@ -32,8 +32,8 @@ class ShoppingPlanNeed {
   /// The planned day.
   final DateTime day;
 
-  /// The planned meal.
-  final MealType mealType;
+  /// The planned meal; null for a plan that belongs to no meal yet.
+  final MealType? mealType;
 
   /// The amount to buy, in grams or, with [inMilliliters], milliliters;
   /// null when the plan names none, like "Salz".
@@ -47,9 +47,10 @@ class ShoppingPlanNeed {
   final bool isPartial;
 }
 
-/// The needs of one meal on one day, in plan order.
+/// The needs of one meal on one day, or of the day's plans without a meal, in
+/// plan order.
 typedef ShoppingPlanNeedGroup = ({
   DateTime day,
-  MealType mealType,
+  MealType? mealType,
   List<ShoppingPlanNeed> needs,
 });

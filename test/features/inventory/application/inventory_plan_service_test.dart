@@ -279,4 +279,22 @@ void main() {
       ], everyElement(isNull));
     });
   });
+
+  test(
+    'GP3: a planned food belongs to no meal, on one day or several',
+    () async {
+      final harness = _harness(FakePlannedEntryRepository());
+
+      for (final request in [_request(), _request(planDays: days)]) {
+        final outcome = await harness.service.plan(
+          item: _oats(),
+          request: request,
+        );
+        expect(
+          (outcome as InventoryEatPlanned).entries.map((e) => e.isWithoutMeal),
+          everyElement(isTrue),
+        );
+      }
+    },
+  );
 }

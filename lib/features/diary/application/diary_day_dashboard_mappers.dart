@@ -7,7 +7,8 @@ import 'package:yamt/features/diary/domain/diary_macro_targets.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 
 /// Builds diary meal sections from calorie entries and plans. The meal
-/// totals add the plans only when [countsPlans].
+/// totals add the plans only when [countsPlans]. A plan without a meal is in
+/// none of them.
 List<DiaryMealSection> buildDiaryDashboardMealSections(
   List<CalorieEntry> entries, {
   required List<CalorieEntry> plannedEntries,
@@ -15,7 +16,7 @@ List<DiaryMealSection> buildDiaryDashboardMealSections(
 }) {
   List<DiaryMealEntry> rowsOf(Iterable<CalorieEntry> source, MealType type) =>
       List<DiaryMealEntry>.unmodifiable(
-        source.where((entry) => entry.mealType == type).map(_mealEntryFrom),
+        source.where((entry) => entry.mealOrNone == type).map(_mealEntryFrom),
       );
 
   return MealType.sectionOrder

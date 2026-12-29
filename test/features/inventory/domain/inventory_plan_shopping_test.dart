@@ -257,4 +257,27 @@ void main() {
       expect(needs.single.stock, isNull);
     });
   });
+
+  test('GP16: a plan without a meal needs its food for the day only', () {
+    final needs = inventoryShoppingPlanNeeds(
+      [
+        _plan('oats').copyWith(withoutMeal: true),
+        _plan('milk'),
+        _recipePlan().copyWith(withoutMeal: true),
+      ],
+      _demand(
+        const {'oats': 1, 'milk': 1},
+        unstockedIngredientsByPlanId: const {
+          'recipe': [(name: 'Salz', amount: null, inMilliliters: false)],
+        },
+      ),
+      const [],
+    );
+
+    expect(needs.map((need) => (need.name, need.mealType)), [
+      ('oats', null),
+      ('milk', MealType.breakfast),
+      ('Salz', null),
+    ]);
+  });
 }

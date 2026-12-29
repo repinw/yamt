@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/calories/application/calorie_day_log_service.dart';
@@ -496,14 +495,13 @@ void main() {
           dayLog: dayLog,
         );
 
-        final plans = await (await _planner(container))
-            .planOnDays([thursday], MealType.dinner);
+        final plans = await (await _planner(container)).planOnDays([thursday]);
 
         expect(dayLog.singles, plans);
         final plan = plans!.single;
         expect(plan.bundleSourceTemplateId, 'stew');
         expect(plan.bundleSourceVersionId, isNull);
-        expect(plan.mealType, MealType.dinner);
+        expect(plan.isWithoutMeal, isTrue);
         expect(plan.loggedAt, DateTime(2026, 10, 15, 12));
         expect(plan.bundleConsumedPortions, 1);
         expect(plan.bundleTotalPortions, 2);
@@ -526,7 +524,7 @@ void main() {
       );
 
       final plans = await (await _planner(container))
-          .planOnDays([thursday, saturday], MealType.dinner);
+          .planOnDays([thursday, saturday]);
 
       expect(dayLog.saved, plans);
       expect(plans!.map((plan) => plan.loggedAt.day), [15, 17]);
@@ -541,9 +539,8 @@ void main() {
         lastCooks: [_cooking()],
       );
 
-      final plan = (await (await _planner(
-        container,
-      )).planOnDays([thursday], MealType.lunch))!.single;
+      final plan = (await (await _planner(container)).planOnDays([thursday]))!
+          .single;
 
       expect(plan.totalKcal, 500);
       expect(plan.totalFat, 20);
@@ -558,9 +555,8 @@ void main() {
         items: [_item('mince', 'Hackfleisch', amount: 10)],
       );
 
-      final plan = (await (await _planner(
-        container,
-      )).planOnDays([thursday], MealType.dinner))!.single;
+      final plan = (await (await _planner(container)).planOnDays([thursday]))!
+          .single;
 
       expect(plan.totalKcal, 450);
       expect(plan.bundleComponents, isEmpty);
@@ -570,8 +566,7 @@ void main() {
       final dayLog = _FakeDayLog();
       final container = _container(recipe: _recipe(), dayLog: dayLog);
 
-      final plans = await (await _planner(container))
-          .planOnDays([thursday], MealType.dinner);
+      final plans = await (await _planner(container)).planOnDays([thursday]);
 
       expect(plans, isNull);
       expect(dayLog.saved, isEmpty);
@@ -589,9 +584,8 @@ void main() {
         ),
       );
 
-      final plan = (await (await _planner(
-        container,
-      )).planOnDays([thursday], MealType.dinner))!.single;
+      final plan = (await (await _planner(container)).planOnDays([thursday]))!
+          .single;
 
       expect(plan.bundleSourcePreparedMealId, 'm1');
     });
@@ -609,8 +603,7 @@ void main() {
         linker: linker,
       );
 
-      await (await _planner(container))
-          .planOnDays([thursday, saturday], MealType.dinner);
+      await (await _planner(container)).planOnDays([thursday, saturday]);
 
       expect(runs, hasLength(1));
     });
@@ -736,7 +729,7 @@ void main() {
     final dayLog = _FakeDayLog();
     final container = _container(recipe: _estimated(_recipe()), dayLog: dayLog);
     final plans = await (await _planner(container))
-        .planOnDays([DateTime(2026, 10, 11)], MealType.dinner);
+        .planOnDays([DateTime(2026, 10, 11)]);
 
     expect(await (await _planner(container)).unplan(plans!), isTrue);
     expect(dayLog.deleted, plans);

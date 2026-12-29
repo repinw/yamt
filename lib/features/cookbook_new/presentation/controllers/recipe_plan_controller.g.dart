@@ -174,7 +174,7 @@ final class RecipePlanControllerProvider
 }
 
 String _$recipePlanControllerHash() =>
-    r'1a2e2ca08982063d99347e7361e893355defb609';
+    r'a02a3bdd18fa3ca9790110bce041e450f5930ef0';
 
 /// Plans the recipe [recipeId] and takes the plans back.
 

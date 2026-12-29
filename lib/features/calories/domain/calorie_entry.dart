@@ -76,6 +76,7 @@ class CalorieEntry {
     this.portionLabel,
     this.pendingNutrition,
     this.estimatedNutrition,
+    this.openMeal,
   });
 
   /// Creates a [CalorieEntry] for create.
@@ -393,6 +394,19 @@ class CalorieEntry {
   /// values of its Vorrat items replace once they are known.
   bool get nutritionEstimated => estimatedNutrition ?? false;
 
+  /// `true` for a plan without a meal; null for every other entry, which
+  /// stores no key for it. Read it through [isWithoutMeal].
+  @JsonKey(name: 'without_meal', includeIfNull: false)
+  final bool? openMeal;
+
+  /// Whether the entry is a plan for a day that belongs to no meal yet. Its
+  /// [mealType] is then only what versions before this state show; nothing
+  /// else may read it.
+  bool get isWithoutMeal => openMeal ?? false;
+
+  /// The meal the entry belongs to; null for a plan without one.
+  MealType? get mealOrNone => isWithoutMeal ? null : mealType;
+
   /// To json.
   Map<String, dynamic> toJson() => _$CalorieEntryToJson(this);
 
@@ -439,7 +453,8 @@ class CalorieEntry {
   }
 
   /// Copy with. A new [consumedUnit] drops the portion, which was counted
-  /// in the old unit.
+  /// in the old unit. A given [mealType] puts a plan without a meal into
+  /// that meal, unless [withoutMeal] says otherwise.
   CalorieEntry copyWith({
     String? id,
     String? userId,
@@ -461,6 +476,7 @@ class CalorieEntry {
     Object? portionLabel = _keepValue,
     bool? nutritionPending,
     bool? nutritionEstimated,
+    bool? withoutMeal,
     List<CalorieEntryBundleComponent>? bundleComponents,
     MealType? mealType,
     double? consumedAmount,
@@ -546,6 +562,11 @@ class CalorieEntry {
       },
       estimatedNutrition: switch (nutritionEstimated) {
         null => estimatedNutrition,
+        true => true,
+        false => null,
+      },
+      openMeal: switch (withoutMeal) {
+        null => mealType == null ? openMeal : null,
         true => true,
         false => null,
       },

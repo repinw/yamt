@@ -127,7 +127,10 @@ bool _isRecipePlan(CalorieEntry plan, Map<String, PreparedMeal> recipes) {
 }
 
 int _byDay(CalorieEntry a, CalorieEntry b) {
-  int meal(CalorieEntry plan) => MealType.sectionOrder.indexOf(plan.mealType);
+  // The plans without a meal go last: a meal is a surer wish.
+  int meal(CalorieEntry plan) => plan.isWithoutMeal
+      ? MealType.sectionOrder.length
+      : MealType.sectionOrder.indexOf(plan.mealType);
   final byDay = dateOnly(a.loggedAt).compareTo(dateOnly(b.loggedAt));
   if (byDay != 0) return byDay;
   final byMeal = meal(a).compareTo(meal(b));

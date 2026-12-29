@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/misc.dart' show Override;
+import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/application/calorie_entry_saver.dart';
 import 'package:yamt/features/calories/application/'
     'calorie_overview_revision_provider.dart';
@@ -39,11 +40,13 @@ class _EatingAcceptService implements InventoryPlanAcceptService {
     CalorieEntry plan, {
     required List<InventoryItem> items,
     required List<PreparedMeal> meals,
+    MealType? mealType,
   }) async {
+    final entry = plan.copyWith(mealType: mealType);
     await _plans.deletePlannedEntry(plan.id);
-    await _save(plan);
+    await _save(entry);
     _revision.markChanged();
-    return (entry: plan, missedStock: false);
+    return (entry: entry, missedStock: false);
   }
 
   @override

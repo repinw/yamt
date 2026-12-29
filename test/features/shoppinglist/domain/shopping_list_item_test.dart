@@ -51,6 +51,56 @@ void main() {
     ));
   });
 
+  test('GP17: a planned day without a meal is stored where old versions do '
+      'not look', () {
+    final item = ShoppingListItem(
+      id: 'item-1',
+      name: 'Milk',
+      normalizedName: 'milk',
+      normalizedBrand: '',
+      quantity: 1,
+      estimatedUnitPrice: 0,
+      plannedFor: (day: DateTime(2026, 11, 19), mealType: null),
+    );
+
+    final json = item.toJson();
+
+    // Up to 3.11.1 a planned_for without a known meal is an error.
+    expect(json['planned_for'], isNull);
+    expect(json['planned_day'], '2026-11-19');
+    expect(ShoppingListItem.fromJson(json).plannedFor, (
+      day: DateTime(2026, 11, 19),
+      mealType: null,
+    ));
+  });
+
+  test('GP17: an entry for a meal or for no plan stores no planned day', () {
+    const item = ShoppingListItem(
+      id: 'item-1',
+      name: 'Milk',
+      normalizedName: 'milk',
+      normalizedBrand: '',
+      quantity: 1,
+      estimatedUnitPrice: 0,
+    );
+
+    for (final entry in [
+      item,
+      item.copyWith(
+        plannedFor: (day: DateTime(2026, 11, 19), mealType: MealType.lunch),
+      ),
+    ]) {
+      expect(entry.toJson(), isNot(contains('planned_day')));
+    }
+    expect(
+      () => ShoppingListItem.fromJson({
+        ...item.toJson(),
+        'planned_day': 'Wednesday',
+      }),
+      throwsFormatException,
+    );
+  });
+
   test('fromJson throws on a planned meal it cannot read', () {
     final json = {
       ...const ShoppingListItem(
