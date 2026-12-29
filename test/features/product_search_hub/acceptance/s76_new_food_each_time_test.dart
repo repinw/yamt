@@ -7,12 +7,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/product_search_hub/data/'
     'food_estimate_repository.dart';
 
+import '../support/scan_under_field.dart';
 import 'acceptance_harness.dart';
 import 'collect_scenario.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
 
-const _code = '4000000000001';
+const _code = '4000000000013';
 
 void main() {
   searchTest('K13 (S76): two AI estimates with the same name count 2 and '
@@ -86,12 +87,10 @@ void main() {
           nutrition: fullLabel(63),
         ),
       ],
-      scanBarcode: ({required context}) async => _code,
     );
     await typeSearch(tester, 'Skyr');
     await collect(tester, 'Milbona');
-    await tester.tap(find.bySemanticsLabel('Scannen').first);
-    await settle(tester);
+    await scanUnderField(tester, _code);
     expect(barOf(1), findsWidgets, reason: 'Skyr only once');
     expect(barOf(2), findsNothing);
 

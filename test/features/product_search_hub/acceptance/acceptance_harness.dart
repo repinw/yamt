@@ -132,11 +132,13 @@ Future<void> _fill(WidgetTester tester, String key, String text) async {
 }
 
 /// Opens "Selbst eintragen" and saves a new product [name] (of [brand]); stops
-/// on the page of the new product.
+/// on the page of the new product. It has no barcode, or with [keepsBarcode]
+/// the one the form came with.
 Future<void> enterOwnFood(
   WidgetTester tester,
   String name, {
   String? brand,
+  bool keepsBarcode = false,
 }) async {
   await tester.tap(find.byKey(ownActionKey));
   await settle(tester);
@@ -144,10 +146,12 @@ Future<void> enterOwnFood(
   if (brand != null) {
     await _fill(tester, 'receipt_review_manual_brand_field', brand);
   }
-  await tester.tap(
-    find.byKey(const Key('receipt_review_manual_no_barcode_checkbox')),
-  );
-  await tester.pump();
+  if (!keepsBarcode) {
+    await tester.tap(
+      find.byKey(const Key('receipt_review_manual_no_barcode_checkbox')),
+    );
+    await tester.pump();
+  }
   await _fill(tester, 'receipt_review_manual_weight_field', '500');
   await tester.tap(
     find.byKey(const Key('receipt_review_manual_weight_unit_field')),

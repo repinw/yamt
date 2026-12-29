@@ -171,6 +171,11 @@ class ProductSearchHubSearchCoordinator {
     return _isCurrentRequest(requestId) ? _results : null;
   }
 
+  /// Searches again when the last search found nothing or failed.
+  void retryWhenNothingFound() {
+    if (results.isEmpty || hasFailed) retrySearch();
+  }
+
   /// Clears results and cancels pending requests.
   void clear() {
     _query = '';

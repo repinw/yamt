@@ -387,6 +387,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get productSearchHintListening => 'We are listening …';
 
   @override
+  String get productSearchCloseCamera => 'Close camera';
+
+  @override
+  String receiptLineQuantity(num quantity) {
+    final intl.NumberFormat quantityNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String quantityString = quantityNumberFormat.format(quantity);
+
+    return '${quantityString}x';
+  }
+
+  @override
+  String get productSearchFromReceipt => 'From the receipt';
+
+  @override
+  String get barcodeCameraHint => 'Hold a barcode in view';
+
+  @override
+  String get barcodeLampOn => 'Turn on the flashlight';
+
+  @override
+  String get barcodeLampOff => 'Turn off the flashlight';
+
+  @override
+  String get barcodeCameraNeeded => 'We need the camera to scan.';
+
+  @override
+  String get barcodeCameraAllow => 'Allow camera';
+
+  @override
+  String get barcodeCameraFailed =>
+      'The camera is not working right now. Close it and try again.';
+
+  @override
   String get productSearchScanAction => 'Scan';
 
   @override
@@ -5895,18 +5929,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receiptReviewPriceEditTitle => 'Edit price';
-
-  @override
-  String get receiptReviewBarcodeDialogTitle => 'Enter / scan barcode';
-
-  @override
-  String get receiptReviewBarcodeDialogLabel => 'Barcode (EAN)';
-
-  @override
-  String get receiptReviewConfirmAction => 'Confirm';
-
-  @override
-  String get receiptReviewManualInputTooltip => 'Enter manually';
 
   @override
   String get receiptReviewNutritionPer100g => 'Nutrition per 100 g/ml';

@@ -5,7 +5,7 @@ import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/inventory/presentation/models/recipe_food_pick.dart';
 import 'package:yamt/features/product_search_hub/domain/product_search_hub_mode.dart';
-import 'package:yamt/l10n/app_localizations.dart';
+import 'package:yamt/features/product_search_hub/presentation/models/product_search_receipt_line.dart';
 
 /// Optional action to start immediately after the search opens.
 enum ProductSearchHubInitialIntent {
@@ -43,6 +43,7 @@ class ProductSearchHubRouteArgs {
     this.reestimates = false,
     this.replacesPlainFood = false,
     this.replacesProduct = false,
+    this.receiptLine,
     this.ingredient,
     this.pieceWeight,
     this.pieceWeightEstimated = false,
@@ -109,6 +110,7 @@ class ProductSearchHubRouteArgs {
     bool reestimates = false,
     bool replacesPlainFood = false,
     bool replacesProduct = false,
+    ProductSearchReceiptLine? receiptLine,
   }) : this(
          mode: ProductSearchHubMode.selection,
          initialIntent: initialIntent,
@@ -120,6 +122,7 @@ class ProductSearchHubRouteArgs {
          reestimates: reestimates,
          replacesPlainFood: replacesPlainFood,
          replacesProduct: replacesProduct,
+         receiptLine: receiptLine,
        );
 
   /// Launch mode.
@@ -166,6 +169,9 @@ class ProductSearchHubRouteArgs {
   /// Whether the pick takes the place of the product of [item], a food of the
   /// Vorrat ("Produkt wechseln").
   final bool replacesProduct;
+
+  /// The receipt line the pick is for, as the search shows it (K97).
+  final ProductSearchReceiptLine? receiptLine;
 
   /// The recipe ingredient a meal food is for, such as "250 g Mehl": the hub
   /// then asks which food it is ([isRecipe]).
@@ -221,6 +227,14 @@ class ProductSearchHubRouteArgs {
       !replacesProduct &&
       item?.ocrName != null;
 
+  /// Whether the camera opens under the search field (K92). A recipe line and
+  /// "Produkt ersetzen" keep the scan sheet.
+  bool get scansInline => !isRecipe && !opensAsSheet;
+
+  /// Whether the search opens with that camera and an empty field (K93).
+  bool get startsWithCamera =>
+      scansInline && initialIntent == ProductSearchHubInitialIntent.barcode;
+
   /// Whether the hub is running in diary mode.
   bool get isDiary => mode == ProductSearchHubMode.diary;
 
@@ -229,6 +243,10 @@ class ProductSearchHubRouteArgs {
   bool get opensItemPageFirst =>
       mode == ProductSearchHubMode.inventory ||
       mode == ProductSearchHubMode.mealFood;
+
+  /// Whether a searched code asks every source that knows codes (K51): where
+  /// foods are collected, and for a receipt line.
+  bool get asksEveryBarcodeSource => offersPlus || isReceiptLine;
 
   /// Default action to preselect in the manual product editor.
   InventoryReceiptManualProductAction get initialManualProductAction =>
@@ -274,22 +292,4 @@ class ProductSearchHubRouteArgs {
     ProductSearchHubMode.inventory ||
     ProductSearchHubMode.selection => GenericFoodOrder.raw,
   };
-
-  /// The hint of the empty search field, which names the way in (K9).
-  String searchHint(AppLocalizations l10n) {
-    if (isRecipe) return l10n.productSearchHintRecipe;
-    final line = (item?.ocrName ?? item?.name ?? '').trim();
-    return switch (mode) {
-      ProductSearchHubMode.inventory => l10n.productSearchHintInventory,
-      ProductSearchHubMode.diary => l10n.productSearchHintEat,
-      ProductSearchHubMode.mealFood => l10n.productSearchHintCombine,
-      // A new line without a name has nothing to ask about.
-      ProductSearchHubMode.selection when line.isEmpty =>
-        l10n.productSearchHubSearchHint,
-      ProductSearchHubMode.selection =>
-        isReceiptLine
-            ? l10n.productSearchHintReceiptLine(line)
-            : l10n.productSearchHintReplace,
-    };
-  }
 }

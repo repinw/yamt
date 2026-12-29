@@ -47,6 +47,7 @@ class FoodEstimateResultPage extends StatefulWidget {
     this.takesOver = false,
     this.collects = false,
     this.replaces = false,
+    this.fillsReceiptLine = false,
     this.offersMore = false,
     super.key,
   });
@@ -88,6 +89,10 @@ class FoodEstimateResultPage extends StatefulWidget {
   /// button says "Ersetzen" (#940).
   final bool replaces;
 
+  /// Whether the food goes to a receipt line, so the button says
+  /// "Übernehmen": the Vorrat gets it only with the receipt (#350, K97).
+  final bool fillsReceiptLine;
+
   /// Whether the page offers "Noch etwas", which collects the food (K52).
   final bool offersMore;
 
@@ -126,10 +131,11 @@ class _FoodEstimateResultPageState extends State<FoodEstimateResultPage> {
           ? null
           : widget.replaces
           ? l10n.productSearchReplaceAction
-          : widget.takesOver
+          : widget.takesOver || widget.fillsReceiptLine
           ? l10n.foodEstimateApply
           : l10n.foodEstimateAddToStock,
       showAmount: !widget.takesOver,
+      showsWhen: !widget.fillsReceiptLine,
       initialInventoryAmount: _grams,
       initialLoggedAt: _loggedAt,
       initialMealType: _mealType,

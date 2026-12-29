@@ -15,6 +15,7 @@ InventoryManualAddQuickEatConfig productSearchHubQuickEatConfig(
     preselectedLoggedAt: args.preselectedLoggedAt,
     collects: collects,
     replaces: args.opensAsSheet,
+    fillsReceiptLine: args.isReceiptLine,
     offersMore: args.offersPlus && !collects,
   );
 }

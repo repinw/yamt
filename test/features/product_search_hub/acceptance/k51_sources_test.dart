@@ -9,6 +9,7 @@ import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import '../../../helpers/fake_barcode_sources.dart';
 import '../support/fake_product_search_sources.dart';
 import '../support/fake_search_vorrat.dart';
+import '../support/scan_under_field.dart';
 import 'a2_support.dart';
 import 'collect_scenario.dart';
 import 'k51_code_support.dart';
@@ -34,14 +35,12 @@ void main() {
     await openScanning(
       tester,
       ways['Essen']!,
-      code: scannedCode,
       off: FakeOffProductSearchRepository(
         results: [codeHit('Cola Zero', brand: 'Coca', nutrition: values)],
       ),
       catalog: FakeGlobalFoodItemRepository(fails: true),
     );
-    await tester.tap(find.bySemanticsLabel('Scannen').first);
-    await settle(tester);
+    await scanUnderField(tester, scannedCode);
 
     expect(searchRows, findsOneWidget);
     expect(find.text('Keine passenden Produkte gefunden.'), findsNothing);
@@ -52,7 +51,6 @@ void main() {
     await openScanning(
       tester,
       ways['Essen']!,
-      code: scannedCode,
       off: FakeOffProductSearchRepository(
         results: [codeHit('Cola Zero', brand: 'Coca', nutrition: values)],
       ),
@@ -60,8 +58,7 @@ void main() {
         error: Exception('learned codes failed'),
       ),
     );
-    await tester.tap(find.bySemanticsLabel('Scannen').first);
-    await settle(tester);
+    await scanUnderField(tester, scannedCode);
 
     expect(searchRows, findsOneWidget);
     expect(find.text('Keine passenden Produkte gefunden.'), findsNothing);
@@ -72,12 +69,10 @@ void main() {
     await openScanning(
       tester,
       ways['Essen']!,
-      code: scannedCode,
       off: FakeOffProductSearchRepository(fails: true, barcodeFails: true),
       catalog: FakeGlobalFoodItemRepository(results: [_catalogCola(values)]),
     );
-    await tester.tap(find.bySemanticsLabel('Scannen').first);
-    await settle(tester);
+    await scanUnderField(tester, scannedCode);
 
     expect(searchRows, findsOneWidget);
     expect(find.text('Keine passenden Produkte gefunden.'), findsNothing);
@@ -89,7 +84,6 @@ void main() {
     await openScanning(
       tester,
       ways['Essen']!,
-      code: scannedCode,
       off: FakeOffProductSearchRepository(
         results: [
           foodHit(
@@ -103,8 +97,7 @@ void main() {
       ),
       catalog: FakeGlobalFoodItemRepository(results: [_catalogCola(values)]),
     );
-    await tester.tap(find.bySemanticsLabel('Scannen').first);
-    await settle(tester);
+    await scanUnderField(tester, scannedCode);
 
     expect(searchRows, findsOneWidget, reason: 'equal values: one row');
     expect(

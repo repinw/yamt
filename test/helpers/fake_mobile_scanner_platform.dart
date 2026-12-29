@@ -28,6 +28,10 @@ class FakeMobileScannerPlatform extends MobileScannerPlatform {
   final _zoomScales = StreamController<double>.broadcast();
 
   var _isRunning = false;
+  TorchState _torch = TorchState.off;
+
+  /// Why the camera does not start; null lets it start.
+  MobileScannerErrorCode? startError;
 
   /// Whether a scanner runs and so sees what [scan] shows.
   bool get isRunning => _isRunning;
@@ -67,6 +71,9 @@ class FakeMobileScannerPlatform extends MobileScannerPlatform {
 
   @override
   Future<MobileScannerViewAttributes> start(StartOptions startOptions) async {
+    if (startError case final code?) {
+      throw MobileScannerException(errorCode: code);
+    }
     _isRunning = true;
     return const MobileScannerViewAttributes(
       cameraDirection: CameraFacing.back,
@@ -76,8 +83,15 @@ class FakeMobileScannerPlatform extends MobileScannerPlatform {
   }
 
   @override
+  Future<void> toggleTorch() async {
+    _torch = _torch == TorchState.on ? TorchState.off : TorchState.on;
+    _torchStates.add(_torch);
+  }
+
+  @override
   Future<void> stop() async {
     _isRunning = false;
+    _torch = TorchState.off;
   }
 
   @override
@@ -89,5 +103,5 @@ class FakeMobileScannerPlatform extends MobileScannerPlatform {
   }
 
   @override
-  Future<void> dispose() async {}
+  Future<void> dispose() => stop();
 }

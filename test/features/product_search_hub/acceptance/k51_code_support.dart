@@ -11,6 +11,7 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
 
 import '../support/fake_product_search_sources.dart';
 import '../support/fake_search_vorrat.dart';
+import '../support/scan_under_field.dart';
 import 'collect_scenario.dart';
 import 'r3_rows_helpers.dart';
 import 'search_hub_scenario.dart';
@@ -70,13 +71,11 @@ Future<CollectApp> openForCode(
   args,
   vorrat: stock,
   off: CodeSource(hits: hits, wordHits: wordHits),
-  scanBarcode: ({required context}) async => scannedCode,
 );
 
 /// Taps "Scannen"; the camera reads [scannedCode].
 Future<void> scanCode(WidgetTester tester) async {
-  await tester.tap(find.bySemanticsLabel('Scannen').first);
-  await settle(tester);
+  await scanUnderField(tester, scannedCode);
 }
 
 /// What stands in the search field.

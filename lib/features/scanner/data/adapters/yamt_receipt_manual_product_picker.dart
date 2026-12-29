@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/utils/currency_format.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_manual_add_product_factory.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -8,9 +9,14 @@ import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
+import 'package:yamt/features/product_search_hub/presentation/models/'
+    'product_search_receipt_line.dart';
 import 'package:yamt/features/scanner/domain/contracts/'
     'receipt_manual_product_picker.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
+import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
+import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 /// Concrete adapter implementing [ReceiptManualProductPicker] by navigating
 /// to Yamt's app-wide ProductSearchHub.
@@ -19,53 +25,44 @@ class YamtReceiptManualProductPicker implements ReceiptManualProductPicker {
   const new();
 
   @override
-  Future<ProductCandidate?> pickOrEditProduct(
+  Future<ProductCandidate?> pickProduct(
     BuildContext context, {
-    required String initialQuery,
-    String? barcode,
-    String? rawName,
-    String? storeName,
-    String? brand,
-    String? weight,
+    required ScannedReceipt receipt,
+    required ReceiptLineItem line,
+    bool scans = false,
   }) async {
     final now = DateTime.now();
-    final tempItem = InventoryItem.create(
-      id: 'picker_${now.microsecondsSinceEpoch}',
-      name: rawName ?? initialQuery,
-      // Marks the pick as one for a receipt line.
-      ocrName: rawName ?? initialQuery,
-      entryDate: now,
-      storeName: storeName ?? '',
-      quantity: 1,
-      barcode: barcode,
-      brand: brand,
-      weight: weight,
-    );
-
+    final price = buildCurrencyFormat(
+      locale: Localizations.localeOf(context).toString(),
+      currencyCode: receipt.currency,
+    ).format(line.effectivePrice);
     final result = await context.push<InventoryReceiptManualProductResult>(
       AppRoutes.homeProductSearchHub,
       extra: ProductSearchHubRouteArgs.selection(
-        item: tempItem,
-        initialQuery: initialQuery,
-        initialIntent: ProductSearchHubInitialIntent.search,
+        item: InventoryItem.create(
+          id: 'picker_${now.microsecondsSinceEpoch}',
+          name: line.searchQuery,
+          // Marks the pick as one for a receipt line.
+          ocrName: line.searchQuery,
+          entryDate: now,
+          storeName: receipt.storeName ?? '',
+          quantity: 1,
+          brand: line.rawBrand,
+          weight: line.packageWeight,
+        ),
+        initialQuery: line.searchQuery,
+        initialIntent: scans
+            ? ProductSearchHubInitialIntent.barcode
+            : ProductSearchHubInitialIntent.search,
+        receiptLine: ProductSearchReceiptLine(
+          name: line.rawName,
+          quantity: AppLocalizations.of(context)!
+              .receiptLineQuantity(line.quantity),
+          price: price,
+        ),
       ),
     );
-
-    if (result == null) return null;
-    return mapResultToCandidate(result);
-  }
-
-  @override
-  Future<ProductCandidate?> createCustomProduct(
-    BuildContext context, {
-    String? barcode,
-    String? initialName,
-  }) {
-    return pickOrEditProduct(
-      context,
-      initialQuery: initialName ?? '',
-      barcode: barcode,
-    );
+    return result == null ? null : mapResultToCandidate(result);
   }
 
   /// Converts an [InventoryReceiptManualProductResult] into a

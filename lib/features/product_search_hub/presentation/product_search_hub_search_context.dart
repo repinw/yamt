@@ -37,6 +37,7 @@ String? productSearchHubSearchBrand(ProductSearchHubRouteArgs args) {
 
 /// Initial text query shown when search is opened from an existing item.
 String? productSearchHubInitialSearchQuery(ProductSearchHubRouteArgs args) {
+  if (args.startsWithCamera) return null;
   final initialQuery = args.initialQuery?.trim();
   if (initialQuery != null && initialQuery.isNotEmpty) {
     return initialQuery;
@@ -70,6 +71,14 @@ String? productSearchHubInitialSearchQuery(ProductSearchHubRouteArgs args) {
     addPart(item.storeName);
   }
   return parts.isEmpty ? null : parts.join(' ');
+}
+
+/// The text the AI page starts with. A barcode tells the AI nothing, and for a
+/// receipt line it gets the text printed on the receipt (K96).
+String productSearchHubAiPrompt(ProductSearchHubRouteArgs args, String text) {
+  final line = args.receiptLine;
+  if (line != null) return line.name;
+  return isSupportedBarcode(normalizeBarcode(text)) ? '' : text;
 }
 
 String? _supportedStore(String? rawValue) {

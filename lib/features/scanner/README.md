@@ -156,7 +156,7 @@ Other features may consume these scanner entry points:
   - `YamtReceiptManualProductPicker` opens the host product search / manual item creation sheets.
 - `SharedReceiptListener` wraps the root router, listens for share intents, and runs the scan coordinator. The Vorrat list is snapshot-driven, so a save needs no invalidation.
 - `ReceiptStoreNameDialog` owns its text controller.
-- `ReceiptBarcodeScanner` wraps `InventoryBarcodeScannerPage` for barcode matching during receipt review.
+- An open line (`ReceiptLineItem.isOpen`) has a barcode button on its card (`ReceiptItemScanButton`, B18). It opens the product search with the camera under the field (`ReceiptManualProductPicker.pickProduct` with `scans`); the scanner feature has no camera page of its own. The picker gives the search the printed name, quantity, and price of the line, and never the barcode of the product the line had (B15).
 
 - Shared text or a shared url is not a receipt: `SharedReceiptService` puts it into `PendingSharedText` (`core/device/pending_shared_text.dart`), which the Kochbuch (`cookbook_new`) takes. A receipt file stays a receipt also when the sender adds a text to it, and any other file is no text then either. A link into the app, such as a household invite, goes to the router and never counts as text, even with words around it, and a share nothing can be read from raises a signal for the Kochbuch's message. On Android, a share that arrives before the service listens waits in `MainActivity.kt` until the service says so over `de.yamt.app/share_ready`.
 

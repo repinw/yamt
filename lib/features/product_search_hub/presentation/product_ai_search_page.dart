@@ -279,6 +279,7 @@ class _ManualProductAiSearchPageState
               takesOver: _saved != null,
               collects: quickEat.collects,
               replaces: quickEat.replaces,
+              fillsReceiptLine: quickEat.fillsReceiptLine,
               offersMore: quickEat.offersMore,
             ),
           ),

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/provider/network_connectivity.dart';
+import 'package:yamt/core/widgets/barcode_scanner/inline_barcode_scanner.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -12,7 +13,6 @@ import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/presentation/controllers/product_search_collection_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/product_search_hub_route_args.dart';
-import 'package:yamt/features/product_search_hub/presentation/product_search_hub_barcode_scanner.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_search_hub_entry_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_search_hub_scan_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/product_search_hub_search_context.dart';
@@ -21,9 +21,9 @@ import 'package:yamt/features/product_search_hub/presentation/product_search_hub
 import 'package:yamt/features/product_search_hub/presentation/product_search_hub_search_lookup.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_hub_recipe_view/product_search_hub_recipe_view.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_hub_search_page_content/product_search_hub_search_page_content.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_hub_search_view/product_search_hub_search_camera.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_hub_search_view/product_search_hub_search_keyboard.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_hub_search_view/product_search_hub_search_setup.dart';
-import 'package:yamt/l10n/app_localizations.dart';
 
 /// Search screen of the product search hub.
 ///
@@ -41,11 +41,9 @@ class ProductSearchHubSearchView extends ConsumerStatefulWidget {
     required this.onOpenList,
     required this.onSaveCollection,
     required this.onEntryResult,
-    required this.onInitialIntentCancelled,
     required this.onStockPicked,
     required this.onGuessed,
     this.lookupProducts,
-    this.scanBarcode = openProductSearchHubBarcodeScanner,
     super.key,
   });
 
@@ -76,9 +74,6 @@ class ProductSearchHubSearchView extends ConsumerStatefulWidget {
   /// Saves or collects the product of the AI or the custom product editor.
   final Future<void> Function(ProductSearchHubEditedResult) onEntryResult;
 
-  /// Called when the initial barcode scan or AI entry is cancelled.
-  final VoidCallback onInitialIntentCancelled;
-
   /// Called when the cook picks foods of the Vorrat for a recipe line.
   final ValueChanged<List<InventoryItem>> onStockPicked;
 
@@ -88,9 +83,6 @@ class ProductSearchHubSearchView extends ConsumerStatefulWidget {
   /// Optional lookup override for widget tests.
   final ProductSearchHubSearchLookup? lookupProducts;
 
-  /// Scans a barcode; widget tests pass their own.
-  final ProductSearchHubBarcodeScan scanBarcode;
-
   @override
   ConsumerState<ProductSearchHubSearchView> createState() =>
       _ProductSearchHubSearchViewState();
@@ -98,20 +90,22 @@ class ProductSearchHubSearchView extends ConsumerStatefulWidget {
 
 class _ProductSearchHubSearchViewState
     extends ConsumerState<ProductSearchHubSearchView> {
-  late final TextEditingController _searchController;
-  late final VoiceSearchService _voiceSearchService;
+  late final _searchController = TextEditingController(
+    text: productSearchHubInitialSearchQuery(widget.args),
+  );
   late final ProductSearchHubSearchCoordinator _searchCoordinator;
   final _voiceSearchController = TextVoiceSearchController();
   final _keyboard = ProductSearchHubSearchKeyboard();
+  late final _camera = ProductSearchHubSearchCamera(
+    _keyboard,
+    isOpen: widget.args.startsWithCamera,
+  );
   var _isOpeningEntry = false;
 
   @override
   void initState() {
     super.initState();
-    final initialQuery = productSearchHubInitialSearchQuery(widget.args) ?? '';
-    _searchController = TextEditingController(text: initialQuery);
-    _voiceSearchService = ref.read(voiceSearchServiceProvider);
-
+    _camera.addListener(() => setState(() {}));
     _searchCoordinator = productSearchHubSearchCoordinator(
       ref: ref,
       args: () => widget.args,
@@ -120,8 +114,7 @@ class _ProductSearchHubSearchViewState
         if (mounted) setState(() {});
       },
     );
-
-    _searchCoordinator.startInitialSearch(initialQuery);
+    _searchCoordinator.startInitialSearch(_searchController.text);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) unawaited(_startInitialIntent());
     });
@@ -131,6 +124,7 @@ class _ProductSearchHubSearchViewState
   void dispose() {
     _searchCoordinator.dispose();
     _voiceSearchController.dispose();
+    _camera.dispose();
     _keyboard.dispose();
     _searchController.dispose();
     super.dispose();
@@ -139,24 +133,36 @@ class _ProductSearchHubSearchViewState
   Future<void> _startInitialIntent() async {
     switch (widget.args.initialIntent) {
       // The page shows the AI page itself for the AI intent.
+      // The camera is open for the barcode intent (K93).
       case ProductSearchHubInitialIntent.launcher ||
-          ProductSearchHubInitialIntent.ai:
+          ProductSearchHubInitialIntent.ai ||
+          ProductSearchHubInitialIntent.barcode:
         return;
       case ProductSearchHubInitialIntent.search:
         if (widget.args.autofocusSearchField) {
           await _keyboard.showAfterRoute(context);
         }
-      case ProductSearchHubInitialIntent.barcode:
-        await _scanBarcodeIntoSearch(cancelClosesPage: true);
       // Closing the editor leaves the search open.
       case ProductSearchHubInitialIntent.create:
-        _openEditedEntry(_openCustomEntry);
+        _openCustomEntry();
     }
   }
 
   // A canceled scan or entry brings an open keyboard back, not for a recipe.
   void _restoreSearchKeyboard() {
     if (!widget.args.isRecipe) _keyboard.show(context);
+  }
+
+  void _searchTyped(String text) {
+    _camera.close();
+    _searchCoordinator.handleSearchChanged(text);
+  }
+
+  // The hits for the code show; nothing is collected by itself (K51).
+  void _searchScanned(String barcode) {
+    _camera.closeAfterScan();
+    _searchController.text = barcode;
+    _searchCoordinator.handleSearchChanged(barcode);
   }
 
   void _clearSearch() {
@@ -169,10 +175,8 @@ class _ProductSearchHubSearchViewState
   Widget build(BuildContext context) {
     // A search that found nothing offline runs again once the device is online.
     ref.listen(deviceOfflineProvider, (previous, next) {
-      final foundNothing =
-          _searchCoordinator.results.isEmpty || _searchCoordinator.hasFailed;
-      if (previous?.value == true && next.value == false && foundNothing) {
-        _searchCoordinator.retrySearch();
+      if (previous?.value == true && next.value == false) {
+        _searchCoordinator.retryWhenNothingFound();
       }
     });
     final isOffline = ref.watch(deviceOfflineProvider).value ?? false;
@@ -182,16 +186,18 @@ class _ProductSearchHubSearchViewState
       (_, _) {
         _searchController.clear();
         _searchCoordinator.clear();
+        _camera.reopenAfterCollecting();
       },
     );
 
+    final voiceSearchService = ref.watch(voiceSearchServiceProvider);
     if (widget.args.isRecipe) {
       return ProductSearchHubRecipeView(
         args: widget.args,
         search: _searchCoordinator,
         searchController: _searchController,
         searchFocusNode: _keyboard.focusNode,
-        voiceSearchService: _voiceSearchService,
+        voiceSearchService: voiceSearchService,
         voiceSearchController: _voiceSearchController,
         isOffline: isOffline,
         onBackPressed: widget.onBackPressed,
@@ -200,7 +206,7 @@ class _ProductSearchHubSearchViewState
         onClear: _clearSearch,
         onResultSelected: widget.onProductSelected,
         onStockPicked: widget.onStockPicked,
-        onOwnEntryPressed: () => _openEditedEntry(_openCustomEntry),
+        onOwnEntryPressed: _openCustomEntry,
         onGuessed: widget.onGuessed,
       );
     }
@@ -209,14 +215,20 @@ class _ProductSearchHubSearchViewState
       search: _searchCoordinator,
       searchController: _searchController,
       searchFocusNode: _keyboard.focusNode,
-      voiceSearchService: _voiceSearchService,
+      voiceSearchService: voiceSearchService,
       voiceSearchController: _voiceSearchController,
       isOffline: isOffline,
       onBackPressed: widget.onBackPressed,
+      onSearchChanged: _searchTyped,
       onClear: _clearSearch,
-      onScanPressed: () => unawaited(_scanBarcodeIntoSearch()),
-      onAiPressed: () => _openEditedEntry(_openAiEntry),
-      onCreateOwnPressed: () => _openEditedEntry(_openCustomEntry),
+      onScanPressed: widget.args.scansInline
+          ? _camera.toggle
+          : () => unawaited(_scanBarcodeIntoSearch()),
+      scanner: _camera.isOpen
+          ? InlineBarcodeScanner(onScanned: _searchScanned)
+          : null,
+      onAiPressed: _openAiEntry,
+      onCreateOwnPressed: _openCustomEntry,
       onRowSelected: widget.onRowSelected,
       onRowPlus: widget.onRowPlus,
       onOpenList: widget.onOpenList,
@@ -224,47 +236,34 @@ class _ProductSearchHubSearchViewState
     );
   }
 
-  Future<void> _scanBarcodeIntoSearch({bool cancelClosesPage = false}) async {
+  Future<void> _scanBarcodeIntoSearch() async {
     if (widget.isBusy) return;
     final hadKeyboard = _keyboard.isOpen;
     _keyboard.hide();
     await scanIntoProductSearch(
       context: context,
       args: widget.args,
-      scan: widget.scanBarcode,
       searchController: _searchController,
       search: _searchCoordinator,
       onNothingScanned: () {
-        if (cancelClosesPage) {
-          widget.onInitialIntentCancelled();
-        } else if (hadKeyboard) {
-          _restoreSearchKeyboard();
-        }
+        if (hadKeyboard) _restoreSearchKeyboard();
       },
       onStockPicked: widget.onStockPicked,
       onProductSelected: widget.onProductSelected,
     );
   }
 
-  Future<ProductSearchHubEditedResult?> _openAiEntry(AppLocalizations l10n) {
-    return openProductSearchHubAiEntry(
-      context: context,
-      l10n: l10n,
-      args: widget.args,
-      initialPrompt: _searchController.text,
-    );
-  }
+  void _openAiEntry() => _openEditedEntry(
+    productSearchHubAiEntryOpener(context, widget.args, _searchController.text),
+  );
 
-  Future<ProductSearchHubEditedResult?> _openCustomEntry(
-    AppLocalizations l10n,
-  ) {
-    return openProductSearchHubCustomEntry(
-      context: context,
-      l10n: l10n,
-      args: widget.args,
-      searchQuery: _searchController.text,
-    );
-  }
+  void _openCustomEntry() => _openEditedEntry(
+    productSearchHubOwnEntryOpener(
+      context,
+      widget.args,
+      _searchController.text,
+    ),
+  );
 
   void _openEditedEntry(ProductSearchHubSearchEditedEntryOpener openEntry) {
     if (widget.isBusy) return;

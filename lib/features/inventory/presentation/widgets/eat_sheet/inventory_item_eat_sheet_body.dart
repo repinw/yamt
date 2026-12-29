@@ -49,6 +49,7 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
     this.onSelectionChanged,
     this.header,
     this.showAmount = true,
+    this.showsWhen = true,
     this.showsInedibleLink = true,
     this.onCompleteValues,
     this.onRemove,
@@ -130,9 +131,11 @@ class InventoryItemEatSheetBody extends ConsumerStatefulWidget {
   /// Whether the item's picture opens "Icon ändern", as on the Vorrat page.
   final bool canChangeIcon;
 
-  /// Whether the dock enters the amount; off where the page enters it
-  /// elsewhere.
+  /// Whether the dock, and not the page itself, enters the amount.
   final bool showAmount;
+
+  /// Whether the day and meal show; off for a food that nobody eats yet.
+  final bool showsWhen;
 
   /// Whether the inedible link shows while unused; off where a menu has it.
   final bool showsInedibleLink;
@@ -206,7 +209,9 @@ class _InventoryItemEatSheetBodyState
             imageBytes: widget.headerImageBytes,
             canChangeIcon: widget.canChangeIcon,
           ),
-      whenButton: inventoryItemEatWhenMenu(l10n, state, _controller, _canPlan),
+      whenButton: widget.showsWhen
+          ? inventoryItemEatWhenMenu(l10n, state, _controller, _canPlan)
+          : null,
       isPlan: state.isPlan || plansOnly,
       confirmLabel: widget.collects
           ? l10n.productSearchCollectAddAction

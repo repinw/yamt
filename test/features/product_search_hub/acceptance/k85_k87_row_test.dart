@@ -16,6 +16,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/plain_words_layout.dart';
 import '../support/fake_search_vorrat.dart';
+import '../support/scan_under_field.dart';
 import 'collect_scenario.dart';
 import 'generic_scenario.dart';
 import 'k62_a1_support.dart';
@@ -175,10 +176,8 @@ final _places = <_Place>[
             nutrition: _hitLabel,
           ),
         ],
-        scanBarcode: ({required context}) async => _code,
       );
-      await tester.tap(find.bySemanticsLabel('Scannen').first);
-      await settle(tester);
+      await scanUnderField(tester, _code);
       return rowWith('Cola Zero', or: 'Coca');
     },
     fragment: 'Cola',

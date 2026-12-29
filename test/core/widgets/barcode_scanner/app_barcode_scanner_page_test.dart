@@ -2,11 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/barcode_scanner/app_barcode_scanner_page.dart';
 import 'package:yamt/core/widgets/barcode_scanner/barcode_scanner_overlay.dart';
 import 'package:yamt/core/widgets/barcode_scanner/barcode_scanner_overlay_painter.dart';
 import 'package:yamt/core/widgets/barcode_scanner/windowed_mobile_scanner.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_mobile_scanner_platform.dart';
 
@@ -22,6 +24,8 @@ Future<List<String>> _pumpPage(
     ProviderScope(
       overrides: [clockProvider.overrideWithValue(now ?? () => DateTime(2026))],
       child: MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: AppBarcodeScannerPage(
           title: 'Scan',
           onBarcodeScanned: (barcode) async {

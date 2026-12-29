@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
+import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
+import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 
 /// Contract for launching external product search, AI estimation, or custom
 /// product creation.
@@ -7,25 +9,16 @@ import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 /// Decouples scanner UI from the app-wide ProductSearchHub and related
 /// inventory models.
 abstract interface class ReceiptManualProductPicker {
-  /// Opens product search or custom editor and returns the resulting
-  /// [ProductCandidate] or null if dismissed.
+  /// Opens the product search for [line] of [receipt] and returns the picked
+  /// [ProductCandidate], or null if dismissed.
   ///
-  /// [barcode] is only the one the cook just scanned for the line, never the
-  /// barcode of the product the line had before.
-  Future<ProductCandidate?> pickOrEditProduct(
+  /// With [scans] it opens with the camera and an empty field, else with the
+  /// name of the line in the field. The barcode of the product the line had
+  /// before is never handed on (B15).
+  Future<ProductCandidate?> pickProduct(
     BuildContext context, {
-    required String initialQuery,
-    String? barcode,
-    String? rawName,
-    String? storeName,
-    String? brand,
-    String? weight,
-  });
-
-  /// Opens product creator directly for creating a new custom item.
-  Future<ProductCandidate?> createCustomProduct(
-    BuildContext context, {
-    String? barcode,
-    String? initialName,
+    required ScannedReceipt receipt,
+    required ReceiptLineItem line,
+    bool scans = false,
   });
 }

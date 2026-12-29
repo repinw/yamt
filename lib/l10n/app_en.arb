@@ -264,6 +264,48 @@
   "@productSearchHintListening": {
     "description": "Hint in the empty search field while the microphone listens."
   },
+  "productSearchCloseCamera": "Close camera",
+  "@productSearchCloseCamera": {
+    "description": "Screen reader label of the button that closes the camera under the search field."
+  },
+  "receiptLineQuantity": "{quantity}x",
+  "@receiptLineQuantity": {
+    "description": "How many of a product a receipt line holds, such as 2x.",
+    "placeholders": {
+      "quantity": {
+        "type": "num",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "productSearchFromReceipt": "From the receipt",
+  "@productSearchFromReceipt": {
+    "description": "Label above the printed text of the receipt line a product search is for."
+  },
+  "barcodeCameraHint": "Hold a barcode in view",
+  "@barcodeCameraHint": {
+    "description": "Hint in the camera picture that reads a barcode."
+  },
+  "barcodeLampOn": "Turn on the flashlight",
+  "@barcodeLampOn": {
+    "description": "Read out for the button that turns on the lamp of the barcode camera."
+  },
+  "barcodeLampOff": "Turn off the flashlight",
+  "@barcodeLampOff": {
+    "description": "Read out for the button that turns off the lamp of the barcode camera."
+  },
+  "barcodeCameraNeeded": "We need the camera to scan.",
+  "@barcodeCameraNeeded": {
+    "description": "Shown in place of the camera picture while the app may not use the camera."
+  },
+  "barcodeCameraAllow": "Allow camera",
+  "@barcodeCameraAllow": {
+    "description": "Button that asks for the camera permission or opens the phone settings."
+  },
+  "barcodeCameraFailed": "The camera is not working right now. Close it and try again.",
+  "@barcodeCameraFailed": {
+    "description": "Shown in place of the camera picture when the camera does not start."
+  },
   "productSearchScanAction": "Scan",
   "@productSearchScanAction": {
     "description": "Button in the product search that opens the barcode scan; shows its text only while the field is empty and nothing is collected."
@@ -4556,10 +4598,6 @@
   "receiptReviewIsDepositLabel": "Deposit item",
   "receiptReviewAddAction": "Add",
   "receiptReviewPriceEditTitle": "Edit price",
-  "receiptReviewBarcodeDialogTitle": "Enter / scan barcode",
-  "receiptReviewBarcodeDialogLabel": "Barcode (EAN)",
-  "receiptReviewConfirmAction": "Confirm",
-  "receiptReviewManualInputTooltip": "Enter manually",
   "receiptReviewNutritionPer100g": "Nutrition per 100 g/ml",
   "receiptReviewPackageSize": "Package: {size}",
   "@receiptReviewPackageSize": {

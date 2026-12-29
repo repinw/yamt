@@ -35,12 +35,10 @@ import '../support/fake_search_vorrat.dart';
 import 'collect_scenario.dart';
 import 'search_hub_harness.dart';
 
-/// Opens the search for [args] with the given sources behind it and a camera
-/// that reads [code].
+/// Opens the search for [args] with the given sources behind it.
 Future<void> openScanning(
   WidgetTester tester,
   ProductSearchHubRouteArgs args, {
-  required String code,
   FakeOffProductSearchRepository? off,
   FakeGlobalFoodItemRepository? catalog,
   FakeGlobalBarcodeCandidateRepository? learned,
@@ -59,7 +57,6 @@ Future<void> openScanning(
     vorratRepo: FakeSearchVorrat(const []),
     router: true,
     signedOut: false,
-    scanBarcode: ({required context}) async => code,
     extraOverrides: <Override>[
       ...householdMembersOverrides(memberCount: 1),
       firebaseAuthProvider.overrideWithValue(FakeUserChangesAuth('user-1')),

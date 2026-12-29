@@ -9,6 +9,7 @@ class InventoryManualAddQuickEatConfig {
     this.preselectedLoggedAt,
     this.collects = false,
     this.replaces = false,
+    this.fillsReceiptLine = false,
     this.offersMore = false,
   });
 
@@ -30,6 +31,10 @@ class InventoryManualAddQuickEatConfig {
   /// Whether the food replaces the product of a food of the Vorrat, so its
   /// page says "Ersetzen" (#940).
   final bool replaces;
+
+  /// Whether the food goes to a receipt line, so its page says "Übernehmen"
+  /// instead of naming the Vorrat (#350).
+  final bool fillsReceiptLine;
 
   /// Whether the food's page offers "Noch etwas", which starts a collection
   /// with it (K52).

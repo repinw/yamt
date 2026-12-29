@@ -1245,35 +1245,6 @@ void main() {
     expect(find.text('caller'), findsOneWidget);
   });
 
-  testWidgets('barcode initial intent opens barcode scanner sheet', (
-    tester,
-  ) async {
-    await _pumpRouteHarness(
-      tester,
-      args: const ProductSearchHubRouteArgs.inventory(
-        initialIntent: ProductSearchHubInitialIntent.barcode,
-      ),
-    );
-
-    expect(find.text('Scan barcode'), findsOneWidget);
-  });
-
-  testWidgets('cancelled barcode initial intent returns to the caller', (
-    tester,
-  ) async {
-    await _pumpRouteHarness(
-      tester,
-      args: const ProductSearchHubRouteArgs.inventory(
-        initialIntent: ProductSearchHubInitialIntent.barcode,
-      ),
-    );
-
-    await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-
-    expect(find.text('caller'), findsOneWidget);
-  });
-
   testWidgets('diary recent product opens recent item flow', (tester) async {
     ManualProductSearchRouteArgs? childArgs;
     final inventoryController = _SuccessfulInventoryItemsController();

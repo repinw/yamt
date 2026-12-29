@@ -26,6 +26,7 @@ class ProductSearchHubTopBar extends StatelessWidget {
     required this.onScanPressed,
     this.onVoiceFailure,
     this.isCollecting = false,
+    this.isScanning = false,
     super.key,
   });
 
@@ -64,6 +65,9 @@ class ProductSearchHubTopBar extends StatelessWidget {
   /// and its accent colour, which the save button then has alone (K46).
   final bool isCollecting;
 
+  /// Whether the camera is open under the field: the scan button closes it.
+  final bool isScanning;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -95,8 +99,10 @@ class ProductSearchHubTopBar extends StatelessWidget {
           valueListenable: controller,
           builder: (context, value, _) => _ScanButton(
             isCollecting: isCollecting,
+            isScanning: isScanning,
             showsText:
                 !isCollecting &&
+                !isScanning &&
                 value.text.isEmpty &&
                 MediaQuery.textScalerOf(context).scale(1) <=
                     AppProductSearch.largeTextScale,
@@ -110,28 +116,34 @@ class ProductSearchHubTopBar extends StatelessWidget {
 
 /// The scan button: barcode and "Scannen" at the start, the barcode alone
 /// while the cook types or collects. While foods are collected it is quiet,
-/// on a tile.
+/// on a tile, and so is the "x" that closes the open camera.
 class _ScanButton extends StatelessWidget {
   const new({
     required this.isCollecting,
+    required this.isScanning,
     required this.showsText,
     required this.onPressed,
   });
 
   final bool isCollecting;
+  final bool isScanning;
   final bool showsText;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final label = AppLocalizations.of(context)!.productSearchScanAction;
+    final l10n = AppLocalizations.of(context)!;
+    final label = isScanning
+        ? l10n.productSearchCloseCamera
+        : l10n.productSearchScanAction;
+    final isQuiet = isCollecting || isScanning;
     final colors = FoodLabelColors.of(context);
 
     return FilledButton(
       key: const Key('product_search_hub_search_barcode_action'),
       style: FilledButton.styleFrom(
-        backgroundColor: isCollecting ? colors.tile : colors.accent,
-        foregroundColor: isCollecting ? colors.ink : colors.onAccent,
+        backgroundColor: isQuiet ? colors.tile : colors.accent,
+        foregroundColor: isQuiet ? colors.ink : colors.onAccent,
         minimumSize: const Size.square(AppSizes.compactSearchControlHeight),
         padding: const EdgeInsets.symmetric(horizontal: AppSpacing.tight),
         shape: RoundedRectangleBorder(
@@ -145,7 +157,10 @@ class _ScanButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const BarcodeIcon(),
+            if (isScanning)
+              const Icon(Icons.close_rounded)
+            else
+              const BarcodeIcon(),
             if (showsText) ...[
               const SizedBox(width: AppSpacing.tight),
               Text(label),

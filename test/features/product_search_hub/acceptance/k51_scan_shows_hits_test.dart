@@ -13,6 +13,7 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
 import '../../../helpers/fake_barcode_sources.dart';
 import '../support/fake_product_search_sources.dart';
 import '../support/fake_search_vorrat.dart';
+import '../support/scan_under_field.dart';
 import 'a2_support.dart';
 import 'collect_scenario.dart';
 import 'k51_scenario.dart';
@@ -76,7 +77,6 @@ Future<CollectApp> _open(
           ),
       ],
     ),
-    scanBarcode: ({required context}) async => _code,
   );
   if (collectApple) {
     await typeSearch(tester, 'Apfel');
@@ -87,8 +87,7 @@ Future<CollectApp> _open(
 }
 
 Future<void> _scan(WidgetTester tester) async {
-  await tester.tap(find.bySemanticsLabel('Scannen').first);
-  await settle(tester);
+  await scanUnderField(tester, _code);
 }
 
 String _field(WidgetTester tester) => tester
@@ -200,7 +199,6 @@ void main() {
     await openScanning(
       tester,
       ways['Essen']!,
-      code: _code,
       off: FakeOffProductSearchRepository(results: [_cola(kcal: 45)]),
       catalog: FakeGlobalFoodItemRepository(results: [_catalogCola(kcal: 42)]),
     );
@@ -216,7 +214,6 @@ void main() {
     await openScanning(
       tester,
       ways['Essen']!,
-      code: _code,
       off: FakeOffProductSearchRepository(results: [_cola(kcal: 45)]),
       learned: FakeGlobalBarcodeCandidateRepository(
         candidates: [

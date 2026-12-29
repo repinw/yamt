@@ -51,7 +51,7 @@ Future<ProductSearchHubSearchLookupResult> lookupProductSearchHubRouteProducts({
       brand: brand,
       weight: weight,
       genericFoods: args.genericFoodOrder,
-      everyBarcodeSource: args.offersPlus,
+      everyBarcodeSource: args.asksEveryBarcodeSource,
     );
   }
   if (repository != null) {
@@ -64,7 +64,7 @@ Future<ProductSearchHubSearchLookupResult> lookupProductSearchHubRouteProducts({
       brand: brand,
       weight: weight,
       genericFoods: args.genericFoodOrder,
-      everyBarcodeSource: args.offersPlus,
+      everyBarcodeSource: args.asksEveryBarcodeSource,
     );
   }
   return Future.value(const ProductSearchHubSearchLookupResult.failed());
