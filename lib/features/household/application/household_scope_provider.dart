@@ -43,18 +43,27 @@ String? activeHouseholdId(Ref ref) {
 /// Waits until the signed-in user's profile has resolved before household
 /// scoped data controllers choose a household.
 ///
+/// Firebase sends a new `User` with every new sign-in token. Only another
+/// account, or a profile that loads, builds the caller again: its list would
+/// load anew and be gone for a moment.
+///
 /// Must only be called directly inside a provider's build method to correctly
 /// register dependencies.
 Future<void> waitForHouseholdDataOwnerProfile(Ref ref) async {
-  final user = ref.watch(authStateChangesProvider).asData?.value;
-  if (user == null) {
+  final uid = ref.watch(
+    authStateChangesProvider.select((auth) => auth.asData?.value?.uid),
+  );
+  if (uid == null) {
     return;
   }
 
-  final profileState = ref.watch(userProfileProvider);
-  if (!profileState.isLoading) {
+  final isLoading = ref.watch(
+    userProfileProvider.select((profile) => profile.isLoading),
+  );
+  if (!isLoading) {
     return;
   }
 
+  // Only while it loads: the build that finds it loaded does not watch this.
   await ref.watch(userProfileProvider.future);
 }
