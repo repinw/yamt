@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,6 +74,7 @@ Future<void> pumpVorratPage(
   required List<InventoryItem> items,
   ThemeData? theme,
   FakeInventoryItemRepository? repository,
+  List<Override> extraOverrides = const [],
 }) async {
   // The picture of a food is cached on disk; the cache wants a folder.
   TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -113,6 +115,7 @@ Future<void> pumpVorratPage(
       ),
       appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
       clockProvider.overrideWithValue(() => acceptanceNow),
+      ...extraOverrides,
     ],
   );
   addTearDown(container.dispose);
