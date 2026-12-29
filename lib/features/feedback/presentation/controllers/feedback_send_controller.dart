@@ -7,15 +7,21 @@ import 'package:yamt/features/feedback/domain/feedback_report.dart';
 
 part 'feedback_send_controller.g.dart';
 
+/// What one try sent, its pictures by the names they were sent under.
+typedef _Try = ({String text, Map<String, Uint8List> pictures});
+
 /// Sends the feedback of one open sheet.
 @riverpod
 class FeedbackSendController extends _$FeedbackSendController {
   /// The id of the report, the same for every try, so it arrives once.
   String? _reportId;
 
-  /// The content of every try with [_reportId], its pictures by the names
-  /// they were sent under.
-  final _tries = <({String text, Map<String, Uint8List> pictures})>[];
+  /// Every try with [_reportId].
+  final _tries = <_Try>[];
+
+  /// The tries that arrived under an earlier id. Every report on the server is
+  /// one of these or has [_reportId], so nothing is sent twice.
+  final _arrived = <_Try>[];
 
   @override
   FutureOr<void> build() {}
@@ -49,6 +55,10 @@ class FeedbackSendController extends _$FeedbackSendController {
     List<Uint8List> pictures,
     FeedbackContext context,
   ) async {
+    bool saysTheSame(_Try attempt) =>
+        attempt.text == text &&
+        listEquals([...attempt.pictures.values], pictures);
+    if (_arrived.any(saysTheSame)) return;
     final repository = ref.read(feedbackRepositoryProvider);
     Future<StoredFeedback> trySending() {
       final named = {
@@ -65,15 +75,14 @@ class FeedbackSendController extends _$FeedbackSendController {
 
     final stored = await trySending();
     // The server may hold an earlier try. It counts when it says the same.
-    final hasArrived = _tries.any(
+    final arrived = _tries.where(
       (attempt) =>
           attempt.text == stored.text &&
-          listEquals([...attempt.pictures.keys], stored.pictures) &&
-          attempt.text == text &&
-          listEquals([...attempt.pictures.values], pictures),
+          listEquals([...attempt.pictures.keys], stored.pictures),
     );
-    if (hasArrived) return;
+    if (arrived.any(saysTheSame)) return;
     // A stored report cannot change, so this content goes as its own.
+    _arrived.addAll(arrived);
     _reportId = null;
     _tries.clear();
     await trySending();
