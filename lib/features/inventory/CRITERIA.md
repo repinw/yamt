@@ -1101,10 +1101,11 @@ Not decided: whether the setting also holds for other members of the same househ
 ### K50 – The settings row "Rest-Frage nach dem Essen" turns the question on and off
 Source: issue #1027 („In den Einstellungen lässt sich die Frage wieder einschalten“); user 2026-12-05; user 2026-12-16 (F4 the row title, F5 that the row is always there: „ja“); mock C and user 2026-12-16 phone test (group, place, subtitle).
 Changed 2026-12-16 (source: mock C; user 2026-12-16 phone test): the row moves out of the group "App" into the new group "Personalisierung" and gets a subtitle.
-The row "Rest-Frage nach dem Essen" is a switch in Einstellungen, group "Personalisierung", with the subtitle "Nach dem Essen fragen, ob der Rest einer Packung in den Vorrat kommt". It is always there. On means the rest question shows; a change works at once, without a save button.
-The group "Personalisierung" has its own section header, like the other groups. It stands after the group "Darstellung" and before the group "App". The row is no longer in the group "App".
-English (source: proposal 2026-12-16, user may object): group "Personalization", subtitle "Ask after eating whether the rest of a package goes into stock".
-Note for building (source: issue #1082 as named by the user 2026-12-16): more rows will join "Personalisierung" later; those rows are not criteria here.
+Changed 2026-12-29 (source: settings E1; user 2026-12-29 „bau auf jeden fall 5a schon mal“): the group is now called "Fragen und Erinnerungen" and also holds the reminder for missing ingredients; "Personalisierung" is gone.
+The row "Rest-Frage nach dem Essen" is a switch in Einstellungen, group "Fragen und Erinnerungen", with the subtitle "Nach dem Essen fragen, ob der Rest einer Packung in den Vorrat kommt". It is always there. On means the rest question shows; a change works at once, without a save button.
+The group "Fragen und Erinnerungen" has its own section header, like the other groups. It stands after the group "Darstellung" and before the group "App". The row is no longer in the group "App".
+English (source: proposal 2026-12-16, user may object): group "Questions and reminders", subtitle "Ask after eating whether the rest of a package goes into stock".
+Note for building (source: issue #1082 as named by the user 2026-12-16): more rows will join this group later; those rows are not criteria here.
 | Start                                              | Row shows | I set the row to | Then I scan "Magerquark" and eat 200 g of its 500 g |
 | -------------------------------------------------- | --------- | ---------------- | --------------------------------------------------- |
 | I turned the question off with "Nicht mehr fragen" (K49) | off | on            | the rest question shows, with the switch "Nicht mehr fragen" off (K48, K51) |
