@@ -116,21 +116,33 @@ void main() {
       _expectNoSettingsSheet();
     });
 
-    testWidgets('D5: outside edit mode a tap on the week strip does nothing', (
+    testWidgets('D5: outside edit mode a tap on the week strip opens the day', (
       tester,
     ) async {
       await dashboardDay().pumpDiary(tester);
 
-      await tester.tap(find.byKey(WeekCardKeys.day(1)));
+      // The card around the field takes the tap.
+      await tester.tap(find.byKey(WeekCardKeys.day(1)), warnIfMissed: false);
       await settle(tester);
 
       expect(inEditMode(), isFalse);
       _expectNoSettingsSheet();
-      expect(dayLabelLines(tester), ['Heute', 'Do, 19. Nov.']);
+      expect(dayLabelLines(tester).last, 'Di, 17. Nov.');
     });
   });
 
   group('D13', () {
+    testWidgets('D13: in edit mode a tap on a day of the week strip opens no '
+        'day', (tester) async {
+      await dashboardDay().pumpDiary(tester);
+      await holdTile(tester, DiaryTileIds.steps);
+
+      await tester.tap(find.byKey(WeekCardKeys.day(1)), warnIfMissed: false);
+      await settle(tester);
+
+      expect(dayLabelLines(tester), ['Heute', 'Do, 19. Nov.']);
+    });
+
     testWidgets('D13: in edit mode a tap on "Details" selects the budget '
         'card and does not open it', (tester) async {
       await dashboardDay().pumpDiary(tester);
