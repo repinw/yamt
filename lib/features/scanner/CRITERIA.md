@@ -884,10 +884,12 @@ Then: the barcode field of the editor starts empty.
 After the save, B11 applies as for any product I typed myself: with
 4260123456789 it is shared under that barcode; without a barcode it stays
 private.
-Given: I scan a barcode for the line with the line's barcode button, and the
-scan leads to „Erstellen“.
+Given: I scan a barcode for the line, nobody knows it, and I tap „Selbst
+eintragen“.
 Then: the editor starts with the scanned barcode filled in (the package in my
-hand), as before.
+hand), as before. Changed 2026-12-29 (#350): the scan happens in the search
+(B18), so the code is the one in the search field; when I type a name over it
+the editor starts without a barcode.
 Given: the line's product came from such a barcode scan, and I then tap
 „Produkt wechseln“, then „Erstellen“.
 Then: the barcode field starts empty here too; I scan or type it again if it
@@ -1023,3 +1025,41 @@ two do not fit beside each other, and macros that have no room shrink; neither t
 lose" nor a value is cut on a 360 dp phone (proposal 2026-12-29, user may
 object).
 Must not: "62 kcal" as a text; the macros in another order.
+
+## #350: scanning the product of a receipt line
+
+Source **User 2026-12-29** = "Bei Beleg scan fürs Suchen der items muss es
+auch passen" (relayed by the orchestrator) and, after trying the prototype
+with a test receipt, "klappt gut". The search itself: product_search_hub K92
+to K98. The wish of 2026-12-29 that the user's own pre-filled product can be
+replaced from the row as well waits for a grilling (#357).
+
+### B18 – An open line has a barcode button that scans its product
+Source: User 2026-12-29; which lines have it: proposal 2026-12-29, user may
+object.
+| Line                                        | Barcode button on its card |
+| ------------------------------------------- | -------------------------- |
+| no product yet                              | yes                        |
+| only a suggestion                           | yes                        |
+| has its product                             | no; the line's sheet has one, as before |
+| ignored, such as "PFAND"                    | no                         |
+When: I tap it (or the barcode button in the line's sheet).
+Then: the search for this line opens with the camera open and an empty field.
+When: I scan a code and tap its hit.
+Then: I am back on „Beleg prüfen“ and exactly this line has the product; its
+quantity and price are unchanged; no other line changed. I can go on with the
+button of the next line.
+Must not: the next line opening by itself; a product assigned without a tap;
+a scan page of its own before the search.
+Phone only: the scan itself.
+
+### B19 – A line keeps its data when the scan finds nothing or I leave
+Source: User 2026-12-29; order of the orchestrator 2026-12-29 ("unknown code
+keeps name, amount and price").
+Given: the line "KOELLN HAFERFL.", 2x, 3,58 €, without a product.
+| I scan for it                              | The line afterwards                                       |
+| ------------------------------------------ | --------------------------------------------------------- |
+| an unknown code, then go back              | "KOELLN HAFERFL.", 2x, 3,58 €, still open                 |
+| nothing, go back                           | the same                                                  |
+| an unknown code, "Selbst eintragen", saved | my product with this barcode; 2x and 3,58 € as before     |
+Phone only: no.
