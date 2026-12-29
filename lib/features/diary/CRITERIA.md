@@ -492,11 +492,19 @@ When: I page the diary to Tuesday and open "Details" on the budget card.
 Then: the strip "Tagesarten im Abschnitt" shows only Monday, Tuesday and Wednesday; no day from Thursday on is in it, so none can be switched there.
 And: its count of training days counts only those days: 2, not 5.
 
-### K29 – A plain tap on the strip does nothing
-Source: KF list 8; mock.
-Given: the week card is shown.
-When: I tap the card briefly.
-Then: no menu opens and nothing on the screen changes.
+### K29 – A tap on a day of the strip opens that day
+Source: User 2026-12-29 ("bei 5 lassen wir es so aber machen es anklickbar"), #1061.
+Changed 2026-12-29: before, a plain tap on the strip did nothing (KF list 8; mock).
+Given: the week card is shown, today is Thursday.
+| I tap                                   | Then                                                       |
+| --------------------------------------- | ---------------------------------------------------------- |
+| "Mo"                                    | the diary shows Monday, and Monday has the frame           |
+| "Sa", a coming day                      | the diary shows Saturday, as with the arrows               |
+| the day that is shown                   | nothing changes                                            |
+| a day the arrows and the calendar do not reach | nothing changes                                     |
+And: the tap area of a day reaches from the top to the bottom of the card, and between two days the nearer one counts; no spot between them is dead.
+And: the strip looks as before, also while I press it. No menu opens; holding the strip works as before (D4).
+And: a screen reader reads each day that opens as a button.
 
 ### K16 – A finished day's field is that day's kcal bar
 Source: notes (Vorschlag Version 34, points 1–2, approved as "gefällt mir" and in FREIGABE); mock; KF list 2 (against that day's budget).
@@ -683,14 +691,10 @@ Then: it still shows its macro line and the amount on the right, as today.
 
 #### R8 – Macro numbers under an entry are always in the macro colours
 Source: user decision 2026-11-20 ("farbig. 'makros immer bunt' hat keine auswirkung darauf"); mock Farben.dc.html; issue #1002.
-Note: the setting is now labelled "Nährwerte immer bunt" (was "Makros immer bunt"), User 2026-12-17 (#1061).
-Given: the setting "Nährwerte immer bunt" is on, and an entry under a meal has protein, carbs and fat.
+Changed 2026-12-29: the setting "Nährwerte immer bunt" is gone (B17); the line keeps its colours.
+Given: an entry under a meal has protein, carbs and fat.
 When: I look at the macro line under the entry.
 Then: the protein number is in the protein colour (red), the carbs number in the carbs colour (blue) and the fat number in the fat colour (yellow). Only the numbers are coloured: no pills, no backgrounds.
-
-Given: the setting "Nährwerte immer bunt" is off, and the same entry.
-When: I look at the macro line under the entry.
-Then: the line looks exactly the same: all three numbers in their macro colours. The setting has no effect on this line.
 
 #### R9 – Empty meal times stay hidden
 Source: issue #1002; user decision 2026-11-19.
@@ -708,6 +712,12 @@ Given: I open the diary.
 When: the step card and the other widgets show.
 Then: they blink as they do today.
 Phone only: blinking is judged by eye.
+
+#### R11 – The step card names the goal in words
+Source: issue #1061, comment "Entschiedene Lösungen zu den Tagebuch-Funden" of 2026-12-29, mock page 2, D; the bars: User 2026-12-29 ("natürlich versteht man die balken wtf").
+Given: 2.142 steps and a steps goal of 5.100.
+Then: the card reads "2.142 von 5.100 Schritten" (before: "2.142 / 5.100"), and the small bars of the week stay beside it.
+And: at large text the words may take a second line, as in the mock; no number breaks and nothing is cut off.
 
 ## Gewicht-Kachel: Wiegen-Dialog (#864)
 
@@ -1187,6 +1197,7 @@ Then: the kcal bar is 10 thick and each macro bar 7, as today.
 #### B6 – The macro bars stay coloured
 Source: issue ("Die Makro-Balken bleiben wie heute: farbige Balken, Ziel-Striche in Lime … Der Mock zeigt sie grau mit weißem Strich, das gilt nicht"); notes 2026-11-19.
 Then: each macro bar fills in its macro colour and its target mark is lime, as today.
+Changed 2026-12-29: this holds for all three bars at once (B16).
 Not: grey macro bars, white target marks.
 Phone only: the tones.
 
@@ -1201,6 +1212,7 @@ Source: issue ("Orange statt Pink ist der Warnton für „drüber“, bei der Za
 | Abnehmen    | unter                            | Übrig    | "900", not orange       | no such part                         |
 | Abnehmen    | 2.098 eaten (exactly the budget) | Übrig    | "0", not orange         | no such part                         |
 | Abnehmen    | pause day, 2.211 eaten           | —        | "Pausentag", not orange | no orange                            |
+The macros follow the same weight goals (B21, 2026-12-29).
 Macro bars (weight goal "Abnehmen"): Eiweiß 120 g eaten of 100 g → the part of the Eiweiß bar over its target is orange; 80 g of 100 g → no orange.
 The orange stays the same in every design, "Individuell" included, also when that design's signal colour is another.
 Nothing on the budget card is pink.
@@ -1208,6 +1220,66 @@ Phone only: the exact tone.
 
 #### B8 – The kcal and macros tiles warn in orange too
 Retired 2026-12-05: the small dashboard tiles are reworked separately, outside #1006 (user 2026-12-05, scope).
+
+#### B16 – Every macro bar in its colour, one coloured number
+Source: User 2026-12-29 ("Alle Makros bekommen ihre farbe aber wir markieren die zahl bunt, die am niedrigsten ist"); issue #1061, comment "Entschiedene Lösungen zu den Tagebuch-Funden" of 2026-12-29, mock page 1, D.
+Replaces: only the macro furthest under its target had colour, in its name, its number and its bar.
+Given: today, view "Übrig", Eiweiß 38 of 153 g, Kohlenh. 104 of 260 g, Fett 36 of 72 g.
+| Macro    | Name | Number            | Bar                 |
+| -------- | ---- | ----------------- | ------------------- |
+| Eiweiß   | grey | "115 g", protein colour | protein colour |
+| Kohlenh. | grey | "156 g", text colour    | carbs colour   |
+| Fett     | grey | "36 g", text colour     | fat colour     |
+And: which number is coloured follows the rule as before: the macro with the lowest share of its target; none when all are reached or all shares are equal, and none on a past day.
+| Day                                    | Bars                                   | Coloured number |
+| -------------------------------------- | -------------------------------------- | --------------- |
+| past day (proposal 2026-12-29, user may object) | in the three macro colours    | none            |
+| pause day, as before                   | grey                                   | none            |
+| a coming day that is still planned, as before | plan colour                     | as the rule says |
+And (proposal 2026-12-29, user may object): the dashboard tile "Nährwerte" follows the same rule in all its views: bars and rings in the macro colours, names grey, the one number coloured. An overage keeps its look there (the small tiles are reworked apart, see B8).
+
+#### B17 – The switch "Nährwerte immer bunt" is gone
+Source: User 2026-12-29 ("entferne den schalter "immer bunt" er wird durch die farbe beim niedrigsten nicht mehr benötigt.").
+Then: neither the menu "Tagesbudget" nor the page of the own colours shows the switch, and a phone that had it on shows the same card as every other phone (B16).
+And (proposal 2026-12-29, user may object): the old value stays unread on the phone; nothing deletes it.
+
+#### B18 – "jetzt" and "Ziel" stand over the kcal bar while the details are open
+Source: User 2026-12-29 ("das soll gezeigt werden wenn man details öffnet"); mock page 2, D.
+| Details | Day                                  | Over the kcal bar                                   |
+| ------- | ------------------------------------ | --------------------------------------------------- |
+| closed  | any                                  | no words                                            |
+| open    | today, "Soll-Strich" on              | "jetzt" over the arrow, "Ziel" over the goal mark   |
+| open    | "Soll-Strich" off, or another day    | only "Ziel" (there is no arrow)                     |
+| open    | pause day                            | no words (there is no goal mark)                    |
+And (proposal 2026-12-29, user may object): the two words never touch and never leave the column. Where the marks are too close, "jetzt" moves to the left of "Ziel"; where both are too wide for the column, both get smaller.
+
+#### B19 – The pressed training or pause button names itself
+Source: User 2026-12-29: after the phone test "mach trainings tag anzeige auch rückgängig"; to a picture without the word "nein der name fehlt"; to both versions side by side "A, mit Namen".
+Replaces: the button with the name of the day type and its menu (tried on the phone 2026-12-29, never released).
+Then: at the right of the top row stand two round buttons with only their sign, a dumbbell for "Training" and a pause sign for "Pause".
+| Day          | "Training"                                | "Pause"                                |
+| ------------ | ----------------------------------------- | -------------------------------------- |
+| normal day   | round, only the sign                      | round, only the sign                   |
+| training day | filled dark, the sign and the word "Training" | round, only the sign               |
+| pause day    | round, only the sign                      | filled dark, the sign and the word "Pause" |
+And: where the row has no room for the word, only the dark button with its sign shows (B15).
+When: I tap a button. Then: the day has that type. When: I tap the pressed button. Then: the day is a normal day again.
+And: a screen reader reads "Trainingstag" and "Pausentag", and which one is pressed.
+
+#### B20 – No question mark on the card
+Source: User 2026-12-29, at the phone test ("entferne das ?. es ist kacke", "und das menü dazu auch").
+Then: with the details open or closed, the card has no "?" and no sheet that explains the signs. The words of B18 stay.
+
+#### B21 – A plus is orange, also at the macros
+Source: User 2026-12-29 ("dann gefällt mir + am meisten, alles ande ist zu viel"; "Ja, orange"); K22, K23; mock page 3, D.
+Replaces: a macro over its target had its number in the text colour.
+| Weight goal          | Fett, 96 of 72 g, view "Übrig" | The part of the Fett bar over the target | "+113" kcal and its part of the bar |
+| -------------------- | ------------------------------ | ---------------------------------------- | ----------------------------------- |
+| Abnehmen, Halten     | "+24 g", orange                | orange                                   | orange (B7)                         |
+| Zunehmen             | "+24 g", text colour           | text colour                              | not orange (B7)                     |
+And: in the view "Gegessen" "96 g" has no plus and is not orange, as the kcal number (B7).
+And: no new word stands beside the plus.
+And: on a practice day before a new goal counts, the weight goal of the new goal decides, as its kcal do (K49; session decision 2026-12-29, user may object).
 
 ### Bewegung
 
@@ -1219,7 +1291,7 @@ Changed 2026-12-05: the small dashboard tiles are no longer part of it (user 202
 - When I tap "Training" or "Pause" on the budget card, the word on the pressed button springs open.
 - A button on the card gives slightly while I press it.
 - The arrow of the details button (B1) turns while the card opens or closes.
-After the motion settles, the screen shows the same as without motion (B1–B7, B11–B15).
+After the motion settles, the screen shows the same as without motion (B1–B7, B11–B21).
 Phone only: how the motion feels, the small overshoot, and that it reads as calm.
 
 #### B10 – "Bewegung reduzieren" turns the motion off
@@ -1460,8 +1532,7 @@ Source: Ganze Zahlen 2026-12-06; EKF 2026-12-06; issue; mock O1.
 Given: an entry with 34 g protein, 43 g carbs and 32 g fat.
 When: I look at its macro line.
 Then: the letters F, K and E are in the muted grey text colour; 32 is in the
-fat colour, 43 in the carbs colour, 34 in the protein colour (as in R8, also
-with "Nährwerte immer bunt" off; label was "Makros immer bunt" until User 2026-12-17, #1061).
+fat colour, 43 in the carbs colour, 34 in the protein colour (as in R8).
 Not: a coloured letter, a pill or a background.
 
 #### L3 – F, K and E stand in fixed columns under each other
@@ -1851,7 +1922,7 @@ Given: edit mode is off.
 | the arrow of the budget card     | the card opens (B1)                      |
 | "Training" on the budget card    | the day type changes, as before          |
 | the steps card                   | nothing opens                            |
-| the week strip                   | nothing (K29)                            |
+| a day of the week strip          | the diary shows that day (K29; changed 2026-12-29) |
 Before this feature a tap on the steps card opened its settings; that tap is gone. The steps settings open from the menu (D27).
 
 #### D6 – The edit bar replaces the bottom bar
@@ -3092,6 +3163,21 @@ Examples, target 730 kcal, no plans, bar 316 dp wide: 292 eaten (40 %) → "292 
 Example, with plans: target 780, 400 eaten, 700 planned, "Nach Plan" on, bar 316 dp wide → "400 / 780" stands in the green part, and "+700" in the planned part up to the target (M10).
 Example, with plans and a narrow eaten part: target 730, 15 eaten, 300 planned, "Nach Plan" on → "15 / 730" does not fit in the eaten part, so it stands wholly in the planned part; "+300" stands there too only if both fit side by side, else "+300" is left out (M10).
 Example, over: target 821 kcal, 3.837 eaten, bar 330 dp wide → "3.837 / 821" does not fit in the eaten part up to the target, so it stands wholly in the orange "drüber" part.
+
+#### M71 – The orange part of the bar says by how much
+Source: User 2026-12-29 ("Ja, orange", to the proposal "+332" in the bar of the meal); mock page 3, D. The details below: proposal 2026-12-29, user may object.
+Given: view "Balken", "Mittagessen" with a target of 663 kcal and 995 kcal eaten.
+Then: at the right end of the orange part stands "+332", the kcal above the target; "995 / 663" stays where M11 puts it.
+| Target | Eaten | Planned, counted | Orange part shows | Plan-colour part shows |
+| ------ | ----- | ---------------- | ----------------- | ---------------------- |
+| 663    | 995   | none             | "+332"            | –                      |
+| 780    | 400   | 700              | "+320"            | "+700" (M10)           |
+| 730    | 900   | 200              | "+370"            | –                      |
+| 730    | 740   | none             | nothing: no room  | –                      |
+| 730    | 730   | none             | no such part      | –                      |
+And: it stands wholly in the orange part. Where it does not fit there, also beside the number of M11, it is left out; it is never cut and never moves.
+And: the thin bar of the meal page (M41) has no text, as before.
+And: with the weight goal "Zunehmen" being over is not orange (K23): the part above the target in the bar, "995" in the view "Liste" (R6) and "995" on the meal page (M41) are in the text colour. The plus stays.
 
 #### M12 – The image row: as many images as fit, "+N" for the rest
 Source: User 2026-12-16 ("lass die bilder ruhig bis ganz nach rechts wandern").
