@@ -57,15 +57,12 @@ abstract final class AppSizes {
   /// Blur of the page behind a floating snack bar.
   static const double snackBarBlur = 18;
 
-  /// How far a snack bar reaches into the menu's frame, so the frame's round
-  /// corners leave no gap below it.
+  /// How far a snack bar reaches into a bar with round corners at the top, so
+  /// they leave no gap below it.
   static const double snackBarOverlap = 4;
 
-  /// Room around a snack bar on the menu's frame in which its shadow shows.
+  /// Room around a docked snack bar in which its shadow shows.
   static const double snackBarShadowRoom = 32;
-
-  /// How far below its place a floating snack bar starts, in card heights.
-  static const double snackBarFloatSlide = 0.4;
 
   /// Up to this text scale the action stands beside the text of a snack bar.
   static const double snackBarBesideMaxTextScale = 1.3;

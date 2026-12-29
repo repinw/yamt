@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/health/data/progress_photo_repository.dart';
 import 'package:yamt/features/health/domain/progress_photo.dart';
 import 'package:yamt/features/progress/presentation/controllers/progress_photo_edit_controller.dart';
@@ -113,5 +114,6 @@ Future<bool> _confirm(
 }
 
 void _showFailed(BuildContext context, String message) {
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
+  ScaffoldMessenger.of(context)
+      .showAppSnackBar(message, tone: AppSnackBarTone.error);
 }

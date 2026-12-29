@@ -77,6 +77,8 @@ void main() {
       );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
+      // The message rises from behind the bar first.
+      await tester.pump(const Duration(seconds: 1));
 
       final message = find.byType(AppSnackBarCard);
       expect(message, findsOneWidget, reason: 'the app shows a message');

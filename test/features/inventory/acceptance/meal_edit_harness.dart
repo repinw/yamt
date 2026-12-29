@@ -11,6 +11,7 @@ import 'package:yamt/core/domain/app_update_status.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/widgets/app_snack_bar_pages.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_from_items.dart';
@@ -190,6 +191,8 @@ Future<MealEditApp> pumpMealEditOf(
       // back closes an open keyboard.
       child: withKeyboardBackScope(
         MaterialApp(
+          // As in the app: the message goes when a page or a sheet opens.
+          navigatorObservers: [AppSnackBarPages()],
           locale: const Locale('de'),
           theme: theme,
           localizationsDelegates: appLocalizationsDelegates,

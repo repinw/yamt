@@ -82,6 +82,7 @@ class DiaryDashboardEditBar extends ConsumerWidget {
       canPop: false,
       onPopInvokedWithResult: (_, _) => finish(),
       child: AppSnackBarFloor(
+        gap: AppSpacing.xs,
         child: HomeBarBackdrop(
           key: DiaryDashboardKeys.editBar,
           child: SafeArea(

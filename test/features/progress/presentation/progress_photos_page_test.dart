@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/features/progress/presentation/progress_photo_edit_flow.dart';
 import 'package:yamt/features/progress/presentation/progress_photos_page.dart';
 
@@ -62,7 +63,7 @@ void main() {
 
     expect(photos.photos.map((photo) => photo.id), ['old', 'new', 'side']);
     expect(find.byKey(ProgressPhotosPage.photoKey('mid')), findsNothing);
-    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byType(AppSnackBarCard), findsNothing);
   });
 
   testWidgets('cancelling the dialog keeps the photo', (tester) async {
@@ -87,7 +88,7 @@ void main() {
 
     expect(photos.photos, hasLength(4));
     expect(find.byKey(ProgressPhotosPage.photoKey('mid')), findsOneWidget);
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byType(AppSnackBarCard), findsOneWidget);
   });
 
   testWidgets('shows a note without photos', (tester) async {

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/features/diary/presentation/widgets/progress_photo_capture_sheet.dart';
 import 'package:yamt/features/diary/presentation/widgets/progress_photo_frame.dart';
 import 'package:yamt/features/health/domain/progress_photo.dart';
@@ -127,7 +128,7 @@ void main() {
 
     await _moveTo(tester, ProgressPhotoPose.back);
 
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byType(AppSnackBarCard), findsOneWidget);
     expect(
       photos.photos.singleWhere((photo) => photo.id == 'mid').pose,
       ProgressPhotoPose.front,
@@ -157,7 +158,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ProgressPhotoViewerPage), findsOneWidget);
-    expect(find.byType(SnackBar), findsOneWidget);
+    expect(find.byType(AppSnackBarCard), findsOneWidget);
   });
 
   testWidgets('an unknown photo shows the missing note', (tester) async {

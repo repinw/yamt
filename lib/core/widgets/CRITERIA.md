@@ -1306,29 +1306,38 @@ And: the card rises from behind the frame and goes back behind it. It never
 moves over the menu.
 Phone only: whether the edge between card and frame is invisible.
 
-### SB2 – The card never covers what stands at the bottom
-Source: #557 (the reason for the top); mock boards "Seite ohne Leiste" and
-"Offene Tastatur"; Session 2026-12-28 for the sheet, the fixed bars and the
-side menu.
+### SB2 – The card docks at the bottom and covers nothing there
+Source: #557 (the reason for the top); User 2026-12-29 (phone test of the page
+of a logged entry: "snackbar soll sich unten andocken wie sie es mit menü
+macht"; it replaces the floating card of the mock boards); Session 2026-12-28
+for the sheet, the fixed bars and the side menu.
 | What is at the bottom                                            | Where the card is                              |
 | ---------------------------------------------------------------- | ---------------------------------------------- |
 | the menu                                                         | on its frame (SB1)                             |
-| a fixed button or bar of a page, e.g. "Weiter", "Hinzufügen" on the meal page | floating above it, with a small gap |
-| the open keyboard                                                | floating above it, with a small gap            |
+| a bar with a surface of its own, e.g. "Nochmal eintragen" on the page of an entry, the foot of the shopping list | on its top edge, in the colour of the bar, without a gap or a seam |
+| a button on the page itself, e.g. "Hinzufügen" on the meal page  | on the top edge of the button's row, without a gap to it |
+| nothing                                                          | on the edge of the screen; its surface fills the room of the system navigation, its text and button stand above it |
+| the open keyboard without a bar                                  | floating above it, with a small gap            |
 | an open bottom sheet                                             | floating above the sheet, below the status bar |
-| nothing                                                          | floating above the system navigation           |
-Then: the button, the bar, the keyboard and the sheet stay visible and can be
+Then: a docked card is solid, open at the bottom, with round corners only at
+the top. It rises from behind the edge it stands on and goes back behind it,
+as at the menu, and never moves over the bar.
+And: a bar that stands on the keyboard, as on the amount page, is a bar: the
+card docks to it.
+And: the button, the bar, the keyboard and the sheet stay visible and can be
 tapped while the card shows.
-And: under an open dialog the card stays where it was.
+And: a dialog or menu that opens is never covered: the card goes away until
+it closes (SB9).
 And: in landscape the card stays clear of the notch and of the system
 navigation at the side.
 Exception (Session 2026-12-28): the tray of the shopping list is a list, not a
-button. The card floats over the tray's lowest tiles and leaves its input
-free; with the keyboard open it stands above the tray.
-And: A floating card has round corners on all sides
-and its own shadow.
-And: when the bottom changes while the card shows (the page closes, the
-keyboard opens), the card moves to its new place.
+button. The card stands over the tray's lowest tiles and leaves its input
+free; with the keyboard open it stands on the tray.
+And: a floating card has round corners on all sides and its own shadow
+(proposal 2026-12-29 to keep it over the keyboard and a sheet, user may
+object).
+And: when the bottom changes while the card shows, the card never moves
+there. What it does instead: SB9.
 And (Session 2026-12-28): when I open the side menu or the actions of the lime
 button, the card goes away.
 Must not: the card over "Hinzufügen", "Weiter", "Speichern" or a sheet's
@@ -1395,6 +1404,40 @@ Given: a card with "Rückgängig" shows, also after something was deleted.
 | type                                     | the whole keyboard is free              |
 | tap the page beside or above the card    | the page takes the tap                  |
 Must not: I have to wait for the card or close it first.
+
+### SB9 – The card never travels over the screen
+Source: User 2026-12-29 ("Die Snackbar springt wild hin und her wenn man Z.b
+einen Gegenstand isst und dann ein neues wählt und die Tastatur aufgeht"; after
+the phone test of a gliding card: "die snackbar fliegt"; "ja" to: it never
+moves over the screen, comes right at the menu, and fades out when a new page
+or a question opens; "Rückgängig" is then gone there); #1055.
+| What happens                                             | The card                                  |
+| -------------------------------------------------------- | ----------------------------------------- |
+| I log a food with the keyboard open and its page closes  | waits until the keyboard is gone, then comes at the menu |
+| I open a page or a sheet                                 | fades out and does not come back          |
+| I open the keyboard                                      | fades out and does not come back          |
+| a dialog or menu opens, e.g. "Auf die Liste?"            | fades out; comes back when it closes      |
+| the page, the sheet or the keyboard below it closes      | fades out, comes back at its new place    |
+| I change the tab                                         | stays                                     |
+Then: as long as anything of the card shows, it stays in one place. Only
+where it docks it rises from behind that edge and goes back behind it (SB1,
+SB2).
+And: a card that comes back shows for its whole time again.
+And: while the card fades out, it takes no tap: the button below it works.
+And: a message without an end time, and with a screen reader one with a button
+(SB5), always comes back, also on a new page (proposal 2026-12-29, user may
+object).
+And: a message from an open dialog shows while the dialog is open.
+And: a page counts as opened also inside a tab, such as the page of a meal, and
+when it takes the place of another one. A message that has not shown yet when
+the page opens shows there, so none is lost (proposal 2026-12-29, user may
+object).
+And: a keyboard that belongs to no text field counts as closing; the card
+waits for it at most one second.
+And (User 2026-12-29, "Die Animation müssen appweit gleich smooth gebaut
+werden"): the card comes and goes with `AppDurations.move` and
+`AppCurves.move`.
+Phone only: whether it looks calm with the real keyboard.
 
 ### SB7 – Errors in a sheet stay in the sheet
 Source: rule inline (S8), unchanged.

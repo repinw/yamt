@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/core/widgets/app_snack_bar_pages.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The phone screen of the acceptance tests, one logical pixel per pixel.
@@ -79,6 +80,7 @@ Future<void> pumpGermanApp(
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         theme: AppTheme.light(),
+        navigatorObservers: [AppSnackBarPages()],
         home: home,
       ),
     ),

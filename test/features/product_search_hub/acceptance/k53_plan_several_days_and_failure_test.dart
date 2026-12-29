@@ -149,6 +149,8 @@ void main() {
     await pickDaysAndConfirm(tester, [24, 26, 28]);
     expect(app.planned.plans, hasLength(9));
 
+    // The message rises from the edge of the screen first.
+    await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('Rückgängig'));
     await settle(tester);
 

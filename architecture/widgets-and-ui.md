@@ -82,9 +82,16 @@ counted line fails too.
   `lib/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_menu_shadow.dart`),
   each with its reason. Only `look-glow-gradient` skips them. Add a file there only with the user's yes.
 - Wrap a bar or button that is fixed at the bottom of a page in
-  `AppSnackBarFloor`, so a snack bar stands above it. A bottom sheet needs
+  `AppSnackBarFloor`, so a snack bar grows out of it; a bar that is a
+  surface with round corners passes its colour as `surface`. A bottom sheet needs
   none. *Enforced by: `test/architecture/snack_bar_floor_test.dart` for every
   `bottomNavigationBar`.*
+- Something that comes, goes, or moves to a new place takes
+  `AppDurations.move` and `AppCurves.move` (user, 2026-12-29: animations are
+  equally smooth across the app). The snack bar and the entry details page do;
+  older places follow in #1021.
+- No `Hero`: a picture stays in its place while a page opens or closes (user,
+  2026-12-29).
 - NEVER add a `TextOverflow.ellipsis`. Names show in full and wrap; a number
   with its unit or a date stays whole (user, 2026-12-17, "A: ganz zeigen").
   The counts in the baseline only go down. A count goes up only with the

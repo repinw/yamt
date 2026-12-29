@@ -46,6 +46,7 @@ void main() {
     final app = await _editedMeal(tester);
     expect(find.text('Rückgängig'), findsOneWidget);
 
+    await tester.pump(const Duration(seconds: 1));
     await fillOpenRow(tester, '50 g Mehl');
 
     expect(app.meal.pendingRecipeIngredients, isEmpty);

@@ -58,7 +58,7 @@ void main() {
 
       final frame = frameRect(tester);
       final card = tester.getRect(_card);
-      expect(tester.widget<AppSnackBarCard>(_card).isAttached, isTrue);
+      expect(tester.widget<AppSnackBarCard>(_card).dock, isNotNull);
       expect(card.bottom, greaterThanOrEqualTo(frame.top), reason: 'no gap');
       expect(card.bottom, lessThan(capsuleRect(tester).top));
       expect(card.left, greaterThan(frame.left));

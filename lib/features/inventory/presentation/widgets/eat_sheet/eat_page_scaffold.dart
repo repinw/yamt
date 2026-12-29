@@ -258,6 +258,8 @@ class _EatPageScaffoldState extends State<EatPageScaffold> {
         ),
       ),
       bottomNavigationBar: AppSnackBarFloor(
+        // The dock is a surface, the plain buttons stand on the page.
+        surface: isDocked ? colors.card : null,
         child: head == null
             ? bar
             // The part under a head fades out above the buttons.

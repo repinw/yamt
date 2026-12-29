@@ -80,47 +80,75 @@ void main() {
   setUp(() => _barTaps = 0);
 
   group('SB2', () {
-    testWidgets('SB2: with nothing at the bottom the card floats above the '
-        'system navigation', (tester) async {
+    testWidgets('SB2: with nothing at the bottom the card grows out of the '
+        'edge, its text above the system navigation', (tester) async {
       setScreen(tester, bottom: 48);
       await pumpGermanApp(tester, _page());
-      await _show(tester, 'Gespeichert');
+      await _show(tester, 'Gespeichert', onUndo: () async => true);
 
-      final card = tester.getRect(_card);
-      expect(card.bottom, lessThan(800 - 48));
-      expect(card.bottom, greaterThan(800 - 48 - 20));
-      expect(tester.widget<AppSnackBarCard>(_card).isAttached, isFalse);
+      expect(tester.getRect(_card).bottom, 800);
+      expect(tester.getRect(_action).bottom, lessThan(800 - 48));
+      expect(tester.getRect(find.text('Gespeichert')).bottom, lessThan(752));
     });
 
-    testWidgets('SB2, SB8: above a fixed button the card leaves it visible and '
-        'tappable', (tester) async {
+    testWidgets('SB2, SB8: the card grows out of a fixed bar without a gap, '
+        'and its button works', (tester) async {
       setScreen(tester, bottom: 24);
       await pumpGermanApp(tester, _page(withBar: true));
       await _show(tester, 'Gespeichert');
 
       final card = tester.getRect(_card);
-      final bar = tester.getRect(find.byKey(_barKey));
-      expect(card.bottom, lessThan(bar.top));
-      expect(card.bottom, greaterThan(bar.top - 20));
+      expect(card.bottom, tester.getRect(find.byType(AppSnackBarFloor)).top);
       await tester.tap(find.byKey(_barKey));
       expect(_barTaps, 1);
     });
 
-    testWidgets(
-      'SB2, SB8: the card stands above the open keyboard and comes down '
-      'when it closes',
-      (tester) async {
-        setScreen(tester, keyboard: 300);
-        await pumpGermanApp(tester, _page());
-        await _show(tester, 'Gespeichert');
-        expect(tester.getRect(_card).bottom, lessThan(500));
-        expect(tester.getRect(_card).bottom, greaterThan(480));
+    testWidgets('SB2: the card rises from behind the edge it docks to, and '
+        'goes back behind it', (tester) async {
+      for (final withBar in [true, false]) {
+        setScreen(tester);
+        await pumpGermanApp(tester, _page(withBar: withBar));
+        final edge = withBar
+            ? tester.getRect(find.byType(AppSnackBarFloor)).top
+            : 800.0;
+        ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
+            .showAppSnackBar('Gespeichert');
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 60));
+        final stand = find.ancestor(of: _card, matching: find.byType(ClipPath));
+        void isBehindTheEdge() {
+          expect(tester.getRect(_card).bottom, greaterThan(edge));
+          expect(tester.getRect(stand).bottom, edge);
+          final path = tester
+              .widget<ClipPath>(stand)
+              .clipper!
+              .getClip(tester.getSize(stand));
+          expect(path.getBounds().bottom, tester.getSize(stand).height);
+        }
 
-        tester.view.viewInsets = FakeViewPadding.zero;
+        isBehindTheEdge();
         await tester.pumpAndSettle();
-        expect(tester.getRect(_card).bottom, greaterThan(780));
-      },
-    );
+        expect(tester.getRect(_card).bottom, edge);
+        await tester.pump(AppDurations.snackBar);
+        await tester.pump(const Duration(milliseconds: 60));
+        isBehindTheEdge();
+        await tester.pumpAndSettle();
+        expect(_card, findsNothing);
+      }
+    });
+
+    testWidgets('SB2, SB8: the card stands above the open keyboard, and at the '
+        'bottom when it closes', (tester) async {
+      setScreen(tester, keyboard: 300);
+      await pumpGermanApp(tester, _page());
+      await _show(tester, 'Gespeichert');
+      expect(tester.getRect(_card).bottom, lessThan(500));
+      expect(tester.getRect(_card).bottom, greaterThan(480));
+
+      tester.view.viewInsets = FakeViewPadding.zero;
+      await tester.pumpAndSettle();
+      expect(tester.getRect(_card).bottom, greaterThan(780));
+    });
 
     testWidgets('SB2: the card floats above an open sheet, not on it', (
       tester,
@@ -164,7 +192,7 @@ void main() {
       expect(tester.getRect(_card).right, 800 - 44 - AppSpacing.md);
     });
 
-    testWidgets('SB2: under an open dialog the card stays where it was', (
+    testWidgets('SB2: an open dialog is free of the card, which comes back', (
       tester,
     ) async {
       setScreen(tester);
@@ -178,11 +206,16 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Löschen?'), findsOneWidget);
+      expect(_action.hitTestable(), findsNothing);
+
+      Navigator.of(tester.element(find.text('Löschen?'))).pop();
+      await tester.pumpAndSettle();
+      expect(_action.hitTestable(), findsOneWidget);
       expect(tester.getRect(_card), before);
     });
 
-    testWidgets('SB2: when a page with a button closes, the card moves to '
-        'its place on the page below', (tester) async {
+    testWidgets('SB2: when a page with a button closes, the card comes '
+        'to its place on the page below', (tester) async {
       setScreen(tester);
       await pumpGermanApp(tester, _page());
       const above = Key('above');
@@ -193,11 +226,11 @@ void main() {
       );
       await tester.pumpAndSettle();
       await _show(tester, 'Gespeichert');
-      expect(tester.getRect(_card).bottom, lessThan(720));
+      expect(tester.getRect(_card).bottom, 720);
 
       Navigator.of(_context(tester, above)).pop();
       await tester.pumpAndSettle();
-      expect(tester.getRect(_card).bottom, greaterThan(780));
+      expect(tester.getRect(_card).bottom, 800);
     });
 
     testWidgets('SB2: a button of the page below does not lift the card', (

@@ -73,6 +73,8 @@ void main() {
   }
 
   Future<void> tapUndo(WidgetTester tester) async {
+    // The message rises from the edge of the screen first.
+    await tester.pump(const Duration(seconds: 1));
     await tester.tap(find.text('Rückgängig'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));

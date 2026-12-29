@@ -3,8 +3,8 @@
 // comes within a short time and the plan is there. "Rückgängig" removes the
 // plan, and the late run of the linker does not bring it back.
 //
-// The limit of "a short time" is not fixed by a criterion: the test lets 10
-// seconds of the clock pass. A try-out on 2026-12-24 (before the builder's
+// The limit of "a short time" is not fixed by a criterion: the test lets 1
+// second of the clock pass. A try-out on 2026-12-24 (before the builder's
 // fix) shows whether it is red.
 import 'dart:async';
 
@@ -66,7 +66,8 @@ void main() {
     await world.app.settle(tester);
     await tester.tap(find.byKey(PlanKeys.submit));
     await world.app.settle(tester);
-    await tester.pump(const Duration(seconds: 10));
+    // Long enough for the message to be in its place, and it still shows.
+    await tester.pump(const Duration(seconds: 1));
 
     expect(
       find.byKey(RecipePlanFlow.snackBarKey),

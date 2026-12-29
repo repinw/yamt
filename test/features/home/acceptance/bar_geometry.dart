@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_bottom_frame.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
 
 import 'acceptance_harness.dart';
@@ -163,6 +164,32 @@ Future<ByteData> screenPixelsWithOverlays(WidgetTester tester) async {
     return bytes;
   });
   return data!;
+}
+
+/// Expects that the snack bar and the bar below it are one surface: no gap,
+/// and one colour above and below the top edge of [bar], also at the corners.
+Future<void> expectOneSurface(WidgetTester tester, Finder bar) async {
+  final edge = tester.getRect(bar).top;
+  final card = tester.getRect(find.byType(AppSnackBarCard));
+  expect(card.bottom, greaterThanOrEqualTo(edge), reason: 'no gap');
+  final pixels = await screenPixelsWithOverlays(tester);
+  final ratio = tester.view.devicePixelRatio;
+  final width = tester.view.physicalSize.width.toInt();
+  int at(double x, double y) =>
+      pixels.getUint32(((y * ratio).round() * width + (x * ratio).round()) * 4);
+  for (final x in [card.left + 3, card.right - 3]) {
+    final ground = at(x, edge + 5);
+    for (var y = edge - 5; y <= edge + 5; y += 1) {
+      for (final shift in [8, 16, 24]) {
+        expect(
+          at(x, y) >> shift & 0xFF,
+          // An edge between two pixels rounds by one step, which nobody sees.
+          closeTo(ground >> shift & 0xFF, 1),
+          reason: 'the seam at $x, $y',
+        );
+      }
+    }
+  }
 }
 
 /// Pixels of the page as RGBA bytes.

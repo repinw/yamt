@@ -44,6 +44,7 @@ class ShoppingShopFoot extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     return AppSnackBarFloor(
+      surface: colors.surfaceContainerLow,
       child: Material(
         key: ShoppingListPageKeys.shopFoot,
         color: colors.surfaceContainerLow,

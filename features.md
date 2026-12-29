@@ -53,10 +53,13 @@ and feature description docs. This is product-facing; architecture rules stay in
   with a connection shows nothing. The app reads the connections of the
   device (`connectivity_plus`), not whether a server answers: Wi-Fi without
   internet counts as online.
-- Snack bars stand at the bottom: on the frame of the menu, as one surface
-  with it, or floating above the page's fixed button, an open sheet, or the
-  keyboard. A logged food shows its picture, "<name> logged", its amount, and
-  "Undo". A swipe down or four seconds close them.
+- Snack bars dock at the bottom: they grow out of the menu's frame, of the
+  page's fixed bar or button, or of the edge of the screen. Over an open sheet
+  or the keyboard without a bar they float. A logged food shows its picture,
+  "<name> logged", its amount, and "Undo". A swipe down or four seconds close
+  them. They never move over the screen: a new page, a sheet, the keyboard or
+  a question fades them out. After a question, or when a page closes, they
+  come back in their new place.
 - Responsive page layouts for mobile and wider screens.
 - English and German localization.
 
@@ -836,7 +839,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   a food without a picture keeps the action icon alone. The row's sentence
   names the action for screen readers.
 - Add-to-shopping-list and buy-again actions.
-- The picture of a food or meal flies from its row into the page it opens.
+- A food or meal opens with a fade; its picture stays in its row.
 - A long press selects foods; "Lebensmittel kombinieren" opens the item hub of the food
   the selection started from (else of the first selected food) with the
   others already combined, so the meal is logged or kept in the Vorrat
