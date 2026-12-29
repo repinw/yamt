@@ -4327,8 +4327,7 @@ keeps the picture it was saved with and uses the recipe picture only
 without one; a plan shows the recipe's current picture. Before, the row
 read "no photo of its own, saved after the recipe picture came".
 
-The same holds on the plan page, except for its top row: it keeps the pill
-"<day> · Frühstück" beside the close button and has no "Verschieben".
+The same holds on the plan page; its top row is that of AM10.
 Phone only: the placement with real product photos, as inventory K115.
 (Changed 2026-12-29, user, "das einzige was komisch anfühlt ist Heute Snack,
 dass man darüber den eintrag verschiebt statt über einen deutlichen knopf";
@@ -4492,9 +4491,25 @@ And: a screen reader reads the day and the meal as one text, and
 "Verschieben" as a button.
 Must not: "…" or a cut word in the top row; one button in the first row and
 the other in the second; an arrow or a pill around the day and the meal.
-Out of scope: the plan page and the pages for food that is not eaten yet
-keep their pill.
 Phone only: whether the two buttons are easy to tell apart and to hit.
+
+#### AM10 – The page of a plan has the same top row
+Source: User 2026-12-29, asked whether the plan page keeps its pill: "alle
+ähnliche seiten umbauen. also diese details ansichten"; AM9. The eat pages:
+inventory K174.
+Given: the plan "Haferflocken", 60 g, for tomorrow, 13.12., at Frühstück.
+Then: the top row reads, from the left: the close button; "13. Dez." in
+small grey letters above "Frühstück" as plain text; "Verschieben" alone at
+the right end. A tap on the day or the meal does nothing.
+When: I tap "Verschieben" and pick "Abendessen".
+Then: the text reads "13. Dez." above "Abendessen" and the main button
+"Plan speichern". Nothing is saved before I tap it, as before.
+And: at text size 2.0 every word shows whole; "Verschieben" stands in a
+second row at the right end when it does not fit beside the text.
+Must not: the pill "13. Dez. · Frühstück"; "Planen" on this page.
+Out of scope: "Schnelleintrag" and the list of collected foods show no
+details of a food and keep their pill (session decision 2026-12-29, user
+may object).
 
 ## Look finding of the phone test (2026-12-27)
 

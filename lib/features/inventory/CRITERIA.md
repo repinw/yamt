@@ -985,6 +985,8 @@ Then: the visible pill "Planen" with its arrow is exactly as high as the
 visible pill "Heute · Frühstück" beside it (34 dp at normal text size).
 "Planen" and the arrow stay
 exactly as high as each other (K41).
+Changed 2026-12-29 (K174): on the eat pages the button "Ändern" takes the
+place of the day and meal pill in this rule.
 
 | Page                                                    | Plan pill                 | Height                         |
 | ------------------------------------------------------- | ------------------------- | ------------------------------ |
@@ -1225,7 +1227,7 @@ Decided after review (session decision 2026-12-19, confirmed by the orchestrator
 Note for building: the look baseline count of the day and meal pill for "look-name-ellipsis" goes down from 1 to 0 (the entry goes).
 Changed 2026-12-23 (K115): the pill now stands on the left, right after the close button ("Heute - snack wandert nach oben links neben x", user 2026-12-23); "Planen" stands at the right end of the row. The rules above stay. When "Planen" moves under the pill at large text, it lies over the product photo in the corner.
 Changed 2026-12-24 (K115, K126): the top row no longer lies over a picture; when "Planen" moves under the pill, the row grows and the picture and name stand below it. Retired line: "it lies over the product photo in the corner".
-Changed 2026-12-29 (user, #1061 solution 4F, diary AM9): the diary entry details page has no pill any more; it shows the day above the meal as plain text, and "Verschieben" stands beside "Planen". The rules above hold there for that text and for both buttons, which move under it together. The table names the plan page instead.
+Changed 2026-12-29 (user, #1061 solution 4F, diary AM9): the diary entry details page has no pill any more; it shows the day above the meal as plain text, and "Verschieben" stands beside "Planen". The rules above hold there for that text and for both buttons, which move under it together. The same day, user "alle ähnliche seiten umbauen": the eat pages and the plan page too (K174, diary AM10). In the table "pill" now means that text; only "Schnelleintrag" and the list of collected foods still have a pill.
 Phone only: whether "Planen" stays easy to read and to hit, also when it has moved under the pill. (Changed 2026-12-24: no photo behind it any more.)
 
 ## Rückfrage vor Datenverlust (Issue: #1091)
@@ -3000,8 +3002,9 @@ sits flush in the top right corner …; 'Planen' lies over it"; "Must not: the
 photo in a box beside the name". The rest of this head on all pages: K125.
 Given: "Bio Magerquark Natur" by "Milbona" with a product photo, 320 g in
 the Vorrat.
-Then: the top row reads, from the left: the close button, the pill "Heute ·
-Snack", free space, "Planen" with its arrow (K29). The meal in the pill
+Then: the top row reads, from the left: the close button, "Heute" above
+"Snack" as plain text, free space, "Ändern", "Planen" with its arrow (K29)
+(changed 2026-12-29, user, K174: was the pill "Heute · Snack"). The meal
 follows the time of day; "Snack" is only the example (session decision
 2026-12-24, user may object).
 And: under the top row, on the left, the picture: square, 112 dp, corners
@@ -3353,11 +3356,11 @@ below it and nothing of the top row lies over them.
 
 | Page                     | Top row                                                        |
 | ------------------------ | -------------------------------------------------------------- |
-| eat page of a food or a cooked meal | X, pill, "Planen" with its arrow (K38)              |
+| eat page of a food or a cooked meal | X, day above meal as plain text, "Ändern", "Planen" with its arrow (K38) (changed 2026-12-29, user, K174) |
 | "In den Vorrat"          | X; no pill; "Planen" (single, date picker) only where the page offers eating today (K38) |
 | diary entry page         | X, day above meal as plain text, "Verschieben", "Planen" where the entry has it today (K38: single, no arrow) (changed 2026-12-29, user, diary AM9: was the pill) |
-| plan page                | X, pill, as today                                              |
-| Kombinieren              | X, pill; no "Planen" (board Z1)                                |
+| plan page                | X, day above meal as plain text, "Verschieben" (changed 2026-12-29, user, diary AM10) |
+| Kombinieren              | X, day above meal as plain text, "Ändern"; no "Planen" (board Z1) (changed 2026-12-29, user, K174) |
 
 And: when "Planen" moves under the pill (K59), the top row grows and the
 picture and the name move down with it.
@@ -4769,6 +4772,38 @@ ingredient out, as K17 and K18 say; what the field looks like and does is
 not part of this criterion.
 And: a typed amount changes the row's bar and F KH E to that amount.
 Must not: an arrow; the head of the page with a bar (K166).
+
+## Tag und Mahlzeit als Text (#1061, 2026-12-29)
+
+### K174 – The eat pages say the day and the meal as text, and "Ändern" changes them
+Source: User 2026-12-29 (#1061): "alle ähnliche seiten umbauen. also diese
+details ansichten"; diary AM9 (the page of an eaten entry, mock version F).
+The word "Ändern": session decision 2026-12-29, user may object. Nothing is
+in the diary yet on these pages, so there is nothing to move.
+Given: today is 12.12.2026; the top is set to Mittagessen.
+Then: the top row reads, from the left: the close button; "Heute" in small
+grey letters above "Mittagessen" as plain text; at the right end the grey
+button "Ändern" and directly beside it "Planen" with its arrow, all equally
+high.
+
+| Page                                                  | Right end of the top row        |
+| ----------------------------------------------------- | ------------------------------- |
+| eat page of a food from the Vorrat or the search      | "Ändern", "Planen" with arrow   |
+| eat page of a cooked meal                             | "Ändern", "Planen" with arrow   |
+| Kombinieren, and any page that shows no "Planen"      | "Ändern" alone                  |
+
+When: I tap "Heute" or "Mittagessen". Then: nothing happens.
+When: I tap "Ändern". Then: the choice opens that the pill opened before;
+a pick changes the text at the top and nothing else is saved.
+When: I pick a later day. Then: the text names that day, the main button
+reads "Einplanen" and "Planen" goes away, as before.
+And: where the text and the buttons do not fit into one row, the buttons go
+together into a second row at the right end (K59); every word stays whole.
+Must not: a pill with the day and the meal on these pages; one button in the
+first row and the other in the second.
+Out of scope: "Schnelleintrag" and the list of collected foods keep the pill
+(diary AM10).
+Phone only: whether "Ändern" is understood without explanation.
 
 ## The Vorrat stays while nothing changed (2026-12-29)
 
