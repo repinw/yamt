@@ -2780,8 +2780,8 @@ One row per way an entry comes into the diary:
 | a several-food entry that took nothing from the Vorrat                                    | the confirm dialog, with its name                                       |
 | a plan eaten as planned that took stock from the Vorrat                                   | today's stock question, no confirm dialog                               |
 | a plan eaten as planned that took nothing from the Vorrat                                 | the confirm dialog, with its name                                       |
-| made with "Nochmal", a Vorrat pack picked for it                                          | the stock question                                                      |
-| made with "Nochmal", eaten without stock                                                  | the confirm dialog, with its name                                       |
+| made with "Nochmal eintragen", a Vorrat pack picked for it                                          | the stock question                                                      |
+| made with "Nochmal eintragen", eaten without stock                                                  | the confirm dialog, with its name                                       |
 The stock question (changed 2026-12-24, user „diese anzeige soll einen x
 bekommen und abbrechen soll raus“): title "Eintrag entfernen", the sentence
 "Möchtest du das Nahrungsmittel wieder in den Vorrat zurücklegen?" (for
@@ -4446,8 +4446,8 @@ Given: the entry has 130 g; the Vorrat holds no "Banane" before.
 | collected with the plus and saved with "Ins Tagebuch"                              | the same                                  | the same                                                   | the same |
 | a KI scan that goes into the Vorrat and is eaten up in the same step               | the same                                  | the same                                                   | the same |
 | from the search with the rest question answered "Ja"; 200 g rest in the Vorrat     | 30 g go back to that rest, as today       | 70 g are taken from that rest, as today                    | the stock question (D2) |
-| eaten from a Vorrat pack (Vorrat page, own pack in the search, a pack picked for "Nochmal" or for a found food) | the difference goes back, as today | taken as far as the pack reaches, as today | the stock question |
-| "Nochmal" eaten without stock; a plan eaten as planned that took nothing           | saved; the Vorrat does not change, as today | saved; the Vorrat does not change, as today              | the confirm dialog |
+| eaten from a Vorrat pack (Vorrat page, own pack in the search, a pack picked for "Nochmal eintragen" or for a found food) | the difference goes back, as today | taken as far as the pack reaches, as today | the stock question |
+| "Nochmal eintragen" eaten without stock; a plan eaten as planned that took nothing           | saved; the Vorrat does not change, as today | saved; the Vorrat does not change, as today              | the confirm dialog |
 
 A combined meal eaten at once shows no number (AM2); only its removal
 counts: "Skyr Natur" from the Vorrat with "Banane" from the search shows the
@@ -4517,7 +4517,7 @@ And: the plan page of a meal plan shows its values the same way.
 
 | What I do with the entry                                        | The new or changed entry                                  | Source   |
 | --------------------------------------------------------------- | --------------------------------------------------------- | -------- |
-| "Nochmal"                                                       | the same values, Ballaststoffe "mind. 0,2 g"              | orchestrator 2026-12-25 |
+| "Nochmal eintragen"                                             | the same values, Ballaststoffe "mind. 0,2 g"              | orchestrator 2026-12-25 |
 | "Mahlzeit kopieren" to another day                              | the same values and "mind."                               | orchestrator 2026-12-25 |
 | move it to another day or meal                                  | keeps its values and "mind."                              | orchestrator 2026-12-25 |
 | "Planen" from the entry page, or "Auch planen für…" from its plan | the plans carry the same values and "mind."             | orchestrator 2026-12-25 |

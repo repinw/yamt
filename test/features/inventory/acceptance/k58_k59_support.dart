@@ -18,6 +18,7 @@ import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/data/calorie_settings_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/diary_entry_details_page.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_entry_when_text.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
@@ -40,8 +41,11 @@ const k57Scales = [1.0, 1.3, 2.0];
 /// The "today" of both pages.
 final k57Now = DateTime(2026, 12, 12, 12);
 
-/// The day and meal pill.
+/// The day and meal pill; on the diary entry page the button "Verschieben".
 final Finder whenPill = find.byKey(EatWhenMenu.buttonKey);
+
+/// The day above the meal on the diary entry page.
+final Finder whenText = find.byKey(DiaryEntryWhenText.textKey);
 
 /// The header with the large name.
 final Finder eatHeader = find.byType(EatPageHeader);

@@ -34,7 +34,7 @@ export '../../inventory/acceptance/eat_dock_harness.dart'
     show ateBefore, chili, eier, milch, skyr;
 export '../../inventory/acceptance/eat_memory.dart' show EatMemory, EatenBefore;
 export '../../inventory/acceptance/k58_k59_support.dart'
-    show closeButton, k57Now, openDetailsPage, whenPill;
+    show closeButton, k57Now, openDetailsPage, useScreen, whenPill, whenText;
 
 /// The id of the entry that the details page opens.
 const entryId = 'entry-1';

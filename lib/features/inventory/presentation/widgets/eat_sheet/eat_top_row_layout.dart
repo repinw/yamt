@@ -105,7 +105,10 @@ class _RenderEatTopRow extends RenderBox
     final free = BoxConstraints(maxWidth: math.max(0, width - close.width));
     final when = measure(_when, free);
     final planBox = _plan;
-    final plan = planBox == null ? Size.zero : measure(planBox, free);
+    // Under the control, the plan button has the whole width.
+    final plan = planBox == null
+        ? Size.zero
+        : measure(planBox, BoxConstraints(maxWidth: width));
     const gap = AppSpacing.xs;
     final sideBySide =
         planBox != null && when.width + gap + plan.width <= free.maxWidth;

@@ -2529,7 +2529,14 @@
   "@diaryEntryDiscardConsequence": {
     "description": "Body of the question before a diary entry editor is left with unsaved changes."
   },
-  "diaryEntryAgainAction": "Again",
+  "diaryEntryAgainAction": "Log again",
+  "@diaryEntryAgainAction": {
+    "description": "Main button on the page of a logged diary entry. Logs the same food a second time."
+  },
+  "diaryEntryMoveAction": "Move",
+  "@diaryEntryMoveAction": {
+    "description": "Button at the top of the page of a logged diary entry. Opens the choice of another day or meal for the entry."
+  },
   "caloriesEntryPer100Label": "Per 100 {unit}",
   "caloriesEntryAmountStockExhaustedMessage": "Amount changed. Your inventory ran out, so it is empty now.",
   "caloriesEntryAmountSourceMissingMessage": "Amount changed. The product is no longer in your inventory.",

@@ -5,6 +5,8 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_when_menu.dart';
 
 import '../../../helpers/look_text_checks.dart';
+import '../../diary/acceptance/am_harness.dart'
+    show openPlan, plannedTodayHaferflocken;
 import 'acceptance_harness.dart' show settle;
 import 'k58_k59_support.dart';
 import 'plan_days_support.dart';
@@ -52,9 +54,15 @@ Future<void> pickMealAndDay(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('K59: diary entry details page: "Heute · Mittagessen" shows '
-      'whole, no "…"', (tester) async {
-    await openDetailsPage(tester, _scale);
+  testWidgets('K59: plan page: "Heute · Mittagessen" shows whole, no "…"', (
+    tester,
+  ) async {
+    await openPlan(
+      tester,
+      plannedTodayHaferflocken().copyWith(mealType: MealType.lunch),
+    );
+    useScreen(tester, _scale);
+    await settle(tester);
 
     expectPillWhole(tester, 'Heute · Mittagessen', ['Heute']);
     expectTopRowReachable(tester);

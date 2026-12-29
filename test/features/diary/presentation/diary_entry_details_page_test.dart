@@ -25,6 +25,8 @@ import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/diary_entry_details_page.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_entry_label_section.dart';
+import 'package:yamt/features/diary/presentation/widgets/'
+    'diary_entry_when_text.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -307,6 +309,17 @@ Future<void> _tapUndo(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
+/// The day and the meal beside the close button.
+List<String?> _whenTexts(WidgetTester tester) => [
+  for (final text in tester.widgetList<Text>(
+    find.descendant(
+      of: find.byKey(DiaryEntryWhenText.textKey),
+      matching: find.byType(Text),
+    ),
+  ))
+    text.data,
+];
+
 Future<void> _pickMeal(WidgetTester tester, String meal) async {
   await tester.tap(find.byKey(EatWhenMenu.buttonKey));
   await tester.pumpAndSettle();
@@ -349,11 +362,11 @@ void main() {
     expect(find.text('Per 100 g'), findsOneWidget);
     expect(paragraphOf('200 g'), findsOneWidget);
     expect(numberText(tester), '200');
-    expect(find.text('Feb\u00A025 · Breakfast'), findsOneWidget);
+    expect(_whenTexts(tester), ['Feb\u00A025', 'Breakfast']);
     expect(find.text('200 kcal'), findsOneWidget);
-    // "Nochmal" leads, delete and plan sit beside it.
+    // "Nochmal eintragen" leads, delete and plan sit beside it.
     expect(
-      find.descendant(of: _saveButton, matching: find.text('Again')),
+      find.descendant(of: _saveButton, matching: find.text('Log again')),
       findsOneWidget,
     );
     expect(find.byKey(eatDockBinKey), findsOneWidget);
@@ -604,13 +617,13 @@ void main() {
     expect(repository.entries.single.mealType, MealType.snack);
     expect(repository.entries.single.updatedAt, _now);
     expect(_isPageOpen(), isTrue);
-    expect(find.text('Feb\u00A025 · Snack'), findsOneWidget);
+    expect(_whenTexts(tester), ['Feb\u00A025', 'Snack']);
     expect(find.text('Entry updated'), findsWidgets);
 
     await _tapUndo(tester);
 
     expect(repository.entries.single.mealType, MealType.breakfast);
-    expect(find.text('Feb\u00A025 · Breakfast'), findsOneWidget);
+    expect(_whenTexts(tester), ['Feb\u00A025', 'Breakfast']);
   });
 
   testWidgets('keeps the stored meal when the move fails', (tester) async {
@@ -620,7 +633,7 @@ void main() {
     await _pickMeal(tester, 'Snack');
 
     expect(repository.entries.single.mealType, MealType.breakfast);
-    expect(find.text('Feb\u00A025 · Breakfast'), findsOneWidget);
+    expect(_whenTexts(tester), ['Feb\u00A025', 'Breakfast']);
     expect(find.text('Could not save entry.'), findsWidgets);
   });
 
