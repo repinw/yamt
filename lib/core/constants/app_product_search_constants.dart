@@ -1,3 +1,5 @@
+import 'package:yamt/core/constants/app_sizes.dart';
+
 /// Sizes of the product search page.
 abstract final class AppProductSearch {
   /// Edge of the picture at the left of a food row.
@@ -30,5 +32,5 @@ abstract final class AppProductSearch {
   /// Above this text scale the scan button drops its word, so the search
   /// field keeps room, the two bottom actions stack icon over label, and a
   /// food row puts its name above its picture (K87).
-  static const double largeTextScale = 1.3;
+  static const double largeTextScale = AppSizes.largeTextScale;
 }

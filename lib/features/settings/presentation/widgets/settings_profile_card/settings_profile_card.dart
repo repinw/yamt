@@ -12,7 +12,8 @@ import 'package:yamt/features/settings/presentation/pages/settings_page_keys.dar
 import 'package:yamt/features/settings/presentation/widgets/settings_tiles/settings_tiles.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Profile summary card shown at the top of settings.
+/// The account row at the top of settings: name and mail address, or only the
+/// mail address when the account has no name.
 class SettingsProfileCard extends ConsumerWidget {
   /// Creates a settings profile card.
   const new({super.key});
@@ -21,34 +22,38 @@ class SettingsProfileCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final profile = ref.watch(userProfileProvider).asData?.value;
-    final name =
-        profile?.displayName ?? profile?.email ?? l10n.accountPageGuestTitle;
-    final subtitle = profile?.email ?? l10n.settingsProfileGuestSubtitle;
+    final email = profile?.email;
+    final displayName = profile?.displayName;
+    final name = displayName ?? email ?? l10n.accountPageGuestTitle;
+    final subtitle = email == null
+        ? l10n.settingsProfileGuestSubtitle
+        : displayName == null
+        ? null
+        : email;
 
-    return SettingsCard(
+    return Material(
       key: SettingsPageKeys.profileCard,
-      child: Material(
-        color: Colors.transparent,
-        child: AppInkWell(
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          onTap: () => context.push(AppRoutes.homeSettingsAccount),
-          child: Padding(
-            padding: const EdgeInsets.all(AppSpacing.md),
-            child: Row(
-              children: [
-                _SettingsAvatar(name: name),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
+      color: Colors.transparent,
+      child: AppInkWell(
+        onTap: () => context.push(AppRoutes.homeSettingsAccount),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.md),
+          child: Row(
+            children: [
+              _SettingsAvatar(name: name),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    if (subtitle != null) ...[
                       const SizedBox(height: AppSpacing.xxs),
                       Text(
                         subtitle,
@@ -59,11 +64,11 @@ class SettingsProfileCard extends ConsumerWidget {
                         ),
                       ),
                     ],
-                  ),
+                  ],
                 ),
-                const SettingsChevron(),
-              ],
-            ),
+              ),
+              const SettingsChevron(),
+            ],
           ),
         ),
       ),

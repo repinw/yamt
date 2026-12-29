@@ -90,6 +90,10 @@ void main() {
     await tester.tap(tile);
     await tester.pumpAndSettle();
     expect(preferences.getStringSync('plan_shortage_reminder_off_v1'), 'set');
+    expect(
+      find.byKey(SettingsPageKeys.planShortageReminderTimeTile),
+      findsNothing,
+    );
 
     await tester.tap(tile);
     await tester.pumpAndSettle();

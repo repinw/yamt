@@ -2,9 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/health/application/health_connection_controller.dart';
+import 'package:yamt/features/health/application/health_steps_controller.dart';
 import 'package:yamt/features/health/domain/health_connection_models.dart';
 import 'package:yamt/features/settings/presentation/pages/settings_page_keys.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_tiles/settings_tiles.dart';
@@ -20,6 +22,7 @@ class SettingsHealthConnectTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context)!;
     final statusAsync = ref.watch(healthConnectionControllerProvider);
     final status = statusAsync.asData?.value;
+    final readsSteps = ref.watch(healthStepsControllerProvider);
     final accessState = status?.accessState;
     final isUnsupported = accessState == HealthDataAccessState.unsupported;
     final showsInstall = accessState == HealthDataAccessState.installRequired;
@@ -41,7 +44,7 @@ class SettingsHealthConnectTile extends ConsumerWidget {
           ? Icons.download_for_offline_rounded
           : showsConnect
           ? Icons.favorite_border_rounded
-          : Icons.link_off_rounded,
+          : Icons.monitor_heart_rounded,
       title: _tileTitle(l10n, status),
       subtitle: isUnsupported
           ? l10n.healthUnsupportedHint
@@ -51,7 +54,12 @@ class SettingsHealthConnectTile extends ConsumerWidget {
           ? needsHistoryOnly
                 ? l10n.settingsHealthHistorySubtitle
                 : _connectSubtitle(l10n, status)
-          : _disconnectSubtitle(l10n, status),
+          : readsSteps
+          ? l10n.settingsHealthConnectedStepsSubtitle
+          : l10n.settingsHealthConnectedSubtitle,
+      status: isUnsupported || showsInstall || showsConnect
+          ? null
+          : const _ConnectedLabel(),
       trailing: statusAsync.isLoading
           ? const SizedBox.square(
               dimension: AppSizes.inlineProgressIndicator,
@@ -79,7 +87,7 @@ class SettingsHealthConnectTile extends ConsumerWidget {
                               .openHealthPermissionSettings(),
                         )
                 : () => _connectHealth(context, ref)
-          : () => _confirmDisconnect(context, status),
+          : () => _confirmDisconnect(context, status, readsSteps: readsSteps),
     );
   }
 
@@ -105,15 +113,32 @@ class SettingsHealthConnectTile extends ConsumerWidget {
 
   Future<void> _confirmDisconnect(
     BuildContext context,
-    HealthConnectionStatus? status,
-  ) async {
+    HealthConnectionStatus? status, {
+    required bool readsSteps,
+  }) async {
     final l10n = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
+          scrollable: true,
           title: Text(l10n.settingsHealthDisconnectDialogTitle),
-          content: Text(_disconnectDialogBody(l10n, status)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.md,
+            children: [
+              Text(_disconnectDialogBody(l10n, status)),
+              // Disconnecting turns the steps off, and connecting again
+              // leaves them off.
+              if (readsSteps)
+                Text(
+                  l10n.settingsHealthDisconnectStepsNote(
+                    l10n.settingsStepsTitle,
+                  ),
+                ),
+            ],
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -196,16 +221,6 @@ class SettingsHealthConnectTile extends ConsumerWidget {
     };
   }
 
-  String _disconnectSubtitle(
-    AppLocalizations l10n,
-    HealthConnectionStatus? status,
-  ) {
-    return switch (status?.platform) {
-      HealthPlatform.ios => l10n.settingsAppleHealthDisconnectSubtitle,
-      _ => l10n.settingsHealthDisconnectSubtitle,
-    };
-  }
-
   String _disconnectDialogBody(
     AppLocalizations l10n,
     HealthConnectionStatus? status,
@@ -214,5 +229,29 @@ class SettingsHealthConnectTile extends ConsumerWidget {
       HealthPlatform.ios => l10n.settingsAppleHealthDisconnectDialogBody,
       _ => l10n.settingsHealthDisconnectDialogBody,
     };
+  }
+}
+
+/// "Verbunden" with a check mark.
+class _ConnectedLabel extends StatelessWidget {
+  const new() : super(key: SettingsPageKeys.healthConnected);
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.secondary;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.check_rounded, color: color, size: AppSizes.iconSmall),
+        const SizedBox(width: AppSpacing.xxs),
+        Flexible(
+          child: Text(
+            AppLocalizations.of(context)!.settingsHealthConnectedLabel,
+            style: Theme.of(context).textTheme.labelMedium
+                ?.copyWith(color: color),
+          ),
+        ),
+      ],
+    );
   }
 }

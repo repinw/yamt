@@ -10,8 +10,8 @@ import 'item_icon_requests_harness.dart';
 // Source: Q17, Q19 and Q20 in lib/features/settings/CRITERIA.md (#967,
 // 2026-12-28). The real Einstellungen page; the account's choice is a fake
 // of the repository seam (itemIconRequestsRepositoryProvider). Contract of
-// the builder: SettingsPageKeys.itemIconRequestsTile, the row under the row
-// "Rest-Frage nach dem Essen".
+// the builder: SettingsPageKeys.itemIconRequestsTile, the last row of
+// "Darstellung".
 
 void _expectNoMessage() {
   expect(find.byType(SnackBar), findsNothing);
@@ -22,10 +22,8 @@ void _expectNoMessage() {
 
 void main() {
   group('Q17: the row "Icons für Artikel ohne Bild"', () {
-    testWidgets('Q17: the row sits directly below "Rest-Frage nach dem '
-        'Essen" in "Personalisierung", with its second line and a switch', (
-      tester,
-    ) async {
+    testWidgets('Q17: the row is the last one in "Darstellung", '
+        'with its second line and a switch', (tester) async {
       await pumpSettingsWithIconRequests(
         tester,
         choice: FakeItemIconRequests(initial: true),
@@ -50,21 +48,13 @@ void main() {
       final keys = [
         for (final tile in tester.widgetList<SettingsTile>(
           find.descendant(
-            of: find.byKey(SettingsPageKeys.personalizationSection),
+            of: find.byKey(SettingsPageKeys.appearanceSection),
             matching: find.byType(SettingsTile),
           ),
         ))
           tile.key,
       ];
-      expect(
-        keys.indexOf(SettingsPageKeys.itemIconRequestsTile),
-        keys.indexOf(SettingsPageKeys.restToStockQuestionTile) + 1,
-        reason: 'directly below the row "Rest-Frage nach dem Essen"',
-      );
-      expect(
-        tester.getTopLeft(iconRequestsRow).dy,
-        greaterThan(tester.getTopLeft(restQuestionRow).dy),
-      );
+      expect(keys.last, SettingsPageKeys.itemIconRequestsTile);
     });
 
     testWidgets('Q17: a new account that never touched it: on, no question, '

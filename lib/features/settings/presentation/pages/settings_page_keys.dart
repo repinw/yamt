@@ -51,10 +51,18 @@ abstract final class SettingsPageKeys {
     'settings-plan-shortage-reminder-tile',
   );
 
-  /// Section "Personalisierung" of the settings page.
-  static const personalizationSection = ValueKey<String>(
-    'settings-personalization-section',
+  /// Section "Fragen und Erinnerungen" of the settings page.
+  static const questionsRemindersSection = ValueKey<String>(
+    'settings-questions-reminders-section',
   );
+
+  /// Section "Darstellung" of the settings page.
+  static const appearanceSection = ValueKey<String>(
+    'settings-appearance-section',
+  );
+
+  /// "Verbunden" on the health connection row.
+  static const healthConnected = ValueKey<String>('settings-health-connected');
 
   /// Row turning the question about the rest after eating on or off.
   static const restToStockQuestionTile = ValueKey<String>(
@@ -66,7 +74,7 @@ abstract final class SettingsPageKeys {
     'settings-item-icon-requests-tile',
   );
 
-  /// Day-before reminder time row.
+  /// Time of the day-before reminder, inside its row block.
   static const planShortageReminderTimeTile = ValueKey<String>(
     'settings-plan-shortage-reminder-time-tile',
   );

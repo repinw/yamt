@@ -1243,7 +1243,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   leaves it. Both buttons sit directly under the title. Below a divider, the
   switch row "Nicht mehr fragen" ("Gilt für alle Lebensmittel") is off at every
   open; it holds for the account on every phone, and closing the question in
-  any way with the switch on counts. Einstellungen → Personalisierung →
+  any way with the switch on counts. Einstellungen → Fragen und Erinnerungen →
   "Rest-Frage nach dem Essen" ("Nach dem Essen fragen, ob der Rest einer
   Packung in den Vorrat kommt") turns it on again. A product with g or ml but no package size is eaten in that
   unit. The eat page always shows the per-100 column.
@@ -1504,7 +1504,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   holds for every item of that name in the household, also for ones added
   later, and wins over the server's icon. An item with a photo keeps its
   photo. A choice on an entry of the private list stays private.
-- Einstellungen → Personalisierung → "Icons für Artikel ohne Bild" is on by
+- Einstellungen → Darstellung → "Icons für Artikel ohne Bild" is on by
   default and belongs to the account, on every phone. Off, no item name goes
   out for an icon, and names that wait are dropped. Items show the icon they
   already have, else their first letter. Turning it on asks the open names
@@ -2499,9 +2499,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   macro colors show as picked, also as text on light paper. The choice is
   saved on the device only; the home-screen widget does not follow it yet.
 - Language display.
-- "Erinnerung für fehlende Zutaten" switch (on by default) and its time
-  ("Uhrzeit", 17:00 by default) in the App section; the time row is greyed
-  out while the switch is off. Saved on the device only. When the switch is
+- "An fehlende Zutaten erinnern" switch (on by default) in the section
+  "Fragen und Erinnerungen", with its time ("Uhrzeit", 17:00 by default)
+  directly below; the time is hidden while the switch is off. Saved on the device only. When the switch is
   on but the system blocks the app's notifications or mutes the reminder's
   channel, after the app has asked for the permission, the row says
   "Benachrichtigungen sind aus. Tippen zum Erlauben." and a tap opens the system settings; the row checks again when

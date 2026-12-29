@@ -104,10 +104,6 @@ Future<ProviderContainer> pumpSettingsWithIconRequests(
 /// The row of the switch.
 Finder get iconRequestsRow => find.byKey(SettingsPageKeys.itemIconRequestsTile);
 
-/// The row of the rest question, which sits right above it.
-Finder get restQuestionRow =>
-    find.byKey(SettingsPageKeys.restToStockQuestionTile);
-
 /// The switch of the row.
 Finder get iconRequestsSwitch =>
     find.descendant(of: iconRequestsRow, matching: find.byType(Switch));

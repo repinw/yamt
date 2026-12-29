@@ -11,7 +11,7 @@ settings.
 - Settings tiles, account cards, the profile page sections, and account
   dialogs under `presentation/widgets/<widget_name>/`.
 - Account page flow and account controller state under `presentation/controllers/`.
-- The account's choice "Icons für Artikel ohne Bild" in Personalisierung: its
+- The account's choice "Icons für Artikel ohne Bild" in Darstellung: its
   row `presentation/widgets/settings_item_icon_requests_tile.dart`, its
   controller, and the repository that keeps it with the account.
   `lib/app.dart` follows the controller and lets item names go out for icons
@@ -103,10 +103,10 @@ Current providers:
 - `features/health` for Health connection status, actions, domain result
   models, and the recent weights of the profile page.
 - `features/home_widget` for the home-screen widget's silent/verbose choice,
-  rendered in the App section through its public
+  rendered in the Appearance section through its public
   `HomeWidgetVerboseModeBuilder`.
 - `features/inventory` for the day-before reminder's switch and time and the
-  rest question's switch (kept with the account, not the device). The day-before reminder renders in the App section, the rest question in the Personalisierung group, through their public
+  rest question's switch (kept with the account, not the device). Both render in the section "Fragen und Erinnerungen" through their public
   `PlanShortageReminderSettingsBuilder` and `RestToStockQuestionSettingsBuilder`.
 - `core/widgets` for shared layout helpers.
 - `features/shared` for shared credential form widgets.
