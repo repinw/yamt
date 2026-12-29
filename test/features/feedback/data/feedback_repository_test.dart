@@ -25,13 +25,17 @@ void main() {
   FeedbackRepository repositoryOf(String? uid) =>
       FeedbackRepository(firestore: firestore, storage: storage, uid: uid);
 
-  Future<bool> send(String id, {List<Uint8List> pictures = const []}) =>
-      repository.sendReport(
-        id: id,
-        text: ' Der Scanner geht nicht. ',
-        pictures: pictures,
-        context: _context,
-      );
+  Future<StoredFeedback> send(
+    String id, {
+    List<Uint8List> pictures = const [],
+  }) => repository.sendReport(
+    id: id,
+    text: ' Der Scanner geht nicht. ',
+    pictures: {
+      for (final picture in pictures) repository.newPictureName(): picture,
+    },
+    context: _context,
+  );
 
   setUp(() {
     firestore = FailingFirestore();
@@ -123,18 +127,21 @@ void main() {
   test('K16: a report whose answer got lost counts as sent', () async {
     firestore.afterCommit = () => throw unavailable();
 
-    expect(await send('m1', pictures: [picture]), isTrue);
+    final arrived = await send('m1', pictures: [picture]);
 
     final data = (await firestore.doc('feedback/m1').get()).data()!;
     final name = (data['pictures'] as List).single as String;
     expect(storage.files, {'feedback/ada/m1/$name'});
+    expect(arrived.text, data['text']);
+    expect(arrived.pictures, [name]);
   });
 
   test('K16: a try after one that got through keeps the first', () async {
     await send('m1', pictures: [picture]);
     final sent = {...storage.files};
 
-    expect(await send('m1', pictures: [picture]), isFalse);
+    final arrived = await send('m1', pictures: [picture]);
+    expect(sent, {'feedback/ada/m1/${arrived.pictures.single}'});
 
     expect((await firestore.collection('feedback').get()).docs, hasLength(1));
     expect(storage.files, sent);

@@ -13,11 +13,9 @@ class FeedbackSendController extends _$FeedbackSendController {
   /// The id of the report, the same for every try, so it arrives once.
   String? _reportId;
 
-  /// What the first try with [_reportId] sent.
-  ({String text, List<Uint8List> pictures})? _firstTry;
-
-  /// Whether a later try with [_reportId] sent something else.
-  bool _hasChanged = false;
+  /// The content of every try with [_reportId], its pictures by the names
+  /// they were sent under.
+  final _tries = <({String text, Map<String, Uint8List> pictures})>[];
 
   @override
   FutureOr<void> build() {}
@@ -52,22 +50,32 @@ class FeedbackSendController extends _$FeedbackSendController {
     FeedbackContext context,
   ) async {
     final repository = ref.read(feedbackRepositoryProvider);
-    Future<bool> trySending() => repository.sendReport(
-      id: _reportId ??= repository.newReportId(),
-      text: text,
-      pictures: pictures,
-      context: context,
-    );
-    final first = _firstTry ??= (text: text, pictures: pictures);
-    if (first.text != text || !listEquals(first.pictures, pictures)) {
-      _hasChanged = true;
+    Future<StoredFeedback> trySending() {
+      final named = {
+        for (final picture in pictures) repository.newPictureName(): picture,
+      };
+      _tries.add((text: text, pictures: named));
+      return repository.sendReport(
+        id: _reportId ??= repository.newReportId(),
+        text: text,
+        pictures: named,
+        context: context,
+      );
     }
-    if (await trySending() || !_hasChanged) return;
-    // An earlier try had arrived after all, but with other content. A stored
-    // report cannot change, so this one goes as its own.
+
+    final stored = await trySending();
+    // The server may hold an earlier try. It counts when it says the same.
+    final hasArrived = _tries.any(
+      (attempt) =>
+          attempt.text == stored.text &&
+          listEquals([...attempt.pictures.keys], stored.pictures) &&
+          attempt.text == text &&
+          listEquals([...attempt.pictures.values], pictures),
+    );
+    if (hasArrived) return;
+    // A stored report cannot change, so this content goes as its own.
     _reportId = null;
-    _firstTry = (text: text, pictures: pictures);
-    _hasChanged = false;
+    _tries.clear();
     await trySending();
   }
 

@@ -25,6 +25,9 @@ const _maxPicturePixels = 2000000;
 /// `storage.rules` takes only smaller pictures.
 const int _maxPictureBytes = 2 * 1024 * 1024;
 
+/// What the server holds of a report: its text and the names of its pictures.
+typedef StoredFeedback = ({String text, List<String> pictures});
+
 /// Sends the user's feedback and reads what became of it.
 ///
 /// Unlike the diary it is stored as plain text and plain pictures, because we
@@ -51,6 +54,10 @@ class FeedbackRepository {
   /// it arrives once.
   String newReportId() => _require().reports.doc().id;
 
+  /// A new name for a picture. Every try needs new ones, because Storage
+  /// refuses a second upload to one address.
+  String newPictureName() => '${_require().reports.doc().id}.jpg';
+
   /// The user's own reports, newest first. Empty while signed out.
   Stream<List<FeedbackReport>> watchReports() {
     final uid = _uid;
@@ -76,36 +83,37 @@ class FeedbackRepository {
         );
   }
 
-  /// Sends the report [id]. The pictures go first and the document last, so a
-  /// report never shows without its pictures. Returns false when the server
-  /// already has the report from an earlier try, which stays as it was. Throws
-  /// when it did not arrive.
-  Future<bool> sendReport({
+  /// Sends the report [id] with [pictures] by name. The pictures go first and
+  /// the document last, so a report never shows without its pictures. Returns
+  /// what the server holds then: an earlier try that arrived stays as it was.
+  /// Throws when none arrived.
+  Future<StoredFeedback> sendReport({
     required String id,
     required String text,
-    required List<Uint8List> pictures,
+    required Map<String, Uint8List> pictures,
     required FeedbackContext context,
   }) async {
     final (:reports, :storage, :uid) = _require();
     final report = reports.doc(id);
     final folder = storage.ref('$_feedbackCollection/$uid/$id');
-    // New names for every try: Storage refuses a second upload to one address,
-    // and a picture may have been blacked out in between.
-    final names = [for (final _ in pictures) '${reports.doc().id}.jpg'];
     try {
       // Together, so three pictures take no longer than one may.
       await Future.wait([
-        for (final (index, picture) in pictures.indexed)
-          _upload(storage.ref('${folder.fullPath}/${names[index]}'), picture),
+        for (final MapEntry(key: name, value: picture) in pictures.entries)
+          _upload(storage.ref('${folder.fullPath}/$name'), picture),
       ]);
       // A transaction needs the server, so an offline phone fails instead of
       // queueing the report behind the user's back.
-      final isNew = await reports.firestore.runTransaction((transaction) async {
-        if ((await transaction.get(report)).exists) return false;
+      final arrived = await reports.firestore.runTransaction((
+        transaction,
+      ) async {
+        final earlier = (await transaction.get(report)).data();
+        if (earlier != null) return _storedFeedback(earlier);
+        final sent = (text: text.trim(), pictures: [...pictures.keys]);
         transaction.set(report, <String, dynamic>{
           'uid': uid,
-          'text': text.trim(),
-          'pictures': names,
+          'text': sent.text,
+          'pictures': sent.pictures,
           'app_version': context.appVersion,
           'platform': context.platform,
           'page': context.page,
@@ -113,18 +121,17 @@ class FeedbackRepository {
           'created_at': FieldValue.serverTimestamp(),
           'status': 'new',
         });
-        return true;
+        return sent;
       }, timeout: _serverTimeout);
       await _deleteUnsentPictures(await _askServer(report), folder);
-      return isNew;
+      return arrived;
     } on Object {
       // Maybe only the answer got lost, so the server decides.
       final stored = await _askServer(report);
       await _deleteUnsentPictures(stored, folder);
       final data = stored?.data();
       if (data == null) rethrow;
-      return data['text'] == text.trim() &&
-          const ListEquality<Object?>().equals(data['pictures'] as List, names);
+      return _storedFeedback(data);
     }
   }
 
@@ -209,6 +216,11 @@ class FeedbackRepository {
     );
   }
 }
+
+StoredFeedback _storedFeedback(Map<String, dynamic> data) => (
+  text: data['text'] as String,
+  pictures: [...(data['pictures'] as List).cast<String>()],
+);
 
 Uint8List _feedbackJpeg(Uint8List picture) {
   // Only pictures full of noise need a second round.
