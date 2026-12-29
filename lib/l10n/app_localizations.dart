@@ -4800,11 +4800,17 @@ abstract class AppLocalizations {
   /// **'The entry stays as it was.'**
   String get diaryEntryDiscardConsequence;
 
-  /// No description provided for @diaryEntryAgainAction.
+  /// Main button on the page of a logged diary entry. Logs the same food a second time.
   ///
   /// In en, this message translates to:
-  /// **'Again'**
+  /// **'Log again'**
   String get diaryEntryAgainAction;
+
+  /// Button at the top of the page of a logged diary entry. Opens the choice of another day or meal for the entry.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get diaryEntryMoveAction;
 
   /// No description provided for @caloriesEntryPer100Label.
   ///

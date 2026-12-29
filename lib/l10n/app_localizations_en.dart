@@ -3022,7 +3022,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryEntryDiscardConsequence => 'The entry stays as it was.';
 
   @override
-  String get diaryEntryAgainAction => 'Again';
+  String get diaryEntryAgainAction => 'Log again';
+
+  @override
+  String get diaryEntryMoveAction => 'Move';
 
   @override
   String caloriesEntryPer100Label(String unit) {

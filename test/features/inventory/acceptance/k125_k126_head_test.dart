@@ -5,6 +5,7 @@ import '../../../helpers/app_font_test_utils.dart';
 import 'eat_dock_harness.dart';
 import 'eat_head_handles.dart';
 import 'eat_head_pages.dart';
+import 'k58_k59_support.dart' show closeButton, whenText;
 
 // Sources: K115, K125 and K126 in lib/features/inventory/CRITERIA.md (#1062,
 // "wir nehmen kopf 1."). One shared check runs on every head page; the pages
@@ -124,13 +125,22 @@ void main() {
       );
     });
 
-    testWidgets('K126: diary entry page: "Planen" single, no arrow', (
-      tester,
-    ) async {
+    testWidgets('K126: diary entry page: X, day and meal, "Verschieben", '
+        '"Planen" single, no arrow', (tester) async {
       phone(tester);
       await openEntry(tester, haferflocken());
       expect(find.text('Haferflocken'), findsWidgets);
       expect(find.byKey(const Key('eat_page_plan_days_button')), findsNothing);
+      final lefts = [
+        for (final part in [
+          closeButton,
+          whenText,
+          find.text('Verschieben'),
+          find.text('Planen'),
+        ])
+          tester.getTopLeft(part).dx,
+      ];
+      expect(lefts, [...lefts]..sort());
     });
 
     testWidgets('K126 / K59: at text size 2.0 "Planen" moves under the pill; '

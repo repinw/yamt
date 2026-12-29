@@ -16,6 +16,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_entry_dock_amount
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_ingredients.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_label_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_status_scaffold.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_entry_when_text.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
@@ -25,16 +26,18 @@ import 'package:yamt/l10n/app_localizations.dart';
 ///
 /// The label shows the nutrients of the eaten amount; the dock holds the
 /// number, its portion list and the main button, which logs the food again
-/// ("Nochmal"). Once the amount or portion changed, it saves instead
+/// ("Nochmal eintragen"). Once the amount or portion changed, it saves instead
 /// ("Speichern") and closes the page. The bin beside it removes the entry,
-/// and "Planen" at the top plans the food again for a later day. Moving the
-/// entry to another meal or day saves at once. Every change offers an undo,
-/// and an entry logged from the inventory moves or returns its stock with it.
+/// and "Planen" at the top plans the food again for a later day. "Verschieben"
+/// beside it moves the entry to another meal or day and saves at once.
+/// Every change offers an undo, and an entry logged from the inventory moves
+/// or returns its stock with it.
 class DiaryEntryDetailsPage extends ConsumerStatefulWidget {
   /// Creates the page for the entry with [entryId].
   const new({required this.entryId, super.key});
 
-  /// Key of the main button: "Nochmal", or "Speichern" for a changed amount.
+  /// Key of the main button: "Nochmal eintragen", or "Speichern" for a
+  /// changed amount.
   static const saveButtonKey = Key('eat_dock_main_button');
 
   /// Key of the close button.
@@ -126,9 +129,15 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
               onDeletePortion: (name) => _controller.deletePortion(name),
             )
           : null,
+      whenControl: DiaryEntryWhenText(
+        loggedAt: entry.loggedAt,
+        today: state.today,
+        mealType: entry.mealType,
+      ),
       // The snack bars of the changes use the app's messenger, so they
       // stay on the diary after the page closes.
-      whenControl: EatWhenMenu(
+      moveButton: EatWhenMenu(
+        buttonLabel: l10n.diaryEntryMoveAction,
         loggedAt: entry.loggedAt,
         today: state.today,
         mealType: entry.mealType,

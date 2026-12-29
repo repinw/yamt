@@ -13,9 +13,9 @@ void main() {
   setUpAll(loadAppFonts);
 
   testWidgets(
-    'AM1: the entry "Haferflocken" 60 g: the number "60" with "Gramm" '
+    'AM1 / K139: the entry "Haferflocken" 60 g: the number "60" with "Gramm" '
     'in the dock, no keyboard, the number not selected, the main button '
-    '"Nochmal"',
+    '"Nochmal eintragen"',
     (tester) async {
       await openEntry(tester, haferflocken());
       expectDock(tester);
@@ -31,7 +31,7 @@ void main() {
         isFalse,
         reason: 'the number is not selected',
       );
-      expect(mainText(tester), contains('Nochmal'));
+      expect(mainText(tester), 'Nochmal eintragen');
     },
   );
 

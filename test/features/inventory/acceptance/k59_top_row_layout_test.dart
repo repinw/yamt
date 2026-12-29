@@ -17,7 +17,6 @@ import '../../../support/prepared_meal_test_data.dart';
 import 'acceptance_harness.dart' show openMealEatPage, pack, pumpVorrat, settle;
 import 'eat_dock_handles.dart';
 import 'k58_k59_support.dart';
-import 'k59_when_pill_whole_test.dart' show expectPillWhole;
 import 'plan_days_support.dart';
 
 // Source: K59 in lib/features/inventory/CRITERIA.md (#1062). Review findings
@@ -35,8 +34,8 @@ void main() {
     expect(planPart, findsOneWidget, reason: 'Plan shows before a change');
     expect(
       tester.getTopLeft(planPart).dy,
-      greaterThanOrEqualTo(tester.getBottomLeft(whenPill).dy - 0.5),
-      reason: 'precondition: Plan wrapped under the pill',
+      greaterThanOrEqualTo(tester.getBottomLeft(whenText).dy - 0.5),
+      reason: 'precondition: Plan wrapped under the day and meal',
     );
     // The name stands under the top row: it must not jump when Plan hides.
     final name = find.text(k57Name).first;
@@ -130,37 +129,21 @@ void main() {
     );
   });
 
-  testWidgets('K59: the close X lines up with the pill row, not the middle '
+  testWidgets('K59: the close X lines up with the day and meal, not the middle '
       'of the two rows', (tester) async {
     await openDetailsPage(tester, 2);
     expect(
       tester.getTopLeft(planPart).dy,
-      greaterThanOrEqualTo(tester.getBottomLeft(whenPill).dy - 0.5),
-      reason: 'precondition: Plan wrapped under the pill',
+      greaterThanOrEqualTo(tester.getBottomLeft(whenText).dy - 0.5),
+      reason: 'precondition: Plan wrapped under the day and meal',
     );
 
     expect(
       tester.getCenter(closeButton).dy,
-      closeTo(tester.getCenter(whenPill).dy, 1),
-      reason: 'the X sits in the pill row',
+      closeTo(tester.getCenter(whenText).dy, 1),
+      reason: 'the X sits in the row of the day and meal',
     );
   });
-
-  for (final width in [411.0, 360.0]) {
-    testWidgets('K59: text size 1.0 on $width dp: "Heute · Mittagessen" and '
-        'Plan share one row', (tester) async {
-      await openDetailsPage(tester, 1, width: width, theme: AppTheme.light());
-
-      final pill = tester.getRect(whenPill);
-      final plan = tester.getRect(planPart);
-      expect(
-        plan.top,
-        lessThan(pill.bottom - 0.5),
-        reason: 'Plan is not under the pill (pill $pill, plan $plan)',
-      );
-      expectPillWhole(tester, 'Heute · Mittagessen', ['Heute']);
-    });
-  }
 
   testWidgets('K59: English "Dec 15 · Breakfast" never splits between '
       '"Dec" and "15"', (tester) async {

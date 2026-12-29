@@ -4240,7 +4240,7 @@ showed only Brennwert, Fett, Kohlenhydrate and Eiweiß), and the user rule of
 2026-12-25, verbatim: "in der gesamten app sollen immer alle nährwerte
 mitwandern von scan/suche bis zum essen is tagebuch"; the check of the ways
 in `essen-seite-mocks/naehrwerte-wege.md` (2026-12-25: scan, search, Vorrat,
-own product, collected foods, plan of one food, "Nochmal", "Mahlzeit
+own product, collected foods, plan of one food, "Nochmal eintragen", "Mahlzeit
 kopieren", amount changed, receipt and "Produkt ersetzen" already carry all
 values; the meal from the Vorrat and Kombinieren straight into the diary do
 not); orchestrator 2026-12-25 (what a meal entry carries, "mind.", old

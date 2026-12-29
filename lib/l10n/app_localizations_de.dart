@@ -3058,7 +3058,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryEntryDiscardConsequence => 'Der Eintrag bleibt, wie er war.';
 
   @override
-  String get diaryEntryAgainAction => 'Nochmal';
+  String get diaryEntryAgainAction => 'Nochmal eintragen';
+
+  @override
+  String get diaryEntryMoveAction => 'Verschieben';
 
   @override
   String caloriesEntryPer100Label(String unit) {

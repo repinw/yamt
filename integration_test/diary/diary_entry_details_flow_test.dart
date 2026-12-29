@@ -23,6 +23,8 @@ import 'package:yamt/features/diary/presentation/widgets/'
     'diary_entry_delete_dialogs.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_entry_label_section.dart';
+import 'package:yamt/features/diary/presentation/widgets/'
+    'diary_entry_when_text.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -32,6 +34,8 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_label_table.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_scaffold.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_when_menu.dart';
 import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_pack_choice_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -296,13 +300,37 @@ void main() {
     expect(logRepository.entries.single.totalKcal, 150);
   });
 
+  testWidgets('"Verschieben" moves the entry to another meal', (tester) async {
+    final logRepository = FakeCalorieLogRepository(initialEntries: [_entry()]);
+    addTearDown(logRepository.dispose);
+    await _openDetails(tester, logRepository);
+
+    await tester.tap(find.byKey(EatWhenMenu.buttonKey));
+    final snack = find.byKey(EatWhenMenu.mealKey(MealType.snack));
+    await _pumpUntilFound(tester, snack);
+    // The menu is still opening while its rows can already be found.
+    await tester.pumpAndSettle();
+    await tester.tap(snack);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(DiaryEntryDetailsPage), findsOneWidget);
+    expect(logRepository.entries.single.mealType, MealType.snack);
+    expect(
+      find.descendant(
+        of: find.byKey(DiaryEntryWhenText.textKey),
+        matching: find.text('Snack'),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('"Nochmal" logs the food a second time', (tester) async {
     final logRepository = FakeCalorieLogRepository(initialEntries: [_entry()]);
     addTearDown(logRepository.dispose);
     await _openDetails(tester, logRepository);
 
-    // An unchanged amount leaves "Nochmal" as the main button.
-    expect(find.text('Nochmal'), findsOneWidget);
+    // An unchanged amount leaves "Nochmal eintragen" as the main button.
+    expect(find.text('Nochmal eintragen'), findsOneWidget);
     await tester.tap(find.byKey(eatDockMainButtonKey));
     await _pumpUntilClosed(tester);
 

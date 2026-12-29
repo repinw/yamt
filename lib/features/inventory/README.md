@@ -435,7 +435,7 @@ already documented as a reusable presentation surface.
 - `presentation/widgets/inventory_pack_choice_sheet.dart`
   (`showInventoryPackChoiceSheet`) asks from which Vorrat pack of a food the
   stock of an eat comes, or whether none gives it, and returns an
-  `InventoryPackChoice`. The diary uses it for "Nochmal" with the packs of
+  `InventoryPackChoice`. The diary uses it for "Nochmal eintragen" with the packs of
   `InventorySameFoodService.loadPacksToRepeat`.
 - `presentation/inventory_item_eat_flow.dart`: `InventoryItemEatFlow.eat` opens
   the eat sheet for an inventory item and logs the calorie entry; the hub,
@@ -553,8 +553,10 @@ already documented as a reusable presentation surface.
   page for one item, with header overrides, a custom second action, an
   optional trash button ("Aussortieren": the amount only, no reason), and a selection callback),
   `EatPageScaffold` (the day and meal control is optional; `onPlan` plans at once for that day and meal, `onPlanDays` adds an arrow that opens the days sheet, `planHidden` keeps the hidden plan button's place so the top row keeps its height), `EatPageHeader`, `EatLabelTable` (the diary's meal page uses it too; `EatLabelColumns`, eat_label_columns.dart, same folder, measures its columns, so numbers with their units and words stay whole at large text, labels move above the values when they no longer fit beside them, and the table keeps its arrangement while the amount changes),
-  `EatSheetTextField`, `EatWhenMenu`
-  with `showEatPlanDayPicker` (a date picker from today on; the diary's plan
+  `EatSheetTextField`, `EatWhenMenu` (the day and meal pill, or with
+  `buttonLabel` a button such as "Verschieben" on the diary entry page, which
+  the scaffold takes as `moveButton`) with `eatWhenDayText` ("Heute" or the
+  date) and `showEatPlanDayPicker` (a date picker from today on; the diary's plan
   page, the stock add page, "Nochmal planen" on the diary entry page, and
   the Kochbuch's plan of a Vorlage uses it),
   `EatPlanDaysSheet` with `showEatPlanDaysSheet`

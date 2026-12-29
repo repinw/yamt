@@ -60,19 +60,17 @@ void main() {
   setUpAll(loadAppFonts);
 
   group('AM5: the top of the diary pages follows the shared head', () {
-    testWidgets('AM5: Haferflocken: the top row (close, "Heute · Frühstück", '
-        '"Planen"), below it the photo on the left, right of it the name '
-        'and "Kölln"', (tester) async {
+    testWidgets('AM5: Haferflocken: the top row (close, "Heute" above '
+        '"Frühstück", "Verschieben", "Planen"), below it the photo on the '
+        'left, right of it the name and "Kölln"', (tester) async {
       phone(tester);
       mockImageCache(tester);
       await openEntry(tester, _hafer());
       expect(find.text('Haferflocken'), findsWidgets);
       expectHead(tester, name: 'Haferflocken', line: 'Kölln');
       expectTopRowOrder(tester);
-      expect(
-        textOf(tester, const Key('eat_page_when_button')),
-        'Heute · Frühstück',
-      );
+      expect(textsUnder(tester, whenText), ['Heute', 'Frühstück']);
+      expect(find.text('Verschieben'), findsOneWidget);
       expect(find.text('Planen'), findsOneWidget);
       expect(find.byKey(eatPictureKindKey('photo')), findsOneWidget);
     });
@@ -145,6 +143,12 @@ void main() {
       expectHead(tester, name: 'Haferflocken', line: 'Kölln');
       expect(_macros(tester), ['4,2 g', '35,2 g', '8,1 g']);
       expectMacrosFollowTable(tester);
+      // The plan page keeps the pill.
+      expect(
+        textOf(tester, const Key('eat_page_when_button')),
+        endsWith(' · Frühstück'),
+      );
+      expect(find.text('Verschieben'), findsNothing);
     });
   });
 

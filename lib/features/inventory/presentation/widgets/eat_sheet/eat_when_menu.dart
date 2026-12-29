@@ -16,6 +16,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// Shows "Today · Snack" and opens a menu with the meal types and a date
 /// picker from 2000 up to [today], or up to the last day that can be planned
 /// when [allowsPlanDays] is set, for a page whose save plans a later day.
+/// With [buttonLabel], a button with that word opens the same menu, for a page
+/// that shows the day and meal itself.
 class EatWhenMenu extends StatelessWidget {
   /// Creates the day and meal control.
   const new({
@@ -26,6 +28,7 @@ class EatWhenMenu extends StatelessWidget {
     required this.onDayPicked,
     this.allowsPlanDays = false,
     this.onlyPlanDays = false,
+    this.buttonLabel,
     super.key,
   });
 
@@ -63,20 +66,26 @@ class EatWhenMenu extends StatelessWidget {
   /// because the page moves a plan.
   final bool onlyPlanDays;
 
+  /// The word on the button, or null to show the day and meal on it.
+  final String? buttonLabel;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
-    final day = isSameCalendarDay(loggedAt, today)
-        ? l10n.caloriesTodayAction
-        : keepTogether(
-            MaterialLocalizations.of(context).formatShortMonthDay(loggedAt),
-          );
-    final label = l10n.eatPageWhen(day, mealType.localizedName(l10n));
+    final theme = Theme.of(context);
+    final word = buttonLabel;
+    final label =
+        word ??
+        l10n.eatPageWhen(
+          eatWhenDayText(context, loggedAt: loggedAt, today: today),
+          mealType.localizedName(l10n),
+        );
 
     return PopupMenuButton<Object>(
       key: buttonKey,
-      tooltip: label,
+      // A word needs no tooltip that says it again.
+      tooltip: word == null ? label : '',
       color: colors.card,
       onSelected: (choice) {
         switch (choice) {
@@ -108,15 +117,17 @@ class EatWhenMenu extends StatelessWidget {
           widthFactor: 1,
           child: DecoratedBox(
             decoration: BoxDecoration(
-              color: colors.tile,
+              color: word == null
+                  ? colors.tile
+                  : theme.colorScheme.secondaryContainer,
               borderRadius: BorderRadius.circular(AppRadius.pill),
             ),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: AppFoodLabel.chip),
               child: Padding(
-                padding: const EdgeInsets.only(
+                padding: EdgeInsets.only(
                   left: AppSpacing.md,
-                  right: AppSpacing.xs,
+                  right: word == null ? AppSpacing.xs : AppSpacing.md,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -125,13 +136,18 @@ class EatWhenMenu extends StatelessWidget {
                     Flexible(
                       child: Text(
                         label,
-                        style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: colors.ink,
-                        ),
+                        style: word == null
+                            ? theme.textTheme.labelSmall?.copyWith(
+                                fontWeight: FontWeight.w500,
+                                color: colors.ink,
+                              )
+                            : theme.textTheme.labelLarge?.copyWith(
+                                color: theme.colorScheme.onSecondaryContainer,
+                              ),
                       ),
                     ),
-                    Icon(Icons.expand_more_rounded, color: colors.ink),
+                    if (word == null)
+                      Icon(Icons.expand_more_rounded, color: colors.ink),
                   ],
                 ),
               ),
@@ -167,6 +183,17 @@ class EatWhenMenu extends StatelessWidget {
     }
   }
 }
+
+/// "Today", or the date of [loggedAt] in one piece that never splits.
+String eatWhenDayText(
+  BuildContext context, {
+  required DateTime loggedAt,
+  required DateTime today,
+}) => isSameCalendarDay(loggedAt, today)
+    ? AppLocalizations.of(context)!.caloriesTodayAction
+    : keepTogether(
+        MaterialLocalizations.of(context).formatShortMonthDay(loggedAt),
+      );
 
 /// Asks for the day to plan on: today or one of the days after it that can
 /// be planned. Returns the day at date-only precision, or null.

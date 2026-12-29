@@ -29,6 +29,7 @@ class EatPageScaffold extends StatefulWidget {
     this.secondaryButtonKey,
     this.onSecondary,
     this.confirmHint,
+    this.moveButton,
     this.onPlan,
     this.onPlanDays,
     this.planEnabled = true,
@@ -54,8 +55,12 @@ class EatPageScaffold extends StatefulWidget {
   /// The amount in the dock, above the buttons.
   final EatDockAmount? dockAmount;
 
-  /// Control for the day and meal, shown top right.
+  /// The day and meal at the top, mostly a control that changes them.
   final Widget whenControl;
+
+  /// Button that moves a logged entry, left of the plan button. Both stay
+  /// together when they do not fit beside [whenControl].
+  final Widget? moveButton;
 
   /// Page content.
   final List<Widget> children;
@@ -156,6 +161,7 @@ class _EatPageScaffoldState extends State<EatPageScaffold> {
       :head,
       :isDocked,
       :dockAmount,
+      :moveButton,
       :onPlan,
       :planHidden,
       :cancelButtonKey,
@@ -170,6 +176,11 @@ class _EatPageScaffoldState extends State<EatPageScaffold> {
             // The top row of a head has the word alone.
             showsIcon: head == null,
           );
+
+    // A hidden plan button keeps its place, so nothing in the row jumps.
+    final plan = onPlan == null && planButton != null
+        ? MeasureOnly(child: planButton)
+        : planButton;
 
     final buttons = EatPageButtons(
       kcal: widget.kcal,
@@ -246,9 +257,13 @@ class _EatPageScaffoldState extends State<EatPageScaffold> {
           topRow: (
             close: close,
             when: widget.whenControl,
-            plan: onPlan == null && planButton != null
-                ? MeasureOnly(child: planButton)
-                : planButton,
+            plan: moveButton == null
+                ? plan
+                : Wrap(
+                    alignment: WrapAlignment.end,
+                    spacing: AppSpacing.xs,
+                    children: [moveButton, ?plan],
+                  ),
           ),
           topRowKey: _topRowKey,
           // The body below has no inset left to read.
