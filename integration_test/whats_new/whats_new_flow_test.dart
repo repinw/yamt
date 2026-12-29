@@ -8,6 +8,7 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/app_version_provider.dart';
 import 'package:yamt/core/router/app_router.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/features/whats_new/presentation/widgets/whats_new_listener.dart';
 import 'package:yamt/features/whats_new/presentation/widgets/whats_new_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -75,7 +76,10 @@ void main() {
 
     expect(notice, findsOneWidget);
     await tester.tap(
-      find.descendant(of: notice, matching: find.byType(TextButton)),
+      find.descendant(
+        of: notice,
+        matching: find.byKey(AppSnackBarCard.actionKey),
+      ),
     );
     await _pumpVisibleStep(tester);
 

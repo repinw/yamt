@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_input_sheet.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_plan_button.dart';
@@ -153,7 +154,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(AppSnackBarView),
-        matching: find.byType(TextButton),
+        matching: find.byKey(AppSnackBarCard.actionKey),
       ),
     );
     await settle(tester);

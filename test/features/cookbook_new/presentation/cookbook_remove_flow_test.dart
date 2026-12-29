@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/cookbook_page.dart';
@@ -127,7 +128,10 @@ Future<void> _showVorlagen(WidgetTester tester) async {
 
 Future<void> _undo(WidgetTester tester) async {
   await tester.tap(
-    find.descendant(of: _snackBar, matching: find.byType(TextButton)),
+    find.descendant(
+      of: _snackBar,
+      matching: find.byKey(AppSnackBarCard.actionKey),
+    ),
   );
   await tester.pumpAndSettle();
 }

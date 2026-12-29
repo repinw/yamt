@@ -27,6 +27,7 @@ import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
@@ -188,7 +189,16 @@ void main() {
 
       expect(account.log.entries, hasLength(1));
       expect(account.log.entries.single.icon?.name, 'banane');
-      expect(iconOnScreen('banane'), findsOneWidget);
+      expect(
+        iconIn(find.byType(AppSnackBarCard), 'banane'),
+        findsOneWidget,
+        reason: 'The message shows the picture (SB4).',
+      );
+      expect(
+        iconOnScreen('banane'),
+        findsNWidgets(2),
+        reason: 'The eaten entry shows it too.',
+      );
       _expectNothingSent(account);
     },
   );
