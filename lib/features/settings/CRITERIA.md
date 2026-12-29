@@ -5,8 +5,9 @@ product data comes from and under which licences, and for the row "Icons
 für Artikel ohne Bild" (Q17 ff.). What the app does while that row is off
 lives in `lib/core/widgets/CRITERIA.md`, G19 to G23. The row "Datenschutz"
 is Q22 to Q24. Further blocks below
-cover the colour preview (V) and the sheet "Nährwert-Verteilung" (N); the
-rest of Settings has no criteria in this file yet.
+cover the colour preview (V), the sheet "Nährwert-Verteilung" (N) and the
+order of the page Einstellungen (E); the rest of Settings has no criteria in
+this file yet.
 
 Sources and their short names:
 
@@ -297,13 +298,16 @@ Must not: a title of these rows that is only the table's proper name.
 What the app does while this row is off: `lib/core/widgets/CRITERIA.md`
 G19 to G23. "The server" and "icon request" as defined there.
 
-### Q17 – A switch "Icons für Artikel ohne Bild" under "Rest-Frage nach dem Essen", on by default
+### Q17 – A switch "Icons für Artikel ohne Bild" at the end of "Darstellung", on by default
 Source: user 2026-12-28; proposal 2026-12-28, user may object (place,
 texts, default); user 2026-12-17 (texts wrap); inventory K50 (the look and
-behavior of the switch row above it).
+behavior of the switch row of the rest question).
+Changed 2026-12-29 (source: E1; the new place is a proposal 2026-12-29, user
+may object): the group "Personalisierung" is gone, so the row moves to the
+end of "Darstellung".
 Given: I open Einstellungen, German.
-Then: the group "Personalisierung" shows the row "Icons für Artikel ohne
-Bild" directly below the row "Rest-Frage nach dem Essen", with the second
+Then: the row "Icons für Artikel ohne Bild" is the last row of the group
+"Darstellung", with the second
 line „Dafür geht der Name des Artikels an unseren Server und an einen
 KI-Dienst“ and a switch on the right.
 | Start                                                         | The switch shows | I tap                     | Then                                                       |
@@ -365,8 +369,9 @@ Phone only: how TalkBack really reads the row.
 Source: user 2026-12-29 ("ja nimm das so", to the question whether the row
 "Datenschutz" shall open the text on yamt.de); proposal 2026-12-29, user may
 object (second line, address per language, opened outside the app as Q6).
+Changed 2026-12-29 (source: E1): the row is the first one of the group.
 Given: I open Einstellungen.
-Then: the group "App" shows the row "Datenschutz" at its old place.
+Then: the group "App" shows the row "Datenschutz" on top.
 When: I tap it.
 Then: the phone opens exactly this address in its browser, outside the app.
 | Language of the app | Title           | Second line                              | Address                             |
@@ -728,3 +733,122 @@ Given: the sheet is open on a 360 wide screen, in German and in English, at
 text size 1.0, 1.3 and 2.0.
 Then: nothing in the sheet overflows or is cut, in the headers of the fat
 card, the protein card and the preview card; labels wrap instead.
+
+## Ordnung der Seite Einstellungen (#1064)
+
+Sources of this block:
+
+- **Mock 5A**: variant A "Gleiche Seite, aufgeräumt" of board 5 on
+  https://claude.ai/artifact/4jZKvgbYAVyxfrteCaGf93, chosen by the user on
+  2026-12-29: „bau auf jeden fall 5a schon mal“. The five corrections above
+  the variants of that board belong to it.
+- **Proposal 2026-12-29**: a small choice of the session where the mock shows
+  nothing; the user may object to each.
+
+Not covered, because the user has not chosen on these boards yet: the words of
+board 2 („Wochenbudget“, „Ziel gilt ab“, „Nach Resten fragen“, „Mehr auf dem
+Startbildschirm“), „Eigenes“ for the design (board 6) and the check mark in
+the switch (board 7). The picture of 5A shows them, but these rows keep
+today's words and look.
+
+### E1 – The groups and their rows
+Source: mock 5A; proposal 2026-12-29 (place of the icon row, which the mock
+lacks).
+Given: I open Einstellungen, German, with Health Connect available and the
+reminder on.
+Then: the page shows these groups in this order, each with these rows:
+| Group (heading)          | Rows from the top |
+| ------------------------ | ----------------- |
+| (no heading)             | my account, Haushalt |
+| Gesundheit und Ziele     | Health Connect, Schritte im Tagebuch, Wochenzielbalance, Zielstart verschieben, Ziel neu berechnen, Nährwert-Ziele |
+| Darstellung              | Sprache, Design, Akzentfarbe, Ausführliches Homescreen-Widget, Icons für Artikel ohne Bild |
+| Fragen und Erinnerungen  | Rest-Frage nach dem Essen, An fehlende Zutaten erinnern with its Uhrzeit |
+| App                      | Datenschutz, Daten exportieren, Schütteln für Feedback, Quellen, Über die App |
+Must not: a heading „Haushalt“ or „Personalisierung“.
+English (proposal 2026-12-29): "Questions and reminders".
+
+### E2 – The account shows the mail address once
+Source: mock 5A, correction 1; the guest row is as before.
+| My account                             | First line        | Second line        |
+| -------------------------------------- | ----------------- | ------------------ |
+| name „Alex Muster“, alex@example.com   | „Alex Muster“     | „alex@example.com“ |
+| no name, alex@example.com              | „alex@example.com“ | none              |
+| guest                                  | „Gastkonto“       | „Gastmodus“        |
+
+### E3 – Health Connect says that it is connected
+Source: mock 5A, correction 3; proposal 2026-12-29 (Apple Health, English).
+Given: Health Connect is connected.
+Then: the row shows a heart, „Verbunden“ with a check mark, and the second
+line „Wir lesen und speichern dort dein Gewicht.“ Apple Health shows the same.
+When: I tap the row.
+Then: the question whether to disconnect opens, as before.
+The steps (user 2026-12-29, phone test: "Ja, auch Schritte"; wording and the
+bond to the switch: proposal 2026-12-29), Health Connect and Apple Health:
+| „Schritte im Tagebuch“ | Second line of the row | The question ends with |
+| ---------------------- | ---------------------- | ---------------------- |
+| on  | „Wir lesen dort Gewicht und Schritte und speichern dein Gewicht.“ | „Dabei schaltet sich auch „Schritte im Tagebuch“ aus.“ |
+| off | „Wir lesen und speichern dort dein Gewicht.“ | the text of E4, nothing more |
+
+When „Verbunden“ shows:
+
+| State                                     | „Verbunden“ |
+| ----------------------------------------- | ----------- |
+| connected                                 | yes         |
+| not connected                             | no          |
+| older entries not allowed yet             | no          |
+| Health Connect must be installed first    | no          |
+| not available on this phone               | no          |
+Must not: a crossed-out link, or a sentence that reads like an order to
+remove the access, on the connected row.
+English: "Connected", "We read and save your weight there."; with steps "We
+read your weight and steps there and save your weight." and "This also turns
+off “Steps in the diary”."
+
+### E4 – The Health texts say "wir", not the app's name
+Source: mock 5A, correction 4; user rule (b); proposal 2026-12-29 (wording).
+| Where                          | German |
+| ------------------------------ | ------ |
+| not connected, Health Connect  | „Erlaube uns, dein Gewicht in Health Connect zu lesen und zu speichern.“ |
+| not connected, Apple Health    | „Erlaube uns, dein Gewicht in Apple Health zu lesen und zu speichern.“ |
+| question, Health Connect       | „Wir lesen und speichern dein Gewicht dort nicht mehr, bis du Health Connect erneut verbindest.“ |
+| question, Apple Health         | „Wir nutzen deine Daten aus Apple Health nicht mehr, bis du es erneut verbindest. Die Berechtigungen auf deinem iPhone bleiben unverändert.“ |
+| disconnected, Health Connect   | „Health-Zugriff getrennt. Starte die App neu, bevor du Health Connect erneut verbindest.“ |
+| disconnected, Apple Health     | „Apple Health getrennt. Du kannst es jederzeit in den Einstellungen wieder verbinden.“ |
+Must not: the app's name in any of the Health texts of Einstellungen, German
+or English.
+
+### E5 – The time belongs to the reminder
+Source: mock 5A, correction 5; proposal 2026-12-29 (blocked).
+Given: Einstellungen, German; the time is 17:00.
+| Reminder „An fehlende Zutaten erinnern“        | „Uhrzeit“ with „17:00“ directly below it |
+| ---------------------------------------------- | ---------------------------------------- |
+| on                                             | shows, inside the same row block without a line between |
+| off                                            | is not there                             |
+| on, but notifications are blocked              | shows; the row says „Benachrichtigungen sind aus. Tippen zum Erlauben.“ |
+When: I tap the time and pick 18:30.
+Then: it shows „18:30“.
+When: I turn the reminder off and on again.
+Then: the time shows again with the time I picked. Both times the block
+closes and opens smoothly, without a jump (UI rule for things that come and
+go, review 2026-12-29).
+The box with the time ends on the right exactly below the switches (phone
+test 2026-12-29: it stuck out a little).
+
+### E6 – Shorter second lines
+Source: mock 5A; proposal 2026-12-29 (English).
+| Row                  | German                                    | English |
+| -------------------- | ----------------------------------------- | ------- |
+| Haushalt             | „Mitglieder einladen und gemeinsam nutzen“ | "Invite members and share" |
+| Schritte im Tagebuch | „Unter dem Tagesbudget“                   | "Below the daily budget" |
+| Ziel neu berechnen   | „Aus ein paar Angaben von dir“            | "From a few details about you" |
+| Über die App         | none; the version stays on the right      | none |
+
+### E7 (Look) – Large text, light and dark
+Source: mock 5A (200 %); user 2026-12-17 ("ganz zeigen"); UI rules.
+Given: Einstellungen in light and dark mode at text size 1.0, 1.3 and 2.0, on
+a 360 wide phone.
+Then: nothing overflows. At 2.0 „Verbunden“ stands below „Health Connect“
+instead of beside it. The time is at least 48 × 48 logical pixels to tap.
+Also (review of the PR 2026-12-30): on a small phone (375 × 667) at text size
+2.0 I can scroll the question „Health-Zugriff trennen?“ to its last sentence,
+with steps on, Health Connect and Apple Health.
