@@ -74,7 +74,7 @@ final class ProgressPhotoOverviewProvider
 }
 
 String _$progressPhotoOverviewHash() =>
-    r'a8404f7237e24970485145cf1a66231999111313';
+    r'236010ed9b202c772dfe084cff46c7180eb3c658';
 
 /// The progress photos of [scope]: those of the current or of one past goal,
 /// or all photos, also those from before the first goal.

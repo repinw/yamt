@@ -12,6 +12,8 @@ import 'package:yamt/features/progress/domain/progress_trends.dart';
 import 'package:yamt/features/progress/presentation/models/progress_numbers.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_section_state.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_tile.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_tile_number.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_tile_text.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Tile "Verbrauch": the value, how certain it is, and its small line.
@@ -67,7 +69,9 @@ class ProgressTdeeTile extends ConsumerWidget {
         ),
         ProgressTileText(
           scope is ProgressPastGoalScope
-              ? l10n.progressTdeeOnDay(numbers.day(trends.days.last.day))
+              ? l10n.progressTdeeOnDay(
+                  numbers.dayFrom(trends.days.last.day, today: trends.today),
+                )
               : switch (trends.certainty) {
                   ProgressCertainty.fairlySure => l10n.progressTdeeFairlySure,
                   ProgressCertainty.gettingSurer =>

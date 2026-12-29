@@ -71,7 +71,7 @@ final class ProgressTrendsProvider
   }
 }
 
-String _$progressTrendsHash() => r'12235fd0849c17a3c4d2dd337e6bf9fa5819a7de';
+String _$progressTrendsHash() => r'93c4c3b9270f454f7e9b3ccfc23b5ad7b0b5e7d8';
 
 /// Weight, Verbrauch, and its probable range per day of [scope], with the way
 /// to the goal.

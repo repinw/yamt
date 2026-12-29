@@ -3837,6 +3837,210 @@ class AppLocalizationsEn extends AppLocalizations {
       'No normal days with food in the diary yet.';
 
   @override
+  String get progressDetailWeightLabel =>
+      'Weight over time: trend and weigh-ins';
+
+  @override
+  String get progressDetailTrendInPeriod => 'Trend in this period';
+
+  @override
+  String progressDetailTrend(String kg) {
+    return 'Trend $kg kg';
+  }
+
+  @override
+  String get progressDetailNotWeighed => 'Trend, not weighed';
+
+  @override
+  String get progressDetailNoWeights => 'No weights in this period.';
+
+  @override
+  String get progressLegendTrend => 'Trend';
+
+  @override
+  String get progressLegendWeighed => 'weighed';
+
+  @override
+  String get progressLegendTdee => 'Energy use';
+
+  @override
+  String get progressLegendLikely => 'likely';
+
+  @override
+  String get progressLegendEaten => 'eaten per week';
+
+  @override
+  String get progressPeriodThreeMonths => '3 months';
+
+  @override
+  String get progressPeriodBack => 'Earlier period';
+
+  @override
+  String get progressPeriodOn => 'Later period';
+
+  @override
+  String progressDetailToTarget(String kg) {
+    return 'To $kg kg';
+  }
+
+  @override
+  String progressDetailLeft(String kg) {
+    return '$kg kg left';
+  }
+
+  @override
+  String progressDetailLeftBy(String kg, String date) {
+    return '$kg kg left, around $date';
+  }
+
+  @override
+  String progressDetailTodayAt(String time) {
+    return 'Today, $time';
+  }
+
+  @override
+  String progressDetailDayAt(String day, String time) {
+    return '$day, $time';
+  }
+
+  @override
+  String get progressDetailToday => 'Today';
+
+  @override
+  String progressDetailLikely(String low, String high) {
+    return 'likely $low to $high';
+  }
+
+  @override
+  String get progressDetailEatenPerDay => 'Eaten per day';
+
+  @override
+  String get progressDetailEatenOnDay => 'Eaten';
+
+  @override
+  String get progressDetailEatenSoFar => 'Eaten so far';
+
+  @override
+  String get progressDetailNothingLogged => 'nothing entered';
+
+  @override
+  String get progressDetailWhyArea => 'Why an area?';
+
+  @override
+  String get progressDetailWhyAreaBody =>
+      'Nobody can measure your exact energy use. We work it out from your weight and your food. The narrower the area, the more certain the value. Every weigh-in and every full day helps.';
+
+  @override
+  String get progressDetailNextReview => 'Next review';
+
+  @override
+  String get progressWeekLeft => 'kcal left';
+
+  @override
+  String get progressWeekOver => 'kcal over';
+
+  @override
+  String get progressWeekEaten => 'kcal eaten';
+
+  @override
+  String progressWeekDay(int day, int total) {
+    return 'Day $day of $total';
+  }
+
+  @override
+  String progressWeekEatenOf(String eaten, String goal) {
+    return '$eaten of $goal kcal eaten';
+  }
+
+  @override
+  String progressWeekDays(
+    String firstDay,
+    String lastDay,
+    String start,
+    String end,
+  ) {
+    return '$start – $lastDay';
+  }
+
+  @override
+  String progressWeekGoalGrams(String grams) {
+    return 'Goal $grams g';
+  }
+
+  @override
+  String get progressWeekDayByDay => 'Day by day';
+
+  @override
+  String get progressWeekGoal => 'Goal';
+
+  @override
+  String progressWeekOf(String goal) {
+    return 'of $goal';
+  }
+
+  @override
+  String get progressWeekPause => 'Break';
+
+  @override
+  String get progressWeekWhyGoal =>
+      'Your goal is higher on training days. It also rises or falls with your energy use.';
+
+  @override
+  String progressWeekAverage(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: '$days full days',
+      one: '1 full day',
+    );
+    return 'On average, $_temp0';
+  }
+
+  @override
+  String progressWeekOfKcal(String goal) {
+    return 'of $goal kcal';
+  }
+
+  @override
+  String get progressTrainingOnDays => 'on training days';
+
+  @override
+  String get progressTrainingKcal => 'Calories';
+
+  @override
+  String get progressTrainingBar => 'Training';
+
+  @override
+  String get progressTrainingNormalBar => 'Normal';
+
+  @override
+  String progressTrainingSince(String date) {
+    return 'since $date';
+  }
+
+  @override
+  String progressTrainingFromTo(String start, String end) {
+    return 'from $start to $end';
+  }
+
+  @override
+  String progressTrainingCount(String period, int training, int rest) {
+    String _temp0 = intl.Intl.pluralLogic(
+      training,
+      locale: localeName,
+      other: '$training training days',
+      one: '1 training day',
+    );
+    String _temp1 = intl.Intl.pluralLogic(
+      rest,
+      locale: localeName,
+      other: '$rest normal days',
+      one: '1 normal day',
+    );
+    return 'Eaten per day on average, $period: $_temp0 and $_temp1.';
+  }
+
+  @override
   String get progressScopeGoal => 'Current goal';
 
   @override

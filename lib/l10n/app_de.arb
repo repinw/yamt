@@ -2093,6 +2093,206 @@
   "progressTrainingAgainst": "gegen normale Tage",
   "progressTrainingNoTraining": "Noch keine Trainingstage mit Essen im Tagebuch.",
   "progressTrainingNoNormal": "Noch keine normalen Tage mit Essen im Tagebuch.",
+  "progressDetailWeightLabel": "Gewicht im Verlauf: Trend und Wiegungen",
+  "progressDetailTrendInPeriod": "Trend im Zeitraum",
+  "progressDetailTrend": "Trend {kg} kg",
+  "@progressDetailTrend": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "progressDetailNotWeighed": "Trend, nicht gewogen",
+  "progressDetailNoWeights": "Keine Gewichte in diesem Zeitraum.",
+  "progressLegendTrend": "Trend",
+  "progressLegendWeighed": "gewogen",
+  "progressLegendTdee": "Verbrauch",
+  "progressLegendLikely": "wahrscheinlich",
+  "progressLegendEaten": "gegessen pro Woche",
+  "progressPeriodThreeMonths": "3 Monate",
+  "progressPeriodBack": "Früherer Zeitraum",
+  "progressPeriodOn": "Späterer Zeitraum",
+  "progressDetailToTarget": "Bis {kg} kg",
+  "@progressDetailToTarget": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "progressDetailLeft": "noch {kg} kg",
+  "@progressDetailLeft": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "progressDetailLeftBy": "noch {kg} kg, um den {date}",
+  "@progressDetailLeftBy": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      },
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "progressDetailTodayAt": "Heute, {time}",
+  "@progressDetailTodayAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "progressDetailDayAt": "{day}, {time}",
+  "@progressDetailDayAt": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "progressDetailToday": "Heute",
+  "progressDetailLikely": "wahrscheinlich {low} bis {high}",
+  "@progressDetailLikely": {
+    "placeholders": {
+      "low": {
+        "type": "String"
+      },
+      "high": {
+        "type": "String"
+      }
+    }
+  },
+  "progressDetailEatenPerDay": "Gegessen am Tag",
+  "progressDetailEatenOnDay": "Gegessen",
+  "progressDetailEatenSoFar": "Gegessen bis jetzt",
+  "progressDetailNothingLogged": "nichts eingetragen",
+  "progressDetailWhyArea": "Warum eine Fläche?",
+  "progressDetailWhyAreaBody": "Den genauen Verbrauch kann niemand messen. Wir rechnen ihn aus deinem Gewicht und deinem Essen. Je schmaler die Fläche, desto sicherer ist der Wert. Jede Wiegung und jeder volle Tag helfen.",
+  "progressDetailNextReview": "Nächster Rückblick",
+  "progressWeekLeft": "kcal übrig",
+  "progressWeekOver": "kcal drüber",
+  "progressWeekEaten": "kcal gegessen",
+  "progressWeekDay": "Tag {day} von {total}",
+  "@progressWeekDay": {
+    "placeholders": {
+      "day": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "progressWeekEatenOf": "{eaten} von {goal} kcal gegessen",
+  "@progressWeekEatenOf": {
+    "placeholders": {
+      "eaten": {
+        "type": "String"
+      },
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWeekDays": "{firstDay}. – {end}",
+  "@progressWeekDays": {
+    "placeholders": {
+      "firstDay": {
+        "type": "String"
+      },
+      "lastDay": {
+        "type": "String"
+      },
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWeekGoalGrams": "Ziel {grams} g",
+  "@progressWeekGoalGrams": {
+    "placeholders": {
+      "grams": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWeekDayByDay": "Tag für Tag",
+  "progressWeekGoal": "Ziel",
+  "progressWeekOf": "von {goal}",
+  "@progressWeekOf": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWeekPause": "Pause",
+  "progressWeekWhyGoal": "Dein Ziel ist an Trainingstagen höher. Es wächst oder sinkt auch mit deinem Verbrauch.",
+  "progressWeekAverage": "Im Schnitt, {days, plural, =1{1 voller Tag} other{{days} volle Tage}}",
+  "@progressWeekAverage": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "progressWeekOfKcal": "von {goal} kcal",
+  "@progressWeekOfKcal": {
+    "placeholders": {
+      "goal": {
+        "type": "String"
+      }
+    }
+  },
+  "progressTrainingOnDays": "an Trainingstagen",
+  "progressTrainingKcal": "Kalorien",
+  "progressTrainingBar": "Training",
+  "progressTrainingNormalBar": "Normal",
+  "progressTrainingSince": "seit {date}",
+  "@progressTrainingSince": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "progressTrainingFromTo": "vom {start} bis {end}",
+  "@progressTrainingFromTo": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "progressTrainingCount": "Gegessen am Tag im Schnitt, {period}: {training, plural, =1{1 Trainingstag} other{{training} Trainingstage}} und {rest, plural, =1{1 normaler Tag} other{{rest} normale Tage}}.",
+  "@progressTrainingCount": {
+    "placeholders": {
+      "period": {
+        "type": "String"
+      },
+      "training": {
+        "type": "int"
+      },
+      "rest": {
+        "type": "int"
+      }
+    }
+  },
   "progressScopeGoal": "Aktuelles Ziel",
   "progressScopeAll": "Alles",
   "progressScopePastGoal": "Ziel",

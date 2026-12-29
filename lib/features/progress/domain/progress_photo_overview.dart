@@ -36,6 +36,7 @@ class ProgressPhotoOverview {
     required this.photos,
     required this.goalStarts,
     required this.dayWeightsKg,
+    required this.today,
   });
 
   /// The photos of the scope, oldest day first.
@@ -46,6 +47,9 @@ class ProgressPhotoOverview {
 
   /// The trend weight by day, for photos without a typed weight.
   final Map<DateTime, double> dayWeightsKg;
+
+  /// The current day.
+  final DateTime today;
 
   /// The weight shown with [photo]: the typed one, else the day's trend.
   double? weightKg(ProgressPhoto photo) =>
@@ -86,6 +90,15 @@ class ProgressPhotoOverview {
       if (pair.after != null) return pair;
     }
     return null;
+  }
+
+  /// The photo of the newest day, from the front if there is one.
+  ProgressPhoto? get newestPhoto {
+    final poses = groups.firstOrNull?.days.first.poses;
+    return ProgressPhotoPose.values
+        .map((pose) => poses?[pose])
+        .nonNulls
+        .firstOrNull;
   }
 
   /// The days of the scope grouped by goal, newest goal and day first.

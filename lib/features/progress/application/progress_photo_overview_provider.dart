@@ -45,6 +45,7 @@ Future<ProgressPhotoOverview> progressPhotoOverview(
       scope: ProgressScope.all,
       today: today,
     ).goalStarts,
+    today: today,
     // A photo after the last weigh-in shows the last trend weight.
     dayWeightsKg: {
       for (final photo in photos) photo.day: ?series.trendOnOrBefore(photo.day),

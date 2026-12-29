@@ -389,6 +389,9 @@ And: a sentence says why the goal differs from day to day.
 | more eaten than the week allows | „320 kcal drüber“ instead of „übrig“              |
 | a pause day                     | „Pause“ instead of a goal; not in the average     |
 | a past day without an entry     | „–“; not in the average                           |
+| pause day, past day without entry | its goal does not count for „übrig“ either (Proposal: else what I did not enter looks like room to eat) |
+| no full day yet                 | no „Im Schnitt“ part                              |
+| the same goal on every day      | no sentence about the goal                        |
 
 ### F12 – The day bars look like the bar in the diary
 Source: Colours; diary K22 and K23.

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_progress_constants.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_line_paint.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_smooth_path.dart';
 
 /// Paints the trend up to today, the dashed way on with its wedge, and the
@@ -101,7 +102,7 @@ class ProgressWayPainter extends CustomPainter {
     final middle = (low + high) / 2;
     const inset = AppProgress.wayPointRadius + AppProgress.trendStroke;
     final top = labelHeight + inset;
-    // Only a rising way needs room for the word below the last point.
+    // Only a rising way has its word below the last point.
     final rises = (ahead ?? past.last.$2) > past.last.$2;
     final height = size.height - top - inset - (rises ? labelHeight : 0);
     double y(double kg) => top + (0.5 - (kg - middle) / range) * height;
@@ -115,21 +116,25 @@ class ProgressWayPainter extends CustomPainter {
 
     if (goalLine != null) {
       final lineY = y(goalLine);
-      _dashed(
+      final stroke = progressLinePaint(inkColor, AppProgress.baseStroke);
+      paintProgressDashedLine(
         canvas,
         Offset(0, lineY),
         Offset(size.width, lineY),
-        _stroke(inkColor, AppProgress.baseStroke),
+        stroke,
       );
       if (goalLabel case final text?) {
         final label = _label(text, labelStyle);
         final above = lineY - label.height - AppSpacing.tight;
-        // The label leaves the side to which the trend runs.
+        // The label leaves the side to which the trend runs, and the way
+        // when it starts close to the goal.
         label.paint(
           canvas,
           Offset(
             size.width - label.width,
-            goalLine <= middle ? above : lineY + AppSpacing.tight,
+            goalLine <= middle && !(rises && above < today.dy + inset)
+                ? above
+                : lineY + AppSpacing.tight,
           ),
         );
       }
@@ -147,7 +152,12 @@ class ProgressWayPainter extends CustomPainter {
           Paint()..color = wedgeColor,
         );
       }
-      _dashed(canvas, today, end, _stroke(aheadColor, AppProgress.baseStroke));
+      paintProgressDashedLine(
+        canvas,
+        today,
+        end,
+        progressLinePaint(aheadColor, AppProgress.baseStroke),
+      );
       if (reachesGoal) {
         canvas
           ..drawCircle(
@@ -158,7 +168,7 @@ class ProgressWayPainter extends CustomPainter {
           ..drawCircle(
             end,
             AppProgress.wayPointRadius,
-            _stroke(inkColor, AppProgress.trendStroke),
+            progressLinePaint(inkColor, AppProgress.trendStroke),
           );
         if (goalLabel case final text?) {
           final label = _label(text, labelStyle);
@@ -188,7 +198,7 @@ class ProgressWayPainter extends CustomPainter {
     canvas
       ..drawPath(
         progressSmoothPath(points),
-        _stroke(lineColor, AppProgress.wayStroke),
+        progressLinePaint(lineColor, AppProgress.wayStroke),
       )
       ..drawCircle(
         today,
@@ -201,23 +211,28 @@ class ProgressWayPainter extends CustomPainter {
         Paint()..color = inkColor,
       );
 
-    final next = ahead ?? past.last.$2;
     if (todayLabel case final text?) {
       final label = _label(text, labelStyle);
       final before = points.length > 1 ? points[points.length - 2] : today;
-      // The word stands on the side that the line leaves free.
-      final isBelow = y(next) < today.dy || before.dy < today.dy - 1;
       final below = today.dy + inset + AppSpacing.xxs;
       final above = today.dy - inset - label.height - AppSpacing.xxs;
+      // The word stands on the side that the line leaves free.
       final useBelow = ahead == null
-          ? isBelow && below + label.height <= size.height
-          : y(next) < today.dy;
+          ? before.dy < today.dy - 1 && below + label.height <= size.height
+          : rises &&
+                (goalLine == null ||
+                    y(goalLine) < below ||
+                    y(goalLine) > below + label.height);
       label.paint(
         canvas,
         Offset(
           // A falling line leaves the upper right of the point free.
+          // Below the point the goal can be in the way; then the word stands
+          // over the end of the trend, beside the way up.
           (today.dx -
-                  (before.dy < today.dy && !useBelow
+                  (rises && !useBelow
+                      ? label.width
+                      : before.dy < today.dy && !useBelow
                       ? AppSpacing.xs
                       : label.width / 2))
               .clamp(0, size.width - label.width),
@@ -225,52 +240,33 @@ class ProgressWayPainter extends CustomPainter {
         ),
       );
     }
-    final start = _label(startLabel, startStyle);
-    final falls = points.last.dy >= points.first.dy;
     if (points.length > 1) {
+      final start = _label(startLabel, startStyle);
+      // Close to the part of the line that runs over or under the word.
+      final near = [
+        for (final point in points)
+          if (point.dx <= start.width) point.dy,
+      ];
+      const gap = AppProgress.wayStroke / 2 + AppSpacing.xxs;
       start.paint(
         canvas,
         Offset(
           0,
-          falls
-              ? points.first.dy + inset + AppSpacing.xs
-              : points.first.dy - inset - start.height - AppSpacing.xs,
+          today.dy >= points.first.dy
+              ? near.fold(points.first.dy, math.max) + gap
+              : near.fold(points.first.dy, math.min) - gap - start.height,
         ),
       );
     }
   }
 
-  /// Keeps a calm line: no more points than the width can show.
+  /// Keeps the line calm.
   List<Offset> _thin(List<Offset> points) {
     final step = (points.length / AppProgress.wayPoints).ceil();
     return [
       for (final (index, point) in points.indexed)
         if ((points.length - 1 - index) % step == 0 || index == 0) point,
     ];
-  }
-
-  Paint _stroke(Color color, double width) => Paint()
-    ..color = color
-    ..strokeWidth = width
-    ..strokeCap = StrokeCap.round
-    ..strokeJoin = StrokeJoin.round
-    ..style = PaintingStyle.stroke;
-
-  void _dashed(Canvas canvas, Offset from, Offset to, Paint paint) {
-    final length = (to - from).distance;
-    if (length == 0) return;
-    final unit = (to - from) / length;
-    for (
-      var at = 0.0;
-      at < length;
-      at += AppProgress.dash + AppProgress.dashGap
-    ) {
-      canvas.drawLine(
-        from + unit * at,
-        from + unit * math.min(at + AppProgress.dash, length),
-        paint,
-      );
-    }
   }
 
   TextPainter _label(String text, TextStyle? style) => TextPainter(
@@ -293,8 +289,10 @@ class ProgressWayPainter extends CustomPainter {
       oldDelegate.lineColor != lineColor ||
       oldDelegate.inkColor != inkColor ||
       oldDelegate.aheadColor != aheadColor ||
+      oldDelegate.wedgeColor != wedgeColor ||
       oldDelegate.surface != surface ||
       oldDelegate.startStyle != startStyle ||
       oldDelegate.labelStyle != labelStyle ||
-      oldDelegate.textScaler != textScaler;
+      oldDelegate.textScaler != textScaler ||
+      oldDelegate.textDirection != textDirection;
 }

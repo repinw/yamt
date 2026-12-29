@@ -10,6 +10,7 @@ import 'package:yamt/features/progress/domain/progress_photo_overview.dart';
 import 'package:yamt/features/progress/presentation/models/progress_numbers.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_section_state.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_tile.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_tile_text.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Tile "Fotos": the first and the newest photo of a pose and the change
@@ -47,7 +48,7 @@ class ProgressPhotosTile extends ConsumerWidget {
     }
     final pair = overview.tilePair;
     final photos = pair == null
-        ? [overview.photos.last]
+        ? [?overview.newestPhoto]
         : [?pair.before, ?pair.after];
     final change = pair?.changeKg;
     final weeks = pair?.weeks;

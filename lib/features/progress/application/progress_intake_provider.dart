@@ -6,6 +6,7 @@ import 'package:yamt/features/calories/application/calorie_overview_revision_pro
 import 'package:yamt/features/calories/application/daily_nutrition_target_resolver_service.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_balance_cycle.dart';
+import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/features/calories/domain/calorie_carryover_history.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_extensions.dart';
@@ -81,6 +82,7 @@ Future<ProgressIntake> progressIntake(Ref ref, ProgressScope scope) async {
     comparisonEnd: comparison.end,
     today: today,
     runNumber: resolveCalorieGoalRunNumber(settings: settings, day: today),
+    isGaining: settings.calculatorProfile?.goalMode == CalorieGoalMode.gain,
   );
 }
 

@@ -5,10 +5,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/features/progress/domain/progress_period.dart';
-import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_intake_tiles.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_macro_rows.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_photos_tile.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_tdee_tile.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_training_tile.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_week_tile.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_weight_tile.dart';
 
 /// The tiles of the Fortschritt start page: "Gewicht" over the whole width,
