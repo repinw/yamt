@@ -36,7 +36,7 @@ void main() {
   late _Reads repository;
   late ProviderContainer container;
   late List<AsyncValue<PreparedMeal?>> seen;
-  late StreamController<UserProfile?> profile;
+  late StreamController<FakeSignedInUser?> auth;
 
   UserProfile profileOf({String? displayName}) => UserProfile(
     uid: 'u1',
@@ -47,20 +47,26 @@ void main() {
 
   setUp(() async {
     repository = _Reads();
-    profile = StreamController<UserProfile?>();
-    addTearDown(profile.close);
+    auth = StreamController<FakeSignedInUser?>();
+    addTearDown(auth.close);
     container = ProviderContainer(
       retry: (_, _) => null,
       overrides: [
         preparedMealRepositoryProvider.overrideWithValue(repository),
-        authStateChangesProvider.overrideWith(
-          (ref) => Stream.value(FakeSignedInUser('u1')),
-        ),
-        userProfileProvider.overrideWith((ref) => profile.stream),
+        authStateChangesProvider.overrideWith((ref) => auth.stream),
+        // A new name in the account loads the profile again.
+        userProfileProvider.overrideWith((ref) {
+          final name = ref.watch(
+            authStateChangesProvider.select(
+              (user) => user.asData?.value?.displayName,
+            ),
+          );
+          return Stream.value(profileOf(displayName: name));
+        }),
       ],
     );
     addTearDown(container.dispose);
-    profile.add(profileOf());
+    auth.add(FakeSignedInUser('u1'));
     seen = [];
     addTearDown(
       container
@@ -83,10 +89,10 @@ void main() {
     await _settle();
   }
 
-  /// The profile emits again: the list reloads as `AsyncLoading` that still
-  /// carries the earlier list, which is what a profile change does.
+  /// The profile loads again: the list reloads as `AsyncLoading` that still
+  /// carries the earlier list, which is what a new display name does.
   Future<void> rereadByProfile() async {
-    profile.add(profileOf(displayName: 'Anna'));
+    auth.add(FakeSignedInUser('u1', displayName: 'Anna'));
     await _settle();
   }
 
@@ -132,8 +138,8 @@ void main() {
     );
   });
 
-  test('a known meal stays the data while a profile emission reloads the '
-      'list', () async {
+  test('a known meal stays the data while a new display name reloads '
+      'the list', () async {
     await deliver(0, [meal()]);
     seen.clear();
 

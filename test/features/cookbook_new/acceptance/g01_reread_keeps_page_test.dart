@@ -89,7 +89,7 @@ void main() {
 
     rig.meals.slow = true;
     final readsBefore = rig.meals.watches;
-    rig.profile.add(rig.profileWith(displayName: 'Anna'));
+    rig.rename('Anna');
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 20));
       _expectPageIntact(tester, when: 'in frame $i of the re-read');
@@ -146,7 +146,7 @@ void main() {
     expect(option, findsWidgets);
 
     rig.meals.slow = true;
-    rig.profile.add(rig.profileWith(displayName: 'Anna'));
+    rig.rename('Anna');
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 20));
       expect(option, findsWidgets, reason: 'menu open in frame $i');

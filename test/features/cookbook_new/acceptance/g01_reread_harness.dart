@@ -126,6 +126,10 @@ class G1Rig {
         displayName: displayName,
       );
 
+  /// Changes my display name, so that the Vorrat meals are read again.
+  void rename(String name) =>
+      auth.add(FakeSignedInUser('u1', displayName: name));
+
   late final container = ProviderContainer(
     overrides: [
       preparedMealRepositoryProvider.overrideWithValue(meals),
@@ -146,7 +150,17 @@ class G1Rig {
         FakeKitchenUtensilRepository([g1Utensil]),
       ),
       authStateChangesProvider.overrideWith((ref) => auth.stream),
-      userProfileProvider.overrideWith((ref) => profile.stream),
+      // A new name in the account loads the profile again, like the app does.
+      userProfileProvider.overrideWith((ref) {
+        final name = ref.watch(
+          authStateChangesProvider.select(
+            (user) => user.asData?.value?.displayName,
+          ),
+        );
+        return name == null
+            ? profile.stream
+            : Stream.value(profileWith(displayName: name));
+      }),
     ],
   );
 
