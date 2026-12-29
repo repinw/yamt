@@ -150,6 +150,8 @@ class DiaryQuickEatFlow {
     if (isPlan) {
       ScaffoldMessenger.of(context).showAppSnackBar(
         l10n.diaryPlanSaved,
+        detail: entry.name,
+        picture: calorieEntryPicture(entry),
         onUndo: () =>
             container.read(diaryPlanControllerProvider.notifier).delete(entry),
       );

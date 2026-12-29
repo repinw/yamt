@@ -4833,20 +4833,20 @@ abstract class AppLocalizations {
   /// Message after a diary entry or a plan moved to another meal, such as dinner.
   ///
   /// In en, this message translates to:
-  /// **'Moved to {meal}'**
-  String diaryMovedToMeal(String meal);
+  /// **'{name} moved to {meal}'**
+  String diaryMovedToMeal(String name, String meal);
 
   /// Message after a diary entry or a plan moved to another day, such as Dec 10.
   ///
   /// In en, this message translates to:
-  /// **'Moved to {day}'**
-  String diaryMovedToDay(String day);
+  /// **'{name} moved to {day}'**
+  String diaryMovedToDay(String name, String day);
 
-  /// No description provided for @diaryMovedToToday.
+  /// Message after a diary entry or a plan moved to today. name is the food name.
   ///
   /// In en, this message translates to:
-  /// **'Moved to today'**
-  String get diaryMovedToToday;
+  /// **'{name} moved to today'**
+  String diaryMovedToToday(String name);
 
   /// No description provided for @caloriesEntryPer100Label.
   ///
@@ -5226,11 +5226,11 @@ abstract class AppLocalizations {
   /// **'Planned for the day'**
   String get diaryPlanSaved;
 
-  /// No description provided for @diaryPlanDeleted.
+  /// Message after a planned food was removed from the plan. name is the food name.
   ///
   /// In en, this message translates to:
-  /// **'Plan deleted'**
-  String get diaryPlanDeleted;
+  /// **'{name} removed from the plan'**
+  String diaryPlanDeleted(String name);
 
   /// No description provided for @diaryPlanDeleteFailed.
   ///
@@ -5363,18 +5363,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Plan could not be logged'**
   String get diaryPlanAcceptFailed;
-
-  /// Title of the question before a planned diary entry is removed from the plan. name is the food name.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove {name} from the plan?'**
-  String diaryPlanRemoveQuestion(String name);
-
-  /// Body of the question before a planned diary entry is removed from the plan.
-  ///
-  /// In en, this message translates to:
-  /// **'We delete the planned entry.'**
-  String get diaryPlanRemoveConsequence;
 
   /// No description provided for @diaryPlanRemoveAction.
   ///

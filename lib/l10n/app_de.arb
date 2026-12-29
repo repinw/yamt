@@ -1680,9 +1680,9 @@
   "diaryEntryAgainAction": "Nochmal eintragen",
   "diaryEntryMoveAction": "Verschieben",
   "diaryMoveDayTitle": "Verschieben auf",
-  "diaryMovedToMeal": "Zum {meal} verschoben",
-  "diaryMovedToDay": "Auf den {day} verschoben",
-  "diaryMovedToToday": "Auf heute verschoben",
+  "diaryMovedToMeal": "{name} zum {meal} verschoben",
+  "diaryMovedToDay": "{name} auf den {day} verschoben",
+  "diaryMovedToToday": "{name} auf heute verschoben",
   "caloriesEntryPer100Label": "Je 100 {unit}",
   "caloriesEntryAmountStockExhaustedMessage": "Menge geändert. Dein Vorrat hat nicht gereicht und ist jetzt leer.",
   "caloriesEntryAmountSourceMissingMessage": "Menge geändert. Das Produkt ist nicht mehr in deinem Vorrat.",
@@ -1753,7 +1753,7 @@
   "diaryPlanSavedToday": "heute",
   "diaryPlanSavedTomorrow": "morgen",
   "diaryPlanSaved": "Für den Tag geplant",
-  "diaryPlanDeleted": "Plan gelöscht",
+  "diaryPlanDeleted": "{name} aus dem Plan entfernt",
   "diaryPlanDeleteFailed": "Plan konnte nicht gelöscht werden",
   "diaryPlanSaveAction": "Plan speichern",
   "diaryPlanChanged": "Plan geändert",
@@ -1779,15 +1779,6 @@
   "diaryPlanAcceptedWithoutStock": "Eingetragen – nicht mehr im Vorrat",
   "diaryPlanAcceptedRecipe": "Eingetragen – Vorrat nicht abgezogen",
   "diaryPlanAcceptFailed": "Plan konnte nicht eingetragen werden",
-  "diaryPlanRemoveQuestion": "{name} aus dem Plan entfernen?",
-  "@diaryPlanRemoveQuestion": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "diaryPlanRemoveConsequence": "Wir löschen den geplanten Eintrag.",
   "diaryPlanRemoveAction": "Aus Plan entfernen",
   "diaryOverduePlansHint": "{count, plural, =1{Offene Pläne vom {day}} other{Offene Pläne an {count} Tagen, zuletzt {day}}}",
   "@diaryOverduePlansHint": {

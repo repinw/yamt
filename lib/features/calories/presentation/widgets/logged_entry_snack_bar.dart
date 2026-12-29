@@ -5,6 +5,15 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/presentation/widgets/consumed_amount_l10n.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+/// The picture, icon or initial of the food of [entry], for the ring of a
+/// snack bar about it.
+AppFoodPicture calorieEntryPicture(CalorieEntry entry) => AppFoodPicture(
+  name: entry.name,
+  icon: entry.icon,
+  imageUrl: entry.imageUrl,
+  imageAssetId: entry.imageAssetId,
+);
+
 /// Shows that a food was logged, the same way from every place that logs.
 extension LoggedEntrySnackBar on ScaffoldMessengerState {
   /// Shows "Banane eingetragen" with the picture and the amount of [entry]
@@ -25,12 +34,7 @@ extension LoggedEntrySnackBar on ScaffoldMessengerState {
     showAppSnackBar(
       message ?? l10n.loggedEntryMessage(entry.name),
       detail: amount == null ? null : l10n.loggedEntryDetail(amount),
-      picture: AppFoodPicture(
-        name: entry.name,
-        icon: entry.icon,
-        imageUrl: entry.imageUrl,
-        imageAssetId: entry.imageAssetId,
-      ),
+      picture: calorieEntryPicture(entry),
       onUndo: onUndo,
     );
   }

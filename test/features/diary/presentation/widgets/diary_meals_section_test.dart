@@ -40,7 +40,6 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../../../helpers/fake_vorrat_lists.dart';
 import '../../../../helpers/look_text_checks.dart' show paragraphOf, plainWords;
 import '../../../../helpers/memory_app_preferences.dart';
-import '../../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../../calories/support/fake_planned_entry_repository.dart';
 import '../../../inventory/acceptance/eat_dock_handles.dart';
 import '../../support/diary_dashboard_test_support.dart';
@@ -134,11 +133,8 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(DiaryPlanDetailsPage.removeKey));
     await tester.pumpAndSettle();
-    expect(repository.plans, [plan], reason: 'nothing goes before the answer');
-    await tapDeed(tester);
-    await tester.pumpAndSettle();
     expect(repository.plans, isEmpty);
-    expect(find.text('Plan deleted'), findsOneWidget);
+    expect(find.text('Pasta removed from the plan'), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
@@ -209,7 +205,7 @@ void main() {
     expect(find.text('Save plan'), findsNothing);
     expect(repository.plans.single.mealType, MealType.lunch);
     expect(repository.plans.single.loggedAt, plan.loggedAt);
-    expect(find.text('Moved to Lunch'), findsOneWidget);
+    expect(find.text('Pasta moved to Lunch'), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();

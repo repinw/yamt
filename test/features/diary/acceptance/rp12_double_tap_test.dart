@@ -91,10 +91,10 @@ Future<CalorieEntry> _entry(PlanWorld world, String id) async {
 /// before the first one has changed anything on the page (the flow, not the
 /// button, must hold).
 Future<void> _tickTwice(WidgetTester tester, PlanWorld world, String id) async {
-  final (context, ref) = await _host(tester, world, id);
+  final (context, _) = await _host(tester, world, id);
   final plan = await _entry(world, id);
-  unawaited(acceptDiaryPlanFlow(context, ref, plan: plan));
-  unawaited(acceptDiaryPlanFlow(context, ref, plan: plan));
+  unawaited(acceptDiaryPlanFlow(context, plan: plan));
+  unawaited(acceptDiaryPlanFlow(context, plan: plan));
   await world.app.settle(tester);
 }
 
@@ -110,7 +110,7 @@ Future<void> _tickAndAll(
   final (context, ref) = await _host(tester, world, id);
   final plan = await _entry(world, id);
   final plans = [for (final one in all) await _entry(world, one)];
-  void tick() => unawaited(acceptDiaryPlanFlow(context, ref, plan: plan));
+  void tick() => unawaited(acceptDiaryPlanFlow(context, plan: plan));
   void everything() =>
       unawaited(acceptAllDiaryPlansFlow(context, ref, plans: plans));
   if (tickFirst) {

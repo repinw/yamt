@@ -4,12 +4,15 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_when_menu.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
+import '../../../helpers/food_snack_bar_test_utils.dart';
 import '../../../helpers/look_text_checks.dart';
+import '../../calories/support/fake_planned_entry_repository.dart';
 import '../../inventory/acceptance/eat_list_fixtures.dart' show chiliEntry;
 import 'am_harness.dart';
 
@@ -42,7 +45,12 @@ Future<void> _open(
   scale,
   theme: AppTheme.light(),
   entryOverride: entry,
-  moreOverrides: EatMemory().provide,
+  moreOverrides: [
+    ...EatMemory().provide,
+    plannedEntryRepositoryProvider.overrideWithValue(
+      FakePlannedEntryRepository(),
+    ),
+  ],
 );
 
 /// The words of the top row show whole, and the row stays on the screen.
@@ -154,7 +162,7 @@ void main() {
     await tester.tap(_meal(MealType.breakfast));
     await tester.pumpAndSettle();
     expect(textsUnder(tester, whenText), ['Heute', 'Frühstück']);
-    expect(find.text('Zum Frühstück verschoben'), findsOneWidget);
+    expectFoodSnackBar(tester, 'Banane zum Frühstück verschoben', 'Banane');
     expect(find.text('Rückgängig'), findsWidgets);
   });
 
@@ -171,14 +179,7 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(textsUnder(tester, whenText).map(plainWords), ['10. Dez.', 'Snack']);
-    expect(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is Text &&
-            plainWords(widget.data ?? '') == 'Auf den 10. Dez. verschoben',
-      ),
-      findsOneWidget,
-    );
+    expectFoodSnackBar(tester, 'Banane auf den 10. Dez. verschoben', 'Banane');
 
     // On this short screen the message lies over the calendar's "OK".
     await tester.pump(AppDurations.snackBar);
@@ -191,7 +192,7 @@ void main() {
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(textsUnder(tester, whenText), ['Heute', 'Snack']);
-    expect(find.text('Auf heute verschoben'), findsOneWidget);
+    expectFoodSnackBar(tester, 'Banane auf heute verschoben', 'Banane');
   });
 
   testWidgets('AM9: the calendar of "Planen" is titled "Planen für"', (
@@ -201,6 +202,26 @@ void main() {
     await tester.tap(_plan);
     await tester.pumpAndSettle();
     expect(find.text('Planen für'), findsOneWidget);
+  });
+
+  testWidgets('AM9: the message after "Planen" shows the food', (tester) async {
+    await _open(tester, _banane());
+    await tester.tap(_plan);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expectFoodSnackBar(tester, 'Für den Tag geplant', 'Banane');
+  });
+
+  testWidgets('AM9: the message after a changed amount shows the food', (
+    tester,
+  ) async {
+    await _open(tester, _banane());
+    await dockEnterAmount(tester, '150');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Speichern'));
+    await tester.pumpAndSettle();
+    expectFoodSnackBar(tester, 'Eintrag aktualisiert', 'Banane');
   });
 
   testWidgets('AM9: a changed amount hides "Planen"; "Verschieben" stays '

@@ -3039,17 +3039,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryMoveDayTitle => 'Move to';
 
   @override
-  String diaryMovedToMeal(String meal) {
-    return 'Moved to $meal';
+  String diaryMovedToMeal(String name, String meal) {
+    return '$name moved to $meal';
   }
 
   @override
-  String diaryMovedToDay(String day) {
-    return 'Moved to $day';
+  String diaryMovedToDay(String name, String day) {
+    return '$name moved to $day';
   }
 
   @override
-  String get diaryMovedToToday => 'Moved to today';
+  String diaryMovedToToday(String name) {
+    return '$name moved to today';
+  }
 
   @override
   String caloriesEntryPer100Label(String unit) {
@@ -3269,7 +3271,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryPlanSaved => 'Planned for the day';
 
   @override
-  String get diaryPlanDeleted => 'Plan deleted';
+  String diaryPlanDeleted(String name) {
+    return '$name removed from the plan';
+  }
 
   @override
   String get diaryPlanDeleteFailed => 'Plan could not be deleted';
@@ -3363,14 +3367,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diaryPlanAcceptFailed => 'Plan could not be logged';
-
-  @override
-  String diaryPlanRemoveQuestion(String name) {
-    return 'Remove $name from the plan?';
-  }
-
-  @override
-  String get diaryPlanRemoveConsequence => 'We delete the planned entry.';
 
   @override
   String get diaryPlanRemoveAction => 'Remove from plan';

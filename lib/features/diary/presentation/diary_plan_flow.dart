@@ -4,6 +4,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/router/fade_page_route.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/presentation/widgets/logged_entry_snack_bar.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_calendar_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_plan_accept_flow.dart';
@@ -24,22 +25,22 @@ Future<void> openDiaryPlanFlow(
 }) async {
   final today = ref.read(diaryCalendarControllerProvider).today;
   final navigator = Navigator.of(context, rootNavigator: true);
+  final host = navigator.context;
   final action = await navigator.push<DiaryPlanDetailsAction>(
     FadePageRoute(
       builder: (_) =>
           DiaryPlanDetailsPage(plan: plan, canAccept: canAccept, today: today),
     ),
   );
-  if (!context.mounted) {
-    return;
-  }
   // A move on the page may have emptied the plan's meal, and its row goes once
   // the diary shows again. What asks or saves runs in the navigator, which
   // stays.
-  final host = navigator.context;
+  if (!host.mounted) {
+    return;
+  }
   switch (action) {
     case DiaryPlanAccept(:final plan):
-      await acceptDiaryPlanFlow(host, ref, plan: plan);
+      await acceptDiaryPlanFlow(host, plan: plan);
     case DiaryPlanRemove(:final plan):
       await deleteDiaryPlanFlow(host, plan: plan);
     case DiaryPlanCopy(:final plan):
@@ -118,8 +119,11 @@ Future<void> _planCopies(
     );
     return;
   }
+  final food = entries.length == 1 ? entries.single : null;
   messenger.showAppSnackBar(
     l10n.diaryPlanCopied(days.length),
+    detail: food?.name,
+    picture: food == null ? null : calorieEntryPicture(food),
     onUndo: () =>
         container.read(diaryPlanControllerProvider.notifier).deleteAll(copies),
   );
@@ -152,6 +156,8 @@ Future<void> _changeDiaryPlanFlow(
   }
   messenger.showAppSnackBar(
     l10n.diaryPlanChanged,
+    detail: changed.name,
+    picture: calorieEntryPicture(changed),
     onUndo: () =>
         container.read(diaryPlanControllerProvider.notifier).plan(plan),
   );

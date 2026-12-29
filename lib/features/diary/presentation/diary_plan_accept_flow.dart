@@ -16,14 +16,13 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// Eats [plan] as planned and offers undo in a snack bar. A plan of a
 /// cooking with several meals or pieces asks first how much was taken.
 Future<void> acceptDiaryPlanFlow(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required CalorieEntry plan,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final l10n = AppLocalizations.of(context)!;
   final container = ProviderScope.containerOf(context, listen: false);
-  final controller = ref.read(diaryPlanControllerProvider.notifier);
+  final controller = container.read(diaryPlanControllerProvider.notifier);
   // Taken before the first await, so a second tap does nothing, also while
   // the question is open or the row stays until the plans reload.
   if (!controller.take(plan)) {
@@ -44,9 +43,7 @@ Future<void> acceptDiaryPlanFlow(
               label: l10n.diaryPlanRemoveAction,
               onPressed: () {
                 if (context.mounted) {
-                  unawaited(
-                    deleteDiaryPlanFlow(context, plan: plan, ask: true),
-                  );
+                  unawaited(deleteDiaryPlanFlow(context, plan: plan));
                 }
               },
             )

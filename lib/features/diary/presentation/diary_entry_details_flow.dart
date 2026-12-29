@@ -54,8 +54,11 @@ abstract final class DiaryEntryDetailsFlow {
     }
     _showResult(
       messenger,
+      entry: updated,
       succeeded: saved,
       successMessage: message ?? l10n.caloriesEntryUpdatedMessage,
+      // A given message names the food itself.
+      detail: message == null ? updated.name : null,
       failureMessage: l10n.caloriesSaveFailed,
       onUndo: () async {
         final restored = await _controller(container)
@@ -90,8 +93,10 @@ abstract final class DiaryEntryDetailsFlow {
     }
     _showResult(
       messenger,
+      entry: result.entry,
       succeeded: result.saved,
       successMessage: _amountChangeMessage(l10n, result.stock),
+      detail: result.entry.name,
       failureMessage: l10n.caloriesSaveFailed,
       onUndo: () async {
         final undo = await _controller(container).changeAmount(
@@ -243,8 +248,10 @@ abstract final class DiaryEntryDetailsFlow {
     }
     _showResult(
       messenger,
+      entry: plan,
       succeeded: saved,
       successMessage: l10n.diaryPlanSaved,
+      detail: plan.name,
       failureMessage: l10n.caloriesSaveFailed,
       onUndo: () => plans.delete(plan),
     );
@@ -271,8 +278,10 @@ abstract final class DiaryEntryDetailsFlow {
 
   static void _showResult(
     ScaffoldMessengerState messenger, {
+    required CalorieEntry entry,
     required bool succeeded,
     required String successMessage,
+    required String? detail,
     required String failureMessage,
     required Future<bool> Function() onUndo,
   }) {
@@ -280,6 +289,11 @@ abstract final class DiaryEntryDetailsFlow {
       messenger.showAppSnackBar(failureMessage, tone: AppSnackBarTone.error);
       return;
     }
-    messenger.showAppSnackBar(successMessage, onUndo: onUndo);
+    messenger.showAppSnackBar(
+      successMessage,
+      detail: detail,
+      picture: calorieEntryPicture(entry),
+      onUndo: onUndo,
+    );
   }
 }

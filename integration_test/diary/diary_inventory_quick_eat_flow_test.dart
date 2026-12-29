@@ -80,7 +80,6 @@ import '../../test/features/inventory/acceptance/eat_dock_handles.dart';
 import '../../test/helpers/auth_user_data_key_session.dart';
 import '../../test/helpers/diary_food_list_preferences.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
-import '../../test/helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../test/helpers/sheet_launcher.dart';
 
 final _selectedDay = DateTime(2026, 5, 13);
@@ -1113,13 +1112,6 @@ void main() {
       await tester.ensureVisible(remove);
       await tester.pumpAndSettle();
       await tester.tap(remove);
-      await _pumpUntilFound(
-        tester,
-        safeLabel.hitTestable(),
-        description: 'the question',
-      );
-      await tester.pumpAndSettle();
-      await tapDeed(tester);
       await _pumpUntil(
         tester,
         // The diary is offstage until the details page has closed.

@@ -371,7 +371,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   A plan of a cooked meal carries the tag "Meal Prep". Tapping a plan opens
   its page: "Verschieben" at the top moves it to another meal or day at once,
   with undo, and the page stays open; a changed amount saves with "Plan
-  speichern". Plans are stored encrypted apart from eaten food,
+  speichern"; "Aus Plan entfernen" removes it at once, with undo and
+  without a question. Plans are stored encrypted apart from eaten food,
   so the carryover, the weekly check-in, and the progress never count them,
   and a fresh start deletes them.
 - From its day on, a plan has a check button: one tap logs it as planned,

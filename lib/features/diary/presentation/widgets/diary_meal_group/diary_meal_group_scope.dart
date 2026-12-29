@@ -114,7 +114,7 @@ class DiaryMealGroupScope extends ConsumerWidget {
       onAcceptPlan: canAccept
           ? (row) {
               if (planOf(row) case final plan?) {
-                unawaited(acceptDiaryPlanFlow(context, ref, plan: plan));
+                unawaited(acceptDiaryPlanFlow(context, plan: plan));
               }
             }
           : null,

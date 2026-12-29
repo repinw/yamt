@@ -8,8 +8,8 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_when_menu.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
+import '../../../helpers/food_snack_bar_test_utils.dart';
 import '../../../helpers/look_text_checks.dart';
-import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
 import '../../inventory/acceptance/acceptance_harness.dart' show settle;
 import 'am_harness.dart';
 
@@ -79,7 +79,11 @@ void main() {
     expect(account.plans.plans.single.mealType, MealType.dinner);
     expect(account.plans.plans.single.loggedAt, DateTime(2026, 12, 13, 8));
     expect(_when(tester), ['13. Dez.', 'Abendessen']);
-    expect(find.text('Zum Abendessen verschoben'), findsOneWidget);
+    expectFoodSnackBar(
+      tester,
+      'Haferflocken zum Abendessen verschoben',
+      'Haferflocken',
+    );
     expect(mainText(tester), 'Wie geplant gegessen');
     expect(mainEnabled(tester), isFalse);
 
@@ -97,7 +101,11 @@ void main() {
 
     expect(account.plans.plans.single.loggedAt, DateTime(2026, 12, 15, 8));
     expect(_when(tester), ['15. Dez.', 'Frühstück']);
-    expect(_message('Auf den 15. Dez. verschoben'), findsOneWidget);
+    expectFoodSnackBar(
+      tester,
+      'Haferflocken auf den 15. Dez. verschoben',
+      'Haferflocken',
+    );
     expect(mainEnabled(tester), isFalse);
     expect(_message('Geht erst am 15. Dez.'), findsOneWidget);
 
@@ -113,7 +121,11 @@ void main() {
 
     expect(account.plans.plans.single.loggedAt, DateTime(2026, 12, 12, 8));
     expect(_when(tester), ['Heute', 'Frühstück']);
-    expect(find.text('Auf heute verschoben'), findsOneWidget);
+    expectFoodSnackBar(
+      tester,
+      'Haferflocken auf heute verschoben',
+      'Haferflocken',
+    );
     expect(mainText(tester), 'Wie geplant gegessen');
     expect(mainEnabled(tester), isTrue);
   });
@@ -138,6 +150,7 @@ void main() {
       account.plans.plans.map((plan) => DateUtils.dateOnly(plan.loggedAt)),
       unorderedEquals([DateTime(2026, 12, 15), DateTime(2026, 12, 17)]),
     );
+    expectFoodSnackBar(tester, 'An 1 weiteren Tag geplant', 'Haferflocken');
   });
 
   testWidgets('AM10: moved to Abendessen and to today, "Wie geplant gegessen" '
@@ -147,7 +160,11 @@ void main() {
     await _pickDay(tester, '12');
 
     expect(_when(tester), ['Heute', 'Abendessen']);
-    expect(find.text('Auf heute verschoben'), findsOneWidget);
+    expectFoodSnackBar(
+      tester,
+      'Haferflocken auf heute verschoben',
+      'Haferflocken',
+    );
     expect(mainText(tester), 'Wie geplant gegessen');
     expect(mainEnabled(tester), isTrue);
 
@@ -168,7 +185,6 @@ void main() {
     await settle(tester);
     await tester.tap(remove);
     await settle(tester);
-    await tapDeed(tester);
     expect(account.plans.plans, isEmpty);
 
     await _undo(tester);
@@ -190,6 +206,7 @@ void main() {
 
     await tester.tap(find.byKey(DiaryPlanDetailsPage.acceptButtonKey));
     await settle(tester);
+    expectFoodSnackBar(tester, 'Plan geändert', 'Haferflocken');
     final saved = account.plans.plans.single;
     expect(saved.consumedAmount, 80);
     expect(saved.mealType, MealType.dinner);

@@ -40,6 +40,7 @@ import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_pack_choice_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/food_snack_bar_test_utils.dart';
 import '../../../helpers/inventory_item_whole_list_writes.dart';
 import '../../../helpers/look_text_checks.dart';
 import '../../../helpers/rueckfrage_confirm_dialog_utils.dart';
@@ -476,7 +477,7 @@ void main() {
     expect(saved.totalProtein, 15);
     expect(_isPageOpen(), isFalse);
     expect(find.text(_diaryText), findsOneWidget);
-    expect(find.text('Entry updated'), findsOneWidget);
+    expectFoodSnackBar(tester, 'Entry updated', 'Skyr');
 
     await _tapUndo(tester);
 
@@ -618,7 +619,7 @@ void main() {
     expect(repository.entries.single.updatedAt, _now);
     expect(_isPageOpen(), isTrue);
     expect(_whenTexts(tester), ['Feb\u00A025', 'Snack']);
-    expect(find.text('Moved to Snack'), findsOneWidget);
+    expect(find.text('Skyr moved to Snack'), findsOneWidget);
 
     await _tapUndo(tester);
 
