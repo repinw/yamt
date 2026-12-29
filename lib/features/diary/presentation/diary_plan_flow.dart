@@ -9,6 +9,7 @@ import 'package:yamt/features/diary/presentation/diary_calendar_controller.dart'
 import 'package:yamt/features/diary/presentation/diary_plan_accept_flow.dart';
 import 'package:yamt/features/diary/presentation/diary_plan_delete_flow.dart';
 import 'package:yamt/features/diary/presentation/diary_plan_details_page.dart';
+import 'package:yamt/features/diary/presentation/models/diary_plan_details_action.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_copy_sheet.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_plan_days_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -22,28 +23,29 @@ Future<void> openDiaryPlanFlow(
   required bool canAccept,
 }) async {
   final today = ref.read(diaryCalendarControllerProvider).today;
-  final action = await Navigator.of(context, rootNavigator: true)
-      .push<DiaryPlanDetailsAction>(
-        FadePageRoute(
-          builder: (_) => DiaryPlanDetailsPage(
-            plan: plan,
-            canAccept: canAccept,
-            today: today,
-          ),
-        ),
-      );
+  final navigator = Navigator.of(context, rootNavigator: true);
+  final action = await navigator.push<DiaryPlanDetailsAction>(
+    FadePageRoute(
+      builder: (_) =>
+          DiaryPlanDetailsPage(plan: plan, canAccept: canAccept, today: today),
+    ),
+  );
   if (!context.mounted) {
     return;
   }
+  // A move on the page may have emptied the plan's meal, and its row goes once
+  // the diary shows again. What asks or saves runs in the navigator, which
+  // stays.
+  final host = navigator.context;
   switch (action) {
-    case DiaryPlanAccept():
-      await acceptDiaryPlanFlow(context, ref, plan: plan);
-    case DiaryPlanRemove():
-      await deleteDiaryPlanFlow(context, ref, plan: plan);
-    case DiaryPlanCopy():
-      await _copyDiaryPlanFlow(context, ref, plan: plan, today: today);
-    case DiaryPlanChange(plan: final changed):
-      await _changeDiaryPlanFlow(context, ref, plan: plan, changed: changed);
+    case DiaryPlanAccept(:final plan):
+      await acceptDiaryPlanFlow(host, ref, plan: plan);
+    case DiaryPlanRemove(:final plan):
+      await deleteDiaryPlanFlow(host, plan: plan);
+    case DiaryPlanCopy(:final plan):
+      await _copyDiaryPlanFlow(host, plan: plan, today: today);
+    case DiaryPlanChange(:final plan, :final changed):
+      await _changeDiaryPlanFlow(host, plan: plan, changed: changed);
     case null:
       return;
   }
@@ -52,8 +54,7 @@ Future<void> openDiaryPlanFlow(
 /// Asks for more days to plan the food of [plan] on, plans a copy on each,
 /// and offers one undo for all of them.
 Future<void> _copyDiaryPlanFlow(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required CalorieEntry plan,
   required DateTime today,
 }) async {
@@ -67,7 +68,6 @@ Future<void> _copyDiaryPlanFlow(
   }
   await _planCopies(
     context,
-    ref,
     entries: [plan],
     days: choice.days,
     mealType: choice.mealType,
@@ -94,14 +94,13 @@ Future<void> copyDiaryMealFlow(
   if (choice == null || !context.mounted) {
     return;
   }
-  await _planCopies(context, ref, entries: choice.entries, days: choice.days);
+  await _planCopies(context, entries: choice.entries, days: choice.days);
 }
 
 /// Plans [entries] on [days], in [mealType] or their own meals, and offers
 /// one undo for all copies.
 Future<void> _planCopies(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required List<CalorieEntry> entries,
   required List<DateTime> days,
   MealType? mealType,
@@ -109,7 +108,7 @@ Future<void> _planCopies(
   final messenger = ScaffoldMessenger.of(context);
   final l10n = AppLocalizations.of(context)!;
   final container = ProviderScope.containerOf(context, listen: false);
-  final copies = await ref
+  final copies = await container
       .read(diaryPlanControllerProvider.notifier)
       .copyToDays(entries, days: days, mealType: mealType);
   if (copies == null) {
@@ -126,17 +125,17 @@ Future<void> _planCopies(
   );
 }
 
-/// Saves [changed] in place of [plan], opens its day, and offers undo.
+/// Saves [changed], with another amount, in place of [plan], opens its day,
+/// and offers undo.
 Future<void> _changeDiaryPlanFlow(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required CalorieEntry plan,
   required CalorieEntry changed,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final l10n = AppLocalizations.of(context)!;
   final container = ProviderScope.containerOf(context, listen: false);
-  final controller = ref.read(diaryPlanControllerProvider.notifier);
+  final controller = container.read(diaryPlanControllerProvider.notifier);
   final toSave = await controller.withPlanStock(plan, changed);
   // An eaten plan is gone; saving it again would bring it back. It may have
   // been eaten from its row while the Vorrat loaded.

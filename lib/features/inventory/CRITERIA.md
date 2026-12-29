@@ -4797,6 +4797,10 @@ high.
 When: I tap "Heute" or "Mittagessen". Then: nothing happens.
 When: I tap "Ändern". Then: the choice opens that the pill opened before;
 a pick changes the text at the top and nothing else is saved.
+And: the choice lies below the button, so the day, the meal and the button
+stay in sight; at large text both buttons grow with their word (phone test
+findings 2026-12-29, diary AM9). A calendar that only plans, such as the one
+of "Einplanen" on a new Vorrat item, is titled "Planen für" (diary AM9).
 When: I pick a later day. Then: the text names that day, the main button
 reads "Einplanen" and "Planen" goes away, as before.
 And: where the text and the buttons do not fit into one row, the buttons go

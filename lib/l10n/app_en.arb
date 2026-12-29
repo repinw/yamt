@@ -1294,6 +1294,10 @@
     "description": "Button at the top of the eat page, beside the day and meal the food will be logged to. Opens the choice of another day or meal."
   },
   "eatPagePickDay": "Other day…",
+  "eatPagePlanDayTitle": "Plan for",
+  "@eatPagePlanDayTitle": {
+    "description": "Title of the calendar that picks the day a food is planned for."
+  },
   "eatPagePortionNameHint": "e.g. slice",
   "eatPageSavePortion": "Save",
   "eatPageInStock": "{amount} in stock",
@@ -2531,6 +2535,21 @@
   "@diaryEntryMoveAction": {
     "description": "Button at the top of the page of a logged or planned diary entry. Opens the choice of another day or meal for the entry."
   },
+  "diaryMoveDayTitle": "Move to",
+  "@diaryMoveDayTitle": {
+    "description": "Title of the calendar that picks the day a diary entry or a plan moves to."
+  },
+  "diaryMovedToMeal": "Moved to {meal}",
+  "@diaryMovedToMeal": {
+    "description": "Message after a diary entry or a plan moved to another meal, such as dinner.",
+    "placeholders": {"meal": {"type": "String"}}
+  },
+  "diaryMovedToDay": "Moved to {day}",
+  "@diaryMovedToDay": {
+    "description": "Message after a diary entry or a plan moved to another day, such as Dec 10.",
+    "placeholders": {"day": {"type": "String"}}
+  },
+  "diaryMovedToToday": "Moved to today",
   "caloriesEntryPer100Label": "Per 100 {unit}",
   "caloriesEntryAmountStockExhaustedMessage": "Amount changed. Your inventory ran out, so it is empty now.",
   "caloriesEntryAmountSourceMissingMessage": "Amount changed. The product is no longer in your inventory.",

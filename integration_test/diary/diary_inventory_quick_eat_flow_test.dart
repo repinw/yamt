@@ -1171,14 +1171,16 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(menu);
     await tester.pumpAndSettle();
+    // A move saves at once; the page stays open.
     await tester.tap(find.byKey(EatWhenMenu.mealKey(MealType.lunch)));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(DiaryPlanDetailsPage.acceptButtonKey));
     await _pumpUntil(
       tester,
       () => harness.planRepository.plans.single.mealType == MealType.lunch,
       description: 'plan moved to lunch',
     );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(DiaryPlanDetailsPage.closeButtonKey));
+    await tester.pumpAndSettle();
     await _pumpUntilFound(tester, planRow, description: 'moved plan row');
     expect(tester.takeException(), isNull);
   });

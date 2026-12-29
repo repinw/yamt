@@ -29,6 +29,7 @@ class EatWhenMenu extends StatelessWidget {
     this.allowsPlanDays = false,
     this.onlyPlanDays = false,
     this.buttonLabel,
+    this.pickDayTitle,
     super.key,
   });
 
@@ -69,6 +70,9 @@ class EatWhenMenu extends StatelessWidget {
   /// The word on the button, or null to show the day and meal on it.
   final String? buttonLabel;
 
+  /// Title of the calendar, or null for the one of the platform.
+  final String? pickDayTitle;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
@@ -87,6 +91,8 @@ class EatWhenMenu extends StatelessWidget {
       // A word needs no tooltip that says it again.
       tooltip: word == null ? label : '',
       color: colors.card,
+      // Below a word, so the day and meal beside it stay in sight.
+      position: word == null ? PopupMenuPosition.over : PopupMenuPosition.under,
       onSelected: (choice) {
         switch (choice) {
           case final MealType type:
@@ -128,6 +134,8 @@ class EatWhenMenu extends StatelessWidget {
                 padding: EdgeInsets.only(
                   left: AppSpacing.md,
                   right: word == null ? AppSpacing.xs : AppSpacing.md,
+                  top: AppSpacing.tight,
+                  bottom: AppSpacing.tight,
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -164,6 +172,7 @@ class EatWhenMenu extends StatelessWidget {
         context,
         today: today,
         loggedAt: loggedAt,
+        title: pickDayTitle,
       );
       if (picked != null) {
         onDayPicked(picked);
@@ -177,6 +186,7 @@ class EatWhenMenu extends StatelessWidget {
       initialDate: loggedDay.isAfter(lastDay) ? lastDay : loggedDay,
       firstDate: _firstSelectableDay,
       lastDate: lastDay,
+      helpText: pickDayTitle,
     );
     if (picked != null) {
       onDayPicked(dateOnly(picked));
@@ -196,11 +206,13 @@ String eatWhenDayText(
       );
 
 /// Asks for the day to plan on: today or one of the days after it that can
-/// be planned. Returns the day at date-only precision, or null.
+/// be planned. Returns the day at date-only precision, or null. The calendar
+/// is titled [title], or "Planen für" without one.
 Future<DateTime?> showEatPlanDayPicker(
   BuildContext context, {
   required DateTime today,
   required DateTime loggedAt,
+  String? title,
 }) async {
   final firstDay = dateOnly(today);
   final lastDay = _lastPlanDay(today);
@@ -214,6 +226,7 @@ Future<DateTime?> showEatPlanDayPicker(
         : loggedDay,
     firstDate: firstDay,
     lastDate: lastDay,
+    helpText: title ?? AppLocalizations.of(context)!.eatPagePlanDayTitle,
   );
   return picked == null ? null : dateOnly(picked);
 }

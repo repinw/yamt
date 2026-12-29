@@ -131,4 +131,13 @@ void main() {
     await tester.pumpAndSettle();
     expect(results, [null]);
   });
+
+  testWidgets('K174: the calendar that plans is titled "Plan for"', (
+    tester,
+  ) async {
+    await _open(tester, offersEat: true);
+    await tester.tap(find.byKey(EatPageScaffold.planButtonKey));
+    await tester.pumpAndSettle();
+    expect(find.text('Plan for'), findsOneWidget);
+  });
 }

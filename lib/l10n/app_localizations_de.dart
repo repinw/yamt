@@ -1335,6 +1335,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eatPagePickDay => 'Anderer Tag…';
 
   @override
+  String get eatPagePlanDayTitle => 'Planen für';
+
+  @override
   String get eatPagePortionNameHint => 'z. B. Scheibe';
 
   @override
@@ -3065,6 +3068,22 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryEntryMoveAction => 'Verschieben';
+
+  @override
+  String get diaryMoveDayTitle => 'Verschieben auf';
+
+  @override
+  String diaryMovedToMeal(String meal) {
+    return 'Zum $meal verschoben';
+  }
+
+  @override
+  String diaryMovedToDay(String day) {
+    return 'Auf den $day verschoben';
+  }
+
+  @override
+  String get diaryMovedToToday => 'Auf heute verschoben';
 
   @override
   String caloriesEntryPer100Label(String unit) {

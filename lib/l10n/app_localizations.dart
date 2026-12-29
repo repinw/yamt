@@ -2104,6 +2104,12 @@ abstract class AppLocalizations {
   /// **'Other day…'**
   String get eatPagePickDay;
 
+  /// Title of the calendar that picks the day a food is planned for.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan for'**
+  String get eatPagePlanDayTitle;
+
   /// No description provided for @eatPagePortionNameHint.
   ///
   /// In en, this message translates to:
@@ -4817,6 +4823,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move'**
   String get diaryEntryMoveAction;
+
+  /// Title of the calendar that picks the day a diary entry or a plan moves to.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to'**
+  String get diaryMoveDayTitle;
+
+  /// Message after a diary entry or a plan moved to another meal, such as dinner.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {meal}'**
+  String diaryMovedToMeal(String meal);
+
+  /// Message after a diary entry or a plan moved to another day, such as Dec 10.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {day}'**
+  String diaryMovedToDay(String day);
+
+  /// No description provided for @diaryMovedToToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to today'**
+  String get diaryMovedToToday;
 
   /// No description provided for @caloriesEntryPer100Label.
   ///

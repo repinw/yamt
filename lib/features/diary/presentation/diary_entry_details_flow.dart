@@ -33,7 +33,8 @@ const _logName = 'DiaryEntryDetailsFlow';
 /// `context`. Entries logged from the Vorrat move their stock with a
 /// changed amount.
 abstract final class DiaryEntryDetailsFlow {
-  /// Saves [updated] in place of [previous]. Returns whether it saved.
+  /// Saves [updated] in place of [previous] and says [message], or "Eintrag
+  /// aktualisiert" without one. Returns whether it saved.
   ///
   /// [onUndone] runs after the undo restored [previous].
   static Future<bool> saveChange(
@@ -41,6 +42,7 @@ abstract final class DiaryEntryDetailsFlow {
     required CalorieEntry previous,
     required CalorieEntry updated,
     required VoidCallback onUndone,
+    String? message,
   }) async {
     final container = ProviderScope.containerOf(context, listen: false);
     final l10n = AppLocalizations.of(context)!;
@@ -53,7 +55,7 @@ abstract final class DiaryEntryDetailsFlow {
     _showResult(
       messenger,
       succeeded: saved,
-      successMessage: l10n.caloriesEntryUpdatedMessage,
+      successMessage: message ?? l10n.caloriesEntryUpdatedMessage,
       failureMessage: l10n.caloriesSaveFailed,
       onUndo: () async {
         final restored = await _controller(container)

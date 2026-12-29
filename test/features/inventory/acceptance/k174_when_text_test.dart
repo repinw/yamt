@@ -1,9 +1,11 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_when_menu.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
+import '../../../helpers/look_text_checks.dart';
 import '../../../support/prepared_meal_test_data.dart';
 import 'acceptance_harness.dart' show openMealEatPage, pack, pumpVorrat, settle;
 import 'eat_dock_handles.dart';
@@ -13,9 +15,21 @@ import 'plan_days_support.dart';
 // Source: K174 in lib/features/inventory/CRITERIA.md (user 2026-12-29, #1061,
 // "alle ähnliche seiten umbauen"). Today is 12.12.2026.
 
+Finder _colourOf(Finder button) =>
+    find.descendant(of: button, matching: find.byType(DecoratedBox)).first;
+
 Future<void> _pickLunch(WidgetTester tester) async {
   await tester.tap(whenPill);
   await settle(tester);
+  // The choice covers neither the day and the meal nor the button.
+  final choice = tester.getRect(
+    find.byKey(EatWhenMenu.mealKey(MealType.sectionOrder.first)),
+  );
+  expect(choice.top, greaterThanOrEqualTo(tester.getRect(whenText).bottom));
+  expect(
+    choice.top,
+    greaterThanOrEqualTo(tester.getRect(_colourOf(whenPill)).bottom),
+  );
   await tester.tap(find.byKey(EatWhenMenu.mealKey(MealType.lunch)));
   await settle(tester);
 }
@@ -55,6 +69,20 @@ void main() {
       await openVorratEatPage(tester, scale);
       await _pickLunch(tester);
       _expectTopRow(tester);
+      // Both buttons grow with their word.
+      final change = tester.getRect(_colourOf(whenPill));
+      final plan = tester.getRect(
+        find.descendant(of: planPart, matching: find.byType(Material)).first,
+      );
+      expect(change.height, closeTo(plan.height, 0.5));
+      for (final (word, button, pill) in [
+        ('Ändern', whenPill, change),
+        ('Planen', planPart, plan),
+      ]) {
+        final text = tester.getRect(paragraphOf(word, within: button));
+        expect(text.top - pill.top, greaterThanOrEqualTo(4 - 0.01));
+        expect(pill.bottom - text.bottom, greaterThanOrEqualTo(4 - 0.01));
+      }
 
       await tester.tap(whenText, warnIfMissed: false);
       await settle(tester);

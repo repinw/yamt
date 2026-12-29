@@ -72,7 +72,12 @@ class EatPagePlanButton extends StatelessWidget {
     // targets reach 48 around the pill, so no part is stretched to them.
     final pillHeight = math.max(
       AppFoodLabel.chip,
-      measureTextHeight(context, label, Theme.of(context).textTheme.labelLarge),
+      measureTextHeight(
+            context,
+            label,
+            Theme.of(context).textTheme.labelLarge,
+          ) +
+          2 * AppSpacing.tight,
     );
 
     return Row(
