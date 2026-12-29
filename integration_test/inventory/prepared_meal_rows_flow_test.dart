@@ -9,6 +9,7 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/core/widgets/app_confirm_dialog.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
@@ -147,7 +148,7 @@ void main() {
 
       final undo = find.descendant(
         of: find.byType(AppSnackBarView),
-        matching: find.byType(TextButton),
+        matching: find.byKey(AppSnackBarCard.actionKey),
       );
       await _pumpUntilFound(tester, undo);
       // Let the snack bar finish sliding in, so the tap lands on the button.

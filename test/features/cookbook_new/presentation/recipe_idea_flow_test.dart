@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/features/ai_chef/data/ai_chef_exclusions_repository.dart';
 import 'package:yamt/features/ai_chef/data/ai_chef_image_generator.dart';
 import 'package:yamt/features/ai_chef/data/ai_chef_repository.dart';
@@ -119,7 +120,10 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.descendant(of: snackBar, matching: find.byType(TextButton)),
+      find.descendant(
+        of: snackBar,
+        matching: find.byKey(AppSnackBarCard.actionKey),
+      ),
       findsOneWidget,
     );
     expect(h.templates.templates.single.name, 'Tomatenpasta');
@@ -161,7 +165,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(RecipeIdeaFlow.savedSnackBarKey),
-        matching: find.byType(TextButton),
+        matching: find.byKey(AppSnackBarCard.actionKey),
       ),
     );
     await tester.pumpAndSettle();
@@ -200,7 +204,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(RecipeIdeaFlow.savedSnackBarKey),
-        matching: find.byType(TextButton),
+        matching: find.byKey(AppSnackBarCard.actionKey),
       ),
     );
     await tester.pumpAndSettle();
@@ -278,7 +282,10 @@ void main() {
         final snackBar = find.byKey(RecipeIdeaFlow.savedSnackBarKey);
         expect(snackBar, findsOneWidget);
         expect(
-          find.descendant(of: snackBar, matching: find.byType(TextButton)),
+          find.descendant(
+            of: snackBar,
+            matching: find.byKey(AppSnackBarCard.actionKey),
+          ),
           findsOneWidget,
         );
         expect(find.byKey(RecipeIdeaFlow.saveFailedSnackBarKey), findsNothing);

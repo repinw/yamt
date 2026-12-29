@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/closed_day_repository.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
@@ -475,7 +476,10 @@ void main() {
     expect(templates.templates, isEmpty);
 
     await tester.tap(
-      find.descendant(of: snackBar, matching: find.byType(TextButton)),
+      find.descendant(
+        of: snackBar,
+        matching: find.byKey(AppSnackBarCard.actionKey),
+      ),
     );
     await _pumpUntilFound(tester, find.byKey(CookbookRecipeRow.rowKey('stew')));
     await tester.pumpAndSettle();
@@ -522,7 +526,7 @@ void main() {
       await tester.tap(
         find.descendant(
           of: find.byKey(RecipePlanFlow.snackBarKey),
-          matching: find.byType(TextButton),
+          matching: find.byKey(AppSnackBarCard.actionKey),
         ),
       );
       await tester.pumpAndSettle();
@@ -558,7 +562,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(RecipePlanFlow.snackBarKey),
-        matching: find.byType(TextButton),
+        matching: find.byKey(AppSnackBarCard.actionKey),
       ),
     );
     await tester.pumpAndSettle();
@@ -631,7 +635,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byKey(RecipePlanFlow.snackBarKey),
-        matching: find.byType(TextButton),
+        matching: find.byKey(AppSnackBarCard.actionKey),
       ),
     );
     await tester.pumpAndSettle();
