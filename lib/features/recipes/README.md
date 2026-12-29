@@ -38,7 +38,8 @@ requirements that other features can use for matching, cooking, and labels.
   minimum ("mind."; `atLeast`), and the cooking it comes from (`cookingId`). The cooking's own Fassung, or the Original, holds it; a
   Fassung kept from that cooking gets the same record as its own (`keptAs`), so
   two records can share a time. The providers that read it are
-  `recipeLastCooks`, `newestRecipeLastCooks`, and `recipeLastCook`; the newest
+  `recipeLastCooks`, `newestRecipeLastCooks`, `recipeLastCook`, and
+  `hasCookedRecipeValues` (whether a version shows its own cooked values); the newest
   one of a recipe (`newestLastCookPerRecipe`) is the Original's, else "Wie
   letztes Mal"'s, else that of the lowest Fassung id. Who writes it is
   `inventory`.

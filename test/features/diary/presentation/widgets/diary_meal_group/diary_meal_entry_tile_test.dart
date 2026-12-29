@@ -107,7 +107,7 @@ void main() {
       final arrow = tester.getRect(find.byIcon(Icons.expand_more_rounded));
       expect(arrow.left - name.right, inInclusiveRange(0, 24));
       expect(arrow.center.dy, closeTo(name.center.dy, name.height));
-      expect(arrow.right, lessThan(tester.getRect(find.text('500 kcal')).left));
+      expect(arrow.right, lessThan(tester.getRect(find.text('100 g')).left));
     });
   }
 

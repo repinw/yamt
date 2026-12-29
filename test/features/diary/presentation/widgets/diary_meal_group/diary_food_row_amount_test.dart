@@ -1,12 +1,14 @@
-// K59: the amount under the kcal of a food row stays whole on one line, the
-// name gives way (the master test of K59 has no amount in its entries).
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_food_row.dart';
 
+import '../../../../../helpers/app_font_test_utils.dart';
 import '../../../acceptance/name_in_full_harness.dart';
 
 void main() {
+  // The test font is one em wide per glyph, far wider than the real one.
+  setUpAll(loadRealFonts);
+
   for (final scale in nameInFullScales) {
     testWidgets('K59: kcal and amount of a row stay whole on one line '
         '(text size $scale)', (tester) async {
@@ -14,9 +16,9 @@ void main() {
       await pumpPhone(
         tester,
         DiaryFoodRow(
-          thumb: const SizedBox.square(dimension: 32),
+          picture: const SizedBox.expand(),
           name: 'Haferflocken mit Milch und Banane',
-          kcalText: '90 kcal',
+          kcal: '90 kcal',
           amount: amount,
           onTap: () {},
         ),

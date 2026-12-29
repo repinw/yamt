@@ -17,7 +17,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 
 import 'acceptance_harness.dart';
-import 'entry_macro_line_harness.dart' show textsIn, tokensIn;
+import 'entry_macro_line_harness.dart' show pieceRect, textsIn, tokensIn;
 import 'meal_views_harness.dart';
 import 'tile_edit_harness.dart';
 import 'tile_edit_pixels.dart';
@@ -301,47 +301,26 @@ void main() {
       ('eaten', 'e1', DiaryMealsSectionKeys.entryTile('e1')),
       ('planned', 'p1', DiaryMealsSectionKeys.plannedEntryTile('p1')),
     ]) {
-      testWidgets('K59: at normal width the kcal of the $name row stand '
-          'beside the name', (tester) async {
-        await pumpList(tester);
+      for (final scale in [1.0, 2.0]) {
+        testWidgets('K152: at text size $scale the kcal of the $name row stand '
+            'in the bar under its picture, left of the name', (tester) async {
+          await pumpList(tester, scale: scale);
 
-        final row = find.byKey(key);
-        final nameText = id == 'e1'
-            ? 'Haferflocken mit Milch'
-            : 'Speisequark Magerstufe';
-        final nameRect = textsIn(
-          tester,
-          row,
-        ).firstWhere((t) => t.$1.startsWith(nameText)).$2;
-        final kcal = kcalOf(tester, row);
-        expect(kcal.left, greaterThanOrEqualTo(nameRect.right - 1));
-        expect(kcal.top, lessThan(nameRect.bottom), reason: 'in its line');
-      });
-
-      testWidgets('K59: when the name would keep too little the kcal of the '
-          '$name row stand under it, at the right end', (tester) async {
-        await pumpList(tester, scale: 2);
-
-        final row = find.byKey(key);
-        final nameText = id == 'e1'
-            ? 'Haferflocken mit Milch'
-            : 'Speisequark Magerstufe';
-        final nameRect = textsIn(
-          tester,
-          row,
-        ).firstWhere((t) => t.$1.startsWith(nameText)).$2;
-        final kcal = kcalOf(tester, row);
-        expect(
-          kcal.top,
-          greaterThanOrEqualTo(nameRect.bottom - 1),
-          reason: 'under the name',
-        );
-        expect(
-          kcal.right,
-          greaterThan(tester.getRect(row).center.dx),
-          reason: 'at the right end',
-        );
-      });
+          final row = find.byKey(key);
+          final nameText = id == 'e1'
+              ? 'Haferflocken mit Milch'
+              : 'Speisequark Magerstufe';
+          final nameRect = textsIn(
+            tester,
+            row,
+          ).firstWhere((t) => t.$1.startsWith(nameText)).$2;
+          final kcal = kcalOf(tester, row);
+          final piece = pieceRect(tester, row);
+          expect(kcal.right, lessThanOrEqualTo(piece.right));
+          expect(kcal.center.dy, greaterThan(piece.center.dy));
+          expect(nameRect.left, greaterThan(piece.right));
+        });
+      }
     }
   });
 }

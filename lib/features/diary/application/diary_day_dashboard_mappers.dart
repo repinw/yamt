@@ -83,6 +83,7 @@ CalorieWeekDayOverview addDiaryPlansToDay(
 DiaryMealEntry _mealEntryFrom(CalorieEntry entry) {
   // A quick entry counts as 100 g of itself; the row shows no amount for it.
   final hasAmount = !entry.isQuickEntry;
+  final recipeRow = _recipeRowOf(entry);
   return DiaryMealEntry(
     id: entry.id,
     mealType: entry.mealType,
@@ -103,7 +104,13 @@ DiaryMealEntry _mealEntryFrom(CalorieEntry entry) {
     portionLabel: hasAmount ? entry.portionLabel : null,
     nutritionPending: entry.nutritionPending,
     nutritionEstimated: entry.nutritionEstimated,
-    recipeRow: _recipeRowOf(entry),
+    recipeRow: recipeRow,
+    recipe: recipeRow == null
+        ? null
+        : (
+            recipeId: entry.bundleSourceTemplateId!,
+            versionId: entry.bundleSourceVersionId,
+          ),
   );
 }
 

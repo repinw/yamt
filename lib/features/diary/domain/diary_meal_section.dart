@@ -7,7 +7,8 @@ import 'package:yamt/features/diary/domain/diary_meal_entry_group.dart';
 
 /// How the row of a Kochbuch recipe plan or entry reads.
 enum DiaryRecipeRow {
-  /// Its values are the estimate of a recipe that was never cooked.
+  /// Its values are an estimate: that of a recipe that was never cooked, or
+  /// those of a last cooking with a line "nicht gewogen".
   estimated,
 
   /// It takes its values from what was cooked and is in the Vorrat.
@@ -16,6 +17,9 @@ enum DiaryRecipeRow {
   /// Neither: the values of the last cooking, without a meal in the Vorrat.
   plain,
 }
+
+/// A Kochbuch recipe and its version, `null` for the original.
+typedef DiaryRecipeRef = ({String recipeId, String? versionId});
 
 /// Diary entry data needed by meal cards.
 class DiaryMealEntry {
@@ -41,6 +45,7 @@ class DiaryMealEntry {
     this.nutritionPending = false,
     this.nutritionEstimated = false,
     this.recipeRow,
+    this.recipe,
   });
 
   /// Entry id.
@@ -106,6 +111,9 @@ class DiaryMealEntry {
   /// other entry.
   final DiaryRecipeRow? recipeRow;
 
+  /// The recipe of [recipeRow]; null without one.
+  final DiaryRecipeRef? recipe;
+
   /// Whether the entry is portions of a prepared meal.
   bool get isPreparedMeal =>
       combinedFoods == null && (bundleTotalPortions ?? 0) > 0;
@@ -139,6 +147,7 @@ class DiaryMealEntry {
     nutritionPending: nutritionPending,
     nutritionEstimated: nutritionEstimated,
     recipeRow: recipeRow,
+    recipe: recipe,
   );
 
   static ItemIcon? _shownIcon(

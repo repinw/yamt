@@ -19,7 +19,7 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label
 
 import '../../../helpers/look_text_checks.dart';
 import 'acceptance_harness.dart';
-import 'entry_macro_line_harness.dart' show tokensIn;
+import 'entry_macro_line_harness.dart' show textRight;
 import 'meal_views_harness.dart';
 import 'tile_edit_harness.dart';
 import 'tile_edit_pixels.dart';
@@ -122,8 +122,8 @@ void main() {
       );
     });
 
-    testWidgets('M59: opened in "Balken" "Alle essen" ends where the kcal '
-        'of the eaten row end', (tester) async {
+    testWidgets('M59: opened in "Balken" "Alle essen" ends where the '
+        'amount of the eaten row ends', (tester) async {
       final harness = await mealDay(
         eaten: eaten,
         planned: planned,
@@ -141,11 +141,16 @@ void main() {
           matching: find.text('Alle essen'),
         ),
       );
-      final kcal = tokensIn(
+      // The kcal left the right end for the bar under the picture (K152).
+      final amount = textRight(
         tester,
         find.byKey(DiaryMealsSectionKeys.entryTile('e1')),
-      ).singleWhere((t) => t.text == 'kcal').rect.right;
-      expect(text.right, closeTo(kcal, 2), reason: 'the kcal end at $kcal');
+      );
+      expect(
+        text.right,
+        closeTo(amount, 2),
+        reason: 'the amount ends at $amount',
+      );
     });
   });
 

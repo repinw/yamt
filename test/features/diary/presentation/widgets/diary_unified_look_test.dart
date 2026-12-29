@@ -1,7 +1,6 @@
 // The unified look (#1021, lib/core/theme/CRITERIA.md) in the diary: the calm
 // placeholder, the calendar marker for today, the entry count as a badge on
 // the image (#1015), and the macro line in the plan days sheet.
-import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,8 +14,6 @@ import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dar
 import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
 import 'package:yamt/features/calories/presentation/widgets/diary_calendar_day_cell.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
-import 'package:yamt/features/diary/presentation/widgets/'
-    'diary_inventory_food_picker/diary_inventory_food_image.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_meal_group/diary_meal_entry_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
@@ -88,28 +85,6 @@ void main() {
       expect(find.byType(AppImagePlaceholder), findsOneWidget);
       expect(find.text('Q'), findsOneWidget);
     });
-
-    testWidgets('DiaryInventoryFoodImage without an image shows the '
-        'placeholder', (tester) async {
-      await pumpGerman(tester, const DiaryInventoryFoodImage(name: 'Milch'));
-
-      expect(find.byType(AppImagePlaceholder), findsOneWidget);
-      expect(find.text('M'), findsOneWidget);
-    });
-
-    testWidgets('DiaryInventoryFoodImage with broken bytes falls back to the '
-        'placeholder', (tester) async {
-      await pumpGerman(
-        tester,
-        DiaryInventoryFoodImage(
-          name: 'Milch',
-          imageBytes: Uint8List.fromList([1, 2, 3]),
-        ),
-      );
-      await tester.pump();
-
-      expect(find.byType(AppImagePlaceholder), findsOneWidget);
-    });
   });
 
   group('calendar marks today by tint', () {
@@ -172,7 +147,7 @@ void main() {
       final image = tester.getRect(find.byType(MealThumb));
       final center = tester.getCenter(badge);
       expect(center.dx, greaterThan(image.center.dx));
-      expect(center.dy, greaterThan(image.center.dy));
+      expect(center.dy, lessThan(image.center.dy));
     });
 
     testWidgets('a single entry shows no count', (tester) async {

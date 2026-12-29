@@ -1,9 +1,11 @@
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
-import 'package:yamt/features/diary/presentation/widgets/'
-    'diary_inventory_food_picker/diary_inventory_food_image.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
+import 'package:yamt/core/widgets/app_picture_title.dart';
 
 /// A selectable inventory food row.
 class DiaryInventoryFoodTile extends StatelessWidget {
@@ -12,6 +14,8 @@ class DiaryInventoryFoodTile extends StatelessWidget {
     required this.title,
     required this.subtitle,
     required this.onTap,
+    required this.kcal,
+    required this.pictureWidth,
     this.icon,
     this.imageUrl,
     this.imageBytes,
@@ -27,6 +31,12 @@ class DiaryInventoryFoodTile extends StatelessWidget {
 
   /// Selection callback.
   final VoidCallback onTap;
+
+  /// The kcal of the food per 100 g or per portion.
+  final AppKcalComparison kcal;
+
+  /// Width of the picture, one for the whole list.
+  final double pictureWidth;
 
   /// Name of the drawn icon of the food.
   final String? icon;
@@ -51,19 +61,30 @@ class DiaryInventoryFoodTile extends StatelessWidget {
       child: ListTile(
         textColor: muted,
         iconColor: muted,
-        leading: Opacity(
-          opacity: isMuted ? AppGraphit.pendingRowOpacity : 1,
-          child: DiaryInventoryFoodImage(
-            name: title,
-            icon: icon,
-            imageUrl: imageUrl,
-            imageBytes: imageBytes,
+        title: AppPictureTitle(
+          picture: Opacity(
+            opacity: isMuted ? AppGraphit.pendingRowOpacity : 1,
+            child: AppKcalPicture(
+              picture: AppItemPicture(
+                name: title,
+                icon: icon,
+                imageUrl: imageUrl,
+                imageBytes: imageBytes,
+                fillsFrame: true,
+              ),
+              width: pictureWidth,
+              pictureHeight: AppFoodLabel.rowPicture,
+              barHeight: AppFoodLabel.rowKcalBar,
+              radius: AppFoodLabel.rowPictureRadius,
+              kcal: kcal.kcal,
+              reference: kcal.reference,
+            ),
           ),
+          title: Text(title),
+          subtitle: subtitle == null || subtitle!.trim().isEmpty
+              ? null
+              : Text(subtitle!),
         ),
-        title: Text(title),
-        subtitle: subtitle == null || subtitle!.trim().isEmpty
-            ? null
-            : Text(subtitle!),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: onTap,
       ),

@@ -734,13 +734,13 @@ abstract class AppLocalizations {
   /// **'Recent'**
   String get productSearchRecent;
 
-  /// Basis label for the values of a food, shown at the right of the heading or a row.
+  /// What the kcal in the bar at a food picture hold for: 100 g. Read by the screen reader, also shown as a basis label.
   ///
   /// In en, this message translates to:
   /// **'per 100 g'**
   String get commonPer100g;
 
-  /// Basis label for the values of a drink, shown on its row.
+  /// What the kcal in the bar at a food picture hold for: 100 ml. Read by the screen reader, also shown as a basis label.
   ///
   /// In en, this message translates to:
   /// **'per 100 ml'**
@@ -788,7 +788,7 @@ abstract class AppLocalizations {
   /// **'{kcal} kcal'**
   String productSearchKcal(String kcal);
 
-  /// Line above a group of search rows whose values are for a typed amount, e.g. "for 200 g"; {amount} is already formatted.
+  /// What the kcal of a search row hold for when an amount was typed, read by the screen reader, e.g. "for 200 g"; {amount} is already formatted.
   ///
   /// In en, this message translates to:
   /// **'for {amount}'**
@@ -14807,12 +14807,6 @@ abstract class AppLocalizations {
   /// **'not assigned yet'**
   String get kochmodusLineNotAssigned;
 
-  /// Joins two parts with a middle dot: food and weight of a Portion line; portions and estimate summary on the Fertig view.
-  ///
-  /// In en, this message translates to:
-  /// **'{first} · {second}'**
-  String kochmodusJoined(String first, String second);
-
   /// Button next to the estimated-lines hint at the foot of the Portion step; opens the list of estimated lines.
   ///
   /// In en, this message translates to:
@@ -15178,12 +15172,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} is in the stock now.'**
   String kochmodusDoneMealInStock(String name);
-
-  /// Calorie value of a diary entry whose nutrition the AI estimated; kcal is already formatted.
-  ///
-  /// In en, this message translates to:
-  /// **'≈ {kcal} kcal'**
-  String diaryEntryKcalEstimated(String kcal);
 
   /// Label on a diary entry whose nutrition values were estimated by the AI, not measured.
   ///

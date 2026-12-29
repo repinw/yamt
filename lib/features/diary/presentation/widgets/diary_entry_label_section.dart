@@ -54,16 +54,7 @@ EatHead diaryEntryHead({
     imageUrl: recipe == null ? entry.imageUrl : recipe.imageUrl,
     imageBytes: recipe == null ? imageBytes : recipe.imageBytes,
     icon: recipe == null ? icons.shownIcon(entry.name, entry.icon) : null,
-    foods:
-        recipe?.foods ??
-        [
-          for (final food in diaryBundleIngredients(
-            icons,
-            entry,
-            l10n.localeName,
-          ))
-            food.food,
-        ],
+    foods: recipe?.foods ?? diaryBundlePictures(icons, entry),
     heroTag: HeroTags.loggedEntryImage(entry.id),
   );
 }

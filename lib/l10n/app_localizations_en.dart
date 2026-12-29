@@ -9410,11 +9410,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get kochmodusLineNotAssigned => 'not assigned yet';
 
   @override
-  String kochmodusJoined(String first, String second) {
-    return '$first · $second';
-  }
-
-  @override
   String get kochmodusReview => 'View';
 
   @override
@@ -9692,11 +9687,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String kochmodusDoneMealInStock(String name) {
     return '$name is in the stock now.';
-  }
-
-  @override
-  String diaryEntryKcalEstimated(String kcal) {
-    return '≈ $kcal kcal';
   }
 
   @override

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -132,7 +132,7 @@ class DiaryDashboardTile {
   EdgeInsets airAround(String mode) => drawsCard(mode)
       ? const EdgeInsets.only(
           top: AppSpacing.xxxl,
-          bottom: AppSizes.minTapTarget,
+          bottom: AppFoodLabel.rowPiece + AppSpacing.xxs * 2,
         )
       : EdgeInsets.zero;
 

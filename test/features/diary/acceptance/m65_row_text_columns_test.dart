@@ -103,30 +103,6 @@ Rect _amount(WidgetTester tester, Finder row) =>
 Rect _name(WidgetTester tester, Finder row, String name) =>
     nameRect(tester, row, name);
 
-/// The right end of the text column of [row]: of the boxes the name stands in,
-/// the one that reaches farthest right without reaching the [kcal].
-double _columnRight(WidgetTester tester, Finder row, String name, Rect kcal) {
-  final nameText = find.descendant(
-    of: row,
-    matching: find.byWidgetPredicate(
-      (w) => w is RichText && _plain(w.text.toPlainText()) == name,
-    ),
-  );
-  expect(nameText, findsOneWidget, reason: 'the name "$name"');
-  var right = tester.getRect(nameText).right;
-  final rowElement = row.evaluate().single;
-  nameText.evaluate().single.visitAncestorElements((element) {
-    if (element == rowElement) return false;
-    final box = element.renderObject;
-    if (box is RenderBox && box.hasSize) {
-      final edge = box.localToGlobal(Offset(box.size.width, 0)).dx;
-      if (edge <= kcal.left + 0.01 && edge > right) right = edge;
-    }
-    return true;
-  });
-  return right;
-}
-
 void main() {
   setUpAll(loadRealFonts);
 
@@ -143,23 +119,27 @@ void main() {
       final name = planned ? '$_longName geplant' : _longName;
 
       testWidgets('L3: $label, 360 dp, $kind row with a two-line name: the '
-          'amount stands on the line directly under its kcal', (tester) async {
+          'amount stands under the name at the right end, the kcal in the '
+          'bar', (tester) async {
         await _pump(tester, where);
 
         expect(row, findsOneWidget, reason: 'setup: the $kind row');
         final kcal = _kcal(tester, row);
         final amount = _amount(tester, row);
-        // The reference: a row with a one-line name, where the amount stands
-        // under its kcal.
-        final ref =
-            _amount(tester, _eatenRow('e2')).top -
-            _kcal(tester, _eatenRow('e2')).bottom;
+        final piece = pieceRect(tester, row);
+        expect(kcal.right, lessThanOrEqualTo(piece.right));
         expect(
-          amount.top - kcal.bottom,
-          closeTo(ref, 1.5),
-          reason: 'the amount $amount stands under the kcal $kcal',
+          amount.top,
+          greaterThanOrEqualTo(_name(tester, row, name).bottom - 2),
         );
-        expect(amount.right, closeTo(kcal.right, 1.5));
+        expect(amount.right, closeTo(textRight(tester, row), 0.5));
+        if (!planned) {
+          expect(
+            amount.right,
+            closeTo(_amount(tester, _eatenRow('e2')).right, 0.5),
+            reason: 'the amounts end together',
+          );
+        }
       });
 
       testWidgets('L3: $label, 360 dp, $kind row with a two-line name: the '
@@ -201,15 +181,13 @@ void main() {
         }
       });
 
-      testWidgets('M65: $label, 360 dp, $kind row: 12 dp between the text '
-          'column and the kcal', (tester) async {
+      testWidgets('K152: $label, 360 dp, $kind row: 12 dp between the '
+          'picture with its bar and the text', (tester) async {
         await _pump(tester, where);
 
-        final column = _columnRight(tester, row, name, _kcal(tester, row));
         expect(
-          _kcal(tester, row).left - column,
+          _name(tester, row, name).left - pieceRect(tester, row).right,
           closeTo(12, 0.5),
-          reason: 'the text column ends at $column',
         );
       });
     }

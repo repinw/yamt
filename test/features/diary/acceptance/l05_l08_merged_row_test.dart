@@ -17,11 +17,25 @@ DiaryMealEntry _sandwich(int index) => eaten(
   amount: 56,
 );
 
-DiaryMealEntry _turkey() =>
-    eaten('p', 'Putenbrust', protein: 13.3, carbs: 0.6, fat: 1.2, kcal: 120);
+DiaryMealEntry _turkey() => eaten(
+  'p',
+  'Putenbrust',
+  protein: 13.3,
+  carbs: 0.6,
+  fat: 1.2,
+  kcal: 120,
+  amount: 90,
+);
 
-DiaryMealEntry _rice() =>
-    eaten('r', 'Reis, gekocht', protein: 9.8, carbs: 100.4, fat: 0, kcal: 400);
+DiaryMealEntry _rice() => eaten(
+  'r',
+  'Reis, gekocht',
+  protein: 9.8,
+  carbs: 100.4,
+  fat: 0,
+  kcal: 400,
+  amount: 350,
+);
 
 /// Whether the words [run] follow each other somewhere in [tokens].
 int _count(List<Tok> tokens, List<String> run) {
@@ -76,26 +90,7 @@ void main() {
     expect(_count(tokensIn(tester, row), ['168', 'g']), 1);
   });
 
-  testWidgets('L6: no arrow right of kcal on the merged row', (tester) async {
-    await pumpMeals(tester, [
-      meal(
-        MealType.lunch,
-        entries: [_sandwich(1), _sandwich(2), _turkey(), _rice()],
-      ),
-    ]);
-    final row = entryRow('s1').first;
-    final right = kcalRight(tester, row);
-
-    for (final icon in iconsIn(tester, row)) {
-      expect(
-        icon.center.dx,
-        lessThan(right),
-        reason: 'an icon right of kcal in the merged row',
-      );
-    }
-  });
-
-  testWidgets('L6: kcal of merged and single eaten rows end together', (
+  testWidgets('L6: no arrow at the right end of the merged row', (
     tester,
   ) async {
     await pumpMeals(tester, [
@@ -104,12 +99,37 @@ void main() {
         entries: [_sandwich(1), _sandwich(2), _turkey(), _rice()],
       ),
     ]);
-    final merged = kcalRight(tester, entryRow('s1').first);
-    final turkey = kcalRight(tester, entryRow('p'));
-    final rice = kcalRight(tester, entryRow('r'));
+    final row = entryRow('s1').first;
+    final right = textRight(tester, row) - 24;
+
+    for (final icon in iconsIn(tester, row)) {
+      expect(
+        icon.center.dx,
+        lessThan(right),
+        reason: 'an icon at the amount in the merged row',
+      );
+    }
+  });
+
+  testWidgets('L6 (K152): the amounts of merged and single eaten rows end '
+      'together, their kcal in the bars under the pictures', (tester) async {
+    await pumpMeals(tester, [
+      meal(
+        MealType.lunch,
+        entries: [_sandwich(1), _sandwich(2), _turkey(), _rice()],
+      ),
+    ]);
+    final merged = textRight(tester, entryRow('s1').first);
+    final turkey = textRight(tester, entryRow('p'));
+    final rice = textRight(tester, entryRow('r'));
 
     expect(merged, closeTo(turkey, 0.5), reason: 'merged row vs Putenbrust');
     expect(rice, closeTo(turkey, 0.5), reason: 'Reis vs Putenbrust');
+    for (final row in [entryRow('s1').first, entryRow('p'), entryRow('r')]) {
+      final piece = pieceRect(tester, row);
+      expect(kcalRight(tester, row), lessThanOrEqualTo(piece.right));
+      expect(piece.width, pieceRect(tester, entryRow('p')).width);
+    }
   });
 
   testWidgets('L7: a tap opens the single entries, a second tap hides them', (

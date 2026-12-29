@@ -16,6 +16,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_portions.dart';
+import 'package:yamt/features/inventory/presentation/widgets/inventory_kcal_comparison.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Food selected from the diary inventory quick-eat picker.
@@ -209,6 +210,18 @@ class _DiaryInventoryFoodPickerContent extends ConsumerWidget {
       );
     }
 
+    final itemBars = [
+      for (final item in items) inventoryItemKcalComparison(l10n, item),
+    ];
+    final mealBars = [
+      for (final meal in [...meals, ...openMeals])
+        preparedMealKcalComparison(l10n, meal),
+    ];
+    final pictureWidth = kcalComparisonWidth(context, [
+      ...itemBars,
+      ...mealBars,
+    ]);
+
     return ListView.builder(
       itemCount: visibleCount,
       itemBuilder: (context, index) {
@@ -219,6 +232,8 @@ class _DiaryInventoryFoodPickerContent extends ConsumerWidget {
             imageUrl: item.imageUrl,
             icon: inventoryItemIcon(item, icons),
             title: item.name,
+            kcal: itemBars[index],
+            pictureWidth: pictureWidth,
             subtitle: item.brand,
             onTap: () =>
                 Navigator.of(context)
@@ -234,6 +249,8 @@ class _DiaryInventoryFoodPickerContent extends ConsumerWidget {
             icon: icons.shownIcon(meal.name, null),
             imageBytes: _storedMealImageBytes(ref, meal),
             title: meal.name,
+            kcal: mealBars[index - items.length],
+            pictureWidth: pictureWidth,
             // The pot comes first, as in the Vorrat list and on the tap.
             subtitle: meal.isInPot
                 ? l10n.inventoryMealInPot
@@ -251,6 +268,8 @@ class _DiaryInventoryFoodPickerContent extends ConsumerWidget {
           icon: icons.shownIcon(meal.name, null),
           imageBytes: _storedMealImageBytes(ref, meal),
           title: meal.name,
+          kcal: mealBars[index - items.length],
+          pictureWidth: pictureWidth,
           subtitle:
               (meal.isServedInPieces
               ? l10n.preparedMealPiecesRemaining

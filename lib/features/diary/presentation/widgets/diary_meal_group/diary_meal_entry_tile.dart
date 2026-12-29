@@ -1,15 +1,14 @@
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
-import 'package:yamt/features/diary/presentation/models/diary_burn_week_balance/diary_balance_formatters.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_food_row.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_macro_summary.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_portion_formatter.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_thumb.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_picture_width.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// One logged food: image, name, macros, kcal, and amount.
+/// One logged food: picture over its kcal, name, macros, and amount.
 class DiaryMealEntryTile extends StatelessWidget {
   /// Creates a diary entry row.
   const new({
@@ -47,9 +46,6 @@ class DiaryMealEntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final numberFormat = NumberFormat.decimalPattern(
-      Localizations.localeOf(context).toLanguageTag(),
-    );
     final portionText =
         this.portionText ?? formatDiaryMealPortionLabel(context, entry);
 
@@ -57,7 +53,7 @@ class DiaryMealEntryTile extends StatelessWidget {
       key: DiaryMealsSectionKeys.entryTile(entry.id),
       color: Colors.transparent,
       child: DiaryFoodRow(
-        thumb: KeyedSubtree(
+        picture: KeyedSubtree(
           key: DiaryMealsSectionKeys.rowImage(entry.id),
           child: MealThumb(entry: entry, heroEnabled: count == 1),
         ),
@@ -70,18 +66,11 @@ class DiaryMealEntryTile extends StatelessWidget {
                 carbs: entry.totalCarbs,
                 fat: entry.totalFat,
               ),
-        tag: tag,
-        kcalText: entry.nutritionPending
+        kcalOpen: entry.nutritionPending
             ? l10n.diaryPlanNutritionPending
-            : entry.nutritionEstimated
-            ? l10n.diaryEntryKcalEstimated(
-                numberFormat.format(entry.totalKcal.round()),
-              )
-            : formatDiaryKcal(
-                numberFormat,
-                entry.totalKcal,
-                l10n.caloriesUnitKcal,
-              ),
+            : null,
+        tag: tag,
+        kcal: diaryEntryKcal(l10n, entry),
         amount: portionText,
         count: count,
         countLabel: countLabel ?? l10n.diaryMealEntryCount(count),

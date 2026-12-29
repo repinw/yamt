@@ -58,9 +58,9 @@ DiaryMealEntry _plan() => eaten(
   amount: 150,
 );
 
-/// The icons of [row] that stand to the right of its kcal.
-int _arrowsRightOfKcal(WidgetTester tester, Finder row) {
-  final right = kcalRight(tester, row);
+/// The icons of [row] that stand at its right end.
+int _arrowsAtTheEnd(WidgetTester tester, Finder row) {
+  final right = tester.getRect(row).right - 48;
   return iconsIn(tester, row).where((icon) => icon.center.dx >= right).length;
 }
 
@@ -160,18 +160,23 @@ void main() {
     },
   );
 
-  testWidgets('L10: a several-food entry has a badge, no arrow right of kcal, '
-      'kcal in the column, and opens on a tap', (tester) async {
+  testWidgets('L10: a several-food entry has a badge, no arrow at the right, '
+      'its kcal in the bar, and opens on a tap', (tester) async {
     await pumpMeals(tester, [
       meal(MealType.lunch, entries: [_bowlEntry(), _turkey()]),
     ]);
     final row = entryRow('c');
 
     expect(_badges(tester, row, _bowl), isNotEmpty, reason: 'a count badge');
-    expect(_arrowsRightOfKcal(tester, row), 0);
+    expect(_arrowsAtTheEnd(tester, row), 0);
     expect(
       kcalRight(tester, row),
-      closeTo(kcalRight(tester, entryRow('p')), 0.5),
+      lessThanOrEqualTo(pieceRect(tester, row).right),
+      reason: 'the kcal in the bar (K152)',
+    );
+    expect(
+      pieceRect(tester, row).width,
+      pieceRect(tester, entryRow('p')).width,
     );
 
     expect(find.text('Basmatireis'), findsNothing);
@@ -282,8 +287,8 @@ void main() {
       1,
       reason: 'several-food entry',
     );
-    expect(_arrowsRightOfKcal(tester, entryRow('s1').first), 0);
-    expect(_arrowsRightOfKcal(tester, entryRow('c')), 0);
+    expect(_arrowsAtTheEnd(tester, entryRow('s1').first), 0);
+    expect(_arrowsAtTheEnd(tester, entryRow('c')), 0);
   });
 
   testWidgets('L11: single entries and planned single entries have no arrow', (

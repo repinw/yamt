@@ -1,25 +1,29 @@
 import 'dart:math';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
-import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_food_row_text.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_macro_summary.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_picture_width.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 
-/// Layout of one diary food row: image, name over macros, and kcal over
-/// amount lines. Used by logged entries and by the foods of a combined one.
+/// Layout of one diary food row: the picture over the kcal of its amount, and
+/// the name over the macros with the amount at the right end. Used by logged
+/// entries and by the foods of a combined one.
 class DiaryFoodRow extends StatelessWidget {
   /// Creates the row.
   const new({
-    required this.thumb,
+    required this.picture,
     required this.name,
-    required this.kcalText,
+    required this.kcal,
     required this.onTap,
     this.macros,
+    this.kcalOpen,
     this.tag,
     this.amount,
     this.count = 1,
@@ -28,14 +32,15 @@ class DiaryFoodRow extends StatelessWidget {
     super.key,
   });
 
-  /// Image at the start.
-  final Widget thumb;
+  /// Picture of the food; it fills the frame it gets.
+  final Widget picture;
 
   /// Food name.
   final String name;
 
-  /// Calories text, such as "190 kcal".
-  final String kcalText;
+  /// The kcal of the amount, such as "190 kcal"; null while unknown, and the
+  /// row has no bar.
+  final String? kcal;
 
   /// Called when the row is tapped.
   final VoidCallback onTap;
@@ -43,15 +48,17 @@ class DiaryFoodRow extends StatelessWidget {
   /// Macros under the name.
   final DiaryMacroSummary? macros;
 
-  /// Shown under the macros, or under the name when there are none, for
-  /// example the Meal Prep tag of a plan.
+  /// Says that the values are still to come; stands in place of the macros.
+  final String? kcalOpen;
+
+  /// Shown under the macros or the name, such as the Meal Prep tag.
   final Widget? tag;
 
-  /// Small text under the kcal, such as the amount.
+  /// The amount at the right end.
   final String? amount;
 
   /// How many entries or foods the row stands for; above one, the count
-  /// shows as a badge on the image.
+  /// shows as a badge on the picture.
   final int count;
 
   /// What the count badge reads aloud; needed when [count] is above one.
@@ -64,14 +71,27 @@ class DiaryFoodRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final expanded = this.expanded;
     final nameStyle = theme.textTheme.titleSmall?.copyWith(
-      color: colors.onSurface,
+      color: theme.colorScheme.onSurface,
     );
-    final nameWidth =
-        measureTextWidth(context, name, nameStyle) +
-        (expanded == null ? 0 : _Name.arrowSpace);
+    final pieceWidth = DiaryPictureWidth.of(context, kcal);
+    final piece = AppKcalPicture(
+      picture: picture,
+      kcal: kcal,
+      width: pieceWidth,
+      pictureHeight: AppFoodLabel.rowPicture,
+      barHeight: AppFoodLabel.rowKcalBar,
+      radius: AppFoodLabel.rowPictureRadius,
+    );
+
+    final macros = this.macros;
+    final values = macros == null && kcalOpen == null && amount == null
+        ? null
+        : DiaryFoodRowValues(
+            macros: macros,
+            kcalOpen: kcalOpen,
+            amount: amount,
+          );
 
     return AppInkWell(
       onTap: onTap,
@@ -80,28 +100,46 @@ class DiaryFoodRow extends StatelessWidget {
         constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-          child: Row(
-            children: [
-              if (count > 1)
-                _CountBadge(count: count, label: countLabel!, child: thumb)
-              else
-                thumb,
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: DiaryFoodRowText(
-                  details: _Name(
-                    name: name,
-                    style: nameStyle,
-                    expanded: expanded,
+          child: LayoutBuilder(
+            builder: (context, box) {
+              // Macros never shrink (L3): without room beside the picture they
+              // take the whole width under it.
+              final isUnder =
+                  macros != null &&
+                  macros.naturalWidth(context) >
+                      box.maxWidth - pieceWidth - AppSpacing.md;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      if (count > 1)
+                        _CountBadge(
+                          count: count,
+                          label: countLabel!,
+                          child: piece,
+                        )
+                      else
+                        piece,
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: DiaryFoodRowText(
+                          details: _Name(
+                            name: name,
+                            style: nameStyle,
+                            expanded: expanded,
+                          ),
+                          values: isUnder ? null : values,
+                          tag: isUnder ? null : tag,
+                        ),
+                      ),
+                    ],
                   ),
-                  nameWidth: nameWidth,
-                  macros: macros,
-                  tag: tag,
-                  kcalText: kcalText,
-                  amount: amount,
-                ),
-              ),
-            ],
+                  if (isUnder) ...[?values, ?tag],
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -202,7 +240,8 @@ class _Name extends StatelessWidget {
   }
 }
 
-/// Shows how many entries or foods a row stands for, on the food image.
+/// Shows how many entries or foods a row stands for, on the picture and never
+/// on its kcal.
 class _CountBadge extends StatelessWidget {
   const new({required this.count, required this.label, required this.child});
 
@@ -223,7 +262,7 @@ class _CountBadge extends StatelessWidget {
           child,
           Positioned(
             right: -AppSpacing.xxs,
-            bottom: -AppSpacing.xxs,
+            top: -AppSpacing.xxs,
             child: ExcludeSemantics(
               child: DecoratedBox(
                 key: DiaryMealsSectionKeys.entryCountBadge,

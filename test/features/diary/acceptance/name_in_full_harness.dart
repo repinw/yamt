@@ -26,9 +26,8 @@ Future<void> pumpPhone(
       supportedLocales: AppLocalizations.supportedLocales,
       theme: AppTheme.light(),
       builder: (context, app) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(textScaler: TextScaler.linear(scale)),
+        data: MediaQuery.of(context)
+            .copyWith(textScaler: TextScaler.linear(scale)),
         child: app!,
       ),
       home: Scaffold(body: SingleChildScrollView(child: child)),
