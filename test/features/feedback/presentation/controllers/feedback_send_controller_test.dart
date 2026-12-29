@@ -141,6 +141,18 @@ void main() {
       expect(storage.files, hasLength(1));
     });
 
+    test('back to one that arrived, after its successor failed', () async {
+      await sendUnnoticed('alt', open);
+      // The server answers that it has "alt"; then the line breaks.
+      firestore.afterCommit = () => storage.uploadError = StateError('gone');
+      expect(await send('neu', blackedOut), isFalse);
+      storage.uploadError = null;
+
+      expect(await send('alt', open), isTrue);
+      expect((await firestore.collection('feedback').get()).docs, hasLength(1));
+      expect(storage.files, hasLength(1));
+    });
+
     test('only a blacked out picture is a change too', () async {
       await sendUnnoticed('alt', open);
       expect(await send('alt', blackedOut), isTrue);
