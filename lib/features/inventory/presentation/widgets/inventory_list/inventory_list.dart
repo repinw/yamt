@@ -7,6 +7,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_list_view_controller.dart';
@@ -37,6 +38,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 class InventoryList extends ConsumerStatefulWidget {
   /// Creates the list.
   const new({
+    required this.onOpenItem,
     required this.onOpenMeal,
     required this.isSelectionMode,
     required this.selectedItemIds,
@@ -47,6 +49,10 @@ class InventoryList extends ConsumerStatefulWidget {
     this.topChromeActions = const <Widget>[],
     this.header,
   });
+
+  /// Opens the item hub of a food. The list may be gone when the hub closes,
+  /// so the page opens it.
+  final ValueChanged<InventoryItem> onOpenItem;
 
   /// Opens the detail page of a prepared meal.
   final ValueChanged<PreparedMeal> onOpenMeal;
@@ -190,6 +196,7 @@ class _InventoryListState extends ConsumerState<InventoryList> {
           onItemLongPress: widget.onItemLongPress,
           onSelectionToggle: widget.onSelectionToggle,
         ),
+        onOpenItem: widget.onOpenItem,
       );
     }
     if (content.entries.isEmpty) {
@@ -200,6 +207,7 @@ class _InventoryListState extends ConsumerState<InventoryList> {
       viewMode: view.preferences.viewMode,
       isSelectionMode: widget.isSelectionMode,
       selectedItemIds: widget.selectedItemIds,
+      onOpenItem: widget.onOpenItem,
       onOpenMeal: widget.onOpenMeal,
       onItemLongPress: widget.onItemLongPress,
       onSelectionToggle: widget.onSelectionToggle,
