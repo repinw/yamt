@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/router/hero_sheet_page.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/router/fade_sheet_page.dart';
 
 const _sourceKey = Key('source');
-const _targetKey = Key('target');
 const _sheetKey = Key('sheet');
 
 Widget _app() {
@@ -18,29 +18,21 @@ Widget _app() {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => context.push('/sheet'),
-              child: const Hero(
-                tag: 'image',
-                child: SizedBox.square(key: _sourceKey, dimension: 40),
-              ),
+              child: const SizedBox.square(key: _sourceKey, dimension: 40),
             ),
           ),
         ),
       ),
       GoRoute(
         path: '/sheet',
-        pageBuilder: (context, state) => const HeroSheetPage<void>(
+        pageBuilder: (context, state) => const FadeSheetPage<void>(
           child: Align(
             alignment: Alignment.bottomCenter,
             child: SizedBox(
               key: _sheetKey,
               height: 300,
               width: double.infinity,
-              child: Material(
-                child: Hero(
-                  tag: 'image',
-                  child: SizedBox(key: _targetKey, height: 200),
-                ),
-              ),
+              child: Material(),
             ),
           ),
         ),
@@ -51,21 +43,19 @@ Widget _app() {
 }
 
 void main() {
-  testWidgets('flies the hero from the page into the sheet', (tester) async {
+  testWidgets('the sheet fades in in its place, with the shared duration', (
+    tester,
+  ) async {
     await tester.pumpWidget(_app());
-    final start = tester.getRect(find.byKey(_sourceKey));
 
     await tester.tap(find.byKey(_sourceKey));
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 150));
-    final midFlight = tester.getRect(find.byKey(_targetKey));
-    await tester.pumpAndSettle();
-    final end = tester.getRect(find.byKey(_targetKey));
-
-    expect(midFlight, isNot(start));
-    expect(midFlight, isNot(end));
-    expect(midFlight.top, greaterThan(start.top));
-    expect(midFlight.top, lessThan(end.top));
+    await tester.pump(AppDurations.move ~/ 2);
+    final onTheWay = tester.getRect(find.byKey(_sheetKey));
+    await tester.pump(AppDurations.move ~/ 2);
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(tester.getRect(find.byKey(_sheetKey)), onTheWay);
   });
 
   testWidgets('keeps the page below visible', (tester) async {

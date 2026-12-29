@@ -12,7 +12,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
-import 'package:yamt/core/router/hero_sheet_page.dart';
+import 'package:yamt/core/router/fade_sheet_page.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/data/calorie_settings_repository.dart';
@@ -110,7 +110,7 @@ Future<void> openDetailsPage(
       GoRoute(path: '/', builder: (_, _) => const _OpenDetails()),
       GoRoute(
         path: AppRoutes.homeCaloriesEntryDetails,
-        pageBuilder: (context, state) => HeroSheetPage<void>(
+        pageBuilder: (context, state) => FadeSheetPage<void>(
           key: state.pageKey,
           child: DiaryEntryDetailsPage(
             entryId: state.pathParameters['entryId']!,

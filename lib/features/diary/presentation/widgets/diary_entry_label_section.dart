@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/hero_tags.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/provider/item_icons.dart';
@@ -20,9 +19,6 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// picture as it is now ([eatRecipePicture]). An eaten entry keeps the picture
 /// it was saved with; without one it shows the recipe picture too, as do
 /// portions of the meal of a recipe's last cooking.
-///
-/// The picture is the landing spot of the image that flies in from the diary
-/// row.
 EatHead diaryEntryHead({
   required BuildContext context,
   required WidgetRef ref,
@@ -55,7 +51,6 @@ EatHead diaryEntryHead({
     imageBytes: recipe == null ? imageBytes : recipe.imageBytes,
     icon: recipe == null ? icons.shownIcon(entry.name, entry.icon) : null,
     foods: recipe?.foods ?? diaryBundlePictures(icons, entry),
-    heroTag: HeroTags.loggedEntryImage(entry.id),
   );
 }
 

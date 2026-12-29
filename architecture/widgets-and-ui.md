@@ -91,7 +91,7 @@ counted line fails too.
   equally smooth across the app). The snack bar and the entry details page do;
   older places follow in #1021.
 - No `Hero`: a picture stays in its place while a page opens or closes (user,
-  2026-12-29).
+  2026-12-29). The page of a food or meal opens with `FadePageRoute`.
 - NEVER add a `TextOverflow.ellipsis`. Names show in full and wrap; a number
   with its unit or a date stays whole (user, 2026-12-17, "A: ganz zeigen").
   The counts in the baseline only go down. A count goes up only with the

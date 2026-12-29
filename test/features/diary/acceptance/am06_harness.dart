@@ -19,7 +19,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/router/hero_sheet_page.dart';
+import 'package:yamt/core/router/fade_sheet_page.dart';
 import 'package:yamt/features/calories/data/calorie_settings_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/diary_entry_details_page.dart';
@@ -213,7 +213,7 @@ Future<GoRouter> openDetailsOf(
       ),
       GoRoute(
         path: AppRoutes.homeCaloriesEntryDetails,
-        pageBuilder: (context, state) => HeroSheetPage<void>(
+        pageBuilder: (context, state) => FadeSheetPage<void>(
           key: state.pageKey,
           child: DiaryEntryDetailsPage(
             entryId: state.pathParameters['entryId']!,

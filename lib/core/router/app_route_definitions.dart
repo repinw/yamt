@@ -2,7 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/constants/app_routes.dart';
-import 'package:yamt/core/router/hero_sheet_page.dart';
+import 'package:yamt/core/router/fade_sheet_page.dart';
 import 'package:yamt/core/router/home_shell_routes.dart';
 import 'package:yamt/core/router/progress_routes.dart';
 import 'package:yamt/core/router/route_page_helpers.dart';
@@ -124,7 +124,7 @@ List<RouteBase> buildAppRoutes(Ref ref) {
     ...buildSettingsRoutes(),
     GoRoute(
       path: AppRoutes.homeCaloriesEntryDetails,
-      pageBuilder: (context, state) => HeroSheetPage<void>(
+      pageBuilder: (context, state) => FadeSheetPage<void>(
         key: state.pageKey,
         child: DiaryEntryDetailsPage(
           entryId: state.pathParameters['entryId'] ?? '',

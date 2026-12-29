@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/hero_tags.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/provider/item_icons.dart';
@@ -35,18 +34,12 @@ class InventoryEntryPicture extends ConsumerWidget {
       itemIconsProvider.select((known) => known.choiceFor(entry.name)),
     );
     return switch (entry) {
-      InventoryFoodEntry(:final item) => Hero(
-        tag: HeroTags.stockItemImage(item.id),
-        child: _orCutlery(
-          name: item.name,
-          imageUrl: item.imageUrl,
-          icon: choice ?? icon ?? item.icon?.name,
-        ),
+      InventoryFoodEntry(:final item) => _orCutlery(
+        name: item.name,
+        imageUrl: item.imageUrl,
+        icon: choice ?? icon ?? item.icon?.name,
       ),
-      InventoryMealEntry(:final meal) => Hero(
-        tag: HeroTags.preparedMealImage(meal.id),
-        child: _meal(ref, meal, choice ?? icon),
-      ),
+      InventoryMealEntry(:final meal) => _meal(ref, meal, choice ?? icon),
     };
   }
 

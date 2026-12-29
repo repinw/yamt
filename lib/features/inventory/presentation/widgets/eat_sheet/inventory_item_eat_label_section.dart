@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/constants/hero_tags.dart';
 import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -59,7 +58,6 @@ EatHead inventoryItemEatHead(
     icon: ref.watch(
       itemIconsProvider.select((known) => inventoryItemIcon(item, known)),
     ),
-    heroTag: HeroTags.stockItemImage(item.id),
     canChangeIcon: canChangeIcon,
   );
 }

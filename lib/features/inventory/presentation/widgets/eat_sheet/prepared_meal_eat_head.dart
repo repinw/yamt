@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:yamt/core/constants/hero_tags.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/provider/item_icons.dart';
@@ -47,6 +46,5 @@ EatHead preparedMealEatHead(
           for (final component in meal.components)
             eatMealFoodPicture(icons, component),
         ],
-    heroTag: HeroTags.preparedMealImage(meal.id),
   );
 }

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/router/fade_page_route.dart';
 import 'package:yamt/features/inventory/application/inventory_serving_suggestion_service.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
@@ -123,5 +124,4 @@ Future<InventoryPreparedMealEatRequest?> showPreparedMealEatSheet(
   );
 }
 
-Route<T> _sheetRoute<T>(Widget body) =>
-    MaterialPageRoute<T>(fullscreenDialog: true, builder: (_) => body);
+Route<T> _sheetRoute<T>(Widget body) => FadePageRoute<T>(builder: (_) => body);

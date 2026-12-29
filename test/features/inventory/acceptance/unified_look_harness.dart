@@ -17,6 +17,7 @@ import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/prepared_meal_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_items_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_page.dart';
@@ -72,6 +73,7 @@ const statusBarHeight = 28.0;
 Future<void> pumpVorratPage(
   WidgetTester tester, {
   required List<InventoryItem> items,
+  List<PreparedMeal> meals = const [],
   ThemeData? theme,
   FakeInventoryItemRepository? repository,
   List<Override> extraOverrides = const [],
@@ -111,7 +113,7 @@ Future<void> pumpVorratPage(
       shoppingListRepositoryProvider.overrideWithValue(shopping),
       shoppingShelfChoiceRepositoryProvider.overrideWithValue(shelves),
       preparedMealRepositoryProvider.overrideWithValue(
-        FakePreparedMealRepository(),
+        FakePreparedMealRepository(meals: meals),
       ),
       appPreferencesProvider.overrideWithValue(MemoryAppPreferences()),
       clockProvider.overrideWithValue(() => acceptanceNow),

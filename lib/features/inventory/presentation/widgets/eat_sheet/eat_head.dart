@@ -24,7 +24,6 @@ class EatHead {
     this.imageBytes,
     this.icon,
     this.foods = const <EatFoodPicture>[],
-    this.heroTag,
     this.canChangeIcon = false,
   });
 
@@ -55,9 +54,6 @@ class EatHead {
 
   /// The foods of a meal, whose pictures show together without an own photo.
   final List<EatFoodPicture> foods;
-
-  /// Hero tag of the picture, so an image from the page below flies into it.
-  final Object? heroTag;
 
   /// Whether a tap on a picture without a photo opens "Icon ändern".
   final bool canChangeIcon;

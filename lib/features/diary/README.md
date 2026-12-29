@@ -31,8 +31,7 @@ diary-facing Burn Week and weekly check-in composition.
   line of every entry row (logged, planned, sub row) is F, K and E in fixed
   columns with whole grams; its text size does not grow above scale 1. The tiles'
   stable keys live in `diary_meals_section_keys.dart`
-  (`DiaryMealsSectionKeys`). Rows that open one entry tag their image with
-  `HeroTags.loggedEntryImage`, so it flies into the entry details page.
+  (`DiaryMealsSectionKeys`).
   An entry with `nutritionEstimated` (a plan counted from a recipe's AI
   estimate) shows "≈ … kcal"; a group is estimated when any entry is. A
   recipe plan shows the recipe's picture and values, with "Geschätzt, noch
