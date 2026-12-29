@@ -142,6 +142,7 @@ Sources:
   „Abbrechen“; X, scrim and back: nothing happens. The „Rückgängig“
   snackbar stays where it exists today; the snackbar itself does not
   change.
+  Changed 2026-12-28 (User, #1021): its look and place follow core/widgets SB1 to SB8; its time and undo stay as they were.
 - **Decision Eingabe** (user, 2026-12-17, „Ja, mit dazu“): X/Zurück in an
   editor with typed, unsaved input also asks first, with the same sheet.
 - **Decision Dialog** (user, 2026-12-19; see the shared rule in the diary

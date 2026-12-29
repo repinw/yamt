@@ -1267,6 +1267,139 @@ nothing, so nothing is read twice.
 | a piece without a kcal text                    | nothing             |
 Phone only: no.
 
+## Snackbar unten (#1021)
+
+The app's snack bar (`showAppSnackBar`) moves from the top of the screen to
+the bottom. Mock: https://claude.ai/artifact/91Ars4NfF4geGScmhdk6mm, boards
+`WahlGriff`, `WahlUebersicht`, `WahlDunkel`, `WahlHell`.
+
+Sources and their short names:
+
+- **User 2026-12-09** (comment in #1021): a floating card above the bottom
+  bar with a round picture and a coloured ring, "<Name> eingetragen", below it
+  "<Menge> · gerade eben", at the right a coloured button "Rückgängig"; for
+  the whole app.
+- **User 2026-12-28**: "A gefällt mir", with the frame for the menu from D
+  ("nur ein rahmen mit schatten für das menü"); "wenn snackbar und menü
+  zeitgleich zu sehen sind dann schmiegt sich die snackbar leicht ans menü
+  ran"; "der schatten verschwindet an der stelle wie snackbar sitzt"; "Mit
+  Griff"; "Go, bau die Snackbar".
+- **Session 2026-12-28**: a gap settled by the building session; the user may
+  object.
+
+This replaces the user decision of 2026-10-07 (#557, snack bars at the top).
+Its reason still holds: a snack bar never covers a button at the bottom (SB2).
+"The card" means the snack bar on screen.
+
+### SB1 – The card nestles against the menu
+Source: User 2026-12-28; mock `WahlUebersicht`.
+Given: I am in a tab with the bottom menu.
+When: a snack bar comes.
+Then: the card sits directly on the top edge of the menu's frame (home K24),
+narrower than the frame, in the same colour and without a gap, so both look
+like one surface. The shadow runs around the outside of both; none lies
+between them or on the menu.
+And: the card rises from behind the frame and goes back behind it. It never
+moves over the menu.
+Phone only: whether the edge between card and frame is invisible.
+
+### SB2 – The card never covers what stands at the bottom
+Source: #557 (the reason for the top); mock boards "Seite ohne Leiste" and
+"Offene Tastatur"; Session 2026-12-28 for the sheet, the fixed bars and the
+side menu.
+| What is at the bottom                                            | Where the card is                              |
+| ---------------------------------------------------------------- | ---------------------------------------------- |
+| the menu                                                         | on its frame (SB1)                             |
+| a fixed button or bar of a page, e.g. "Weiter", "Hinzufügen" on the meal page | floating above it, with a small gap |
+| the open keyboard                                                | floating above it, with a small gap            |
+| an open bottom sheet                                             | floating above the sheet, below the status bar |
+| nothing                                                          | floating above the system navigation           |
+Then: the button, the bar, the keyboard and the sheet stay visible and can be
+tapped while the card shows.
+And: under an open dialog the card stays where it was.
+And: in landscape the card stays clear of the notch and of the system
+navigation at the side.
+Exception (Session 2026-12-28): the tray of the shopping list is a list, not a
+button. The card floats over the tray's lowest tiles and leaves its input
+free; with the keyboard open it stands above the tray.
+And: A floating card has round corners on all sides
+and its own shadow.
+And: when the bottom changes while the card shows (the page closes, the
+keyboard opens), the card moves to its new place.
+And (Session 2026-12-28): when I open the side menu or the actions of the lime
+button, the card goes away.
+Must not: the card over "Hinzufügen", "Weiter", "Speichern" or a sheet's
+button.
+
+### SB3 – What the card shows
+Source: User 2026-12-09; mock `WahlDunkel`.
+| Message                      | Left, in a round frame with a ring | Text                              | Right        |
+| ---------------------------- | ---------------------------------- | --------------------------------- | ------------ |
+| one food or meal, e.g. eaten | its picture, icon or initial       | the text, below it the amount line | its button  |
+| another success              | a check mark                       | the text                          | its button, if any |
+| a notice                     | an "i", ring in grey               | the text                          | its button, if any |
+| an error                     | a "!", ring in the error colour    | the text                          | its button, if any |
+And: a long name shows in full over as many lines as it needs, never with
+"…".
+
+### SB4 – A logged food is named with its amount
+Source: User 2026-12-09 ("<Name> eingetragen", "<Menge> · gerade eben");
+Session 2026-12-28 for the kcal rows and the last two rows.
+| What I log                                   | First line                            | Second line                    |
+| -------------------------------------------- | ------------------------------------- | ------------------------------ |
+| "Banane" 120 g                               | "Banane eingetragen"                  | "120 g · gerade eben"          |
+| "Milch" 250 ml                               | "Milch eingetragen"                   | "250 ml · gerade eben"         |
+| "Curry", 1 of 4 portions of a cooked meal    | "Curry eingetragen"                   | "1 von 4 Portionen · gerade eben", the amount written as in the diary row |
+| quick entry "Kuchen" 350 kcal, no amount     | "Kuchen eingetragen"                  | "350 kcal · gerade eben"       |
+| several foods as one entry, 640 kcal         | "<name of the entry> eingetragen"     | "640 kcal · gerade eben"       |
+| a plan ticked off, eaten from the Vorrat     | "<Name> eingetragen"                  | its amount as above            |
+| "Nochmal essen"                              | "<Name> eingetragen"                  | its amount as above            |
+| a plan whose food is no longer in the Vorrat | "Eingetragen – nicht mehr im Vorrat", as today | its amount as above   |
+| a recipe plan that takes nothing from the Vorrat | "Eingetragen – Vorrat nicht abgezogen", as today | its amount as above   |
+| "Nochmal essen", the Vorrat did not suffice  | the longer text as today              | its amount as above            |
+In English: "Banane logged", "120 g · just now".
+And: a food sorted out (inventory K71 to K73) and a deleted entry keep their
+text and get their picture, no amount line.
+And: "Rückgängig" does what it does today.
+
+### SB5 – The handle, the swipe, the time
+Source: User 2026-12-28 ("Mit Griff"); mock `WahlGriff`.
+Then: a small handle stands at the top edge of the card, centred.
+| What happens                                   | Expected                                              |
+| ---------------------------------------------- | ----------------------------------------------------- |
+| I swipe the card down                          | it goes away, nothing is undone                       |
+| 4 seconds pass                                 | it goes away, also with a button                      |
+| a second message comes                         | it takes the place of the first at once               |
+| a screen reader is on and the card has a button | it stays until I use or close it (as today)          |
+
+### SB6 – Large text
+Source: mock board "Große Schrift (160 %)".
+| System font | "Rückgängig"                              |
+| ----------- | ----------------------------------------- |
+| 1.0         | right of the text                         |
+| 1.3         | right of the text                         |
+| 1.6, 2.0    | below the text, over the width of the card |
+Then: text and button are whole at every size.
+
+### SB8 – Menu, main button and keyboard stay free
+Source: #557 (user, 2026-10-07: at the bottom the snack bar was in the way of
+the thumb, the navigation and the buttons), kept with User 2026-12-28.
+Given: a card with "Rückgängig" shows, also after something was deleted.
+| I want to                                | While the card shows                    |
+| ---------------------------------------- | --------------------------------------- |
+| change the tab or tap the lime button    | both are whole and work                 |
+| tap the main button of a page            | it is whole and works                   |
+| type                                     | the whole keyboard is free              |
+| tap the page beside or above the card    | the page takes the tap                  |
+Must not: I have to wait for the card or close it first.
+
+### SB7 – Errors in a sheet stay in the sheet
+Source: rule inline (S8), unchanged.
+Then: an action that fails inside an open sheet shows its error there, not
+as a card.
+Phone only: an entry whose saving fails in a sheet shows its error in the
+sheet; S8 has the tests of the rule.
+
 ## Von der Session entschieden
 
 Small gaps settled while writing (2026-12-10). The user may object to each.

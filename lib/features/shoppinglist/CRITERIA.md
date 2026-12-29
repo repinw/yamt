@@ -875,7 +875,9 @@ away saved data, the app asks with the choice sheet of #1040
 (`lib/core/widgets/CRITERIA.md` C1–C5): the question as title, one red row
 named after the deed with one sentence of what happens, no „Abbrechen“;
 X, scrim and back: nothing happens. The „Rückgängig“ snackbar stays where it
-is today, unchanged. **Decision Dialog** (user, 2026-12-19; see the
+is today, unchanged.
+Changed 2026-12-28 (User, #1021): its look and place follow core/widgets SB1 to SB8; its time and undo stay as they were.
+**Decision Dialog** (user, 2026-12-19; see the
 shared rule in the diary file): since 2026-12-19 the question is the
 confirm dialog (`lib/core/widgets/CRITERIA.md` C6–C11), a dialog in the
 middle with the deed button on the left (grey, red text) and the safe

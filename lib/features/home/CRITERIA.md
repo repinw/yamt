@@ -151,7 +151,7 @@ at system font 1.3 and 2.0.
 "The bar" means the capsule and the lime button together (K2); its top edge is
 the higher of the two. "System font" is the phone's text size setting.
 
-Not in this section: where snackbars appear (a separate phone test finding);
+Not in this section: where snackbars appear (core/widgets SB1, SB2 and SB8);
 the diary behavior when a meal is expanded and scrolled (diary #1015); the
 shopping list page (its own page with its own footer, not under the bar).
 
@@ -193,18 +193,28 @@ Then: the banner, hint or error message stands fully above the bar; its text and
 Must not: a banner or error message half behind the bar.
 
 ### K20 – Nothing shows through or beside the bar
+Changed 2026-12-28 (User, #1021: "nur ein rahmen mit schatten für das menü"): the solid ground is the menu's frame (K24), not the page background.
 Source: phone test finding 2026-12-12 (Tagebuch: a cut "1", "411", "g" visible next to "Essen"); proposal 2026-12-16, user may object (solid background below the bar's top edge).
 Given: I am in any of the four tabs and scroll so that content passes under the bar (not at the end).
 When: I look at the bar and the space around it.
-Then: content may pass under the bar while I scroll; that is intended. From the bottom of the screen up to the top edge of the bar, the page background is solid: no text, number, picture or line of the content shows beside the capsule, between the capsule and the lime button, right of the lime button, or below them.
+Then: content may pass under the bar while I scroll; that is intended. From the bottom of the screen up to the top edge of the bar, the frame is solid: no text, number, picture or line of the content shows beside the capsule, between the capsule and the lime button, right of the lime button, or below them.
 Must not: parts of the content (e.g. "1", "411", "g") peeking out next to "Essen" or next to the capsule.
 
 ### K21 – Above the bar the page fades softly
+Retired 2026-12-28: the frame with its shadow (K24) replaces the fade (User, #1021).
 Source: proposal 2026-12-16, user may object.
 Given: content passes under the bar while I scroll.
 When: I look just above the top edge of the bar.
 Then: the content fades softly into the page background there instead of ending at a hard line.
 Phone only: whether the fade looks calm and does not hide content I want to read while scrolling.
+
+### K24 – The menu sits in a frame with a shadow
+Source: User 2026-12-28 ("nur ein rahmen mit schatten für das menü"); mock https://claude.ai/artifact/91Ars4NfF4geGScmhdk6mm, board `WahlUebersicht`.
+Given: I am in any tab, with or without a snack bar.
+When: I look at the bottom of the screen.
+Then: the capsule and the lime button stand on a solid frame from the left to the right edge of the screen and down to its bottom, with round corners at the top and a soft shadow above it. The page ends at this frame.
+And: it is the same in light and dark; a snack bar sits on it (core/widgets SB1).
+Phone only: how soft the shadow looks.
 
 ## Menü „Hinzufügen" wie „Essen" (Handytest-Funde, 2026-12-25)
 
