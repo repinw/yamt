@@ -264,17 +264,13 @@
   "@productSearchRecent": {
     "description": "Heading of the recently picked foods on the empty product search page."
   },
-  "productSearchPer100g": "per 100 g",
-  "@productSearchPer100g": {
+  "commonPer100g": "per 100 g",
+  "@commonPer100g": {
     "description": "Basis label for the values of a food, shown at the right of the heading or a row."
   },
-  "productSearchPer100ml": "per 100 ml",
-  "@productSearchPer100ml": {
+  "commonPer100ml": "per 100 ml",
+  "@commonPer100ml": {
     "description": "Basis label for the values of a drink, shown on its row."
-  },
-  "productSearchPer100gMl": "per 100 g/ml",
-  "@productSearchPer100gMl": {
-    "description": "Heading above the recent foods and the brand foods in the search; the basis of the values per row."
   },
   "productSearchBrandHeading": "Specific brand",
   "@productSearchBrandHeading": {
@@ -801,26 +797,6 @@
     }
   },
   "inventoryRowLow": "almost empty",
-  "inventoryRowInfo": "{first} · {second}",
-  "@inventoryRowInfo": {
-    "description": "The brand ({first}) and the kcal ({second}) in a Vorrat row; the code splits the sentence at {first}, so {first} must come first.",
-    "placeholders": {
-      "first": {
-        "type": "String"
-      },
-      "second": {
-        "type": "String"
-      }
-    }
-  },
-  "inventoryRowKcalPer100": "{kcal} kcal/100 g",
-  "@inventoryRowKcalPer100": {
-    "placeholders": {
-      "kcal": {
-        "type": "String"
-      }
-    }
-  },
   "inventoryRowMealFromRecipe": "From recipe · {left} of {total} portions",
   "@inventoryRowMealFromRecipe": {
     "placeholders": {
@@ -3956,6 +3932,18 @@
   },
   "commonUndoFailed": "Could not undo.",
   "commonNotImplementedYet": "Not implemented yet",
+  "commonPerPortion": "per serving",
+  "@commonPerPortion": {
+    "description": "What the kcal in the bar at a food picture hold for: one portion of a meal or recipe."
+  },
+  "commonPerPiece": "per piece",
+  "@commonPerPiece": {
+    "description": "What the kcal in the bar at a food picture hold for: one piece of a meal kept in pieces."
+  },
+  "commonApproximately": "about",
+  "@commonApproximately": {
+    "description": "What a screen reader says in place of the sign '≈' before an estimated value."
+  },
   "commonKcalValue": "{kcal} kcal",
   "@commonKcalValue": {
     "description": "An energy value with its unit, in the locale's number format (macro line, calorie goal chips).",
@@ -4426,7 +4414,6 @@
       }
     }
   },
-  "receiptReviewNutritionEnergy": "Energy",
   "receiptReviewNutritionFat": "Fat",
   "receiptReviewNutritionCarbs": "Carbs",
   "receiptReviewNutritionProtein": "Protein",
@@ -5160,6 +5147,15 @@
     "description": "Fortschritt bar button that opens the weigh-in and photo actions."
   },
   "cookbookFreeCookingAction": "Cook freely",
+  "recipeIngredientsPortions": "{count, plural, =1{for 1 serving} other{for {count} servings}}",
+  "@recipeIngredientsPortions": {
+    "description": "Beside the heading of the ingredients of a recipe: the portions their amounts and values are for",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "cookingIngredientsTitle": "Ingredients",
   "cookingAmountWithUnit": "{amount} {unit}",
   "@cookingAmountWithUnit": {
@@ -7505,10 +7501,6 @@
   "@recipeFoodGuessWorking": {
     "description": "Shown under the button that lets the app pick typical values for a recipe line, while the lookup runs. The values come from a list of plain foods or, for foods not in it, from the AI."
   },
-  "recipeLineNutritionTitle": "Nutrition per ingredient",
-  "@recipeLineNutritionTitle": {
-    "description": "Title of the folded row under the ingredients of a recipe that opens a table with kcal, protein, carbohydrates and fat of each ingredient."
-  },
   "aiChefIdeaFailed": "We couldn't put a recipe together just now.",
   "@aiChefIdeaFailed": {
     "description": "Shown in the recipe idea sheet when no recipe idea came back, above the button to try again."
@@ -9481,8 +9473,8 @@
   "@recipeFromListSaveFailed": {
     "description": "Snackbar when saving the recipe fails."
   },
-  "cookbookCardEstimate": "≈ {kcal} kcal",
-  "@cookbookCardEstimate": {
+  "commonKcalEstimated": "≈ {kcal} kcal",
+  "@commonKcalEstimated": {
     "description": "Rough kcal of one portion of a recipe, estimated by the AI, shown in the kcal bar at the recipe picture in the Kochbuch.",
     "placeholders": {
       "kcal": {

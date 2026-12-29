@@ -108,12 +108,8 @@
   "productSearchHintListening": "Wir hören zu …",
   "productSearchScanAction": "Scannen",
   "productSearchRecent": "Zuletzt",
-  "productSearchPer100g": "je 100 g",
-  "productSearchPer100ml": "je 100 ml",
-  "productSearchPer100gMl": "je 100 g/ml",
-  "@productSearchPer100gMl": {
-    "description": "Überschrift über den zuletzt gewählten und den Marken-Lebensmitteln in der Suche; die Grundlage der Werte je Zeile."
-  },
+  "commonPer100g": "je 100 g",
+  "commonPer100ml": "je 100 ml",
   "productSearchBrandHeading": "Bestimmte Marke",
   "productSearchNoBrand": "Ohne Marke",
   "productSearchMacroFat": "F {value}",
@@ -340,26 +336,6 @@
     }
   },
   "inventoryRowLow": "fast leer",
-  "inventoryRowInfo": "{first} · {second}",
-  "@inventoryRowInfo": {
-    "description": "The brand ({first}) and the kcal ({second}) in a Vorrat row; the code splits the sentence at {first}, so {first} must come first.",
-    "placeholders": {
-      "first": {
-        "type": "String"
-      },
-      "second": {
-        "type": "String"
-      }
-    }
-  },
-  "inventoryRowKcalPer100": "{kcal} kcal/100 g",
-  "@inventoryRowKcalPer100": {
-    "placeholders": {
-      "kcal": {
-        "type": "String"
-      }
-    }
-  },
   "inventoryRowMealFromRecipe": "Aus Rezept · {left} von {total} Portionen",
   "@inventoryRowMealFromRecipe": {
     "placeholders": {
@@ -2734,6 +2710,9 @@
   "commonDiscardChangesQuestion": "Änderungen verwerfen?",
   "commonUndoFailed": "Rückgängig fehlgeschlagen.",
   "commonNotImplementedYet": "Noch nicht implementiert",
+  "commonPerPortion": "pro Portion",
+  "commonPerPiece": "pro Stück",
+  "commonApproximately": "ungefähr",
   "commonKcalValue": "{kcal} kcal",
   "onboardingNextAction": "Weiter",
   "onboardingFinishOffline": "Keine Internetverbindung. Deine Angaben bleiben erhalten, versuch es erneut, sobald du online bist.",
@@ -3187,7 +3166,6 @@
       }
     }
   },
-  "receiptReviewNutritionEnergy": "Energie",
   "receiptReviewNutritionFat": "Fett",
   "receiptReviewNutritionCarbs": "KH",
   "receiptReviewNutritionProtein": "Eiweiß",
@@ -3441,6 +3419,7 @@
   "homeActionWeigh": "Wiegen",
   "homeActionProgress": "Erfassen",
   "cookbookFreeCookingAction": "Frei kochen",
+  "recipeIngredientsPortions": "{count, plural, =1{für 1 Portion} other{für {count} Portionen}}",
   "cookingIngredientsTitle": "Zutaten",
   "cookingAmountWithUnit": "{amount} {unit}",
   "cookingPieces": "{count} Stk.",
@@ -4371,7 +4350,6 @@
     }
   },
   "recipeFoodGuessWorking": "Wir suchen typische Werte …",
-  "recipeLineNutritionTitle": "Nährwerte je Zutat",
   "aiChefIdeaFailed": "Wir konnten gerade kein Rezept zusammenstellen.",
   "kochmodusEnteredNothing": "Eingetragen. Die Menge fehlt uns noch.",
   "recipeLineNutritionPortions": "{count, plural, =1{Für 1 Portion} other{Für {count} Portionen}}",
@@ -5556,7 +5534,7 @@
   "recipeFromListScanFailed": "Liste konnte nicht gelesen werden.",
   "recipeFromListSave": "Rezept speichern",
   "recipeFromListSaveFailed": "Rezept konnte nicht gespeichert werden.",
-  "cookbookCardEstimate": "≈ {kcal} kcal",
+  "commonKcalEstimated": "≈ {kcal} kcal",
   "recipePrepareAction": "Vorbereiten",
   "recipeContinuePreparing": "Weiter vorbereiten",
   "recipeContinueCooking": "Weiter kochen",

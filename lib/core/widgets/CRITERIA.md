@@ -1431,6 +1431,9 @@ L15. The user calls them "hell" and "dunkel"; the criteria name them by
 role, because the amount bar is dark in the light theme.
 
 ### L8 – The caller chooses the role: amount bar or comparison bar
+Changed 2026-12-29 (L16): the reference is read, not shown; every bar has one
+line. Kcal for a typed amount are the kcal of an amount: amount bar
+(product_search_hub K88, proposal 2026-12-29, user may object).
 Source: Indikator 2026-12-26; product_search_hub K62 for how an amount is
 written ("für 1500 ml" for 1,5 l).
 The **amount bar** shows the kcal of the amount the row means (eaten,
@@ -1473,6 +1476,8 @@ line in a paler grey under 4.5 : 1; a fixed colour in the own colours.
 Phone only: how the grey looks over photos in both themes.
 
 ### L10 – The comparison piece keeps its outer size; the bar takes two lines
+Changed 2026-12-29 (L16): the comparison piece has the measures of the amount
+piece; nothing below about two lines holds any more.
 Source: Indikator 2026-12-26 (the dark piece as large as the light one, its
 picture shorter, its bar taller); proposal 2026-12-28, user may object, for
 the sizes.
@@ -1493,6 +1498,7 @@ whole height at text size 1.0; a picture covered by the bar (L1).
 Phone only: whether a picture 26 high still shows the food.
 
 ### L11 – At large text both lines stay whole
+Changed 2026-12-29 (L16): only the kcal line is left; L5 holds for it.
 Source: L5; proposal 2026-12-28, user may object.
 L5 holds for the comparison bar with both lines: the bar grows in height
 with the text size, each line stays on one line, whole, never "…"; where
@@ -1508,6 +1514,7 @@ Must not: "pro Por…", "je 100" on one line and "g" on the next, line 1 on
 two lines, an overflow.
 
 ### L12 – One width for a list counts both lines
+Changed 2026-12-29 (L16): the reference texts no longer count.
 Source: L6; proposal 2026-12-28, user may object.
 L6 holds for comparison pieces, but the width comes from the widest text of
 the list in either line, the kcal texts and the reference texts. A caller's
@@ -1566,6 +1573,31 @@ width of L6 and L12 counts the "≈".
 | 3480 kcal per portion, estimated      | "≈ 3.480 kcal" over "pro Portion", line 1 whole |
 | 324 kcal per portion, not estimated   | "324 kcal" over "pro Portion", no "≈" |
 Must not: "~" in place of "≈"; "≈" on line 2; "≈" alone on a line.
+
+### L16 – The comparison bar has one line; only the colour tells the roles apart
+Source: phone test 2026-12-29, the user on the Vorrat list: "das ist so
+redundant das je 100g", "und das halbe bild wird verdeckt. mir gefällt es
+doch nicht. lass nur die farbe anders". It corrects L8, L10, L11 and L12 and
+every place that writes a comparison bar as two lines.
+The comparison bar shows only the kcal, as high as the amount bar, in the
+grey of L9. What the kcal hold for ("je 100 g", "je 100 ml", "pro Portion",
+"pro Stück") is not shown on the picture; the screen reader still reads it
+(L14). Where a place's criteria write "350 kcal" over "je 100 g", only
+"350 kcal" shows and the rest is read.
+| Caller gives (54 wide, picture 36, bar 18) | Bar                  | Picture | Read                   |
+| ------------------------------------------ | -------------------- | ------- | ---------------------- |
+| 350 kcal, comparison, "je 100 g"           | grey, "350 kcal", 18 | 36      | "350 kcal je 100 g"    |
+| 388 kcal, comparison, "pro Portion"        | grey, "388 kcal", 18 | 36      | "388 kcal pro Portion" |
+| 228 kcal, amount                           | L4, "228 kcal", 18   | 36      | "228 kcal"             |
+| 116 kcal for a typed 200 g                 | L4, "116 kcal", 18   | 36      | "116 kcal für 200 g"   |
+| 0 kcal, comparison, "je 100 ml"            | grey, "0 kcal", 18   | 36      | "0 kcal je 100 ml"     |
+| ≈ 1324 kcal, comparison, text size 2.0     | grey, whole, one line, higher; the piece wider | 36 | "ungefähr 1.324 kcal pro Portion" |
+And: the width of a list counts the kcal texts alone (L6): "1.324 kcal" and "≈
+1.290 kcal" give both pieces the width for "≈ 1.290 kcal".
+And: in L13 to L15 as well, what stands "over" a reference shows alone.
+Must not: a second line in any bar; a comparison piece with a shorter
+picture than an amount piece; both roles in the same colour.
+Phone only: whether the food on a photo can be told again.
 
 ## Eine Zutatenzeile für alle Seiten (#1021, 2026-12-28)
 
@@ -1728,6 +1760,8 @@ their groups ("KH 14" whole); the arrow or buttons stay beside the row.
 | --------- | ------ | --------------------------------------- | -------------------------------------------- |
 | 1.0       | 360 dp | "Rispentomaten", "400 g", "im Einkauf"  | as ZR1, one line 1                           |
 | 1.0       | 360 dp | "Ägyptische Koshari-Linsen, rot", "2 Zehen" | the name on two lines beside "2 Zehen"   |
+| 1.0       | 360 dp | "Frühlingszwiebeln", "2" to tap, then two buttons ("Bearbeiten") | the name whole on one line; where it does not fit beside the amount, name and macros of every row stand under the picture (review finding 2026-12-29) |
+| 1.0       | 411 dp | "Paprika", "1" to tap, F 0,3 KH 9,6 E 1,6, then two buttons ("Bearbeiten") | F, KH and E on one line; they may use the room under the amount (phone test 2026-12-29: E stood alone on a second line) |
 | 2.0       | 320 dp | "Rispentomaten", "400 g", "im Einkauf"  | nothing cut; "Rispentomaten" whole; "400 g" and "im Einkauf" whole, under the macros where needed |
 | 2.0       | 320 dp | "≈ 1.250 kcal" in the bar               | whole on one line; the piece wider; every piece of the list as wide (L5, L6) |
 Must not: "…"; "Rispento-" / "maten"; "400" and "g" on two lines; an

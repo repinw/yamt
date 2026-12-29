@@ -393,13 +393,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get productSearchRecent => 'Zuletzt';
 
   @override
-  String get productSearchPer100g => 'je 100 g';
+  String get commonPer100g => 'je 100 g';
 
   @override
-  String get productSearchPer100ml => 'je 100 ml';
-
-  @override
-  String get productSearchPer100gMl => 'je 100 g/ml';
+  String get commonPer100ml => 'je 100 ml';
 
   @override
   String get productSearchBrandHeading => 'Bestimmte Marke';
@@ -763,16 +760,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get inventoryRowLow => 'fast leer';
-
-  @override
-  String inventoryRowInfo(String first, String second) {
-    return '$first · $second';
-  }
-
-  @override
-  String inventoryRowKcalPer100(String kcal) {
-    return '$kcal kcal/100 g';
-  }
 
   @override
   String inventoryRowMealFromRecipe(String left, int total) {
@@ -5078,6 +5065,15 @@ class AppLocalizationsDe extends AppLocalizations {
   String get commonNotImplementedYet => 'Noch nicht implementiert';
 
   @override
+  String get commonPerPortion => 'pro Portion';
+
+  @override
+  String get commonPerPiece => 'pro Stück';
+
+  @override
+  String get commonApproximately => 'ungefähr';
+
+  @override
   String commonKcalValue(int kcal) {
     final intl.NumberFormat kcalNumberFormat = intl.NumberFormat.decimalPattern(
       localeName,
@@ -5800,9 +5796,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String receiptReviewPackageSize(String size) {
     return 'Packung: $size';
   }
-
-  @override
-  String get receiptReviewNutritionEnergy => 'Energie';
 
   @override
   String get receiptReviewNutritionFat => 'Fett';
@@ -6742,6 +6735,17 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get cookbookFreeCookingAction => 'Frei kochen';
+
+  @override
+  String recipeIngredientsPortions(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'für $count Portionen',
+      one: 'für 1 Portion',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get cookingIngredientsTitle => 'Zutaten';
@@ -8639,9 +8643,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get recipeFoodGuessWorking => 'Wir suchen typische Werte …';
 
   @override
-  String get recipeLineNutritionTitle => 'Nährwerte je Zutat';
-
-  @override
   String get aiChefIdeaFailed =>
       'Wir konnten gerade kein Rezept zusammenstellen.';
 
@@ -10080,7 +10081,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Rezept konnte nicht gespeichert werden.';
 
   @override
-  String cookbookCardEstimate(int kcal) {
+  String commonKcalEstimated(int kcal) {
     final intl.NumberFormat kcalNumberFormat = intl.NumberFormat.decimalPattern(
       localeName,
     );

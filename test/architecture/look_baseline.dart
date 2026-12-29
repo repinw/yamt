@@ -74,8 +74,6 @@ const lookBaseline = <String, Map<String, int>>{
     'lib/features/diary/presentation/widgets/diary_dashboard/tiles/diary_tile_caption.dart':
         1,
     'lib/features/home/presentation/widgets/home_menu_panel.dart': 2,
-    'lib/features/inventory/presentation/widgets/eat_sheet/eat_combine_food_row.dart':
-        1,
     'lib/features/inventory/presentation/widgets/eat_sheet/eat_side_header.dart':
         1,
     // Not a new exception: the ellipse of the brand, moved here from
@@ -133,8 +131,6 @@ const lookBaseline = <String, Map<String, int>>{
     'lib/features/scanner/presentation/widgets/receipt_item_candidates_list.dart':
         1,
     'lib/features/scanner/presentation/widgets/receipt_item_edit_sheet.dart': 1,
-    'lib/features/scanner/presentation/widgets/receipt_item_leading_avatar.dart':
-        2,
     'lib/features/scanner/presentation/widgets/receipt_item_matched_product_card.dart':
         1,
     'lib/features/scanner/presentation/widgets/receipt_review_header.dart': 5,

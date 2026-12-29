@@ -15,6 +15,9 @@ abstract final class AppSizes {
   /// Edge length of the picture of the product assigned to a receipt line.
   static const double matchedProductThumbnail = 44;
 
+  /// Size of the arrow of a list row that opens something.
+  static const double listChevron = 24;
+
   /// Width of action chevrons.
   static const double actionChevron = 14;
 
@@ -258,11 +261,6 @@ abstract final class AppSizes {
 
   /// Icon size of the small arrow after the name of a row that opens.
   static const double rowOpenArrow = 18;
-
-  /// Width that the name column of a food row keeps at least at the normal
-  /// text size, beside the kcal and the amount. It grows with the text size;
-  /// where it does not fit, the kcal and the amount move under the name.
-  static const double foodRowNameMinWidth = 48;
 
   /// Largest text scale of a worded app bar action; the app bar title stops
   /// growing there too.

@@ -1,15 +1,3 @@
-// G1 and E35, G13: a product photo that fails to load falls back to the known
-// drawn icon, else to the letter, also where only known icons show (never
-// asked): the rows of the recipe food pick, the thumbnail of the receipt
-// selection (with a name) and the thumbnail of a receipt candidate.
-//
-// Per place two cases: "Milch" with a known icon (`milch`: the drawing shows)
-// and "Pandanblatt" without one (the letter "P" shows).
-//
-// All six photos load in ONE test on purpose: in a test run only the first
-// load of the image cache fails reliably (the test client answers 400), later
-// ones hang. Each case is checked on its own and all failures are reported
-// together.
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -20,8 +8,8 @@ import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/theme/app_theme.dart';
-import 'package:yamt/features/inventory/presentation/widgets/inventory_receipt_product_selection_widgets.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_hub_recipe_view/product_search_hub_recipe_rows.dart';
+import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 import 'package:yamt/features/scanner/presentation/widgets/product_candidate_thumbnail.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -30,7 +18,7 @@ import '../../../helpers/item_icon_finders.dart';
 const _known = 'Milch';
 const _unknown = 'Pandanblatt';
 
-const _places = ['recipe food pick', 'receipt selection', 'receipt candidate'];
+const _places = ['recipe food pick', 'receipt candidate'];
 
 Widget _thumbnail(String place, String name, String photo, bool known) =>
     switch (place) {
@@ -39,19 +27,15 @@ Widget _thumbnail(String place, String name, String photo, bool known) =>
         imageUrl: photo,
         onTap: () {},
       ),
-      'receipt selection' => InventoryReceiptSelectionThumbnail(
-        imageUrl: photo,
-        name: name,
-        drawnIcon: known ? 'milch' : null,
-        dimension: 40,
+      _ => ProductCandidateThumbnail(
+        product: ProductCandidate(id: 'p1', name: name, imageUrl: photo),
       ),
-      _ => ProductCandidateThumbnail(name: name, imageUrl: photo),
     };
 
 void main() {
   testWidgets('G1/G13: a product photo that fails to load shows the known '
-      'drawn icon, else the letter, in the recipe food pick, the receipt '
-      'selection and the receipt candidate', (tester) async {
+      'drawn icon, else the letter, in the recipe food pick and the '
+      'receipt candidate', (tester) async {
     // The image cache finds its folder; the test client then answers every
     // request with status 400, and the photos fail.
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(

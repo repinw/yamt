@@ -120,7 +120,7 @@ abstract final class AppGraphit {
   /// such as the action of a Vorrat history row.
   static const double pictureBadgeIcon = 12;
 
-  /// Edge length of the round selection mark at the lower right of a framed
+  /// Edge length of the round selection mark at the upper right of a framed
   /// picture in a Vorrat row.
   static const double pictureSelectMark = 20;
 

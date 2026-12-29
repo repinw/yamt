@@ -3,10 +3,16 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/theme/kcal_bar_colors.dart';
 import 'package:yamt/core/utils/text_measure.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 /// A picture with its kcal in a bar directly below, both in one shape with
 /// round outer corners.
+///
+/// The bar is an amount bar, the [kcal] of the amount the row means, or with a
+/// [reference] ("je 100 g") a comparison bar in a calm grey. Only the colour
+/// shows which one it is; the screen reader reads the [reference].
 ///
 /// Without [kcal] the picture takes the room of the bar too, so the piece
 /// lines up with those that have one. Larger text makes the bar higher and,
@@ -24,6 +30,7 @@ class AppKcalPicture extends StatelessWidget {
     required this.barHeight,
     required this.radius,
     this.kcal,
+    this.reference,
     this.readsKcal = true,
     super.key,
   });
@@ -37,6 +44,7 @@ class AppKcalPicture extends StatelessWidget {
     required this.width,
     required this.barHeight,
     this.kcal,
+    this.reference,
     this.readsKcal = true,
     super.key,
   }) : pictureHeight = null,
@@ -53,8 +61,13 @@ class AppKcalPicture extends StatelessWidget {
   /// `fillsFrame: true`.
   final Widget picture;
 
-  /// The kcal with their unit, or null if they are unknown.
+  /// The kcal with their unit, "≈" before estimated ones ([appKcalText]), or
+  /// null if they are unknown.
   final String? kcal;
+
+  /// What the [kcal] hold for, such as "je 100 g", for the screen reader; null
+  /// for an amount bar.
+  final String? reference;
 
   /// Width of the piece; see [widthFor] for the pieces of a list.
   final double width;
@@ -82,13 +95,24 @@ class AppKcalPicture extends StatelessWidget {
     required double barHeight,
   }) {
     final style = _style(context, barHeight);
-    return kcalTexts.fold(
+    return kcalTexts.toSet().fold(
       barHeight * 2,
       (width, kcal) => math.max(
         width,
         measureTextWidth(context, kcal, style) + AppSpacing.tight * 2,
       ),
     );
+  }
+
+  /// How high the bar shows: [barHeight], grown with the text size of the
+  /// user.
+  static double shownBarHeight(
+    BuildContext context, {
+    required double barHeight,
+  }) {
+    final fontSize = barHeight * _fontShare;
+    final growth = MediaQuery.textScalerOf(context).scale(fontSize) / fontSize;
+    return barHeight * math.max(1.0, growth);
   }
 
   static TextStyle _style(BuildContext context, double barHeight) {
@@ -105,13 +129,16 @@ class AppKcalPicture extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final style = _style(context, barHeight);
-    final fontSize = style.fontSize!;
-    final textGrowth =
-        MediaQuery.textScalerOf(context).scale(fontSize) / fontSize;
-    final shownBarHeight = barHeight * math.max(1.0, textGrowth);
+    final reference = this.reference;
     final kcal = this.kcal;
-    final pictureHeight = this.pictureHeight;
+    final style = _style(
+      context,
+      barHeight,
+    ).copyWith(color: reference == null ? null : colors.onSurface);
+    final shownBarHeight = AppKcalPicture.shownBarHeight(
+      context,
+      barHeight: barHeight,
+    );
     final shownWidth = kcal == null
         ? width
         // The least room beside the text before the piece grows wider.
@@ -165,7 +192,9 @@ class AppKcalPicture extends StatelessWidget {
           if (kcal != null)
             ColoredBox(
               key: barKey,
-              color: colors.onSurface,
+              color: reference == null
+                  ? colors.onSurface
+                  : kcalComparisonBarColor(colors),
               child: SizedBox(
                 width: shownWidth,
                 height: shownBarHeight,
@@ -176,8 +205,14 @@ class AppKcalPicture extends StatelessWidget {
                     ),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: ExcludeSemantics(
-                        excluding: !readsKcal,
+                      child: Semantics(
+                        label: readsKcal
+                            ? spokenKcalText(
+                                AppLocalizations.of(context)!,
+                                [kcal, ?reference].join(' '),
+                              )
+                            : null,
+                        excludeSemantics: true,
                         child: Text(
                           kcal,
                           maxLines: 1,
@@ -195,3 +230,21 @@ class AppKcalPicture extends StatelessWidget {
     );
   }
 }
+
+/// What a comparison bar gets: the kcal, null while unknown, and what they
+/// hold for.
+typedef AppKcalComparison = ({String? kcal, String reference});
+
+/// The text of [kcal] for the bar and beside it: "228 kcal", with "≈" before
+/// an [estimated] one. The number and its signs never split.
+String appKcalText(
+  AppLocalizations l10n,
+  double kcal, {
+  bool estimated = false,
+}) => estimated
+    ? l10n.commonKcalEstimated(kcal.round())
+    : l10n.commonKcalValue(kcal.round());
+
+/// [text] as a screen reader says it: "≈" is "ungefähr".
+String spokenKcalText(AppLocalizations l10n, String text) =>
+    text.replaceAll('≈', l10n.commonApproximately);
