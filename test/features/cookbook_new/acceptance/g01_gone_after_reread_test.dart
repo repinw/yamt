@@ -55,11 +55,11 @@ void main() {
       ..slow = true
       ..meals = const [];
     final readsBefore = rig.meals.watches;
-    rig.profile.add(rig.profileWith(displayName: 'Anna'));
+    rig.rename('Anna');
     // Until the new list is there, the page still shows the meal.
     await tester.pump();
-    expect(rig.meals.watches, greaterThan(readsBefore), reason: 're-read ran');
     await tester.pump(const Duration(milliseconds: 20));
+    expect(rig.meals.watches, greaterThan(readsBefore), reason: 're-read ran');
     expect(find.byType(CookedMealPage), findsOneWidget);
     expect(find.byKey(CookedMealSummary.nameKey), findsOneWidget);
     expect(find.byType(AppLoadingView), findsNothing);

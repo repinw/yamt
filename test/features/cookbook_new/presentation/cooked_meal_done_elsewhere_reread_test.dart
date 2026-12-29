@@ -14,7 +14,7 @@ void main() {
     rig.meals
       ..slow = true
       ..meals = [g1Pot().copyWith(inPot: false)];
-    rig.profile.add(rig.profileWith(displayName: 'Anna'));
+    rig.rename('Anna');
     await tester.pump(const Duration(milliseconds: 20));
     expect(find.byType(CookedMealPage), findsOneWidget);
     expect(find.byType(AppLoadingView), findsNothing);
