@@ -1,11 +1,7 @@
-// K26 and K24 (phone test of #940, 2026-12-24, findings P2 and P3): in the
-// diary list F, KH, E and the kcal share the last line of a row, so a wide
-// amount such as "1 Stück, 125 g" takes no room from them; the kcal of the
-// bar, the row and the button read with the thousands dot. Measured with the
-// app fonts on 360 and 384 dp.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
@@ -31,7 +27,8 @@ InventoryItem _bread() => vorratFood(
   nutrition: label(kcal: 250, fat: 1.5, carbs: 48, protein: 9),
 );
 
-/// F, KH, E and the kcal of [row] stand on one line, below the amount.
+/// F, KH and E of [row] stand on one line below the amount, the kcal in the
+/// bar under the picture (K89).
 void _expectOneValueLine(
   WidgetTester tester,
   Finder row, {
@@ -52,15 +49,14 @@ void _expectOneValueLine(
   }
   final kcalText = _in(row, find.text(kcal));
   final amountText = _in(row, find.text(amount));
-  expect(
-    tester.getTopLeft(kcalText).dy,
-    closeTo(top, 1),
-    reason: '$amount: the kcal share the line of F, KH and E',
+  final bar = tester.getRect(
+    find.descendant(of: row, matching: find.byKey(AppKcalPicture.barKey)),
   );
+  expect(bar.contains(tester.getCenter(kcalText)), isTrue);
   expect(
-    tester.getRect(kcalText).right,
-    closeTo(tester.getRect(amountText).right, 0.5),
-    reason: '"$amount" and "$kcal" end on one right edge (K59)',
+    tester.getRect(amountText).left,
+    greaterThan(bar.right),
+    reason: '"$amount" stands at the right',
   );
   expect(
     tester.getRect(amountText).bottom,
@@ -91,8 +87,8 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final width in [360.0, 384.0]) {
-    searchTest('K26 (P2): on ${width.round()} dp F, KH, E and the kcal share '
-        'the last line, also beside "10 Stück, 1250 g"', (tester) async {
+    searchTest('K26 (P2): on ${width.round()} dp F, KH and E share the '
+        'last line, also beside "10 Stück, 1250 g"', (tester) async {
       await openCollecting(
         tester,
         essen,

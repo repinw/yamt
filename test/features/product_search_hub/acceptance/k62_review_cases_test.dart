@@ -7,6 +7,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import '../../inventory/acceptance/eat_dock_handles.dart';
 import '../support/fake_product_search_sources.dart';
 import '../support/fake_search_vorrat.dart';
+import 'a2_support.dart';
 import 'collect_scenario.dart';
 import 'generic_scenario.dart';
 import 'k51_code_support.dart';
@@ -83,9 +84,9 @@ void main() {
         off.searchedQueries.map((query) => query.toLowerCase().trim()),
         contains(word),
       );
-      expect(find.text('für $bar'), findsOneWidget, reason: 'the line');
+      expect(referenceOf(tester, rowWith('Bio')), 'für $bar');
       await collect(tester, 'Bio');
-      expect(inBar(bar), findsOneWidget, reason: 'the bar, not the line');
+      expect(inBar(bar), findsOneWidget, reason: 'the bar below');
     });
   }
 

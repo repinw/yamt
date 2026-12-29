@@ -8,8 +8,6 @@ import 'package:yamt/features/product_search_hub/application/'
     'product_search_generic_rows.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
-import 'package:yamt/features/product_search_hub/application/'
-    'product_search_row_end.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'manual_product_search_value_utils.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
@@ -66,12 +64,7 @@ class ProductSearchHubSearchCoordinator {
   )
   arrangeRows;
 
-  static const ProductSearchShownRows _nothingShown = (
-    cards: [],
-    brands: [],
-    cardLine: null,
-    brandLine: null,
-  );
+  static const ProductSearchShownRows _nothingShown = (cards: [], brands: []);
 
   Timer? _searchDebounce;
   int _activeRequestId = 0;
@@ -102,12 +95,6 @@ class ProductSearchHubSearchCoordinator {
 
   /// The brand hits that stand below [cardRows].
   List<ProductSearchRow> get shownBrandRows => _shown.brands;
-
-  /// The line above [cardRows] (K62), if one stands there.
-  ProductSearchGroupLine? get cardLine => _shown.cardLine;
-
-  /// The line beside the heading of [shownBrandRows] (K62); null for the usual.
-  ProductSearchGroupLine? get brandLine => _shown.brandLine;
 
   /// Whether a search request is currently running.
   bool get isSearching => _isSearching;

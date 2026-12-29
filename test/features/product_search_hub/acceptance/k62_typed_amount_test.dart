@@ -45,7 +45,7 @@ void main() {
   ];
   for (final (way, typed, word, bar, line, kcal) in rows) {
     searchTest('K62: $way, "$typed": searched "$word", the plus takes '
-        '"$bar", the line says "$line"', (tester) async {
+        '"$bar", the bar says "$line"', (tester) async {
       final off = await serverWith(eaten: [fixtureApfel], raw: [fixtureApfel]);
       await openCollecting(tester, ways[way]!, off: off);
       await typeSearch(tester, typed);

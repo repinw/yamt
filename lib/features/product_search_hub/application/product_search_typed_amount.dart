@@ -30,34 +30,27 @@ ProductSearchTypedQuery productSearchTypedQuery(
   );
 }
 
-/// The rows of one group for the [typed] amount and the line above them (K62):
-/// what the plus takes from each food, and what each row shows. The diary
-/// ([isDiary]) eats from the [vorrat].
-({List<ProductSearchRow> rows, ProductSearchGroupLine line})
-productSearchTypedGroup(
+/// The rows of one group for the [typed] amount (K62): what the plus takes from
+/// each food, and what each row shows. The diary ([isDiary]) eats from the
+/// [vorrat].
+List<ProductSearchRow> productSearchTypedGroup(
   List<ProductSearchRow> rows,
   CollectedMeasure typed, {
   required bool isDiary,
   required List<InventoryItem> vorrat,
 }) {
-  // "für …" needs a row that fits: any one in the diary, in the Vorrat a plain
-  // food, whose plus takes the amount. A brand's plus takes a pack there.
+  // The amount needs a row that fits: any one in the diary, in the Vorrat a
+  // plain food, whose plus takes the amount. A brand's plus takes a pack there.
   final converts = rows.any(
     (row) => _fits(row, typed) && (isDiary || row.genericFood != null),
   );
-  return (
-    rows: [
-      for (final row in rows)
-        row.withTyped(
-          _typedTake(row, typed, isDiary: isDiary, vorrat: vorrat),
-          (
-            forAmount: converts && _fits(row, typed) ? typed : null,
-            saysBasis: converts && !_fits(row, typed),
-          ),
-        ),
-    ],
-    line: (forAmount: converts ? typed : null),
-  );
+  return [
+    for (final row in rows)
+      row.withTyped(_typedTake(row, typed, isDiary: isDiary, vorrat: vorrat), (
+        forAmount: converts && _fits(row, typed) ? typed : null,
+        isOtherUnit: converts && !_fits(row, typed),
+      )),
+  ];
 }
 
 // Whether the typed unit is the basis of the food of [row] (K12).

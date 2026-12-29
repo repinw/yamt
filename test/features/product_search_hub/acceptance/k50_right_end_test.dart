@@ -218,8 +218,8 @@ void main() {
   }
 
   for (final way in ['Essen', 'Vorrat']) {
-    searchTest('K12/K50: $way, the heading of "Zuletzt" reads "je 100 g/ml" '
-        'and no row says "je 100 ml"', (tester) async {
+    searchTest('K12/K50/K88: $way, nothing beside "Zuletzt", each row says '
+        'its basis in its bar only', (tester) async {
       await openSearch(
         tester,
         ways[way]!,
@@ -237,17 +237,11 @@ void main() {
         ],
       );
       final heading = find.text('Zuletzt');
-      final basis = find.text('je 100 g/ml');
       expect(heading, findsOneWidget);
-      expect(basis, findsOneWidget, reason: 'the basis at the heading');
-      expect(centerY(tester, basis), closeTo(centerY(tester, heading), 2));
-      expect(
-        tester.getCenter(basis).dx,
-        greaterThan(tester.getCenter(heading).dx),
-      );
-      expect(find.text('je 100 g'), findsNothing);
-      expect(find.text('je 100 ml'), findsNothing);
-      expect(find.textContaining('je 100 ml'), findsNothing);
+      expect(find.text('je 100 g/ml'), findsNothing);
+      expect(referenceOf(tester, rowWith('Milch')), 'je 100 ml');
+      expect(referenceOf(tester, rowWith('Haferflocken')), 'je 100 g');
+      expectNoBasisInRows(tester);
       expect(
         rowText(tester, rowWith('Milch')),
         isNot(contains('je 100')),
@@ -256,8 +250,8 @@ void main() {
     });
 
     searchTest(
-      'K14/K50 (A2): $way, the line "je 100 g/ml" stands above the card and '
-      'at the right of "Bestimmte Marke", the rows say no basis',
+      'K14/K50/K88: $way, no line above the card or beside "Bestimmte Marke", '
+      'the bars say "je 100 g"',
       (tester) async {
         await openSearch(
           tester,
@@ -270,7 +264,6 @@ void main() {
         await typeSearch(tester, 'Brot');
         expect(find.text('Bestimmte Marke'), findsOneWidget);
         expectLines(tester, card: 'je 100 g/ml', brand: 'je 100 g/ml');
-        expect(find.text('je 100 g'), findsNothing);
         expectNoBasisInRows(tester);
         expect(
           rowText(tester, rowWith('Bauernbrot')),

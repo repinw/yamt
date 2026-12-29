@@ -240,8 +240,6 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
                       ? ProductSearchHubSearchResults(
                           cardRows: cardRows,
                           brandRows: brandRows,
-                          cardLine: search.cardLine,
-                          brandLine: search.brandLine,
                           isSearching: search.isSearching,
                           hasFailed: search.hasFailed,
                           isOffline: isOffline,

@@ -1,6 +1,8 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
 import 'package:yamt/features/inventory/data/'
     'off_product_search_result_quality.dart';
 import 'package:yamt/features/inventory/presentation/utils/'
@@ -54,6 +56,13 @@ class InventoryBarcodeCandidatePickerSheet extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = Theme.of(context).colorScheme;
 
+    final bars = [
+      for (final candidate in candidates) _comparison(l10n, candidate),
+    ];
+    final pictureWidth = AppKcalPicture.widthFor(context, [
+      for (final bar in bars) ?bar.kcal,
+    ], barHeight: AppFoodLabel.rowKcalBar);
+
     return SafeArea(
       child: DecoratedBox(
         key: inventoryBarcodeCandidateSheetKey,
@@ -87,6 +96,8 @@ class InventoryBarcodeCandidatePickerSheet extends StatelessWidget {
                     final candidate = candidates[index];
                     return _BarcodeCandidateTile(
                       candidate: candidate,
+                      kcal: bars[index],
+                      pictureWidth: pictureWidth,
                       showActionButtons: showActionButtons,
                       eatOnly: eatOnly,
                       onSelect: onSelect,
@@ -112,6 +123,17 @@ class InventoryBarcodeCandidatePickerSheet extends StatelessWidget {
     );
   }
 }
+
+AppKcalComparison _comparison(
+  AppLocalizations l10n,
+  InventoryBarcodeLookupCandidate candidate,
+) => (
+  kcal: switch (candidate.nutrition?.per100Kcal) {
+    final kcal? => appKcalText(l10n, kcal),
+    null => null,
+  },
+  reference: candidate.per100Ml ? l10n.commonPer100ml : l10n.commonPer100g,
+);
 
 class _BarcodeCandidatePickerHeader extends StatelessWidget {
   const new({required this.title, required this.subtitle});
@@ -163,12 +185,16 @@ class _BarcodeCandidatePickerHeader extends StatelessWidget {
 class _BarcodeCandidateTile extends StatelessWidget {
   const new({
     required this.candidate,
+    required this.kcal,
+    required this.pictureWidth,
     required this.showActionButtons,
     required this.eatOnly,
     required this.onSelect,
   });
 
   final InventoryBarcodeLookupCandidate candidate;
+  final AppKcalComparison kcal;
+  final double pictureWidth;
   final bool showActionButtons;
   final bool eatOnly;
   final void Function(
@@ -189,6 +215,8 @@ class _BarcodeCandidateTile extends StatelessWidget {
       name: candidate.name,
       brand: candidate.brand,
       imageUrl: candidate.imageUrl,
+      kcal: kcal,
+      pictureWidth: pictureWidth,
       packageWeight: candidate.packageWeight,
       nutrition: candidate.nutrition,
       topLabel: sourceLabel,

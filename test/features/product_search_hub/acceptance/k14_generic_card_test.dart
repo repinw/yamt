@@ -28,8 +28,9 @@ void main() {
     });
 
     searchTest('K14 (A2): Essen, "Apfel" without a card (only a brand hit): '
-        'no line above the card, the line "je 100 g/ml" at "Bestimmte Marke" '
-        'only', (tester) async {
+        'the bar says "je 100 g", no line at "Bestimmte Marke" (K88)', (
+      tester,
+    ) async {
       await openSearch(
         tester,
         ways['Essen']!,

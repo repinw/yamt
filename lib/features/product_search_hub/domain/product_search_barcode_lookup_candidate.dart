@@ -120,6 +120,15 @@ class InventoryBarcodeLookupCandidate {
 
   /// The unique user count.
   final int uniqueUserCount;
+
+  /// Whether the [nutrition] counts per 100 ml: the server says so, or the
+  /// package size is in ml or l (K12).
+  bool get per100Ml =>
+      (externalProduct?.per100Ml ?? false) ||
+      _barcodeAmountParser
+              .tryParse(rawWeight: packageWeight, quantity: 1)
+              ?.unit ==
+          InventoryAmountUnit.milliliter;
 }
 
 /// Action chosen for a barcode candidate.

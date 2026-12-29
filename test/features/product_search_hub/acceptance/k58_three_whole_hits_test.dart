@@ -23,7 +23,7 @@ void main() {
   // The line above the card takes room too: "je 100 g/ml" for "Birne" (A2,
   // K14) and "für 200 g" for "200g birne" (K62, A1).
   for (final (typed, line) in [
-    ('Birne', 'je 100 g/ml'),
+    ('Birne', 'je 100 g'),
     ('200g birne', 'für 200 g'),
   ]) {
     for (final dark in [false, true]) {
@@ -68,9 +68,9 @@ void main() {
         await tester.pump(const Duration(milliseconds: 300));
         await typeSearch(tester, typed);
         expect(
-          find.text(line),
-          typed == 'Birne' ? findsNWidgets(2) : findsWidgets,
-          reason: 'the line above the card (and one at "Bestimmte Marke")',
+          find.bySemanticsLabel(RegExp('kcal $line,')),
+          findsWidgets,
+          reason: 'the kcal hold "$line" (K88)',
         );
 
         final field = tester.getRect(find.byKey(searchFieldKey));

@@ -37,7 +37,7 @@ void _expectRoomAbove(WidgetTester tester) {
     tester.getRect(find.byKey(searchFieldKey)).bottom,
     tester.getRect(find.byKey(_scanKey)).bottom,
   );
-  final first = tester.getRect(find.text('je 100 g/ml').first);
+  final first = tester.getRect(searchRows.first);
   expect(first.top - controls, greaterThanOrEqualTo(8), reason: 'room above');
 
   final list = tester.getRect(find.byKey(_listKey));

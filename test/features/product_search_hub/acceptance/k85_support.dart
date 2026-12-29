@@ -153,5 +153,9 @@ void expectBarText(WidgetTester tester, Finder row, String kcal) {
   final rect = tester.getRect(text);
   expect(rect.left, greaterThanOrEqualTo(bar.left - 0.01));
   expect(rect.right, lessThanOrEqualTo(bar.right + 0.01));
-  expect(rect.center.dy, closeTo(bar.center.dy, 2));
+  expect(
+    rect.center.dy,
+    closeTo(bar.center.dy, 1),
+    reason: 'the only line of the bar (L16)',
+  );
 }

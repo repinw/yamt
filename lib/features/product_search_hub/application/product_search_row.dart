@@ -9,10 +9,10 @@ import 'package:yamt/features/product_search_hub/domain/'
     'product_search_rules.dart';
 
 /// How a row shows while an amount is typed (K62): the values for `forAmount`,
-/// else per 100. A row per 100 below a "für …" line `saysBasis` itself.
+/// else per 100. Beside rows for the amount one per 100 is an `isOtherUnit`.
 typedef ProductSearchTypedView = ({
   CollectedMeasure? forAmount,
-  bool saysBasis,
+  bool isOtherUnit,
 });
 
 /// Where the food of a search row comes from, which decides what a tap opens.
@@ -158,9 +158,9 @@ class ProductSearchRow {
   };
 
   /// What the Vorrat holds of the food, where the row says it (K50): not
-  /// without all values (K19), nor beside "je 100 g" or "je 100 ml" (K62).
+  /// without all values (K19), nor where the typed unit does not fit (K62).
   ProductSearchStock? get shownStock =>
-      !hasPlusValues || (typedView?.saysBasis ?? false) ? null : stock;
+      !hasPlusValues || (typedView?.isOtherUnit ?? false) ? null : stock;
 
   /// The barcode by which the row also stands for a pack of the Vorrat (S37):
   /// that of a hit, unless it is a product of its own.

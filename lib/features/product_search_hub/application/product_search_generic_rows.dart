@@ -6,8 +6,6 @@ import 'package:yamt/features/product_search_hub/application/'
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_row.dart';
 import 'package:yamt/features/product_search_hub/application/'
-    'product_search_row_end.dart';
-import 'package:yamt/features/product_search_hub/application/'
     'product_search_rows.dart';
 import 'package:yamt/features/product_search_hub/application/'
     'product_search_typed_amount.dart';
@@ -58,14 +56,10 @@ ProductSearchGenericFood? productSearchOrderFood(List<GenericFood> foods) {
   return (kcal: kcal, per100Ml: first.unit == InventoryAmountUnit.milliliter);
 }
 
-/// The rows of one search: `cards` on top, the `brands` below them (K14),
-/// each with its line. Without a `cardLine` there is no card; without a
-/// `brandLine` the heading says "je 100 g/ml".
+/// The rows of one search: `cards` on top, the `brands` below them (K14).
 typedef ProductSearchShownRows = ({
   List<ProductSearchRow> cards,
   List<ProductSearchRow> brands,
-  ProductSearchGroupLine? cardLine,
-  ProductSearchGroupLine? brandLine,
 });
 
 /// What a search for [query] shows: on top the own packs of [vorrat] and
@@ -92,31 +86,8 @@ ProductSearchShownRows productSearchShownRows({
     ownRows,
     isBarcode: productSearchBarcode(query) != null,
   );
-  if (typed == null) {
-    return (
-      cards: cards,
-      brands: brands,
-      cardLine: cards.isEmpty ? null : (forAmount: null),
-      brandLine: null,
-    );
-  }
-  final top = productSearchTypedGroup(
-    cards,
-    typed,
-    isDiary: isDiary,
-    vorrat: vorrat,
-  );
-  final below = productSearchTypedGroup(
-    brands,
-    typed,
-    isDiary: isDiary,
-    vorrat: vorrat,
-  );
-  return (
-    cards: top.rows,
-    brands: below.rows,
-    // No card, no line above it.
-    cardLine: cards.isEmpty ? null : top.line,
-    brandLine: below.line,
-  );
+  if (typed == null) return (cards: cards, brands: brands);
+  List<ProductSearchRow> forTyped(List<ProductSearchRow> rows) =>
+      productSearchTypedGroup(rows, typed, isDiary: isDiary, vorrat: vorrat);
+  return (cards: forTyped(cards), brands: forTyped(brands));
 }

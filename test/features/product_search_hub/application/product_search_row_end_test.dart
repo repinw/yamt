@@ -132,7 +132,7 @@ void main() {
         typedTake: const CollectedMeasure(200, InventoryAmountUnit.gram),
         typedView: (
           forAmount: const CollectedMeasure(200, InventoryAmountUnit.gram),
-          saysBasis: false,
+          isOtherUnit: false,
         ),
       );
       final end = productSearchRowEnd(
@@ -143,18 +143,20 @@ void main() {
       );
 
       expect(_amount(end), (200, InventoryAmountUnit.gram));
-      expect((end! as ProductSearchAmountEnd).isTyped, isTrue);
     });
 
-    test('a unit that does not fit a typed amount says "je 100 ml"', () {
+    test('K88: where the typed unit does not fit, the end says what the plus '
+        'takes', () {
       final row = ProductSearchRow(
         id: 'milch',
         foodKey: 'milch',
-        source: ProductSearchOwnPackSource([vorratFood('Milch')]),
+        source: ProductSearchOwnPackSource([
+          vorratFood('Milch', unit: InventoryAmountUnit.milliliter),
+        ]),
         name: 'Milch',
         per100Ml: true,
         nutrition: fullLabel(64),
-        typedView: (forAmount: null, saysBasis: true),
+        typedView: (forAmount: null, isOtherUnit: true),
       );
       final end = productSearchRowEnd(
         row,
@@ -163,7 +165,7 @@ void main() {
         vorrat: const [],
       );
 
-      expect((end! as ProductSearchBasisEnd).per100Ml, isTrue);
+      expect(_amount(end), (100, InventoryAmountUnit.milliliter));
     });
   });
 
@@ -220,7 +222,7 @@ void main() {
   group('K50, K62 (Review 2026-12-24): a typed amount, no package size', () {
     // The values stay per 100 under "je 100 g/ml"; the plus takes the typed
     // amount, and the end says it.
-    const typed = (forAmount: null, saysBasis: false);
+    const typed = (forAmount: null, isOtherUnit: false);
 
     test('an own pack without a size: the typed 200 g', () {
       final row = ProductSearchRow(
@@ -311,7 +313,10 @@ void main() {
         per100Ml: false,
         nutrition: fullLabel(58),
         typedTake: CollectedMeasure(take ?? typed, gram),
-        typedView: (forAmount: CollectedMeasure(typed, gram), saysBasis: false),
+        typedView: (
+          forAmount: CollectedMeasure(typed, gram),
+          isOtherUnit: false,
+        ),
       );
 
       ProductSearchRowEnd? endOf({
@@ -332,7 +337,6 @@ void main() {
         final end = endOf(row: typedOwn([apfel(1)], 200, take: 125));
 
         expect(_amount(end), (1, piece));
-        expect((end! as ProductSearchAmountEnd).isTyped, isFalse);
       });
 
       test('400 g typed, 3 Stück of 125 g left: "3 Stück"', () {
@@ -385,7 +389,7 @@ void main() {
           typedTake: const CollectedMeasure(100, gram),
           typedView: (
             forAmount: const CollectedMeasure(200, gram),
-            saysBasis: false,
+            isOtherUnit: false,
           ),
         );
 
@@ -403,7 +407,6 @@ void main() {
         final end = endOf(row: typedOwn([apfel(1)], 500), isDiary: false);
 
         expect(_amount(end), (500, gram));
-        expect((end! as ProductSearchAmountEnd).isTyped, isTrue);
       });
     },
   );

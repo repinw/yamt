@@ -1,5 +1,5 @@
-// K17 (A2): the row of a generic food, its name, no basis (the line "je 100
-// g/ml" stands above the card, K14), no brand, no size, the drawn icon.
+// K17 (A2, K88): the row of a generic food, its name, its basis only in the
+// bar, no brand, no size, the drawn icon.
 import 'package:flutter_test/flutter_test.dart';
 
 import 'a2_support.dart';
@@ -10,8 +10,9 @@ import 'search_hub_scenario.dart';
 void main() {
   group('K17 the row of a generic food', () {
     searchTest('K17 (A2): Apfel shows kcal, F, KH, E and the drawn icon, '
-        'and no basis, brand, size or stock text; the line above the card '
-        'says "je 100 g/ml"', (tester) async {
+        'and no brand, size or stock text; the bar says "je 100 g" (K88)', (
+      tester,
+    ) async {
       final off = await serverWith(eaten: [serverApfel]);
       await openSearch(tester, ways['Essen']!, off: off);
       await typeSearch(tester, 'Apfel');

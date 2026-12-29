@@ -87,9 +87,16 @@ final RegExp _linePattern = RegExp(r'^(für [\d.,]+ (g|kg|ml|l)|je 100 g/ml)$');
 /// A line of a group found on the page: its text and where it stands.
 typedef GroupLine = ({String text, double y, double x});
 
-/// Every line text of a group that the page shows, with its place.
+/// Every line text of a group that the page shows outside the bars of its
+/// rows, with its place.
 List<GroupLine> groupLines(WidgetTester tester) {
-  final texts = find.byType(Text);
+  final inBar = find
+      .descendant(of: find.byKey(kcalBarKey), matching: find.byType(Text))
+      .evaluate()
+      .toSet();
+  final texts = find.byElementPredicate(
+    (element) => element.widget is Text && !inBar.contains(element),
+  );
   return [
     for (var i = 0; i < texts.evaluate().length; i++)
       if (_linePattern.hasMatch(tester.widget<Text>(texts.at(i)).data ?? ''))
@@ -101,45 +108,42 @@ List<GroupLine> groupLines(WidgetTester tester) {
   ];
 }
 
-/// Expects the lines of the two groups. [card] is the line above the card on
-/// top ("für 200 g"), [brand] the one on the heading "Bestimmte Marke";
-/// `null` says that none stands there. A line on the heading's line belongs
-/// to "Bestimmte Marke", every other one to the card.
+/// Expects what the kcal of the two groups hold for. Since K88 no line stands
+/// above the card or beside "Bestimmte Marke"; the bar of every row says it.
+/// [card] is that of the card on top, [brand] that of the rows below the
+/// heading: "für 200 g" where a row of the group is converted (the rows whose
+/// unit does not fit still say "je 100 …"), "je 100 g/ml" where none is.
+/// `null` makes no claim about the group.
 void expectLines(WidgetTester tester, {String? card, String? brand}) {
+  expect(groupLines(tester), isEmpty, reason: 'no line outside the bars');
   final heading = find.text('Bestimmte Marke');
-  final lines = groupLines(tester);
   final headingY = heading.evaluate().isEmpty
-      ? null
+      ? double.infinity
       : tester.getCenter(heading).dy;
-  final onHeading = [
-    for (final line in lines)
-      if (headingY != null && (line.y - headingY).abs() < 4) line,
-  ];
-  final aboveCard = [
-    for (final line in lines)
-      if (!onHeading.contains(line)) line,
-  ];
-  expect(
-    [for (final line in aboveCard) line.text],
-    [?card],
-    reason: 'the line above the card on top',
-  );
-  expect(
-    [for (final line in onHeading) line.text],
-    [?brand],
-    reason: 'the line beside "Bestimmte Marke"',
-  );
   if (brand != null) {
-    expect(headingY, isNotNull, reason: 'the heading "Bestimmte Marke"');
+    expect(heading, findsOneWidget, reason: 'the heading "Bestimmte Marke"');
   }
-  final firstRow = [
-    for (var i = 0; i < searchRows.evaluate().length; i++)
-      tester.getTopLeft(searchRows.at(i)).dy,
-  ].fold<double>(double.infinity, (a, b) => a < b ? a : b);
-  for (final line in aboveCard) {
-    expect(line.y, lessThan(firstRow), reason: 'above the first row');
-    final width = tester.view.physicalSize.width / tester.view.devicePixelRatio;
-    expect(line.x, greaterThan(width / 2), reason: 'at the right');
+  final ofCard = <String>[];
+  final ofBrand = <String>[];
+  for (var i = 0; i < searchRows.evaluate().length; i++) {
+    final row = searchRows.at(i);
+    final reference = referenceOf(tester, row);
+    if (reference.isEmpty) continue;
+    (tester.getCenter(row).dy < headingY ? ofCard : ofBrand).add(reference);
+  }
+  for (final (group, line, references) in [
+    ('the card on top', card, ofCard),
+    ('"Bestimmte Marke"', brand, ofBrand),
+  ]) {
+    if (line == null) continue;
+    final per100 = anyOf('je 100 g', 'je 100 ml');
+    if (line == 'je 100 g/ml') {
+      expect(references, everyElement(per100), reason: group);
+      expect(references, isNotEmpty, reason: group);
+    } else {
+      expect(references, contains(line), reason: group);
+      expect(references, everyElement(anyOf(line, per100)), reason: group);
+    }
   }
 }
 

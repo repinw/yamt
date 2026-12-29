@@ -526,7 +526,8 @@ void main() {
 
     for (final c in cases) {
       searchTest('K86: ${c.width.round()} dp, ${c.label}: nothing cut, bar '
-          'and line 2 level, the stock text beside the name', (tester) async {
+          'and line 2 level beside a name of one line, the stock text beside '
+          'the name', (tester) async {
         final row = await _openRecent(tester, [c.item], width: c.width);
         final bar = barRect(tester, row);
         expectBarText(tester, row, c.kcal);
@@ -536,7 +537,18 @@ void main() {
         );
         final nameRect = tester.getRect(name.first);
         final m = macros(tester, row, c.values);
-        expect(m.f.center.dy, closeTo(bar.center.dy, 3), reason: 'level');
+        if (linesOf(tester, name) == 1) {
+          expect(m.f.center.dy, closeTo(bar.center.dy, 3), reason: 'level');
+        } else {
+          // Changed 2026-12-29: beside a long name the piece stands in the
+          // middle of the row, not at its bottom.
+          final piece = _pieceRect(tester, row);
+          expect(
+            piece.center.dy,
+            closeTo((nameRect.top + m.f.bottom) / 2, 2),
+            reason: 'in the middle',
+          );
+        }
         expect(nameRect.bottom, lessThanOrEqualTo(m.f.top + 1));
         expect(m.f.top, closeTo(m.e.top, 1), reason: 'F, KH, E in one line');
         expect(m.kh.top, closeTo(m.e.top, 1));
@@ -779,8 +791,8 @@ void main() {
 
       expect(
         find.bySemanticsLabel(
-          'Speisequark Magerstufe, 68 kcal, Fett 0,2, Kohlenhydrate 4,1, '
-          'Eiweiß 12, 500 g, 1,5 kg da',
+          'Speisequark Magerstufe, 68 kcal je 100 g, Fett 0,2, '
+          'Kohlenhydrate 4,1, Eiweiß 12, 500 g, 1,5 kg da',
         ),
         findsOneWidget,
       );
@@ -802,7 +814,8 @@ void main() {
 
       expect(
         find.bySemanticsLabel(
-          'Apfel, 58 kcal, Fett 0,5, Kohlenhydrate 11,7, Eiweiß 0,4, 90 g',
+          'Apfel, 58 kcal je 100 g, Fett 0,5, Kohlenhydrate 11,7, '
+          'Eiweiß 0,4, 90 g',
         ),
         findsOneWidget,
       );
@@ -812,7 +825,7 @@ void main() {
     for (final (nutrition, text) in [
       (
         label(kcal: 42, carbs: 11, protein: 0),
-        'Energydrink, 42 kcal, '
+        'Energydrink, 42 kcal je 100 g, '
             'Nährwerte fehlen',
       ),
       (label(carbs: 11, protein: 0), 'Energydrink, Nährwerte fehlen'),
@@ -859,6 +872,7 @@ Placed _belowLine2(
 ) => placed(tester, row).firstWhere(
   (part) =>
       part.rect.top >= m.f.bottom - 1 &&
+      part.rect.left >= barRect(tester, row).right &&
       RegExp(r'\d').hasMatch(part.text) &&
       !part.text.contains('kcal') &&
       !part.text.contains(' da'),

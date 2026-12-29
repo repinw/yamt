@@ -402,7 +402,7 @@ final List<_Case> _cases = [
         carbs: '9',
         protein: '0,1',
         stock: '',
-        end: 'je 100 ml',
+        end: '100 ml',
       ),
     ],
   ),
@@ -500,7 +500,7 @@ final List<_Case> _cases = [
         carbs: '52',
         protein: '9',
         stock: '',
-        end: 'je 100 g',
+        end: '100 g',
       ),
     ],
   ),
@@ -582,7 +582,7 @@ final List<_Case> _cases = [
         carbs: '11,2',
         protein: '0,5',
         stock: '',
-        end: 'je 100 g',
+        end: '100 g',
       ),
     ],
   ),
@@ -958,23 +958,23 @@ void main() {
       (
         'K62-1',
         'Apfel',
-        '116 kcal, Fett 1, Kohlenhydrate 23,4, Eiweiß 0,8, für 200 g',
+        '116 kcal für 200 g, Fett 1, Kohlenhydrate 23,4, Eiweiß 0,8, 200 g',
       ),
       (
         'K62-4b',
         'Skyr',
-        'Skyr, 126 kcal, Fett 0,4, Kohlenhydrate 8, Eiweiß 22, für 200 g, '
+        'Skyr, 126 kcal für 200 g, Fett 0,4, Kohlenhydrate 8, Eiweiß 22, '
             '100 g, 100 g da',
       ),
       (
         'K62-5',
         'Apfelsaft Edeka',
-        '39 kcal, Fett 0,1, Kohlenhydrate 9, Eiweiß 0,1, je 100 ml',
+        '39 kcal je 100 ml, Fett 0,1, Kohlenhydrate 9, Eiweiß 0,1',
       ),
       (
         'K62-12',
         'Apfel',
-        '1.160 kcal, Fett 10, Kohlenhydrate 234, Eiweiß 8, für 2 kg',
+        '1.160 kcal für 2 kg, Fett 10, Kohlenhydrate 234, Eiweiß 8, 2 kg',
       ),
     ]) {
       searchTest('K40: the kcal of "$id" are read "$label"', (tester) async {
