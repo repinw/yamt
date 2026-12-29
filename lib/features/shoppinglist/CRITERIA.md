@@ -340,8 +340,9 @@ When: I paste a list and tap "Mit KI auslesen".
 Then: the review page "Erkannte Artikel" opens; nothing is on the list yet.
 Look of the text field on the import page (Changed 2026-12-23; source: user
 decision 2026-12-23/24 on the input fields, canvas „Eingabefelder“, variant 1,
-relayed by the orchestrator): the form of the note field of K106. Must not: a
-field with only a line under its text.
+relayed by the orchestrator): the form of the note field of K106, which is
+theme F1 to F3 since 2026-12-27. Must not: a field with only a line under its
+text.
 
 ### K37 – Import a list from a photo
 Source: issue #968 (decision 5); mock 8b.
@@ -1076,10 +1077,13 @@ A pick replaces the note; it does not add to it (prototype 2026-12-22).
 Must not: a "Speichern" button for the note; a note lost because the sheet was closed while typing; the keyboard comes up by itself after a window opened from this sheet closes.
 Look of the note field (Changed 2026-12-23; source: user decision
 2026-12-23/24 on the input fields, canvas „Eingabefelder“, variant 1, relayed
-by the orchestrator): filled with the tile colour, slightly rounded, a thin
-border all round, a thicker one in the accent colour while I type, the label
-small inside the field above the text. Must not: a field with only a line
-under its text.
+by the orchestrator): filled, slightly rounded, a thin border all round, a
+thicker one while I type, the label small inside the field above the text.
+Changed 2026-12-27: the look is theme F1 to F3 (fill "track" in light and
+"tile" in dark, corners 12, the focus line green: "accentText" in light,
+"accent" in dark; the label in "ink" in light, "muted" in dark, the same with
+focus); before, the fill was the tile colour in both designs and the focus
+line "the accent colour". Must not: a field with only a line under its text.
 
 ### K107 – What a row "Im Laden" shows
 Source: mock B ("große Zeilen mit Bild, Name, Menge und Kreis zum Abhaken"); issue #1068 (2026-12-22 01:18: notes made of words stand only "Im Laden"); prototype 2026-12-22 (screenshot 07, render 22); K95 (User 2026-12-17: notes and amounts are not cut). The amount on its own line at large text: issue #1068 (2026-12-22 01:18, session finding), proposal 2026-12-22, user may object. The note wrapping instead of being cut: K95; the prototype cut it after one line, which the user did not see with a long note.
@@ -1189,7 +1193,9 @@ When: I type a letter.
 Then: the button beside the input becomes the send button (K122), and the three words give way to the hint line of K122.
 On "Im Laden" there is no tray.
 Must not: a button "Artikel hinzufügen"; an "Import" in the head of the page.
-Phone only: the look of the tray, the handle and the picked word (the look stays as in the prototype, user 2026-12-22).
+Look of the input "Was fehlt?" (Changed 2026-12-27; source: User 2026-12-23 „nein bleibt nicht rund“; theme F1): a filled field as theme F1 to F3 with corners 12, not round like the prototype; the round button beside it stays as it is (theme F1).
+Must not: the input "Was fehlt?" fully round (pill).
+Phone only: the look of the tray, the handle and the picked word (the look stays as in the prototype, user 2026-12-22; the input follows theme F1, see above).
 
 ### K115 – "Zuletzt verwendet": what was ticked, then what runs out
 Source: user decisions 2026-12-20 (#1068) (ticked entries go to their own list "Zuletzt verwendet"; it remembers everything; the last ticked stands at the top; while an entry is on the list it is missing there; tiles, no chips; Vorrat items that just went empty or nearly empty go there too); mock B; prototype 2026-12-22 (screenshot 01: "Leer" under a Vorrat item). Rows marked "proposal": proposal 2026-12-22, user may object.

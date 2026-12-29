@@ -801,7 +801,9 @@ Source: mock 940 "Einstiege" and "C · Start"; mock 940 M2, V1 ("Noch etwas?");
 user 2026-12-24, "Essen suchen, Vorrat auffüllen" (the hints of Essen and
 Vorrat).
 The page has no title row. At the top stands the search field with a back
-arrow at its left, and the scan button beside it. The field's hint names the
+arrow inside it at its left, in place of the magnifier, the text about 8 dp
+after the arrow (theme F7, changed 2026-12-28), and the scan button beside
+it. The field's hint names the
 way in:
 | Way in                                           | Hint in the empty field        |
 | ------------------------------------------------ | ------------------------------ |
@@ -844,6 +846,9 @@ cover the recipe search (it has its own view, whose look stays); only this
 hint, K28, the order of the product hits (K20, S35) and the generic foods
 (K44) hold there. K2's row
 for the recipe search stays.
+Changed 2026-12-27 (theme F7): the search field of the recipe search is no
+longer part of that own look; it follows theme F7 like every other search
+field. The rest of the recipe view's look stays.
 Phone only: no.
 
 ### K10 – The back arrow leaves the search
@@ -3188,7 +3193,9 @@ Phone only: no.
 ### K65 (Look) – The microphone in the search field takes a tap in 48 by 48
 Source: K49 ("the tap targets of 48 by 48 ... stay"); coordinator 2026-12-23.
 A tap anywhere in a square of 48 by 48 around the microphone starts the voice
-search. The hint of the empty field starts where it started.
+search. The hint of the empty field starts about 8 dp after the magnifier
+or the back arrow, as theme F7 says (changed 2026-12-28, User 2026-12-28;
+before: "starts where it started").
 Phone only: no.
 
 Not covered: the favourites of #754 do not belong to #940 (S16).
