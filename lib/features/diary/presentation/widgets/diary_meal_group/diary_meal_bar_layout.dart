@@ -18,7 +18,7 @@ enum DiaryMealBarSlot {
 }
 
 /// The parts of the kcal bar of one meal and where its number and the "+N"
-/// of its planned part stand, for a bar `width` dp wide.
+/// of its planned and its orange part stand, for a bar `width` dp wide.
 ///
 /// The parts lie side by side: eaten up to the target, then the planned kcal
 /// up to the target, then one part above the target for all that is eaten or
@@ -37,9 +37,9 @@ enum DiaryMealBarSlot {
 class DiaryMealBarLayout {
   /// Lays out the bar of [eaten] and [planned] kcal against [target], with a
   /// number of [numberWidth] (at [numberWidth100] at text size 100 %, which
-  /// is [numberWidth] if not given) and a "+N" label of
-  /// [plannedLabelWidth]. A filled eaten part is at least [minEatenWidth]
-  /// wide.
+  /// is [numberWidth] if not given), a "+N" label of [plannedLabelWidth] in
+  /// the planned part and one of [overLabelWidth] above the target. A filled
+  /// eaten part is at least [minEatenWidth] wide.
   factory of({
     required double width,
     required int eaten,
@@ -47,6 +47,7 @@ class DiaryMealBarLayout {
     required int? target,
     required double numberWidth,
     required double plannedLabelWidth,
+    double overLabelWidth = 0,
     double? numberWidth100,
     double gap = 0,
     double minEatenWidth = 0,
@@ -142,6 +143,15 @@ class DiaryMealBarLayout {
         plannedWidth >= plannedLabelWidth + 2 * AppMealView.barTextPad &&
         (numberLeft + shown + AppMealView.barTextPad <= labelLeft ||
             numberLeft >= plannedStart + plannedWidth);
+    // The "+N" above the target stands wholly in that part, also beside the
+    // number, or is left out.
+    final overLabelLeft =
+        overStart + overWidth - AppMealView.barTextPad - overLabelWidth;
+    final overTextStart = slot == DiaryMealBarSlot.over
+        ? numberLeft + shown
+        : overStart;
+    final showsOverLabel =
+        overKcal > 0 && overTextStart + AppMealView.barTextPad <= overLabelLeft;
     return DiaryMealBarLayout._(
       segmented: segmented,
       eatenWidth: eatenWidth,
@@ -155,6 +165,7 @@ class DiaryMealBarLayout {
       numberLeft: numberLeft,
       numberScale: numberScale,
       showsPlannedLabel: showsPlannedLabel,
+      showsOverLabel: showsOverLabel,
     );
   }
 
@@ -171,6 +182,7 @@ class DiaryMealBarLayout {
     required this.numberLeft,
     required this.numberScale,
     required this.showsPlannedLabel,
+    required this.showsOverLabel,
   });
 
   /// A hair of room against rounding in the measuring of the number.
@@ -213,4 +225,7 @@ class DiaryMealBarLayout {
 
   /// Whether the planned part carries its "+N".
   final bool showsPlannedLabel;
+
+  /// Whether the part above the target carries its "+N".
+  final bool showsOverLabel;
 }

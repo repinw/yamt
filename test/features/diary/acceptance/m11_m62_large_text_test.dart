@@ -19,6 +19,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_kcal_bar.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_kcal_bar_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_plans_switch.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -67,6 +68,8 @@ Future<void> _pumpBar(
   MaterialApp(
     theme: AppTheme.light(),
     locale: const Locale('de'),
+    localizationsDelegates: appLocalizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
     builder: (context, app) => MediaQuery(
       data: MediaQuery.of(context)
           .copyWith(textScaler: TextScaler.linear(scale)),

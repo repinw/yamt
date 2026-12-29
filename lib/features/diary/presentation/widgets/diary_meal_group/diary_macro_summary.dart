@@ -11,8 +11,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// Fat, carbs and protein of an entry in three fixed columns with whole
 /// grams: a muted letter, then the number in its macro colour, with a thin
-/// line between the columns. Every row stands its columns at the same place,
-/// whatever "Makros immer bunt" says.
+/// line between the columns. Every row stands its columns at the same place.
 class DiaryMacroSummary extends StatelessWidget {
   /// Creates a macro summary.
   const new({

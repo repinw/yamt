@@ -140,7 +140,8 @@ diary-facing Burn Week and weekly check-in composition.
   fat from the top; everywhere else the app names fat first, K74), "Nach
   Plan" above the big number (`diary_budget_after_plan_button.dart`), the
   round arrow on the card's lower edge that opens the details
-  (`diary_budget_details_button.dart`), the big number
+  (`diary_budget_details_button.dart`), the words over the kcal bar
+  (`diary_budget_bar_words.dart`), the big number
   (`diary_budget_big_text.dart`), the press scale
   (`diary_budget_press_scale.dart`) and spring motion
   (`core/utils/app_spring_curve.dart`), the
@@ -159,7 +160,7 @@ diary-facing Burn Week and weekly check-in composition.
   short). Each finished day fills like the kcal line against its budget; with
   the budget card's details open, numbers stand under the finished days.
   "Einstellungen" in the tile menu opens the Calories menu
-  `showWeekBalanceMenu`; a tap does nothing. The card shows nothing in the
+  `showWeekBalanceMenu`; a tap on a day selects it. The card shows nothing in the
   mode "Aus" or without a run. Calories owns the mode and `WeekBalance`.
 - The budget details sheet (`DiaryDailyBudgetDetailsData`) takes the
   carryover, the finished days before the shown day, the days left, and the

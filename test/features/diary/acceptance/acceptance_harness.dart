@@ -95,6 +95,7 @@ class GoalChange {
     required this.countsFrom,
     required this.kcal,
     this.trainingWeekdays,
+    this.goalMode,
   });
 
   /// The day the goal is set.
@@ -108,6 +109,9 @@ class GoalChange {
 
   /// The training weekdays of the new goal, or null to keep the old ones.
   final List<int>? trainingWeekdays;
+
+  /// The weight goal of the new goal, or null to keep the old one.
+  final CalorieGoalMode? goalMode;
 }
 
 /// A health weight service that keeps the weights saved to it.
@@ -284,9 +288,10 @@ class DiaryAcceptanceHarness {
         now: morningOf(today),
       ),
       dailyKcalGoal: change.kcal,
-      calculatorProfile: weekdays == null
-          ? profile
-          : profile.copyWith(trainingWeekdays: weekdays),
+      calculatorProfile: profile.copyWith(
+        trainingWeekdays: weekdays ?? profile.trainingWeekdays,
+        goalMode: change.goalMode ?? profile.goalMode,
+      ),
       countingStartDate: start,
       source: CalorieGoalSource.calculator,
       replaceFutureHistory: true,

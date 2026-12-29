@@ -58,4 +58,4 @@ final class AppThemesProvider
   }
 }
 
-String _$appThemesHash() => r'f7b621d275960c34995f6ebd6f92d2827a33b11c';
+String _$appThemesHash() => r'd86cbab952fa48ff776aa9ed51ca1171a2ce05b1';

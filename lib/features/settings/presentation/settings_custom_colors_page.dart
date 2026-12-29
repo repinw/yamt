@@ -3,11 +3,9 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/theme/app_all_macros_colored_controller.dart';
 import 'package:yamt/core/theme/app_custom_colors.dart';
 import 'package:yamt/core/theme/app_custom_colors_controller.dart';
 import 'package:yamt/core/theme/app_recent_colors_controller.dart';
-import 'package:yamt/core/widgets/app_switch_list_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_custom_colors/settings_custom_base_dialog.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_custom_colors/settings_custom_color_panel.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_custom_colors/settings_custom_color_strip.dart';
@@ -32,11 +30,6 @@ class SettingsCustomColorsPage extends ConsumerStatefulWidget {
 
   /// Key of the reset button.
   static const resetKey = ValueKey<String>('settings-custom-colors-reset');
-
-  /// Key of the "Makros immer bunt" switch.
-  static const allMacrosKey = ValueKey<String>(
-    'settings-custom-colors-all-macros',
-  );
 
   @override
   ConsumerState<SettingsCustomColorsPage> createState() =>
@@ -74,7 +67,6 @@ class _SettingsCustomColorsPageState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = ref.watch(appCustomColorsControllerProvider);
-    final allMacrosColored = ref.watch(appAllMacrosColoredControllerProvider);
     if (colors == null) {
       return const Scaffold();
     }
@@ -122,7 +114,6 @@ class _SettingsCustomColorsPageState
                       width: MediaQuery.sizeOf(context).width,
                       child: SettingsCustomColorsPreview(
                         colors: colors,
-                        allMacrosColored: allMacrosColored,
                         onPick: (key) => unawaited(_open(key)),
                       ),
                     ),
@@ -139,7 +130,7 @@ class _SettingsCustomColorsPageState
                 curve: Curves.easeOutCubic,
                 alignment: Alignment.topCenter,
                 child: _editing == null
-                    ? _strip(l10n, colors, allMacrosColored)
+                    ? _strip(colors)
                     : _panel(l10n, colors, _editing!),
               ),
             ),
@@ -149,11 +140,7 @@ class _SettingsCustomColorsPageState
     );
   }
 
-  Widget _strip(
-    AppLocalizations l10n,
-    AppCustomColors colors,
-    bool allMacrosColored,
-  ) {
+  Widget _strip(AppCustomColors colors) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -161,21 +148,6 @@ class _SettingsCustomColorsPageState
         SettingsCustomColorStrip(
           colors: colors,
           onSelected: (key) => unawaited(_open(key)),
-        ),
-        AppSwitchListTile(
-          key: SettingsCustomColorsPage.allMacrosKey,
-          dense: true,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xxl,
-          ),
-          title: Text(l10n.settingsCustomAllMacrosColored),
-          subtitle: Text(l10n.settingsCustomAllMacrosColoredHint),
-          value: allMacrosColored,
-          onChanged: (value) => unawaited(
-            ref
-                .read(appAllMacrosColoredControllerProvider.notifier)
-                .select(value: value),
-          ),
         ),
         const SizedBox(height: AppSpacing.md),
       ],

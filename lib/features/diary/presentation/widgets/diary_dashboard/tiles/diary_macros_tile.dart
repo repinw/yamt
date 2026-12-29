@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_budget_card_data_provider.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_budget_eaten_view_controller.dart';
@@ -67,12 +66,6 @@ class _MacrosTile extends ConsumerWidget {
     if (data == null || data.macros.isEmpty) {
       return const DiaryTileNoValue();
     }
-    // As the budget card: the lowest macro takes its color, all of them
-    // when the user wants them colored, none on a pause or past day.
-    final allColored =
-        MetricAccentColors.of(context).allMacrosColored &&
-        !data.isPauseDay &&
-        !data.status.isPast;
     // Fat first, as the budget card (K75).
     final macros = [
       for (final macro in data.macros.reversed)
@@ -80,7 +73,7 @@ class _MacrosTile extends ConsumerWidget {
           context,
           data: data,
           macro: macro,
-          isColored: allColored || macro.kind == data.lowestMacro,
+          isLowest: macro.kind == data.lowestMacro,
           showEaten: showEaten,
         ),
     ];
@@ -93,12 +86,13 @@ class _MacrosTile extends ConsumerWidget {
   }
 }
 
-/// The tile's values of [macro] of [data], in the budget card's meaning.
+/// The tile's values of [macro] of [data], in the budget card's meaning and
+/// colors: every bar in its color, and the number of the lowest macro.
 DiaryMacroTileView _view(
   BuildContext context, {
   required DiaryBudgetCardData data,
   required DiaryBudgetMacro macro,
-  required bool isColored,
+  required bool isLowest,
   required bool showEaten,
 }) {
   final l10n = AppLocalizations.of(context)!;
@@ -131,12 +125,12 @@ DiaryMacroTileView _view(
             grams(macro.eaten + macro.planned),
             grams(macro.target),
           ),
-    labelColor: isPauseDay
+    labelColor: colors.muted,
+    valueColor: isPauseDay
         ? colors.muted
-        : isColored
+        : isLowest
         ? diaryBudgetMacroTextColor(context, macroColor)
-        : colors.muted,
-    valueColor: isPauseDay ? colors.muted : colors.ink,
+        : colors.ink,
     eaten: macro.eaten,
     planned: macro.planned,
     target: isPauseDay ? null : macro.target,
@@ -145,8 +139,6 @@ DiaryMacroTileView _view(
         ? colors.muted
         : data.isPlannedDay
         ? colors.plan
-        : isColored
-        ? macroColor
-        : colors.ink,
+        : macroColor,
   );
 }

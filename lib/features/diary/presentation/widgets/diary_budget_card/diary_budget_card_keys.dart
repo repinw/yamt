@@ -16,6 +16,12 @@ abstract final class DiaryBudgetCardKeys {
   /// The visible circle of the details button.
   static const detailsCircle = ValueKey<String>('diary-budget-details-circle');
 
+  /// The word "jetzt" over the kcal bar.
+  static const nowWord = ValueKey<String>('diary-budget-now-word');
+
+  /// The word "Ziel" over the kcal bar.
+  static const goalWord = ValueKey<String>('diary-budget-goal-word');
+
   /// The arrow of the details button.
   static const detailsArrow = ValueKey<String>('diary-budget-details-arrow');
 
@@ -114,10 +120,5 @@ abstract final class DiaryBudgetCardKeys {
   /// The debug build's button that shows the free kcal notification soon.
   static const paceNoticeDebugButton = ValueKey<String>(
     'diary-budget-menu-pace-notice-debug',
-  );
-
-  /// The menu's switch that shows every macro in its color.
-  static const allMacrosSwitch = ValueKey<String>(
-    'diary-budget-menu-all-macros',
   );
 }

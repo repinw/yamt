@@ -182,7 +182,12 @@ void main() {
 
     expect(
       tester
-          .widget<Text>(find.byKey(DiaryStepsCard.valueKey))
+          .widget<Text>(
+            find.descendant(
+              of: find.byKey(DiaryStepsCard.valueKey),
+              matching: find.byType(Text),
+            ),
+          )
           .textSpan!
           .toPlainText(),
       '1.500 Schritte',
@@ -214,7 +219,12 @@ void main() {
     // goal shows on the card with its
     // line, and "no goal" takes both away again.
     String cardText() => tester
-        .widget<Text>(find.byKey(DiaryStepsCard.valueKey))
+        .widget<Text>(
+          find.descendant(
+            of: find.byKey(DiaryStepsCard.valueKey),
+            matching: find.byType(Text),
+          ),
+        )
         .textSpan!
         .toPlainText();
     await tester.tap(find.byKey(DiaryStepsCard.cardKey));
@@ -230,7 +240,7 @@ void main() {
     // its goal needs the tilt sensor, which the tester does not have.
     await tester.tap(find.byKey(DiaryStepsCardMenu.presetKey(7500)));
     await tester.pumpAndSettle();
-    expect(cardText(), '1.500 / 7.500');
+    expect(cardText(), '1.500 von 7.500 Schritten');
     expect(find.byKey(DiaryStepsCard.goalLineKey), findsOneWidget);
 
     await tester.tap(find.byKey(DiaryStepsCardMenu.noGoalKey));

@@ -3,8 +3,68 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_steps_card_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/steps_fire_colors.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card_fire.dart';
+
+/// The words of the card, with the number of the day larger than the rest.
+///
+/// They stand in one line. Only large text that has no room there wraps,
+/// between its words; where a single word has no room, or at the normal text
+/// size, the line shrinks instead, so nothing is cut off and no number
+/// breaks.
+class DiaryStepsText extends StatelessWidget {
+  /// Creates the text of [line], which contains [value].
+  const new({required this.line, required this.value, super.key});
+
+  /// The whole text.
+  final String line;
+
+  /// The number of the day in [line].
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = FoodLabelColors.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final quiet = textTheme.bodyMedium?.copyWith(color: colors.muted);
+    final numberStyle = context
+        .graphitRegularNumberOn(textTheme.titleLarge)
+        ?.copyWith(
+          fontSize: AppStepsCard.value,
+          color: colors.ink,
+          fontFeatures: const [FontFeature.tabularFigures()],
+        );
+    final numberAt = line.indexOf(value);
+    final span = TextSpan(
+      style: quiet,
+      children: [
+        TextSpan(text: line.substring(0, numberAt)),
+        TextSpan(text: value, style: numberStyle),
+        TextSpan(text: line.substring(numberAt + value.length)),
+      ],
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final widestWord = math.max(
+          measureTextWidth(context, value, numberStyle),
+          measureWidestWord(context, line.replaceFirst(value, ''), quiet),
+        );
+        if (isLargeText(context) &&
+            widestWord <= constraints.maxWidth &&
+            measureLineWidth(context, span) > constraints.maxWidth) {
+          return Text.rich(span);
+        }
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: Text.rich(span, maxLines: 1),
+        );
+      },
+    );
+  }
+}
 
 /// A line as wide as the card that fills up to the steps goal; at the goal
 /// it takes the accent, and [burning] it is on fire.

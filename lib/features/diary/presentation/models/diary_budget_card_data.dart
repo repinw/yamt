@@ -77,6 +77,7 @@ class DiaryBudgetCardData {
     DiaryNutritionBarsData? nutrition,
     DiaryDayPlans? plans,
     double? paceShare,
+    bool overIsMiss = true,
   }) {
     final practice = card.practiceDay;
     final restart = card.scheduledRestart;
@@ -118,7 +119,7 @@ class DiaryBudgetCardData {
       canClosePreviousDay:
           status.isFuture && loaded?.previousDayCarryoverKcal != null,
       isPreviousDayClosed: status == DiaryDayStatus.afterClosedDay,
-      overIsMiss: loaded?.weekBalance?.overIsMiss ?? true,
+      overIsMiss: overIsMiss,
       runWeekStart: loaded?.runWeekStart,
       runWeekDayCount:
           loaded?.weekBalance?.days.length ?? calorieGoalRunLengthDays,

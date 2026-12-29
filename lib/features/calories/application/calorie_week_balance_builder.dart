@@ -2,7 +2,6 @@ import 'package:collection/collection.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/features/calories/application/calorie_week_overview_models.dart';
 import 'package:yamt/features/calories/domain/calorie_balance_cycle.dart';
-import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_extensions.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
@@ -56,10 +55,7 @@ WeekBalance? buildCalorieWeekBalance({
 
   final fullRun = WeekBalance.resolve(
     mode: settings.weekBalanceMode,
-    weightGoal:
-        settings.goalEntryForDay(selectedDay)?.calculatorProfile?.goalMode ??
-        settings.calculatorProfile?.goalMode ??
-        CalorieGoalMode.maintain,
+    weightGoal: settings.weightGoalForDay(selectedDay),
     today: realToday,
     isTodayClosed: isTodayClosed,
     days: [

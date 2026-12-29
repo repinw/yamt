@@ -27,7 +27,9 @@ DiaryBudgetCardData _data({
   DiaryDayStatus status = DiaryDayStatus.today,
   double fatEaten = 20,
   double proteinPlanned = 0,
+  bool overIsMiss = true,
 }) => DiaryBudgetCardData(
+  overIsMiss: overIsMiss,
   day: DateTime(2026, 4, 27),
   status: status,
   metrics: _metrics,
@@ -96,18 +98,21 @@ void main() {
     );
   });
 
-  testWidgets('an overage keeps its text in ink', (tester) async {
-    await _pump(tester, _data(fatEaten: 75));
-    final colors = FoodLabelColors.of(
-      tester.element(find.byType(DiaryBudgetMacroColumn)),
-    );
+  for (final (overIsMiss, name) in [(true, 'orange'), (false, 'ink')]) {
+    testWidgets('B21: an overage is $name when over is '
+        '${overIsMiss ? 'a' : 'no'} miss', (tester) async {
+      await _pump(tester, _data(fatEaten: 75, overIsMiss: overIsMiss));
+      final colors = FoodLabelColors.of(
+        tester.element(find.byType(DiaryBudgetMacroColumn)),
+      );
 
-    final fat = _value(tester, DiaryBudgetMacroKind.fat);
-    expect(fat.data, '+15 g');
-    expect(fat.style?.color, colors.ink);
-  });
+      final fat = _value(tester, DiaryBudgetMacroKind.fat);
+      expect(fat.data, '+15 g');
+      expect(fat.style?.color, overIsMiss ? colors.over : colors.ink);
+    });
+  }
 
-  testWidgets('a past day colors no macro', (tester) async {
+  testWidgets('a past day colors no number', (tester) async {
     await _pump(tester, _data(status: DiaryDayStatus.past));
     final colors = FoodLabelColors.of(
       tester.element(find.byType(DiaryBudgetMacroColumn)),
@@ -142,30 +147,6 @@ void main() {
     expect(_value(tester, DiaryBudgetMacroKind.protein).data, '50 g');
   });
 
-  testWidgets('with "Makros immer bunt" every macro takes its color', (
-    tester,
-  ) async {
-    final colors = AppCustomColors.copyOf(AppTheme.dark());
-    await _pump(
-      tester,
-      _data(),
-      theme: AppTheme.custom(colors).withAllMacrosColored(value: true),
-    );
-
-    expect(
-      _value(tester, DiaryBudgetMacroKind.protein).style?.color,
-      colors[AppCustomColor.protein],
-    );
-    expect(
-      _value(tester, DiaryBudgetMacroKind.carbs).style?.color,
-      colors[AppCustomColor.carbs],
-    );
-    expect(
-      _value(tester, DiaryBudgetMacroKind.fat).style?.color,
-      colors[AppCustomColor.fat],
-    );
-  });
-
   testWidgets('a picked macro color keeps its brightness on light paper', (
     tester,
   ) async {
@@ -181,49 +162,4 @@ void main() {
 
     expect(_value(tester, DiaryBudgetMacroKind.fat).style?.color, yellow);
   });
-
-  testWidgets('with "Makros immer bunt" an overage keeps its text in ink', (
-    tester,
-  ) async {
-    final theme = AppTheme.custom(AppCustomColors.copyOf(AppTheme.dark()))
-        .withAllMacrosColored(value: true);
-    await _pump(tester, _data(fatEaten: 75), theme: theme);
-
-    expect(
-      _value(tester, DiaryBudgetMacroKind.fat).style?.color,
-      theme.extension<FoodLabelColors>()!.ink,
-    );
-  });
-
-  for (final (name, data) in [
-    ('a pause day', _data(isPauseDay: true)),
-    ('a past day', _data(status: DiaryDayStatus.past)),
-  ]) {
-    testWidgets('with "Makros immer bunt" $name colors no macro', (
-      tester,
-    ) async {
-      final colors = AppCustomColors.copyOf(AppTheme.dark());
-      await _pump(
-        tester,
-        data,
-        theme: AppTheme.custom(colors).withAllMacrosColored(value: true),
-      );
-
-      final macroColors = {
-        colors[AppCustomColor.protein],
-        colors[AppCustomColor.carbs],
-        colors[AppCustomColor.fat],
-      };
-      final texts = tester.widgetList<Text>(
-        find.descendant(
-          of: find.byType(DiaryBudgetMacroColumn),
-          matching: find.byType(Text),
-        ),
-      );
-      expect(texts, isNotEmpty);
-      for (final text in texts) {
-        expect(macroColors, isNot(contains(text.style?.color)));
-      }
-    });
-  }
 }

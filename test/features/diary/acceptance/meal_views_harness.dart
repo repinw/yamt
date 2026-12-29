@@ -14,6 +14,7 @@ import 'package:yamt/core/data/local_image_store.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/widgets/app_switch_list_tile.dart';
+import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_quick_entry_controller.dart';
@@ -83,7 +84,8 @@ CalorieEntry food(
 /// off. [markerBeforeUpdate] stores the value the build before the update
 /// kept for it (the old key; 1 was on, nothing was off, M37). [pauseToday]
 /// makes
-/// Thursday a pause day, [shares] are the shares of the meal times in percent.
+/// Thursday a pause day, [shares] are the shares of the meal times in percent,
+/// [goalMode] is the weight goal.
 Future<DiaryAcceptanceHarness> mealDay({
   List<CalorieEntry> eaten = const [],
   List<CalorieEntry> planned = const [],
@@ -93,10 +95,12 @@ Future<DiaryAcceptanceHarness> mealDay({
   int? markerBeforeUpdate,
   bool pauseToday = false,
   String shares = '20,50,20,10',
+  CalorieGoalMode goalMode = CalorieGoalMode.lose,
 }) async {
   final harness = DiaryAcceptanceHarness(
     now: morningOf(runDay(3)),
     goalKcal: 1460,
+    goalMode: goalMode,
     eaten: {runDay(0): 1000, runDay(1): 1000, runDay(2): 1000},
     pauseDays: {if (pauseToday) runDay(3)},
   );

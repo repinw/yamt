@@ -370,6 +370,11 @@ abstract final class MealBarKeys {
   static ValueKey<String> barPlannedLabel(String meal) =>
       ValueKey<String>('diary-meal-bar-planned-label-$meal');
 
+  /// The label "+N" inside the part above the target (M71). Absent when it is
+  /// left out.
+  static ValueKey<String> barOverLabel(String meal) =>
+      ValueKey<String>('diary-meal-bar-over-label-$meal');
+
   /// The image row with the down arrow at its right end (M7, M12, M14). One
   /// tap area. Absent for a meal time without any row (M54) and while the
   /// meal time is open (M56).

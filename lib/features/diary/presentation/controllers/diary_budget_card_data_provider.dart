@@ -19,6 +19,7 @@ DiaryBudgetCardData? diaryBudgetCardData(Ref ref, DateTime day) {
   return DiaryBudgetCardData.from(
     card: card,
     today: ref.watch(diaryTodayProvider),
+    overIsMiss: ref.watch(diaryOverIsMissProvider(day)),
     nutrition: ref.watch(
       diaryDayDashboardControllerProvider(day)
           .select((s) => s.data?.nutritionBars),

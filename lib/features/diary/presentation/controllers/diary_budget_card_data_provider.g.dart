@@ -83,7 +83,7 @@ final class DiaryBudgetCardDataProvider
 }
 
 String _$diaryBudgetCardDataHash() =>
-    r'6fa3c5f9e7bb346ae9cffac2e1d102d9a368decc';
+    r'5ef35cbc63a21b0707158ad2760d3658f9264d9b';
 
 /// The budget card data of the normalized [day], or null while the balance
 /// loads. The budget card and the dashboard tiles read it alike, so it is

@@ -4,7 +4,6 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/app_custom_colors.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_custom_colors/settings_custom_preview_budget.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_custom_colors/settings_custom_preview_tap.dart';
@@ -15,12 +14,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// it shows.
 class SettingsCustomColorsPreview extends StatelessWidget {
   /// Creates the preview.
-  const new({
-    required this.colors,
-    required this.allMacrosColored,
-    required this.onPick,
-    super.key,
-  });
+  const new({required this.colors, required this.onPick, super.key});
 
   /// Key of the preview.
   static const previewKey = ValueKey<String>('settings-custom-colors-preview');
@@ -28,17 +22,13 @@ class SettingsCustomColorsPreview extends StatelessWidget {
   /// The colors shown.
   final AppCustomColors colors;
 
-  /// Whether every macro shows its color.
-  final bool allMacrosColored;
-
   /// Called with the color of the tapped part.
   final ValueChanged<AppCustomColor> onPick;
 
   @override
   Widget build(BuildContext context) {
     return Theme(
-      data: AppTheme.custom(colors)
-          .withAllMacrosColored(value: allMacrosColored),
+      data: AppTheme.custom(colors),
       // The preview shows colors, not text sizes: it keeps the normal size
       // and shrinks as a whole when room is short. The strip is the way to
       // pick for screen readers.

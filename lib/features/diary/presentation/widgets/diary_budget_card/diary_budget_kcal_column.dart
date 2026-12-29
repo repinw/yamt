@@ -5,6 +5,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_bar_words.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_big_text.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_fade_in.dart';
@@ -14,8 +15,8 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// Left column of the budget card: the kcal left (or eaten) as a big
 /// number, what it means, and the kcal bar, which can mark where the day
-/// should be by now. Over the target it shows the overage in orange; a
-/// pause day shows its word instead.
+/// should be by now; the open details name the marks of the bar. Over the
+/// target it shows the overage in orange; a pause day shows its word instead.
 class DiaryBudgetKcalColumn extends StatelessWidget {
   /// Creates the column.
   const new({
@@ -94,6 +95,16 @@ class DiaryBudgetKcalColumn extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
+        if (showDetails)
+          DiaryBudgetFadeIn(
+            child: DiaryBudgetBarWords(
+              paceShare: switch (data.paceKcal) {
+                final pace? when metrics.targetKcal > 0 =>
+                  pace / metrics.targetKcal,
+                _ => null,
+              },
+            ),
+          ),
         _KcalLine(
           // Only the eaten view shows no text under the bar.
           endsAtBar: showDetails && !hasTotal,

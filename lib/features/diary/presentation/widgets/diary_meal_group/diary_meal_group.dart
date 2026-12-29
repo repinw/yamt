@@ -28,6 +28,7 @@ class DiaryMealGroup extends StatelessWidget {
     this.onCopy,
     this.onOpen,
     this.targetKcal,
+    this.overIsMiss = true,
     super.key,
   });
 
@@ -65,6 +66,9 @@ class DiaryMealGroup extends StatelessWidget {
   /// The meal's part of the day's kcal target. With it, the heading shows
   /// the counted kcal against it.
   final double? targetKcal;
+
+  /// Whether going over the target is a miss, which shows in orange.
+  final bool overIsMiss;
 
   /// Whether the meal has more than one plan that can be eaten as planned.
   /// Reminders wait for their meal's values.
@@ -127,7 +131,9 @@ class DiaryMealGroup extends StatelessWidget {
                     l10n: l10n,
                     style: labelStyle,
                     overStyle: labelStyle?.copyWith(
-                      color: FoodLabelColors.of(context).over,
+                      color: overIsMiss
+                          ? FoodLabelColors.of(context).over
+                          : FoodLabelColors.of(context).ink,
                     ),
                     eaten: heading.kcal.round(),
                     target: target.round(),

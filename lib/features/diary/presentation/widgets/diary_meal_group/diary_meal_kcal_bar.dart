@@ -3,64 +3,12 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_meal_view_constants.dart';
-import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/text_measure.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_layout.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_keys.dart';
-
-/// The keys of the parts of a [DiaryMealKcalBar]. The bar with a [number]
-/// is the thick one of the view "Balken"; without one it is the thin bar of
-/// the meal page, which has no text.
-class DiaryMealKcalBarKeys {
-  /// Creates the keys of a bar.
-  const new({
-    required this.bar,
-    required this.eaten,
-    required this.over,
-    required this.planned,
-    this.number,
-    this.plannedLabel,
-  });
-
-  /// The keys of the thick bar of [meal] in the view "Balken".
-  new ofMeal(MealType meal)
-    : bar = DiaryMealBarKeys.bar(meal),
-      eaten = DiaryMealBarKeys.barEaten(meal),
-      over = DiaryMealBarKeys.barOver(meal),
-      planned = DiaryMealBarKeys.barPlanned(meal),
-      number = DiaryMealBarKeys.barNumber(meal),
-      plannedLabel = DiaryMealBarKeys.barPlannedLabel(meal);
-
-  /// The keys of the thin bar of the meal page.
-  const new page()
-    : bar = DiaryMealPageKeys.kcalBar,
-      eaten = DiaryMealPageKeys.kcalBarEaten,
-      over = DiaryMealPageKeys.kcalBarOver,
-      planned = DiaryMealPageKeys.kcalBarPlanned,
-      number = null,
-      plannedLabel = null;
-
-  /// The track of the bar.
-  final Key bar;
-
-  /// The eaten part.
-  final Key eaten;
-
-  /// The part above the target.
-  final Key over;
-
-  /// The planned part.
-  final Key planned;
-
-  /// The number "eaten / target"; null for a bar without text.
-  final Key? number;
-
-  /// The "+N" label of the planned part; null for a bar without text.
-  final Key? plannedLabel;
-}
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_kcal_bar_keys.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 /// The kcal bar of a meal: what was eaten up to the meal's target in green,
 /// the planned kcal up to the target in the plan colour, everything above the
@@ -69,7 +17,8 @@ class DiaryMealKcalBarKeys {
 ///
 /// The full bar stands for the larger of eaten plus planned and the target.
 /// The number shows the eaten kcal only; the plan-colour part carries "+N",
-/// all planned kcal, when it is wide enough. A bar with only eaten kcal is one
+/// all planned kcal, when it is wide enough, and the orange part "+N", the kcal
+/// above the target. A bar with only eaten kcal is one
 /// pill on its track; with a plan-colour or an orange part the parts stand
 /// apart by a thin gap.
 class DiaryMealKcalBar extends StatelessWidget {
@@ -80,6 +29,7 @@ class DiaryMealKcalBar extends StatelessWidget {
     required this.planned,
     required this.target,
     required this.format,
+    this.overIsMiss = true,
     super.key,
   });
 
@@ -98,6 +48,10 @@ class DiaryMealKcalBar extends StatelessWidget {
   /// Formats a number with the locale's thousands separator.
   final String Function(int) format;
 
+  /// Whether going over the target is a miss, which shows in orange; if not,
+  /// that part has the color of the text.
+  final bool overIsMiss;
+
   @override
   Widget build(BuildContext context) {
     final target = this.target;
@@ -106,6 +60,9 @@ class DiaryMealKcalBar extends StatelessWidget {
         ? format(eaten)
         : '${format(eaten)} / ${format(target)}';
     final plannedLabel = '+${format(planned)}';
+    final overLabel = AppLocalizations.of(context)!.diaryBudgetOverValue(
+      format(math.max(0, eaten + planned - (target ?? 0))),
+    );
     final textStyle = context.graphitNumberOn(
       Theme.of(context).textTheme.labelMedium,
     );
@@ -144,6 +101,9 @@ class DiaryMealKcalBar extends StatelessWidget {
               plannedLabelWidth: hasNumber
                   ? measureTextWidth(context, plannedLabel, textStyle)
                   : 0,
+              overLabelWidth: hasNumber
+                  ? measureTextWidth(context, overLabel, textStyle)
+                  : 0,
               gap: AppMealView.segmentGap,
               minEatenWidth: barHeight,
             );
@@ -153,6 +113,7 @@ class DiaryMealKcalBar extends StatelessWidget {
               barHeight: barHeight,
               number: number,
               plannedLabel: plannedLabel,
+              overLabel: overLabel,
               textStyle: textStyle,
             );
           },
@@ -167,6 +128,7 @@ class DiaryMealKcalBar extends StatelessWidget {
     required double barHeight,
     required String number,
     required String plannedLabel,
+    required String overLabel,
     required TextStyle? textStyle,
   }) {
     final colors = Theme.of(context).colorScheme;
@@ -190,8 +152,22 @@ class DiaryMealKcalBar extends StatelessWidget {
       ),
     );
 
+    // The "+N" at the right end of a part.
+    Widget amount(Key? key, String text, Color color) => Align(
+      alignment: Alignment.centerRight,
+      child: Padding(
+        padding: const EdgeInsets.only(right: AppMealView.barTextPad),
+        child: Text(
+          text,
+          key: key,
+          maxLines: 1,
+          style: textStyle?.copyWith(color: color),
+        ),
+      ),
+    );
+
+    final onOver = overIsMiss ? colors.onPrimary : label.tile;
     final numberKey = keys.number;
-    final numberOnPart = layout.numberSlot != DiaryMealBarSlot.tail;
     return Stack(
       children: [
         // A bar with only eaten kcal is a pill on its whole track; a
@@ -219,7 +195,15 @@ class DiaryMealKcalBar extends StatelessWidget {
                 : BorderRadius.circular(barHeight / 2),
           ),
         if (layout.overWidth > 0)
-          part(keys.over, layout.overStart, layout.overWidth, label.over),
+          part(
+            keys.over,
+            layout.overStart,
+            layout.overWidth,
+            overIsMiss ? label.over : label.ink,
+            child: layout.showsOverLabel && keys.overLabel != null
+                ? amount(keys.overLabel, overLabel, onOver)
+                : null,
+          ),
         if (layout.plannedWidth > 0)
           part(
             keys.planned,
@@ -227,20 +211,7 @@ class DiaryMealKcalBar extends StatelessWidget {
             layout.plannedWidth,
             label.plan,
             child: layout.showsPlannedLabel && keys.plannedLabel != null
-                ? Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: const EdgeInsets.only(
-                        right: AppMealView.barTextPad,
-                      ),
-                      child: Text(
-                        plannedLabel,
-                        key: keys.plannedLabel,
-                        maxLines: 1,
-                        style: textStyle?.copyWith(color: colors.onPrimary),
-                      ),
-                    ),
-                  )
+                ? amount(keys.plannedLabel, plannedLabel, colors.onPrimary)
                 : null,
           ),
         if (numberKey != null)
@@ -257,7 +228,11 @@ class DiaryMealKcalBar extends StatelessWidget {
                   key: numberKey,
                   maxLines: 1,
                   style: textStyle?.copyWith(
-                    color: numberOnPart ? colors.onPrimary : colors.onSurface,
+                    color: switch (layout.numberSlot) {
+                      DiaryMealBarSlot.tail => colors.onSurface,
+                      DiaryMealBarSlot.over => onOver,
+                      _ => colors.onPrimary,
+                    },
                   ),
                 ),
               ),

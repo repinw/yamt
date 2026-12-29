@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,12 +11,14 @@ import 'package:yamt/core/widgets/holo_foil_card.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card_fire.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card_menu.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_card_parts.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_steps_card/diary_steps_goal_raise_prompt.dart';
 import 'package:yamt/features/health/data/health_connection_service_provider.dart';
 import 'package:yamt/features/health/data/health_steps_service_provider.dart';
 import 'package:yamt/features/health/domain/health_connection_models.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../../helpers/app_font_test_utils.dart';
 import '../../../../../helpers/fake_health_steps_service.dart';
 import '../../../../../helpers/memory_app_preferences.dart';
 import '../../../../calories/support/fake_calories_repositories.dart';
@@ -106,7 +109,12 @@ void main() {
 
   /// The card's line of text: the number and what follows it.
   String cardText(WidgetTester tester) => tester
-      .widget<Text>(find.byKey(DiaryStepsCard.valueKey))
+      .widget<Text>(
+        find.descendant(
+          of: find.byKey(DiaryStepsCard.valueKey),
+          matching: find.byType(Text),
+        ),
+      )
       .textSpan!
       .toPlainText();
 
@@ -172,7 +180,7 @@ void main() {
       stepsOf: (day) => day == today ? 2500 : 20000,
     );
 
-    expect(cardText(tester), '2.500 / 10.000');
+    expect(cardText(tester), '2.500 von 10.000 Schritten');
     expect(find.bySemanticsLabel('2500 von 10000 Schritten'), findsOneWidget);
     final line = tester.widget<FractionallySizedBox>(
       find.descendant(
@@ -341,16 +349,16 @@ void main() {
     await tester.tap(find.byKey(DiaryStepsCardMenu.presetKey(10000)));
     await tester.pumpAndSettle();
     expect(menuGoal(), '10.000');
-    expect(cardText(tester), '8.432 / 10.000');
+    expect(cardText(tester), '8.432 von 10.000 Schritten');
 
     // Minus and plus move the goal in steps of 500.
     await tester.tap(find.byKey(DiaryStepsCardMenu.lessKey));
     await tester.pumpAndSettle();
-    expect(cardText(tester), '8.432 / 9.500');
+    expect(cardText(tester), '8.432 von 9.500 Schritten');
     await tester.tap(find.byKey(DiaryStepsCardMenu.moreKey));
     await tester.tap(find.byKey(DiaryStepsCardMenu.moreKey));
     await tester.pumpAndSettle();
-    expect(cardText(tester), '8.432 / 10.500');
+    expect(cardText(tester), '8.432 von 10.500 Schritten');
 
     await tester.tap(find.byKey(DiaryStepsCardMenu.noGoalKey));
     await tester.pumpAndSettle();
@@ -369,7 +377,7 @@ void main() {
     await tester.tap(find.byKey(DiaryStepsCardMenu.moreKey));
     await tester.pumpAndSettle();
 
-    expect(cardText(tester), '8.432 / 50.000');
+    expect(cardText(tester), '8.432 von 50.000 Schritten');
     expect(
       tester
           .widget<IconButton>(find.byKey(DiaryStepsCardMenu.moreKey))
@@ -421,7 +429,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(DiaryStepsGoalRaisePrompt.promptKey), findsNothing);
-    expect(cardText(tester), '6.000 / 5.100');
+    expect(cardText(tester), '6.000 von 5.100 Schritten');
   });
 
   testWidgets('no keeps the goal and takes the question away', (tester) async {
@@ -437,7 +445,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(DiaryStepsGoalRaisePrompt.promptKey), findsNothing);
-    expect(cardText(tester), '6.000 / 5.000');
+    expect(cardText(tester), '6.000 von 5.000 Schritten');
   });
 
   testWidgets('an earlier day never asks', (tester) async {
@@ -499,5 +507,65 @@ void main() {
     );
 
     expect(tester.takeException(), isNull);
+  });
+
+  group('in the real font', () {
+    setUpAll(loadRealFonts);
+
+    testWidgets('R11: the card reads "2.142 von 5.100 Schritten"; large text '
+        'takes two lines and breaks no number', (tester) async {
+      tester.view
+        ..physicalSize = const Size(360, 800)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final text = find.byKey(DiaryStepsCard.valueKey);
+      Future<double> heightAt(double scale) async {
+        await pumpCard(
+          tester,
+          goal: 5100,
+          weekStart: today,
+          stepsOf: (_) => 2142,
+          textScale: scale,
+        );
+        expect(
+          tester
+              .widget<RichText>(
+                find.descendant(of: text, matching: find.byType(RichText)),
+              )
+              .text
+              .toPlainText(),
+          '2.142 von 5.100 Schritten',
+        );
+        final bars = tester.getRect(find.byType(DiaryStepsWeekBars));
+        final words = tester.getRect(text);
+        expect(bars.left, greaterThanOrEqualTo(words.right));
+        expect(bars.center.dy, closeTo(words.center.dy, 0.5));
+        expect(tester.takeException(), isNull);
+        return tester.getSize(text).height;
+      }
+
+      final normal = await heightAt(1);
+      final large = await heightAt(2);
+      expect(large, greaterThan(normal * 2.5));
+      final paragraph = tester.renderObject<RenderParagraph>(
+        find.descendant(of: text, matching: find.byType(RichText)),
+      );
+      for (final number in ['2.142', '5.100', 'Schritten']) {
+        final start = '2.142 von 5.100 Schritten'.indexOf(number);
+        expect(
+          paragraph
+              .getBoxesForSelection(
+                TextSelection(
+                  baseOffset: start,
+                  extentOffset: start + number.length,
+                ),
+              )
+              .map((box) => box.top)
+              .toSet(),
+          hasLength(1),
+          reason: '$number stands in one line',
+        );
+      }
+    });
   });
 }

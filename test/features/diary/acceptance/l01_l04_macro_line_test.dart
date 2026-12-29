@@ -92,37 +92,33 @@ void main() {
   }
 
   for (final brightness in Brightness.values) {
-    for (final always in [true, false]) {
-      testWidgets(
-        'L2 (${brightness.name}): letters grey, numbers coloured, with "Makros '
-        'immer bunt" ${always ? 'on' : 'off'}',
-        (tester) async {
-          final base = brightness == Brightness.dark
-              ? AppTheme.dark()
-              : AppTheme.light();
-          await pumpMeals(tester, [
-            meal(
-              MealType.lunch,
-              entries: [eaten('e', 'Nudeln', protein: 34, carbs: 43, fat: 32)],
-            ),
-          ], theme: base.withAllMacrosColored(value: always));
-          final tile = entryRow('e');
-          final context = tester.element(tile);
-          final grey = Theme.of(context).colorScheme.onSurfaceVariant;
-          final colors = MetricAccentColors.of(context);
-          final lines = germanLinesIn(tester, tile);
+    testWidgets('L2 (${brightness.name}): letters grey, numbers coloured', (
+      tester,
+    ) async {
+      final base = brightness == Brightness.dark
+          ? AppTheme.dark()
+          : AppTheme.light();
+      await pumpMeals(tester, [
+        meal(
+          MealType.lunch,
+          entries: [eaten('e', 'Nudeln', protein: 34, carbs: 43, fat: 32)],
+        ),
+      ], theme: base);
+      final tile = entryRow('e');
+      final context = tester.element(tile);
+      final grey = Theme.of(context).colorScheme.onSurfaceVariant;
+      final colors = MetricAccentColors.of(context);
+      final lines = germanLinesIn(tester, tile);
 
-          expect(lines, hasLength(1), reason: dump(tokensIn(tester, tile)));
-          final line = lines.single;
-          expect(line.firstLetter.color, grey, reason: 'letter F');
-          expect(line.secondLetter.color, grey, reason: 'letter K');
-          expect(line.thirdLetter.color, grey, reason: 'letter E');
-          expect(line.firstNumber.color, colors.fat, reason: '32');
-          expect(line.secondNumber.color, colors.carbs, reason: '43');
-          expect(line.thirdNumber.color, colors.protein, reason: '34');
-        },
-      );
-    }
+      expect(lines, hasLength(1), reason: dump(tokensIn(tester, tile)));
+      final line = lines.single;
+      expect(line.firstLetter.color, grey, reason: 'letter F');
+      expect(line.secondLetter.color, grey, reason: 'letter K');
+      expect(line.thirdLetter.color, grey, reason: 'letter E');
+      expect(line.firstNumber.color, colors.fat, reason: '32');
+      expect(line.secondNumber.color, colors.carbs, reason: '43');
+      expect(line.thirdNumber.color, colors.protein, reason: '34');
+    });
   }
 
   testWidgets('L3: E, K and F stand in fixed columns, numbers right-aligned', (

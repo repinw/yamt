@@ -14,7 +14,7 @@ import 'package:yamt/features/settings/presentation/widgets/settings_custom_colo
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Sample grams of the preview: protein is over its target, fat has the
-/// lowest share and takes its color.
+/// lowest share, so its number takes its color.
 typedef _Macro = ({
   String label,
   double eaten,
@@ -188,9 +188,7 @@ class SettingsCustomPreviewBudget extends StatelessWidget {
                           for (final (index, macro) in macros.indexed)
                             _MacroRow(
                               macro: macro,
-                              isColored:
-                                  metrics.allMacrosColored ||
-                                  index == macros.length - 1,
+                              isLowest: index == macros.length - 1,
                               number: number,
                             ),
                         ],
@@ -210,12 +208,12 @@ class SettingsCustomPreviewBudget extends StatelessWidget {
 class _MacroRow extends StatelessWidget {
   const new({
     required this.macro,
-    required this.isColored,
+    required this.isLowest,
     required this.number,
   });
 
   final _Macro macro;
-  final bool isColored;
+  final bool isLowest;
   final NumberFormat number;
 
   @override
@@ -240,16 +238,17 @@ class _MacroRow extends StatelessWidget {
                   macro.label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: textTheme.bodySmall?.copyWith(
-                    color: isColored ? macro.color : colors.muted,
-                  ),
+                  style: textTheme.bodySmall?.copyWith(color: colors.muted),
                 ),
               ),
               Text(
                 value,
                 style: textTheme.titleSmall?.copyWith(
-                  // An overage keeps its text in ink, as on the diary card.
-                  color: isColored && left >= 0 ? macro.color : colors.ink,
+                  color: left < 0
+                      ? colors.over
+                      : isLowest
+                      ? macro.color
+                      : colors.ink,
                 ),
               ),
             ],
@@ -258,7 +257,8 @@ class _MacroRow extends StatelessWidget {
             eaten: macro.eaten,
             target: macro.target,
             compact: true,
-            eatenColor: isColored ? macro.color : null,
+            eatenColor: macro.color,
+            overColor: colors.over,
           ),
         ],
       ),

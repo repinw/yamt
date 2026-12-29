@@ -10,6 +10,7 @@ import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/application/diary_day_dashboard_data.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_after_plan_controller.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_balance_card_provider.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_meal_targets_provider.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_meals_controller.dart';
@@ -75,6 +76,7 @@ class DiaryMealGroupScope extends ConsumerWidget {
         diaryDayPlansProvider(day).select((plans) => plans?.counted ?? false),
       ),
       targetKcal: ref.watch(diaryMealTargetsProvider(day))?[section.mealType],
+      overIsMiss: ref.watch(diaryOverIsMissProvider(day)),
       onOpen: opensPage
           ? () => unawaited(
               context.push<void>(

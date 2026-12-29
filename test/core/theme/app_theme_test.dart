@@ -253,7 +253,6 @@ void main() {
       expect(custom.colorScheme.error, light.colorScheme.error);
       expect(metrics.protein, light.extension<MetricAccentColors>()!.protein);
       expect(metrics.macrosAsPicked, isTrue);
-      expect(metrics.allMacrosColored, isFalse);
     });
 
     test('every picked color reaches the theme', () {
@@ -287,18 +286,6 @@ void main() {
 
       expect(scheme.inverseSurface, colors[AppCustomColor.ink]);
       expect(scheme.onInverseSurface, colors[AppCustomColor.paper]);
-    });
-
-    test('carries "Makros immer bunt" to the metric colors', () {
-      final colors = AppCustomColors.copyOf(AppTheme.light());
-
-      expect(
-        AppTheme.custom(colors)
-            .withAllMacrosColored(value: true)
-            .extension<MetricAccentColors>()!
-            .allMacrosColored,
-        isTrue,
-      );
     });
   });
 }

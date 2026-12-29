@@ -7,7 +7,6 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/app_fonts.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
-import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
@@ -18,9 +17,9 @@ import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Right column of the budget card: protein, carbs, and fat, each with the
-/// grams left (or over, or eaten) and a thin line. The macro with the
-/// lowest share of its target takes its color, or every macro when the user
-/// picked "Makros immer bunt"; over shows orange only in the line.
+/// grams left (or over, or eaten) and a thin line in its color. Only the
+/// number of the macro with the lowest share of its target takes the color,
+/// too. Grams over the target are orange, unless the user wants to gain.
 class DiaryBudgetMacroColumn extends StatelessWidget {
   /// Creates the column.
   const new({
@@ -47,11 +46,6 @@ class DiaryBudgetMacroColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lowest = data.lowestMacro;
-    // As the lowest macro: no color on a pause day or a past day.
-    final allColored =
-        MetricAccentColors.of(context).allMacrosColored &&
-        !data.isPauseDay &&
-        !data.status.isPast;
     final l10n = AppLocalizations.of(context)!;
     final largeText = isLargeText(context);
     // Measured only at large text, the one case that needs it.
@@ -87,7 +81,8 @@ class DiaryBudgetMacroColumn extends StatelessWidget {
             for (final macro in data.macros)
               _MacroRow(
                 macro: macro,
-                isColored: allColored || macro.kind == lowest,
+                isLowest: macro.kind == lowest,
+                overIsMiss: data.overIsMiss,
                 isPauseDay: data.isPauseDay,
                 isPlannedDay: data.isPlannedDay,
                 showDetails: showDetails,
@@ -126,7 +121,8 @@ TextStyle? _valueStyle(BuildContext context) => context
 class _MacroRow extends StatelessWidget {
   const new({
     required this.macro,
-    required this.isColored,
+    required this.isLowest,
+    required this.overIsMiss,
     required this.isPauseDay,
     required this.isPlannedDay,
     required this.showDetails,
@@ -137,7 +133,12 @@ class _MacroRow extends StatelessWidget {
   });
 
   final DiaryBudgetMacro macro;
-  final bool isColored;
+
+  /// Whether the macro has the lowest share of its target.
+  final bool isLowest;
+
+  /// Whether going over the target is a miss, which shows in orange.
+  final bool overIsMiss;
   final bool isPauseDay;
   final bool isPlannedDay;
   final bool showDetails;
@@ -155,10 +156,8 @@ class _MacroRow extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     final macroColor = diaryBudgetMacroColor(context, macro.kind);
-    final macroText = diaryBudgetMacroTextColor(context, macroColor);
     final label = diaryBudgetMacroLabel(l10n, macro.kind);
-    final nameStyle = _nameStyle(context)
-        ?.copyWith(color: isColored ? macroText : colors.muted);
+    final nameStyle = _nameStyle(context)?.copyWith(color: colors.muted);
     final left = (macro.target - macro.eaten - macro.planned).round();
     final value = diaryBudgetMacroValue(
       l10n,
@@ -167,11 +166,14 @@ class _MacroRow extends StatelessWidget {
       isPauseDay: isPauseDay,
       numberFormat: numberFormat,
     );
-    // An overage keeps its text in ink; only its line shows red.
+    // Going over is the miss for every weight goal but gaining.
+    final overColor = overIsMiss ? colors.over : colors.ink;
     final valueColor = isPauseDay
         ? colors.muted
-        : isColored && left >= 0
-        ? macroText
+        : left < 0 && !showEaten
+        ? overColor
+        : isLowest
+        ? diaryBudgetMacroTextColor(context, macroColor)
         : colors.ink;
 
     final valueStyle = _valueStyle(context)?.copyWith(color: valueColor);
@@ -207,15 +209,13 @@ class _MacroRow extends StatelessWidget {
           target: isPauseDay ? null : macro.target,
           scaleKcal: macro.target,
           compact: true,
-          overColor: colors.over,
+          overColor: overColor,
           partKeys: DiaryBudgetCardKeys.macroBar(macro.kind),
           eatenColor: isPauseDay
               ? colors.muted
               : isPlannedDay
               ? colors.plan
-              : isColored
-              ? macroColor
-              : null,
+              : macroColor,
         ),
         if (showDetails)
           DiaryBudgetFadeIn(

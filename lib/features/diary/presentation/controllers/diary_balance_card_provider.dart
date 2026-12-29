@@ -1,6 +1,9 @@
 import 'package:riverpod/riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/features/calories/application/calorie_goal_controller.dart';
 import 'package:yamt/features/calories/application/diary_today_provider.dart';
+import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
+import 'package:yamt/features/calories/domain/calorie_goal_settings_queries.dart';
 import 'package:yamt/features/calories/domain/calorie_week_balance.dart';
 import 'package:yamt/features/diary/application/diary_balance_provider.dart';
 import 'package:yamt/features/diary/presentation/controllers/'
@@ -43,3 +46,18 @@ WeekBalance? diaryWeekBalance(Ref ref, DateTime day) => ref.watch(
   diaryBalanceCardProvider(day)
       .select((card) => card?.loadedMetrics?.weekBalance),
 );
+
+/// Whether going over a target on [day] is a miss, which shows in orange: for
+/// every weight goal but gaining (K22, K23). A day that belongs to no run,
+/// such as a practice day, takes the weight goal from the goal settings.
+@riverpod
+bool diaryOverIsMiss(Ref ref, DateTime day) {
+  final balance = ref.watch(diaryWeekBalanceProvider(day));
+  if (balance != null) return balance.overIsMiss;
+  return ref.watch(
+    calorieGoalControllerProvider.select(
+      (settings) =>
+          settings.value?.weightGoalForDay(day) != CalorieGoalMode.gain,
+    ),
+  );
+}

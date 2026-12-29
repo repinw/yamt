@@ -7082,18 +7082,6 @@ abstract class AppLocalizations {
   /// **'Recently used: {hex}'**
   String settingsCustomColorRecentSwatch(String hex);
 
-  /// No description provided for @settingsCustomAllMacrosColored.
-  ///
-  /// In en, this message translates to:
-  /// **'Macros always in color'**
-  String get settingsCustomAllMacrosColored;
-
-  /// No description provided for @settingsCustomAllMacrosColoredHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Off: only the lowest macro shows its color'**
-  String get settingsCustomAllMacrosColoredHint;
-
   /// No description provided for @settingsCustomColorPaper.
   ///
   /// In en, this message translates to:
@@ -12726,6 +12714,18 @@ abstract class AppLocalizations {
   /// **'by {time}'**
   String diaryMealTimesBy(String time);
 
+  /// Word over the marker of the kcal bar that shows how much fits by now.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get diaryBudgetNowWord;
+
+  /// Word over the mark of the daily target on the kcal bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get diaryBudgetGoalWord;
+
   /// Screen reader action of the daily budget card that opens its menu, which a long press opens too.
   ///
   /// In en, this message translates to:
@@ -12755,18 +12755,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Off: the food list shows the list instead of the bars.'**
   String get diaryBudgetMenuPaceOffNote;
-
-  /// No description provided for @diaryBudgetMenuAllMacros.
-  ///
-  /// In en, this message translates to:
-  /// **'Macros always in color'**
-  String get diaryBudgetMenuAllMacros;
-
-  /// No description provided for @diaryBudgetMenuAllMacrosHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Off: only the lowest macro shows its color'**
-  String get diaryBudgetMenuAllMacrosHint;
 
   /// Switch in the budget card menu, shown while the pace marker is on: a notification comes at the start of each part of the day when kcal are free.
   ///
@@ -12816,10 +12804,10 @@ abstract class AppLocalizations {
   /// **'{count} {steps, plural, =1{step} other{steps}}'**
   String diaryStepsValue(String count, int steps);
 
-  /// The steps of the day and the steps goal on the diary's steps card, e.g. 8,432 / 10,000. steps is the formatted number, which the card shows larger. Keep it short; an icon says these are steps.
+  /// The steps of the day and the steps goal on the diary's steps card, e.g. 8,432 of 10,000 steps. steps is the formatted number, which the card shows larger. Keep it short; it stands beside the bars of the week, in one line at the normal text size.
   ///
   /// In en, this message translates to:
-  /// **'{steps} / {goal}'**
+  /// **'{steps} of {goal} steps'**
   String diaryStepsOfGoal(String steps, String goal);
 
   /// Screen reader label of the diary's steps card with a steps goal.

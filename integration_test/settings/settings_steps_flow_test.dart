@@ -101,7 +101,12 @@ void main() {
 
       expect(steps.accessRequests, 1);
       String cardText() => tester
-          .widget<Text>(find.byKey(DiaryStepsCard.valueKey))
+          .widget<Text>(
+            find.descendant(
+              of: find.byKey(DiaryStepsCard.valueKey),
+              matching: find.byType(Text),
+            ),
+          )
           .textSpan!
           .toPlainText();
       expect(cardText(), '8.432 Schritte');
