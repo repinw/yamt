@@ -2505,7 +2505,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   "Benachrichtigungen sind aus. Tippen zum Erlauben." and a tap opens the system settings; the row checks again when
   the user comes back to the app. Turning the switch on asks for the
   permission again.
-- Privacy placeholder.
+- "Datenschutz" row: opens our privacy text for the app on yamt.de in the
+  browser, in German or English like the app.
 - "Quellen" row directly above "Über die App": a page that names where our
   product data, product photos and the values of plain foods come from, with
   their credits and licences and links that open in the browser.

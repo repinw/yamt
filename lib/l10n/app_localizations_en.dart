@@ -4531,7 +4531,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsPrivacyTitle => 'Privacy';
 
   @override
-  String get settingsPrivacySubtitle => 'Permissions and data controls';
+  String get settingsPrivacySubtitle => 'Which data we store and what for';
+
+  @override
+  String get settingsPrivacyUrl => 'https://yamt.de/datenschutz-app/en/';
 
   @override
   String get settingsHouseholdTitle => 'Household';

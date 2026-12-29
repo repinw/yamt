@@ -7205,8 +7205,14 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPrivacySubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Permissions and data controls'**
+  /// **'Which data we store and what for'**
   String get settingsPrivacySubtitle;
+
+  /// Address of the app's privacy text in this language, opened in the browser. It is not shown on screen.
+  ///
+  /// In en, this message translates to:
+  /// **'https://yamt.de/datenschutz-app/en/'**
+  String get settingsPrivacyUrl;
 
   /// No description provided for @settingsHouseholdTitle.
   ///

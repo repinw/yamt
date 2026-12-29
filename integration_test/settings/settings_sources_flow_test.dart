@@ -16,6 +16,7 @@ import 'package:yamt/features/health/data/'
 import 'package:yamt/features/health/domain/health_connection_models.dart';
 import 'package:yamt/features/settings/presentation/pages/settings_page_keys.dart';
 import 'package:yamt/features/settings/presentation/settings_sources_page.dart';
+import 'package:yamt/features/settings/presentation/widgets/settings_link_tile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_calories_repositories.dart';
@@ -69,6 +70,16 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+
+    // Not tapped: on a real device that would open the browser and leave the
+    // app. The acceptance tests of Q22 and Q23 tap it.
+    final privacyRow = find.byKey(SettingsPageKeys.privacyTile);
+    await tester.ensureVisible(privacyRow);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<SettingsLinkTile>(privacyRow).url,
+      'https://yamt.de/datenschutz-app/',
+    );
 
     await tester.ensureVisible(find.byKey(SettingsPageKeys.sourcesTile));
     await tester.pumpAndSettle();
