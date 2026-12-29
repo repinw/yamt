@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/widgets/barcode_scanner/barcode_scanner_overlay.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 void main() {
   testWidgets('BarcodeScannerOverlay renders cutout, hint, and brackets', (
@@ -8,6 +10,8 @@ void main() {
   ) async {
     await tester.pumpWidget(
       const MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: BarcodeScannerOverlay(
             hintMessage: 'Align barcode inside the frame',
@@ -30,6 +34,8 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: BarcodeScannerOverlay(onToggleTorch: () => toggleCount++),
         ),
@@ -48,6 +54,8 @@ void main() {
   ) async {
     await tester.pumpWidget(
       MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
           body: BarcodeScannerOverlay(isTorchOn: true, onToggleTorch: () {}),
         ),
@@ -61,7 +69,11 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: BarcodeScannerOverlay())),
+      const MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: BarcodeScannerOverlay()),
+      ),
     );
 
     expect(find.byIcon(Icons.check_rounded), findsNothing);
@@ -69,6 +81,8 @@ void main() {
     // Rebuild with isLocked = true
     await tester.pumpWidget(
       const MaterialApp(
+        localizationsDelegates: appLocalizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(body: BarcodeScannerOverlay(isLocked: true)),
       ),
     );
@@ -89,6 +103,8 @@ void main() {
       const MediaQuery(
         data: MediaQueryData(disableAnimations: true),
         child: MaterialApp(
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
           home: Scaffold(
             body: BarcodeScannerOverlay(hintMessage: 'Scanning paused'),
           ),

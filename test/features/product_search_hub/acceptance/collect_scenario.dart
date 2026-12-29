@@ -21,8 +21,6 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_consumption.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
-import 'package:yamt/features/product_search_hub/presentation/'
-    'product_search_hub_barcode_scanner.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_collection_bar.dart';
 import 'package:yamt/features/shoppinglist/data/shopping_list_repository.dart';
 import 'package:yamt/features/shoppinglist/data/'
@@ -179,7 +177,6 @@ Future<CollectApp> openCollecting(
   int? failDiaryAt,
   int? failVorratAt,
   PushedRoutes? routes,
-  ProductSearchHubBarcodeScan? scanBarcode,
   FlakyDiary? diaryOverride,
   FlakyVorrat? vorratOverride,
   bool offline = false,
@@ -208,7 +205,6 @@ Future<CollectApp> openCollecting(
     router: true,
     signedOut: false,
     routes: routes,
-    scanBarcode: scanBarcode,
     locale: locale,
     extraOverrides: <Override>[
       ...moreOverrides,

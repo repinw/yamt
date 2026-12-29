@@ -109,7 +109,7 @@ class _World {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Produkt suchen'));
     await tester.pumpAndSettle();
-    expect(picker.recordedQueries, hasLength(1), reason: 'the pick ran');
+    expect(picker.picks, hasLength(1), reason: 'the pick ran');
     expect(h.line(tester, 'l1').matchedProduct?.name, picked.name);
   }
 

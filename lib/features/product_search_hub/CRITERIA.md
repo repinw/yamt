@@ -4271,7 +4271,18 @@ When: the camera reads the code 4012345678901.
 Then: the camera closes, the code stands in the field, and the page shows
 the hits for it (K51). Nothing is collected or saved by itself.
 Must not: a code counted that the camera saw on one frame only (it needs two
-in a row, as before).
+in a row, as before); "Barcode ins Bild halten" on two lines or inside the
+frame, also at text size 2.0 on 360 dp (proposal 2026-12-30, user may object).
+On a low page (phone turned to landscape, 640 x 360 dp, or large text on
+360 x 640 dp, where the hint of the field takes three lines) nothing overflows: the
+search field stays at the top, the whole frame (at text size 2.0 at least its
+lower three quarters), the hint and the lamp (K98: the button "Kamera
+erlauben") are in view, and "Mit KI schätzen" and "Selbst
+eintragen" stay in reach below. What does not fit, such as the receipt line,
+scrolls (review of PR 1162; proposal 2026-12-30, user may object).
+With the keyboard open there and a word in the field, the whole search field
+stays above the list.
+The lamp is read out in the language of the app.
 Phone only: the picture, the lamp and reading a real code.
 
 ### K93 – When the camera opens and closes
@@ -4333,11 +4344,12 @@ and "3,58 €", also while the camera is open.
 | -------------------------------------------------- | ------------------------------------------------- |
 | tap a brand hit with kcal, fat, carbs and protein, scanned or typed | the search closes and the line has this food; no form, no "Erstellen" |
 | tap a brand hit that lacks one of the four          | the form opens to fill it in, as before (K19)     |
-| "Mit KI schätzen", then an estimate                 | its main button reads "Übernehmen"                |
+| "Mit KI schätzen", then an estimate                 | its main button reads "Übernehmen"; no day and meal ("Heute · Snack") at the top and no gap for them, also at text size 2.0 |
 A hit without a package size goes to the line as well; the line names what is
 missing, as before.
 Must not: a food given to the line without my tap, also with exactly one hit;
-"In Vorrat" on the AI page of a receipt line; a value of the hit lost on the
+"In Vorrat" or a day and meal on the AI page of a receipt line (the second:
+phone test 2026-12-30); a value of the hit lost on the
 way (kcal, all nutrients, piece weight, package size, barcode).
 Phone only: no.
 

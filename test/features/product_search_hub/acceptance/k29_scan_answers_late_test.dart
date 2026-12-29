@@ -7,10 +7,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 
 import '../support/fake_product_search_sources.dart';
+import '../support/scan_under_field.dart';
 import 'collect_scenario.dart';
 import 'search_hub_scenario.dart';
 
-const _code = '4000000000002';
+const _code = '4000000000020';
 
 /// Answers each word at once, and the scanned code only when [release] is
 /// completed.
@@ -54,19 +55,13 @@ void main() {
       'Apfel': [hit('Apfel', brand: 'Vergro', nutrition: fullLabel(58))],
       'Skyr': [hit('Skyr', brand: 'Milbona', nutrition: fullLabel(63))],
     });
-    await openCollecting(
-      tester,
-      essen,
-      off: source,
-      scanBarcode: ({required context}) async => _code,
-    );
+    await openCollecting(tester, essen, off: source);
     await typeSearch(tester, 'Apfel');
     await collect(tester, 'Vergro');
     await typeSearch(tester, 'Skyr');
     expect(plusOf('Milbona'), findsOneWidget, reason: 'exactly one hit');
 
-    await tester.tap(find.bySemanticsLabel('Scannen').first);
-    await settle(tester);
+    await scanUnderField(tester, _code);
     expect(source.asked.last, _code, reason: 'the scan asks for the code');
     await tester.tap(find.byKey(searchFieldKey));
     await tester.pump(const Duration(milliseconds: 10));

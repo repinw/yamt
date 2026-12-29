@@ -11,7 +11,6 @@ import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 import 'package:yamt/features/scanner/presentation/controllers/receipt_review_controller.dart';
 import 'package:yamt/features/scanner/presentation/widgets/product_candidate_thumbnail.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_add_item_dialog.dart';
-import 'package:yamt/features/scanner/presentation/widgets/receipt_barcode_scanner.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_item_edit_sheet.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_review_bottom_bar.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_review_header.dart';
@@ -97,6 +96,9 @@ class _ReceiptReviewPageState extends ConsumerState<ReceiptReviewPage> {
                         ? null
                         : () => _notifier.selectCandidate(item.id, suggestion),
                     onToggleIgnore: () => _notifier.toggleIgnore(item.id),
+                    onScan: item.isOpen
+                        ? () => unawaited(_pickProduct(item, scans: true))
+                        : null,
                   );
                 }),
                 const SizedBox(height: AppSpacing.xs),
@@ -160,54 +162,30 @@ class _ReceiptReviewPageState extends ConsumerState<ReceiptReviewPage> {
           _notifier.removeItem(item.id);
           Navigator.of(bottomSheetContext).pop();
         },
-        onScanBarcode: () => _scanBarcodeForItem(item, bottomSheetContext),
-        onSearchProduct: () => _searchProductForItem(item, bottomSheetContext),
+        onScanBarcode: () {
+          Navigator.of(bottomSheetContext).pop();
+          unawaited(_pickProduct(item, scans: true));
+        },
+        onSearchProduct: () {
+          Navigator.of(bottomSheetContext).pop();
+          unawaited(_pickProduct(item));
+        },
       ),
     );
   }
 
-  Future<void> _scanBarcodeForItem(
-    ReceiptLineItem item,
-    BuildContext sheetContext,
-  ) async {
-    Navigator.of(sheetContext).pop();
-    final barcode = await openReceiptBarcodeScanner(context);
-    if (!mounted || barcode == null || barcode.trim().isEmpty) return;
-
-    final picker = ref.read(receiptManualProductPickerProvider);
-    final candidate = await picker.pickOrEditProduct(
-      context,
-      initialQuery: barcode.trim(),
-      barcode: barcode.trim(),
-      rawName: item.searchQuery,
-      storeName: ref
-          .read(receiptReviewControllerProvider(widget.initialReceipt))
-          .receipt
-          .storeName,
-      brand: item.rawBrand,
-      weight: item.packageWeight,
-    );
-    if (!mounted || candidate == null) return;
-    _notifier.selectCandidate(item.id, candidate);
-  }
-
-  Future<void> _searchProductForItem(
-    ReceiptLineItem item, [
-    BuildContext? sheetContext,
-  ]) async {
-    if (sheetContext != null) Navigator.of(sheetContext).pop();
-    final picker = ref.read(receiptManualProductPickerProvider);
-    final candidate = await picker.pickOrEditProduct(
-      context,
-      initialQuery: item.searchQuery,
-      rawName: item.searchQuery,
-      storeName: ref
-          .read(receiptReviewControllerProvider(widget.initialReceipt))
-          .receipt
-          .storeName,
-      brand: item.rawBrand,
-      weight: item.packageWeight,
-    );
+  // The camera and the search are one page, the product search (B18).
+  Future<void> _pickProduct(ReceiptLineItem item, {bool scans = false}) async {
+    final candidate = await ref
+        .read(receiptManualProductPickerProvider)
+        .pickProduct(
+          context,
+          receipt: ref
+              .read(receiptReviewControllerProvider(widget.initialReceipt))
+              .receipt,
+          line: item,
+          scans: scans,
+        );
     if (!mounted || candidate == null) return;
     _notifier.selectCandidate(item.id, candidate);
   }

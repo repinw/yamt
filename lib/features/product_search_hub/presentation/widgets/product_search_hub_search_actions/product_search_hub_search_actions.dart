@@ -12,6 +12,7 @@ class ProductSearchHubSearchActions extends StatelessWidget {
   const new({
     required this.onAiPressed,
     required this.onCreateOwnPressed,
+    this.highlightsOwn = false,
     super.key,
   });
 
@@ -20,6 +21,9 @@ class ProductSearchHubSearchActions extends StatelessWidget {
 
   /// Own entry callback.
   final VoidCallback onCreateOwnPressed;
+
+  /// Whether the own entry stands out, where nothing was found (K95).
+  final bool highlightsOwn;
 
   @override
   Widget build(BuildContext context) {
@@ -53,6 +57,7 @@ class ProductSearchHubSearchActions extends StatelessWidget {
                   key: const Key('product_search_hub_search_create_own_action'),
                   icon: const Icon(Icons.edit_note_rounded),
                   label: l10n.recipeFoodOwnEntry,
+                  isHighlighted: highlightsOwn,
                   onPressed: onCreateOwnPressed,
                 ),
               ),
@@ -69,12 +74,14 @@ class _ActionButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onPressed,
+    this.isHighlighted = false,
     super.key,
   });
 
   final Widget icon;
   final String label;
   final VoidCallback onPressed;
+  final bool isHighlighted;
 
   @override
   Widget build(BuildContext context) {
@@ -90,8 +97,8 @@ class _ActionButton extends StatelessWidget {
 
     return FilledButton(
       style: FilledButton.styleFrom(
-        backgroundColor: colors.tile,
-        foregroundColor: colors.ink,
+        backgroundColor: isHighlighted ? colors.accent : colors.tile,
+        foregroundColor: isHighlighted ? colors.onAccent : colors.ink,
         minimumSize: const Size(0, AppSizes.minTapTarget),
         padding: const EdgeInsets.all(AppSpacing.xs),
       ),

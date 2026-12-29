@@ -3,10 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
+import '../support/scan_under_field.dart';
 import 'collect_scenario.dart';
 import 'search_hub_scenario.dart';
 
-const _code = '4000000000001';
+const _code = '4000000000013';
 
 /// The Skyr that Open Food Facts finds: serving 150 g, pack of 500 g.
 final OffProductSearchResult _skyrHit = hit(
@@ -123,12 +124,10 @@ void main() {
         _skyr(500),
       ],
       hits: [_skyrHit],
-      scanBarcode: ({required context}) async => _code,
     );
     await typeSearch(tester, 'Quark');
     await collect(tester, 'Quark');
-    await tester.tap(find.bySemanticsLabel('Scannen').first);
-    await settle(tester);
+    await scanUnderField(tester, _code);
 
     expect(barOf(1), findsWidgets, reason: 'the scan joined nothing');
     expect(find.text(barText('Skyr Milbona', '100 g')), findsNothing);

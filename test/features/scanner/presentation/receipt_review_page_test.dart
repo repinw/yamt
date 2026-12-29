@@ -193,11 +193,10 @@ void main() {
         await tester.tap(searchButton);
         await tester.pumpAndSettle();
 
-        // Picker was invoked with line rawName
-        expect(fakePicker.recordedQueries, contains('BIO MILCH'));
-        expect(fakePicker.recordedStoreNames, contains('Supermarkt'));
-        expect(fakePicker.recordedBrands, contains('GL'));
-        expect(fakePicker.recordedWeights, contains('1L'));
+        final pick = fakePicker.picks.single;
+        expect(pick.line.rawName, 'BIO MILCH');
+        expect(pick.receipt.storeName, 'Supermarkt');
+        expect(pick.scans, isFalse);
 
         // Item is now updated with the chosen candidate
         expect(find.text('Custom Hafermilch'), findsOneWidget);

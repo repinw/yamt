@@ -734,6 +734,60 @@ abstract class AppLocalizations {
   /// **'We are listening …'**
   String get productSearchHintListening;
 
+  /// Screen reader label of the button that closes the camera under the search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Close camera'**
+  String get productSearchCloseCamera;
+
+  /// How many of a product a receipt line holds, such as 2x.
+  ///
+  /// In en, this message translates to:
+  /// **'{quantity}x'**
+  String receiptLineQuantity(num quantity);
+
+  /// Label above the printed text of the receipt line a product search is for.
+  ///
+  /// In en, this message translates to:
+  /// **'From the receipt'**
+  String get productSearchFromReceipt;
+
+  /// Hint in the camera picture that reads a barcode.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold a barcode in view'**
+  String get barcodeCameraHint;
+
+  /// Read out for the button that turns on the lamp of the barcode camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on the flashlight'**
+  String get barcodeLampOn;
+
+  /// Read out for the button that turns off the lamp of the barcode camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off the flashlight'**
+  String get barcodeLampOff;
+
+  /// Shown in place of the camera picture while the app may not use the camera.
+  ///
+  /// In en, this message translates to:
+  /// **'We need the camera to scan.'**
+  String get barcodeCameraNeeded;
+
+  /// Button that asks for the camera permission or opens the phone settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera'**
+  String get barcodeCameraAllow;
+
+  /// Shown in place of the camera picture when the camera does not start.
+  ///
+  /// In en, this message translates to:
+  /// **'The camera is not working right now. Close it and try again.'**
+  String get barcodeCameraFailed;
+
   /// Button in the product search that opens the barcode scan; shows its text only while the field is empty and nothing is collected.
   ///
   /// In en, this message translates to:
@@ -9475,30 +9529,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit price'**
   String get receiptReviewPriceEditTitle;
-
-  /// No description provided for @receiptReviewBarcodeDialogTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter / scan barcode'**
-  String get receiptReviewBarcodeDialogTitle;
-
-  /// No description provided for @receiptReviewBarcodeDialogLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Barcode (EAN)'**
-  String get receiptReviewBarcodeDialogLabel;
-
-  /// No description provided for @receiptReviewConfirmAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Confirm'**
-  String get receiptReviewConfirmAction;
-
-  /// No description provided for @receiptReviewManualInputTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter manually'**
-  String get receiptReviewManualInputTooltip;
 
   /// No description provided for @receiptReviewNutritionPer100g.
   ///

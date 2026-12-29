@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 /// Circular button to toggle the camera torch (flashlight).
 class BarcodeScannerTorchToggleButton extends StatelessWidget {
@@ -15,9 +16,8 @@ class BarcodeScannerTorchToggleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final semanticLabel = isTorchOn
-        ? 'Taschenlampe ausschalten'
-        : 'Taschenlampe einschalten';
+    final l10n = AppLocalizations.of(context)!;
+    final semanticLabel = isTorchOn ? l10n.barcodeLampOff : l10n.barcodeLampOn;
     return Semantics(
       button: true,
       label: semanticLabel,

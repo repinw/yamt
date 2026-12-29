@@ -201,15 +201,18 @@ _directDiaryProductResult({
 }
 
 /// A product picked for the Vorrat or for a meal goes straight to the Vorrat
-/// page or the eat page, which offer the editor. Without the required
-/// nutrition the editor opens first.
+/// page or the eat page, which offer the editor. A receipt line takes a hit
+/// with all four values as it is; one that lacks a value opens the editor
+/// (K97).
 inventory_models.InventoryReceiptManualProductResult?
 _directInventoryProductResult({
   required BuildContext context,
   required ProductSearchHubRouteArgs args,
   required OffProductSearchResult product,
 }) {
-  if (!args.opensItemPageFirst) {
+  final fillsLine =
+      args.isReceiptLine && hasRequiredEatNowNutrition(product.nutrition);
+  if (!args.opensItemPageFirst && !fillsLine) {
     return null;
   }
   final l10n = AppLocalizations.of(context)!;

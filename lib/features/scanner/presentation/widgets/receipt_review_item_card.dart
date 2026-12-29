@@ -7,6 +7,7 @@ import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/presentation/widgets/product_nutrition_summary.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_item_leading_avatar.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_item_missing_values_line.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_item_scan_button.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_item_suggestion_tile.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_suggestions_unavailable_line.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -22,6 +23,7 @@ class ReceiptReviewItemCard extends StatelessWidget {
     this.pictureWidth,
     this.onConfirmSuggestion,
     this.onToggleIgnore,
+    this.onScan,
   });
 
   /// The receipt line item displayed.
@@ -43,6 +45,9 @@ class ReceiptReviewItemCard extends StatelessWidget {
   /// Callback to toggle ignore status.
   final VoidCallback? onToggleIgnore;
 
+  /// Scans the product of this line; without it the card has no button (B18).
+  final VoidCallback? onScan;
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -53,6 +58,7 @@ class ReceiptReviewItemCard extends StatelessWidget {
     );
 
     final isIgnored = item.status == ReceiptItemStatus.ignored;
+    final price = _buildPriceAndActions(context, colors, formatter, isIgnored);
 
     return Card(
       elevation: 0,
@@ -81,13 +87,20 @@ class ReceiptReviewItemCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildLeadingQuantity(colors),
+                  _buildLeadingQuantity(context, colors),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
                     child: _buildItemDetails(context, colors, isIgnored),
                   ),
                   const SizedBox(width: AppSpacing.xs),
-                  _buildPriceAndActions(context, colors, formatter, isIgnored),
+                  if (onScan case final onScan?)
+                    ReceiptItemScanButton(
+                      itemId: item.id,
+                      price: price,
+                      onScan: onScan,
+                    )
+                  else
+                    price,
                 ],
               ),
               if (item.suggestion case final suggestion?)
@@ -127,8 +140,7 @@ class ReceiptReviewItemCard extends StatelessWidget {
     ),
   };
 
-  Widget _buildLeadingQuantity(ColorScheme colors) {
-    final quantity = item.quantity.toString().replaceAll(RegExp(r'\.0$'), '');
+  Widget _buildLeadingQuantity(BuildContext context, ColorScheme colors) {
     return SizedBox(
       width: item.matchedProduct == null ? 38 : null,
       child: Column(
@@ -144,7 +156,7 @@ class ReceiptReviewItemCard extends StatelessWidget {
           ),
           const SizedBox(height: 2),
           Text(
-            '${quantity}x',
+            AppLocalizations.of(context)!.receiptLineQuantity(item.quantity),
             key: Key('receipt_item_quantity_${item.id}'),
             style: TextStyle(
               fontSize: 11,

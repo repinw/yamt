@@ -23,8 +23,6 @@ import 'package:yamt/features/product_search_hub/presentation/models/'
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_ai_search_page.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
-    'product_search_hub_barcode_scanner.dart';
-import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_collect_flow.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_collect_page_flow.dart';
@@ -63,7 +61,6 @@ class ProductSearchHubPage extends ConsumerStatefulWidget {
     super.key,
     this.args = const ProductSearchHubRouteArgs.inventory(),
     this.lookupProducts,
-    this.scanBarcode = openProductSearchHubBarcodeScanner,
   });
 
   /// Route args.
@@ -71,9 +68,6 @@ class ProductSearchHubPage extends ConsumerStatefulWidget {
 
   /// Optional lookup override for widget tests.
   final ProductSearchHubSearchLookup? lookupProducts;
-
-  /// Scans a barcode; widget tests pass their own.
-  final ProductSearchHubBarcodeScan scanBarcode;
 
   @override
   ConsumerState<ProductSearchHubPage> createState() =>
@@ -127,7 +121,6 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
         args: widget.args,
         isBusy: _isSaving || isSavingCollection,
         lookupProducts: widget.lookupProducts,
-        scanBarcode: widget.scanBarcode,
         onBackPressed: _leave,
         onProductSelected: _openProduct,
         onRowSelected: _openRow,
@@ -143,7 +136,6 @@ class _ProductSearchHubPageState extends ConsumerState<ProductSearchHubPage> {
         onEntryResult: (entry) async {
           if (_isIdle) await _completeCreatedEntry(entry);
         },
-        onInitialIntentCancelled: _closeHub,
         onStockPicked: (items) => _closeHub(RecipeFoodInStock(items)),
         onGuessed: _closeHub,
       ),

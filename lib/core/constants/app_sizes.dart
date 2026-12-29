@@ -6,6 +6,18 @@ abstract final class AppSizes {
   /// beside it.
   static const double largeTextScale = 1.3;
 
+  /// Height of the camera picture that reads a barcode inside a page.
+  static const double inlineBarcodeScannerHeight = 220;
+
+  /// The frame in that picture; it stands above the hint and the lamp.
+  static const Size inlineBarcodeScanWindow = Size(260, 110);
+
+  /// The least height of the notice that stands in place of that picture.
+  static const double inlineBarcodeNoticeMinHeight = 150;
+
+  /// What the search page keeps for its list and actions on a low page.
+  static const double productSearchListMinHeight = 64;
+
   /// Default icon size.
   static const double iconSmall = 20;
 

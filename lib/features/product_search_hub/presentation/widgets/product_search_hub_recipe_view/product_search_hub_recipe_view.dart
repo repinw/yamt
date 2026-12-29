@@ -16,6 +16,8 @@ import 'package:yamt/features/product_search_hub/presentation/controllers/'
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'recipe_food_guess_controller.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
+    'product_search_hub_hint.dart';
+import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_recipe_food_flow.dart';

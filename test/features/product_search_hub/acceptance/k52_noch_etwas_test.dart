@@ -689,7 +689,7 @@ void main() {
   });
 
   searchTest('K52 (Neu analysieren): Beleg: the same place, the main button '
-      'as today', (tester) async {
+      'says "Übernehmen"', (tester) async {
     await openCollecting(
       tester,
       beleg('NUDELN'),
@@ -704,7 +704,7 @@ void main() {
 
     expect(_reanalyze, findsOneWidget);
     expect(find.text('Noch etwas'), findsNothing, reason: 'none in Beleg');
-    await _expectReanalyzeInContent(tester, find.textContaining('In Vorrat'));
+    await _expectReanalyzeInContent(tester, find.textContaining('Übernehmen'));
   });
 
   for (final width in [360.0, 384.0]) {

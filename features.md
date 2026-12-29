@@ -976,6 +976,9 @@ and feature description docs. This is product-facing; architecture rules stay in
 - A suggestion the cook did not accept is not learned and sends no feedback;
   a pre-filled line the cook did not change is not learned again.
 - Candidate selection and manual product search from receipt items.
+- An open receipt line has a barcode button that opens the search with the
+  camera. A tapped hit with kcal, fat, carbs, and protein goes to the line at
+  once; without them the product form opens first.
 - Receipt price summary for total, savable items, and excluded lines.
 - Save reviewed receipt items into inventory.
 - A product the cook creates on a receipt with a barcode goes into the shared
@@ -1054,9 +1057,11 @@ and feature description docs. This is product-facing; architecture rules stay in
   page of a food that was completed in the form opens the form again with
   its values and photos. Receipt lines, recipe lines, and "Kombinieren" take
   exactly one food and have no plus.
+- The scan button opens the camera under the search field. Typing, speaking,
+  and its "x" close it; after a scanned food is collected it opens again.
 - A barcode scan fills the search with the code and shows the hits; it never
-  collects by itself. In the diary and the Vorrat the hits come from the
-  catalog, the search server, and the codes other users assigned. Products
+  collects by itself. In the diary, the Vorrat, and for a receipt line the
+  hits come from the catalog, the search server, and the codes other users assigned. Products
   with equal values show once; a product with other values shows as a
   product of its own. A pack in the Vorrat stands on top.
 - An amount typed with the food, such as "200g apfel" or "milch 400ml",

@@ -1,57 +1,26 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/scanner/domain/contracts/receipt_manual_product_picker.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
+import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
+import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 
 /// Test fake for [ReceiptManualProductPicker].
 class FakeReceiptManualProductPicker implements ReceiptManualProductPicker {
-  /// The canned candidate to return when [pickOrEditProduct] is called.
+  /// The canned candidate to return when [pickProduct] is called.
   ProductCandidate? nextResult;
 
-  /// Recorded initial queries.
-  final List<String> recordedQueries = [];
-
-  /// Recorded barcodes.
-  final List<String?> recordedBarcodes = [];
-
-  /// Recorded raw names.
-  final List<String?> recordedRawNames = [];
-
-  /// Recorded receipt stores.
-  final List<String?> recordedStoreNames = [];
-
-  /// Recorded receipt brands.
-  final List<String?> recordedBrands = [];
-
-  /// Recorded package weights.
-  final List<String?> recordedWeights = [];
+  /// The picks asked for, in order.
+  final List<({ScannedReceipt receipt, ReceiptLineItem line, bool scans})>
+  picks = [];
 
   @override
-  Future<ProductCandidate?> pickOrEditProduct(
+  Future<ProductCandidate?> pickProduct(
     BuildContext context, {
-    required String initialQuery,
-    String? barcode,
-    String? rawName,
-    String? storeName,
-    String? brand,
-    String? weight,
+    required ScannedReceipt receipt,
+    required ReceiptLineItem line,
+    bool scans = false,
   }) async {
-    recordedQueries.add(initialQuery);
-    recordedBarcodes.add(barcode);
-    recordedRawNames.add(rawName);
-    recordedStoreNames.add(storeName);
-    recordedBrands.add(brand);
-    recordedWeights.add(weight);
-    return nextResult;
-  }
-
-  @override
-  Future<ProductCandidate?> createCustomProduct(
-    BuildContext context, {
-    String? barcode,
-    String? initialName,
-  }) async {
-    recordedQueries.add(initialName ?? '');
-    recordedBarcodes.add(barcode);
+    picks.add((receipt: receipt, line: line, scans: scans));
     return nextResult;
   }
 }

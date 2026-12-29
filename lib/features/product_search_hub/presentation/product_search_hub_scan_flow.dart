@@ -15,20 +15,20 @@ import 'package:yamt/features/product_search_hub/presentation/'
 Future<String?> scanProductSearchHubBarcode(BuildContext context) =>
     openProductSearchHubBarcodeScanner(context: context);
 
-/// Scans a barcode into the search, which shows the hits for it; a scan never
-/// collects by itself (K51). A recipe line takes a Vorrat pack of the code, or
-/// the one catalog hit, without a tap.
+/// Scans a barcode into a search whose camera does not open under the field
+/// ([ProductSearchHubRouteArgs.scansInline]). The search shows the hits for
+/// it; a scan never collects by itself (K51). A recipe line takes a Vorrat
+/// pack of the code, or the one catalog hit, without a tap.
 Future<void> scanIntoProductSearch({
   required BuildContext context,
   required ProductSearchHubRouteArgs args,
-  required ProductSearchHubBarcodeScan scan,
   required TextEditingController searchController,
   required ProductSearchHubSearchCoordinator search,
   required VoidCallback onNothingScanned,
   required ValueChanged<List<InventoryItem>> onStockPicked,
   required ValueChanged<OffProductSearchResult> onProductSelected,
 }) async {
-  final scanned = await scan(context: context);
+  final scanned = await scanProductSearchHubBarcode(context);
   if (!context.mounted) return;
   final barcode = scanned?.trim() ?? '';
   if (barcode.isEmpty) return onNothingScanned();

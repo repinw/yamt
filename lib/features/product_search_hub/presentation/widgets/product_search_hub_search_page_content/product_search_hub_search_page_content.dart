@@ -17,6 +17,8 @@ import 'package:yamt/features/product_search_hub/presentation/controllers/'
 import 'package:yamt/features/product_search_hub/presentation/controllers/'
     'product_search_hub_rows.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
+    'product_search_hub_hint.dart';
+import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_collection_save_flow.dart';
@@ -36,9 +38,9 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_list_above_controls.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_page_row.dart';
+    'product_search_page_layout.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
-    'product_search_stock_note.dart';
+    'product_search_page_row.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 const _logName = 'ProductSearchHubSearchPageContent';
@@ -56,6 +58,7 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     required this.voiceSearchController,
     required this.isOffline,
     required this.onBackPressed,
+    required this.onSearchChanged,
     required this.onClear,
     required this.onScanPressed,
     required this.onAiPressed,
@@ -64,6 +67,7 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
     required this.onRowPlus,
     required this.onOpenList,
     required this.onSaveCollection,
+    this.scanner,
     super.key,
   });
 
@@ -91,10 +95,13 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
   /// Leaves the search.
   final VoidCallback onBackPressed;
 
+  /// Takes typed or spoken text.
+  final ValueChanged<String> onSearchChanged;
+
   /// Empties the search field.
   final VoidCallback onClear;
 
-  /// Opens the barcode scan.
+  /// Opens the barcode scan, or closes the open camera.
   final VoidCallback onScanPressed;
 
   /// Opens the AI estimate.
@@ -114,6 +121,9 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
 
   /// Saves the collected foods.
   final VoidCallback onSaveCollection;
+
+  /// The camera under the search field while it is open (K92).
+  final Widget? scanner;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -168,14 +178,6 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
       onSelected: onRowSelected,
       onPlus: onRowPlus,
     );
-    final actions = Padding(
-      key: const Key('product_search_hub_search_actions_section'),
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-      child: ProductSearchHubSearchActions(
-        onAiPressed: onAiPressed,
-        onCreateOwnPressed: onCreateOwnPressed,
-      ),
-    );
     // "Nothing found" shows the actions itself, with or without keyboard.
     final showsNothingFound =
         search.hasSearchQuery &&
@@ -185,6 +187,15 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
           hasFailed: search.hasFailed,
           isOffline: isOffline,
         );
+    final actions = Padding(
+      key: const Key('product_search_hub_search_actions_section'),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+      child: ProductSearchHubSearchActions(
+        onAiPressed: onAiPressed,
+        onCreateOwnPressed: onCreateOwnPressed,
+        highlightsOwn: showsNothingFound,
+      ),
+    );
     // Large text leaves little room above the keyboard: there the actions end
     // the list (S70) and the bar is one line (S72).
     final isCramped =
@@ -196,96 +207,80 @@ class ProductSearchHubSearchPageContent extends ConsumerWidget {
 
     return Scaffold(
       body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              // Nothing below, as the list brings its own room (K83), and
-              // little above, so three hits stay whole (K58).
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.tight,
-                AppSpacing.xl,
-                0,
-              ),
-              child: ProductSearchHubTopBar(
-                hint: collection.isEmpty
-                    ? args.searchHint(l10n)
-                    : l10n.productSearchHintMore,
-                isCollecting: !collection.isEmpty,
-                controller: searchController,
-                focusNode: searchFocusNode,
-                voiceSearchService: voiceSearchService,
-                voiceSearchController: voiceSearchController,
-                onChanged: search.handleSearchChanged,
-                onClear: onClear,
-                onBackPressed: onBackPressed,
-                onScanPressed: onScanPressed,
-              ),
+        child: ProductSearchPageLayout(
+          topBar: ProductSearchHubTopBar(
+            hint: collection.isEmpty
+                ? args.searchHint(l10n)
+                : l10n.productSearchHintMore,
+            isCollecting: !collection.isEmpty,
+            controller: searchController,
+            focusNode: searchFocusNode,
+            voiceSearchService: voiceSearchService,
+            voiceSearchController: voiceSearchController,
+            onChanged: onSearchChanged,
+            isScanning: scanner != null,
+            onClear: onClear,
+            onBackPressed: onBackPressed,
+            onScanPressed: onScanPressed,
+          ),
+          line: args.receiptLine,
+          scanner: scanner,
+          // On the empty start one message is enough (S68).
+          // "Zuletzt" says itself that it could not be loaded.
+          showsStockNote:
+              (vorratFailed || collection.isStockUnread) &&
+              (search.hasSearchQuery || !recent.hasError),
+          list: ProductSearchListAboveControls(
+            list: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+              child: search.hasSearchQuery
+                  ? ProductSearchHubSearchResults(
+                      cardRows: cardRows,
+                      brandRows: brandRows,
+                      isSearching: search.isSearching,
+                      hasFailed: search.hasFailed,
+                      isOffline: isOffline,
+                      onRetry: search.retrySearch,
+                      nothingFoundActions: actions,
+                      footer: listEnd,
+                      rowBuilder: rowOf,
+                    )
+                  : ProductSearchHubRecentlySelectedTab(
+                      withoutItemId: args.replacedItemId,
+                      isCollecting: !collection.isEmpty,
+                      footer: listEnd,
+                      rowBuilder: rowOf,
+                    ),
             ),
-            // On the empty start one message is enough (S68).
-            // "Zuletzt" says itself that it could not be loaded.
-            if ((vorratFailed || collection.isStockUnread) &&
-                (search.hasSearchQuery || !recent.hasError))
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-                child: ProductSearchStockNote(),
-              ),
-            Expanded(
-              child: ProductSearchListAboveControls(
-                list: Padding(
+            controls: [
+              if (actionsAboveBar)
+                Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: AppSpacing.xl,
                   ),
-                  child: search.hasSearchQuery
-                      ? ProductSearchHubSearchResults(
-                          cardRows: cardRows,
-                          brandRows: brandRows,
-                          isSearching: search.isSearching,
-                          hasFailed: search.hasFailed,
-                          isOffline: isOffline,
-                          onRetry: search.retrySearch,
-                          nothingFoundActions: actions,
-                          footer: listEnd,
-                          rowBuilder: rowOf,
-                        )
-                      : ProductSearchHubRecentlySelectedTab(
-                          withoutItemId: args.replacedItemId,
-                          isCollecting: !collection.isEmpty,
-                          footer: listEnd,
-                          rowBuilder: rowOf,
-                        ),
+                  child: actions,
                 ),
-                controls: [
-                  if (actionsAboveBar)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.xl,
-                      ),
-                      child: actions,
-                    ),
-                  if (!collection.isEmpty)
-                    // 8 pixels between the buttons and the bar (K58).
-                    Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        AppSpacing.xl,
-                        actionsAboveBar ? 0 : AppSpacing.xs,
-                        AppSpacing.xl,
-                        AppSpacing.xs,
-                      ),
-                      child: ProductSearchCollectionBar(
-                        foods: collection.foods,
-                        latest: collection.latest!,
-                        isDiary: args.isDiary,
-                        isCompact: isCramped,
-                        plans: plans,
-                        onOpenList: onOpenList,
-                        onSave: canSave ? onSaveCollection : null,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ],
+              if (!collection.isEmpty)
+                // 8 pixels between the buttons and the bar (K58).
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.xl,
+                    actionsAboveBar ? 0 : AppSpacing.xs,
+                    AppSpacing.xl,
+                    AppSpacing.xs,
+                  ),
+                  child: ProductSearchCollectionBar(
+                    foods: collection.foods,
+                    latest: collection.latest!,
+                    isDiary: args.isDiary,
+                    isCompact: isCramped,
+                    plans: plans,
+                    onOpenList: onOpenList,
+                    onSave: canSave ? onSaveCollection : null,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

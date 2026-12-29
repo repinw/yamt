@@ -162,6 +162,11 @@ abstract class ReceiptLineItem with _$ReceiptLineItem {
   /// Display name in the UI: matched product, readable name, or raw text.
   String get displayName => matchedProduct?.name ?? productName ?? rawName;
 
+  /// Whether the cook still has to choose the product of this line.
+  bool get isOpen =>
+      status == ReceiptItemStatus.unmatched ||
+      status == ReceiptItemStatus.suggested;
+
   /// Query for a manual product search: readable name or raw text.
   String get searchQuery => productName ?? rawName;
 
