@@ -11,6 +11,7 @@ import 'package:yamt/features/feedback/presentation/picture_marker_page.dart';
 import 'package:yamt/features/feedback/presentation/widgets/feedback_pictures_row.dart';
 import 'package:yamt/features/feedback/presentation/widgets/feedback_sheet_fields.dart';
 import 'package:yamt/features/feedback/presentation/widgets/feedback_thanks.dart';
+import 'package:yamt/features/feedback/presentation/widgets/picture_marker.dart';
 
 import 'acceptance_harness.dart';
 
@@ -142,6 +143,24 @@ void main() {
     expect(find.text('Scanner geht nicht'), findsOneWidget);
   });
 
+  testWidgets('K9: sending waits for a picked picture', (tester) async {
+    final app = await FeedbackHarness.pump(tester);
+    await app.openByShaking();
+    await app.type('Scanner geht nicht');
+    final picked = Completer<Uint8List?>();
+    app.pickPicture = () => picked.future;
+    await app.tap(attachGallery);
+    expect(isOn(tester, sendButton), isFalse);
+    expect(isOn(tester, attachGallery), isFalse);
+    expect(isOn(tester, attachPage), isFalse);
+
+    picked.complete(pictureOf(tagebuchColor));
+    await app.settle();
+    expect(_preview(0), findsOneWidget);
+    expect(isOn(tester, sendButton), isTrue);
+    expect(isOn(tester, attachGallery), isTrue);
+  });
+
   testWidgets('K10: up to three pictures, each can go again', (tester) async {
     final app = await FeedbackHarness.pump(tester);
     await app.openByShaking();
@@ -217,6 +236,32 @@ void main() {
     final sent = app.storage.contents.values.single;
     expect(app.storage.uploads, hasLength(1));
     expect(_shareOf(sent, Colors.black), greaterThan(0.05));
+  });
+
+  testWidgets('K11: a failed "Fertig" keeps the marks', (tester) async {
+    final app = await FeedbackHarness.pump(tester);
+    await app.openByShaking();
+    await app.attach(pictureOf(vorratColor));
+    await app.tap(_preview(0));
+    final canvas = find.byKey(PictureMarkerPage.canvasKey);
+    await tester.dragFrom(tester.getCenter(canvas), const Offset(40, 40));
+    await tester.pump();
+    // A bar without a place cannot be burned in.
+    final controller = tester.widget<PictureMarker>(canvas).controller
+      ..tool = PictureMarkTool.redact
+      ..start(const Offset(double.nan, 0))
+      ..end();
+    await tester.tap(find.byKey(PictureMarkerPage.doneKey));
+    await app.settle();
+    expect(canvas, findsNothing);
+
+    controller.undo();
+    await app.tap(find.text('Erneut versuchen'));
+    expect(tester.widget<PictureMarker>(canvas).controller, same(controller));
+    expect(controller.canUndo, isTrue, reason: 'the line is still there');
+    await app.tap(find.byKey(PictureMarkerPage.doneKey));
+    expect(find.byType(PictureMarkerPage), findsNothing);
+    expect(_shown(tester, 0), isNot(pictureOf(vorratColor)));
   });
 
   testWidgets('K13: names what goes along and sends exactly that', (

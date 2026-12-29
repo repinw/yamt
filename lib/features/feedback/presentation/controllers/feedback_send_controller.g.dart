@@ -37,7 +37,7 @@ final class FeedbackSendControllerProvider
 }
 
 String _$feedbackSendControllerHash() =>
-    r'bf667e29d42f71fec7cca621f27c9c588826cc21';
+    r'bf6147cb8117f14911846290556ee13fa9a6dd38';
 
 /// Sends the feedback of one open sheet.
 

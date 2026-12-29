@@ -12,6 +12,30 @@ class FailingFirestore extends FakeFirebaseFirestore {
   /// Makes only the next access of a document throw it.
   FirebaseException? failNext;
 
+  /// Runs once after the next transaction got through. When it throws, the
+  /// commit is there but its answer got lost.
+  void Function()? afterCommit;
+
+  @override
+  Future<T> runTransaction<T>(
+    TransactionHandler<T> transactionHandler, {
+    Duration timeout = const Duration(seconds: 30),
+    int maxAttempts = 5,
+  }) async {
+    final result = await super.runTransaction(
+      transactionHandler,
+      timeout: timeout,
+      maxAttempts: maxAttempts,
+    );
+    if (afterCommit case final callback?) {
+      afterCommit = null;
+      // The fake writes the document without being awaited.
+      await Future<void>.delayed(Duration.zero);
+      callback();
+    }
+    return result;
+  }
+
   @override
   Future<void> maybeThrowSecurityException(String path, Object? method) async {
     if (failNext case final once?) {

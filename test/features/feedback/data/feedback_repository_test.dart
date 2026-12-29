@@ -25,7 +25,7 @@ void main() {
   FeedbackRepository repositoryOf(String? uid) =>
       FeedbackRepository(firestore: firestore, storage: storage, uid: uid);
 
-  Future<void> send(String id, {List<Uint8List> pictures = const []}) =>
+  Future<bool> send(String id, {List<Uint8List> pictures = const []}) =>
       repository.sendReport(
         id: id,
         text: ' Der Scanner geht nicht. ',
@@ -120,11 +120,21 @@ void main() {
     expect(storage.files, isNot(contains(leftover)));
   });
 
+  test('K16: a report whose answer got lost counts as sent', () async {
+    firestore.afterCommit = () => throw unavailable();
+
+    expect(await send('m1', pictures: [picture]), isTrue);
+
+    final data = (await firestore.doc('feedback/m1').get()).data()!;
+    final name = (data['pictures'] as List).single as String;
+    expect(storage.files, {'feedback/ada/m1/$name'});
+  });
+
   test('K16: a try after one that got through keeps the first', () async {
     await send('m1', pictures: [picture]);
     final sent = {...storage.files};
 
-    await send('m1', pictures: [picture]);
+    expect(await send('m1', pictures: [picture]), isFalse);
 
     expect((await firestore.collection('feedback').get()).docs, hasLength(1));
     expect(storage.files, sent);

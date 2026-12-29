@@ -78,7 +78,6 @@ class _PictureMarkerPageState extends State<PictureMarkerPage> {
       final image = await decodePicture(widget.picture);
       if (!mounted) return image.dispose();
       setState(() {
-        _failed = false;
         _controller = PictureMarkerController(
           image: image,
           lineColor: Theme.of(context).colorScheme.primary,
@@ -87,6 +86,13 @@ class _PictureMarkerPageState extends State<PictureMarkerPage> {
     } on Object catch (error, stackTrace) {
       _fail(error, stackTrace);
     }
+  }
+
+  /// Loads the picture again, or goes back to the marks when only burning
+  /// them in failed.
+  void _retry() {
+    setState(() => _failed = false);
+    if (_controller == null) unawaited(_load());
   }
 
   Future<void> _finish(PictureMarkerController controller) async {
@@ -124,7 +130,7 @@ class _PictureMarkerPageState extends State<PictureMarkerPage> {
             ? AppErrorRetryView(
                 message: l10n.feedbackPictureFailed,
                 retryLabel: l10n.feedbackRetryAction,
-                onRetry: () => unawaited(_load()),
+                onRetry: _retry,
               )
             : controller == null
             ? const AppLoadingView()

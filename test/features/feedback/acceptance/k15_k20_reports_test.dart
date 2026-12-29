@@ -99,6 +99,18 @@ void main() {
     expect(await app.stored(), hasLength(2), reason: 'a new Meldung');
   });
 
+  testWidgets('K17: the button shows when the list cannot be loaded', (
+    tester,
+  ) async {
+    final app = await FeedbackHarness.pump(tester);
+    await app.seed('m1');
+    await app.firestore.doc('feedback/m1').update({'status': 'Fixed'});
+    await app.openByShaking();
+    await app.tap(_link);
+    expect(find.byType(FeedbackReportsPage), findsOneWidget);
+    expect(find.text('Erneut versuchen'), findsOneWidget);
+  });
+
   testWidgets(
     'K17: the button shows only after a Meldung, and keeps the text',
     (tester) async {

@@ -54,6 +54,9 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
   bool _sent = false;
   bool _pictureFailed = false;
 
+  /// Whether a gallery picture is being picked or read. Sending waits for it.
+  bool _isPicking = false;
+
   @override
   void dispose() {
     _text.dispose();
@@ -68,6 +71,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
   });
 
   Future<void> _attachFromGallery() async {
+    setState(() => _isPicking = true);
     try {
       final picked = await ref
           .read(feedbackSendControllerProvider.notifier)
@@ -84,6 +88,8 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
         stackTrace,
       );
       if (mounted) setState(() => _pictureFailed = true);
+    } finally {
+      if (mounted) setState(() => _isPicking = false);
     }
   }
 
@@ -112,6 +118,8 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
     final l10n = AppLocalizations.of(context)!;
     final sending = ref.watch(feedbackSendControllerProvider);
     final busy = sending.isLoading;
+    final reports = ref.watch(feedbackReportsProvider);
+    final canAttach = _hasRoom && !busy && !_isPicking;
     final version = ref.watch(appVersionProvider).value;
     final feedbackContext = (
       // Without the build number: exactly what the sheet names.
@@ -123,7 +131,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
     final screenshot = widget.screenshot;
     final canAttachPage =
         screenshot != null &&
-        _hasRoom &&
+        canAttach &&
         !_pictures.any((picture) => picture.isPage);
     return ListenableBuilder(
       listenable: _text,
@@ -145,7 +153,10 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
             footer: AppProgressButton(
               key: FeedbackSheet.sendKey,
               busy: busy,
-              onPressed: isSendableFeedback(_text.text) && version != null
+              onPressed:
+                  !_isPicking &&
+                      isSendableFeedback(_text.text) &&
+                      version != null
                   ? () => unawaited(_send(feedbackContext))
                   : null,
               child: Text(l10n.feedbackSubmit),
@@ -156,14 +167,14 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                 text: _text,
                 pictures: [for (final picture in _pictures) picture.bytes],
                 feedbackContext: feedbackContext,
+                // After an error too: the list names it and loads again.
                 hasReports:
-                    ref.watch(feedbackReportsProvider).value?.isNotEmpty ??
-                    false,
+                    reports.hasError || (reports.value?.isNotEmpty ?? false),
                 enabled: !busy,
-                onAttachPage: canAttachPage && !busy
+                onAttachPage: canAttachPage
                     ? () => _attach(screenshot, isPage: true)
                     : null,
-                onAttachFromGallery: _hasRoom && !busy
+                onAttachFromGallery: canAttach
                     ? () => unawaited(_attachFromGallery())
                     : null,
                 onOpenPicture: (index) => unawaited(_mark(index)),

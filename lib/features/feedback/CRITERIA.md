@@ -100,7 +100,7 @@ The page can be attached once; while it is attached, only a gallery picture can 
 Source: Issue ("Bilder einfügen"); User 2026-12-22; mock Ablauf 2.
 Given: the sheet is open.
 When: I tap "Aus Galerie" and pick a picture.
-Then: it is attached. When I pick none, nothing changes. When the picture cannot be read, the sheet says so and keeps text and pictures.
+Then: it is attached. When I pick none, nothing changes. When the picture cannot be read, the sheet says so and keeps text and pictures. While a picked picture is still being read, "Senden" waits for it.
 
 ### K10 – Up to three pictures, each can go again
 Source: mock Ablauf 2 ("höchstens drei Bilder"); Proposal 2026-12-29.
@@ -111,7 +111,7 @@ Then: they stand side by side as small previews, each with a × that takes it aw
 Source: User 2026-12-22; mock Ablauf 3.
 Given: a page picture or a gallery picture is attached.
 When: I tap its preview.
-Then: it opens large with "Markieren" (a free line), "Schwärzen" (a black bar over the area I drag), "Rückgängig" (takes back the last step) and "Fertig" (back to the sheet, whose preview shows the result). Leaving with back changes nothing.
+Then: it opens large with "Markieren" (a free line), "Schwärzen" (a black bar over the area I drag), "Rückgängig" (takes back the last step) and "Fertig" (back to the sheet, whose preview shows the result). Leaving with back changes nothing. When "Fertig" fails, "Erneut versuchen" brings back the picture with its marks.
 
 ### K12 – A blacked out area cannot be recovered
 Source: mock Ablauf 3 ("Geschwärztes wird fest ins Bild gerechnet").
@@ -141,7 +141,7 @@ Then: the button shows that it works and a second tap sends nothing more. After 
 Source: mock Blatt ("Fehler beim Senden zeigt das Blatt selbst an, nicht als Snackbar").
 Given: there is no network, or the server refuses.
 When: I tap "Senden".
-Then: the sheet itself says that the feedback could not be sent. Text and pictures stay, and "Senden" works again. Nothing half sent shows in "Verlauf", and a second try creates one Meldung, not two.
+Then: the sheet itself says that the feedback could not be sent. Text and pictures stay, and "Senden" works again. Nothing half sent shows in "Verlauf", and a second try creates one Meldung, not two. If only the server's answer got lost, the sheet thanks me. If I changed something before the second try and the first one had arrived after all, the changed one goes as its own Meldung, so nothing I wrote or blacked out is lost.
 
 ## Verlauf
 
@@ -149,7 +149,7 @@ Then: the sheet itself says that the feedback could not be sent. Text and pictur
 Source: User 2026-12-16 (3b); User 2026-12-29, "zu sehr versteckt. nenn es verlauf oder so und deutlicher"; Proposal 2026-12-29 (in the sheet, so the menu gets one entry only).
 Given: I have sent a Meldung before.
 When: I open the feedback sheet.
-Then: the first thing below the title is a button over the whole width, with an icon and "Verlauf" on the left and an arrow at the right end. Without a Meldung there is no button.
+Then: the first thing below the title is a button over the whole width, with an icon and "Verlauf" on the left and an arrow at the right end. Without a Meldung there is no button. When my Meldungen cannot be loaded, the button shows, and the list names the error.
 
 ### K18 – The list
 Source: User 2026-12-16 (3b); mock Antwort.
