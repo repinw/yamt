@@ -2,8 +2,10 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart' show ByteData;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/core/widgets/app_kcal_picture.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../helpers/app_font_test_utils.dart';
 
@@ -30,6 +32,8 @@ Future<void> _pump(
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     MaterialApp(
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       theme: AppTheme.light(),
       home: Scaffold(
         body: RepaintBoundary(

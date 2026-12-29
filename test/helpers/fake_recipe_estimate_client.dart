@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'dart:math';
 
 /// Stands in for the AI's recipe estimate template: it answers [request]
-/// after a real asynchronous gap with one weight per line, counts the calls,
-/// and can hold its answers back like a slow AI call.
+/// after a real asynchronous gap with a weight and values per line, counts the
+/// calls, and can hold its answers back like a slow AI call.
 class FakeRecipeEstimateClient {
   /// Answers nothing when [noAnswer], which fails the estimate quietly and
   /// leaves the recipe as it is.
@@ -49,14 +49,20 @@ class FakeRecipeEstimateClient {
       return null;
     }
     final lines = inputs['lines']! as List<Object?>;
+    // One portion is 420 kcal, shared evenly among the lines.
+    final share = (inputs['portions']! as int) / lines.length;
     return jsonEncode({
       'status': 'ok',
-      'kcal': 420,
-      'protein': 18,
-      'carbs': 52,
-      'fat': 14,
       'lines': [
-        for (final _ in lines) {'amount': 100, 'unit': 'g'},
+        for (final _ in lines)
+          {
+            'amount': 100,
+            'unit': 'g',
+            'kcal': 420 * share,
+            'protein': 18 * share,
+            'carbs': 52 * share,
+            'fat': 14 * share,
+          },
       ],
     });
   }

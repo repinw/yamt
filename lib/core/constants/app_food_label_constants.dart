@@ -61,8 +61,14 @@ abstract final class AppFoodLabel {
   /// Height of the kcal strip under it.
   static const double rowKcalBar = 18;
 
+  /// Height of the picture with its strip.
+  static const double rowPiece = rowPicture + rowKcalBar;
+
   /// Corner radius of the picture piece of an ingredient row.
   static const double rowPictureRadius = 10;
+
+  /// Opacity of the picture of a left-out ingredient.
+  static const double rowLeftOutOpacity = 0.4;
 
   /// Line height of the amount in an ingredient row.
   static const double rowAmountLineHeight = 1.05;

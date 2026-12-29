@@ -738,19 +738,13 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'per 100 g'**
-  String get productSearchPer100g;
+  String get commonPer100g;
 
   /// Basis label for the values of a drink, shown on its row.
   ///
   /// In en, this message translates to:
   /// **'per 100 ml'**
-  String get productSearchPer100ml;
-
-  /// Heading above the recent foods and the brand foods in the search; the basis of the values per row.
-  ///
-  /// In en, this message translates to:
-  /// **'per 100 g/ml'**
-  String get productSearchPer100gMl;
+  String get commonPer100ml;
 
   /// Heading above the brand hits of a typed product search, shown only when a brand hit stands below it.
   ///
@@ -1201,18 +1195,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'almost empty'**
   String get inventoryRowLow;
-
-  /// The brand ({first}) and the kcal ({second}) in a Vorrat row; the code splits the sentence at {first}, so {first} must come first.
-  ///
-  /// In en, this message translates to:
-  /// **'{first} · {second}'**
-  String inventoryRowInfo(String first, String second);
-
-  /// No description provided for @inventoryRowKcalPer100.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal/100 g'**
-  String inventoryRowKcalPer100(String kcal);
 
   /// No description provided for @inventoryRowMealFromRecipe.
   ///
@@ -8097,6 +8079,24 @@ abstract class AppLocalizations {
   /// **'Not implemented yet'**
   String get commonNotImplementedYet;
 
+  /// What the kcal in the bar at a food picture hold for: one portion of a meal or recipe.
+  ///
+  /// In en, this message translates to:
+  /// **'per serving'**
+  String get commonPerPortion;
+
+  /// What the kcal in the bar at a food picture hold for: one piece of a meal kept in pieces.
+  ///
+  /// In en, this message translates to:
+  /// **'per piece'**
+  String get commonPerPiece;
+
+  /// What a screen reader says in place of the sign '≈' before an estimated value.
+  ///
+  /// In en, this message translates to:
+  /// **'about'**
+  String get commonApproximately;
+
   /// An energy value with its unit, in the locale's number format (macro line, calorie goal chips).
   ///
   /// In en, this message translates to:
@@ -9266,12 +9266,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Package: {size}'**
   String receiptReviewPackageSize(String size);
-
-  /// No description provided for @receiptReviewNutritionEnergy.
-  ///
-  /// In en, this message translates to:
-  /// **'Energy'**
-  String get receiptReviewNutritionEnergy;
 
   /// No description provided for @receiptReviewNutritionFat.
   ///
@@ -10706,6 +10700,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Cook freely'**
   String get cookbookFreeCookingAction;
+
+  /// Beside the heading of the ingredients of a recipe: the portions their amounts and values are for
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{for 1 serving} other{for {count} servings}}'**
+  String recipeIngredientsPortions(int count);
 
   /// No description provided for @cookingIngredientsTitle.
   ///
@@ -13613,12 +13613,6 @@ abstract class AppLocalizations {
   /// **'Looking up typical values …'**
   String get recipeFoodGuessWorking;
 
-  /// Title of the folded row under the ingredients of a recipe that opens a table with kcal, protein, carbohydrates and fat of each ingredient.
-  ///
-  /// In en, this message translates to:
-  /// **'Nutrition per ingredient'**
-  String get recipeLineNutritionTitle;
-
   /// Shown in the recipe idea sheet when no recipe idea came back, above the button to try again.
   ///
   /// In en, this message translates to:
@@ -15675,7 +15669,7 @@ abstract class AppLocalizations {
   ///
   /// In en, this message translates to:
   /// **'≈ {kcal} kcal'**
-  String cookbookCardEstimate(int kcal);
+  String commonKcalEstimated(int kcal);
 
   /// Button on a recipe page that starts a cook run: the cook gathers the ingredients from the Vorrat or puts them on the shopping list before cooking.
   ///
