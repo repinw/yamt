@@ -104,6 +104,30 @@ service firebase.storage {
       allow list: if isSignedIn() && request.auth.uid == uid;
     }
 
+    // Pictures of a Meldung (#502): readable by us on purpose. Only the owner
+    // adds them, and removes those of a report that could not be sent. The
+    // developer reads them with the claim `admin`.
+    match /feedback/{uid}/{reportId}/{fileName} {
+      allow read: if isSignedIn()
+        && (
+          request.auth.uid == uid
+          || request.auth.token.get('admin', false) == true
+        );
+      allow delete: if isSignedIn() && request.auth.uid == uid;
+      allow create: if isSignedIn()
+        && request.auth.uid == uid
+        && isNewFile()
+        && request.resource.size < 2 * 1024 * 1024
+        && request.resource.contentType == 'image/jpeg';
+      allow update: if false;
+    }
+
+    // The owner lists the pictures of a report to delete those of a try that
+    // failed.
+    match /feedback/{uid}/{allPaths=**} {
+      allow list: if isSignedIn() && request.auth.uid == uid;
+    }
+
     // Package photos from the product editor. Every signed-in user sees
     // them as shared product images. Only the uploader writes into their
     // own folder, and nobody changes or deletes a photo from the app, so a
