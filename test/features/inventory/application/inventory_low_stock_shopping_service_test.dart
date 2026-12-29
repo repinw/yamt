@@ -72,37 +72,37 @@ class _Harness {
 }
 
 void main() {
-  group('shouldAsk', () {
+  group('shortageToAsk', () {
     test('asks when the eat took the food from above the mark to it', () async {
       // 325 g before, 200 g eaten, 125 g left.
       final h = _Harness(vorratAfter: [_pack('a', 125)]);
 
-      expect(await h.service.shouldAsk(_pack('a', 325), 200), isTrue);
+      expect(await h.service.shortageToAsk(_pack('a', 325), 200), isNotNull);
     });
 
     test('does not ask while the food stays above the mark', () async {
       final h = _Harness(vorratAfter: [_pack('a', 300)]);
 
-      expect(await h.service.shouldAsk(_pack('a', 500), 200), isFalse);
+      expect(await h.service.shortageToAsk(_pack('a', 500), 200), isNull);
     });
 
     test('does not ask again once the food was low before the eat', () async {
       // 125 g before, 50 g eaten: it was low already.
       final h = _Harness(vorratAfter: [_pack('a', 75)]);
 
-      expect(await h.service.shouldAsk(_pack('a', 125), 50), isFalse);
+      expect(await h.service.shortageToAsk(_pack('a', 125), 50), isNull);
     });
 
     test('asks when the eat used the Vorrat up and the item is gone', () async {
       final h = _Harness(vorratAfter: const []);
 
-      expect(await h.service.shouldAsk(_pack('a', 200), 200), isTrue);
+      expect(await h.service.shortageToAsk(_pack('a', 200), 200), isNotNull);
     });
 
     test('asks when the eat used the item up but it stays at zero', () async {
       final h = _Harness(vorratAfter: [_pack('a', 0)]);
 
-      expect(await h.service.shouldAsk(_pack('a', 200), 200), isTrue);
+      expect(await h.service.shortageToAsk(_pack('a', 200), 200), isNotNull);
     });
 
     test('counts all packs of the food together', () async {
@@ -112,8 +112,8 @@ void main() {
         vorratAfter: [_pack('a', 100), _pack('b', 500), _pack('c', 500)],
       );
 
-      expect(await low.service.shouldAsk(_pack('a', 120), 60), isTrue);
-      expect(await notLow.service.shouldAsk(_pack('a', 300), 200), isFalse);
+      expect(await low.service.shortageToAsk(_pack('a', 120), 60), isNotNull);
+      expect(await notLow.service.shortageToAsk(_pack('a', 300), 200), isNull);
     });
 
     test('does not ask when the food is on the household list', () async {
@@ -122,7 +122,7 @@ void main() {
         onList: [_listed('Magerquark')],
       );
 
-      expect(await h.service.shouldAsk(_pack('a', 325), 200), isFalse);
+      expect(await h.service.shortageToAsk(_pack('a', 325), 200), isNull);
     });
 
     test('does not ask when the food is on the list under another brand '
@@ -133,8 +133,8 @@ void main() {
       );
 
       expect(
-        await h.service.shouldAsk(_pack('a', 325, brand: 'Arla'), 200),
-        isFalse,
+        await h.service.shortageToAsk(_pack('a', 325, brand: 'Arla'), 200),
+        isNull,
       );
     });
 
@@ -144,7 +144,7 @@ void main() {
         onList: [_listed('Magerquark', isPrivate: true)],
       );
 
-      expect(await h.service.shouldAsk(_pack('a', 325), 200), isTrue);
+      expect(await h.service.shortageToAsk(_pack('a', 325), 200), isNotNull);
     });
 
     // Source: K6 in the inventory criteria (2026-12-02): eating straight into
@@ -155,18 +155,18 @@ void main() {
         vorratAfter: [_pack('a', 0).copyWith(neverStocked: true)],
       );
 
-      expect(await h.service.shouldAsk(eaten, 200), isFalse);
+      expect(await h.service.shortageToAsk(eaten, 200), isNull);
     });
 
     test('does not ask when the item is gone and was never stock', () async {
       final h = _Harness(vorratAfter: const []);
 
       expect(
-        await h.service.shouldAsk(
+        await h.service.shortageToAsk(
           _pack('a', 200).copyWith(neverStocked: true),
           200,
         ),
-        isFalse,
+        isNull,
       );
     });
 
@@ -187,7 +187,7 @@ void main() {
       await expectLater(
         failing
             .read(inventoryLowStockShoppingServiceProvider)
-            .shouldAsk(_pack('a', 325), 200),
+            .shortageToAsk(_pack('a', 325), 200),
         throwsStateError,
       );
     });
@@ -204,7 +204,7 @@ void main() {
         (saved.name, saved.brand, saved.quantity),
         ('Magerquark', 'Arla', 1),
       );
-      expect(saved.isOpen, isTrue);
+      expect(saved.isOpen, isNotNull);
     });
 
     test('ties the entry to the item with its image (K89)', () async {

@@ -648,7 +648,7 @@ Source of this part: orchestrator decision of 2026-12-03 under the user's standi
 Known and accepted: food I really put into the Vorrat by hand and ate up completely at the same moment is no longer offered either.
 "At the moment it was added" means: the last use is not later than one minute after the item was added. A last use before the adding time counts too (a meal logged for an earlier time of day or an earlier day carries that time). A last use later than one minute after adding means it was really stocked, and it stays offered (K118). Source: coordinator decision of 2026-12-03 (a small point the user leaves to the coordinator, "Decide small things yourself"; the user was told "in derselben Minute" in the question of 2026-12-02 and may object).
 Not decided: when I keep a rest while eating straight into the diary and that rest is used up later. Proposal of the coordinator, not confirmed by the user: it then lay in the Vorrat and is offered.
-The question "Vorrat ist bald leer, auf Einkaufsliste setzen?" for these cases: inventory criteria, K6.
+The question "Auf die Einkaufsliste setzen?" for these cases: inventory criteria, K6.
 
 ### K78 – A product with a brand is not put on a shelf by a word in its name
 Retired 2026-12-22: shelves go (user decision 2026-12-20 (#1068)).
@@ -720,7 +720,7 @@ Then: the same: no plan need "Räucherlachs" under "Geht aus".
 Source: user decision 2026-12-11 (brand) (the question's own example); inventory K1, K5; K79.
 Given: "Milch" without a brand is open on the list.
 When: an eat leaves "Milch" by Weihenstephan running low in the Vorrat.
-Then: the question "Vorrat ist bald leer, auf Einkaufsliste setzen?" of inventory K1 does not come.
+Then: the question "Auf die Einkaufsliste setzen?" of inventory K1 does not come.
 Given: "Milch" by Alpro is open on the list instead.
 Then: the question does not come either.
 Given: only "Milchreis" is on the list.
@@ -781,7 +781,7 @@ The entry stays tied to the Vorrat item it came from: while that item is in the 
 | How the open entry came onto the list                                                                 | Vorrat now                                              | Tile shows             |
 | ----------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------- |
 | from the Vorrat item "Vollmilch", brand "Weihenstephan", with an image, by its action to put it on the shopping list | unchanged                                | that image             |
-| from that item by "Auf die Liste" in the question "Vorrat ist bald leer, auf Einkaufsliste setzen?" (inventory criteria) | unchanged                            | that image             |
+| from that item by "Auf die Liste" in the question "Auf die Einkaufsliste setzen?" (inventory criteria) | unchanged                            | that image             |
 | from the tile "Vollmilch" under "Geht aus" (K118), tap or long press and add; the tile comes from that item | unchanged                                    | that image             |
 | from the typed hit "Vollmilch" that comes from that item (K26, K92)                                    | unchanged                                               | that image             |
 | from that item by its action to put it on the shopping list                                           | the item is used up since                               | that image             |
@@ -1396,7 +1396,7 @@ The same for every other way onto the list while "Milch" is ticked: the entry co
 | typed "Milch 3" (above)                                                    | open, newest, 3, no note                                 |
 | the import, row "Milch" taken over with 2                                  | open, newest, 2                                          |
 | the action of the Vorrat item "Milch" to put it on the shopping list       | open, newest, 1                                          |
-| "Auf die Liste" in the question "Vorrat ist bald leer, auf Einkaufsliste setzen?" | open, newest, 1                                   |
+| "Auf die Liste" in the question "Auf die Einkaufsliste setzen?" | open, newest, 1                                   |
 | the reminder of a short plan, same need                                    | open, newest, 1, "Für Mi · Frühstück"                    |
 | the cooking mode of "Milchreis-Rezept" pauses, line "500 ml Milch"         | open, newest, 1, note "500 ml", chip "Milchreis-Rezept" (K58, K113) |
 | the missing row "Milch" of a prepared meal                                 | open, newest, 1, its recipe chip (K113)                  |

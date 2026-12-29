@@ -1,7 +1,7 @@
 # Inventory – Acceptance Criteria
 
 Feature: the Vorrat and its eat page. This file holds the question
-"Vorrat ist bald leer, auf Einkaufsliste setzen?" from issue #943 (faster
+"Auf die Einkaufsliste setzen?" from issue #943 (faster
 adding to the shopping list), old piece items in the diary (K10), and
 editing a combined meal (K17–K28, issue #903).
 
@@ -27,10 +27,18 @@ How texts are checked: a test compares the words of a text, not its case.
 ## Running low after eating
 
 ### K1 – After eating from the Vorrat the app asks to put the food on the shopping list
-Source: user decisions 2026-11-25 (no button and no row on the eat page, but a question of its own, in the user's words "Vorrat ist bald leer, auf Einkaufsliste setzen?"; it comes right after the tap on "Ins Tagebuch", once the entry is saved; two buttons, "Auf die Liste" and "Nicht jetzt").
+Source: user decisions 2026-11-25 (no button and no row on the eat page, but a question of its own; it comes right after the tap on "Ins Tagebuch", once the entry is saved; two buttons, "Auf die Liste" and "Nicht jetzt"); #1062, User 2026-12-11 ("Keine ahnung was für vorrat. Es soll deutlicher werden mit bild"); User 2026-12-29 ("Ja, jetzt mit", also to "ist leer").
 Given: "Skyr" is in the Vorrat, and eating the amount I pick leaves it running low (K4).
 When: I eat it from the Vorrat and tap "Ins Tagebuch".
-Then: the diary entry is saved, and right after it the question "Vorrat ist bald leer, auf Einkaufsliste setzen?" shows with the buttons "Auf die Liste" and "Nicht jetzt".
+Then: the diary entry is saved, and right after it the question shows which food it means, and the buttons "Auf die Liste" and "Nicht jetzt".
+| The eat leaves      | The question shows                                                                       |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| at most a quarter   | the picture of "Skyr", "Skyr", "Vorrat ist bald leer", "Auf die Einkaufsliste setzen?"   |
+| nothing of any pack | the picture of "Skyr", "Skyr", "Vorrat ist leer", "Auf die Einkaufsliste setzen?"        |
+In English: "Stock is running low", "Out of stock", "Put it on the shopping list?".
+And: the picture is the product photo, else the drawn icon, else the first letter.
+And: a long name shows in full, and at the largest system font question and both buttons are always whole on screen; only the foods scroll when they do not fit.
+And: "Skyr eingetragen" with "Rückgängig" never covers the question; it shows after the answer (core widgets SB9).
 When: I tap "Nicht jetzt".
 Then: the question closes, and "Skyr" is not on the shopping list.
 Must not: a button or a row for the shopping list on the eat page itself.
@@ -107,7 +115,7 @@ When: the question shows and I tap "Auf die Liste".
 Then: the shopping list has an open entry "Sauerkraut" with quantity 1 (K5), and no entry "Apfelmus".
 K3 (once until restocked) and K5 (no question when "Sauerkraut" is already on the list) hold the same way.
 Must not: the question or a shopping list entry for "Apfelmus", which never lay in the Vorrat.
-Not decided: a meal that leaves several Vorrat items running low. Proposal of the coordinator, not confirmed by the user: one question, and "Auf die Liste" puts all of them on the list.
+And: a meal that leaves several Vorrat items running low asks once. The question shows each of them with picture, name and "Vorrat ist bald leer" or "Vorrat ist leer" (user 2026-12-29: it shows which ones are meant), and "Auf die Liste" puts all of them on the list (proposal of the coordinator, user may object).
 Not decided: storing the combined meal in the Vorrat as a dish instead of eating it ("In Vorrat").
 Not decided: eating a dish that was stored before.
 

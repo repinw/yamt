@@ -388,8 +388,7 @@ Finder textWords(String expected) => find.byWidgetPredicate(
 );
 
 /// The question after eating (K1).
-Finder get lowStockQuestion =>
-    textWords('Vorrat ist bald leer, auf Einkaufsliste setzen?');
+Finder get lowStockQuestion => textWords('Auf die Einkaufsliste setzen?');
 
 /// The button that puts the food on the list.
 Finder get onTheListButton => textWords('Auf die Liste');
