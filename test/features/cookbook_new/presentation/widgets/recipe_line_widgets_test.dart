@@ -31,10 +31,10 @@ Widget _host(Widget child) => ProviderScope(
   ),
 );
 
-RecipeIngredientLine _line() => RecipeIngredientLine(
+RecipeIngredientLine _line() => const RecipeIngredientLine(
   ingredient: '200 g Flour',
   isIgnored: false,
-  row: const RecipeIngredientRow(
+  row: RecipeIngredientRow(
     text: '200 g Flour',
     requirement: TemplateIngredientRequirement(
       amount: 200,

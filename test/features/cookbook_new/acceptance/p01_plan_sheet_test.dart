@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
 
+import '../../../helpers/kcal_bar_handles.dart';
 import 'acceptance_harness.dart';
 import 'list_harness.dart';
 import 'recipe_plan_harness.dart';
@@ -169,4 +170,12 @@ void main() {
       expect(await world.plans(), isEmpty);
     });
   }
+
+  testWidgets('B54: the sheet "Für welche Tage?" has no kcal bar', (
+    tester,
+  ) async {
+    await _opened(tester);
+
+    expect(kcalBarsIn(PlanKeys.sheet), findsNothing);
+  });
 }

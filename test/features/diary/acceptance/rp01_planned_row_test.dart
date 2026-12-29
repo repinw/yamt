@@ -1,7 +1,9 @@
 // RP1 and the row of RP2: what a recipe plan shows in the diary on Thursday
 // 2026-12-24. The macro line reads kcal, F, K, E (user 2026-12-23).
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 
+import '../../../helpers/kcal_bar_handles.dart';
 import '../../cookbook_new/acceptance/list_harness.dart';
 import '../../cookbook_new/acceptance/recipe_plan_harness.dart';
 
@@ -101,5 +103,25 @@ void main() {
     expect(row, isNot(contains('≈')));
     expect(row, isNot(contains('Geschätzt')));
     expect(row, isNot(contains('Gekocht, im Vorrat')));
+  });
+
+  testWidgets('K153: a planned row has its kcal in the bar, with "≈" only '
+      'while it is estimated', (tester) async {
+    for (final (cooked, kcal) in [(false, '≈ 324 kcal'), (true, '351 kcal')]) {
+      final world = await PlanWorld.open(tester);
+      await world.start(tester);
+      final id = (await world.planOnPage(tester, [24])).single;
+      if (cooked) await world.cook(tester);
+      await world.openDiaryOn(tester, 24);
+
+      final texts = await world.rowTexts(tester, id);
+      final row = find.byKey(DiaryMealsSectionKeys.plannedEntryTile(id));
+      expect(kcalBarLines(tester, row), [kcal]);
+      expect(
+        texts.where((text) => text.contains('kcal')),
+        hasLength(1),
+        reason: 'the kcal stand only in the bar',
+      );
+    }
   });
 }

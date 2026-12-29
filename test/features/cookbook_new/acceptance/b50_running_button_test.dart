@@ -19,6 +19,7 @@ import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
+import '../../../helpers/kcal_bar_handles.dart';
 import '../../../helpers/look_text_checks.dart';
 import '../../../support/prepared_meal_test_data.dart';
 import '../../recipes/cook_run_fixtures.dart';
@@ -156,4 +157,12 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('B54: neither a running cooking nor an open meal has a kcal '
+      'bar', (tester) async {
+    await _pump(tester, scale: 1);
+
+    expect(paragraphOf(_open), findsOneWidget);
+    expect(kcalBarsIn(), findsNothing);
+  });
 }

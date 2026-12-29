@@ -11,6 +11,7 @@ import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
+import '../../../helpers/kcal_bar_handles.dart';
 import '../support/fake_search_vorrat.dart' show label;
 import 'a2_support.dart' show plainSpaces;
 import 'generic_pick_scenario.dart' show stockedGeneric;
@@ -843,5 +844,16 @@ void main() {
       expect(sheet, findsNothing);
       expect(app.vorrat.items, [before]);
     });
+  });
+
+  searchTest('K91: the two pictures of the question have no kcal bar', (
+    tester,
+  ) async {
+    await openReplace(tester, item: _banane(), foods: [serverApfel]);
+    await typeSearch(tester, 'Apfel');
+    await tapRowName(tester, 'Apfel');
+
+    expect(replaceQuestion, findsOneWidget);
+    expect(kcalBarsIn(replaceQuestion), findsNothing);
   });
 }

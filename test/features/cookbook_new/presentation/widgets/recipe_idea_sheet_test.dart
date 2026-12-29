@@ -28,6 +28,7 @@ import '../../../../helpers/fake_inventory_item_repository.dart';
 import '../../../../helpers/fake_prepared_meal_template_repository.dart';
 import '../../../../helpers/fake_recipe_assignment_client.dart';
 import '../../../../helpers/fake_recipe_picture_ledger.dart';
+import '../../../../helpers/kcal_bar_handles.dart';
 
 final _now = DateTime.utc(2026, 11, 13, 10);
 const _openKey = ValueKey<String>('open-idea');
@@ -395,5 +396,33 @@ void main() {
     expect(h.savings, isEmpty);
     expect(h.templates.templates, isEmpty);
     expect(h.chef.uploads, isEmpty);
+  });
+
+  testWidgets('R17: each line of the idea is the shared row with "≈" values, '
+      'without an arrow; B54: its large picture has no kcal bar', (
+    tester,
+  ) async {
+    await _harness(
+      tester,
+      size: const Size(400, 2400),
+      chef: FakeAiChef(
+        answer: recipeIdeaAnswer(
+          lines: const ['200 g Spaghetti', '30 g Parmesan'],
+        ),
+      ),
+    ).then((h) => _open(tester));
+
+    expect(ingredientRowsIn(tester), [
+      'Spaghetti | 200 g | ≈ 300 kcal | F 7 KH 40 E 10',
+      'Parmesan | 30 g | ≈ 300 kcal | F 7 KH 40 E 10',
+    ]);
+    expect(kcalBarsIn(), findsNWidgets(2), reason: 'only on the rows');
+    expect(
+      find.descendant(
+        of: find.byType(RecipeIdeaSheet),
+        matching: find.byIcon(Icons.chevron_right_rounded),
+      ),
+      findsNothing,
+    );
   });
 }

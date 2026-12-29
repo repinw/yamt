@@ -13,6 +13,7 @@ import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
+import '../../../helpers/kcal_bar_handles.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
 import 'kochmodus_cooking_harness.dart';
@@ -168,8 +169,8 @@ void main() {
       List<InventoryItem>? items,
     }) => open(tester, _run([_flour(), ...lines]), items: items);
 
-    testWidgets('an assigned row names the amount and the ingredient, '
-        'the food below', (tester) async {
+    testWidgets('P50: an assigned row names the ingredient and the amount, '
+        'the food below, without an arrow', (tester) async {
       await open(
         tester,
         _run([
@@ -185,6 +186,9 @@ void main() {
 
       expectRow(tester, 'l-milk', '300 ml', 'Milch');
       expect(find.text(l10n.kochmodusAssignItems('Item milk', 0)), findsOne);
+      expect(find.byKey(KochmodusPortionLine.editKey('l-milk')), findsOne);
+      expect(find.byKey(KochmodusPortionLine.removeKey('l-milk')), findsOne);
+      expect(ingredientRowHasArrow('portion-l-milk'), isFalse);
     });
 
     testWidgets('a count with its measure word keeps the word in the title', (

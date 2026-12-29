@@ -10,6 +10,7 @@ import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_line
 import 'package:yamt/features/kochmodus/presentation/widgets/kochmodus_step_tiles.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
+import '../../../helpers/kcal_bar_handles.dart';
 import '../presentation/kochmodus_cooking_harness.dart';
 import 'kochen_harness.dart';
 import 'line_menu_harness.dart';
@@ -272,4 +273,17 @@ void main() {
 
     expect(find.text('Wiegen'), findsOneWidget);
   });
+
+  for (final mise in [true, false]) {
+    testWidgets('P47: the tiles ${mise ? 'on "Bereitlegen"' : 'of a step'} '
+        'have no kcal bar', (tester) async {
+      await openPrep(tester, harness, mise: mise);
+
+      expect(
+        mise ? prepTile(0) : find.byKey(KochmodusStepTiles.tileKey('line-0')),
+        findsOneWidget,
+      );
+      expect(kcalBarsIn(), findsNothing);
+    });
+  }
 }

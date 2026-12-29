@@ -155,7 +155,7 @@ void main() {
 
       expect(
         find.descendant(
-          of: find.byKey(const Key('eat_ingredient_row_skyr')),
+          of: find.byKey(const Key('ingredient_row_skyr')),
           matching: find.text('200 g'),
         ),
         findsOneWidget,
