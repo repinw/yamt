@@ -865,8 +865,10 @@ Source: mock 940 "C · Start", C-Hafer, M2, V1, "Einstiege"; K2.
 | field empty, nothing collected | barcode icon and the text "Scannen" |
 | I type                         | barcode icon only                   |
 | at least one food collected    | barcode icon only                   |
-In every state the button has the screen reader label "Scannen" and opens
-the barcode scan, as the barcode action did before. What the page shows
+| the camera is open (K92)       | an "x" on a neutral tile, screen reader label "Kamera schließen" |
+In every other state the button has the screen reader label "Scannen" and
+opens the barcode scan. Changed 2026-12-29 (#350): the camera opens under
+the search field (K92), not on a page of its own; the last row is new. What the page shows
 after a scan: K51 (a scan never collects by itself, S77).
 Phone only: the scan itself needs the camera.
 
@@ -1818,8 +1820,9 @@ marked with them.
 Given: the way in Essen or Vorrat.
 When: I tap a row outside its plus.
 Then: the page for that one food opens.
-In Rezept, #940 does not change what a row tap does; in Beleg and
-Kombinieren it does not change it for brand hits. In "Produkt ersetzen"
+In Rezept, #940 does not change what a row tap does; in Kombinieren it does
+not change it for brand hits. In Beleg a tap on a brand hit with all four
+values gives it to the receipt line at once (K97, changed 2026-12-29). In "Produkt ersetzen"
 a row tap is K71 (the form, its button "Ersetzen") and K72 (a generic food
 opens a short question with "Ersetzen"; user 2026-12-24 "ich nehme c")
 (round 4, 2026-12-24).
@@ -2416,7 +2419,10 @@ Source: mock 940 M2 (`bilder/sammeln-essen.png`), the chosen design.
 | ---------------------------------------- | ---------------------------------- |
 | nothing collected, field empty or typed  | green (accent)                     |
 | at least one food collected              | neutral, on the search field's surface |
-While something is collected, "Ins Tagebuch" or "In den Vorrat" is the only
+| the camera is open (K92)                 | neutral, as an "x"                 |
+Changed 2026-12-29 (#350, K95): where nothing was found, "Selbst eintragen"
+is green too, also while something is collected.
+Otherwise, while something is collected, "Ins Tagebuch" or "In den Vorrat" is the only
 green button at the bottom and top of the page.
 
 ### K47 (Look) – At large text the kcal stand below the name
@@ -2602,7 +2608,8 @@ Barcode lookup rule (unchanged); S33, S37 for the own pack.
 Holds in the ways in Essen and Vorrat, with and without something
 collected. The recipe search keeps what a scan does there today (not raised
 by the user); Beleg, Kombinieren and "Produkt wechseln" are not changed by
-S77. Changed 2026-12-24 (round 4, K70, K74): in "Produkt ersetzen" a scan
+S77. Changed 2026-12-29 (#350): in Beleg the hits of a code come from every
+source too, and a tap on one is K97. Changed 2026-12-24 (round 4, K70, K74): in "Produkt ersetzen" a scan
 shows the hits for its code as here, without a plus and without the item
 being replaced; nothing is replaced before "Ersetzen".
 Given: I tap "Scannen" and the camera reads the code 4012345678901.
@@ -2808,7 +2815,7 @@ edge of the chip "mager", as the other links of the page do (proposal
 | Essen, nothing collected         | "Noch etwas", "Ins Tagebuch" ("Planen" as today) | behind "mager", "normal", "reichhaltig" |
 | Essen, Apfel collected           | "Hinzufügen"                           | the same place                             |
 | "Produkt ersetzen" (K71)         | "Ersetzen"                             | the same place                             |
-| Beleg                            | its main button as today               | the same place                             |
+| Beleg                            | "Übernehmen" (K97; changed 2026-12-29, was "In Vorrat") | the same place            |
 | any way in: tap "Neu analysieren" | –                                     | the AI input opens with its photos and text, as before |
 Must not: "Neu analysieren" among the bottom buttons; its place changing
 with the way in.
@@ -4231,3 +4238,115 @@ Must not:
   estimate);
 - a kcal bar on the two pictures of the question "Ersetzen?" (its sentence
   names the kcal).
+
+## #350: the barcode scan inside the search
+
+Sources of this section:
+
+- **User 2026-12-29** = "barcode knopf öffnet die Suche und der barcode
+  scannen ist da integriert drin unter dem suchfeld", and the picks from the
+  mocks "Barcode in der Suche #350": medium camera ("1b"), typing closes the
+  camera ("3a"), a normal search opens it only by the button ("4a").
+- **User 2026-12-29 (5)** = "wenn nichts gefunden wird dann selbst eintragen
+  in akzent. mit ki schätzen soll ohne promt rein, weil mit dem barcode die
+  ki nichts anfangen kann."
+- **User 2026-12-29 (6)** = "mit ki schätzen nimmt hier den rohen namen vom
+  bon produkt."
+- **Prototype 2026-12-29** = the user tried the prototype on the phone:
+  "kamera geht wieder auf", and for the receipt "klappt gut".
+- **User 2026-12-29 (receipt)** = "nach ki scan steht " in vorrat" wenn man
+  produkt schätzt. aber es geht ja in den beleg und nicht in den vorrat".
+
+K92 to K94 hold in the ways in Essen, Vorrat, Kombinieren and Beleg. Rezept,
+the Kochmodus sheet and "Produkt ersetzen" keep the scan page they have; the
+user was asked on 2026-12-29 whether they follow and has not answered yet.
+
+### K92 – The camera stands under the search field
+Source: User 2026-12-29; keyboard and "Zuletzt": the chosen mock.
+Given: the search is open and I tap "Scannen".
+Then: the camera picture opens under the search field, 220 dp high, with
+"Barcode ins Bild halten", a frame and the lamp. The search field stays
+above it, "Zuletzt" or the hits stay below it, and no other page opens.
+When: the camera reads the code 4012345678901.
+Then: the camera closes, the code stands in the field, and the page shows
+the hits for it (K51). Nothing is collected or saved by itself.
+Must not: a code counted that the camera saw on one frame only (it needs two
+in a row, as before).
+Phone only: the picture, the lamp and reading a real code.
+
+### K93 – When the camera opens and closes
+Source: User 2026-12-29 ("3a", "4a"); the rows "leave", "another page" and
+"background": order of the orchestrator 2026-12-29; back and "x": proposal
+2026-12-29, user may object.
+| I do                                                       | Camera                                         |
+| ---------------------------------------------------------- | ---------------------------------------------- |
+| open the search with "Suchen" or "Essen suchen"            | stays closed                                   |
+| open the search with a barcode button (diary, Vorrat, home screen widget, a receipt line) | open at once, field empty |
+| tap "Scannen"                                              | opens; an open keyboard closes                 |
+| tap the "x" that stands in place of "Scannen"              | closes; the search stays, also when it was opened with a barcode button |
+| tap the search field, type, or speak                       | closes                                         |
+| open a food, the list, "Mit KI schätzen" or "Selbst eintragen" while it is open | off while that page is on top, on again when I come back |
+| put the app into the background and come back              | off in the background, on again afterwards     |
+| tap the back arrow or the phone's back                     | the search closes (K10), and the camera with it |
+Phone only: that the camera of the phone is really released.
+
+### K94 – After a scanned food is collected, the camera opens again
+Source: Prototype 2026-12-29; proposal 2026-12-29 (the user tried it and did
+not object), user may object.
+| The food in the field came from | I collect it                                      | Camera afterwards |
+| ------------------------------- | ------------------------------------------------- | ----------------- |
+| a scan                          | with the plus                                     | open              |
+| a scan                          | on its page with "Hinzufügen" or "Noch etwas"     | open              |
+| a scan with nothing found       | with "Selbst eintragen"                           | open              |
+| typed or spoken words           | with the plus                                     | closed; the keyboard as in K22 |
+| a scan, then I closed the camera or typed | with the plus                           | closed            |
+Must not: the camera opening again after a food was taken out of the
+collection.
+Phone only: no.
+
+### K95 – Nothing found: "Selbst eintragen" stands out
+Source: User 2026-12-29 (5).
+| Page                                                     | "Selbst eintragen" | "Mit KI schätzen" |
+| -------------------------------------------------------- | ------------------ | ----------------- |
+| "Keine passenden Produkte gefunden.", for a code or a word | green (accent)   | neutral           |
+| start, hits, or a search that is still running           | neutral            | neutral           |
+Phone only: no.
+
+### K96 – "Mit KI schätzen" gets words, never a barcode
+Source: User 2026-12-29 (5), (6).
+| Way in                                              | Field             | Text on the AI page  |
+| --------------------------------------------------- | ----------------- | -------------------- |
+| Essen                                               | "4012345678901"   | empty                |
+| Essen                                               | "Linsensuppe"     | "Linsensuppe"        |
+| Beleg, printed line "KOELLN HAFERFL.", readable name "Kölln Haferflocken" | "4012345678901" | "KOELLN HAFERFL." |
+| the same                                            | "Kölln Haferflocken" | "KOELLN HAFERFL." |
+Phone only: no.
+
+### K97 – A search for a receipt line gives its food to the line
+Source: User 2026-12-29 (receipt); Prototype 2026-12-29; the strip: the
+chosen mock; a hit with a missing value: K19 (its pencil means "fill in"),
+proposal 2026-12-29, user may object.
+Given: the search for the line "KOELLN HAFERFL.", 2x, 3,58 €.
+Then: under the search field stands "Vom Bon" with "KOELLN HAFERFL.", "2x"
+and "3,58 €", also while the camera is open.
+| I do                                               | Then                                              |
+| -------------------------------------------------- | ------------------------------------------------- |
+| tap a brand hit with kcal, fat, carbs and protein, scanned or typed | the search closes and the line has this food; no form, no "Erstellen" |
+| tap a brand hit that lacks one of the four          | the form opens to fill it in, as before (K19)     |
+| "Mit KI schätzen", then an estimate                 | its main button reads "Übernehmen"                |
+A hit without a package size goes to the line as well; the line names what is
+missing, as before.
+Must not: a food given to the line without my tap, also with exactly one hit;
+"In Vorrat" on the AI page of a receipt line; a value of the hit lost on the
+way (kcal, all nutrients, piece weight, package size, barcode).
+Phone only: no.
+
+### K98 – The camera is not allowed or does not start
+Source: mock "Barcode in der Suche #350" (the card); the second row:
+architecture/errors.md; wording proposal 2026-12-29, user may object.
+| Case                                | In place of the camera picture                                              |
+| ----------------------------------- | --------------------------------------------------------------------------- |
+| I did not allow the camera          | "Zum Scannen brauchen wir die Kamera." and the button "Kamera erlauben", which asks again, or opens the phone's settings when it may not ask |
+| the camera does not start           | "Die Kamera geht gerade nicht. Schließ sie und versuch es noch einmal."      |
+The search field and "Selbst eintragen" stay usable in both cases.
+Phone only: the phone's own question and its settings.
