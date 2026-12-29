@@ -25,6 +25,7 @@ void main() {
       (number: 2, day: DateTime(2026, 9, 20)),
     ],
     dayWeightsKg: {DateTime(2026, 9, 10): 81.5, DateTime(2026, 9, 25): 79},
+    today: DateTime(2026, 12, 29),
   );
 
   test('groups the days by goal, newest goal and day first', () {
@@ -46,6 +47,7 @@ void main() {
       photos: [onStart],
       goalStarts: [(number: 2, day: DateTime(2026, 9, 20))],
       dayWeightsKg: const {},
+      today: DateTime(2026, 12, 29),
     ).groups;
 
     expect(groups.single.goal?.number, 2);
@@ -57,6 +59,7 @@ void main() {
         photos: const [],
         goalStarts: const [],
         dayWeightsKg: const {},
+        today: DateTime(2026, 12, 29),
       ).groups,
       isEmpty,
     );
@@ -98,6 +101,7 @@ void main() {
       ],
       goalStarts: const [],
       dayWeightsKg: const {},
+      today: DateTime(2026, 12, 29),
     ).beforeAfter(ProgressPhotoPose.front);
 
     expect(pair.weeks, 1);
