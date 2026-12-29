@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/features/feedback/presentation/widgets/feedback_page_boundary.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Shows [menu] behind the home shell: opening slides [child] aside, shrinks
@@ -88,7 +89,7 @@ class _HomeSlideMenuState extends State<HomeSlideMenu>
         color: colors.surfaceContainer,
         child: AnimatedBuilder(
           animation: _progress,
-          child: widget.child,
+          child: FeedbackPageBoundary(child: widget.child),
           builder: (context, child) {
             final progress = _progress.value;
             final isClosed = progress == 0;

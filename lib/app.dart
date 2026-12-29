@@ -22,6 +22,7 @@ import 'package:yamt/features/app_update/presentation/widgets/'
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_assignment_listener.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/shared_recipe_listener.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_pace_notification_listener.dart';
+import 'package:yamt/features/feedback/presentation/widgets/feedback_shake_listener.dart';
 import 'package:yamt/features/home_widget/application/'
     'home_widget_click_action_provider.dart';
 import 'package:yamt/features/home_widget/presentation/controllers/'
@@ -161,7 +162,9 @@ class _YAMTState extends ConsumerState<YAMT> {
                             child: RecipeAssignmentListener(
                               child: RecipeReminderPlanListener(
                                 child: HouseholdAccessLostListener(
-                                  child: child ?? const SizedBox.shrink(),
+                                  child: FeedbackShakeListener(
+                                    child: child ?? const SizedBox.shrink(),
+                                  ),
                                 ),
                               ),
                             ),

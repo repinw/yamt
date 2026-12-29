@@ -16089,6 +16089,257 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The item\'s name goes to our server and an AI service for this'**
   String get settingsItemIconRequestsSubtitle;
+
+  /// Menu entry and button that open the feedback sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Send feedback'**
+  String get feedbackSendAction;
+
+  /// Title of the question after the phone was shaken.
+  ///
+  /// In en, this message translates to:
+  /// **'Something stuck?'**
+  String get feedbackShakeTitle;
+
+  /// Text of the question after the phone was shaken.
+  ///
+  /// In en, this message translates to:
+  /// **'You shook the phone. Do you want to write to us?'**
+  String get feedbackShakeMessage;
+
+  /// Button that closes the question after shaking.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get feedbackShakeDecline;
+
+  /// Label of the text field in the feedback sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened, or what would you like?'**
+  String get feedbackTextLabel;
+
+  /// Line above the picture buttons in the feedback sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a picture if you like'**
+  String get feedbackAttachHint;
+
+  /// Button that attaches a screenshot of the page behind the sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'This page'**
+  String get feedbackAttachPage;
+
+  /// Button that attaches a picture from the gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'From gallery'**
+  String get feedbackAttachGallery;
+
+  /// Hint below the attached pictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a picture to mark something or black it out.'**
+  String get feedbackMarkHint;
+
+  /// Screen reader label of an attached picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit picture {number}'**
+  String feedbackPictureOpen(int number);
+
+  /// Label of the x on an attached picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove picture {number}'**
+  String feedbackPictureRemove(int number);
+
+  /// What is sent with the feedback, on a page with a name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent along: version {version} · {platform} · {page} · {language}'**
+  String feedbackContext(
+    String version,
+    String platform,
+    String page,
+    String language,
+  );
+
+  /// Name of the app language in the line about what is sent along.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get feedbackLanguage;
+
+  /// Privacy note in the feedback sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'We can read text and pictures. Your diary stays encrypted and is not sent.'**
+  String get feedbackPrivacyNote;
+
+  /// Button that sends the feedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get feedbackSubmit;
+
+  /// Error in the feedback sheet.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not send your feedback. Check the connection and try again.'**
+  String get feedbackSendFailed;
+
+  /// Error in the feedback sheet when a picture cannot be read.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not attach the picture.'**
+  String get feedbackPictureFailed;
+
+  /// Title after the feedback was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you!'**
+  String get feedbackThanksTitle;
+
+  /// Text after the feedback was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'We read every message. You find our answer in “History”.'**
+  String get feedbackThanksMessage;
+
+  /// Button that closes the thanks, and the one that ends marking a picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get feedbackDone;
+
+  /// Button after sending that opens the list of own messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Show history'**
+  String get feedbackShowReports;
+
+  /// Title of the list of own messages and the link to it.
+  ///
+  /// In en, this message translates to:
+  /// **'History'**
+  String get feedbackReportsTitle;
+
+  /// Shown when the list of own messages is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not written to us yet.'**
+  String get feedbackReportsEmpty;
+
+  /// Error on the list of own messages.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load your messages.'**
+  String get feedbackReportsLoadFailed;
+
+  /// Screen reader label of the point that shows news about own messages.
+  ///
+  /// In en, this message translates to:
+  /// **'New answer'**
+  String get feedbackNews;
+
+  /// State of a message we have not opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get feedbackStatusSent;
+
+  /// State of a message we have opened.
+  ///
+  /// In en, this message translates to:
+  /// **'Read'**
+  String get feedbackStatusRead;
+
+  /// State of a message we have fixed.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed in {version}'**
+  String feedbackStatusFixed(String version);
+
+  /// Our answer below a message.
+  ///
+  /// In en, this message translates to:
+  /// **'Us: {answer}'**
+  String feedbackAnswer(String answer);
+
+  /// Question when the sheet closes with unsent content.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard feedback?'**
+  String get feedbackDiscardTitle;
+
+  /// Consequence in that question.
+  ///
+  /// In en, this message translates to:
+  /// **'Your text and pictures will be lost.'**
+  String get feedbackDiscardConsequence;
+
+  /// Tool that draws a line on a picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark'**
+  String get feedbackMarkTool;
+
+  /// Tool that covers an area of a picture with a black bar.
+  ///
+  /// In en, this message translates to:
+  /// **'Black out'**
+  String get feedbackRedactTool;
+
+  /// Title of the page where a picture is marked.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit picture'**
+  String get feedbackMarkTitle;
+
+  /// Settings switch row.
+  ///
+  /// In en, this message translates to:
+  /// **'Shake for feedback'**
+  String get settingsShakeFeedbackTitle;
+
+  /// Subtitle of that row.
+  ///
+  /// In en, this message translates to:
+  /// **'Shake the phone to write to us'**
+  String get settingsShakeFeedbackSubtitle;
+
+  /// Button that tries again on the feedback pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get feedbackRetryAction;
+
+  /// Stands for a page without a name in the line about what is sent along.
+  ///
+  /// In en, this message translates to:
+  /// **'this page'**
+  String get feedbackThisPage;
+
+  /// Name of the system in the line about what is sent along.
+  ///
+  /// In en, this message translates to:
+  /// **'Android'**
+  String get feedbackPlatformAndroid;
+
+  /// Name of the system in the line about what is sent along.
+  ///
+  /// In en, this message translates to:
+  /// **'iOS'**
+  String get feedbackPlatformIos;
+
+  /// Error when the switch for shaking could not be saved.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not save the switch.'**
+  String get feedbackShakeSaveFailed;
 }
 
 class _AppLocalizationsDelegate

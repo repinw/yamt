@@ -17,7 +17,7 @@ shared (legacy), auth, app_update, household, health, product_nutrition,
 recipes, shoppinglist, calories, inventory, kitchen_utensils,
 product_search_hub, scanner, ai_chef, meal_templates,
 cookbook_new, kochmodus, activity, diary, progress, data_export,
-onboarding, whats_new, home_widget, settings, home
+onboarding, whats_new, feedback, home_widget, settings, home
 ```
 
 - From an earlier feature, import only `domain/`, `data/`, `application/`,

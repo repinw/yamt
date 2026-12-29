@@ -13,6 +13,8 @@ import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/presentation/widgets/calorie_debug_menu_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_holo_preview_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_weekly_checkin_preview_tiles.dart';
+import 'package:yamt/features/feedback/presentation/feedback_flow.dart';
+import 'package:yamt/features/feedback/presentation/widgets/feedback_news_point.dart';
 import 'package:yamt/features/home/presentation/widgets/home_menu_entry.dart';
 import 'package:yamt/features/home/presentation/widgets/home_menu_section.dart';
 import 'package:yamt/features/kitchen_utensils/presentation/widgets/'
@@ -56,11 +58,23 @@ class HomeMenuPanel extends ConsumerWidget {
   /// Stable key of the about entry.
   static const aboutTileKey = ValueKey<String>('home-menu-about-tile');
 
+  /// Stable key of the feedback entry.
+  static const feedbackTileKey = ValueKey<String>('home-menu-feedback-tile');
+
   /// Stable key of the account entry.
   static const accountTileKey = ValueKey<String>('home-menu-account-tile');
 
   /// Stable key of the collapsible debug section.
   static const debugSectionKey = ValueKey<String>('home-menu-debug-section');
+
+  Future<void> _openFeedback(BuildContext context) async {
+    // The menu leaves the tree when it closes, the navigator stays.
+    final navigator = Navigator.of(context, rootNavigator: true).context;
+    final page = await captureFeedbackPage();
+    if (page == null) return;
+    onClose();
+    if (navigator.mounted) await showFeedbackSheet(navigator, page);
+  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -162,6 +176,13 @@ class HomeMenuPanel extends ConsumerWidget {
                           icon: Icons.info_outline_rounded,
                           label: l10n.settingsAboutTitle,
                           onTap: () => _showAbout(context, ref),
+                        ),
+                        HomeMenuEntry(
+                          key: feedbackTileKey,
+                          icon: Icons.chat_bubble_outline_rounded,
+                          label: l10n.feedbackSendAction,
+                          badge: const FeedbackNewsPoint(),
+                          onTap: () => unawaited(_openFeedback(context)),
                         ),
                       ],
                     ),

@@ -94,6 +94,7 @@ flutter:
   assets:
     - assets/fonts/Geist-OFL.txt
     - assets/item_icons/
+    - assets/licenses/
     - assets/whats_new/
   fonts:
     - family: Geist

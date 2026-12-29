@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/features/auth/presentation/recovery_key_page.dart';
+import 'package:yamt/features/feedback/presentation/feedback_reports_page.dart';
 import 'package:yamt/features/household/presentation/household_page.dart';
 import 'package:yamt/features/settings/presentation/pages/account_page.dart';
 import 'package:yamt/features/settings/presentation/pages/settings_page.dart';
@@ -38,6 +39,10 @@ List<RouteBase> buildSettingsRoutes() {
     GoRoute(
       path: AppRoutes.homeSettingsSources,
       builder: (context, state) => const SettingsSourcesPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.homeFeedback,
+      builder: (context, state) => const FeedbackReportsPage(),
     ),
     GoRoute(
       path: AppRoutes.homeSettingsHousehold,

@@ -11,6 +11,7 @@ class HomeMenuEntry extends StatelessWidget {
     required this.onTap,
     this.icon,
     this.symbol,
+    this.badge,
     super.key,
   }) : assert(icon != null || symbol != null, 'Needs an icon or a symbol.');
 
@@ -23,6 +24,9 @@ class HomeMenuEntry extends StatelessWidget {
 
   /// Name of the destination.
   final String label;
+
+  /// Stands after the label, such as a point for news.
+  final Widget? badge;
 
   /// Opens the destination.
   final VoidCallback onTap;
@@ -51,7 +55,11 @@ class HomeMenuEntry extends StatelessWidget {
               ),
             ),
             const SizedBox(width: AppSpacing.md),
-            Expanded(child: Text(label, style: theme.textTheme.titleSmall)),
+            Flexible(child: Text(label, style: theme.textTheme.titleSmall)),
+            if (badge case final badge?) ...[
+              const SizedBox(width: AppSpacing.xs),
+              badge,
+            ],
           ],
         ),
       ),

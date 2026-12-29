@@ -15,6 +15,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/app.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/device/device_force.dart';
 import 'package:yamt/core/router/app_route_definitions.dart';
 import 'package:yamt/core/router/app_route_observer.dart';
 import 'package:yamt/core/router/app_router.dart';
@@ -103,6 +104,8 @@ Future<AppRootPhone> startAppRoot(
     overrides: [
       ...world.overridesFor(uid, withAuth: false),
       authStateChangesProvider.overrideWith((ref) => users.stream),
+      // Tests have no motion sensor.
+      deviceForceProvider.overrideWithValue(const Stream.empty()),
       firebaseAuthProvider.overrideWithValue(auth),
       navigatorKeyProvider.overrideWithValue(world.navigatorKey),
       appRouteObserverProvider.overrideWithValue(observer),

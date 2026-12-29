@@ -10364,4 +10364,151 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsItemIconRequestsSubtitle =>
       'Dafür geht der Name des Artikels an unseren Server und an einen KI-Dienst';
+
+  @override
+  String get feedbackSendAction => 'Feedback senden';
+
+  @override
+  String get feedbackShakeTitle => 'Etwas klemmt?';
+
+  @override
+  String get feedbackShakeMessage =>
+      'Du hast das Handy geschüttelt. Willst du uns schreiben?';
+
+  @override
+  String get feedbackShakeDecline => 'Nein';
+
+  @override
+  String get feedbackTextLabel => 'Was ist passiert oder was wünschst du dir?';
+
+  @override
+  String get feedbackAttachHint => 'Bild anhängen, wenn du magst';
+
+  @override
+  String get feedbackAttachPage => 'Diese Seite';
+
+  @override
+  String get feedbackAttachGallery => 'Aus Galerie';
+
+  @override
+  String get feedbackMarkHint =>
+      'Tippe auf ein Bild, um etwas zu markieren oder zu schwärzen.';
+
+  @override
+  String feedbackPictureOpen(int number) {
+    return 'Bild $number bearbeiten';
+  }
+
+  @override
+  String feedbackPictureRemove(int number) {
+    return 'Bild $number entfernen';
+  }
+
+  @override
+  String feedbackContext(
+    String version,
+    String platform,
+    String page,
+    String language,
+  ) {
+    return 'Mit dabei: Version $version · $platform · $page · $language';
+  }
+
+  @override
+  String get feedbackLanguage => 'Deutsch';
+
+  @override
+  String get feedbackPrivacyNote =>
+      'Text und Bild können wir lesen. Dein Tagebuch bleibt verschlüsselt und geht nicht mit.';
+
+  @override
+  String get feedbackSubmit => 'Senden';
+
+  @override
+  String get feedbackSendFailed =>
+      'Wir konnten dein Feedback nicht senden. Prüfe die Verbindung und versuche es noch einmal.';
+
+  @override
+  String get feedbackPictureFailed => 'Wir konnten das Bild nicht anhängen.';
+
+  @override
+  String get feedbackThanksTitle => 'Danke dir!';
+
+  @override
+  String get feedbackThanksMessage =>
+      'Wir lesen jede Meldung. Unsere Antwort findest du im „Verlauf“.';
+
+  @override
+  String get feedbackDone => 'Fertig';
+
+  @override
+  String get feedbackShowReports => 'Verlauf ansehen';
+
+  @override
+  String get feedbackReportsTitle => 'Verlauf';
+
+  @override
+  String get feedbackReportsEmpty => 'Du hast uns noch nichts geschrieben.';
+
+  @override
+  String get feedbackReportsLoadFailed =>
+      'Wir konnten deine Meldungen nicht laden.';
+
+  @override
+  String get feedbackNews => 'Neue Antwort';
+
+  @override
+  String get feedbackStatusSent => 'Gesendet';
+
+  @override
+  String get feedbackStatusRead => 'Gelesen';
+
+  @override
+  String feedbackStatusFixed(String version) {
+    return 'Behoben in $version';
+  }
+
+  @override
+  String feedbackAnswer(String answer) {
+    return 'Wir: $answer';
+  }
+
+  @override
+  String get feedbackDiscardTitle => 'Feedback verwerfen?';
+
+  @override
+  String get feedbackDiscardConsequence =>
+      'Dein Text und deine Bilder gehen verloren.';
+
+  @override
+  String get feedbackMarkTool => 'Markieren';
+
+  @override
+  String get feedbackRedactTool => 'Schwärzen';
+
+  @override
+  String get feedbackMarkTitle => 'Bild bearbeiten';
+
+  @override
+  String get settingsShakeFeedbackTitle => 'Schütteln für Feedback';
+
+  @override
+  String get settingsShakeFeedbackSubtitle =>
+      'Handy schütteln, um uns zu schreiben';
+
+  @override
+  String get feedbackRetryAction => 'Erneut versuchen';
+
+  @override
+  String get feedbackThisPage => 'diese Seite';
+
+  @override
+  String get feedbackPlatformAndroid => 'Android';
+
+  @override
+  String get feedbackPlatformIos => 'iOS';
+
+  @override
+  String get feedbackShakeSaveFailed =>
+      'Wir konnten den Schalter nicht speichern.';
 }

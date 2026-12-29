@@ -111,6 +111,9 @@ abstract final class AppRoutes {
   /// Builds the "Gekocht" path of the meal [mealId].
   static String homeCookedMealPath(String mealId) => '/home/cooked/$mealId';
 
+  /// The user's own feedback with our answers.
+  static const homeFeedback = '/home/feedback';
+
   /// Kitchen utensils route.
   static const homeKitchenUtensils = '/home/kitchen-utensils';
 

@@ -111,6 +111,9 @@ describe('feedback: reading', () => {
     await assertSucceeds(ada.doc(path).get());
     await assertSucceeds(ada.collection('feedback').where('uid', '==', 'ada').get());
     await assertFails(ada.collection('feedback').get());
+    await assertSucceeds(
+      guest(env, 'gast').firestore().collection('feedback').where('uid', '==', 'gast').get(),
+    );
     const bob = account(env, 'bob').firestore();
     await assertFails(bob.doc(path).get());
     await assertFails(bob.collection('feedback').where('uid', '==', 'ada').get());

@@ -10,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/app.dart';
 import 'package:yamt/core/data/payload_cipher.dart';
+import 'package:yamt/core/device/device_force.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/core/provider/network_connectivity.dart';
@@ -258,6 +259,8 @@ class K16App {
       retry: (_, _) => null,
       overrides: [
         appRouterProvider.overrideWithValue(router),
+        // Tests have no motion sensor.
+        deviceForceProvider.overrideWithValue(const Stream.empty()),
         // The platform plugins of the app root have no test side.
         deviceOfflineProvider.overrideWith((ref) => Stream.value(false)),
         sharedReceiptServiceProvider.overrideWith(_NoShareService.new),
