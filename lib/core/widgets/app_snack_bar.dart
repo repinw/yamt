@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_snack_bar_card.dart';
+import 'package:yamt/core/widgets/app_snack_bar_pages.dart';
 import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -40,8 +41,9 @@ final _overlays = Expando<OverlayState>();
 /// Shows the one snack bar design of the app.
 ///
 /// The snack bar sits at the bottom of the screen, in the root overlay of the
-/// app: on the frame of the menu, else above the page's fixed bar, an open
-/// sheet, or the keyboard. A page marks its fixed bar with AppSnackBarFloor.
+/// app: it grows out of the menu, of the page's fixed bar, or of the edge of
+/// the screen, and floats above an open sheet or the bare keyboard. A page
+/// marks its fixed bar with AppSnackBarFloor.
 extension AppSnackBar on ScaffoldMessengerState {
   /// Replaces the current snack bar with [message].
   ///
@@ -76,6 +78,7 @@ extension AppSnackBar on ScaffoldMessengerState {
       );
     }
 
+    final pagesOpened = appPagesOpened();
     final overlay = _rootOverlay();
     _shown[overlay]?.close(byAction: false);
     final shown = _ShownSnackBar(overlay);
@@ -94,21 +97,21 @@ extension AppSnackBar on ScaffoldMessengerState {
           key: key,
           overlay: overlay,
           hasAction: effectiveAction != null,
-          cardBuilder: ({required isAttached, required close}) =>
-              AppSnackBarCard(
-                message: message,
-                detail: detail,
-                picture: picture,
-                icon: icon,
-                ring: ring,
-                actionLabel: effectiveAction?.label,
-                onAction: () {
-                  close();
-                  effectiveAction?.onPressed();
-                },
-                isAttached: isAttached,
-              ),
+          cardBuilder: ({required dock, required close}) => AppSnackBarCard(
+            message: message,
+            detail: detail,
+            picture: picture,
+            icon: icon,
+            ring: ring,
+            actionLabel: effectiveAction?.label,
+            onAction: () {
+              close();
+              effectiveAction?.onPressed();
+            },
+            dock: dock,
+          ),
           timeout: staysUntilClosed ? null : AppDurations.snackBar,
+          pagesOpened: pagesOpened,
           onClosed: shown.close,
           onGone: shown.forget,
         );

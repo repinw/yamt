@@ -1,17 +1,19 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
+import 'package:yamt/core/widgets/app_snack_bar_pages.dart';
+import 'package:yamt/core/widgets/app_snack_bar_place.dart';
+import 'package:yamt/core/widgets/app_snack_bar_wait.dart';
 
-/// The snack bar on screen: comes up from behind the menu or, over any other
-/// page, floats in above what stands at the bottom. It hides itself after
-/// [timeout] (with a screen reader on, only when it has no action), and closes
-/// on a swipe down or on its action.
+/// The snack bar on screen: comes up from behind the menu, the bar or the
+/// edge at the bottom or, over the keyboard and a sheet, fades in above them.
+/// It never moves from there: when the bottom changes, it fades out, and
+/// comes again where something closed. It hides itself after [timeout] (with a
+/// screen reader on, only when it has no action), and closes on a swipe down
+/// or on its action.
 class AppSnackBarView extends StatefulWidget {
   /// Creates the snack bar around the card that [cardBuilder] returns.
   const new({
@@ -19,14 +21,18 @@ class AppSnackBarView extends StatefulWidget {
     required this.overlay,
     required this.hasAction,
     required this.timeout,
+    required this.pagesOpened,
     required this.onClosed,
     required this.onGone,
     super.key,
   });
 
-  /// Builds the card. It gets whether the card sits on the menu's frame, and
-  /// what closes the snack bar as its action.
-  final Widget Function({required bool isAttached, required VoidCallback close})
+  /// Builds the card. It gets what the card grows out of, null while it
+  /// floats, and what closes the snack bar as its action.
+  final Widget Function({
+    required AppSnackBarDock? dock,
+    required VoidCallback close,
+  })
   cardBuilder;
 
   /// The overlay the snack bar stands in.
@@ -37,6 +43,9 @@ class AppSnackBarView extends StatefulWidget {
 
   /// How long the card stays; null keeps it until the user closes it.
   final Duration? timeout;
+
+  /// [appPagesOpened] when the message was sent.
+  final int pagesOpened;
 
   /// Called when the card closes; true when its action closed it.
   final void Function({required bool byAction}) onClosed;
@@ -49,91 +58,204 @@ class AppSnackBarView extends StatefulWidget {
   State<AppSnackBarView> createState() => _AppSnackBarViewState();
 }
 
-class _AppSnackBarViewState extends State<AppSnackBarView>
-    with SingleTickerProviderStateMixin {
-  late final _slide = AnimationController(
-    vsync: this,
-    duration: AppGraphit.stateChange,
-  );
-  late final _curve = CurvedAnimation(parent: _slide, curve: Curves.easeOut);
-  Timer? _timeout;
-  var _closing = false;
+/// Where the card is between coming and going.
+enum _Phase {
+  /// Not on screen, until the bottom of the screen is still.
+  waiting,
 
-  /// What the card stands on; null until the first frame measured it.
+  /// On screen, also while it comes in.
+  shown,
+
+  /// On its way out, to wait and come again.
+  leaving,
+
+  /// On its way out for good.
+  closing,
+}
+
+class _AppSnackBarViewState extends State<AppSnackBarView>
+    with TickerProviderStateMixin {
+  /// 0 while the card is behind what it grows out of, 1 in its place.
+  late final AnimationController _slide = AnimationController(
+    vsync: this,
+    duration: AppDurations.move,
+  );
+  late final _slideCurve = CurvedAnimation(
+    parent: _slide,
+    curve: AppCurves.move,
+  );
+  late final AnimationController _fade = AnimationController(
+    vsync: this,
+    duration: AppDurations.move,
+  );
+  late final CurvedAnimation _fadeCurve = CurvedAnimation(
+    parent: _fade,
+    curve: AppCurves.move,
+  );
+  Timer? _timeout;
+  _Phase _phase = _Phase.waiting;
+
+  /// What the card stands on; null until it first shows. It changes only
+  /// while nothing of the card shows.
   AppSnackBarGround? _ground;
+
+  /// [appPagesOpened] when the card came, or when the message was sent.
+  late int _pagesOpened = widget.pagesOpened;
+
+  /// Whether the keyboard was open when the card came.
+  var _hadKeyboard = false;
+
+  final _wait = AppSnackBarWait();
 
   @override
   void initState() {
     super.initState();
     _followGround();
-    final timeout = widget.timeout;
+  }
+
+  /// Looks at the ground after each frame that is drawn while the card is
+  /// there: the page below it may close, open a sheet, or bring up the
+  /// keyboard.
+  void _followGround() {
+    SchedulerBinding.instance.addPostFrameCallback((now) {
+      if (!mounted) {
+        return;
+      }
+      switch (_phase) {
+        case _Phase.waiting:
+          _waitForGround(now);
+        case _Phase.shown:
+          _checkGround();
+        case _Phase.leaving || _Phase.closing:
+      }
+      _followGround();
+    });
+  }
+
+  static bool _isDialog(Route<Object?> route) =>
+      route is PopupRoute<Object?> && route is! ModalBottomSheetRoute<Object?>;
+
+  /// Whether the card goes for good when the user opens something else. One
+  /// that has to stay until it is read comes back.
+  bool get _endsWithPage => widget.timeout != null && !_staysForReader;
+
+  // Like the Material snack bar: with a screen reader on, a card with an
+  // action stays until the user reaches and uses or closes it.
+  bool get _staysForReader =>
+      widget.hasAction && MediaQuery.accessibleNavigationOf(context);
+
+  double get _keyboard =>
+      MediaQuery.viewInsetsOf(widget.overlay.context).bottom;
+
+  void _waitForGround(Duration now) {
+    final opened = appPageOpenedSince(_pagesOpened);
+    if (opened != null) {
+      if (_isDialog(opened)) {
+        // The frames in which it closes come by themselves.
+        _wait.restart();
+        return;
+      }
+      if (_ground != null && _endsWithPage) {
+        _close(byAction: false);
+        return;
+      }
+    }
+    final ground = _wait.ground(widget.overlay, now, isFirst: _ground == null);
+    if (ground == null) {
+      // Nothing else may draw the frame that ends the wait.
+      SchedulerBinding.instance.scheduleFrame();
+    } else {
+      _show(ground);
+    }
+  }
+
+  void _show(AppSnackBarGround ground) {
+    _wait.restart();
+    _pagesOpened = appPagesOpened();
+    _hadKeyboard = _keyboard > 0;
+    setState(() {
+      _ground = ground;
+      _phase = _Phase.shown;
+    });
+    final isDocked = ground.dock != null;
+    _slide.value = isDocked ? 0 : 1;
+    _fade.value = isDocked ? 1 : 0;
+    final coming = isDocked ? _slide : _fade;
     // The time on screen starts once the card is fully in.
     unawaited(
-      _slide.forward().then((_) {
-        if (timeout != null && mounted) {
+      coming.forward().then((_) {
+        final timeout = widget.timeout;
+        if (timeout != null && mounted && _phase == _Phase.shown) {
           _timeout = Timer(timeout, _onTimeout);
         }
       }),
     );
   }
 
-  /// Measures the ground after each frame that is drawn while the card shows:
-  /// the page below it may close, open a sheet, or bring up the keyboard.
-  void _followGround() {
-    SchedulerBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) {
-        return;
-      }
-      final ground = appSnackBarGround(widget.overlay, current: _ground);
-      if (ground != _ground) {
-        setState(() => _ground = ground);
-      }
-      _followGround();
-    });
+  void _checkGround() {
+    final opened = appPageOpenedSince(_pagesOpened);
+    final opensKeyboard = !_hadKeyboard && _keyboard > 0;
+    if ((opened != null && !_isDialog(opened)) || opensKeyboard) {
+      unawaited(_fadeOut(forGood: _endsWithPage));
+    } else if (opened != null || appSnackBarGround(widget.overlay) != _ground) {
+      unawaited(_fadeOut(forGood: false));
+    }
+  }
+
+  /// Fades the card out where it stands.
+  Future<void> _fadeOut({required bool forGood}) async {
+    _timeout?.cancel();
+    _slide.stop();
+    setState(() => _phase = forGood ? _Phase.closing : _Phase.leaving);
+    await _fade.reverse();
+    if (!mounted) {
+      return;
+    }
+    if (forGood) {
+      widget.onClosed(byAction: false);
+      return;
+    }
+    setState(() => _phase = _Phase.waiting);
   }
 
   void _onTimeout() {
-    // Like the Material snack bar: with a screen reader on, a card with an
-    // action stays until the user reaches and uses or closes it.
-    if (widget.hasAction && MediaQuery.accessibleNavigationOf(context)) {
+    if (_phase != _Phase.shown || _staysForReader) {
       return;
     }
-    unawaited(_hide());
+    unawaited(_goBackOrFade());
+  }
+
+  Future<void> _goBackOrFade() async {
+    if (_ground!.dock == null) {
+      return await _fadeOut(forGood: true);
+    }
+    setState(() => _phase = _Phase.closing);
+    await _slide.reverse();
+    if (mounted) {
+      widget.onClosed(byAction: false);
+    }
   }
 
   @override
   void dispose() {
     _timeout?.cancel();
-    _curve.dispose();
+    _slideCurve.dispose();
     _slide.dispose();
-    if (!_closing) {
-      widget.onGone();
-    }
+    _fadeCurve.dispose();
+    _fade.dispose();
+    // Does nothing for a card that closed.
+    widget.onGone();
     super.dispose();
   }
 
-  Future<void> _hide() async {
-    if (_closing) {
-      return;
-    }
-    _closing = true;
-    await _slide.reverse();
-    widget.onClosed(byAction: false);
-  }
-
   void _close({required bool byAction}) {
-    if (_closing) {
-      return;
-    }
-    _closing = true;
+    _phase = _Phase.closing;
     widget.onClosed(byAction: byAction);
   }
 
   @override
   Widget build(BuildContext context) {
     final ground = _ground;
-    final isAttached = ground?.isMenu ?? false;
-    final insets = MediaQuery.viewPaddingOf(context);
     Widget card = Dismissible(
       key: const ValueKey<String>('app-snack-bar'),
       direction: DismissDirection.down,
@@ -143,98 +265,29 @@ class _AppSnackBarViewState extends State<AppSnackBarView>
         liveRegion: true,
         onDismiss: () => _close(byAction: false),
         child: widget.cardBuilder(
-          isAttached: isAttached,
+          dock: ground?.dock,
           close: () => _close(byAction: true),
         ),
       ),
     );
     card = SlideTransition(
       position: Tween(
-        begin: Offset(0, isAttached ? 1 : AppSizes.snackBarFloatSlide),
+        begin: const Offset(0, 1),
         end: Offset.zero,
-      ).animate(_curve),
+      ).animate(_slideCurve),
       child: card,
     );
     return Positioned.fill(
-      child: Visibility.maintain(
-        visible: ground != null,
-        child: CustomSingleChildLayout(
-          delegate: _AboveGround(
-            bottom: switch (ground) {
-              (:final height, isMenu: true) =>
-                height - AppSizes.snackBarOverlap,
-              final ground => (ground?.height ?? 0) + AppSpacing.xs,
-            },
-            top: insets.top + AppSpacing.xs,
-            left: insets.left + AppSpacing.md,
-            right: insets.right + AppSpacing.md,
-          ),
-          // On the menu's frame the card shows only above the frame's edge, so
-          // it seems to come from behind it.
-          child: ClipPath(
-            clipper: isAttached ? const _AboveFrame() : null,
-            clipBehavior: isAttached ? Clip.antiAlias : Clip.none,
-            child: FadeTransition(
-              opacity: isAttached ? kAlwaysCompleteAnimation : _curve,
-              child: card,
-            ),
+      child: IgnorePointer(
+        ignoring: _phase != _Phase.shown,
+        child: Visibility.maintain(
+          visible: ground != null && _phase != _Phase.waiting,
+          child: AppSnackBarStand(
+            ground: ground,
+            child: FadeTransition(opacity: _fadeCurve, child: card),
           ),
         ),
       ),
     );
   }
-}
-
-/// Stands the card [bottom] above the lower edge, but never higher than [top],
-/// between [left] and [right].
-class _AboveGround extends SingleChildLayoutDelegate {
-  const new({
-    required this.bottom,
-    required this.top,
-    required this.left,
-    required this.right,
-  });
-
-  final double bottom;
-  final double top;
-  final double left;
-  final double right;
-
-  @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      BoxConstraints.tightFor(
-        width: math.max(0, constraints.maxWidth - left - right),
-      );
-
-  @override
-  Offset getPositionForChild(Size size, Size childSize) =>
-      Offset(left, math.max(top, size.height - bottom - childSize.height));
-
-  @override
-  bool shouldRelayout(_AboveGround old) =>
-      old.bottom != bottom ||
-      old.top != top ||
-      old.left != left ||
-      old.right != right;
-}
-
-/// The card and the room for its shadow down to the frame's top edge, and
-/// below it only the strip of the card that fills the frame's round corners.
-class _AboveFrame extends CustomClipper<Path> {
-  const new();
-
-  @override
-  Path getClip(Size size) => Path()
-    ..addRect(
-      Rect.fromLTRB(
-        -AppSizes.snackBarShadowRoom,
-        -AppSizes.snackBarShadowRoom,
-        size.width + AppSizes.snackBarShadowRoom,
-        size.height - AppSizes.snackBarOverlap,
-      ),
-    )
-    ..addRect(Offset.zero & size);
-
-  @override
-  bool shouldReclip(_AboveFrame old) => false;
 }

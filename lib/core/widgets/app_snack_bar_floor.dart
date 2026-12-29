@@ -3,12 +3,18 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 /// Where the snack bar may stand: `height` is the distance of its lower edge
-/// from the bottom of the screen, and `isMenu` whether the menu's frame is
-/// there, on which it sits.
-typedef AppSnackBarGround = ({double height, bool isMenu});
+/// from the bottom of the screen, and `dock` what it grows out of there. Over
+/// the bare keyboard and over a sheet it is null: the snack bar floats.
+typedef AppSnackBarGround = ({double height, AppSnackBarDock? dock});
+
+/// What a docked snack bar grows out of: `surface` is the colour of a bar that
+/// is a surface of its own with round corners at the top, else null, and
+/// `inset` the height of the system navigation, which the snack bar fills when
+/// it stands at the edge of the screen.
+typedef AppSnackBarDock = ({Color? surface, double inset});
 
 /// Marks [child] as a bar or button that is fixed at the bottom of a page, so
-/// the snack bar stands above it and never covers it.
+/// the snack bar grows out of its top edge and never covers it.
 ///
 /// Put it around the whole bar with its safe area. A bottom sheet needs none:
 /// [appSnackBarGround] finds it.
@@ -16,7 +22,8 @@ class AppSnackBarFloor extends StatefulWidget {
   /// Marks [child].
   const new({
     required this.child,
-    this.isMenu = false,
+    this.surface,
+    this.gap = 0,
     this.enabled = true,
     super.key,
   });
@@ -24,8 +31,13 @@ class AppSnackBarFloor extends StatefulWidget {
   /// The bar.
   final Widget child;
 
-  /// Whether the bar is the menu in its frame.
-  final bool isMenu;
+  /// The colour of a bar that is a surface of its own with round corners at
+  /// the top; null for buttons that stand on the page.
+  final Color? surface;
+
+  /// The room that stays free above a bar that has none of its own at its
+  /// top.
+  final double gap;
 
   /// Whether the bar is in its place now, not hidden or moved aside.
   final bool enabled;
@@ -78,7 +90,8 @@ class _AppSnackBarFloorState extends State<AppSnackBarFloor> {
       return null;
     }
     return ground.size.height -
-        bar.localToGlobal(Offset.zero, ancestor: ground).dy;
+        bar.localToGlobal(Offset.zero, ancestor: ground).dy +
+        widget.gap;
   }
 
   @override
@@ -86,34 +99,25 @@ class _AppSnackBarFloorState extends State<AppSnackBarFloor> {
 }
 
 /// What stands at the bottom of the screen below [overlay] now: the highest
-/// of the marked bars, an open bottom sheet, the keyboard, and the system
-/// navigation. Call it after a frame.
-///
-/// A dialog or menu over the page moves nothing at the bottom, so the card
-/// keeps its [current] ground below it.
-AppSnackBarGround appSnackBarGround(
-  OverlayState overlay, {
-  AppSnackBarGround? current,
-}) {
+/// of the marked bars, an open bottom sheet, the keyboard, and the edge of the
+/// screen. Call it after a frame.
+AppSnackBarGround appSnackBarGround(OverlayState overlay) {
   final media = MediaQuery.of(overlay.context);
-  final top = _topRoute(overlay);
-  if (current != null &&
-      current.height >= media.viewInsets.bottom &&
-      top is PopupRoute<Object?> &&
-      top is! ModalBottomSheetRoute<Object?>) {
-    return current;
-  }
-  var ground = (
-    height: math.max(
-      math.max(media.viewPadding.bottom, media.viewInsets.bottom),
-      _sheetHeight(top),
-    ),
-    isMenu: false,
+  final inset = media.viewPadding.bottom;
+  final floating = math.max(
+    media.viewInsets.bottom,
+    _sheetHeight(_topRoute(overlay)),
   );
+  AppSnackBarGround ground = floating > 0
+      ? (height: math.max(inset, floating), dock: null)
+      : (height: 0, dock: (surface: null, inset: inset));
   for (final floor in _floors) {
     final height = floor.heightIn(overlay);
     if (height != null && height > ground.height) {
-      ground = (height: height, isMenu: floor.widget.isMenu);
+      ground = (
+        height: height,
+        dock: (surface: floor.widget.surface, inset: 0),
+      );
     }
   }
   return ground;

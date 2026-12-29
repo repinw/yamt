@@ -82,10 +82,28 @@ abstract final class AppRadius {
   static const double pill = 999;
 }
 
+/// Shared animation curves.
+abstract final class AppCurves {
+  /// Something on screen glides to a new place, comes, or goes. Use it with
+  /// [AppDurations.move].
+  static const Curve move = Curves.easeOutCubic;
+}
+
 /// Shared animation durations.
 abstract final class AppDurations {
+  /// How long something on screen takes to come, to go, or to get to a new
+  /// place. Use it with [AppCurves.move].
+  static const Duration move = Duration(milliseconds: 240);
+
   /// How long a snack bar stays on screen.
   static const Duration snackBar = Duration(seconds: 4);
+
+  /// How long the bottom of the screen is still before a snack bar comes
+  /// there while pages or the keyboard move.
+  static const Duration snackBarRest = Duration(milliseconds: 100);
+
+  /// How long a snack bar waits at most for a keyboard that closes.
+  static const Duration snackBarKeyboardWait = Duration(seconds: 1);
 
   /// Without a key for this long, typing counts as done.
   static const Duration typingPause = Duration(seconds: 3);

@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/features/diary/presentation/progress_photo_capture_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/progress_photo_capture_sheet.dart';
 import 'package:yamt/features/health/data/progress_photo_repository.dart';
@@ -62,6 +63,6 @@ void main() {
   ) async {
     await _saveWithCamera(tester, confirmSaved: false);
 
-    expect(find.byType(SnackBar), findsNothing);
+    expect(find.byType(AppSnackBarCard), findsNothing);
   });
 }

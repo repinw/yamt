@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/diary/presentation/widgets/progress_photo_capture_sheet.dart';
 import 'package:yamt/features/health/domain/progress_photo.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -40,9 +41,8 @@ Future<bool> showProgressPhotoCapture(
     return false;
   }
   if (confirmSaved && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(AppLocalizations.of(context)!.progressPhotoSaved)),
-    );
+    ScaffoldMessenger.of(context)
+        .showAppSnackBar(AppLocalizations.of(context)!.progressPhotoSaved);
   }
   return true;
 }

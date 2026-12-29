@@ -5,6 +5,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_bottom_frame.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 
 /// The card of the app's snack bar: a round [picture], or [icon], in a ring,
 /// [message] with [detail] below it, and an optional action, under a handle
@@ -20,7 +21,7 @@ class AppSnackBarCard extends StatelessWidget {
     this.actionLabel,
     this.onAction,
     this.wrapText,
-    this.isAttached = false,
+    this.dock,
     super.key,
   });
 
@@ -54,22 +55,27 @@ class AppSnackBarCard extends StatelessWidget {
   /// Wraps the text, for example to give it its own tap in a preview.
   final Widget Function(Widget text)? wrapText;
 
-  /// Whether the card sits on the menu's frame. It is then solid and open at
-  /// the bottom; else it floats and lets the page shine through.
-  final bool isAttached;
+  /// What the card grows out of. It is then solid, in the colour of that bar,
+  /// and open at the bottom. Without one it floats and lets the page shine
+  /// through.
+  final AppSnackBarDock? dock;
 
   @override
   Widget build(BuildContext context) {
     final colors = FoodLabelColors.of(context);
+    final dock = this.dock;
     const corner = Radius.circular(AppSizes.snackBarRadius);
-    final radius = isAttached
-        ? const BorderRadius.vertical(top: corner)
-        : const BorderRadius.all(corner);
+    final radius = dock == null
+        ? const BorderRadius.all(corner)
+        : const BorderRadius.vertical(top: corner);
     final content = Material(
-      color: isAttached
-          ? colors.tile
-          : colors.tile.withValues(alpha: AppOpacities.snackBarSurface),
-      child: _content(context, colors),
+      color: dock == null
+          ? colors.tile.withValues(alpha: AppOpacities.snackBarSurface)
+          : dock.surface ?? colors.tile,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: dock?.inset ?? 0),
+        child: _content(context, colors),
+      ),
     );
     return DecoratedBox(
       decoration: BoxDecoration(
@@ -78,15 +84,15 @@ class AppSnackBarCard extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: radius,
-        child: isAttached
-            ? content
-            : BackdropFilter(
+        child: dock == null
+            ? BackdropFilter(
                 filter: ImageFilter.blur(
                   sigmaX: AppSizes.snackBarBlur,
                   sigmaY: AppSizes.snackBarBlur,
                 ),
                 child: content,
-              ),
+              )
+            : content,
       ),
     );
   }

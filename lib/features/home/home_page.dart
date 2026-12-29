@@ -7,6 +7,7 @@ import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/router/app_route_observer.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/exclusive_runner.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
@@ -195,12 +196,10 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
   }
 
   /// Id under which taps on [entry] are counted: its string key.
-  String? _usageId(HomeActionEntry entry) {
-    return switch (entry.key) {
-      ValueKey<String>(:final value) => value,
-      _ => null,
-    };
-  }
+  String? _usageId(HomeActionEntry entry) => switch (entry.key) {
+    ValueKey<String>(:final value) => value,
+    _ => null,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -220,7 +219,7 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
 
   Widget _bottomNav(AppLocalizations l10n, HomeTabType currentTab) =>
       AppSnackBarFloor(
-        isMenu: true,
+        surface: FoodLabelColors.of(context).tile,
         enabled: _mealPage == null && !_isMenuOpen,
         child: HomeBottomNavBar(
           entries: homeNavEntries(

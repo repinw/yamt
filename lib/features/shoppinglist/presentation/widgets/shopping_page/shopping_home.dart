@@ -181,10 +181,7 @@ class _ShoppingHomeState extends ConsumerState<ShoppingHome> {
         : ShoppingTraySize.normal,
   );
 
-  List<ShoppingTileData> _entryTiles(
-    BuildContext context, {
-    required bool marksPrivate,
-  }) {
+  List<ShoppingTileData> _entryTiles({required bool marksPrivate}) {
     final l10n = AppLocalizations.of(context)!;
     return [
       for (final item in widget.view.atHome.entries)
@@ -264,12 +261,13 @@ class _ShoppingHomeState extends ConsumerState<ShoppingHome> {
               valueListenable: widget.stockImages,
               builder: (context, _, _) => ShoppingHomeList(
                 top: widget.top,
-                tiles: _entryTiles(context, marksPrivate: marksPrivate),
+                tiles: _entryTiles(marksPrivate: marksPrivate),
                 controller: _scroll,
               ),
             ),
           ),
           AppSnackBarFloor(
+            surface: Theme.of(context).colorScheme.surfaceContainerLow,
             enabled: _keyboard > 0,
             child: SizedBox(
               height: math.min(room, heights.atStep(step)),

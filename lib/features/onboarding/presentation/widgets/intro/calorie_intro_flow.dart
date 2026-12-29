@@ -188,6 +188,7 @@ class _CalorieIntroFlowState extends ConsumerState<CalorieIntroFlow> {
             onChange: _introController.syncPage,
             freeze: true,
             overrideDone: (context, _) => AppSnackBarFloor(
+              gap: AppSpacing.md,
               child: FilledButton(
                 key: CalorieGoalOnboardingKeys.introFinishAction,
                 style: FilledButton.styleFrom(
@@ -223,6 +224,7 @@ class _CalorieIntroFlowState extends ConsumerState<CalorieIntroFlow> {
             skipOrBackFlex: 0,
             dotsFlex: 0,
             overrideNext: (context, _) => AppSnackBarFloor(
+              gap: AppSpacing.md,
               child: OutlinedButton(
                 key: CalorieGoalOnboardingKeys.introNextAction,
                 style: OutlinedButton.styleFrom(

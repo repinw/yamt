@@ -6,6 +6,7 @@ import 'package:yamt/core/data/app_version_config_repository.dart';
 import 'package:yamt/core/router/app_route_definitions.dart';
 import 'package:yamt/core/router/app_route_observer.dart';
 import 'package:yamt/core/router/app_router_redirect.dart';
+import 'package:yamt/core/widgets/app_snack_bar_pages.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/onboarding/provider/'
@@ -49,7 +50,7 @@ Raw<GoRouter> appRouter(Ref ref) {
   final refreshListenable = ref.watch(appRouterRefreshListenableProvider);
   final router = GoRouter(
     navigatorKey: navigatorKey,
-    observers: [routeObserver],
+    observers: [routeObserver, AppSnackBarPages()],
     initialLocation: AppRoutes.root,
     redirect: (context, state) => appRouterRedirect(ref, state),
     routes: buildAppRoutes(ref),
