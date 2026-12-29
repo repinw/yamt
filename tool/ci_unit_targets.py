@@ -90,6 +90,8 @@ NOTHING = (
     'ios/',
     'test_driver/',
     'tool/',
+    # A package of its own with its own workflow (feedback_admin.yml).
+    'tools/feedback_admin/',
 )
 
 # Changes to these need analyze, the changed-file lints and the provider hash
@@ -221,7 +223,12 @@ def needs_analyze(base_ref):
     # knows, such as build.yaml, may change the generated code.
     if select(changed) == 'all':
         return True
-    return any(matches(os.path.basename(path), ANALYZE) or matches(path, ANALYZE) for path in changed)
+    return any(
+        matches(os.path.basename(path), ANALYZE) or matches(path, ANALYZE)
+        for path in changed
+        # Its own workflow analyzes it.
+        if not path.startswith('tools/feedback_admin/')
+    )
 
 
 def main():
