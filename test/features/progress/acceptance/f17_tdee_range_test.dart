@@ -2,7 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/progress/domain/progress_tdee_range.dart';
 
 /// Half widths of 90 days whose line stays at 2500 kcal, on the days of the
-/// table in T5, counted from 1.
+/// table in F17, counted from 1.
 Map<int, double> _widths({
   double? Function(int day)? eaten,
   double? Function(int day)? weight,
@@ -29,11 +29,11 @@ void _expectRow(Map<int, double> actual, List<double> expected) {
 }
 
 void main() {
-  test('T5: calm, weighs daily', () {
+  test('F17: calm, weighs daily', () {
     _expectRow(_widths(), [384, 388, 352, 232, 196, 190, 189]);
   });
 
-  test('T5: calm, weighs every 7th day', () {
+  test('F17: calm, weighs every 7th day', () {
     _expectRow(_widths(weight: (day) => day % 7 == 1 ? 80 : null), [
       384,
       395,
@@ -45,7 +45,7 @@ void main() {
     ]);
   });
 
-  test('T5: scale 1.5 kg below and above in turn', () {
+  test('F17: scale 1.5 kg below and above in turn', () {
     _expectRow(_widths(weight: (day) => day.isOdd ? 78.5 : 81.5), [
       384,
       391,
@@ -57,14 +57,14 @@ void main() {
     ]);
   });
 
-  test('T5: loses 0.5 kg a week, weighs every 7th day', () {
+  test('F17: loses 0.5 kg a week, weighs every 7th day', () {
     _expectRow(
       _widths(weight: (day) => day % 7 == 1 ? 80 - (day - 1) / 14 : null),
       [384, 395, 403, 354, 287, 255, 241],
     );
   });
 
-  test('T5: logs every second day', () {
+  test('F17: logs every second day', () {
     _expectRow(_widths(eaten: (day) => day.isOdd ? 2200 : null), [
       384,
       388,
@@ -76,7 +76,7 @@ void main() {
     ]);
   });
 
-  test('T5: never weighs', () {
+  test('F17: never weighs', () {
     _expectRow(_widths(weight: (_) => null), [
       384,
       395,
@@ -88,7 +88,7 @@ void main() {
     ]);
   });
 
-  test('T5: weighs daily, stops after day 30', () {
+  test('F17: weighs daily, stops after day 30', () {
     _expectRow(_widths(weight: (day) => day <= 30 ? 80 : null), [
       384,
       388,
@@ -100,7 +100,7 @@ void main() {
     ]);
   });
 
-  test('T5: day values 300 kcal above the line from day 46', () {
+  test('F17: day values 300 kcal above the line from day 46', () {
     _expectRow(_widths(measured: (day) => day >= 46 ? 2800 : 2500), [
       384,
       388,

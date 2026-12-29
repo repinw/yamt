@@ -2981,8 +2981,145 @@
     }
   },
   "progressAveragePerDay": "average per day",
+  "progressScopeThisGoal": "This goal",
+  "progressScopeEarlier": "Earlier",
+  "progressGoalTime": "{start} to {end}",
+  "@progressGoalTime": {
+    "placeholders": {
+      "start": {
+        "type": "String"
+      },
+      "end": {
+        "type": "String"
+      }
+    }
+  },
+  "progressTileWeight": "Weight",
+  "progressTileTdee": "Energy use",
+  "progressTileWeek": "This week",
+  "progressTilePhotos": "Photos",
+  "progressTileTraining": "Training days",
+  "progressPace": "{kg} kg per week",
+  "@progressPace": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWayLeft": "{kg} kg left to {target}",
+  "@progressWayLeft": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      },
+      "target": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWayBack": "To the goal: {kcal} kcal a day",
+  "@progressWayBack": {
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWayReached": "Goal reached",
+  "progressWayMaintain": "Keep your weight",
+  "progressWayArrival": "around {date}",
+  "@progressWayArrival": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWayTarget": "{kg} kg",
+  "@progressWayTarget": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWayTargetLine": "Goal {kg} kg",
+  "@progressWayTargetLine": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWayFromTo": "{from} → {to} kg",
+  "@progressWayFromTo": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWayEmpty": "Enter your weight and we draw your way.",
+  "progressWayLabel": "Weight from the start to today and the way to the goal",
+  "progressTdeeFairlySure": "fairly certain",
+  "progressTdeeGettingSurer": "getting more certain",
+  "progressTdeeUnsure": "not certain yet",
+  "progressTdeeNotWeighed": "uncertain: not weighed for {days} days",
+  "@progressTdeeNotWeighed": {
+    "placeholders": {
+      "days": {
+        "type": "String"
+      }
+    }
+  },
+  "progressTdeeOnDay": "on {date}",
+  "@progressTdeeOnDay": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "progressTdeeFirstGoal": "The value starts with your first goal.",
+  "progressTdeeLabel": "Energy use over time. The narrower the area, the more certain.",
+  "progressWeekPerDay": "a day, goal {kcal}",
+  "@progressWeekPerDay": {
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWeekToday": "today, goal {kcal}",
+  "@progressWeekToday": {
+    "placeholders": {
+      "kcal": {
+        "type": "String"
+      }
+    }
+  },
+  "progressWeekNoGoal": "a day",
+  "progressPhotoChange": "{kg} kg, {weeks, plural, =0{this week} =1{1 week} other{{weeks} weeks}}",
+  "@progressPhotoChange": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      },
+      "weeks": {
+        "type": "int"
+      }
+    }
+  },
+  "progressPhotosNone": "No photos yet",
+  "progressTrainingAgainst": "against normal days",
+  "progressTrainingNoTraining": "No training days with food in the diary yet.",
+  "progressTrainingNoNormal": "No normal days with food in the diary yet.",
   "progressScopeGoal": "Current goal",
-  "progressScopeAll": "Overall",
+  "progressScopeAll": "Everything",
   "progressScopePastGoal": "Goal",
   "progressRunKicker": "Run {run} · day {day} of {total}",
   "@progressRunKicker": {

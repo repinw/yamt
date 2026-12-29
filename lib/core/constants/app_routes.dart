@@ -142,6 +142,25 @@ abstract final class AppRoutes {
   /// Progress home route.
   static const homeProgress = '/home/progress';
 
+  /// The weight of the chosen goal over time.
+  static const homeProgressWeight = '/home/progress/weight';
+
+  /// The Verbrauch of the chosen goal over time.
+  static const homeProgressTdee = '/home/progress/verbrauch';
+
+  /// The current week, day by day.
+  static const homeProgressWeek = '/home/progress/week';
+
+  /// The photos before and after.
+  static const homeProgressBeforeAfter = '/home/progress/before-after';
+
+  /// Training days against normal days.
+  static const homeProgressTraining = '/home/progress/training';
+
+  /// The page [path] of a tile for the goals of [scope].
+  static String homeProgressDetailPath(String path, String scope) =>
+      '$path?$homeProgressPhotoScopeParam=$scope';
+
   /// All progress photos, grouped by goal.
   static const homeProgressPhotos = '/home/progress/photos';
 

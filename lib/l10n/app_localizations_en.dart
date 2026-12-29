@@ -3698,10 +3698,149 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressAveragePerDay => 'average per day';
 
   @override
+  String get progressScopeThisGoal => 'This goal';
+
+  @override
+  String get progressScopeEarlier => 'Earlier';
+
+  @override
+  String progressGoalTime(String start, String end) {
+    return '$start to $end';
+  }
+
+  @override
+  String get progressTileWeight => 'Weight';
+
+  @override
+  String get progressTileTdee => 'Energy use';
+
+  @override
+  String get progressTileWeek => 'This week';
+
+  @override
+  String get progressTilePhotos => 'Photos';
+
+  @override
+  String get progressTileTraining => 'Training days';
+
+  @override
+  String progressPace(String kg) {
+    return '$kg kg per week';
+  }
+
+  @override
+  String progressWayLeft(String kg, String target) {
+    return '$kg kg left to $target';
+  }
+
+  @override
+  String progressWayBack(String kcal) {
+    return 'To the goal: $kcal kcal a day';
+  }
+
+  @override
+  String get progressWayReached => 'Goal reached';
+
+  @override
+  String get progressWayMaintain => 'Keep your weight';
+
+  @override
+  String progressWayArrival(String date) {
+    return 'around $date';
+  }
+
+  @override
+  String progressWayTarget(String kg) {
+    return '$kg kg';
+  }
+
+  @override
+  String progressWayTargetLine(String kg) {
+    return 'Goal $kg kg';
+  }
+
+  @override
+  String progressWayFromTo(String from, String to) {
+    return '$from → $to kg';
+  }
+
+  @override
+  String get progressWayEmpty => 'Enter your weight and we draw your way.';
+
+  @override
+  String get progressWayLabel =>
+      'Weight from the start to today and the way to the goal';
+
+  @override
+  String get progressTdeeFairlySure => 'fairly certain';
+
+  @override
+  String get progressTdeeGettingSurer => 'getting more certain';
+
+  @override
+  String get progressTdeeUnsure => 'not certain yet';
+
+  @override
+  String progressTdeeNotWeighed(String days) {
+    return 'uncertain: not weighed for $days days';
+  }
+
+  @override
+  String progressTdeeOnDay(String date) {
+    return 'on $date';
+  }
+
+  @override
+  String get progressTdeeFirstGoal => 'The value starts with your first goal.';
+
+  @override
+  String get progressTdeeLabel =>
+      'Energy use over time. The narrower the area, the more certain.';
+
+  @override
+  String progressWeekPerDay(String kcal) {
+    return 'a day, goal $kcal';
+  }
+
+  @override
+  String progressWeekToday(String kcal) {
+    return 'today, goal $kcal';
+  }
+
+  @override
+  String get progressWeekNoGoal => 'a day';
+
+  @override
+  String progressPhotoChange(String kg, int weeks) {
+    String _temp0 = intl.Intl.pluralLogic(
+      weeks,
+      locale: localeName,
+      other: '$weeks weeks',
+      one: '1 week',
+      zero: 'this week',
+    );
+    return '$kg kg, $_temp0';
+  }
+
+  @override
+  String get progressPhotosNone => 'No photos yet';
+
+  @override
+  String get progressTrainingAgainst => 'against normal days';
+
+  @override
+  String get progressTrainingNoTraining =>
+      'No training days with food in the diary yet.';
+
+  @override
+  String get progressTrainingNoNormal =>
+      'No normal days with food in the diary yet.';
+
+  @override
   String get progressScopeGoal => 'Current goal';
 
   @override
-  String get progressScopeAll => 'Overall';
+  String get progressScopeAll => 'Everything';
 
   @override
   String get progressScopePastGoal => 'Goal';

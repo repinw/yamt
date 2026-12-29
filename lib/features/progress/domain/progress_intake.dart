@@ -10,6 +10,8 @@ class ProgressIntake {
     required this.weekDays,
     required this.runNumber,
     required this.week,
+    required this.isWeekToday,
+    required this.todayGoalKcal,
     required this.training,
     required this.rest,
   });
@@ -37,10 +39,19 @@ class ProgressIntake {
           !day.day.isAfter(comparisonEnd) &&
           day.day.isBefore(today),
     );
+    final finished = ProgressAverage.of(
+      weekDays.where((day) => day.day.isBefore(today)),
+    );
+    // Until a finished day counts, the week shows today.
+    final isWeekToday = finished.dayCount == 0;
+    final todayGoalKcal =
+        weekDays.where((day) => day.day == today).firstOrNull?.goalKcal ?? 0;
     return ProgressIntake(
       weekDays: weekDays,
       runNumber: runNumber,
-      week: ProgressAverage.of(weekDays),
+      week: isWeekToday ? ProgressAverage.of(weekDays) : finished,
+      isWeekToday: isWeekToday,
+      todayGoalKcal: todayGoalKcal,
       training: ProgressAverage.of(
         comparisonDays.where((day) => day.isTrainingDay),
       ),
@@ -56,8 +67,18 @@ class ProgressIntake {
   /// Number of the current run within the goal, or `null` without a goal.
   final int? runNumber;
 
-  /// Averages of the current run.
+  /// Averages of the finished days of the current run; of today while no
+  /// day of it is finished.
   final ProgressAverage week;
+
+  /// Whether [week] holds only today, because no finished day counts yet.
+  final bool isWeekToday;
+
+  /// Calorie goal of today, or 0 without a goal.
+  final double todayGoalKcal;
+
+  /// The daily calorie goal that belongs to [week], or 0 without a goal.
+  double get weekDayGoalKcal => isWeekToday ? todayGoalKcal : week.goalKcal;
 
   /// Averages of the training days of the comparison period.
   final ProgressAverage training;

@@ -1,12 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/calories/application/calorie_goal_archive_provider.dart';
 import 'package:yamt/features/calories/domain/tdee_analytics_goal_cycle.dart';
 import 'package:yamt/features/progress/domain/progress_period.dart';
 import 'package:yamt/features/progress/presentation/controllers/progress_scope_controller.dart';
+import 'package:yamt/features/progress/presentation/models/progress_numbers.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_goal_title.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Chips that switch the Fortschritt tab between the current goal, all
@@ -35,29 +38,26 @@ class ProgressScopeSwitch extends ConsumerWidget {
         const <TdeeAnalyticsGoalCycle>[];
     void select(ProgressScope scope) =>
         ref.read(progressScopeControllerProvider.notifier).show(scope);
+    Widget chip(ProgressScope scope, String label) => ChoiceChip(
+      key: chipKey(scope),
+      label: Text(label),
+      selected: scope == selected,
+      onSelected: (_) => select(scope),
+    );
     return Wrap(
       spacing: AppSpacing.xs,
+      runSpacing: isLargeText(context) ? AppSpacing.xs : 0,
       children: [
-        for (final scope in [ProgressScope.goal, ProgressScope.all])
-          ChoiceChip(
-            key: chipKey(scope),
-            label: Text(
-              scope == ProgressScope.goal
-                  ? l10n.progressScopeGoal
-                  : l10n.progressScopeAll,
-            ),
-            selected: scope == selected,
-            onSelected: (_) => select(scope),
-          ),
+        chip(ProgressScope.goal, l10n.progressScopeThisGoal),
         if (goals.length > 1)
           _GoalMenuChip(goals: goals, selected: selected, onSelected: select),
+        chip(ProgressScope.all, l10n.progressScopeAll),
       ],
     );
   }
 }
 
-/// A chip that opens the list of all goals, newest first; it reads the
-/// picked past goal.
+/// A chip that opens the list of the ended goals, newest first.
 class _GoalMenuChip extends ConsumerWidget {
   const new({
     required this.goals,
@@ -76,48 +76,42 @@ class _GoalMenuChip extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final textTheme = Theme.of(context).textTheme;
-    final locale = Localizations.localeOf(context).toLanguageTag();
+    final numbers = ProgressNumbers(context);
     final thisYear = ref.watch(clockProvider)().year;
-    String day(DateTime date) =>
-        (date.year == thisYear
-                ? DateFormat.MMMd(locale)
-                : DateFormat.yMMMd(locale))
-            .format(date);
-    final selected = this.selected;
     return MenuAnchor(
       menuChildren: [
-        for (final (index, goal) in goals.indexed)
+        for (final (index, goal) in goals.indexed.skip(1))
           if (goals.length - index case final number)
             MenuItemButton(
               key: ProgressScopeSwitch.goalEntryKey(number),
-              // The running goal is the current goal.
-              onPressed: () => onSelected(
-                index == 0 ? ProgressScope.goal : ProgressPastGoalScope(number),
-              ),
+              onPressed: () => onSelected(ProgressPastGoalScope(number)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    index == 0
-                        ? l10n.progressGoalMenuRunning(number)
-                        : l10n.progressGoalMarker(number),
+                    progressGoalName(
+                      context,
+                      mode: goal.goalMode,
+                      targetKg: goal.targetWeightKg,
+                    ),
                     style: textTheme.titleSmall,
                   ),
-                  Text(switch (goal.endDate) {
-                    // The last day the goal covers, as its sections show it.
-                    final end? when index > 0 => l10n.progressGoalMenuRange(
-                      day(goal.startDate),
-                      day(
-                        progressGoalLastDay(
-                          start: goal.startDate,
-                          end: end,
-                          nextStart: goals[index - 1].startDate,
-                        ),
+                  Text(
+                    _time(
+                      l10n,
+                      numbers,
+                      from: goal.startDate,
+                      // The last day the goal covers, as its tiles show it.
+                      to: progressGoalLastDay(
+                        start: goal.startDate,
+                        end: goal.endDate ?? goals[index - 1].startDate,
+                        nextStart: goals[index - 1].startDate,
                       ),
+                      thisYear: thisYear,
                     ),
-                    _ => l10n.progressGoalMenuSince(day(goal.startDate)),
-                  }, style: textTheme.bodySmall),
+                    style: textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),
@@ -128,13 +122,11 @@ class _GoalMenuChip extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           spacing: AppSpacing.xxs,
           children: [
-            Text(switch (selected) {
-              ProgressPastGoalScope(:final number) => l10n.progressGoalMarker(
-                number,
-              ),
-              _ => l10n.progressScopePastGoal,
-            }),
-            const Icon(Icons.arrow_drop_down_rounded),
+            Text(l10n.progressScopeEarlier),
+            const Icon(
+              Icons.keyboard_arrow_down_rounded,
+              size: AppSizes.iconSmall,
+            ),
           ],
         ),
         selected: selected is ProgressPastGoalScope,
@@ -142,5 +134,22 @@ class _GoalMenuChip extends ConsumerWidget {
             controller.isOpen ? controller.close() : controller.open(),
       ),
     );
+  }
+
+  /// "Aug. bis Sept."; one month alone, and the years when one is not this
+  /// year.
+  String _time(
+    AppLocalizations l10n,
+    ProgressNumbers numbers, {
+    required DateTime from,
+    required DateTime to,
+    required int thisYear,
+  }) {
+    final withYear = from.year != thisYear || to.year != thisYear;
+    final start = numbers.month(from, withYear: from.year != to.year);
+    final end = numbers.month(to, withYear: withYear);
+    return from.year == to.year && from.month == to.month
+        ? end
+        : l10n.progressGoalTime(start, end);
   }
 }
