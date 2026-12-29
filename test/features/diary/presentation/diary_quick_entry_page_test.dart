@@ -90,11 +90,13 @@ void main() {
         .onPressed;
   }
 
-  Color kcalFrameColor(WidgetTester tester) {
+  /// The line the page gives the calories field itself; `null` while the
+  /// field keeps the rest line of the app theme.
+  BorderSide? kcalOwnLine(WidgetTester tester) {
     final field = tester.widget<TextField>(
       valueField(DiaryQuickEntryValue.kcal),
     );
-    return field.decoration!.enabledBorder!.borderSide.color;
+    return field.decoration!.enabledBorder?.borderSide;
   }
 
   testWidgets('needs the calories before it can log', (tester) async {
@@ -106,7 +108,9 @@ void main() {
     expect(confirmAction(tester), isNull);
     expect(find.byKey(_confirmHintKey), findsOneWidget);
     expect(find.text('Still missing: calories'), findsOneWidget);
-    expect(kcalFrameColor(tester), colors.accent);
+    // The empty required field: a 2 dp line in the accent colour.
+    expect(kcalOwnLine(tester)?.color, colors.accent);
+    expect(kcalOwnLine(tester)?.width, 2);
 
     await type(tester, DiaryQuickEntryValue.protein, '20');
     expect(confirmAction(tester), isNull);
@@ -115,7 +119,7 @@ void main() {
 
     expect(confirmAction(tester), isNotNull);
     expect(find.byKey(_confirmHintKey), findsNothing);
-    expect(kcalFrameColor(tester), isNot(colors.accent));
+    expect(kcalOwnLine(tester)?.color, isNot(colors.accent));
     expect(find.text('To diary'), findsOneWidget);
     expect(find.text('350 kcal'), findsOneWidget);
   });

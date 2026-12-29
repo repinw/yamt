@@ -18,8 +18,8 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final scale in [1.0, 2.0]) {
-    testWidgets('K121: text size $scale: label, number and "g" of the inedible '
-        'share on one line', (tester) async {
+    testWidgets('K121: text size $scale: number and "g" of the inedible '
+        'share on one line, the label above', (tester) async {
       tester.platformDispatcher.textScaleFactorTestValue = scale;
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       await openItemPage(tester, magerquark());
@@ -33,20 +33,39 @@ void main() {
         matching: find.byType(TextField),
       );
       expect(field, findsOneWidget, reason: 'the field of the inedible share');
-      // The row of the field holds its label and its unit too.
-      final row = find.ancestor(of: field, matching: find.byType(Row)).first;
-      Finder inRow(Finder finder) => find.descendant(of: row, matching: finder);
+      Finder inField(Finder finder) =>
+          find.descendant(of: field, matching: finder);
+      // Theme F3 and F11: empty, the label stands inside and "–" has its unit.
+      expect(inField(find.text('Nicht essbarer Anteil')), findsOneWidget);
+      expect(
+        inField(find.textContaining('– g', findRichText: true)),
+        findsOneWidget,
+      );
       await tester.enterText(field, '20');
       await dockSettle(tester);
 
-      final number = _baseline(tester, inRow(find.byType(EditableText)));
-      final unit = _baseline(tester, inRow(find.text('g')));
-      final texts = inRow(find.byType(Text));
-      expect(texts, findsNWidgets(2), reason: 'the label and the unit');
-      final label = _baseline(tester, texts.first);
-      debugPrint('K121 $scale: label $label, number $number, unit $unit');
+      final number = _baseline(tester, inField(find.byType(EditableText)));
+      final unit = _baseline(tester, inField(find.text('g')));
+      debugPrint('K121 $scale: number $number, unit $unit');
       expect(unit, moreOrLessEquals(number, epsilon: 0.5), reason: 'unit');
-      expect(label, moreOrLessEquals(number, epsilon: 0.5), reason: 'label');
+      // Theme F11: the unit stands directly behind the number.
+      expect(
+        tester.getRect(inField(find.text('g'))).left -
+            tester.getRect(inField(find.byType(EditableText))).right,
+        inInclusiveRange(0.5, 12 * scale),
+        reason: 'the unit stands directly behind the number',
+      );
+      // Theme F3 (K121, changed 2026-12-27): the label stands small at the
+      // top inside the field, above the number.
+      final label = inField(find.text('Nicht essbarer Anteil'));
+      expect(label, findsOneWidget, reason: 'the label inside the field');
+      expect(
+        tester.getRect(label).bottom,
+        lessThanOrEqualTo(
+          tester.getRect(inField(find.byType(EditableText))).top + 2,
+        ),
+        reason: 'the label stands above the number',
+      );
     });
   }
 }

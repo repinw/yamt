@@ -41,7 +41,7 @@ void main() {
       ('empty without focus', null, false),
     ]) {
       testWidgets('K120: text size $scale, "Menge" $state: "g" on the line of '
-          'the number, at the right end', (tester) async {
+          'the number, directly behind it', (tester) async {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         await openItemPage(
@@ -71,7 +71,19 @@ void main() {
           'unit ${_baseline(tester, _unit)}, height ${field.height}, '
           'right gap ${field.right - unit.right}',
         );
-        expect(field.right - unit.right, inInclusiveRange(0, 20));
+        final numberBox = tester.getRect(_number);
+        expect(
+          unit.left - numberBox.right,
+          amount == null
+              ? inInclusiveRange(-4, 0)
+              : inInclusiveRange(0.5, 12 * scale),
+          reason: 'the unit stands directly behind the number (F11)',
+        );
+        expect(
+          field.right - unit.right,
+          greaterThan(field.width / 2),
+          reason: 'not at the right end of the field',
+        );
         expect(
           field.height,
           tester.getSize(find.byKey(eatDockNewPortionNameKey)).height,

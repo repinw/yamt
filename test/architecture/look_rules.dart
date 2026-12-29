@@ -63,6 +63,21 @@ final List<ArchitectureRule> lookRules = [
     ],
   ),
   ArchitectureRule(
+    id: 'look-own-input-border',
+    rule:
+        'widgets-and-ui.md, Look: no UnderlineInputBorder or '
+        'OutlineInputBorder outside lib/core/theme/. A field gets its shape (corners, fill, '
+        'line) from the app theme (core theme CRITERIA F6).',
+    check: (project) => [
+      for (final file in project.files)
+        if (!file.path.startsWith('lib/core/theme/'))
+          ..._lineFindings(
+            file,
+            RegExp(r'\b(?:Underline|Outline)InputBorder\b'),
+          ),
+    ],
+  ),
+  ArchitectureRule(
     id: 'look-magic-number',
     rule:
         'widgets-and-ui.md, Look: EdgeInsets and Radius take tokens from '

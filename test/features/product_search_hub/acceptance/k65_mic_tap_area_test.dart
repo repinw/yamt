@@ -1,5 +1,5 @@
 // K65 (K49): the microphone of the search field takes a tap in 48 by 48, and
-// the hint starts right after the back arrow as before.
+// the hint starts about 8 dp after the back arrow (theme F7).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/theme/app_theme.dart';
@@ -20,13 +20,11 @@ void main() {
       width: 384,
       theme: AppTheme.light(),
     );
-    final back = tester.getRect(
-      find.widgetWithIcon(IconButton, Icons.arrow_back_rounded),
-    );
+    final back = tester.getRect(find.byIcon(Icons.arrow_back_rounded));
     expect(
       tester.getTopLeft(find.text('Essen suchen')).dx,
-      closeTo(back.right, 0.5),
-      reason: 'the hint starts where it started',
+      closeTo(back.right + 8, 4),
+      reason: 'the hint starts about 8 dp after the arrow (F7)',
     );
 
     for (final offset in const [

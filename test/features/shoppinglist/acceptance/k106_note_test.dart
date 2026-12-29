@@ -131,7 +131,9 @@ void main() {
     );
   });
 
-  testWidgets('K106: a typed "  500 g  " is the note "500 g"', (tester) async {
+  testWidgets('K106, F5: a typed "  500 g  " is the note "500 g"', (
+    tester,
+  ) async {
     final app = await _openHackfleisch(tester);
 
     await _type(tester, '  500 g  ');

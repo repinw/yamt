@@ -24,7 +24,6 @@ import 'eat_head_pages.dart' show phone;
 // its height. The field is a filled field with "g", the word is "Topf".
 
 const _error = 'Nicht schwerer als der leere Topf';
-const _reminder = 'Seit dem letzten Wiegen kann Wasser verdunstet sein.';
 
 PreparedMeal _pot() => chili(portions: 2).copyWith(potTareWeight: 646);
 
@@ -74,7 +73,7 @@ void main() {
     _expectPlan(tester);
   });
 
-  testWidgets("K142: 500 and the keyboard's done key: the error shows, "
+  testWidgets("K142, F5: 500 and the keyboard's done key: the error shows, "
       'both stay locked', (tester) async {
     phone(tester);
     await openMealPage(tester, _pot());
@@ -184,27 +183,48 @@ void main() {
     expect(find.textContaining('Tara'), findsNothing);
   });
 
-  testWidgets('K142: the error line takes the place of the reminder above '
-      'the field: the reminder goes while the error shows and the dock does '
-      'not grow', (tester) async {
+  testWidgets('K142: the reminder stays above the field, the error line '
+      'stands under the field and the dock grows by that line', (tester) async {
     phone(tester);
     await openMealPage(tester, _pot());
+    final reminder = find.byKey(EatPotWeighingSection.reminderKey);
+    expect(reminder, findsOneWidget, reason: 'the reminder stands first');
     expect(
-      find.textContaining(_reminder),
+      find.textContaining(
+        'Seit dem letzten Wiegen kann Wasser verdunstet sein.',
+      ),
       findsOneWidget,
-      reason: 'the reminder stands above the field first',
     );
     final height = _dockHeight(tester);
     await _type(tester, '500');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await dockSettle(tester);
     expect(find.text(_error), findsOneWidget);
-    expect(find.textContaining(_reminder), findsNothing, reason: 'replaced');
+    expect(reminder, findsOneWidget, reason: 'the reminder stays');
+    final field = tester.getRect(_pot646);
+    expect(
+      tester.getRect(reminder).bottom,
+      lessThanOrEqualTo(field.top + 1),
+      reason: 'the reminder stands above the field',
+    );
+    expect(
+      tester.getRect(find.text(_error)).top,
+      greaterThanOrEqualTo(field.bottom - 1),
+      reason: 'the error line stands under the field',
+    );
     expect(
       _dockHeight(tester),
-      lessThanOrEqualTo(height),
-      reason: 'the dock does not grow for the error line',
+      greaterThan(height),
+      reason: 'the dock grows by the error line',
     );
+    final red = Theme.of(tester.element(_pot646)).colorScheme.error;
+    expect(tester.widget<Text>(find.text(_error)).style?.color, red);
+    final drawn = tester
+        .widget<InputDecorator>(
+          find.descendant(of: _pot646, matching: find.byType(InputDecorator)),
+        )
+        .decoration;
+    expect(drawn.enabledBorder?.borderSide.color, red, reason: 'a red line');
   });
 
   testWidgets('K142: 384 x 832, keyboard open, the error shows: the kcal and '

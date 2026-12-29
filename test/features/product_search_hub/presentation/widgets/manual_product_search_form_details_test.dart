@@ -286,7 +286,10 @@ void main() {
     );
     expect(_hasFocus(tester, ManualProductFormField.weightAmount), isTrue);
 
-    await tester.tap(find.text('Package size'));
+    // Beside the field, not on its label: the label stands inside the
+    // field now (theme F3), and a tap on it focuses the field.
+    await tester.ensureVisible(find.text('Per 100 g'));
+    await tester.tap(find.text('Per 100 g'));
     await tester.pump();
 
     expect(_hasFocus(tester, ManualProductFormField.weightAmount), isFalse);
