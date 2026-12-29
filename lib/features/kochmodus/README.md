@@ -25,7 +25,8 @@ or a meal without a recipe.
   timer alarm reconcile.
 - Presentation: "Vorbereiten" (`KochmodusAssignPage`): the top bar with the
   recipe's name and "Pause", the card of the line to answer with its answers,
-  the list "Alle Zutaten" with a state badge per row and "Zutat hinzufügen" as
+  the list "Alle Zutaten" (the shared rows of
+  `lib/core/widgets/ingredients/`, each with its state) and "Zutat hinzufügen" as
   its last row, the sheet of an answered row (`KochmodusRowSheet`,
   `KochmodusRowFlow`), the line under the card that says what "Hab ich"
   entered, and the finished card "Alles bereit". The change sheet (`KochmodusChangeSheet`)
