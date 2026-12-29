@@ -80,7 +80,7 @@ final class ProgressIntakeProvider
   }
 }
 
-String _$progressIntakeHash() => r'2ea9fc7c5b3ae55a55e9ca506f1e66b47ed795e6';
+String _$progressIntakeHash() => r'b907199daccb12216dd58756b818b47dada753b9';
 
 /// Intake of the current 7-day run and, by day type, of the period of
 /// [scope].

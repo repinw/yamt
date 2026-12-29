@@ -43,20 +43,13 @@ Future<void> _pumpAt320(WidgetTester tester, double textScale) async {
 void main() {
   setUpAll(loadAppFonts);
 
-  testWidgets('K5: the add button shows only the icon, its tooltip reads '
-      'Foto hinzufügen', (tester) async {
+  testWidgets('K5: the add button says Foto hinzufügen', (tester) async {
     await pumpPhotoArea(tester, photos: _examples());
 
-    final add = find.byKey(ProgressPhotoSection.addKey);
-    expect(find.descendant(of: add, matching: find.byType(Text)), findsNothing);
     expect(
-      find.descendant(of: add, matching: find.byType(Icon)),
+      _inButton(ProgressPhotoSection.addKey, 'Foto hinzufügen'),
       findsOneWidget,
     );
-
-    await tester.longPress(add);
-    await tester.pumpAndSettle();
-    expect(find.text('Foto hinzufügen'), findsOneWidget);
   });
 
   testWidgets('K6: no add button in a past goal, Alle Fotos and Vergleichen '
@@ -84,32 +77,29 @@ void main() {
   ) async {
     await _pumpAt320(tester, 1.3);
 
-    final all = _inButton(ProgressPhotoSection.allKey, 'Alle Fotos');
-    final compare = _inButton(ProgressPhotoSection.compareKey, 'Vergleichen');
-    expect(_lines(tester, all), 1);
-    expect(_lines(tester, compare), 1);
-    final allBox = tester.getRect(find.byKey(ProgressPhotoSection.allKey));
-    final compareBox = tester.getRect(
-      find.byKey(ProgressPhotoSection.compareKey),
-    );
-    final addBox = tester.getRect(find.byKey(ProgressPhotoSection.addKey));
-    expect((allBox.center.dy - compareBox.center.dy).abs(), lessThan(8));
-    expect(addBox.top, greaterThanOrEqualTo(allBox.bottom));
-    expect(addBox.top, greaterThanOrEqualTo(compareBox.bottom));
+    for (final (key, label) in [
+      (ProgressPhotoSection.allKey, 'Alle Fotos'),
+      (ProgressPhotoSection.compareKey, 'Vergleichen'),
+      (ProgressPhotoSection.addKey, 'Foto hinzufügen'),
+    ]) {
+      expect(_lines(tester, _inButton(key, label)), 1, reason: label);
+    }
+    final all = tester.getRect(find.byKey(ProgressPhotoSection.allKey));
+    final compare = tester.getRect(find.byKey(ProgressPhotoSection.compareKey));
+    final add = tester.getRect(find.byKey(ProgressPhotoSection.addKey));
+    expect(add.top, greaterThanOrEqualTo(compare.bottom));
+    expect(all.top, greaterThanOrEqualTo(add.bottom));
   });
 
-  testWidgets('K7: with normal text all three stand on one line', (
-    tester,
-  ) async {
+  testWidgets('K7: with normal text both buttons stand on one line, Alle '
+      'Fotos below', (tester) async {
     await _pumpAt320(tester, 1);
 
-    final all = tester.getCenter(find.byKey(ProgressPhotoSection.allKey));
-    final compare = tester.getCenter(
-      find.byKey(ProgressPhotoSection.compareKey),
-    );
-    final add = tester.getCenter(find.byKey(ProgressPhotoSection.addKey));
-    expect((add.dy - all.dy).abs(), lessThan(8));
-    expect((add.dy - compare.dy).abs(), lessThan(8));
+    final all = tester.getRect(find.byKey(ProgressPhotoSection.allKey));
+    final compare = tester.getRect(find.byKey(ProgressPhotoSection.compareKey));
+    final add = tester.getRect(find.byKey(ProgressPhotoSection.addKey));
+    expect((add.center.dy - compare.center.dy).abs(), lessThan(8));
+    expect(all.top, greaterThanOrEqualTo(add.bottom));
   });
 
   testWidgets('K8: no photo of the pose: both tiles show a hint, no bare '

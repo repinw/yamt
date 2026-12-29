@@ -5,6 +5,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/router/progress_routes.dart';
 import 'package:yamt/features/diary/presentation/widgets/progress_photo_capture_sheet.dart';
 import 'package:yamt/features/health/domain/progress_photo.dart';
 import 'package:yamt/features/progress/domain/progress_period.dart';
@@ -17,6 +18,7 @@ import 'package:yamt/features/progress/presentation/widgets/progress_photo_move_
 import 'package:yamt/features/progress/presentation/widgets/progress_photo_pose_chips.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_photo_section.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_scope_switch.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_tile_board.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_calories_repositories.dart';
@@ -49,26 +51,7 @@ void main() {
             path: '/',
             builder: (context, state) => const Scaffold(body: ProgressPage()),
           ),
-          GoRoute(
-            path: AppRoutes.homeProgressPhotos,
-            builder: (context, state) => const ProgressPhotosPage(),
-          ),
-          GoRoute(
-            path: AppRoutes.homeProgressPhotoViewer,
-            builder: (context, state) => ProgressPhotoViewerPage(
-              photoId: state
-                  .uri
-                  .queryParameters[AppRoutes.homeProgressPhotoIdParam]!,
-            ),
-          ),
-          GoRoute(
-            path: AppRoutes.homeProgressPhotoCompare,
-            builder: (context, state) => ProgressPhotoComparePage(
-              poseName: state
-                  .uri
-                  .queryParameters[AppRoutes.homeProgressPhotoPoseParam],
-            ),
-          ),
+          ...buildProgressRoutes(),
         ],
       );
       addTearDown(router.dispose);
@@ -88,7 +71,17 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      Future<void> openPhotos() async {
+        final tile = find.byKey(
+          ProgressTileBoard.tileKey(AppRoutes.homeProgressBeforeAfter),
+        );
+        await tester.ensureVisible(tile);
+        await tester.pumpAndSettle();
+        await tester.tap(tile);
+        await tester.pumpAndSettle();
+      }
 
+      await openPhotos();
       await tester.ensureVisible(
         find.byKey(ProgressPhotoPoseChips.poseKey(ProgressPhotoPose.side)),
       );
@@ -151,7 +144,9 @@ void main() {
       expect(find.byKey(ProgressPhotosPage.photoKey('mid')), findsNothing);
       expect(photos.photos.map((photo) => photo.id), ['old', 'new', 'side']);
 
-      router.pop();
+      router
+        ..pop()
+        ..pop();
       await tester.pumpAndSettle();
       // Over all goals the front pose still has two photos, so Vergleichen is
       // enabled; the current goal alone holds only one.
@@ -162,6 +157,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(allChip);
       await tester.pumpAndSettle();
+      await openPhotos();
       await tester.ensureVisible(
         find.byKey(ProgressPhotoPoseChips.poseKey(ProgressPhotoPose.front)),
       );

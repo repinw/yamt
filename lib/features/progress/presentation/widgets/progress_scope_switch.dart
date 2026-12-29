@@ -9,7 +9,7 @@ import 'package:yamt/features/calories/domain/tdee_analytics_goal_cycle.dart';
 import 'package:yamt/features/progress/domain/progress_period.dart';
 import 'package:yamt/features/progress/presentation/controllers/progress_scope_controller.dart';
 import 'package:yamt/features/progress/presentation/models/progress_numbers.dart';
-import 'package:yamt/features/progress/presentation/widgets/progress_goal_title.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_goal_name.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Chips that switch the Fortschritt tab between the current goal, all

@@ -5,13 +5,14 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/router/progress_routes.dart';
 import 'package:yamt/features/progress/domain/progress_weight_list.dart';
 import 'package:yamt/features/progress/presentation/progress_page.dart';
+import 'package:yamt/features/progress/presentation/progress_weight_page.dart';
 import 'package:yamt/features/progress/presentation/progress_weights_page.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_tile_board.dart';
 import 'package:yamt/features/progress/presentation/widgets/'
     'progress_weight_list_summary.dart';
-import 'package:yamt/features/progress/presentation/widgets/'
-    'progress_weight_section.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/calories/support/fake_calories_repositories.dart';
@@ -38,10 +39,7 @@ void main() {
           path: '/',
           builder: (context, state) => const Scaffold(body: ProgressPage()),
         ),
-        GoRoute(
-          path: AppRoutes.homeProgressWeights,
-          builder: (context, state) => const ProgressWeightsPage(),
-        ),
+        ...buildProgressRoutes(),
       ],
     );
     addTearDown(router.dispose);
@@ -61,8 +59,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    final allWeights = find.byKey(ProgressWeightSection.allKey);
-    await tester.scrollUntilVisible(allWeights, 300);
+    await tester.tap(
+      find.byKey(ProgressTileBoard.tileKey(AppRoutes.homeProgressWeight)),
+    );
+    await tester.pumpAndSettle();
+    final allWeights = find.byKey(ProgressWeightPage.allKey);
     await tester.ensureVisible(allWeights);
     await tester.pumpAndSettle();
     await tester.tap(allWeights);
