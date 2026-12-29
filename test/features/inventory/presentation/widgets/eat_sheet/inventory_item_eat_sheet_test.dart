@@ -24,6 +24,8 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_when_menu.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_when_text.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'inventory_item_eat_sheet_body.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -359,10 +361,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(
-      find.text('Today · ${_mealTypeLabel(targetMealType)}'),
-      findsOneWidget,
-    );
+    expect(textsUnder(tester, find.byKey(EatWhenText.textKey)), [
+      'Today',
+      _mealTypeLabel(targetMealType),
+    ]);
     await _tapConfirmButton(tester);
 
     expect(result?.inventoryAmount, 120);

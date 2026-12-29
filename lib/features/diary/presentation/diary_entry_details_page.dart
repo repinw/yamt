@@ -16,7 +16,6 @@ import 'package:yamt/features/diary/presentation/widgets/diary_entry_dock_amount
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_ingredients.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_label_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_status_scaffold.dart';
-import 'package:yamt/features/diary/presentation/widgets/diary_entry_when_text.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
@@ -129,14 +128,9 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
               onDeletePortion: (name) => _controller.deletePortion(name),
             )
           : null,
-      whenControl: DiaryEntryWhenText(
-        loggedAt: entry.loggedAt,
-        today: state.today,
-        mealType: entry.mealType,
-      ),
       // The snack bars of the changes use the app's messenger, so they
       // stay on the diary after the page closes.
-      moveButton: EatWhenMenu(
+      whenButton: EatWhenMenu(
         buttonLabel: l10n.diaryEntryMoveAction,
         loggedAt: entry.loggedAt,
         today: state.today,

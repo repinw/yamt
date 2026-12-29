@@ -23,8 +23,6 @@ import 'package:yamt/features/diary/presentation/widgets/'
     'diary_entry_delete_dialogs.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_entry_label_section.dart';
-import 'package:yamt/features/diary/presentation/widgets/'
-    'diary_entry_when_text.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_calorie_entry_commit_store.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -36,6 +34,8 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_when_menu.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_when_text.dart';
 import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_pack_choice_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -317,7 +317,7 @@ void main() {
     expect(logRepository.entries.single.mealType, MealType.snack);
     expect(
       find.descendant(
-        of: find.byKey(DiaryEntryWhenText.textKey),
+        of: find.byKey(EatWhenText.textKey),
         matching: find.text('Snack'),
       ),
       findsOneWidget,

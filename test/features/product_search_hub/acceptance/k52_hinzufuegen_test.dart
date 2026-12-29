@@ -2,7 +2,6 @@
 // confirms a single food has the main button "Hinzufügen" and no "Planen".
 // While nothing is collected the page is as today.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show PopupMenuButton;
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
@@ -131,11 +130,7 @@ void main() {
     await settle(tester);
 
     expect(
-      tester
-          .widget<PopupMenuButton<Object>>(
-            find.byKey(EatWhenMenu.buttonKey).last,
-          )
-          .tooltip,
+      whenLabel(tester),
       matches(RegExp(r'25\.\s*Dez')),
       reason: 'the day really changed to the 25th',
     );

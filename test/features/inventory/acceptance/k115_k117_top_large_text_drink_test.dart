@@ -22,31 +22,38 @@ void main() {
   setUpAll(loadAppFonts);
 
   group('K115: the top', () {
-    testWidgets('K115: close button, the pill "Heute · ...", "Planen" with its '
-        'arrow; the picture on the left under the top row; the pill is not at '
-        'the right end', (tester) async {
-      await openItemPage(tester, magerquark().copyWith(brand: 'Milbona'));
-      expectDock(tester);
-      final close = find.byIcon(Icons.close_rounded);
-      final pill = find.byKey(const Key('eat_page_when_button'));
-      final plan = find.text('Planen');
-      expect(close, findsOneWidget);
-      expect(pill, findsOneWidget);
-      expect(plan, findsOneWidget);
-      expect(find.byKey(eatHeadPictureKey), findsOneWidget);
+    testWidgets(
+      'K115: close button, "Heute" above the meal, "Ändern", "Planen" '
+      'with its arrow; the picture on the left under the top row',
+      (tester) async {
+        await openItemPage(tester, magerquark().copyWith(brand: 'Milbona'));
+        expectDock(tester);
+        final close = find.byIcon(Icons.close_rounded);
+        final when = find.byKey(const Key('eat_page_when_text'));
+        final plan = find.text('Planen');
+        expect(close, findsOneWidget);
+        expect(when, findsOneWidget);
+        expect(plan, findsOneWidget);
+        expect(find.byKey(eatHeadPictureKey), findsOneWidget);
 
-      expect(norm(textsUnder(tester, pill).join(' ')), startsWith('Heute ·'));
-      expect(tester.getCenter(close).dx, lessThan(tester.getCenter(pill).dx));
-      expect(tester.getCenter(pill).dx, lessThan(tester.getCenter(plan).dx));
-      final picture = headPictureRect(tester);
-      expect(picture.right, lessThan(_screenWidth(tester) / 2), reason: 'left');
-      expect(
-        picture.top,
-        greaterThanOrEqualTo(tester.getRect(pill).bottom - 1),
-      );
-      expect(tester.getRect(plan).overlaps(picture), isFalse);
-      expect(tester.getRect(pill).right, lessThan(_screenWidth(tester) / 2));
-    });
+        expect(textsUnder(tester, when).first, 'Heute');
+        expect(find.text('Ändern'), findsOneWidget);
+        expect(tester.getCenter(close).dx, lessThan(tester.getCenter(when).dx));
+        expect(tester.getCenter(when).dx, lessThan(tester.getCenter(plan).dx));
+        final picture = headPictureRect(tester);
+        expect(
+          picture.right,
+          lessThan(_screenWidth(tester) / 2),
+          reason: 'left',
+        );
+        expect(
+          picture.top,
+          greaterThanOrEqualTo(tester.getRect(when).bottom - 1),
+        );
+        expect(tester.getRect(plan).overlaps(picture), isFalse);
+        expect(tester.getRect(when).right, lessThan(_screenWidth(tester) / 2));
+      },
+    );
 
     testWidgets('K115: the name stands large right of the picture, 14 dp '
         'away; under it one small line "Milbona · 320 g im Vorrat"', (

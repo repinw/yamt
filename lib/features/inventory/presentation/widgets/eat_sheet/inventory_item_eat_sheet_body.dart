@@ -206,7 +206,7 @@ class _InventoryItemEatSheetBodyState
             imageBytes: widget.headerImageBytes,
             canChangeIcon: widget.canChangeIcon,
           ),
-      whenControl: inventoryItemEatWhenMenu(state, _controller, _canPlan),
+      whenButton: inventoryItemEatWhenMenu(l10n, state, _controller, _canPlan),
       isPlan: state.isPlan || plansOnly,
       confirmLabel: widget.collects
           ? l10n.productSearchCollectAddAction

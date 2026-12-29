@@ -37,7 +37,6 @@ class InventoryItemUsedUpHubBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     return EatPageScaffold(
-      whenControl: const SizedBox.shrink(),
       confirmButtonKey: const Key('inventory_item_hub_shopping_list_button'),
       confirmLabel: l10n.inventoryItemAddToListAction,
       onConfirm: isOnShoppingList

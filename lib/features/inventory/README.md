@@ -554,8 +554,9 @@ already documented as a reusable presentation surface.
   optional trash button ("Aussortieren": the amount only, no reason), and a selection callback),
   `EatPageScaffold` (the day and meal control is optional; `onPlan` plans at once for that day and meal, `onPlanDays` adds an arrow that opens the days sheet, `planHidden` keeps the hidden plan button's place so the top row keeps its height), `EatPageHeader`, `EatLabelTable` (the diary's meal page uses it too; `EatLabelColumns`, eat_label_columns.dart, same folder, measures its columns, so numbers with their units and words stay whole at large text, labels move above the values when they no longer fit beside them, and the table keeps its arrangement while the amount changes),
   `EatSheetTextField`, `EatWhenMenu` (the day and meal pill, or with
-  `buttonLabel` a button such as "Verschieben" on the diary entry page, which
-  the scaffold takes as `moveButton`) with `eatWhenDayText` ("Heute" or the
+  `buttonLabel` a button such as "Ändern" or, on the diary's entry and plan
+  pages, "Verschieben"; the scaffold takes it as `whenButton` and shows the
+  day and meal beside it as text, `EatWhenText`) with `eatWhenDayText` ("Heute" or the
   date) and `showEatPlanDayPicker` (a date picker from today on; the diary's plan
   page, the stock add page, "Nochmal planen" on the diary entry page, and
   the Kochbuch's plan of a Vorlage uses it),

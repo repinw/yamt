@@ -11,6 +11,8 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_header.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_keyboard.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_plan_button.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_text.dart';
 
 /// Full-screen frame of the eat page: a top row with close, time, and plan,
 /// then the scrolling head of the food and content, and the confirm button
@@ -18,18 +20,18 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_
 class EatPageScaffold extends StatefulWidget {
   /// Creates the eat page frame.
   const new({
-    required this.whenControl,
     required this.children,
     required this.confirmButtonKey,
     required this.onConfirm,
     required this.cancelButtonKey,
+    this.whenControl = const SizedBox.shrink(),
+    this.whenButton,
     this.kcal,
     this.confirmLabel,
     this.secondaryLabel,
     this.secondaryButtonKey,
     this.onSecondary,
     this.confirmHint,
-    this.moveButton,
     this.onPlan,
     this.onPlanDays,
     this.planEnabled = true,
@@ -55,12 +57,13 @@ class EatPageScaffold extends StatefulWidget {
   /// The amount in the dock, above the buttons.
   final EatDockAmount? dockAmount;
 
-  /// The day and meal at the top, mostly a control that changes them.
+  /// Control for the day and meal at the top, on a page without [whenButton].
   final Widget whenControl;
 
-  /// Button that moves a logged entry, left of the plan button. Both stay
-  /// together when they do not fit beside [whenControl].
-  final Widget? moveButton;
+  /// Button that changes the day and meal, left of the plan button; the page
+  /// shows both as text beside the close button. The two buttons stay together
+  /// when they do not fit beside that text.
+  final EatWhenMenu? whenButton;
 
   /// Page content.
   final List<Widget> children;
@@ -161,7 +164,7 @@ class _EatPageScaffoldState extends State<EatPageScaffold> {
       :head,
       :isDocked,
       :dockAmount,
-      :moveButton,
+      :whenButton,
       :onPlan,
       :planHidden,
       :cancelButtonKey,
@@ -256,13 +259,15 @@ class _EatPageScaffoldState extends State<EatPageScaffold> {
           head: head,
           topRow: (
             close: close,
-            when: widget.whenControl,
-            plan: moveButton == null
+            when: whenButton == null
+                ? widget.whenControl
+                : EatWhenText(whenButton),
+            plan: whenButton == null
                 ? plan
                 : Wrap(
                     alignment: WrapAlignment.end,
                     spacing: AppSpacing.xs,
-                    children: [moveButton, ?plan],
+                    children: [whenButton, ?plan],
                   ),
           ),
           topRowKey: _topRowKey,

@@ -2092,6 +2092,12 @@ abstract class AppLocalizations {
   /// **'{day} · {meal}'**
   String eatPageWhen(String day, String meal);
 
+  /// Button at the top of the eat page, beside the day and meal the food will be logged to. Opens the choice of another day or meal.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get eatPageChangeWhenAction;
+
   /// No description provided for @eatPagePickDay.
   ///
   /// In en, this message translates to:
@@ -4806,7 +4812,7 @@ abstract class AppLocalizations {
   /// **'Log again'**
   String get diaryEntryAgainAction;
 
-  /// Button at the top of the page of a logged diary entry. Opens the choice of another day or meal for the entry.
+  /// Button at the top of the page of a logged or planned diary entry. Opens the choice of another day or meal for the entry.
   ///
   /// In en, this message translates to:
   /// **'Move'**

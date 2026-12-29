@@ -161,7 +161,6 @@ class _PreparedMealEditPageState extends ConsumerState<PreparedMealEditPage>
       title: l10n.commonDiscardChangesQuestion,
       consequence: l10n.preparedMealEditDiscardConsequence,
       child: EatPageScaffold(
-        whenControl: const SizedBox.shrink(),
         kcal: nutrition.total.kcal,
         confirmButtonKey: PreparedMealEditPage.saveKey,
         confirmLabel: l10n.productEditorSaveAction,

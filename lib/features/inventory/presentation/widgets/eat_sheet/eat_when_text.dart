@@ -1,32 +1,20 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/meal_type_l10n.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Where a logged entry is in the diary: the day in small letters above the
-/// meal. Plain text; a button beside it moves the entry.
-class DiaryEntryWhenText extends StatelessWidget {
-  /// Creates the text.
-  const new({
-    required this.loggedAt,
-    required this.today,
-    required this.mealType,
-    super.key,
-  });
+/// The day in small letters above the meal, at the top of a page with a head.
+/// Plain text; the [EatWhenMenu] with a word beside it changes them.
+class EatWhenText extends StatelessWidget {
+  /// Creates the text of the day and meal that [button] changes.
+  const new(this.button, {super.key});
 
   /// Key of the day and the meal together.
-  static const textKey = Key('diary_entry_when_text');
+  static const textKey = Key('eat_page_when_text');
 
-  /// When the food is logged.
-  final DateTime loggedAt;
-
-  /// The current day.
-  final DateTime today;
-
-  /// The meal of the entry.
-  final MealType mealType;
+  /// The button that holds the day and meal.
+  final EatWhenMenu button;
 
   @override
   Widget build(BuildContext context) {
@@ -39,11 +27,15 @@ class DiaryEntryWhenText extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            eatWhenDayText(context, loggedAt: loggedAt, today: today),
+            eatWhenDayText(
+              context,
+              loggedAt: button.loggedAt,
+              today: button.today,
+            ),
             style: textTheme.labelSmall?.copyWith(color: colors.muted),
           ),
           Text(
-            mealType.localizedName(AppLocalizations.of(context)!),
+            button.mealType.localizedName(AppLocalizations.of(context)!),
             style: textTheme.titleSmall?.copyWith(color: colors.ink),
           ),
         ],

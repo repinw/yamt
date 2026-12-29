@@ -160,7 +160,6 @@ class _InventoryStockAddPageState extends ConsumerState<InventoryStockAddPage> {
               ),
             ),
           ),
-          whenControl: const SizedBox.shrink(),
           confirmButtonKey: InventoryStockAddPage.confirmKey,
           confirmLabel: widget.collects
               ? l10n.productSearchCollectAddAction

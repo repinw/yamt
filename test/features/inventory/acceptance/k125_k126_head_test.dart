@@ -2,10 +2,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
+import 'eat_dock_handles.dart' show textsUnder;
 import 'eat_dock_harness.dart';
 import 'eat_head_handles.dart';
 import 'eat_head_pages.dart';
-import 'k58_k59_support.dart' show closeButton, whenText;
+import 'k58_k59_support.dart' show closeButton, whenPill, whenText;
 
 // Sources: K115, K125 and K126 in lib/features/inventory/CRITERIA.md (#1062,
 // "wir nehmen kopf 1."). One shared check runs on every head page; the pages
@@ -93,8 +94,8 @@ void main() {
       expect(find.byKey(const Key('eat_page_plan_days_button')), findsNothing);
     });
 
-    testWidgets('K126: Kombinieren: the close button and the pill, no '
-        '"Planen"', (tester) async {
+    testWidgets('K126 / K174: Kombinieren: the close button, day and meal '
+        'as text, "Ändern", no "Planen"', (tester) async {
       phone(tester);
       await openKombinieren(tester, mealFood('gouda', 'Gouda'), [
         mealFood('brot', 'Brot'),
@@ -108,16 +109,18 @@ void main() {
         findsOneWidget,
         reason: 'the close button of the head (the rows have their own X)',
       );
-      expect(find.byKey(const Key('eat_page_when_button')), findsOneWidget);
+      expect(textsUnder(tester, whenText), hasLength(2));
+      expect(textsUnder(tester, whenPill), ['Ändern']);
       expect(find.byKey(const Key('eat_page_plan_button')), findsNothing);
     });
 
-    testWidgets('K126: eat page of a food: the close button, the pill, '
-        '"Planen" with its arrow', (tester) async {
+    testWidgets('K126: eat page of a food: the close button, day and meal '
+        'as text, "Ändern", "Planen" with its arrow', (tester) async {
       phone(tester);
       await openItemPage(tester, speisequark());
       expect(find.text('Speisequark Magerstufe'), findsWidgets);
-      expect(find.byKey(const Key('eat_page_when_button')), findsOneWidget);
+      expect(textsUnder(tester, whenText), hasLength(2));
+      expect(textsUnder(tester, whenPill), ['Ändern']);
       expect(find.byKey(const Key('eat_page_plan_button')), findsOneWidget);
       expect(
         find.byKey(const Key('eat_page_plan_days_button')),
@@ -143,19 +146,17 @@ void main() {
       expect(lefts, [...lefts]..sort());
     });
 
-    testWidgets('K126 / K59: at text size 2.0 "Planen" moves under the pill; '
+    testWidgets('K126 / K59: at text size 2.0 "Planen" moves under the text; '
         'the top row grows and picture and name move down with it, nothing '
         'lies over them', (tester) async {
       phone(tester, scale: 2, width: 360);
       await openItemPage(tester, speisequark());
       expect(find.text('Speisequark Magerstufe'), findsWidgets);
-      final pill = tester.getRect(
-        find.byKey(const Key('eat_page_when_button')),
-      );
+      final when = tester.getRect(whenText);
       final plan = tester.getRect(
         find.byKey(const Key('eat_page_plan_button')),
       );
-      expect(plan.top, greaterThanOrEqualTo(pill.bottom - 1), reason: 'under');
+      expect(plan.top, greaterThanOrEqualTo(when.bottom - 1), reason: 'under');
       final top = tester.getRect(find.byKey(eatHeadTopRowKey));
       expect(top.bottom, greaterThanOrEqualTo(plan.bottom - 1));
       expect(headPictureRect(tester).top, greaterThanOrEqualTo(top.bottom - 1));

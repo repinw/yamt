@@ -155,7 +155,6 @@ class _ManualProductAiSearchPageState
       title: l10n.foodEstimateDiscardQuestion,
       consequence: l10n.foodEstimateDiscardConsequence,
       child: EatPageScaffold(
-        whenControl: const SizedBox.shrink(),
         confirmLabel: isLoading
             ? l10n.foodEstimateAnalyzing
             : l10n.foodEstimateAnalyze,

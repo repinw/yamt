@@ -91,7 +91,8 @@ Rect _shape(WidgetTester tester, Finder owner) => tester.getRect(
   find.descendant(of: owner, matching: find.byType(Material)).first,
 );
 
-/// The visible pill of "Heute · Frühstück" (a box inside its tap area).
+/// The visible pill that changes the day and meal (a box inside its tap area):
+/// "Ändern" on the eat pages (K174), "Heute · Frühstück" on the quick entry.
 Rect _dayPill(WidgetTester tester) => tester.getRect(
   find
       .descendant(of: find.byKey(_whenKey), matching: find.byType(DecoratedBox))
@@ -157,14 +158,14 @@ void main() {
   });
 
   testWidgets('K46: food from the search: "Planen" and arrow are as high as '
-      'the day pill', (tester) async {
+      'the day button', (tester) async {
     await openSearchFoodEatPage(tester, now: now);
 
     expectSameHeight(tester);
   });
 
   testWidgets('K46: AI estimate page: "Planen" and arrow are as high as the '
-      'day pill', (tester) async {
+      'day button', (tester) async {
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -295,7 +296,7 @@ void main() {
       expect(planArrow, findsNothing);
     }
 
-    testWidgets('K47: calories empty: round pill as high as the day pill, '
+    testWidgets('K47: calories empty: round pill as high as the day button, '
         'greyed out', (tester) async {
       await openPage(tester);
 
@@ -308,7 +309,7 @@ void main() {
       expect(_shape(tester, planPart).height, closeTo(34, 0.5));
     });
 
-    testWidgets('K47: 350 kcal: round pill as high as the day pill, can be '
+    testWidgets('K47: 350 kcal: round pill as high as the day button, can be '
         'tapped', (tester) async {
       await openPage(tester);
       await tester.enterText(
