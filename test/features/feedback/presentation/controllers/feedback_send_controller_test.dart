@@ -56,7 +56,7 @@ void main() {
     ]);
   });
 
-  group('K16: the first try arrived, but nobody could tell', () {
+  group('K16: a try arrived, but nobody could tell', () {
     late FailingFirestore firestore;
     late FakeFirebaseStorage storage;
     late FeedbackSendController controller;
@@ -71,7 +71,7 @@ void main() {
         doc.data()['text'] as String: (doc.data()['pictures'] as List).length,
     };
 
-    setUp(() async {
+    setUp(() {
       firestore = FailingFirestore();
       storage = FakeFirebaseStorage();
       final container = ProviderContainer(
@@ -88,21 +88,39 @@ void main() {
       addTearDown(container.dispose);
       container.listen(feedbackSendControllerProvider, (_, _) {});
       controller = container.read(feedbackSendControllerProvider.notifier);
+    });
+
+    /// The server gets it, but neither the answer nor a question gets through.
+    Future<void> sendUnnoticed(String text, Uint8List picture) async {
       firestore.afterCommit = () {
         firestore.failure = unavailable();
         throw unavailable();
       };
+      expect(await send(text, picture), isFalse);
+      firestore.failure = null;
+    }
+
+    test('a changed second try that arrived goes only once', () async {
+      firestore.failure = unavailable();
       expect(await send('alt', open), isFalse);
       firestore.failure = null;
+      await sendUnnoticed('neu', blackedOut);
+
+      expect(await send('neu', blackedOut), isTrue);
+      expect((await firestore.collection('feedback').get()).docs, hasLength(1));
+      expect(await stored(), {'neu': 1});
+      expect(storage.files, hasLength(1));
     });
 
     test('the same again stays one report', () async {
+      await sendUnnoticed('alt', open);
       expect(await send('alt', open), isTrue);
       expect(await stored(), {'alt': 1});
       expect(storage.files, hasLength(1));
     });
 
     test('a new text and picture go as their own report', () async {
+      await sendUnnoticed('alt', open);
       expect(await send('neu', blackedOut), isTrue);
       expect(await stored(), {'alt': 1, 'neu': 1});
       expect(storage.files, hasLength(2));
@@ -113,7 +131,18 @@ void main() {
       expect(sizes, unorderedEquals([30, 10]));
     });
 
+    test('changed and changed back stays one report', () async {
+      await sendUnnoticed('alt', open);
+      firestore.failure = unavailable();
+      expect(await send('neu', blackedOut), isFalse);
+      firestore.failure = null;
+      expect(await send('alt', open), isTrue, reason: 'changed back');
+      expect(await stored(), {'alt': 1});
+      expect(storage.files, hasLength(1));
+    });
+
     test('only a blacked out picture is a change too', () async {
+      await sendUnnoticed('alt', open);
       expect(await send('alt', blackedOut), isTrue);
       expect((await firestore.collection('feedback').get()).docs, hasLength(2));
     });
