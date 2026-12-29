@@ -77,8 +77,10 @@ class FeedbackRepository {
   }
 
   /// Sends the report [id]. The pictures go first and the document last, so a
-  /// report never shows without its pictures. Throws when it did not arrive.
-  Future<void> sendReport({
+  /// report never shows without its pictures. Returns false when the server
+  /// already has the report from an earlier try, which stays as it was. Throws
+  /// when it did not arrive.
+  Future<bool> sendReport({
     required String id,
     required String text,
     required List<Uint8List> pictures,
@@ -87,10 +89,10 @@ class FeedbackRepository {
     final (:reports, :storage, :uid) = _require();
     final report = reports.doc(id);
     final folder = storage.ref('$_feedbackCollection/$uid/$id');
+    // New names for every try: Storage refuses a second upload to one address,
+    // and a picture may have been blacked out in between.
+    final names = [for (final _ in pictures) '${reports.doc().id}.jpg'];
     try {
-      // New names for every try: Storage refuses a second upload to one
-      // address, and a picture may have been blacked out in between.
-      final names = [for (final _ in pictures) '${reports.doc().id}.jpg'];
       // Together, so three pictures take no longer than one may.
       await Future.wait([
         for (final (index, picture) in pictures.indexed)
@@ -98,8 +100,8 @@ class FeedbackRepository {
       ]);
       // A transaction needs the server, so an offline phone fails instead of
       // queueing the report behind the user's back.
-      await reports.firestore.runTransaction((transaction) async {
-        if ((await transaction.get(report)).exists) return;
+      final isNew = await reports.firestore.runTransaction((transaction) async {
+        if ((await transaction.get(report)).exists) return false;
         transaction.set(report, <String, dynamic>{
           'uid': uid,
           'text': text.trim(),
@@ -111,9 +113,18 @@ class FeedbackRepository {
           'created_at': FieldValue.serverTimestamp(),
           'status': 'new',
         });
+        return true;
       }, timeout: _serverTimeout);
-    } finally {
-      await _deleteUnsentPictures(report, folder);
+      await _deleteUnsentPictures(await _askServer(report), folder);
+      return isNew;
+    } on Object {
+      // Maybe only the answer got lost, so the server decides.
+      final stored = await _askServer(report);
+      await _deleteUnsentPictures(stored, folder);
+      final data = stored?.data();
+      if (data == null) rethrow;
+      return data['text'] == text.trim() &&
+          const ListEquality<Object?>().equals(data['pictures'] as List, names);
     }
   }
 
@@ -133,18 +144,35 @@ class FeedbackRepository {
     );
   }
 
-  /// Deletes the files in [folder] that [report] does not name: those of
+  /// What the server has of [report], or null while it cannot be asked.
+  Future<DocumentSnapshot<Map<String, dynamic>>?> _askServer(
+    DocumentReference<Map<String, dynamic>> report,
+  ) async {
+    try {
+      return await report
+          .get(const GetOptions(source: Source.server))
+          .timeout(_serverTimeout);
+    } on Object catch (error, stackTrace) {
+      logFailure(
+        'Asking for a sent feedback report failed.',
+        _logName,
+        error,
+        stackTrace,
+      );
+      return null;
+    }
+  }
+
+  /// Deletes the files in [folder] that [stored] does not name: those of
   /// tries that failed. While the server cannot be asked they stay, since the
   /// report may have arrived; the next try or the end of the account removes
   /// them.
   Future<void> _deleteUnsentPictures(
-    DocumentReference<Map<String, dynamic>> report,
+    DocumentSnapshot<Map<String, dynamic>>? stored,
     Reference folder,
   ) async {
+    if (stored == null) return;
     try {
-      final stored = await report
-          .get(const GetOptions(source: Source.server))
-          .timeout(_serverTimeout);
       final kept = (stored.data()?['pictures'] as List?) ?? const [];
       final files = await folder.listAll().timeout(_serverTimeout);
       for (final file in files.items) {

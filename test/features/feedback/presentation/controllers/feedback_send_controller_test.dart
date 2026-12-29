@@ -1,5 +1,8 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image/image.dart' as img;
 import 'package:yamt/features/feedback/data/feedback_repository.dart';
 import 'package:yamt/features/feedback/domain/feedback_report.dart';
 import 'package:yamt/features/feedback/presentation/controllers/feedback_send_controller.dart';
@@ -51,5 +54,68 @@ void main() {
       isA<AsyncLoading<void>>(),
       isA<AsyncData<void>>(),
     ]);
+  });
+
+  group('K16: the first try arrived, but nobody could tell', () {
+    late FailingFirestore firestore;
+    late FakeFirebaseStorage storage;
+    late FeedbackSendController controller;
+    final open = img.encodePng(img.Image(width: 30, height: 40));
+    final blackedOut = img.encodePng(img.Image(width: 10, height: 10));
+
+    Future<bool> send(String text, Uint8List picture) =>
+        controller.send(text: text, pictures: [picture], context: _context);
+
+    Future<Map<String, int>> stored() async => {
+      for (final doc in (await firestore.collection('feedback').get()).docs)
+        doc.data()['text'] as String: (doc.data()['pictures'] as List).length,
+    };
+
+    setUp(() async {
+      firestore = FailingFirestore();
+      storage = FakeFirebaseStorage();
+      final container = ProviderContainer(
+        overrides: [
+          feedbackRepositoryProvider.overrideWithValue(
+            FeedbackRepository(
+              firestore: firestore,
+              storage: storage,
+              uid: 'ada',
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      container.listen(feedbackSendControllerProvider, (_, _) {});
+      controller = container.read(feedbackSendControllerProvider.notifier);
+      firestore.afterCommit = () {
+        firestore.failure = unavailable();
+        throw unavailable();
+      };
+      expect(await send('alt', open), isFalse);
+      firestore.failure = null;
+    });
+
+    test('the same again stays one report', () async {
+      expect(await send('alt', open), isTrue);
+      expect(await stored(), {'alt': 1});
+      expect(storage.files, hasLength(1));
+    });
+
+    test('a new text and picture go as their own report', () async {
+      expect(await send('neu', blackedOut), isTrue);
+      expect(await stored(), {'alt': 1, 'neu': 1});
+      expect(storage.files, hasLength(2));
+      final sizes = [
+        for (final bytes in storage.contents.values)
+          img.decodeJpg(bytes)!.width,
+      ];
+      expect(sizes, unorderedEquals([30, 10]));
+    });
+
+    test('only a blacked out picture is a change too', () async {
+      expect(await send('alt', blackedOut), isTrue);
+      expect((await firestore.collection('feedback').get()).docs, hasLength(2));
+    });
   });
 }
