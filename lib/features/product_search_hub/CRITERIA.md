@@ -1960,7 +1960,7 @@ pack's, else it is saved as a new product (K51). In the Vorrat way in the plus s
 pack that lacks kcal, fat, carbs or protein does not count (S42): the hit is
 saved as a new product and the Vorrat stays unchanged.
 After "Ins Tagebuch" with a collection, no question follows: neither "Rest
-in den Vorrat?" nor "Vorrat ist bald leer, auf Einkaufsliste setzen?" (S25).
+in den Vorrat?" nor "Auf die Einkaufsliste setzen?" (S25).
 A single food opened by a tap on its row while nothing is collected, and
 entered on its page, still gets them as today (inventory K1–K5, K48). A row
 tap while collecting only joins the collection (K29), so no question comes

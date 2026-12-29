@@ -38,7 +38,7 @@ import 'data_harness.dart';
 // place of "Vorschläge"). K90 is tested with the rows "Im Laden" (K107).
 //
 // Every test drives the real pages: the Vorrat item page (its action and the
-// question "Vorrat ist bald leer, auf Einkaufsliste setzen?", from the
+// question "Auf die Einkaufsliste setzen?", from the
 // inventory acceptance harness) and InventoryShoppingListPage (the list page
 // with the tray, fed from the Vorrat and the plans). Only the repositories
 // are faked, with real asynchronous streams. "The image" is any image widget

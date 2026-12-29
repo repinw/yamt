@@ -737,8 +737,10 @@ and feature description docs. This is product-facing; architecture rules stay in
   and cooked meals that open plans or running cook runs take from),
   Mahlzeiten, Fast leer (under a quarter left). The chip starts at Alle on every visit.
 - An eat that takes from the Vorrat and leaves the food at or below the
-  "Fast leer" mark asks "Vorrat ist bald leer, auf Einkaufsliste setzen?"
-  with "Auf die Liste" and "Nicht jetzt". It asks once until the food is
+  "Fast leer" mark asks "Auf die Einkaufsliste setzen?" with "Auf die Liste"
+  and "Nicht jetzt". The question shows picture and name of the food, and
+  "Vorrat ist bald leer" or, when nothing is left, "Vorrat ist leer"; after a
+  meal it shows every food that runs low. It asks once until the food is
   restocked, and not when the food is on the shopping list already.
 - Each row shows a framed picture (photo, ingredient photos of a
   meal, or its drawn icon, else the first letter), the name, the amount left and the full amount,

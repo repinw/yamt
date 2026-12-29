@@ -294,8 +294,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventoryRestToStockYes => 'To stock';
 
   @override
-  String get inventoryLowStockQuestion =>
-      'Stock is running low. Put it on the shopping list?';
+  String get inventoryLowStockQuestion => 'Put it on the shopping list?';
+
+  @override
+  String get inventoryLowStockRunningLow => 'Stock is running low';
+
+  @override
+  String get inventoryLowStockEmpty => 'Out of stock';
 
   @override
   String get inventoryLowStockAddAction => 'Add to list';

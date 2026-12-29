@@ -138,9 +138,17 @@
   "productSearchHubStoredInVorrat": "{name} is in stock",
   "inventoryRestToStockNo": "No",
   "inventoryRestToStockYes": "To stock",
-  "inventoryLowStockQuestion": "Stock is running low. Put it on the shopping list?",
+  "inventoryLowStockQuestion": "Put it on the shopping list?",
   "@inventoryLowStockQuestion": {
-    "description": "Question dialog shown when a stock item runs low."
+    "description": "Question of the dialog shown when stock items run low, below the picture and name of each."
+  },
+  "inventoryLowStockRunningLow": "Stock is running low",
+  "@inventoryLowStockRunningLow": {
+    "description": "Line under the name of a food in the low-stock dialog, of which a little is left."
+  },
+  "inventoryLowStockEmpty": "Out of stock",
+  "@inventoryLowStockEmpty": {
+    "description": "Line under the name of a food in the low-stock dialog, of which nothing is left."
   },
   "inventoryLowStockAddAction": "Add to list",
   "@inventoryLowStockAddAction": {

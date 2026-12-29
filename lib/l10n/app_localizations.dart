@@ -584,11 +584,23 @@ abstract class AppLocalizations {
   /// **'To stock'**
   String get inventoryRestToStockYes;
 
-  /// Question dialog shown when a stock item runs low.
+  /// Question of the dialog shown when stock items run low, below the picture and name of each.
   ///
   /// In en, this message translates to:
-  /// **'Stock is running low. Put it on the shopping list?'**
+  /// **'Put it on the shopping list?'**
   String get inventoryLowStockQuestion;
+
+  /// Line under the name of a food in the low-stock dialog, of which a little is left.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock is running low'**
+  String get inventoryLowStockRunningLow;
+
+  /// Line under the name of a food in the low-stock dialog, of which nothing is left.
+  ///
+  /// In en, this message translates to:
+  /// **'Out of stock'**
+  String get inventoryLowStockEmpty;
 
   /// Confirm button of the low-stock dialog that adds the item to the shopping list.
   ///

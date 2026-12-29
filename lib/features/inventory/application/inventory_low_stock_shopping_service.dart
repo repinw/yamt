@@ -32,14 +32,15 @@ class InventoryLowStockShoppingService {
   final ShoppingListNamesService _shopping;
   final DateTime Function() _now;
 
-  /// Whether to ask about the food of [eaten], from which an eat has just
-  /// taken [amount]: when that eat took it from above the mark of "Fast leer"
+  /// How little is left of the food of [eaten], from which an eat has just
+  /// taken [amount], when that is worth asking about, else null. It is when
+  /// that eat took it from above the mark of "Fast leer"
   /// to at or below it, so that the question comes once until the food is
   /// restocked, and when the food is not on the shopping list already.
   /// [eaten] is the item the eat was started on. A meal that took from more
   /// packs of the food lists them with their amounts in [alsoEaten]; all of
   /// them count as eaten from before the meal.
-  Future<bool> shouldAsk(
+  Future<InventoryShortage?> shortageToAsk(
     InventoryItem eaten,
     int amount, {
     List<(InventoryItem, int)> alsoEaten = const [],
@@ -61,13 +62,12 @@ class InventoryLowStockShoppingService {
       for (final MapEntry(:key, value: (item, _)) in taken.entries)
         if (!after.any((stored) => stored.id == key)) item,
     ];
-    if ((stored ?? eaten).neverStocked) return false;
+    if ((stored ?? eaten).neverStocked) return null;
     final now = _now();
-    if (isInventoryFoodLow(before, eaten, now) ||
-        !isInventoryFoodLow(after, eaten, now)) {
-      return false;
-    }
-    return !await _shopping.isListed(eaten.name);
+    if (isInventoryFoodLow(before, eaten, now)) return null;
+    final shortage = inventoryShortage(after, eaten, now);
+    if (shortage == null || await _shopping.isListed(eaten.name)) return null;
+    return shortage;
   }
 
   /// Puts one of the food of [item] on the shopping list, by the name of the

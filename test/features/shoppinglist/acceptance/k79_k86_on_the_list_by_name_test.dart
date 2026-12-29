@@ -430,8 +430,9 @@ void main() {
       addTearDown(container.dispose);
       // 325 g before, 200 g eaten, 125 g left: running low now.
       return await container
-          .read(inventoryLowStockShoppingServiceProvider)
-          .shouldAsk(pack('a', 325, 'Weihenstephan'), 200);
+              .read(inventoryLowStockShoppingServiceProvider)
+              .shortageToAsk(pack('a', 325, 'Weihenstephan'), 200) !=
+          null;
     }
 
     test('K84: Milch without brand on the list: no question', () async {

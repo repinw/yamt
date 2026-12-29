@@ -299,8 +299,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get inventoryRestToStockYes => 'In den Vorrat';
 
   @override
-  String get inventoryLowStockQuestion =>
-      'Vorrat ist bald leer, auf Einkaufsliste setzen?';
+  String get inventoryLowStockQuestion => 'Auf die Einkaufsliste setzen?';
+
+  @override
+  String get inventoryLowStockRunningLow => 'Vorrat ist bald leer';
+
+  @override
+  String get inventoryLowStockEmpty => 'Vorrat ist leer';
 
   @override
   String get inventoryLowStockAddAction => 'Auf die Liste';

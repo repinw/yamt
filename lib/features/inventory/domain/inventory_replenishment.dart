@@ -65,13 +65,35 @@ bool isInventoryFoodLow(
   List<InventoryItem> items,
   InventoryItem item,
   DateTime now,
+) => inventoryShortage(items, item, now) != null;
+
+/// How little of a food is left.
+enum InventoryShortage {
+  /// At most a quarter of one pack.
+  runningLow,
+
+  /// Nothing of any pack.
+  empty,
+}
+
+/// How little of the food of [item] is left in [items], or null while it is
+/// not low ([isInventoryFoodLow]).
+InventoryShortage? inventoryShortage(
+  List<InventoryItem> items,
+  InventoryItem item,
+  DateTime now,
 ) {
-  if (item.neverStocked) return false;
+  if (item.neverStocked) return null;
   final group = _groupProducts(
     items,
     now,
   ).where((group) => _matchesGroup(group, item)).firstOrNull;
-  return group == null || _summarize(group, now).isLowStock;
+  if (group == null) return InventoryShortage.empty;
+  final facts = _summarize(group, now);
+  if (!facts.isLowStock) return null;
+  return facts.isOutOfStock
+      ? InventoryShortage.empty
+      : InventoryShortage.runningLow;
 }
 
 List<List<InventoryItem>> _groupProducts(

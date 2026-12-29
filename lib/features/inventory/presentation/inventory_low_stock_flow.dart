@@ -25,7 +25,7 @@ abstract final class InventoryLowStockFlow {
 
   /// After a saved eat that took an amount from each food of [eaten]: one
   /// question for all of them. It comes when any of them is worth asking
-  /// about ([InventoryItemEatController.shouldAskLowStock] decides, also for a
+  /// about ([InventoryItemEatController.shortageToAsk] decides, also for a
   /// food that never was stock), and on yes puts each food that is, by
   /// itself, worth asking about on the shopping list.
   static Future<void> askAll(
@@ -37,15 +37,16 @@ abstract final class InventoryLowStockFlow {
     final navigator = Navigator.of(context, rootNavigator: true);
     final messenger = ScaffoldMessenger.of(context);
     final failure = AppLocalizations.of(context)!.shoppingListAddFailedError;
-    final asking = <InventoryItem>[];
+    final asking = <InventoryLowStockFood>[];
     try {
       for (final (item, amount) in eaten) {
-        final asks = await container
+        final shortage = await container
             .read(inventoryItemEatControllerProvider.notifier)
-            .shouldAskLowStock(item, amount, alsoEaten: eaten);
+            .shortageToAsk(item, amount, alsoEaten: eaten);
         // One entry for the food, however many of its packs the meal used.
-        if (asks && !asking.any((other) => isSameInventoryFood(other, item))) {
-          asking.add(item);
+        if (shortage != null &&
+            !asking.any((other) => isSameInventoryFood(other.item, item))) {
+          asking.add((item: item, shortage: shortage));
         }
       }
     } on Object catch (error, stackTrace) {
@@ -59,9 +60,9 @@ abstract final class InventoryLowStockFlow {
       return;
     }
     if (asking.isEmpty || !navigator.mounted) return;
-    if (!await showInventoryLowStockDialog(navigator.context)) return;
+    if (!await showInventoryLowStockDialog(navigator.context, asking)) return;
     try {
-      for (final item in asking) {
+      for (final (:item, shortage: _) in asking) {
         // Read again: the controller may be gone while the question was open.
         await container
             .read(inventoryItemEatControllerProvider.notifier)

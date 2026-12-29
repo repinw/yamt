@@ -48,7 +48,10 @@ abstract final class AppSizes {
   /// Edge length of the round picture in a snack bar.
   static const double snackBarPicture = 44;
 
-  /// Stroke width of the ring around that picture.
+  /// Edge length of a food's picture in the question about a low stock.
+  static const double lowStockPicture = 56;
+
+  /// Stroke width of the ring around the picture in a snack bar.
   static const double snackBarRing = 2;
 
   /// Corner radius of a snack bar.

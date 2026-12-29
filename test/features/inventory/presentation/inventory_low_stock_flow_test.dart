@@ -168,10 +168,7 @@ void main() {
     vorrat.answer.complete();
     await tester.pumpAndSettle();
 
-    expect(
-      find.text('Vorrat ist bald leer, auf Einkaufsliste setzen?'),
-      findsOneWidget,
-    );
+    expect(find.text('Auf die Einkaufsliste setzen?'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

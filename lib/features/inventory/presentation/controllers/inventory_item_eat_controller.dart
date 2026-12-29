@@ -16,6 +16,7 @@ import 'package:yamt/features/inventory/domain/inventory_eat_outcome.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_stock_changes.dart';
+import 'package:yamt/features/inventory/domain/inventory_replenishment.dart';
 
 part 'inventory_item_eat_controller.g.dart';
 
@@ -124,16 +125,17 @@ class InventoryItemEatController extends _$InventoryItemEatController {
         service.save(foods: foods, loggedAt: loggedAt, mealType: mealType),
   );
 
-  /// Whether to ask about putting the food of [item], from which an eat has
-  /// just taken [amount], on the shopping list
+  /// How little is left of the food of [item], from which an eat has just
+  /// taken [amount], when to ask about putting it on the shopping list, else
+  /// null
   /// ([InventoryLowStockShoppingService]).
-  Future<bool> shouldAskLowStock(
+  Future<InventoryShortage?> shortageToAsk(
     InventoryItem item,
     int amount, {
     List<(InventoryItem, int)> alsoEaten = const [],
   }) => ref.whileAlive(
     inventoryLowStockShoppingServiceProvider,
-    (service) => service.shouldAsk(item, amount, alsoEaten: alsoEaten),
+    (service) => service.shortageToAsk(item, amount, alsoEaten: alsoEaten),
   );
 
   /// Puts the food of [item] on the shopping list.
