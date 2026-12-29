@@ -4780,3 +4780,53 @@ Given: the Vorrat shows my foods and meals.
 | my account could not be loaded at first, then it can      | shows my foods                               |
 Must not: the list gives way to the loading view while nothing changed.
 Must not: foods of another account or household shown as loaded.
+
+## Reading a recipe link (2026-12-29)
+
+### K171 – A unit counts only where the amount stands
+Source: phone test on 2026-12-29 (master 42e7360c9): the recipe link turned
+"3 große Ei(er), Größe L" into "3 L große Ei(er), Größe", which the app reads
+as 3 litres. How far a unit may stand from its amount: proposal 2026-12-29,
+user may object.
+When: I read a recipe link. Then: the ingredient line in the app is:
+
+| Line on the web page                | Line in the app                     | Read as              |
+| ----------------------------------- | ----------------------------------- | -------------------- |
+| 3 große Ei(er), Größe L             | 3 große Ei(er), Größe L             | 3 pieces, not 3 l    |
+| 3 Eier, L                           | 3 Eier, L                           | 3 pieces             |
+| 3 Eier L                            | 3 Eier L                            | 3 pieces             |
+| 500 g Mehl                          | 500 g Mehl                          | 500 g                |
+| 100g Zucker                         | 100 g Zucker                        | 100 g                |
+| ½ TL Salz                           | 0,5 TL Salz                         | 1 TL, rounded up     |
+| 1/2 TL Salz                         | 0,5 TL Salz                         | 1 TL, rounded up     |
+| 1½ TL Salz                          | 1,5 TL Salz                         | 2 TL, rounded up     |
+| 1 ½ TL Salz                         | 1,5 TL Salz                         | 2 TL, rounded up     |
+| 1 1/2 TL Salz                       | 1,5 TL Salz                         | 2 TL, rounded up     |
+| 1/2 l Milch                         | 0,5 l Milch                         | 500 ml               |
+| 250/300 g Mehl                      | 250 g Mehl                          | 250 g                |
+| 250 g Mehl Type 405                 | 250 g Mehl Type 405                 | 250 g                |
+| Mehl Type 405                       | Mehl Type 405                       | no amount            |
+| 1 L Milch                           | 1 L Milch                           | 1000 ml              |
+| Prise Salz                          | Prise Salz                          | no amount            |
+| Eine Prise Salz                     | Eine Prise Salz                     | no amount            |
+| 1 gehäufter EL Zucker               | 1 EL gehäufter Zucker               | 1 EL                 |
+| 2 - 3 EL Öl                         | 2 EL - 3 Öl                         | 2 EL                 |
+| 100 - 150 g Mehl                    | 100 g - 150 Mehl                    | 100 g                |
+| 200 bis 300 ml Sahne                | 200 ml bis 300 Sahne                | 200 ml               |
+| 30 g 2 EL Butter                    | 30 g 2 EL Butter                    | 30 g                 |
+| 800 g 2 Dosen Tomaten               | 800 g 2 Dosen Tomaten               | 800 g                |
+| 1 Dose (400 g) Tomaten              | 1 Dose (400 g) Tomaten              | 400 g                |
+| 1 (400 g) Dose Tomaten              | 1 Dose (400 g) Tomaten              | 400 g                |
+| 1 Zwiebel in Scheiben schneiden     | 1 Zwiebel in Scheiben schneiden     | 1 piece              |
+| 1 Becher Sahne (200 ml )            | 1 Becher Sahne (200 ml )            | 200 ml               |
+| Mehl 500 g                          | Mehl 500 g                          | 500 g                |
+
+The rule behind it: the unit stands right after the amount, or behind one word
+or a bracket when a food follows it. The end of a range ("- 150", "bis 300")
+belongs to the amount; such a line stays as it was before this criterion. With
+two amounts ("30 g 2 EL Butter") the first one keeps its unit. In every other
+line the words keep their order. A fraction at the start of the line is part of
+the amount ("1½" and "1 1/2" are 1,5); proposal 2026-12-29, user may object.
+Must not: a letter or word further back in the line becomes the unit.
+Not covered: "2 Eier L zimmerwarm", where the size stands like a unit.
+Recipes that are already saved stay as they are.
