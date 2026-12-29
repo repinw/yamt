@@ -31,6 +31,7 @@ const KEYS = 'keys';
 const KEY_RESTORES = 'key_restores';
 const HOUSEHOLD_INVITES = 'household_invites';
 const USERS = 'users';
+const FEEDBACK = 'feedback';
 
 /**
  * Removes all data of a deleted account.
@@ -61,6 +62,13 @@ export async function deleteUserData(
   for (const householdId of await findHouseholdIds(db, uid)) {
     await exitHousehold(db, files, householdId, uid, summary, warn);
   }
+
+  const feedback = await db.collection(FEEDBACK).where('uid', '==', uid).get();
+  summary.firestoreDeletes += await deleteDocsCounted(
+    db,
+    feedback.docs.map((doc) => doc.ref),
+  );
+  summary.storageFilesDeleted += await files.deletePrefix(`${FEEDBACK}/${uid}/`);
 
   summary.firestoreDeletes += await recursiveDeleteCounted(db, db.collection(USERS).doc(uid));
   summary.storageFilesDeleted += await files.deletePrefix(`${USERS}/${uid}/`);

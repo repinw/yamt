@@ -143,6 +143,23 @@ describe('deleteUserData (Firestore emulator)', () => {
     assert.deepEqual(await ids('households/shared/members'), ['v', 'w']);
   });
 
+  it('deletes the feedback of the user with its pictures and keeps that of others', async () => {
+    await set('users/u');
+    await set('feedback/f1', { uid: 'u', text: 'x' });
+    await set('feedback/f2', { uid: 'u', text: 'y' });
+    await set('feedback/f3', { uid: 'v', text: 'z' });
+    const files = new FakeFileStore([
+      'feedback/u/f1/a.jpg',
+      'feedback/u/unsent/b.jpg',
+      'feedback/v/f3/c.jpg',
+    ]);
+
+    await deleteUserData(db, files, 'u');
+
+    assert.deepEqual(await ids('feedback'), ['f3']);
+    assert.deepEqual([...files.paths], ['feedback/v/f3/c.jpg']);
+  });
+
   it('finishes a sole household that an earlier run left half deleted', async () => {
     // Household doc and keys already gone, member document and some data left.
     await set('households/h/members/u', { uid: 'u', role: 'admin', joined_at: joined(1) });

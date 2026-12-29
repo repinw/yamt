@@ -1285,6 +1285,73 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Meldungen: what users send us from the app (#502). Plaintext on purpose,
+    // so the developer can read it. The user sends one once and reads the own
+    // ones; state and answer come only from the admin web app, whose account
+    // carries the claim `admin`.
+    function isAdmin() {
+      return isSignedIn() && request.auth.token.get('admin', false) == true;
+    }
+
+    function isFeedbackPicture(name) {
+      return name is string && name.matches('[A-Za-z0-9_-]{1,64}[.]jpg');
+    }
+
+    function areFeedbackPictures(names) {
+      return names is list
+        && names.size() <= 3
+        && (names.size() < 1 || isFeedbackPicture(names[0]))
+        && (names.size() < 2 || isFeedbackPicture(names[1]))
+        && (names.size() < 3 || isFeedbackPicture(names[2]));
+    }
+
+    function isNewFeedback(data) {
+      return data.keys().hasOnly([
+          'uid', 'text', 'pictures', 'app_version', 'platform', 'page',
+          'language', 'created_at', 'status'
+        ])
+        && data.uid == request.auth.uid
+        && data.text is string
+        && data.text.trim().size() > 0
+        && data.text.size() <= 2000
+        && areFeedbackPictures(data.pictures)
+        && data.app_version is string
+        && data.app_version.size() <= 32
+        && data.platform is string
+        && data.platform.size() <= 16
+        && data.page is string
+        && data.page.size() <= 200
+        && data.language is string
+        && data.language.size() <= 16
+        && data.created_at == request.time
+        && data.status == 'new';
+    }
+
+    function isFeedbackReply(next, current) {
+      return next.diff(current).affectedKeys()
+          .hasOnly(['status', 'answer', 'fixed_version', 'news_at'])
+        && next.status in ['new', 'read', 'fixed']
+        && next.get('answer', '') is string
+        && next.get('answer', '').size() <= 2000
+        && next.get('fixed_version', '') is string
+        && next.get('fixed_version', '').size() <= 32
+        && (next.status != 'fixed' || next.get('fixed_version', '').size() > 0)
+        && next.get('news_at', request.time) is timestamp;
+    }
+
+    match /feedback/{reportId} {
+      // A missing one is readable, so the app can check in a transaction
+      // whether an earlier try got through.
+      allow get: if isSignedIn()
+        && (resource == null || resource.data.uid == request.auth.uid || isAdmin());
+      allow list: if isAdmin()
+        || (isSignedIn() && resource.data.uid == request.auth.uid);
+      allow create: if isSignedIn() && isNewFeedback(request.resource.data);
+      allow update: if isAdmin()
+        && isFeedbackReply(request.resource.data, resource.data);
+      allow delete: if false;
+    }
+
     // No generic rule: a path without its own match above is closed. A
     // generic owner-field rule used to open every other path, also the
     // collections of other users and config/ (#512).
