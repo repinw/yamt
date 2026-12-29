@@ -3098,16 +3098,24 @@ Source: the orchestrator's finding in the re-test of the search, 2026-12-24
 (#1062: the "g" sits higher than the "250").
 Applies to: the field "Menge" of "Neue Portion" (K108), at text size 1.0
 and 2.0.
-The unit ("g", "ml") stands on the same baseline as the number and stays at
-the right end of the field, also without focus and while "Menge" is empty.
-"Menge" stays as high as "Name".
+The unit ("g", "ml") stands on the same baseline as the number, directly
+behind it after one space, also without focus and while "Menge" is empty
+(theme F11, changed 2026-12-27: before, the unit stood at the right end of
+the field). "Menge" stays as high as "Name".
+Must not: the unit at the right end of the field, far from the number.
 
 ### K121 (Look): The unit of the inedible share stands on the line of the number
 Source: the orchestrator's finding in the re-test of the search, 2026-12-24
 (#1062, the same check as K120 on the other units of the eat page).
 Applies to: the field of "Nicht essbaren Anteil abziehen" (K118), at text
 size 1.0 and 2.0.
-Its label, the number and the unit stand on the same baseline.
+The number and the unit stand on the same baseline.
+Changed 2026-12-27 (theme F1, F3, F11; before: "Its label, the number and
+the unit stand on the same baseline"): the field is a filled field as theme
+F1 to F3 (filled, corners 12, a line all round per state); its label stands
+small at the top inside the field, also while the field is empty (theme F3);
+the unit stands directly behind the number after one space, and while the
+field is empty directly behind the hint ("– g", theme F11).
 
 ### K122 – The page shows its start amount at once and does not jump
 Source: phone test #1062 2026-12-24, findings 1 and 6 ("Apfel" opened with
@@ -4009,9 +4017,15 @@ it). (Changed 2026-12-25, finding 10: with a valid weight the dock grows by
 these lines, shot l2-79; retired: "it may change only when the error line
 comes or goes".) When it changes, the page keeps the kcal and the macros
 in sight (K151).
-And: while the error line shows, it takes the place of the reminder above
-the field ("Seit dem letzten Wiegen kann Wasser verdunstet sein. …"), so
-the dock does not grow by it (orchestrator, render of 2026-12-24; proposal).
+And: the error line "Nicht schwerer als der leere Topf" stands under the
+field, in the app's error colour (theme F1, F3). The reminder above the
+field ("Seit dem letzten Wiegen kann Wasser verdunstet sein. …") stays where
+it is, also while the error line shows. When the error line shows is
+unchanged (the table and rule above). (Changed 2026-12-28, User 2026-12-28
+"Ja passt" to the pictures of the example fields; before: the error line
+took the place of the reminder above the field, in the colour of "fast
+leer", so the dock did not grow by it, orchestrator, render of 2026-12-24.)
+Must not: the error line above the field or in the place of the reminder.
 (Changed 2026-12-25: the head scrolls with the page now, K128; that the
 words "Fett", "Kohlenhydrate" and "Eiweiß" stay readable with the keyboard
 open is K150 and K151. Retired: "and the head stays whole".)
@@ -4361,8 +4375,9 @@ And: a food kept in ml shows "ml" in place of "g".
 Look: the field is filled, corners 12, a fine line, a green line with focus,
 a red line with an error, in the colours of K119; its fill stands out from
 the background behind it with the contrast limits of K119, in light and
-dark mode. The unit stands on the baseline of the number at the right end
-of the field, as K120.
+dark mode. The unit stands on the baseline of the number, directly behind
+it after one space, as K120 and theme F11 (changed 2026-12-27: before, at
+the right end of the field).
 And at text size 2.0 on a 360 × 640 screen: nothing is cut and nothing
 overflows; the number and the unit stay whole and readable; the open field
 stands above the keyboard, not behind it.

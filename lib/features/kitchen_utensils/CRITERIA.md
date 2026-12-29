@@ -400,7 +400,9 @@ Then: a sheet opens with the title "Utensil hinzufügen" and a close button
 (X) on the right of the title. Under the title, on the left, a square place
 for the photo, 134 dp on each side with round corners, showing the drawn
 pot (U21); on its right, one above the other, the fields "Name" and
-"Gewicht, leer", the weight field with "g" at its end. Under both, two grey
+"Gewicht, leer", the weight field with "g" directly behind the number after
+one space ("820 g"), also while empty (theme F11, changed 2026-12-27: before,
+"g" stood at the end of the field). Under both, two grey
 buttons of equal width side by side: "Foto machen" with a camera icon and
 "Galerie" with a picture icon. Under them, the green button "Hinzufügen".
 And: tapping "Foto machen" opens the camera; "Galerie" opens the gallery.
@@ -575,14 +577,20 @@ hell auf hell ohne rahmen sieht man sie kaum"; the user's choice of variant 1
 "Hinzufügen" on the page).
 Given: the sheet "Utensil hinzufügen" or "Utensil bearbeiten", in the light
 and in the dark design.
-Then: "Name" and "Gewicht, leer" are fields filled with the tile colour, with
-a corner radius of 12, 60 high, the label in 12 at the top inside, the value
-in 16 medium, and a frame all around:
-| State   | Frame                             | Label and text below                                                          |
-| ------- | --------------------------------- | ----------------------------------------------------------------------------- |
-| at rest | 1 px in the line colour           | grey label                                                                    |
-| focused | 2 px in the accent's text colour  | label in the same colour                                                      |
-| error   | 2 px in the colour of "fast leer" | label in the same colour; the error text under the field, 12 semi-bold, in it |
+Then: "Name" and "Gewicht, leer" are fields with a corner radius of 12, 60
+high, the label in 12 at the top inside, the value in 16 medium, and a frame
+all around. Fill, frame colours and label colours follow theme F1 to F3:
+| State   | Frame                                                                  | Label and text below                                                   |
+| ------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| at rest | 1 px in the line colour ("rule")                                       | label in "ink" (light) or "muted" (dark), theme F3                     |
+| focused | 2 px in green: "accentText" in light, "accent" in dark (theme F1)       | the label keeps its rest colour                                        |
+| error   | the app's error colour, 1 px without focus, 2 px with focus (theme F1) | the label keeps its rest colour; the error text under the field, 12 semi-bold, in the error colour |
+And: the fill is "track" in light and "tile" in dark (theme F2).
+Changed 2026-12-27 (theme F1 to F3): before, the fill was the tile colour in
+both designs, the label was grey at rest and took the frame's colour with
+focus and error, the focus frame was in the accent's text colour, and the error
+frame and text were in the colour of "fast leer". Height 60 and the text
+sizes stay.
 And: the field has the same size in every state.
 And: the cursor of both fields is in the accent's text colour.
 And: the empty photo square has the same 1 px frame, and so has the square
