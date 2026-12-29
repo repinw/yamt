@@ -4830,3 +4830,14 @@ the amount ("1½" and "1 1/2" are 1,5); proposal 2026-12-29, user may object.
 Must not: a letter or word further back in the line becomes the unit.
 Not covered: "2 Eier L zimmerwarm", where the size stands like a unit.
 Recipes that are already saved stay as they are.
+
+### K173 – The picture stays in its place when a food opens
+Source: User 2026-12-29 (phone test of #1055: "die animationen sind wonky mit
+dem fliegenenden bild"; "ja" to: it no longer flies, the page only fades in).
+It replaces "The picture of a food or meal flies from its row into the page".
+When: I open a food or a meal from the Vorrat, or go back to the list.
+Then: the picture in the row stays where it is, with its kcal bar, and the one
+on the page stands in its place from the first frame on; the page only fades,
+and no picture moves over the screen. On the page the bar shows once there is
+an amount, as before.
+Must not: an empty box in the row while the page opens or closes.

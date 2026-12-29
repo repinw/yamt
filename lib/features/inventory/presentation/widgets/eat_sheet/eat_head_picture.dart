@@ -32,8 +32,7 @@ class EatHeadPicture extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    var picture = _picture(context);
-    if (head.heroTag case final tag?) picture = Hero(tag: tag, child: picture);
+    final picture = _picture(context);
     final piece = AppKcalPicture(
       picture: KeyedSubtree(key: const Key('eat_head_image'), child: picture),
       width: AppFoodLabel.headPicture,

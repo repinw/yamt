@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/router/fade_page_route.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_controller.dart';
@@ -23,8 +24,7 @@ Future<void> openDiaryPlanFlow(
   final today = ref.read(diaryCalendarControllerProvider).today;
   final action = await Navigator.of(context, rootNavigator: true)
       .push<DiaryPlanDetailsAction>(
-        MaterialPageRoute(
-          fullscreenDialog: true,
+        FadePageRoute(
           builder: (_) => DiaryPlanDetailsPage(
             plan: plan,
             canAccept: canAccept,

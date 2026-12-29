@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/router/fade_page_route.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_receipt_manual_product_models.dart';
@@ -152,10 +153,7 @@ Future<_EatWithEditResult> _eatWithEdit({
     show: (current) => pushEatPage(
       context,
       current.item,
-      MaterialPageRoute<_EatStep>(
-        fullscreenDialog: true,
-        builder: (_) => page(current.item),
-      ),
+      FadePageRoute<_EatStep>(builder: (_) => page(current.item)),
     ),
     isEdit: (step) => step is _EatEdit,
   );

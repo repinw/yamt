@@ -21,19 +21,8 @@ abstract final class AppSheetTokens {
   /// product search takes, also while it is nearly empty.
   static const double searchSheetHeightFactor = 0.9;
 
-  /// Duration of the sheet entrance and the hero flight into it.
-  static const Duration heroSheetTransition = Duration(milliseconds: 380);
-
-  /// Duration of the sheet exit and the hero flight back.
-  static const Duration heroSheetReverseTransition = Duration(
-    milliseconds: 300,
-  );
-
   /// Duration of the sheet sliding back after a drag that did not close it.
   static const Duration dragSettle = Duration(milliseconds: 220);
-
-  /// Fraction of the sheet height it travels while it slides in.
-  static const double heroSheetEntranceOffset = 0.08;
 
   /// Drag distance, as a fraction of the sheet height, that closes the sheet.
   static const double dismissDragFraction = 0.25;

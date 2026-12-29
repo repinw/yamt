@@ -14,7 +14,6 @@ class EatSideHeader extends StatelessWidget {
     this.brand,
     this.caption,
     this.imageUrl,
-    this.heroTag,
     this.fallbackLetter,
     this.icon,
     this.canChangeIcon = false,
@@ -33,12 +32,8 @@ class EatSideHeader extends StatelessWidget {
   /// Image address.
   final String? imageUrl;
 
-  /// Hero tag of the image tile, so an image from the page below flies
-  /// into it. No hero without a tag.
-  final Object? heroTag;
-
   /// Letter shown without an image instead of the fallback icon; the Vorrat
-  /// rows show the same letter, so a hero flight does not switch it.
+  /// rows show the same letter.
   final String? fallbackLetter;
 
   /// Name of the drawn icon, shown in place of the letter; the Vorrat rows
@@ -59,7 +54,6 @@ class EatSideHeader extends StatelessWidget {
       fallbackLetter: fallbackLetter,
       icon: icon,
     );
-    if (heroTag case final tag?) picture = Hero(tag: tag, child: picture);
     if (canChangeIcon) {
       picture = AppItemIconButton(
         name: title,

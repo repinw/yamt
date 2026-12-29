@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/hero_tags.dart';
 import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
@@ -53,7 +52,6 @@ class InventoryItemUsedUpHubBody extends ConsumerWidget {
           title: item.name,
           brand: item.brand,
           imageUrl: item.imageUrl,
-          heroTag: HeroTags.stockItemImage(item.id),
           fallbackLetter: inventoryPictureLetter(item.name),
           icon: ref.watch(
             itemIconsProvider.select((known) => inventoryItemIcon(item, known)),
