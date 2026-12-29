@@ -129,14 +129,27 @@ void expectSheetLayout(
   expect(
     find.descendant(of: weightField(), matching: find.text('g')),
     findsOneWidget,
-    reason: 'the weight field has "g" at its end',
+    reason: 'the weight field has "g"',
+  );
+  // Theme F11 (U18, changed 2026-12-27): the "g" stands directly behind the
+  // number, not at the end of the field.
+  final unitRect = tester.getRect(
+    find.descendant(of: weightField(), matching: find.text('g')),
+  );
+  final numberRect = tester.getRect(
+    find.descendant(of: weightField(), matching: find.byType(EditableText)),
   );
   expect(
-    tester
-        .getRect(find.descendant(of: weightField(), matching: find.text('g')))
-        .right,
-    greaterThan(weight.center.dx),
-    reason: '"g" stands at the end of the field',
+    unitRect.left - numberRect.right,
+    inInclusiveRange(-4, 16),
+    reason:
+        '"g" stands directly behind the number (at most one space, 16 wide '
+        'without app fonts)',
+  );
+  expect(
+    weight.right - unitRect.right,
+    greaterThan(weight.width / 2),
+    reason: '"g" is not at the end of the field',
   );
 
   final fieldsBottom = [

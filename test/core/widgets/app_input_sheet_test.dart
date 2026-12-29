@@ -82,7 +82,14 @@ void main() {
         find.byKey(AppInputSheet.fieldKey),
       );
       expect(field.keyboardType, TextInputType.number);
-      expect(field.decoration?.suffixText, 'g');
+      expect(
+        find.descendant(
+          of: find.byKey(AppInputSheet.fieldKey),
+          matching: find.text('g'),
+        ),
+        findsOneWidget,
+        reason: 'the unit shows in the field (F11)',
+      );
     });
 
     testWidgets('the caller owns the controller: it fills the field and '

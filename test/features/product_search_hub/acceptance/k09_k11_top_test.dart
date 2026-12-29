@@ -37,7 +37,20 @@ void main() {
     final back = find.bySemanticsLabel('Zurück').first;
     final scan = find.bySemanticsLabel('Scannen').first;
     final field = tester.getRect(find.byKey(searchFieldKey));
-    expect(tester.getCenter(back).dx, lessThan(field.left + 8));
+    // The arrow stands inside the field at its left, before the hint, in place
+    // of the magnifier (F7).
+    expect(
+      find.descendant(
+        of: find.byKey(searchFieldKey),
+        matching: find.byIcon(Icons.search_rounded),
+      ),
+      findsNothing,
+    );
+    expect(tester.getCenter(back).dx, greaterThan(field.left));
+    expect(
+      tester.getCenter(back).dx,
+      lessThan(tester.getTopLeft(find.text('Essen suchen')).dx),
+    );
     expect(tester.getCenter(scan).dx, greaterThan(field.center.dx));
     expect(find.text('Essen suchen'), findsOneWidget);
   });

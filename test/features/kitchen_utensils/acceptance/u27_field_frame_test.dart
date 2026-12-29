@@ -127,6 +127,12 @@ void main() {
     ('dark', AppTheme.dark()),
   ]) {
     final colors = theme.extension<FoodLabelColors>()!;
+    final isDark = design == 'dark';
+    // Theme F1 to F3: the fill, the focus line and the label at rest.
+    final fill = isDark ? colors.tile : colors.track;
+    final focusLine = isDark ? colors.accent : colors.accentText;
+    final labelAtRest = isDark ? colors.muted : colors.ink;
+    final errorColor = theme.colorScheme.error;
 
     Future<void> open(WidgetTester tester) async {
       final setup = await createSetup(tester);
@@ -151,22 +157,23 @@ void main() {
           box,
           width: 1,
           frame: colors.rule,
-          fill: colors.tile,
+          fill: fill,
           of: '"$name"',
         );
         // A corner radius of 12: outside at 2|2, inside at 4|4.
         expect(
           shot.at(box.left + 2.5, box.top + 2.5),
-          isNot(_isColor(colors.tile)),
+          isNot(_isColor(fill)),
           reason: '"$name" has round corners',
         );
         expect(
           shot.at(box.left + 4.5, box.top + 4.5),
-          _isColor(colors.tile),
+          _isColor(fill),
           reason: '"$name" is not rounder than 12',
         );
         final label = _label(tester, field, name);
         expect(label.size, closeTo(12, 0.1), reason: 'the label in 12');
+        expect(label.color, _isColor(labelAtRest), reason: 'the label colour');
         expect(label.rect.top, greaterThan(box.top), reason: 'label inside');
         expect(label.rect.bottom, lessThan(box.center.dy), reason: 'at top');
         final value = tester
@@ -189,7 +196,7 @@ void main() {
     });
 
     testWidgets('U27, $design: the focused field has a 2 px frame and its '
-        'label in the accent text colour, at the same size', (tester) async {
+        'label keeps its rest colour, at the same size', (tester) async {
       await open(tester);
       final before = _box(tester, nameField());
 
@@ -212,18 +219,19 @@ void main() {
         await _shot(tester),
         before,
         width: 2,
-        frame: colors.accentText,
-        fill: colors.tile,
+        frame: focusLine,
+        fill: fill,
         of: 'the focused "Name"',
       );
       expect(
         _label(tester, nameField(), 'Name').color,
-        _isColor(colors.accentText),
+        _isColor(labelAtRest),
+        reason: 'the label keeps its rest colour',
       );
     });
 
-    testWidgets('U27, $design: a field with an error has a 2 px frame, label '
-        'and error text in the "low" colour, at the same size', (tester) async {
+    testWidgets('U27, $design: a field with an error has a 1 px frame, 2 px '
+        'with focus, in the error colour, at the same size', (tester) async {
       await open(tester);
       final before = _box(tester, weightField()).size;
 
@@ -240,14 +248,15 @@ void main() {
         _expectFrame(
           await _shot(tester),
           box,
-          width: 2,
-          frame: colors.low,
-          fill: colors.tile,
+          width: state == 'focused' ? 2 : 1,
+          frame: errorColor,
+          fill: fill,
           of: 'the wrong weight, $state',
         );
         expect(
           _label(tester, weightField(), 'Gewicht, leer').color,
-          _isColor(colors.low),
+          _isColor(labelAtRest),
+          reason: 'the label keeps its rest colour with an error',
         );
         final error = find.descendant(
           of: find.text(_weightError),
@@ -256,7 +265,7 @@ void main() {
         final style = tester.widget<RichText>(error).text.style!;
         expect(style.fontSize, 12);
         expect(style.fontWeight, FontWeight.w600);
-        expect(style.color, _isColor(colors.low));
+        expect(style.color, _isColor(errorColor));
         expect(tester.getRect(error).top, greaterThanOrEqualTo(box.bottom));
       }
     });

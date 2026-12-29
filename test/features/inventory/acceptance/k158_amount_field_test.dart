@@ -173,9 +173,7 @@ void main() {
     for (final scale in [1.0, 2.0]) {
       for (final page in bothPages()) {
         testWidgets('K158: ${page.label}: text size $scale: the unit stands on '
-            'the line of the number at the right end of the field', (
-          tester,
-        ) async {
+            'the line of the number, directly behind it', (tester) async {
           tester.platformDispatcher.textScaleFactorTestValue = scale;
           addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
           await page.pump(tester, theme: AppTheme.light());
@@ -195,8 +193,14 @@ void main() {
           );
           final box = tester.getRect(field);
           expect(
+            tester.getRect(unit).left - tester.getRect(number).right,
+            inInclusiveRange(0.5, 12 * scale),
+            reason: 'the unit stands directly behind the number (F11)',
+          );
+          expect(
             box.right - tester.getRect(unit).right,
-            inInclusiveRange(0, 20),
+            greaterThan(box.width / 2),
+            reason: 'not at the right end of the field',
           );
         });
       }

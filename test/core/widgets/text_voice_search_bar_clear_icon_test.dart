@@ -21,7 +21,7 @@ void main() {
         home: Scaffold(
           body: TextVoiceSearchBar(
             controller: controller,
-            label: 'Suche',
+            hintText: 'Suche',
             fieldKey: fieldKey,
             clearButtonKey: clearKey,
             voiceSearchService: FakeVoiceSearchService(),

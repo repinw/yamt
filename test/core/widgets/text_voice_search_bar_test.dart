@@ -72,7 +72,7 @@ Widget _buildTestApp({
   List<Widget> trailingActions = const <Widget>[],
   double? searchBarWidth,
   ValueChanged<String>? onChanged,
-  bool useCompactSurface = false,
+  bool isDescription = false,
 }) {
   return MaterialApp(
     localizationsDelegates: appLocalizationsDelegates,
@@ -84,14 +84,14 @@ Widget _buildTestApp({
           width: searchBarWidth,
           child: TextVoiceSearchBar(
             controller: textController,
-            label: 'Search',
+            hintText: 'Search',
             fieldKey: const Key('shared_search_field'),
             voiceButtonKey: const Key('shared_voice_button'),
             clearButtonKey: const Key('shared_clear_button'),
             voiceSearchService: voiceSearchService,
             voiceSearchController: voiceSearchController,
             trailingActions: trailingActions,
-            useCompactSurface: useCompactSurface,
+            isDescription: isDescription,
             onChanged: onChanged,
           ),
         ),
@@ -120,7 +120,7 @@ void main() {
     textController.dispose();
   });
 
-  testWidgets('search field grows downward for long search text', (
+  testWidgets('F7: a search field keeps typed text on one line', (
     tester,
   ) async {
     final textController = TextEditingController();
@@ -133,6 +133,41 @@ void main() {
         textController: textController,
         voiceSearchService: voiceSearchService,
         searchBarWidth: 260,
+      ),
+    );
+
+    final fieldFinder = find.byKey(const Key('shared_search_field'));
+
+    await tester.enterText(fieldFinder, 'Haferflocken');
+    await tester.pump();
+    final oneWordHeight = tester.getSize(fieldFinder).height;
+    final top = tester.getTopLeft(fieldFinder).dy;
+
+    await tester.enterText(
+      fieldFinder,
+      'organic whole grain oat milk with vanilla and extra calcium for '
+      'breakfast smoothies',
+    );
+    await tester.pump();
+
+    expect(tester.getTopLeft(fieldFinder).dy, top);
+    expect(tester.getSize(fieldFinder).height, oneWordHeight);
+    expect(tester.widget<TextField>(fieldFinder).maxLines, 1);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('F8: a description grows downward for long text', (tester) async {
+    final textController = TextEditingController();
+    final voiceSearchService = _FakeVoiceSearchService();
+
+    addTearDown(textController.dispose);
+
+    await tester.pumpWidget(
+      _buildTestApp(
+        textController: textController,
+        voiceSearchService: voiceSearchService,
+        searchBarWidth: 260,
+        isDescription: true,
       ),
     );
 
@@ -151,9 +186,7 @@ void main() {
     expect(tester.getSize(fieldFinder).height, greaterThan(initialHeight));
   });
 
-  testWidgets('search field keeps search keyboard action while wrapping', (
-    tester,
-  ) async {
+  testWidgets('search field keeps search keyboard action', (tester) async {
     final textController = TextEditingController();
     final voiceSearchService = _FakeVoiceSearchService();
 
@@ -172,11 +205,9 @@ void main() {
 
     expect(field.keyboardType, TextInputType.text);
     expect(field.textInputAction, TextInputAction.search);
-    expect(field.minLines, 1);
-    expect(field.maxLines, 3);
   });
 
-  testWidgets('search field height stops growing after three lines', (
+  testWidgets('F8: a description stops growing after three lines', (
     tester,
   ) async {
     final textController = TextEditingController();
@@ -189,6 +220,7 @@ void main() {
         textController: textController,
         voiceSearchService: voiceSearchService,
         searchBarWidth: 260,
+        isDescription: true,
       ),
     );
 
@@ -236,7 +268,7 @@ void main() {
     expect(changedValue, 'milk oats bananas');
   });
 
-  testWidgets('compact surface keeps voice button with clear action', (
+  testWidgets('F7: the x takes the place of the microphone while text stands', (
     tester,
   ) async {
     final textController = TextEditingController();
@@ -248,14 +280,13 @@ void main() {
       _buildTestApp(
         textController: textController,
         voiceSearchService: voiceSearchService,
-        useCompactSurface: true,
       ),
     );
 
     var field = tester.widget<TextField>(
       find.byKey(const Key('shared_search_field')),
     );
-    expect(field.decoration?.filled, isTrue);
+    expect(field.controller?.text, isEmpty);
     expect(find.byKey(const Key('shared_voice_button')), findsOneWidget);
     expect(find.byKey(const Key('shared_clear_button')), findsNothing);
 
@@ -266,7 +297,7 @@ void main() {
       find.byKey(const Key('shared_search_field')),
     );
     expect(field.controller?.text, 'oat');
-    expect(find.byKey(const Key('shared_voice_button')), findsOneWidget);
+    expect(find.byKey(const Key('shared_voice_button')), findsNothing);
     expect(find.byKey(const Key('shared_clear_button')), findsOneWidget);
   });
 
