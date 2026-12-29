@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/application/calorie_entry_saver.dart';
 import 'package:yamt/features/calories/application/calorie_overview_revision_provider.dart';
 import 'package:yamt/features/calories/data/planned_entry_repository.dart';
@@ -59,18 +60,24 @@ class InventoryPlanAcceptService {
   final InventoryEntryDeleteService _deleter;
   final CalorieOverviewRevision _overviewRevision;
 
-  /// Accepts [plan] on its own day and meal, taking the stock from [items]
-  /// or the portions from [meals]. Throws an [InventoryException]
-  /// when nothing was saved; the plan then stays.
+  /// Accepts [plan] on its own day, in [mealType] or else its own meal,
+  /// taking the stock from [items] or the portions from [meals]. Throws an
+  /// [InventoryException] when nothing was saved; the plan then stays as it
+  /// was. A plan without a meal needs [mealType].
   Future<InventoryPlanAcceptResult> accept(
     CalorieEntry plan, {
     required List<InventoryItem> items,
     required List<PreparedMeal> meals,
+    MealType? mealType,
   }) async {
+    final eaten = plan.copyWith(mealType: mealType);
+    if (eaten.isWithoutMeal) {
+      throw PlanAcceptFailedException('The plan ${plan.id} has no meal.');
+    }
     // The plan goes first, so the diary never counts it twice.
     await _plans.deletePlannedEntry(plan.id);
     try {
-      return await _eat(plan, items, meals);
+      return await _eat(eaten, items, meals);
     } on Object {
       await _plans.savePlannedEntry(plan);
       rethrow;

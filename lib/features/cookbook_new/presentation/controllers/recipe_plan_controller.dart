@@ -91,12 +91,11 @@ class RecipePlanController extends _$RecipePlanController {
   void build(String recipeId) {}
 
   /// Plans one portion of the Fassung [versionId] of the recipe on each of
-  /// [days] for [mealType] ([recipePlanTargetProvider]). Returns the plans,
+  /// [days], without a meal ([recipePlanTargetProvider]). Returns the plans,
   /// linked to what is cooked already when that takes at most [_linkWait], or
   /// `null` when it has no values or saving failed.
   Future<List<CalorieEntry>?> planOnDays(
-    List<DateTime> days,
-    MealType mealType, {
+    List<DateTime> days, {
     String? versionId,
   }) async {
     final link = ref.keepAlive();
@@ -118,10 +117,10 @@ class RecipePlanController extends _$RecipePlanController {
             recipe: planned.recipe,
             versionId: planned.versionId,
             values: planned.values,
-            mealType: mealType,
+            mealType: MealType.defaultForDateTime(now),
             loggedAt: loggedAtOnDay(day, now: now),
             now: now,
-          ),
+          ).copyWith(withoutMeal: true),
       ];
       await _save(plans);
       final linked = await ref
@@ -146,12 +145,11 @@ class RecipePlanController extends _$RecipePlanController {
   }
 
   /// Plans one portion of the Vorlage of [view] with its own values on each
-  /// of [days] for [mealType], as meal planning counts it. Returns the plans,
+  /// of [days], without a meal, as meal planning counts it. Returns the plans,
   /// or `null` when there is nothing to plan or saving failed.
   Future<List<CalorieEntry>?> planVorlage(
     RecipeView view,
     List<DateTime> days,
-    MealType mealType,
   ) async {
     final link = ref.keepAlive();
     try {
@@ -160,7 +158,6 @@ class RecipePlanController extends _$RecipePlanController {
         for (final day in days)
           ?buildVorlagePlanEntry(
             template: view.saved,
-            mealType: mealType,
             loggedDay: day,
             now: now,
             nextEntryId: const Uuid().v4,

@@ -178,4 +178,48 @@ void main() {
 
     expect(world.plans.plans.map((plan) => plan.id), ['plan-1']);
   });
+
+  group('GP8: a plan without a meal', () {
+    final open = _plan().copyWith(withoutMeal: true);
+    final taken = [
+      (meal: _meal('nudeln'), portions: 1),
+      (meal: _meal('sosse'), portions: 1),
+    ];
+
+    test('is eaten in the meal the user picked', () async {
+      for (final some in [taken, taken.take(1).toList()]) {
+        final entry = await _world().service.accept(
+          open,
+          some,
+          mealType: MealType.lunch,
+        );
+
+        expect(entry.mealType, MealType.lunch);
+        expect(entry.isWithoutMeal, isFalse);
+      }
+    });
+
+    test('is never eaten without a picked meal, and stays', () async {
+      final world = _world();
+
+      await expectLater(
+        world.service.accept(open, taken),
+        throwsA(isA<PlanAcceptFailedException>()),
+      );
+
+      expect(world.plans.plans.map((plan) => plan.id), ['plan-1']);
+      expect(world.store.committed, isEmpty);
+    });
+
+    test('is back without a meal when eating fails', () async {
+      final world = _world(storeAccepts: false);
+
+      await expectLater(
+        world.service.accept(open, taken, mealType: MealType.lunch),
+        throwsA(isA<PlanAcceptFailedException>()),
+      );
+
+      expect(world.plans.plans.single.isWithoutMeal, isTrue);
+    });
+  });
 }

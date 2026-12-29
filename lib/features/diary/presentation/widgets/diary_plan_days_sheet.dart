@@ -1,26 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/core/widgets/app_macro_line.dart';
-import 'package:yamt/core/widgets/app_meal_chips.dart';
 import 'package:yamt/core/widgets/app_section_header.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/presentation/widgets/diary_plan_days_grid.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The days and the meal picked in the [showDiaryPlanDaysSheet].
-typedef DiaryPlanDaysChoice = ({List<DateTime> days, MealType mealType});
-
 /// Asks on which days [plan] is planned too: the days from today to the
-/// last day that can be planned, and the meal, preset to the plan's.
-/// Resolves with the choice, or null when the sheet closes.
-Future<DiaryPlanDaysChoice?> showDiaryPlanDaysSheet({
+/// last day that can be planned. Resolves with the days in order, or null
+/// when the sheet closes.
+Future<List<DateTime>?> showDiaryPlanDaysSheet({
   required BuildContext context,
   required CalorieEntry plan,
   required DateTime today,
 }) {
-  return showModalBottomSheet<DiaryPlanDaysChoice>(
+  return showModalBottomSheet<List<DateTime>>(
     context: context,
     useRootNavigator: true,
     useSafeArea: true,
@@ -34,17 +29,14 @@ Future<DiaryPlanDaysChoice?> showDiaryPlanDaysSheet({
   );
 }
 
-/// The "Auch planen für" sheet: two weeks to pick days in, the meal, and
-/// the button that plans them.
+/// The "Auch planen für" sheet: two weeks to pick days in, and the button
+/// that plans them.
 class DiaryPlanDaysSheet extends StatefulWidget {
   /// Creates the sheet for [plan].
   const new({required this.plan, required this.today, super.key});
 
   /// Key of the button that plans the picked days.
   static const confirmKey = Key('diary_plan_days_confirm');
-
-  /// Key of the chip of [type].
-  static Key mealKey(MealType type) => Key('diary_plan_days_meal_${type.name}');
 
   /// The plan to copy.
   final CalorieEntry plan;
@@ -58,7 +50,6 @@ class DiaryPlanDaysSheet extends StatefulWidget {
 
 class _DiaryPlanDaysSheetState extends State<DiaryPlanDaysSheet> {
   final _days = <DateTime>{};
-  late MealType _mealType = widget.plan.mealType;
 
   DateTime get _today => dateOnly(widget.today);
 
@@ -104,20 +95,11 @@ class _DiaryPlanDaysSheetState extends State<DiaryPlanDaysSheet> {
                       _days.contains(day) ? _days.remove(day) : _days.add(day),
                 ),
               ),
-              AppSectionHeader(title: l10n.diaryPlanCopyMealLabel),
-              AppMealChips(
-                selected: _mealType,
-                chipKey: DiaryPlanDaysSheet.mealKey,
-                onSelected: (type) => setState(() => _mealType = type),
-              ),
               FilledButton(
                 key: DiaryPlanDaysSheet.confirmKey,
                 onPressed: _days.isEmpty
                     ? null
-                    : () => Navigator.of(context).pop((
-                        days: _days.toList()..sort(),
-                        mealType: _mealType,
-                      )),
+                    : () => Navigator.of(context).pop(_days.toList()..sort()),
                 child: Text(
                   _days.isEmpty
                       ? l10n.diaryPlanCopyConfirm(0)

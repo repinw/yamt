@@ -215,7 +215,7 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
           pickDayTitle: l10n.diaryMoveDayTitle,
           loggedAt: plan.loggedAt,
           today: widget.today,
-          mealType: plan.mealType,
+          mealType: plan.mealOrNone,
           onlyPlanDays: true,
           onMealTypeChanged: (type) =>
               unawaited(_move(plan, (it) => it.moveToMeal(type))),

@@ -5334,12 +5334,6 @@ abstract class AppLocalizations {
   /// **'• already planned'**
   String get diaryPlanCopyPlannedLegend;
 
-  /// No description provided for @diaryPlanCopyMealLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Meal'**
-  String get diaryPlanCopyMealLabel;
-
   /// No description provided for @diaryPlanCopyConfirm.
   ///
   /// In en, this message translates to:
@@ -5519,6 +5513,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Not in stock'**
   String get diaryPlanShortTag;
+
+  /// Title of the sheet that asks in which meal a plan without a meal was eaten.
+  ///
+  /// In en, this message translates to:
+  /// **'Which meal?'**
+  String get diaryPlanMealQuestion;
+
+  /// Heading of the diary section with the plans that belong to no meal, and the word on a planned row in a meal.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get diaryPlanSectionTitle;
+
+  /// What dropping a plan on a meal does; also an action of a screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan for {meal}'**
+  String diaryPlanForMeal(String meal);
+
+  /// Message after a plan was put into a meal.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned for {meal}'**
+  String diaryPlanForMealDone(String meal);
+
+  /// What dropping an eaten entry on a meal does; also an action of a screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to {meal}'**
+  String diaryMoveToMeal(String meal);
+
+  /// Message after an eaten entry was moved to a meal.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {meal}'**
+  String diaryMoveToMealDone(String meal);
+
+  /// Under a meal while a row is dragged over it: what letting go does.
+  ///
+  /// In en, this message translates to:
+  /// **'Let go: {action}'**
+  String diaryDropHint(String action);
+
+  /// Title of the sheet shown once when the diary opens for the first time.
+  ///
+  /// In en, this message translates to:
+  /// **'How your diary works'**
+  String get diaryIntroTitle;
+
+  /// No description provided for @diaryIntroPlannedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans are at the top'**
+  String get diaryIntroPlannedTitle;
+
+  /// No description provided for @diaryIntroPlannedText.
+  ///
+  /// In en, this message translates to:
+  /// **'What you plan goes to the section “Planned” first.'**
+  String get diaryIntroPlannedText;
+
+  /// No description provided for @diaryIntroDragTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold and drag'**
+  String get diaryIntroDragTitle;
+
+  /// No description provided for @diaryIntroDragText.
+  ///
+  /// In en, this message translates to:
+  /// **'This puts it into a meal. It works with eaten food too.'**
+  String get diaryIntroDragText;
+
+  /// No description provided for @diaryIntroEatenTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Eaten? Tap the check'**
+  String get diaryIntroEatenTitle;
+
+  /// No description provided for @diaryIntroEatenText.
+  ///
+  /// In en, this message translates to:
+  /// **'Only then does it count as eaten.'**
+  String get diaryIntroEatenText;
+
+  /// Button that closes the sheet diaryIntroTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get diaryIntroConfirm;
 
   /// No description provided for @diaryPlanMealPrepTag.
   ///

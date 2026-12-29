@@ -720,4 +720,76 @@ void main() {
     expect(result.entry.icon, banane);
     expect(saved.single.icon, banane);
   });
+
+  group('GP8: a plan without a meal', () {
+    CalorieEntry open(CalorieEntry plan) => plan.copyWith(withoutMeal: true);
+
+    test('is eaten in the meal the user picked', () async {
+      logsWithStock();
+      final plan = open(_itemPlan());
+
+      await service.accept(
+        plan,
+        mealType: MealType.dinner,
+        items: [_oats(id: 'oats-1')],
+        meals: const [],
+      );
+
+      final request =
+          verify(
+                () => eatService.eat(
+                  item: any(named: 'item'),
+                  request: captureAny(named: 'request'),
+                ),
+              ).captured.single
+              as InventoryItemEatRequest;
+      expect(request.mealType, MealType.dinner);
+    });
+
+    test('is logged without stock in the picked meal, with a meal from then '
+        'on', () async {
+      final result = await service.accept(
+        open(_itemPlan()),
+        mealType: MealType.lunch,
+        items: const [],
+        meals: const [],
+      );
+
+      expect(result.entry.mealType, MealType.lunch);
+      expect(result.entry.isWithoutMeal, isFalse);
+      expect(saved.single.isWithoutMeal, isFalse);
+    });
+
+    test('is never eaten without a picked meal, and stays', () async {
+      await expectLater(
+        service.accept(open(_itemPlan()), items: const [], meals: const []),
+        throwsA(isA<PlanAcceptFailedException>()),
+      );
+
+      expect(saved, isEmpty);
+      expect(plans.plans.map((plan) => plan.id), ['plan-1', 'plan-2']);
+    });
+
+    test('is back without a meal when eating fails', () async {
+      when(
+        () => eatService.eat(
+          item: any(named: 'item'),
+          request: any(named: 'request'),
+        ),
+      ).thenThrow(StateError('offline'));
+
+      await expectLater(
+        service.accept(
+          open(_itemPlan()),
+          mealType: MealType.dinner,
+          items: [_oats(id: 'oats-1')],
+          meals: const [],
+        ),
+        throwsStateError,
+      );
+
+      final back = plans.plans.singleWhere((plan) => plan.id == 'plan-1');
+      expect(back.isWithoutMeal, isTrue);
+    });
+  });
 }

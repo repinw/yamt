@@ -43,7 +43,7 @@ final class DiaryPlanControllerProvider
 }
 
 String _$diaryPlanControllerHash() =>
-    r'559b7bbfd009c5f32c7f63347a261312bf3d8655';
+    r'3b75fda0b2cf059cb4cf42b43814bfa413b8f87b';
 
 /// Accepts and deletes plans in the diary, and undoes both.
 ///

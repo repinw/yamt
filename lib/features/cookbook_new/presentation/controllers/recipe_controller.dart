@@ -4,7 +4,6 @@ import 'dart:developer' show log;
 import 'package:riverpod/riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
-import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/calories/application/calorie_day_log_service.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
@@ -156,8 +155,8 @@ class RecipeController extends _$RecipeController {
     ];
   }
 
-  /// Plans one portion of the Vorlage of [view] with its own values on [day]
-  /// for the meal of the current time, as meal planning counts it. Returns
+  /// Plans one portion of the Vorlage of [view] with its own values on [day],
+  /// without a meal, as meal planning counts it. Returns
   /// the plan, or `null` when there is nothing to plan or saving failed.
   Future<CalorieEntry?> plan(RecipeView view, DateTime day) async {
     final link = ref.keepAlive();
@@ -165,7 +164,6 @@ class RecipeController extends _$RecipeController {
       final now = ref.read(clockProvider);
       final plan = buildVorlagePlanEntry(
         template: view.saved,
-        mealType: MealType.defaultForDateTime(now()),
         loggedDay: day,
         now: now,
         nextEntryId: const Uuid().v4,

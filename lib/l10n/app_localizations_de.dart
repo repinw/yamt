@@ -3371,9 +3371,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryPlanCopyPlannedLegend => '• schon geplant';
 
   @override
-  String get diaryPlanCopyMealLabel => 'Mahlzeit';
-
-  @override
   String diaryPlanCopyConfirm(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -3519,6 +3516,63 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryPlanShortTag => 'Fehlt im Vorrat';
+
+  @override
+  String get diaryPlanMealQuestion => 'Zu welcher Mahlzeit?';
+
+  @override
+  String get diaryPlanSectionTitle => 'Geplant';
+
+  @override
+  String diaryPlanForMeal(String meal) {
+    return 'Für $meal planen';
+  }
+
+  @override
+  String diaryPlanForMealDone(String meal) {
+    return 'Für $meal geplant';
+  }
+
+  @override
+  String diaryMoveToMeal(String meal) {
+    return 'Zum $meal verschieben';
+  }
+
+  @override
+  String diaryMoveToMealDone(String meal) {
+    return 'Zum $meal verschoben';
+  }
+
+  @override
+  String diaryDropHint(String action) {
+    return 'Loslassen: $action';
+  }
+
+  @override
+  String get diaryIntroTitle => 'So geht dein Tagebuch';
+
+  @override
+  String get diaryIntroPlannedTitle => 'Geplantes steht oben';
+
+  @override
+  String get diaryIntroPlannedText =>
+      'Was du planst, landet zuerst im Abschnitt „Geplant“.';
+
+  @override
+  String get diaryIntroDragTitle => 'Halten und ziehen';
+
+  @override
+  String get diaryIntroDragText =>
+      'So kommt es zu einer Mahlzeit. Das geht auch mit Gegessenem.';
+
+  @override
+  String get diaryIntroEatenTitle => 'Gegessen? Haken antippen';
+
+  @override
+  String get diaryIntroEatenText => 'Erst dann zählt es als gegessen.';
+
+  @override
+  String get diaryIntroConfirm => 'Verstanden';
 
   @override
   String get diaryPlanMealPrepTag => 'Vorgekocht';

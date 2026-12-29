@@ -47,7 +47,8 @@ class InventoryPlanService {
 
   /// Saves [request] of [item] as a plan, or as one plan per day of
   /// [InventoryItemEatRequest.planDays] when it has some. The plans are saved
-  /// together: when one fails, none stays.
+  /// together: when one fails, none stays. A plan belongs to no meal; that of
+  /// [request] is only what versions without this state show.
   ///
   /// [item] is a Vorrat item, or a food that is not in the Vorrat when
   /// [inVorrat] is false, such as a search result; the plan then names no
@@ -90,7 +91,7 @@ class InventoryPlanService {
           now: now,
           inVorrat: inVorrat,
           icon: item.icon,
-        ),
+        ).copyWith(withoutMeal: true),
     ];
     if (request.planDays.isEmpty) {
       await _dayLog.plan(entries.single);

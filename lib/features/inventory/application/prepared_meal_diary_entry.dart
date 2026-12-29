@@ -28,6 +28,7 @@ CalorieEntry? preparedMealPlanWithPortions(
     nextEntryId: () => plan.id,
   )?.copyWith(
     userId: plan.userId,
+    withoutMeal: plan.isWithoutMeal,
     name: recipe ? plan.name : null,
     bundleSourceTemplateId: plan.bundleSourceTemplateId,
     bundleSourceVersionId: plan.bundleSourceVersionId,

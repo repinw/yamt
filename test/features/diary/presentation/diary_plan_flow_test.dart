@@ -32,11 +32,15 @@ class _FakeAcceptService implements InventoryPlanAcceptService {
     CalorieEntry plan, {
     required List<InventoryItem> items,
     required List<PreparedMeal> meals,
+    MealType? mealType,
   }) async {
     if (error case final error?) {
       throw error;
     }
-    return (entry: plan.copyWith(id: 'entry'), missedStock: missedStock);
+    return (
+      entry: plan.copyWith(id: 'entry', mealType: mealType),
+      missedStock: missedStock,
+    );
   }
 
   @override

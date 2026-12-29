@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/application/'
     'prepared_meal_diary_entry.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
@@ -264,5 +265,37 @@ void main() {
     expect(resized?.mealType, MealType.dinner);
     expect(resized?.bundleConsumedPortions, 2);
     expect(resized?.totalKcal, 400);
+  });
+
+  test('GP3: a changed portion count keeps a plan without a meal', () {
+    final meal = PreparedMeal(
+      id: 'chili',
+      name: 'Chili',
+      totalPortions: 4,
+      remainingPortions: 4,
+      totalKcal: 800,
+      totalProtein: 40,
+      totalCarbs: 80,
+      totalFat: 20,
+      createdAt: DateTime(2026, 10, 5),
+      updatedAt: DateTime(2026, 10, 5),
+      components: const [],
+    );
+    final plan = buildConsumedPreparedMealCalorieEntry(
+      meal: meal,
+      consumedPortions: 1,
+      mealType: MealType.dinner,
+      now: () => DateTime(2026, 10, 5, 12),
+      nextEntryId: () => 'meal-plan',
+    )!;
+    CalorieEntry resized(CalorieEntry plan) => preparedMealPlanWithPortions(
+      plan,
+      meal,
+      2,
+      now: () => DateTime(2026, 10, 5, 13),
+    )!;
+
+    expect(resized(plan.copyWith(withoutMeal: true)).isWithoutMeal, isTrue);
+    expect(resized(plan).isWithoutMeal, isFalse);
   });
 }

@@ -1771,7 +1771,6 @@
   "diaryPlanCopyTitle": "Auch planen für",
   "diaryPlanCopyRange": "{month} · 2 Wochen",
   "diaryPlanCopyPlannedLegend": "• schon geplant",
-  "diaryPlanCopyMealLabel": "Mahlzeit",
   "diaryPlanCopyConfirm": "{count, plural, =0{Tage wählen} =1{1 Tag planen} other{{count} Tage planen}}",
   "diaryPlanCopyConfirmKcal": "{count, plural, =1{1 Tag planen} other{{count} Tage planen}} · {kcal} kcal",
   "diaryPlanCopied": "{count, plural, =1{An 1 weiteren Tag geplant} other{An {count} weiteren Tagen geplant}}",
@@ -1815,6 +1814,56 @@
   "diaryPlanTakeAmountTitle": "Wie viel hast du genommen?",
   "diaryPlanLogAction": "Eintragen",
   "diaryPlanShortTag": "Fehlt im Vorrat",
+  "diaryPlanMealQuestion": "Zu welcher Mahlzeit?",
+  "diaryPlanSectionTitle": "Geplant",
+  "diaryPlanForMeal": "Für {meal} planen",
+  "@diaryPlanForMeal": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryPlanForMealDone": "Für {meal} geplant",
+  "@diaryPlanForMealDone": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryMoveToMeal": "Zum {meal} verschieben",
+  "@diaryMoveToMeal": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryMoveToMealDone": "Zum {meal} verschoben",
+  "@diaryMoveToMealDone": {
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryDropHint": "Loslassen: {action}",
+  "@diaryDropHint": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryIntroTitle": "So geht dein Tagebuch",
+  "diaryIntroPlannedTitle": "Geplantes steht oben",
+  "diaryIntroPlannedText": "Was du planst, landet zuerst im Abschnitt „Geplant“.",
+  "diaryIntroDragTitle": "Halten und ziehen",
+  "diaryIntroDragText": "So kommt es zu einer Mahlzeit. Das geht auch mit Gegessenem.",
+  "diaryIntroEatenTitle": "Gegessen? Haken antippen",
+  "diaryIntroEatenText": "Erst dann zählt es als gegessen.",
+  "diaryIntroConfirm": "Verstanden",
   "diaryPlanMealPrepTag": "Vorgekocht",
   "diaryDashboardDone": "Fertig",
   "diaryDashboardTileKcal": "Kalorien",

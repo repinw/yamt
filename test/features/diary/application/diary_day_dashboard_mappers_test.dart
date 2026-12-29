@@ -186,6 +186,28 @@ void main() {
     });
   });
 
+  test('GP13: a plan without a meal is in no meal and in no meal total', () {
+    final day = DateTime(2026, 4, 28);
+    final open = _entry(
+      id: 'open',
+      day: day,
+      mealType: MealType.lunch,
+      name: 'Rice',
+      totalKcal: 420,
+    ).copyWith(withoutMeal: true);
+
+    final sections = buildDiaryDashboardMealSections(
+      const [],
+      plannedEntries: [open],
+      countsPlans: true,
+    );
+
+    for (final section in sections) {
+      expect(section.plannedEntries, isEmpty);
+      expect(section.totalKcal, 0);
+    }
+  });
+
   test('addDiaryPlansToDay adds the plans to the day total', () {
     final day = DateTime(2026, 4, 28);
     final plan = _entry(

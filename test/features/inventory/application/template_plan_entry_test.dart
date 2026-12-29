@@ -75,7 +75,6 @@ void main() {
       'food', () {
     final plan = buildVorlagePlanEntry(
       template: _template(),
-      mealType: MealType.dinner,
       loggedDay: DateTime(2026, 10, 20),
       now: () => _now,
       nextEntryId: () => 'new-plan',
@@ -88,7 +87,7 @@ void main() {
     expect(plan.bundleTotalPortions, 2);
     expect(plan.bundleSourceTemplateId, 'pancakes');
     expect(plan.bundleSourcePreparedMealId, isNull);
-    expect(plan.mealType, MealType.dinner);
+    expect(plan.isWithoutMeal, isTrue);
     expect(plan.nutritionEstimated, isFalse);
   });
 
@@ -135,7 +134,6 @@ void main() {
 
     final plan = buildVorlagePlanEntry(
       template: vorlage,
-      mealType: MealType.dinner,
       loggedDay: DateTime(2026, 10, 20),
       now: () => _now,
       nextEntryId: () => 'new-plan',

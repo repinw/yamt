@@ -59,20 +59,15 @@ Future<void> _copyDiaryPlanFlow(
   required CalorieEntry plan,
   required DateTime today,
 }) async {
-  final choice = await showDiaryPlanDaysSheet(
+  final days = await showDiaryPlanDaysSheet(
     context: context,
     plan: plan,
     today: today,
   );
-  if (choice == null || !context.mounted) {
+  if (days == null || !context.mounted) {
     return;
   }
-  await _planCopies(
-    context,
-    entries: [plan],
-    days: choice.days,
-    mealType: choice.mealType,
-  );
+  await _planCopies(context, entries: [plan], days: days);
 }
 
 /// Asks which meals of [day] to copy as plans and on which days, plans the
@@ -98,20 +93,18 @@ Future<void> copyDiaryMealFlow(
   await _planCopies(context, entries: choice.entries, days: choice.days);
 }
 
-/// Plans [entries] on [days], in [mealType] or their own meals, and offers
-/// one undo for all copies.
+/// Plans [entries] on [days] and offers one undo for all copies.
 Future<void> _planCopies(
   BuildContext context, {
   required List<CalorieEntry> entries,
   required List<DateTime> days,
-  MealType? mealType,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final l10n = AppLocalizations.of(context)!;
   final container = ProviderScope.containerOf(context, listen: false);
   final copies = await container
       .read(diaryPlanControllerProvider.notifier)
-      .copyToDays(entries, days: days, mealType: mealType);
+      .copyToDays(entries, days: days);
   if (copies == null) {
     messenger.showAppSnackBar(
       l10n.diaryPlanCopyFailed,

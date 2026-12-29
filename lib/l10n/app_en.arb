@@ -2733,7 +2733,6 @@
     }
   },
   "diaryPlanCopyPlannedLegend": "• already planned",
-  "diaryPlanCopyMealLabel": "Meal",
   "diaryPlanCopyConfirm": "{count, plural, =0{Pick days} =1{Plan 1 day} other{Plan {count} days}}",
   "@diaryPlanCopyConfirm": {
     "placeholders": {
@@ -2845,6 +2844,73 @@
     "description": "Button of the sheet that asks how much was taken: logs the planned row in the diary."
   },
   "diaryPlanShortTag": "Not in stock",
+  "diaryPlanMealQuestion": "Which meal?",
+  "@diaryPlanMealQuestion": {
+    "description": "Title of the sheet that asks in which meal a plan without a meal was eaten."
+  },
+  "diaryPlanSectionTitle": "Planned",
+  "@diaryPlanSectionTitle": {
+    "description": "Heading of the diary section with the plans that belong to no meal, and the word on a planned row in a meal."
+  },
+  "diaryPlanForMeal": "Plan for {meal}",
+  "@diaryPlanForMeal": {
+    "description": "What dropping a plan on a meal does; also an action of a screen reader.",
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryPlanForMealDone": "Planned for {meal}",
+  "@diaryPlanForMealDone": {
+    "description": "Message after a plan was put into a meal.",
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryMoveToMeal": "Move to {meal}",
+  "@diaryMoveToMeal": {
+    "description": "What dropping an eaten entry on a meal does; also an action of a screen reader.",
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryMoveToMealDone": "Moved to {meal}",
+  "@diaryMoveToMealDone": {
+    "description": "Message after an eaten entry was moved to a meal.",
+    "placeholders": {
+      "meal": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryDropHint": "Let go: {action}",
+  "@diaryDropHint": {
+    "description": "Under a meal while a row is dragged over it: what letting go does.",
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryIntroTitle": "How your diary works",
+  "@diaryIntroTitle": {
+    "description": "Title of the sheet shown once when the diary opens for the first time."
+  },
+  "diaryIntroPlannedTitle": "Plans are at the top",
+  "diaryIntroPlannedText": "What you plan goes to the section “Planned” first.",
+  "diaryIntroDragTitle": "Hold and drag",
+  "diaryIntroDragText": "This puts it into a meal. It works with eaten food too.",
+  "diaryIntroEatenTitle": "Eaten? Tap the check",
+  "diaryIntroEatenText": "Only then does it count as eaten.",
+  "diaryIntroConfirm": "Got it",
+  "@diaryIntroConfirm": {
+    "description": "Button that closes the sheet diaryIntroTitle."
+  },
   "diaryPlanMealPrepTag": "Pre-cooked",
   "diaryDashboardDone": "Done",
   "diaryDashboardTileKcal": "Calories",
