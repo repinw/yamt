@@ -61,13 +61,7 @@ class CookedMealSummary extends StatelessWidget {
           controller: nameController,
           textCapitalization: TextCapitalization.sentences,
           onTapUpOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-          style: textTheme.headlineSmall?.copyWith(color: colors.ink),
-          decoration: InputDecoration(
-            hintText: meal.name,
-            border: UnderlineInputBorder(
-              borderSide: BorderSide(color: colors.rule),
-            ),
-          ),
+          decoration: InputDecoration(hintText: meal.name),
         ),
         const SizedBox(height: AppSpacing.md),
         if (meal.components.isNotEmpty)

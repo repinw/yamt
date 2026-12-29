@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_field_decoration.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -84,10 +83,7 @@ class _ShoppingNoteFieldState extends State<ShoppingNoteField> {
               focusNode: _focus,
               textInputAction: TextInputAction.done,
               onSubmitted: (_) => unawaited(_save()),
-              decoration: shoppingFieldDecoration(
-                context,
-                labelText: l10n.shoppingNoteLabel,
-              ),
+              decoration: InputDecoration(labelText: l10n.shoppingNoteLabel),
             ),
             Wrap(
               spacing: AppSpacing.xs,

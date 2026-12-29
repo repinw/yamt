@@ -1,10 +1,10 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_portions.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_weight_entry.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Room for "99.999,9", the largest weight with a separator and a decimal.
@@ -105,8 +105,8 @@ class _PreparedMealWeightDialogState extends State<PreparedMealWeightDialog> {
             textInputAction: TextInputAction.done,
             onSubmitted: (_) => _save(net),
             decoration:
-                eatDockFieldDecoration(
-                  context,
+                appUnitFieldDecoration(
+                  controller: _controller,
                   unit: l10n.inventoryUnitGram,
                 ).copyWith(
                   labelText: tare == null

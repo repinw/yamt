@@ -39,12 +39,6 @@ class ShoppingTrayInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(AppShopping.trayFieldHeight / 2),
-      borderSide: BorderSide(color: colors.outlineVariant),
-    );
     return Row(
       spacing: AppSpacing.xs,
       children: [
@@ -55,19 +49,12 @@ class ShoppingTrayInput extends StatelessWidget {
             focusNode: focusNode,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.done,
-            style: theme.textTheme.bodyLarge,
             decoration: InputDecoration(
               hintText: l10n.shoppingTrayInputHint,
-              filled: true,
-              fillColor: colors.surface,
+              // Makes the field as high as the button beside it.
               contentPadding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.xxl,
-                vertical: AppSpacing.md,
-              ),
-              border: border,
-              enabledBorder: border,
-              focusedBorder: border.copyWith(
-                borderSide: BorderSide(color: colors.onSurface),
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.md + AppSpacing.xxs,
               ),
             ),
             onChanged: onChanged,

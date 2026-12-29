@@ -74,7 +74,6 @@ class _HouseholdJoinSectionState extends ConsumerState<HouseholdJoinSection> {
             decoration: InputDecoration(
               labelText: l10n.householdJoinLinkLabel,
               hintText: l10n.householdJoinLinkHint,
-              border: const OutlineInputBorder(),
               suffixIcon: IconButton(
                 onPressed: widget.isBusy
                     ? null

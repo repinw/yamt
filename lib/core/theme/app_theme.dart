@@ -5,6 +5,7 @@ import 'package:yamt/core/theme/app_accent.dart';
 import 'package:yamt/core/theme/app_custom_colors.dart';
 import 'package:yamt/core/theme/app_custom_theme_colors.dart';
 import 'package:yamt/core/theme/app_fonts.dart';
+import 'package:yamt/core/theme/app_input_theme.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 
@@ -254,6 +255,14 @@ ThemeData _theme(
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: colorScheme.surfaceContainerLow,
+    ),
+    inputDecorationTheme: appInputDecorationTheme(colorScheme, labelColors),
+    textSelectionTheme: TextSelectionThemeData(
+      cursorColor: appFieldFocusColor(labelColors, colorScheme.brightness),
+      selectionHandleColor: appFieldFocusColor(
+        labelColors,
+        colorScheme.brightness,
+      ),
     ),
   );
 }

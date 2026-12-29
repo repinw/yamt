@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 
 /// Asks for one text value in a sheet that sits on the keyboard.
 ///
@@ -106,7 +107,13 @@ class _AppInputSheetState extends State<AppInputSheet> {
             keyboardType: widget.keyboardType,
             textCapitalization: TextCapitalization.sentences,
             textInputAction: TextInputAction.done,
-            decoration: InputDecoration(suffixText: widget.suffixText),
+            decoration: switch (widget.suffixText) {
+              null => const InputDecoration(),
+              final unit => appUnitFieldDecoration(
+                controller: _controller,
+                unit: unit,
+              ),
+            },
             onSubmitted: (_) => _submit(),
           ),
         ),

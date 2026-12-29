@@ -8,7 +8,6 @@ import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/widgets/app_confirm_question.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_amount.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_portion_list.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -93,7 +92,7 @@ class _EatDockPortionFieldState extends State<EatDockPortionField> {
           button: true,
           child: Material(
             key: const Key('eat_dock_portion_field'),
-            color: eatDockFieldColor(context),
+            color: Theme.of(context).inputDecorationTheme.fillColor,
             borderRadius: BorderRadius.circular(AppRadius.md),
             child: AppInkWell(
               canRequestFocus: false,

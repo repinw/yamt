@@ -75,7 +75,6 @@ class RecipeEditorHeader extends StatelessWidget {
                 keyboardType: TextInputType.text,
                 textInputAction: TextInputAction.done,
                 textCapitalization: TextCapitalization.sentences,
-                style: textTheme.bodyLarge?.copyWith(color: colors.ink),
                 decoration: InputDecoration(
                   hintText: l10n.cookbookGuidedNameHint,
                   hintMaxLines: 3,

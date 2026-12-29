@@ -566,7 +566,6 @@
       }
     }
   },
-  "inventorySearchLabel": "Im Vorrat suchen",
   "inventorySearchHint": "Suchen",
   "inventorySearchClearAction": "Suche leeren",
   "inventoryViewListAction": "Liste",
@@ -3248,7 +3247,6 @@
   "dataKeyPickFailed": "Passwortmanager konnte nicht geöffnet werden.",
   "foodEstimateHeadline": "Was isst du?",
   "foodEstimateHint": "Foto, Text oder beides. Eins reicht.",
-  "foodEstimateDescriptionLabel": "Beschreibung",
   "foodEstimateDescriptionHint": "z. B. ohne Zwiebeln, extra Soße, großer Teller",
   "foodEstimateChipLargePortion": "große Portion",
   "foodEstimateChipRestaurant": "Restaurant",

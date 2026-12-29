@@ -2,9 +2,10 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
+import 'package:yamt/core/theme/app_input_theme.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/utils/text_measure.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// A row of an editable food label: the nutrient name and its number input
@@ -67,7 +68,58 @@ class EatLabelInputRow extends StatelessWidget {
     // Names in regular text, values in tabular figures.
     final base = (isPart ? textTheme.bodySmall : textTheme.bodyMedium)
         ?.copyWith(color: color);
+    final nameStyle = base?.copyWith(
+      fontWeight: isPart
+          ? FontWeight.w400
+          : accent == null
+          ? FontWeight.w500
+          : FontWeight.w600,
+    );
+    final name = Text(label, style: nameStyle);
     final isMissing = isRequired && controller.text.trim().isEmpty;
+    // Values in tabular figures, so the numbers line up from row to row.
+    final valueStyle = textTheme.bodyLarge?.copyWith(
+      fontFeatures: const [FontFeature.tabularFigures()],
+    );
+    // Room for a value such as "1234,5" and its unit.
+    final valueWidth = appUnitFieldWidth(
+      context,
+      longest: '0000,0',
+      unit: unit,
+      minWidth: AppFoodLabel.labelValueField,
+      sidePadding: AppSpacing.xs,
+      style: valueStyle,
+    );
+    final field = SizedBox(
+      width: valueWidth,
+      child: TextField(
+        key: fieldKey,
+        controller: controller,
+        focusNode: focusNode,
+        style: valueStyle,
+        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+        inputFormatters: [_decimalInputFormatter],
+        textAlign: TextAlign.end,
+        textInputAction: isRequired
+            ? TextInputAction.next
+            : TextInputAction.done,
+        onChanged: onChanged,
+        onSubmitted: (_) => onSubmitted(),
+        onTapUpOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+        // At the end of the field the suffix stands one space behind the
+        // number (F11).
+        decoration: InputDecoration(
+          isDense: true,
+          hintText: AppLocalizations.of(context)!.eatPageAmountUnknown,
+          suffixText: ' $unit',
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.xs,
+            vertical: AppSpacing.xs,
+          ),
+          enabledBorder: isMissing ? appMissingFieldBorder(colors) : null,
+        ),
+      ),
+    );
 
     return DecoratedBox(
       decoration: BoxDecoration(border: Border(bottom: bottom)),
@@ -75,78 +127,31 @@ class EatLabelInputRow extends StatelessWidget {
         padding: EdgeInsets.only(
           left: isPart ? AppSpacing.md : 0,
           top: AppSpacing.xxs,
-          bottom: AppSpacing.xxs,
+          // The rule is painted inside the row, so the field stays off it.
+          bottom: AppSpacing.xxs + bottom.width,
         ),
-        child: Row(
-          spacing: AppSpacing.xs,
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: base?.copyWith(
-                  fontWeight: isPart
-                      ? FontWeight.w400
-                      : accent == null
-                      ? FontWeight.w500
-                      : FontWeight.w600,
-                ),
-              ),
-            ),
-            SizedBox(
-              width: AppFoodLabel.labelValueField,
-              child: TextField(
-                key: fieldKey,
-                controller: controller,
-                focusNode: focusNode,
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                inputFormatters: [_decimalInputFormatter],
-                textAlign: TextAlign.end,
-                textInputAction: isRequired
-                    ? TextInputAction.next
-                    : TextInputAction.done,
-                cursorColor: colors.ink,
-                style: context
-                    .graphitRegularNumberOn(textTheme.bodySmall)
-                    ?.copyWith(fontFamily: AppFonts.geist, color: colors.ink),
-                onChanged: onChanged,
-                onSubmitted: (_) => onSubmitted(),
-                onTapUpOutside: (_) =>
-                    FocusManager.instance.primaryFocus?.unfocus(),
-                decoration: InputDecoration(
-                  isDense: true,
-                  hintText: AppLocalizations.of(context)!.eatPageAmountUnknown,
-                  suffixText: unit,
-                  suffixStyle: textTheme.labelSmall?.copyWith(
-                    fontFamily: AppFonts.geist,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                    color: colors.muted,
-                  ),
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xs,
-                    vertical: AppSpacing.xs,
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.zero,
-                    borderSide: isMissing
-                        ? BorderSide(
-                            color: colors.accent,
-                            width: AppFoodLabel.outline,
-                          )
-                        : BorderSide(color: colors.rule),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.zero,
-                    borderSide: BorderSide(
-                      color: colors.ink,
-                      width: AppFoodLabel.outline,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final room = constraints.maxWidth - valueWidth - AppSpacing.xs;
+            // A long name wraps beside the field. One with a word that does
+            // not fit there, as with large text, stands above it.
+            if (measureWidestWord(context, label, nameStyle) <= room) {
+              return Row(
+                spacing: AppSpacing.xs,
+                children: [
+                  Expanded(child: name),
+                  field,
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                name,
+                Align(alignment: AlignmentDirectional.centerEnd, child: field),
+              ],
+            );
+          },
         ),
       ),
     );

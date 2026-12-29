@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/utils/text_measure.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 /// Defines inventory item amount input dialog.
@@ -114,25 +116,7 @@ class _InventoryItemAmountInputDialogState
                 ),
           ),
           textInputAction: TextInputAction.done,
-          decoration: InputDecoration(
-            labelText: widget.fieldLabel,
-            suffixText: widget.suffixText,
-            suffixIcon: widget.quickFillLabel == null
-                ? null
-                : Padding(
-                    padding: const EdgeInsets.only(right: AppSpacing.xs),
-                    child: TextButton(
-                      key: const Key(
-                        'inventory_item_amount_dialog_fill_button',
-                      ),
-                      onPressed: _fillMaxAmount,
-                      child: Text(widget.quickFillLabel!),
-                    ),
-                  ),
-            suffixIconConstraints: widget.quickFillLabel == null
-                ? null
-                : const BoxConstraints(),
-          ),
+          decoration: _decoration(context),
           validator: _validateAmount,
           onFieldSubmitted: (_) => _submit(),
         ),
@@ -149,6 +133,50 @@ class _InventoryItemAmountInputDialogState
           child: Text(widget.confirmLabel),
         ),
       ],
+    );
+  }
+
+  /// The field with its unit, and the button that fills in all that is left.
+  InputDecoration _decoration(BuildContext context) {
+    final unit = widget.suffixText;
+    final fillLabel = widget.quickFillLabel;
+    final fillWidth = fillLabel == null
+        ? 0.0
+        : measureTextWidth(
+                context,
+                fillLabel,
+                Theme.of(context).textTheme.labelLarge,
+              ).ceilToDouble() +
+              2 * AppSpacing.md +
+              AppSpacing.xs;
+    final decoration = unit == null
+        ? const InputDecoration()
+        : appUnitFieldDecoration(
+            controller: _controller,
+            unit: unit,
+            trailingWidth: fillWidth,
+          );
+    return decoration.copyWith(
+      labelText: widget.fieldLabel,
+      suffixIcon: fillLabel == null
+          ? null
+          : SizedBox(
+              width: fillWidth,
+              child: Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.xs),
+                child: TextButton(
+                  key: const Key('inventory_item_amount_dialog_fill_button'),
+                  style: TextButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.md,
+                    ),
+                  ),
+                  onPressed: _fillMaxAmount,
+                  child: Text(fillLabel),
+                ),
+              ),
+            ),
+      suffixIconConstraints: fillLabel == null ? null : const BoxConstraints(),
     );
   }
 

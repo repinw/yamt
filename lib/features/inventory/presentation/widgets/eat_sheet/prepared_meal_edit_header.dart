@@ -2,14 +2,13 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_image_tile.dart';
 import 'package:yamt/features/inventory/presentation/widgets/prepared_meals/prepared_meal_image_picker_field.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Head of the meal editor: the picture, which opens the picture choices on
-/// tap, and the name as a borderless input.
+/// tap, and the name.
 class PreparedMealEditHeader extends StatelessWidget {
   /// Creates the head.
   const new({
@@ -65,9 +64,6 @@ class PreparedMealEditHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = FoodLabelColors.of(context);
-    final style = Theme.of(context).textTheme.headlineMedium
-        ?.copyWith(color: colors.ink);
 
     return Row(
       spacing: AppSpacing.xl,
@@ -91,24 +87,11 @@ class PreparedMealEditHeader extends StatelessWidget {
           child: TextField(
             key: nameKey,
             controller: nameController,
-            cursorColor: colors.ink,
-            style: style,
             maxLines: null,
             textCapitalization: TextCapitalization.sentences,
             onTapUpOutside: (_) =>
                 FocusManager.instance.primaryFocus?.unfocus(),
-            decoration: InputDecoration(
-              isDense: true,
-              hintText: l10n.preparedMealNameLabel,
-              hintStyle: style?.copyWith(color: colors.muted),
-              contentPadding: const EdgeInsets.only(bottom: AppSpacing.xs),
-              enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: colors.rule),
-              ),
-              focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: colors.ink),
-              ),
-            ),
+            decoration: InputDecoration(hintText: l10n.preparedMealNameLabel),
           ),
         ),
       ],

@@ -1,10 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/theme/app_fonts.dart';
+import 'package:yamt/core/theme/app_input_theme.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_chip.dart';
 import 'package:yamt/features/product_search_hub/domain/product_photo.dart';
@@ -141,31 +139,14 @@ class ManualProductPhotoSection extends StatelessWidget {
                 enabled: !hasNoBarcode,
                 keyboardType: TextInputType.number,
                 inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                cursorColor: colors.ink,
-                style: context
-                    .graphitRegularNumberOn(textTheme.bodyMedium)
-                    ?.copyWith(fontFamily: AppFonts.geist, color: colors.ink),
                 onChanged: onBarcodeChanged,
                 onTapUpOutside: (_) =>
                     FocusManager.instance.primaryFocus?.unfocus(),
                 decoration: InputDecoration(
-                  isDense: true,
                   hintText: l10n.inventoryManualAddMissingBarcodeLabel,
-                  hintStyle: textTheme.bodyMedium?.copyWith(
-                    color: colors.muted,
-                  ),
-                  enabledBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: colors.rule),
-                  ),
-                  disabledBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: colors.rule),
-                  ),
-                  focusedBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(
-                      color: colors.ink,
-                      width: AppFoodLabel.outline,
-                    ),
-                  ),
+                  enabledBorder: barcode.text.trim().isEmpty
+                      ? appMissingFieldBorder(colors)
+                      : null,
                 ),
               ),
             ),

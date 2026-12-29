@@ -110,6 +110,11 @@ Building blocks for the look (spec: `lib/core/theme/CRITERIA.md`):
   the product search and the Kochbuch the kcal stand in a bar under the
   picture beside that line (`AppKcalPicture`; its `fillsFrame`
   constructor fills the full height of a card).
+- A field sets no fill, border, radius or font size of its own. It takes its
+  shape from the theme (`lib/core/theme/app_input_theme.dart`, spec F1 to F11
+  in `lib/core/theme/CRITERIA.md`). A unit shows through
+  `lib/core/widgets/app_unit_field.dart`, directly behind the number. A search
+  field is `TextVoiceSearchBar`.
 - Words take their weight from the theme; NEVER set a local `FontWeight` for
   them. Numbers use `graphitNumberOn(base)`, `graphitRegularNumberOn(base)` or
   `graphitStrongNumberStyle` (tabular figures). Headings use

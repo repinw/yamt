@@ -101,7 +101,6 @@ class TextVoiceSearchBarState extends State<TextVoiceSearchBar>
         Expanded(
           child: TextVoiceSearchField(
             controller: widget.controller,
-            label: widget.label,
             hintText: isListening
                 ? widget.listeningHintText ?? widget.hintText
                 : widget.hintText,
@@ -112,9 +111,8 @@ class TextVoiceSearchBarState extends State<TextVoiceSearchBar>
             autofocus: widget.autofocus,
             enabled: widget.enabled,
             isSearching: widget.isSearching,
-            prefixIcon: widget.prefixIcon,
-            useCompactSurface: widget.useCompactSurface,
-            useBareSurface: widget.useBareSurface,
+            onBackPressed: widget.onBackPressed,
+            isDescription: widget.isDescription,
             clearTooltip: widget.clearTooltip,
             voiceButtonKey: widget.voiceButtonKey,
             isVoiceListening: isListening,
@@ -155,6 +153,7 @@ class TextVoiceSearchBarState extends State<TextVoiceSearchBar>
     setState(() {
       isStartingVoiceSearch = true;
     });
+    widget.onVoiceFailure?.call(null);
 
     final failure = await startVoiceInput(
       voiceSearchService,
@@ -170,7 +169,7 @@ class TextVoiceSearchBarState extends State<TextVoiceSearchBar>
     });
 
     if (failure != null) {
-      _showSnackBar(_resolveSpeechErrorText(context, failure));
+      showVoiceInputFailure(failure);
     }
   }
 
@@ -241,10 +240,11 @@ class TextVoiceSearchBarState extends State<TextVoiceSearchBar>
 
   @override
   void showVoiceInputFailure(VoiceSearchFailure failure) {
-    _showSnackBar(_resolveSpeechErrorText(context, failure));
-  }
-
-  void _showSnackBar(String message) {
+    final message = _resolveSpeechErrorText(context, failure);
+    if (widget.onVoiceFailure case final report?) {
+      report(message);
+      return;
+    }
     ScaffoldMessenger.of(context)
         .showAppSnackBar(message, tone: AppSnackBarTone.error);
   }

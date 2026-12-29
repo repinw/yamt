@@ -1029,7 +1029,6 @@
       }
     }
   },
-  "inventorySearchLabel": "Search inventory",
   "inventorySearchHint": "Search",
   "inventorySearchClearAction": "Clear search",
   "inventoryViewListAction": "List",
@@ -4590,7 +4589,6 @@
   "dataKeyPickFailed": "Could not open the password manager.",
   "foodEstimateHeadline": "What are you eating?",
   "foodEstimateHint": "Photo, text, or both. One is enough.",
-  "foodEstimateDescriptionLabel": "Description",
   "foodEstimateDescriptionHint": "e.g. no onions, extra sauce, large plate",
   "foodEstimateChipLargePortion": "large portion",
   "foodEstimateChipRestaurant": "restaurant",

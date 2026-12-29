@@ -1,8 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sheet_constants.dart';
+import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_selection_list_tiles.dart';
+import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.dart';
 import 'package:yamt/features/ai_chef/application/'
     'ai_chef_inventory_input_builder.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -14,7 +17,7 @@ const _oldAfterDays = 7;
 /// Lets the user pick Vorrat items that must go into the recipe ("Unbedingt
 /// rein"). Items are sorted with the longest in stock first. The sheet pops
 /// with the picked item ids, or with `null` when the user closes it.
-class AiChefMustUseSheet extends StatefulWidget {
+class AiChefMustUseSheet extends ConsumerStatefulWidget {
   /// Creates the sheet.
   const new({
     required this.items,
@@ -64,18 +67,34 @@ class AiChefMustUseSheet extends StatefulWidget {
   }
 
   @override
-  State<AiChefMustUseSheet> createState() => _AiChefMustUseSheetState();
+  ConsumerState<AiChefMustUseSheet> createState() => _AiChefMustUseSheetState();
 }
 
-class _AiChefMustUseSheetState extends State<AiChefMustUseSheet> {
+class _AiChefMustUseSheetState extends ConsumerState<AiChefMustUseSheet> {
   static const _builder = AiChefInventoryInputBuilder();
 
+  final _query = TextEditingController();
+  late final VoiceSearchService _voice;
   late final Set<String> _selected = {...widget.selectedIds};
   late List<InventoryItem> _visible = widget.items;
+  String? _voiceFailure;
+
+  @override
+  void initState() {
+    super.initState();
+    _voice = ref.read(voiceSearchServiceProvider);
+  }
+
+  @override
+  void dispose() {
+    _query.dispose();
+    super.dispose();
+  }
 
   void _filter(String query) {
     final needle = query.trim().toLowerCase();
     setState(() {
+      _voiceFailure = null;
       _visible = [
         for (final item in widget.items)
           if (item.name.toLowerCase().contains(needle)) item,
@@ -111,15 +130,25 @@ class _AiChefMustUseSheetState extends State<AiChefMustUseSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            TextField(
-              key: AiChefMustUseSheet.searchKey,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search_rounded),
-                hintText: l10n.aiChefMustUseSearchHint,
-              ),
+            TextVoiceSearchBar(
+              controller: _query,
+              hintText: l10n.aiChefMustUseSearchHint,
+              listeningHintText: l10n.productSearchHintListening,
+              fieldKey: AiChefMustUseSheet.searchKey,
+              voiceSearchService: _voice,
               onChanged: _filter,
+              onVoiceFailure: (message) =>
+                  setState(() => _voiceFailure = message),
             ),
+            if (_voiceFailure case final failure?) ...[
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                failure,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: colors.error,
+                ),
+              ),
+            ],
             const SizedBox(height: AppSpacing.md),
             Text(
               l10n.aiChefMustUseOldestFirst,

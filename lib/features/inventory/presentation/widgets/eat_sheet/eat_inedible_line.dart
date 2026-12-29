@@ -65,6 +65,7 @@ class EatInedibleLine extends StatelessWidget {
             fieldKey: fieldKey,
             label: l10n.inventoryItemEatSheetInedibleAmountFieldLabel,
             unitLabel: unitLabel,
+            hintText: l10n.eatPageAmountUnknown,
             controller: controller,
             focusNode: focusNode,
             errorText: errorText,

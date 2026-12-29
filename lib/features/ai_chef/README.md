@@ -29,7 +29,8 @@ with its picture. It saves nothing; the cookbook shows and saves the idea.
   oldest-first order with days in stock (`AiChefInventoryInputBuilder`).
 - "Unbedingt rein": the pick sheet (`AiChefMustUseSheet`, opened by
   `pickAiChefMustUseItems` with `AiChefController.loadPickableItems`) lists
-  the Vorrat oldest first with its age. A Vorrat that cannot be read fails
+  the Vorrat oldest first with its age; its search field is a
+  `TextVoiceSearchBar` with a microphone, and its x keeps the ticks. A Vorrat that cannot be read fails
   an idea with picks instead of dropping them. The
   controller gets the picked ids and looks them up in the Vorrat it reads
   for the request, so a pick eaten since then is left out. They go to the

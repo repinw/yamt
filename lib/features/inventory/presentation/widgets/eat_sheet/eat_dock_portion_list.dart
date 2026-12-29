@@ -6,7 +6,6 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_amount.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The open list of portions: the rows, which scroll when they do not fit, and
@@ -104,7 +103,7 @@ class _EatDockPortionListState extends State<EatDockPortionList> {
       ),
       child: Material(
         key: const Key('eat_dock_portion_list'),
-        color: eatDockFieldColor(context),
+        color: Theme.of(context).inputDecorationTheme.fillColor,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(AppRadius.md),
           side: BorderSide(color: colors.rule),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_switch_list_tile.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -99,11 +100,14 @@ class _ReceiptAddItemDialogState extends State<ReceiptAddItemDialog> {
                     keyboardType: const TextInputType.numberWithOptions(
                       decimal: true,
                     ),
-                    decoration: InputDecoration(
-                      labelText: l10n?.receiptReviewPriceLabel ?? 'Preis',
-                      hintText: '0.00',
-                      suffixText: '€',
-                    ),
+                    decoration:
+                        appUnitFieldDecoration(
+                          controller: _priceController,
+                          unit: '€',
+                          hintText: '0.00',
+                        ).copyWith(
+                          labelText: l10n?.receiptReviewPriceLabel ?? 'Preis',
+                        ),
                   ),
                 ),
               ],

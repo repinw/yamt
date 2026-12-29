@@ -1,8 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/theme/app_input_theme.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
 
-/// Compact microphone button used by `TextVoiceSearchField`.
+/// Microphone button of a `TextVoiceSearchBar`; it takes taps in 48 by 48.
 class TextVoiceSearchVoiceButton extends StatelessWidget {
   /// Creates the voice search trigger button.
   const new({
@@ -10,7 +12,6 @@ class TextVoiceSearchVoiceButton extends StatelessWidget {
     required this.isListening,
     required this.onPressed,
     required this.tooltip,
-    this.isFullTapTarget = false,
     super.key,
   });
 
@@ -26,38 +27,28 @@ class TextVoiceSearchVoiceButton extends StatelessWidget {
   /// Tooltip shown for the button.
   final String tooltip;
 
-  /// Whether the button takes taps in 48 by 48 instead of the compact size.
-  final bool isFullTapTarget;
-
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final foregroundColor = isListening
-        ? colors.primary
-        : colors.onSurfaceVariant.withValues(
-            alpha: AppOpacities.compactSearchTrailingIcon,
-          );
-
-    final size = isFullTapTarget
-        ? AppSizes.minTapTarget
-        : AppSizes.compactSearchInlineAction;
 
     return IconButton(
       onPressed: enabled ? onPressed : null,
       tooltip: tooltip,
-      visualDensity: isFullTapTarget
-          ? VisualDensity.standard
-          : VisualDensity.compact,
       padding: const EdgeInsets.all(AppSpacing.xs),
-      constraints: BoxConstraints.tightFor(width: size, height: size),
+      constraints: const BoxConstraints.tightFor(
+        width: AppSizes.minTapTarget,
+        height: AppSizes.minTapTarget,
+      ),
       icon: Icon(
         isListening ? Icons.mic_rounded : Icons.mic_none_rounded,
-        size: AppSizes.compactSearchIcon,
-        color: enabled
-            ? foregroundColor
-            : colors.onSurfaceVariant.withValues(
+        size: AppSizes.iconMedium,
+        color: !enabled
+            ? colors.onSurfaceVariant.withValues(
                 alpha: AppOpacities.compactSearchDisabled,
-              ),
+              )
+            : isListening
+            ? appFieldFocusColor(FoodLabelColors.of(context), colors.brightness)
+            : colors.onSurfaceVariant,
       ),
     );
   }

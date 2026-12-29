@@ -91,9 +91,6 @@ abstract final class AppFoodLabel {
   /// Height of a round choice chip.
   static const double chip = 34;
 
-  /// Width of a small number field inside a line of text.
-  static const double inlineAmountField = 72;
-
   /// Space above and below a chip so its tap target reaches 48.
   static const double chipTapPadding = 7;
 
@@ -102,9 +99,6 @@ abstract final class AppFoodLabel {
 
   /// Height of a package photo tile in the product editor.
   static const double photoTile = 104;
-
-  /// Letter spacing of the brand line.
-  static const double brandTracking = 1.6;
 
   /// Length of one dash of a dashed line.
   static const double dash = 6;

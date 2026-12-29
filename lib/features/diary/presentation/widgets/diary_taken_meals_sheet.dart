@@ -3,13 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_macro_line.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 import 'package:yamt/features/calories/domain/planned_recipe_cooking.dart';
 import 'package:yamt/features/inventory/application/recipe_plan_take_service.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/l10n/app_localizations.dart';
-
-/// Width of the amount field: three digits fit, also in big text.
-const double _amountWidth = 72;
 
 /// Asks how much was taken of each of [meals], the meals of [cooking] that
 /// have something left. Resolves with what was taken, or null when the sheet
@@ -137,6 +135,12 @@ class _MealRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final textTheme = Theme.of(context).textTheme;
+    final unit = meal.isServedInPieces
+        ? l10n.inventoryItemEatSheetUnitPiece
+        : l10n.eatPageMealPortions;
+    // Room for three digits and the unit at any text size.
+    final fieldWidth = appUnitFieldWidth(context, longest: '000', unit: unit);
     // The field drops below a name that leaves it no room, as with big text.
     return SizedBox(
       width: double.infinity,
@@ -145,36 +149,29 @@ class _MealRow extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: AppSpacing.md,
         children: [
-          Text(meal.name, style: Theme.of(context).textTheme.titleMedium),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            spacing: AppSpacing.md,
-            children: [
-              SizedBox(
-                width: _amountWidth,
-                child: TextField(
-                  key: ValueKey<String>('plan-take-amount-${meal.id}'),
-                  controller: amount,
-                  textAlign: TextAlign.center,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [
-                    FilteringTextInputFormatter.digitsOnly,
-                    TextInputFormatter.withFunction(_capped),
-                  ],
-                  // A typed number replaces the old one.
-                  onTap: () => amount.selection = TextSelection(
-                    baseOffset: 0,
-                    extentOffset: amount.text.length,
-                  ),
-                  onChanged: (_) => onChanged(),
-                ),
+          Text(meal.name, style: textTheme.titleMedium),
+          SizedBox(
+            width: fieldWidth,
+            child: TextField(
+              key: ValueKey<String>('plan-take-amount-${meal.id}'),
+              controller: amount,
+              keyboardType: TextInputType.number,
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                TextInputFormatter.withFunction(_capped),
+              ],
+              decoration: appUnitFieldDecoration(
+                controller: amount,
+                unit: unit,
+                centered: true,
               ),
-              Text(
-                meal.isServedInPieces
-                    ? l10n.inventoryItemEatSheetUnitPiece
-                    : l10n.eatPageMealPortions,
+              // A typed number replaces the old one.
+              onTap: () => amount.selection = TextSelection(
+                baseOffset: 0,
+                extentOffset: amount.text.length,
               ),
-            ],
+              onChanged: (_) => onChanged(),
+            ),
           ),
         ],
       ),

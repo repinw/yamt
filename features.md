@@ -2252,7 +2252,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   that must go into the recipe from a sheet with search, sorted by "Am
   längsten da" with each item's age in days (red from 7 days). The picks
   show as filled chips and go only with the Vorrat on; a pick eaten since
-  then is left out of the request.
+  then is left out of the request. The search field has a microphone, and
+  its x clears the text but keeps the ticks.
 - A stored "Bloß nicht" list: ingredients the cook types once never appear
   in a suggested recipe. The list belongs to the user and follows them to
   every device; each entry can be removed with its chip. "Rezept
@@ -2511,4 +2512,5 @@ and feature description docs. This is product-facing; architecture rules stay in
 - Shared credential form constants and reusable auth components.
 - Shared app/core widgets for responsive viewports, state views, cached images,
   haptics, nutrition strips, voice search bar, selection list tiles, and home
-  shell chrome.
+  shell chrome. All input and search fields share one look from the app theme;
+  a unit stands directly behind the number.
