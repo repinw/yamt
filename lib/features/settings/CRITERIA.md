@@ -3,7 +3,8 @@
 Criteria for the page "Quellen" in Einstellungen, which names where our
 product data comes from and under which licences, and for the row "Icons
 für Artikel ohne Bild" (Q17 ff.). What the app does while that row is off
-lives in `lib/core/widgets/CRITERIA.md`, G19 to G23. Further blocks below
+lives in `lib/core/widgets/CRITERIA.md`, G19 to G23. The row "Datenschutz"
+is Q22 to Q24. Further blocks below
 cover the colour preview (V) and the sheet "Nährwert-Verteilung" (N); the
 rest of Settings has no criteria in this file yet.
 
@@ -357,6 +358,42 @@ overflows. The row is at least 48 × 48 logical pixels to tap, and a screen
 reader reads the title, the second line and whether the switch is on or
 off.
 Phone only: how TalkBack really reads the row.
+
+## Datenschutz
+
+### Q22 – The row "Datenschutz" opens our privacy text in the browser
+Source: user 2026-12-29 ("ja nimm das so", to the question whether the row
+"Datenschutz" shall open the text on yamt.de); proposal 2026-12-29, user may
+object (second line, address per language, opened outside the app as Q6).
+Given: I open Einstellungen.
+Then: the group "App" shows the row "Datenschutz" at its old place.
+When: I tap it.
+Then: the phone opens exactly this address in its browser, outside the app.
+| Language of the app | Title           | Second line                              | Address                             |
+| ------------------- | --------------- | ---------------------------------------- | ----------------------------------- |
+| German              | „Datenschutz“   | „Welche Daten wir speichern und wofür“   | https://yamt.de/datenschutz-app/    |
+| English             | "Privacy"       | "Which data we store and what for"       | https://yamt.de/datenschutz-app/en/ |
+Must not: the message „Noch nicht implementiert“, which the row showed
+before.
+Phone only: that the browser really opens and shows the text.
+
+### Q23 – The privacy text cannot be opened
+Source: proposal 2026-12-29, user may object (as Q8).
+Given: the phone cannot open the address (for example no app on the phone
+opens web links).
+When: I tap the row "Datenschutz".
+Then: an error message shows „Der Link konnte nicht geöffnet werden.“ /
+"The link could not be opened." and I stay in Einstellungen.
+
+### Q24 (Look) – The row says that it leaves the app
+Source: proposal 2026-12-29, user may object (as Q11); user 2026-12-17
+("ganz zeigen").
+Given: Einstellungen in light and in dark mode, at text size 1.0 and 2.0,
+German and English.
+Then: the row ends with the browser symbol of the page "Quellen" instead of
+the arrow; a screen reader reads it as „Öffnet im Browser“ / "Opens in the
+browser". Title and second line show in full, with no „…“; nothing
+overflows; the row is at least 48 × 48 logical pixels to tap.
 
 ## Farbvorschau (#1043)
 
