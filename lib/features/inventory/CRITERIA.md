@@ -801,6 +801,7 @@ showed "651 kcal"; overridden); "Planen" as the text of the button with no
 day picked.
 
 ### K35 – Every picked day gets one plan with the amount and meal from the page
+Changed 2026-12-29 (diary GP3): the plans get no meal; they stand in the section "Geplant" of their day. The amount stays as written here.
 Source: user 2026-12-09 (b) (same amount on every day, no amounts per day);
 user 2026-12-09 (a) and mock B (no meal chips in the sheet, so the meal comes
 from the control at the top).
@@ -4595,6 +4596,7 @@ Must not: the page closes and nothing happens.
 ## Look finding of the phone test (2026-12-27)
 
 ### K161 (Look) – Wrapped meal chips keep a gap between their rows
+Retired 2026-12-29 (diary GP3): no sheet offers meal chips any more.
 K161 (Look): In the sheet "Für welche Tage?" with the choice of the meal, where the chips wrap onto more than one line, a gap stands between the lines as between two chips of one line, also at text size 2.0; no chip touches another. The same chips look so wherever the app shows them. Source: phone test 2026-12-27 (at text size 2.0 the rows of chips touch each other).
 
 ## Plans of a meal after an open row is filled again (2026-12-28)
