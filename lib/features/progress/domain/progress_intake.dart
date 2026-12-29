@@ -14,6 +14,10 @@ class ProgressIntake {
     required this.todayGoalKcal,
     required this.training,
     required this.rest,
+    required this.comparisonStart,
+    required this.comparisonEnd,
+    required this.isGaining,
+    required this.today,
   });
 
   /// Splits [days] into the run from [weekStart] to [weekEnd] and the
@@ -27,6 +31,7 @@ class ProgressIntake {
     required DateTime comparisonEnd,
     required DateTime today,
     required int? runNumber,
+    required bool isGaining,
   }) {
     final weekDays = days
         .where(
@@ -58,6 +63,10 @@ class ProgressIntake {
       rest: ProgressAverage.of(
         comparisonDays.where((day) => !day.isTrainingDay),
       ),
+      comparisonStart: comparisonStart,
+      comparisonEnd: comparisonEnd.isBefore(today) ? comparisonEnd : null,
+      isGaining: isGaining,
+      today: today,
     );
   }
 
@@ -86,18 +95,63 @@ class ProgressIntake {
   /// Averages of the rest days of the comparison period.
   final ProgressAverage rest;
 
+  /// First day of the comparison period.
+  final DateTime comparisonStart;
+
+  /// Last day of the comparison period, or `null` while it still runs.
+  final DateTime? comparisonEnd;
+
+  /// Whether the goal is to gain weight; then eating more is no warning.
+  final bool isGaining;
+
+  /// The current day.
+  final DateTime today;
+
+  /// Whether [week] is over its goal, which is no warning while gaining.
+  bool get isWeekOver =>
+      !isGaining &&
+      weekDayGoalKcal > 0 &&
+      week.eatenKcal.round() > weekDayGoalKcal.round();
+
+  /// Whether [day] is over its goal, which is no warning while gaining.
+  bool isDayOver(ProgressDay day) =>
+      !isGaining && _countsAgainstGoal(day) && _overKcal(day) > 0;
+
+  /// Whether [day] is finished and under its goal, which is a warning only
+  /// while gaining.
+  bool isDayShort(ProgressDay day) =>
+      isGaining &&
+      _countsAgainstGoal(day) &&
+      day.day != today &&
+      _overKcal(day) < 0;
+
+  static bool _countsAgainstGoal(ProgressDay day) =>
+      day.counts && day.goalKcal > 0;
+
+  static int _overKcal(ProgressDay day) =>
+      day.eatenKcal.round() - day.goalKcal.round();
+
   Iterable<ProgressDay> get _pastWeekDays =>
       weekDays.where((day) => !day.isFuture);
 
   double _sumPast(double Function(ProgressDay day) value) =>
       _pastWeekDays.fold<double>(0, (sum, day) => sum + value(day));
 
+  /// The days of the week budget: a pause day and a past day without an entry
+  /// neither add to it nor take from it.
+  Iterable<ProgressDay> get _budgetDays => weekDays.where(
+    (day) =>
+        !day.isPauseDay && (day.hasEntries || day.isFuture || day.day == today),
+  );
+
   /// Calorie goal of the whole run: the week budget.
   double get weekGoalKcal =>
-      weekDays.fold<double>(0, (sum, day) => sum + day.goalKcal);
+      _budgetDays.fold<double>(0, (sum, day) => sum + day.goalKcal);
 
   /// Kilocalories eaten in the run so far.
-  double get weekEatenKcal => _sumPast((day) => day.eatenKcal);
+  double get weekEatenKcal => _budgetDays
+      .where((day) => !day.isFuture)
+      .fold<double>(0, (sum, day) => sum + day.eatenKcal);
 
   /// Kilocalories from protein eaten in the run so far.
   double get weekProteinKcal => _sumPast((day) => day.proteinKcal);

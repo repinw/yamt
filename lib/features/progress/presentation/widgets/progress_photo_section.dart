@@ -6,17 +6,17 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
-import 'package:yamt/core/constants/app_sizes.dart';
-import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/diary/presentation/progress_photo_capture_flow.dart';
-import 'package:yamt/features/diary/presentation/widgets/progress_photo_frame.dart';
 import 'package:yamt/features/health/domain/progress_photo.dart';
 import 'package:yamt/features/progress/application/progress_photo_overview_provider.dart';
 import 'package:yamt/features/progress/domain/progress_period.dart';
 import 'package:yamt/features/progress/domain/progress_photo_overview.dart';
+import 'package:yamt/features/progress/presentation/models/progress_numbers.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_detail/progress_detail_head.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_detail/progress_detail_row.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_photo_actions.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_photo_pose_chips.dart';
-import 'package:yamt/features/progress/presentation/widgets/progress_section_header.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_photo_tile.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_section_state.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -32,14 +32,14 @@ class ProgressPhotoSection extends ConsumerStatefulWidget {
   /// Stable key of the section.
   static const sectionKey = ValueKey<String>('progress-photo-section');
 
-  /// Key of the button that opens all photos.
-  static const ValueKey<String> allKey = ProgressPhotoActions.allKey;
+  /// Key of the row that opens all photos.
+  static const allKey = ValueKey<String>('progress-photos-all');
 
   /// Key of the button that opens the comparison.
   static const ValueKey<String> compareKey = ProgressPhotoActions.compareKey;
 
   /// Key of the button that adds a photo.
-  static const addKey = ValueKey<String>('progress-photos-add');
+  static const ValueKey<String> addKey = ProgressPhotoActions.addKey;
 
   @override
   ConsumerState<ProgressPhotoSection> createState() =>
@@ -54,6 +54,7 @@ class _ProgressPhotoSectionState extends ConsumerState<ProgressPhotoSection> {
     return ref
         .watch(progressPhotoOverviewProvider(widget.scope))
         .when(
+          skipLoadingOnReload: true,
           data: (overview) => _content(context, overview),
           loading: () => const ProgressSectionLoading(),
           error: (_, _) => const ProgressSectionError(),
@@ -62,49 +63,44 @@ class _ProgressPhotoSectionState extends ConsumerState<ProgressPhotoSection> {
 
   Widget _content(BuildContext context, ProgressPhotoOverview overview) {
     final l10n = AppLocalizations.of(context)!;
-    final locale = Localizations.localeOf(context).toString();
     final (:before, :after, :beforeKg, :afterKg, :changeKg, :weeks) = overview
         .beforeAfter(_pose);
+    final isPastGoal = widget.scope is ProgressPastGoalScope;
+    final allCount =
+        ref
+            .watch(progressPhotoOverviewProvider(ProgressScope.all))
+            .value
+            ?.photos
+            .length ??
+        overview.photos.length;
     return Column(
       key: ProgressPhotoSection.sectionKey,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        ProgressSectionHeader(
-          kicker: l10n.progressPhotosKicker,
-          value: changeKg == null
-              ? '–'
-              : NumberFormat('+0.0;−0.0', locale).format(changeKg),
-          unit: l10n.caloriesUnitKg,
-          lines: [if (weeks != null) l10n.progressPhotosWeeks(weeks)],
-        ),
-        const SizedBox(height: AppSpacing.md),
+        if (overview.photos.isNotEmpty) ...[
+          ProgressDetailHead(
+            value: changeKg == null
+                ? '–'
+                : ProgressNumbers(context).signedKg(changeKg),
+            unit: l10n.caloriesUnitKg,
+            strong: weeks == null ? null : l10n.progressPhotosWeeks(weeks),
+          ),
+          const SizedBox(height: AppSpacing.md),
+        ],
         if (overview.photos.isEmpty) ...[
           ProgressSectionNote(
-            text: widget.scope is ProgressPastGoalScope
+            text: isPastGoal
                 ? l10n.progressPhotosEmptyPastGoal
                 : l10n.progressPhotosEmpty,
           ),
-          Wrap(
-            spacing: AppSpacing.xs,
-            children: [
-              // A photo taken today does not belong to a past goal.
-              if (widget.scope is! ProgressPastGoalScope)
-                OutlinedButton.icon(
-                  key: ProgressPhotoSection.addKey,
-                  onPressed: () => unawaited(showProgressPhotoCapture(context)),
-                  icon: const Icon(Icons.add_a_photo_rounded),
-                  label: Text(l10n.progressPhotosAdd),
-                ),
-              // Photos of other goals stay reachable from a goal scope.
-              if (widget.scope != ProgressScope.all)
-                TextButton(
-                  key: ProgressPhotoSection.allKey,
-                  onPressed: () =>
-                      unawaited(context.push(AppRoutes.homeProgressPhotos)),
-                  child: Text(l10n.progressPhotosAll),
-                ),
-            ],
-          ),
+          // A photo taken today does not belong to a past goal.
+          if (!isPastGoal)
+            OutlinedButton.icon(
+              key: ProgressPhotoSection.addKey,
+              onPressed: () => unawaited(showProgressPhotoCapture(context)),
+              icon: const Icon(Icons.add_a_photo_rounded),
+              label: Text(l10n.progressPhotosAdd),
+            ),
         ] else ...[
           ProgressPhotoPoseChips(
             selected: _pose,
@@ -113,20 +109,22 @@ class _ProgressPhotoSectionState extends ConsumerState<ProgressPhotoSection> {
           const SizedBox(height: AppSpacing.md),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.xs,
+            spacing: AppSpacing.md,
             children: [
               Expanded(
                 child: ProgressPhotoTile(
-                  kicker: l10n.progressPhotosBefore,
+                  name: l10n.progressPhotosBefore,
                   photo: before,
                   weightKg: beforeKg,
+                  today: overview.today,
                 ),
               ),
               Expanded(
                 child: ProgressPhotoTile(
-                  kicker: l10n.progressPhotosAfter,
+                  name: l10n.progressPhotosAfter,
                   photo: after,
                   weightKg: afterKg,
+                  today: overview.today,
                 ),
               ),
             ],
@@ -145,87 +143,20 @@ class _ProgressPhotoSectionState extends ConsumerState<ProgressPhotoSection> {
                     ),
                   ),
             // A photo taken today does not belong to a past goal.
-            add: widget.scope is ProgressPastGoalScope
+            onAdd: isPastGoal
                 ? null
-                : IconButton.filledTonal(
-                    key: ProgressPhotoSection.addKey,
-                    style: IconButton.styleFrom(
-                      minimumSize: const Size.square(AppSizes.minTapTarget),
-                    ),
-                    tooltip: l10n.progressPhotosAdd,
-                    onPressed: () => unawaited(
-                      showProgressPhotoCapture(context, pose: _pose),
-                    ),
-                    icon: const Icon(Icons.add_a_photo_rounded),
-                  ),
+                : () =>
+                      unawaited(showProgressPhotoCapture(context, pose: _pose)),
           ),
         ],
-      ],
-    );
-  }
-}
-
-/// A photo with a kicker above and its day and weight below; an outlined frame
-/// with a hint without a photo.
-class ProgressPhotoTile extends StatelessWidget {
-  /// Creates the tile.
-  const new({
-    required this.kicker,
-    required this.photo,
-    required this.weightKg,
-    super.key,
-  });
-
-  /// Caption above the photo; shown in upper case.
-  final String kicker;
-
-  /// The photo, if any.
-  final ProgressPhoto? photo;
-
-  /// The weight shown with the photo.
-  final double? weightKg;
-
-  /// Key of the hint in the frame of a tile without a photo.
-  static const emptyHintKey = ValueKey<String>('progress-photo-empty-hint');
-
-  @override
-  Widget build(BuildContext context) {
-    final photo = this.photo;
-    final theme = Theme.of(context);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      spacing: AppSpacing.xs,
-      children: [
-        Text(kicker, style: progressKickerStyle(context)),
-        if (photo == null) ...[
-          AspectRatio(
-            aspectRatio: AppSizes.progressPhotoAspectRatio,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                border: Border.all(color: theme.colorScheme.outlineVariant),
-              ),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(AppSpacing.xs),
-                  child: Text(
-                    AppLocalizations.of(context)!.progressPhotoEmptyHint,
-                    key: emptyHintKey,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: FoodLabelColors.of(context).muted,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // Keeps the height of a tile with a photo.
-          Text('', style: theme.textTheme.bodySmall),
-        ] else ...[
-          ProgressPhotoFrame(photoId: photo.id),
-          Text(
-            progressPhotoCaption(context, photo, weightKg),
-            style: theme.textTheme.bodySmall,
+        // Photos of other goals stay reachable from here.
+        if (allCount > 0) ...[
+          const SizedBox(height: AppSpacing.md),
+          ProgressDetailRow(
+            key: ProgressPhotoSection.allKey,
+            name: l10n.progressPhotosAll,
+            value: '$allCount',
+            onTap: () => unawaited(context.push(AppRoutes.homeProgressPhotos)),
           ),
         ],
       ],

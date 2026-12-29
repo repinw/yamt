@@ -13,6 +13,9 @@ class ProgressNumbers {
   String whole(double value) =>
       NumberFormat.decimalPattern(_locale).format(value.round());
 
+  /// Number rounded to tens, for a value that is not exact.
+  String wholeTen(double value) => whole((value / 10).round() * 10);
+
   /// Whole number with its sign, such as "+320".
   String signedWhole(double value) =>
       NumberFormat('+#,##0;−#,##0', _locale).format(value.round()).unsignZero();
@@ -36,6 +39,41 @@ class ProgressNumbers {
 
   /// Day with its year.
   String yearDay(DateTime day) => DateFormat.yMMMd(_locale).format(day);
+
+  /// Day with its weekday, such as "Di., 24. Nov."; with the year when it is
+  /// not that of [today].
+  String weekdayDay(DateTime day, {required DateTime today}) =>
+      (day.year == today.year
+              ? DateFormat.MMMEd(_locale)
+              : DateFormat.yMMMEd(_locale))
+          .format(day);
+
+  /// Short weekday, such as "Fr.".
+  String weekday(DateTime day) => DateFormat.E(_locale).format(day);
+
+  /// Time of day, such as "07:10".
+  String time(DateTime at) => DateFormat.Hm(_locale).format(at);
+
+  /// First and last day, such as "1. Okt. – 29. Dez."; with the years when
+  /// one is not that of [today].
+  String dayRange(DateTime first, DateTime last, {required DateTime today}) {
+    final (from, to) = days(first, last, today: today);
+    return '$from – $to';
+  }
+
+  /// First and last day, both with the year when one is not that of [today].
+  (String, String) days(
+    DateTime first,
+    DateTime last, {
+    required DateTime today,
+  }) => first.year == today.year && last.year == today.year
+      ? (day(first), day(last))
+      : (yearDay(first), yearDay(last));
+
+  /// Kilograms from [trendKg] to [targetKg], from the weights as they show,
+  /// so the three numbers fit together.
+  String kgLeft(double trendKg, double targetKg) =>
+      kg((roundedKg(trendKg) - targetKg).abs());
 
   /// Month of [day], such as "Sept.", with the year on demand.
   String month(DateTime day, {required bool withYear}) => withYear

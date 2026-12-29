@@ -45,14 +45,8 @@ Future<ProgressTrends> progressTrends(Ref ref, ProgressScope scope) async {
   final weights = tdee.weights;
   final lastTrendKg = weights.trendOnOrBefore(period.end);
   final isPast = scope is ProgressPastGoalScope;
-  final weighIns = [
-    for (
-      var day = period.end;
-      !day.isBefore(firstDay);
-      day = previousLocalDay(day)
-    )
-      if (weights.rawByDay[localDayKey(day)] != null) day,
-  ];
+  final lastWeighIn = _lastWeighIn(weights, upTo: period.end);
+  final weighInBefore = _lastWeighIn(weights, upTo: previousLocalDay(firstDay));
   return ProgressTrends(
     days: _days(
       tdee,
@@ -78,9 +72,9 @@ Future<ProgressTrends> progressTrends(Ref ref, ProgressScope scope) async {
                 : null,
             today: today,
           ),
-    daysWithoutWeighIn: weighIns.isEmpty
+    daysWithoutWeighIn: lastWeighIn == null
         ? null
-        : localDaysBetween(weighIns.first, period.end),
+        : localDaysBetween(lastWeighIn, period.end),
     nextCheckInDay: isPast || !settings.hasGoal
         ? null
         : addLocalDays(
@@ -88,14 +82,34 @@ Future<ProgressTrends> progressTrends(Ref ref, ProgressScope scope) async {
             calorieGoalRunLengthDays,
           ),
     isCheckInOpen: !isPast && settings.pendingWeeklyCheckIn != null,
+    today: today,
+    daysSinceWeighInBefore: weighInBefore == null
+        ? null
+        : localDaysBetween(weighInBefore, firstDay),
   );
 }
 
-/// The pace of the last days, or `null` while the weights cover too few days.
+/// The day of the last weigh-in up to [upTo], also when it lies before the
+/// chosen goal.
+DateTime? _lastWeighIn(DailyWeightSeries weights, {required DateTime upTo}) {
+  final last = weights.lastDay;
+  if (last == null || weights.trendOnOrBefore(upTo) == null) return null;
+  // A trend on or before the day means that a weigh-in lies there, too.
+  var day = last.isAfter(upTo) ? upTo : last;
+  while (weights.rawByDay[localDayKey(day)] == null) {
+    day = previousLocalDay(day);
+  }
+  return day;
+}
+
+/// The pace of the last days, or `null` while the weights cover too few days
+/// or the last weigh-in lies before them.
 double? _paceOfNow(DailyTdee tdee, DateTime today) {
   final weights = tdee.weights;
   final lastWeighIn = weights.lastDay;
   if (lastWeighIn == null ||
+      localDaysBetween(lastWeighIn, today) >=
+          WeightTrendCalculator.slopeWindowDays ||
       ProgressWeightRate.of(
             weights,
             start: addLocalDays(

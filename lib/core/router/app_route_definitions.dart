@@ -4,6 +4,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/router/hero_sheet_page.dart';
 import 'package:yamt/core/router/home_shell_routes.dart';
+import 'package:yamt/core/router/progress_routes.dart';
 import 'package:yamt/core/router/route_page_helpers.dart';
 import 'package:yamt/core/router/settings_routes.dart';
 import 'package:yamt/features/app_update/presentation/update_required_page.dart';
@@ -15,7 +16,6 @@ import 'package:yamt/features/cookbook_new/presentation/models/recipe_editor_rou
 import 'package:yamt/features/cookbook_new/presentation/recipe_editor_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_guided_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
-import 'package:yamt/features/data_export/presentation/data_export_page.dart';
 import 'package:yamt/features/diary/presentation/diary_entry_details_page.dart';
 import 'package:yamt/features/inventory/presentation/inventory_shopping_list_page.dart';
 import 'package:yamt/features/inventory/presentation/models/food_pick_route_args.dart';
@@ -43,10 +43,6 @@ import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_page.dart';
 import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'manual_product_search_page_route.dart';
-import 'package:yamt/features/progress/presentation/progress_photo_compare_page.dart';
-import 'package:yamt/features/progress/presentation/progress_photo_viewer_page.dart';
-import 'package:yamt/features/progress/presentation/progress_photos_page.dart';
-import 'package:yamt/features/progress/presentation/progress_weights_page.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 import 'package:yamt/features/scanner/presentation/receipt_review_page.dart';
 
@@ -135,34 +131,7 @@ List<RouteBase> buildAppRoutes(Ref ref) {
         ),
       ),
     ),
-    GoRoute(
-      path: AppRoutes.homeProgressPhotos,
-      builder: (context, state) => const ProgressPhotosPage(),
-    ),
-    GoRoute(
-      path: AppRoutes.homeProgressWeights,
-      builder: (context, state) => const ProgressWeightsPage(),
-    ),
-    GoRoute(
-      path: AppRoutes.homeProgressExport,
-      builder: (context, state) => const DataExportPage(),
-    ),
-    GoRoute(
-      path: AppRoutes.homeProgressPhotoViewer,
-      builder: (context, state) => ProgressPhotoViewerPage(
-        photoId:
-            state.uri.queryParameters[AppRoutes.homeProgressPhotoIdParam] ?? '',
-      ),
-    ),
-    GoRoute(
-      path: AppRoutes.homeProgressPhotoCompare,
-      builder: (context, state) => ProgressPhotoComparePage(
-        poseName:
-            state.uri.queryParameters[AppRoutes.homeProgressPhotoPoseParam],
-        scopeName:
-            state.uri.queryParameters[AppRoutes.homeProgressPhotoScopeParam],
-      ),
-    ),
+    ...buildProgressRoutes(),
     GoRoute(
       path: AppRoutes.homeInventoryReceiptReview,
       builder: (context, state) => ReceiptReviewPage(

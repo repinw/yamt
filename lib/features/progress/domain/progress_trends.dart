@@ -1,5 +1,4 @@
 import 'package:meta/meta.dart';
-import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/features/progress/domain/progress_way.dart';
 
 /// Nutrients eaten on a day or per day, in grams.
@@ -89,6 +88,8 @@ class ProgressTrends {
     required this.daysWithoutWeighIn,
     required this.nextCheckInDay,
     required this.isCheckInOpen,
+    required this.today,
+    required this.daysSinceWeighInBefore,
   });
 
   /// Days of the chosen goal without a gap, oldest first.
@@ -98,7 +99,8 @@ class ProgressTrends {
   /// all goals have no goal to go to.
   final ProgressWay? way;
 
-  /// Days from the last weigh-in to the last of [days]; `null` without one.
+  /// Days from the last weigh-in, also one before [days], to the last of
+  /// [days]; `null` without one.
   final int? daysWithoutWeighIn;
 
   /// Day on which the next Rückblick is due; `null` for an earlier goal.
@@ -106,6 +108,16 @@ class ProgressTrends {
 
   /// Whether a Rückblick waits for the user.
   final bool isCheckInOpen;
+
+  /// The current day; an earlier goal ends before it.
+  final DateTime today;
+
+  /// Days from the last weigh-in before [days] to the first of them; `null`
+  /// without one.
+  final int? daysSinceWeighInBefore;
+
+  /// Whether the last of [days] is today.
+  bool get endsToday => days.lastOrNull?.day == today;
 
   /// The first day with a trend weight.
   ProgressTrendDay? get firstWeighed =>
@@ -123,7 +135,4 @@ class ProgressTrends {
       daysWithoutWeighIn: daysWithoutWeighIn ?? days.length,
     );
   }
-
-  /// Number of days from the first to the last day.
-  int get spanDays => localDaysBetween(days.first.day, days.last.day);
 }

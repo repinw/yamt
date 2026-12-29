@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/health/domain/progress_photo.dart';
 import 'package:yamt/features/progress/domain/progress_period.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_photo_section.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_photo_tile.dart';
 import 'package:yamt/l10n/app_localizations_de.dart';
 
 import '../../../helpers/app_font_test_utils.dart';

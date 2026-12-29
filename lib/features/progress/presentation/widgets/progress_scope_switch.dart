@@ -123,9 +123,12 @@ class _GoalMenuChip extends ConsumerWidget {
           spacing: AppSpacing.xxs,
           children: [
             Text(l10n.progressScopeEarlier),
-            const Icon(
-              Icons.keyboard_arrow_down_rounded,
-              size: AppSizes.iconSmall,
+            Builder(
+              builder: (context) => Icon(
+                Icons.keyboard_arrow_down_rounded,
+                size: AppSizes.iconSmall,
+                color: DefaultTextStyle.of(context).style.color,
+              ),
             ),
           ],
         ),

@@ -125,4 +125,37 @@ abstract final class AppProgress {
 
   /// Height of a photo on its tile.
   static const double tilePhotoHeight = 84;
+
+  /// Height of the chart on a detail page.
+  static const double detailChartHeight = 280;
+
+  /// Space beside the first and the last day of a chart.
+  static const double chartInset = 4;
+
+  /// Radius of a weigh-in in the weight chart.
+  static const double weighInRadius = 2.5;
+
+  /// Radius of the point that a chart with one day shows instead of a line.
+  static const double singleDayRadius = 4;
+
+  /// Opacity of the bars of what was eaten per week.
+  static const double eatenBarOpacity = 0.45;
+
+  /// Most days for which a chart names days instead of months.
+  static const int dayLabelMaxDays = 45;
+
+  /// Most days for which a chart names months without their year.
+  static const int monthLabelMaxDays = 365;
+
+  /// Height of a bar on the pages "Dieser Abschnitt" and "Trainingstage".
+  static const double detailBarHeight = 10;
+
+  /// Height of the goal line across a day bar.
+  static const double goalLineHeight = 22;
+
+  /// Place of the goal line in a day bar, as a share of its width.
+  static const double goalLineShare = 0.84;
+
+  /// Narrowest day bar that still stands beside its numbers.
+  static const double minBarWidth = 90;
 }

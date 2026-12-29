@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/router/progress_routes.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
@@ -234,6 +235,7 @@ Future<void> pumpTiles(
           ),
         ],
       ),
+      ...buildProgressRoutes(),
     ],
   );
   addTearDown(router.dispose);

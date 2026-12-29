@@ -6102,6 +6102,299 @@ abstract class AppLocalizations {
   /// **'No normal days with food in the diary yet.'**
   String get progressTrainingNoNormal;
 
+  /// No description provided for @progressDetailWeightLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight over time: trend and weigh-ins'**
+  String get progressDetailWeightLabel;
+
+  /// No description provided for @progressDetailTrendInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Trend in this period'**
+  String get progressDetailTrendInPeriod;
+
+  /// No description provided for @progressDetailTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Trend {kg} kg'**
+  String progressDetailTrend(String kg);
+
+  /// No description provided for @progressDetailNotWeighed.
+  ///
+  /// In en, this message translates to:
+  /// **'Trend, not weighed'**
+  String get progressDetailNotWeighed;
+
+  /// No description provided for @progressDetailNoWeights.
+  ///
+  /// In en, this message translates to:
+  /// **'No weights in this period.'**
+  String get progressDetailNoWeights;
+
+  /// No description provided for @progressLegendTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Trend'**
+  String get progressLegendTrend;
+
+  /// No description provided for @progressLegendWeighed.
+  ///
+  /// In en, this message translates to:
+  /// **'weighed'**
+  String get progressLegendWeighed;
+
+  /// No description provided for @progressLegendTdee.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy use'**
+  String get progressLegendTdee;
+
+  /// No description provided for @progressLegendLikely.
+  ///
+  /// In en, this message translates to:
+  /// **'likely'**
+  String get progressLegendLikely;
+
+  /// No description provided for @progressLegendEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'eaten per week'**
+  String get progressLegendEaten;
+
+  /// No description provided for @progressPeriodThreeMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'3 months'**
+  String get progressPeriodThreeMonths;
+
+  /// No description provided for @progressPeriodBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier period'**
+  String get progressPeriodBack;
+
+  /// No description provided for @progressPeriodOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Later period'**
+  String get progressPeriodOn;
+
+  /// No description provided for @progressDetailToTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'To {kg} kg'**
+  String progressDetailToTarget(String kg);
+
+  /// No description provided for @progressDetailLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} kg left'**
+  String progressDetailLeft(String kg);
+
+  /// No description provided for @progressDetailLeftBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} kg left, around {date}'**
+  String progressDetailLeftBy(String kg, String date);
+
+  /// No description provided for @progressDetailTodayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Today, {time}'**
+  String progressDetailTodayAt(String time);
+
+  /// No description provided for @progressDetailDayAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{day}, {time}'**
+  String progressDetailDayAt(String day, String time);
+
+  /// No description provided for @progressDetailToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get progressDetailToday;
+
+  /// No description provided for @progressDetailLikely.
+  ///
+  /// In en, this message translates to:
+  /// **'likely {low} to {high}'**
+  String progressDetailLikely(String low, String high);
+
+  /// No description provided for @progressDetailEatenPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Eaten per day'**
+  String get progressDetailEatenPerDay;
+
+  /// No description provided for @progressDetailEatenOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Eaten'**
+  String get progressDetailEatenOnDay;
+
+  /// No description provided for @progressDetailEatenSoFar.
+  ///
+  /// In en, this message translates to:
+  /// **'Eaten so far'**
+  String get progressDetailEatenSoFar;
+
+  /// No description provided for @progressDetailNothingLogged.
+  ///
+  /// In en, this message translates to:
+  /// **'nothing entered'**
+  String get progressDetailNothingLogged;
+
+  /// No description provided for @progressDetailWhyArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Why an area?'**
+  String get progressDetailWhyArea;
+
+  /// No description provided for @progressDetailWhyAreaBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody can measure your exact energy use. We work it out from your weight and your food. The narrower the area, the more certain the value. Every weigh-in and every full day helps.'**
+  String get progressDetailWhyAreaBody;
+
+  /// No description provided for @progressDetailNextReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Next review'**
+  String get progressDetailNextReview;
+
+  /// No description provided for @progressWeekLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'kcal left'**
+  String get progressWeekLeft;
+
+  /// No description provided for @progressWeekOver.
+  ///
+  /// In en, this message translates to:
+  /// **'kcal over'**
+  String get progressWeekOver;
+
+  /// No description provided for @progressWeekEaten.
+  ///
+  /// In en, this message translates to:
+  /// **'kcal eaten'**
+  String get progressWeekEaten;
+
+  /// No description provided for @progressWeekDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day {day} of {total}'**
+  String progressWeekDay(int day, int total);
+
+  /// No description provided for @progressWeekEatenOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{eaten} of {goal} kcal eaten'**
+  String progressWeekEatenOf(String eaten, String goal);
+
+  /// No description provided for @progressWeekDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} – {lastDay}'**
+  String progressWeekDays(
+    String firstDay,
+    String lastDay,
+    String start,
+    String end,
+  );
+
+  /// No description provided for @progressWeekGoalGrams.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {grams} g'**
+  String progressWeekGoalGrams(String grams);
+
+  /// No description provided for @progressWeekDayByDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Day by day'**
+  String get progressWeekDayByDay;
+
+  /// No description provided for @progressWeekGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal'**
+  String get progressWeekGoal;
+
+  /// No description provided for @progressWeekOf.
+  ///
+  /// In en, this message translates to:
+  /// **'of {goal}'**
+  String progressWeekOf(String goal);
+
+  /// No description provided for @progressWeekPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get progressWeekPause;
+
+  /// No description provided for @progressWeekWhyGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'Your goal is higher on training days. It also rises or falls with your energy use.'**
+  String get progressWeekWhyGoal;
+
+  /// No description provided for @progressWeekAverage.
+  ///
+  /// In en, this message translates to:
+  /// **'On average, {days, plural, =1{1 full day} other{{days} full days}}'**
+  String progressWeekAverage(int days);
+
+  /// No description provided for @progressWeekOfKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'of {goal} kcal'**
+  String progressWeekOfKcal(String goal);
+
+  /// No description provided for @progressTrainingOnDays.
+  ///
+  /// In en, this message translates to:
+  /// **'on training days'**
+  String get progressTrainingOnDays;
+
+  /// No description provided for @progressTrainingKcal.
+  ///
+  /// In en, this message translates to:
+  /// **'Calories'**
+  String get progressTrainingKcal;
+
+  /// No description provided for @progressTrainingBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Training'**
+  String get progressTrainingBar;
+
+  /// No description provided for @progressTrainingNormalBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get progressTrainingNormalBar;
+
+  /// No description provided for @progressTrainingSince.
+  ///
+  /// In en, this message translates to:
+  /// **'since {date}'**
+  String progressTrainingSince(String date);
+
+  /// No description provided for @progressTrainingFromTo.
+  ///
+  /// In en, this message translates to:
+  /// **'from {start} to {end}'**
+  String progressTrainingFromTo(String start, String end);
+
+  /// No description provided for @progressTrainingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Eaten per day on average, {period}: {training, plural, =1{1 training day} other{{training} training days}} and {rest, plural, =1{1 normal day} other{{rest} normal days}}.'**
+  String progressTrainingCount(String period, int training, int rest);
+
   /// No description provided for @progressScopeGoal.
   ///
   /// In en, this message translates to:

@@ -5,31 +5,24 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_progress_constants.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/progress/domain/progress_trends.dart';
 import 'package:yamt/features/progress/domain/progress_way.dart';
 import 'package:yamt/features/progress/presentation/models/progress_numbers.dart';
-import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_tile.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_tile_text.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_way_painter.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The trend weight from the start to today and the way on to the goal.
 class ProgressWayChart extends StatelessWidget {
   /// Creates the chart of [trends], which hold at least one weigh-in.
-  const new({
-    required this.trends,
-    required this.way,
-    required this.endsToday,
-    super.key,
-  });
+  const new({required this.trends, required this.way, super.key});
 
   /// The days of the chosen goal.
   final ProgressTrends trends;
 
   /// The way on to the goal.
   final ProgressWay way;
-
-  /// Whether the days end today; an earlier goal ends on its last day.
-  final bool endsToday;
 
   @override
   Widget build(BuildContext context) {
@@ -51,10 +44,9 @@ class ProgressWayChart extends StatelessWidget {
         : math.max(progressFallbackAheadDays, pastDays * _aheadShare);
     final pace = way.paceKgPerWeek ?? 0;
     final small = theme.bodySmall?.copyWith(color: colors.muted);
-    final strong = theme.bodySmall?.copyWith(
-      color: colors.ink,
-      fontWeight: FontWeight.w600,
-    );
+    final strong = context
+        .graphitNameOn(theme.bodySmall)
+        ?.copyWith(color: colors.ink);
     final hasWayAhead =
         way.state == ProgressWayState.towards ||
         way.state == ProgressWayState.away;
@@ -65,8 +57,12 @@ class ProgressWayChart extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           SizedBox(
-            height: MediaQuery.textScalerOf(context)
-                .scale(AppProgress.wayHeight),
+            // Android scales large sizes less than text, so the height grows
+            // with the size of the labels.
+            height:
+                AppProgress.wayHeight *
+                MediaQuery.textScalerOf(context).scale(_labelSize) /
+                _labelSize,
             child: CustomPaint(
               painter: ProgressWayPainter(
                 past: [
@@ -99,7 +95,7 @@ class ProgressWayChart extends StatelessWidget {
                 },
                 reachesGoal: reachesGoal,
                 startLabel: numbers.kg(first.trendKg!),
-                todayLabel: endsToday ? l10n.progressToday : null,
+                todayLabel: trends.endsToday ? l10n.progressToday : null,
                 goalLabel: target == null
                     ? null
                     : reachesGoal
@@ -127,13 +123,15 @@ class ProgressWayChart extends StatelessWidget {
             children: [
               Expanded(
                 child: ProgressTileText(
-                  numbers.dayFrom(first.day, today: last.day),
+                  numbers.dayFrom(first.day, today: trends.today),
                 ),
               ),
               if (arrival != null)
                 ProgressTileText(l10n.progressWayArrival(numbers.day(arrival)))
-              else if (!endsToday)
-                ProgressTileText(numbers.day(last.day)),
+              else if (!trends.endsToday)
+                ProgressTileText(
+                  numbers.dayFrom(last.day, today: trends.today),
+                ),
             ],
           ),
         ],
@@ -145,6 +143,7 @@ class ProgressWayChart extends StatelessWidget {
 /// Fewest days that a way without an arrival draws ahead.
 const double progressFallbackAheadDays = 28;
 
+const _labelSize = 12.0;
 const _aheadShare = 0.75;
 const _minTodayShare = 0.3;
 const _maxTodayShare = 0.7;
