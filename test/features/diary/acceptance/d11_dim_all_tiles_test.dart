@@ -6,8 +6,11 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_burn_week_card/diary_balance_card_keys.dart';
 
 import 'acceptance_harness.dart';
+import 'tdee_load_error_harness.dart';
 import 'tile_edit_harness.dart';
 import 'tile_edit_pixels.dart';
 
@@ -93,6 +96,17 @@ void main() {
       );
     }
 
+    final budget = slotRect(tester, DiaryTileIds.budget);
+    final arrow = tester.getRect(find.byKey(DiaryBudgetCardKeys.detailsCircle));
+    expectSame(
+      'the arrow past the edge of Tagesbudget',
+      Rect.fromLTRB(
+        arrow.center.dx - 6,
+        budget.bottom,
+        arrow.center.dx + 6,
+        arrow.bottom - 1,
+      ),
+    );
     expectSame(
       'Wochenzielbalance without background',
       slotRect(tester, DiaryTileIds.week),
@@ -119,5 +133,45 @@ void main() {
       greaterThan(0),
       reason: 'something was measured ($report)',
     );
+  });
+
+  testWidgets('D11: a Tagesbudget that failed to load has no arrow, so the '
+      'dark layer ends at its edge', (tester) async {
+    final harness = TdeeLoadHarness(
+      entriesSinceRunStart: Stream.error(StateError('entries failed')),
+    );
+    final layout = DiaryDashboardLayout(
+      tiles: [
+        place(DiaryTileIds.budget),
+        place(DiaryTileIds.steps),
+        place(DiaryTileIds.weight),
+      ],
+      hidden: const [
+        DiaryTileIds.kcal,
+        DiaryTileIds.week,
+        DiaryTileIds.entries,
+      ],
+    );
+    await harness.preferences.setString(
+      savedLayoutKey,
+      jsonEncode(layout.toJson()),
+    );
+    await harness.pumpDiary(tester);
+    await holdTile(tester, DiaryTileIds.weight);
+    expect(menuTitled(tester, 'Gewicht'), isTrue, reason: 'the menu is open');
+    expect(find.byKey(DiaryBalanceCardKeys.retryButton), findsOneWidget);
+    expect(find.byKey(DiaryBudgetCardKeys.detailsCircle), findsNothing);
+
+    final budget = slotRect(tester, DiaryTileIds.budget);
+    Rect below(double x) =>
+        Rect.fromLTRB(x - 6, budget.bottom + 1, x + 6, budget.bottom + 6);
+    final shot = await takeScreenShot(tester);
+    final menu = menuRect(tester).inflate(4);
+    final middle = shot.meanLuminanceOutside(below(budget.center.dx), menu)!;
+    final beside = shot.meanLuminanceOutside(
+      below(budget.center.dx - 80),
+      menu,
+    )!;
+    expect(middle, closeTo(beside, 0.01), reason: 'only the page shows');
   });
 }

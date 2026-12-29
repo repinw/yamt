@@ -12,15 +12,17 @@ import 'acceptance_harness.dart';
 
 final DateTime _today = runDay(3);
 
-/// Thursday, budget 2.098, [eaten] kcal eaten, no plans.
+/// Thursday, budget 2.098, [eaten] kcal eaten, [planned] kcal per day.
 DiaryAcceptanceHarness _account(
   double eaten, {
   Set<DateTime> pauseDays = const <DateTime>{},
+  Map<DateTime, double> planned = const {},
 }) => DiaryAcceptanceHarness(
   now: morningOf(_today),
   goalKcal: 2098,
   eaten: {_today: eaten},
   pauseDays: pauseDays,
+  planned: planned,
 );
 
 Finder get _kcalBar => find.byKey(BudgetCardKeys.kcalBar);
@@ -171,6 +173,38 @@ void main() {
         lineUnderBar: true,
         reason: 'Mit Übertrag',
       );
+    });
+  });
+
+  group('B2 with "Nach Plan"', () {
+    testWidgets('B2: with "Nach Plan" the button and the kcal block are '
+        'centered together', (tester) async {
+      await _account(1198, planned: {_today: 630}).pumpDiary(tester);
+
+      final top = globalRect(
+        tester,
+        find.byKey(DiaryBudgetCardKeys.afterPlanChip),
+      ).top;
+      final middle = (top + globalRect(tester, _kcalBar).bottom) / 2;
+      final column =
+          (globalRect(tester, _proteinLabel).top +
+              globalRect(tester, _fatBar).bottom) /
+          2;
+      expect(middle, closeTo(column, 1.5));
+    });
+  });
+
+  group('B13', () {
+    testWidgets('B13: the closed card is lower than the 278 it had before, '
+        'and no higher without open plans than with them', (tester) async {
+      double height() =>
+          globalRect(tester, find.byKey(DiaryBudgetCardKeys.card)).height;
+      await _account(1198, planned: {_today: 630}).pumpDiary(tester);
+      final withPlans = height();
+      await _account(1198).pumpDiary(tester);
+
+      expect(withPlans, lessThan(278 * 0.92));
+      expect(height(), lessThanOrEqualTo(withPlans + 0.5));
     });
   });
 

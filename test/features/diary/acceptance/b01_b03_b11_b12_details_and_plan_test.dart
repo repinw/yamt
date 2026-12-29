@@ -1,16 +1,17 @@
 // B1, B3, B11 and B12 of lib/features/diary/CRITERIA.md (#1006): the card's
-// last row with "Nach Plan" at its left and "Details ⌄" at its right end,
-// the round buttons gone, what "Nach Plan" does, and what the opened card
-// shows. Example values from the criteria: budget 2.098, 630 kcal open plans.
+// round arrow on the lower edge, "Nach Plan" above the big number, what
+// "Nach Plan" does, and what the opened card shows. Example values from the
+// criteria: budget 2.098, 630 kcal open plans.
 import 'dart:ui' show Tristate;
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/domain/diary_day_type.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary_budget_card_keys.dart';
 
 import 'acceptance_harness.dart';
+import 'tile_edit_harness.dart';
 
 /// Thursday of the run, today in every test here.
 final DateTime _today = runDay(3);
@@ -31,6 +32,8 @@ DiaryAcceptanceHarness _account({
 final Finder _afterPlan = find.byKey(DiaryBudgetCardKeys.afterPlanChip);
 final Finder _details = find.byKey(DiaryBudgetCardKeys.detailsChip);
 
+final Finder _circle = find.byKey(DiaryBudgetCardKeys.detailsCircle);
+
 Finder _inChip(Finder chip, Finder what) =>
     find.descendant(of: chip, matching: what);
 
@@ -49,76 +52,38 @@ Future<void> _showEaten(WidgetTester tester) async {
 
 void main() {
   group('B1', () {
-    testWidgets('B1: the card ends with one row: "Nach Plan" left, '
-        '"Details" with a down arrow right', (tester) async {
+    testWidgets('B1: a round arrow without a word sits in the middle of the '
+        "card's lower edge, reads as \"Details\" and covers no tile", (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
       await _account().pumpDiary(tester);
 
       final card = globalRect(tester, find.byKey(DiaryBudgetCardKeys.card));
-      final row = find.byKey(BudgetCardKeys.lastRow);
-      expect(row, findsOneWidget, reason: 'the last row has its key');
+      final circle = globalRect(tester, _circle);
+      expect(circle.center.dx, closeTo(card.center.dx, 1));
+      expect(circle.top, lessThan(card.bottom));
+      expect(circle.bottom, greaterThan(card.bottom));
       expect(
-        _inChip(row, _details),
-        findsOneWidget,
-        reason: '"Details" stands in the last row',
+        circle.bottom,
+        lessThanOrEqualTo(
+          globalRect(tester, tileSlot(DiaryTileIds.week)).top + 0.5,
+        ),
+        reason: 'the tile below stays free',
       );
-      expect(_inChip(row, _afterPlan), findsOneWidget);
-      expect(_inChip(_details, find.text('Details')), findsOneWidget);
-      expect(_inChip(_afterPlan, find.text('Nach Plan')), findsOneWidget);
-      expect(
-        _inChip(_details, find.byKey(BudgetCardKeys.detailsArrow)),
-        findsOneWidget,
-        reason: 'the arrow belongs to "Details"',
-      );
+      expect(budgetCardText(tester), isNot(contains('Details')));
+      expect(find.text('Details'), findsNothing);
+      expect(tester.getSemantics(_details).label, 'Details');
       expect(
         arrowPointsDown(tester, find.byKey(BudgetCardKeys.detailsArrow)),
         isTrue,
         reason: 'closed: the arrow points down',
       );
-
-      final details = globalRect(tester, _details);
-      final afterPlan = globalRect(tester, _afterPlan);
-      expect(details.center.dx, greaterThan(card.center.dx));
-      expect(afterPlan.center.dx, lessThan(card.center.dx));
-      expect(
-        (details.center.dy - afterPlan.center.dy).abs(),
-        lessThan(2),
-        reason: 'both stand in one row',
-      );
-
-      // Nothing else of the card stands below or beside the last row: the
-      // row is the last thing, under the bars and under the top row.
-      final lastRow = globalRect(tester, row);
-      for (final text
-          in find
-              .descendant(
-                of: find.byKey(DiaryBudgetCardKeys.card),
-                matching: find.byType(Text),
-              )
-              .evaluate()) {
-        if (find
-            .descendant(of: row, matching: find.byWidget(text.widget))
-            .evaluate()
-            .isNotEmpty) {
-          continue;
-        }
-        final rect = globalRect(tester, find.byWidget(text.widget));
-        expect(
-          rect.bottom,
-          lessThanOrEqualTo(lastRow.top + 0.5),
-          reason: 'text "${(text.widget as Text).data}" is above the row',
-        );
-      }
-      expect(
-        lastRow.top,
-        greaterThanOrEqualTo(
-          globalRect(tester, find.byKey(BudgetCardKeys.kcalBar)).bottom,
-        ),
-        reason: 'not under the big number or beside the kcal bar',
-      );
+      semantics.dispose();
     });
 
-    testWidgets('B1: opening puts the content above the row and turns the '
-        'arrow up; tapping again closes it', (tester) async {
+    testWidgets('B1: opening moves the arrow to the new lower edge and turns '
+        'it up; tapping again closes it', (tester) async {
       await _account().pumpDiary(tester);
       final arrow = find.byKey(BudgetCardKeys.detailsArrow);
 
@@ -126,20 +91,17 @@ void main() {
       await settle(tester);
 
       expect(find.byKey(DiaryBudgetCardKeys.ledger), findsOneWidget);
-      final lastRow = globalRect(tester, find.byKey(BudgetCardKeys.lastRow));
+      final card = globalRect(tester, find.byKey(DiaryBudgetCardKeys.card));
+      final circle = globalRect(tester, _circle);
+      expect(circle.top, lessThan(card.bottom));
+      expect(circle.bottom, greaterThan(card.bottom));
       expect(
-        lastRow.top,
+        globalRect(tester, _details).top,
         greaterThanOrEqualTo(
-          globalRect(tester, find.byKey(DiaryBudgetCardKeys.ledger)).bottom,
+          globalRect(tester, find.byKey(DiaryBudgetCardKeys.weekStrip)).bottom -
+              0.5,
         ),
-        reason: 'the row stays below the ledger',
-      );
-      expect(
-        lastRow.top,
-        greaterThanOrEqualTo(
-          globalRect(tester, find.byKey(DiaryBudgetCardKeys.weekStrip)).bottom,
-        ),
-        reason: 'the row stays below the strip "Tagesarten im Abschnitt"',
+        reason: 'the arrow takes no tap from the days',
       );
       expect(arrowPointsDown(tester, arrow), isFalse, reason: 'open: up');
 
@@ -148,6 +110,24 @@ void main() {
 
       expect(find.byKey(DiaryBudgetCardKeys.ledger), findsNothing);
       expect(arrowPointsDown(tester, arrow), isTrue, reason: 'closed: down');
+    });
+
+    testWidgets('B1: the arrow leaves "<Wochentag> abschließen" free', (
+      tester,
+    ) async {
+      await DiaryAcceptanceHarness(
+        now: morningOf(_today),
+        goalKcal: 2098,
+        eaten: {_today: 1198},
+      ).pumpDiary(tester);
+      await chooseModeInDiary(tester, WeekBalanceMode.carryover);
+      await nextDay(tester);
+      expect(closeDayButton, findsOneWidget, reason: 'the setup: it shows');
+
+      expect(
+        globalRect(tester, _details).top,
+        greaterThanOrEqualTo(globalRect(tester, closeDayButton).bottom - 0.5),
+      );
     });
   });
 
@@ -187,53 +167,51 @@ void main() {
         reason: 'no "Details" button in the top row',
       );
 
-      for (final chip in [_details, _afterPlan]) {
-        final round = find.descendant(
-          of: chip,
-          matching: find.byWidgetPredicate(
-            (w) =>
-                (w is DecoratedBox &&
-                    w.decoration is ShapeDecoration &&
-                    (w.decoration as ShapeDecoration).shape is CircleBorder) ||
-                (w is DecoratedBox &&
-                    w.decoration is BoxDecoration &&
-                    (w.decoration as BoxDecoration).shape == BoxShape.circle),
-          ),
-        );
-        expect(round, findsNothing, reason: 'a plain text button, not round');
-        expect(
-          find.descendant(of: chip, matching: find.byType(Text)),
-          findsWidgets,
-          reason: 'the button is a text button',
-        );
-      }
+      expect(
+        find.descendant(of: _afterPlan, matching: find.text('Nach Plan')),
+        findsOneWidget,
+        reason: '"Nach Plan" is a text button',
+      );
     });
   });
 
-  group('B12: icon size', () {
-    testWidgets('B12: the calendar icon of "Nach Plan" is smaller than the '
-        'arrow of "Details", and both texts are as large', (tester) async {
-      await _account().pumpDiary(tester);
-
-      final planIcon = find.descendant(
-        of: _afterPlan,
-        matching: find.byType(Icon),
-      );
-      expect(planIcon, findsOneWidget, reason: '"Nach Plan" has its icon');
-      final arrow = find.byKey(BudgetCardKeys.detailsArrow);
-      expect(
-        tester.widget<Icon>(planIcon).size,
-        lessThan(tester.widget<Icon>(arrow).size!),
-        reason: 'the calendar icon size is smaller than the arrow icon size',
-      );
-      expect(
-        drawnFontSize(tester, _inChip(_afterPlan, find.text('Nach Plan'))),
-        closeTo(
-          drawnFontSize(tester, _inChip(_details, find.text('Details'))),
-          0.01,
-        ),
-      );
-    });
+  group('B12: place', () {
+    for (final eatenView in [false, true]) {
+      testWidgets('B12: "Nach Plan" stands left, above the big number and '
+          'below the top row, view ${eatenView ? 'Gegessen' : 'Übrig'}', (
+        tester,
+      ) async {
+        await _account().pumpDiary(tester);
+        if (eatenView) await _showEaten(tester);
+        for (final open in [false, true]) {
+          if (open) await toggleDetails(tester);
+          final words = globalRect(
+            tester,
+            _inChip(_afterPlan, find.text('Nach Plan')),
+          );
+          final number = globalRect(
+            tester,
+            find.byKey(DiaryBudgetCardKeys.kcalValue),
+          );
+          expect(
+            words.bottom,
+            lessThanOrEqualTo(number.top + 0.5),
+            reason: 'open: $open',
+          );
+          expect(globalRect(tester, _afterPlan).left, closeTo(number.left, 1));
+          expect(
+            globalRect(tester, _afterPlan).top,
+            greaterThanOrEqualTo(
+              globalRect(
+                    tester,
+                    find.byKey(DiaryBudgetCardKeys.viewSegment(eaten: false)),
+                  ).bottom -
+                  0.5,
+            ),
+          );
+        }
+      });
+    }
   });
 
   group('B12: where "Nach Plan" shows', () {

@@ -22,6 +22,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_plans_switch.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/non_linear_text_scaler.dart';
 import 'acceptance_harness.dart';
 import 'meal_views_harness.dart';
 import 'tile_edit_harness.dart';
@@ -218,31 +219,6 @@ Future<double> _numberHeight100(WidgetTester tester) async {
   ).height;
 }
 
-/// Non-linear text scaling as on Android 14 and later: small font sizes grow
-/// more than large ones (2.0 up to 12 sp, 1.2 from 24 sp, in between
-/// linear).
-class _NonLinearScaler extends TextScaler {
-  const new();
-
-  static double _factor(double fontSize) {
-    if (fontSize <= 12) return 2;
-    if (fontSize >= 24) return 1.2;
-    return 2 + (fontSize - 12) * (1.2 - 2) / 12;
-  }
-
-  @override
-  double scale(double fontSize) => fontSize * _factor(fontSize);
-
-  @override
-  double get textScaleFactor => _factor(14);
-
-  @override
-  bool operator ==(Object other) => other is _NonLinearScaler;
-
-  @override
-  int get hashCode => 7;
-}
-
 void main() {
   setUpAll(loadRealFonts);
 
@@ -403,7 +379,7 @@ void main() {
           'and never smaller than at 100 %, and keeps 4 dp to the outline', (
         tester,
       ) async {
-        const scaler = _NonLinearScaler();
+        const scaler = NonLinearTextScaler();
         final faults = <String>[];
         for (final withPlanned in [false, true]) {
           await pumpSwitch(

@@ -138,9 +138,10 @@ diary-facing Burn Week and weekly check-in composition.
   (#907): the gold foil (#945, `HoloFoilCard` from `core/widgets`) when eaten
   plus open planned kcal land within 5 % of the target
   (`DiaryBudgetCardData.hitsTarget`), kcal and macro columns (protein, carbs,
-  fat from the top; everywhere else the app names fat first, K74), the last
-  row with "Nach Plan" and "Details"
-  (`diary_budget_last_row.dart`), the big number
+  fat from the top; everywhere else the app names fat first, K74), "Nach
+  Plan" above the big number (`diary_budget_after_plan_button.dart`), the
+  round arrow on the card's lower edge that opens the details
+  (`diary_budget_details_button.dart`), the big number
   (`diary_budget_big_text.dart`), the press scale
   (`diary_budget_press_scale.dart`) and spring motion
   (`core/utils/app_spring_curve.dart`), the

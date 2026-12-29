@@ -530,9 +530,9 @@ And: in mode "Mit Übertrag" Tuesday adds nothing to the balance (K11).
 ### K19 – Numbers under the days only with "Details"
 Source: FREIGABE ("Zahlen unter den Tagen nur bei offenen Details"); notes ("das war schon gut": numbers under the days, + = more eaten); mock.
 Given: the week card is shown.
-When: I tap "Details" on the budget card.
+When: I tap the arrow of the budget card (B1).
 Then: numbers appear under the finished days of the week card (K20); nothing appears under today and the coming days.
-When: I tap "Details" again.
+When: I tap the arrow again.
 Then: the numbers under the days are gone.
 
 ### K20 – The number under a finished day
@@ -1013,6 +1013,11 @@ Sources used below:
   chosen by the user on 2026-12-05 as the answer to B-Q1 and B-Q2. It wins
   over the mock Idee-Mitte for the card's top and bottom rows. Not a source
   here: the same parts as for Idee-Mitte above.
+- **Mock Karte-Flach** = canvas Y3wVFTh4rzZujJk3pmaacj, page "C flacher",
+  columns "C flacher" and "C flacher, Tag ohne Plan" (2026-12-28), chosen by
+  the user on 2026-12-29. It wins over Plan-Unten for the place of
+  "Nach Plan" and "Details". Not a source: its lack of training and pause
+  days in the strip.
 - **User 2026-12-05, B-Q3** = the user's answer: the week card (#911) turns
   orange for "drüber" too.
 - **User 2026-12-05, B-Q4** = the user's answer on the big kcal number: "soll
@@ -1052,31 +1057,32 @@ Example values (from the mock) unless a criterion says otherwise: budget
 
 ### Aufbau
 
-#### B1 – The card ends with one text row: "Nach Plan" left, "Details ⌄" right
-Source: issue ("Der Details-Umschalter wird zu „Details ⌄“ unten an der Karte, der Pfeil dreht sich beim Öffnen"); notes 2026-11-19 ("du bist ein genie"); user 2026-12-05 ("und dieses details unten"; B-Q1 + B-Q2: variant A); mock Plan-Unten.
-Changed 2026-12-05: "Details ⌄" no longer stands centered; it stands at the right end of the last row (mock Plan-Unten).
+#### B1 – A round arrow on the card's lower edge opens the details
+Source: user 2026-12-28 ("kannst du "details" wegmachen und stattdessen die kante markieren, dass man drauf drücken kann? und nach plan weiter hoch"; "C und das widget etwas kleiner von der höhe"); user 2026-12-29 ("passt so, bau die flachere karte"); mock Karte-Flach.
+Changed 2026-12-29: before, the card ended with a text row, "Nach Plan" left and "Details ⌄" right (#1006, user 2026-12-05). The word "Details" and the row are gone.
 Given: the budget card shows, details closed.
-Then: the last thing in the card is one row of plain text buttons: "Details" with an arrow pointing down at its right end, and "Nach Plan" at its left end when the day has open plans (B12).
-And: no "Details" button stands in the top row, and none under the kcal number or the kcal bar.
-When: I tap "Details ⌄".
-Then: the card opens (B3); the row with "Details" is still the last thing in the card, below what opened, and the arrow points up.
+Then: a round button with an arrow pointing down sits in the middle of the card's lower edge and reaches a little past it, without covering the tile below. No text "Details" stands on the card; a screen reader still reads the button as "Details".
+When: I tap the arrow.
+Then: the card opens (B3), the arrow sits on the new lower edge, below what opened, and points up.
 When: I tap it again.
 Then: the card closes and the arrow points down again.
-Not fixed: where this row stands against "<Wochentag> abschließen" and the practice-day note; no source names it.
+And: it takes no tap away from what opened: every day of "Tagesarten im Abschnitt" and the button "<Wochentag> abschließen" stay free of it.
 
 #### B11 – The round view buttons are gone; the top row stays
 Source: user 2026-12-05 ("was ist mit den knöpfen? ich wollte ja, dass sie weg sind"; B-Q1 + B-Q2: variant A); issue (Übrig/Gegessen and Training/Pause stay in the top row); mock Plan-Unten.
 Given: the budget card shows a normal day of a run, with open plans.
 Then: the top row shows the switch "Übrig" / "Gegessen" on the left and the day-type buttons "Training" and "Pause" on the right, as in the mock.
-And: no round icon button "Details" and no round icon button "Nach Plan" stands anywhere on the card.
-And: "Nach Plan" and "Details" exist only as the text buttons of the last row (B1, B12).
+And: no round icon button "Details" and no round icon button "Nach Plan" stands in the top row.
+And: "Nach Plan" exists only as the text button above the big number (B12), and the details open only with the arrow on the card's lower edge (B1).
+Changed 2026-12-29: the arrow of B1 is round, on the lower edge; the round buttons that the user removed stood in the top row. Source: user 2026-12-28 (variant "C").
 
-#### B12 – "Nach Plan" keeps today's behaviour, now in the last row
-Source: user 2026-12-05, B-Q1 + B-Q2 (variant A: "Nach Plan" with calendar icon and text at the left of the last row, active colour, aria-pressed); user 2026-12-05 on the follow-up questions ("ja, so lassen": "Nach Plan" behaves as in the app today, only its place changes); mock Plan-Unten (the place and the look only).
+#### B12 – "Nach Plan" stands above the big number
+Source: user 2026-12-05, B-Q1 + B-Q2 (variant A: "Nach Plan" with calendar icon and text at the left of the last row, active colour, aria-pressed); user 2026-12-05 on the follow-up questions ("ja, so lassen": "Nach Plan" behaves as in the app today, only its place changes); mock Plan-Unten (the look only); the place: user 2026-12-28 ("und nach plan weiter hoch") and mock Karte-Flach.
+Changed 2026-12-29: it moved from the last row, which is gone (B1), to the left above the big number, below the top row.
 Changed 2026-12-05: the mock's rule that hides "Nach Plan" on a day over its budget and on a pause day does not apply; the button behaves as today.
 Example: budget 2.098, 630 kcal open plans (not yet eaten).
-When "Nach Plan" shows in the last row:
-| Day                                                   | "Nach Plan" in the last row |
+When "Nach Plan" shows above the big number:
+| Day                                                   | "Nach Plan"                 |
 | ----------------------------------------------------- | --------------------------- |
 | today, open plans                                     | shows                       |
 | today, over its budget (2.211 eaten), open plans      | shows                       |
@@ -1087,9 +1093,7 @@ When "Nach Plan" shows in the last row:
 | a coming day that is still planned                    | does not show               |
 | practice day, open plans                              | does not show               |
 | day of a scheduled restart, open plans                | does not show               |
-Both views show it; it stands at the left end of the row and "Details ⌄" at the right end.
-The calendar icon of "Nach Plan" is set visibly smaller than the icon size of the arrow of "Details ⌄", so that the drawn calendar looks as tall as the drawn chevron; both texts have the same size, so neither button looks bigger (user 2026-12-05, phone test: same box size still made "Nach Plan" look bigger, "ja" to shrinking the calendar until it looks as tall as the arrow; changed 2026-12-05, twice).
-Phone only: whether the calendar and the arrow look equally tall.
+Both views show it, details open or closed. On a day without it, nothing keeps its place free.
 Each time the diary opens, "Nach Plan" is on: it shows in its active colour and reports itself as pressed (aria-pressed true). Tapping it turns it off (muted colour, aria-pressed false); tapping again turns it on. Turning it off is not kept after the diary closes.
 What the big number shows:
 | Day                     | View     | "Nach Plan" on                       | "Nach Plan" off                  |
@@ -1118,6 +1122,7 @@ The big number, its words and the kcal bar stand together as one block in the le
 | Übrig    | open    | mode "Mit Übertrag", carryover not 0  | beside the whole column (see below)     | "<eaten> / <budget> kcal"               |
 | Gegessen | open    | unter                                 | beside the whole column (see below)     | nothing, no invisible line              |
 | —        | open    | pause day                             | beside the whole column (see below)     | nothing, no invisible line              |
+With "Nach Plan" (B12), that button is the top of the block: the button, the number, its words and the bar are centered together (mock Karte-Flach).
 Not: the number standing apart from its words or from the kcal bar; the macro column pushed down by the kcal column.
 With details open (orchestrator 2026-12-05, not a user decision; the user saw it in the test build and did not object): the block, its line under the kcal bar included, is centered vertically beside the whole macro column, the lines under the macro bars included.
 Without a line under the kcal bar, no invisible line keeps its place (orchestrator 2026-12-05, not a user decision: it only served the old level rule).
@@ -1149,6 +1154,29 @@ The big number stands on one line and fills the width of the kcal column: it is 
 A wider column (a wider screen) never makes the number larger than 64.
 All other texts of the card keep today's size, "Pausentag" included (the mock's smaller "Pausentag" does not apply).
 Phone only: whether the size reads calm on a small and on a large phone.
+
+#### B13 – The card is flatter
+Source: user 2026-12-28 ("das widget etwas kleiner von der höhe"); user 2026-12-29 ("passt so, bau die flachere karte"); mock Karte-Flach.
+Then: with details closed, the card is lower than before by about a tenth, on a day with and without open plans. Only free room is gone: under the top row, between the macros, and under the bars. Every font size and bar stays as it was (B4, B5).
+And: a day without open plans is not higher than a day with them.
+Phone only: whether the card still reads calm.
+
+#### B14 – The opened list looks as in the mock
+Source: user 2026-12-29 ("auch die auflisten bei details wie im mock bitte"); mock Karte-Flach, artboard "Details offen".
+Then: the ledger (B3) and "Tagesarten im Abschnitt" stand directly on the card, without a grey box around either, and "Alle Tage" stands right-aligned under the numbers.
+And: each day of "Tagesarten im Abschnitt" is one circle with its short name inside ("Mo"), not a name above a circle; the shown day has the accent ring.
+And (proposal 2026-12-29, user may object; the mock shows no such day): a training day's circle is filled dark, or, on a coming day, has a dark outline (the shown day has it inside the accent ring); a pause day shows the pause sign in place of its name. A tap switches a day as before. At large text the circles grow with the names as far as the seven fit side by side.
+Phone only: whether a training day is understood at first glance.
+
+#### B15 – The top row stays one line at large text
+Source: user 2026-12-29 ("guck mal dass training bei größerer schrift nicht in zweite zeile rutscht. lieber namen mit ... küren oder denk dir was aus").
+Then: the switch "Übrig | Gegessen" and the day-type buttons stand in one row at every text size, with the buttons at the right end, and no button covers another.
+What gives way when the row gets too narrow, in this order (proposal 2026-12-29, user may object):
+| Step | What gives way                                                                            |
+| ---- | ----------------------------------------------------------------------------------------- |
+| 1    | the word on the pressed button ("Training", "Pause"); its dark round button with the icon stays |
+| 2    | the names in the switch get smaller and stay whole, without "…" (rule of 2026-12-17: names are never cut off) |
+At normal text size, the word "Training" shows on a 411 wide phone; on a 360 wide phone there is no room for it beside the switch, so step 1 applies there.
 
 #### B5 – The bars keep their thickness
 Source: issue ("Die Balken behalten die Dicke von heute: kcal 10, Makros 7").
@@ -1190,8 +1218,8 @@ Changed 2026-12-05: the small dashboard tiles are no longer part of it (user 202
 - When I add or remove an entry, every kcal and macro bar on the budget card glides to its new value.
 - When I tap "Training" or "Pause" on the budget card, the word on the pressed button springs open.
 - A button on the card gives slightly while I press it.
-- The arrow of "Details ⌄" turns while the card opens or closes.
-After the motion settles, the screen shows the same as without motion (B1–B7, B11, B12).
+- The arrow of the details button (B1) turns while the card opens or closes.
+After the motion settles, the screen shows the same as without motion (B1–B7, B11–B15).
 Phone only: how the motion feels, the small overshoot, and that it reads as calm.
 
 #### B10 – "Bewegung reduzieren" turns the motion off
@@ -1805,7 +1833,7 @@ Source: User 2026-12-15/16 (goal: one uniform menu); Prototype only (the tap on 
 Given: edit mode is off.
 | I tap                            | Then                                     |
 | -------------------------------- | ---------------------------------------- |
-| "Details ⌄" on the budget card   | the card opens (B1)                      |
+| the arrow of the budget card     | the card opens (B1)                      |
 | "Training" on the budget card    | the day type changes, as before          |
 | the steps card                   | nothing opens                            |
 | the week strip                   | nothing (K29)                            |
@@ -1983,13 +2011,14 @@ Given: edit mode is on.
 | any other tile, any view and size | lie outside its text, numbers and symbols  |
 | a tile without background (D31)  | lie outside its content                     |
 Not: the outline or frame drawn over a letter, a number, a unit or a symbol of the tile, or cutting it.
+Exception (proposal 2026-12-29, user may object): the round arrow of the budget card sits on the card's edge (B1), so the outline crosses the lower part of its circle; the arrow sign itself stays clear.
 Changed 2026-12-19: the row "Essensliste" is split by view; the row for "Balken" is new. Source: #1015 step 2, M25.
 Phone only: fine edges on the phone.
 
 #### D13 – In edit mode a tap inside a tile only selects it
 Source: Prototype only.
 Given: edit mode is on.
-When: I tap "Details ⌄" or "Training" on the budget card, or a control inside any other tile.
+When: I tap the arrow (B1) or "Training" on the budget card, or a control inside any other tile.
 Then: that tile is selected (D12); the card does not open and the day type does not change.
 
 **Group: moving and resizing**

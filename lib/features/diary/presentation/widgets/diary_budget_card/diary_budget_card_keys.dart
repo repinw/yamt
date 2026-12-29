@@ -7,16 +7,16 @@ abstract final class DiaryBudgetCardKeys {
   /// The card.
   static const card = ValueKey<String>('diary-budget-card');
 
-  /// The "Details" button of the last row.
+  /// The details button on the card's lower edge.
   static const detailsChip = ValueKey<String>('diary-budget-details-chip');
 
-  /// The "Nach Plan" button of the last row.
+  /// The "Nach Plan" button above the big number.
   static const afterPlanChip = ValueKey<String>('diary-budget-after-plan-chip');
 
-  /// The last row of the card.
-  static const lastRow = ValueKey<String>('diary-budget-last-row');
+  /// The visible circle of the details button.
+  static const detailsCircle = ValueKey<String>('diary-budget-details-circle');
 
-  /// The arrow of the "Details" button.
+  /// The arrow of the details button.
   static const detailsArrow = ValueKey<String>('diary-budget-details-arrow');
 
   /// The left column: big number, its words and the kcal bar.

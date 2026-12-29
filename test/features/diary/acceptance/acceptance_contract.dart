@@ -142,12 +142,9 @@ abstract final class BudgetCardKeys {
   static ValueKey<String> macroBarEaten(DiaryBudgetMacroKind kind) =>
       ValueKey<String>('diary-budget-macro-bar-eaten-${kind.name}');
 
-  /// The last row of the card: "Nach Plan" at its left end, "Details" at its
-  /// right end (B1, B12). It is the lowest thing in the card.
-  static const lastRow = ValueKey<String>('diary-budget-last-row');
-
-  /// The arrow of "Details ⌄" (B1, B9, B10): always the same down-pointing
-  /// icon, turned by half a turn while the details are open. The tests read
+  /// The arrow of the details button (B1, B9, B10): always the same
+  /// down-pointing icon, turned by half a turn while the details are open.
+  /// The tests read
   /// the turn from its render transform, so swapping the icon would not do.
   static const detailsArrow = ValueKey<String>('diary-budget-details-arrow');
 

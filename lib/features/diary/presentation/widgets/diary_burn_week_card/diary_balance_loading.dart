@@ -22,7 +22,7 @@ class DiaryBalanceLoading extends StatelessWidget {
 }
 
 /// The budget card's shape while it loads: the toggle row, the kcal column
-/// with its line centered beside the three macros, and the last row.
+/// with its line centered beside the three macros.
 class _DiaryDailyBalanceSkeleton extends StatelessWidget {
   const new();
 
@@ -33,7 +33,7 @@ class _DiaryDailyBalanceSkeleton extends StatelessWidget {
         AppBudgetCard.padding,
         AppBudgetCard.topPadding,
         AppBudgetCard.padding,
-        AppBudgetCard.bottomPadding,
+        AppBudgetCard.closedBottomRoom,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,17 +95,6 @@ class _DiaryDailyBalanceSkeleton extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          // The row's 48 high tap area leaves the gap above it.
-          SizedBox(
-            height: AppSizes.minTapTarget,
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: _SkeletonBlock(
-                width: 72,
-                height: AppBudgetCard.lastRowText,
-              ),
-            ),
           ),
         ],
       ),
