@@ -180,7 +180,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   the eat page: image, brand and name, the nutrition label per 100 g or ml
   and for the eaten amount, and the number and portion list of the eat page's
   dock. The main button
-  "Nochmal" logs the food again; when the Vorrat holds the food (the
+  "Nochmal eintragen" logs the food again; when the Vorrat holds the food (the
   entry's own pack, a pack with its barcode, or one with its name and
   brand), it first asks "Vom Vorrat abziehen?" with the packs to pick from,
   or "Nicht abziehen". A picked pack gives at most what it has left; when
@@ -188,11 +188,12 @@ and feature description docs. This is product-facing; architecture rules stay in
   (#326). Once the amount changed the button reads
   "Speichern" and stores the amount, with totals from the entry's per-100
   values, and closes the page. An icon beside it removes the entry (an entry
-  from the Vorrat asks whether its stock goes back); "Planen" next to the
-  day and meal at the top asks for a day in a date picker and plans the
+  from the Vorrat asks whether its stock goes back); "Planen" at the
+  top asks for a day in a date picker and plans the
   food again for it. A prepared
-  meal's portions offer only removing. The day
-  and meal menu top right moves the entry at once. A changed amount moves the stock
+  meal's portions offer only removing. The top
+  also says on which day and at which meal the entry is; "Verschieben" beside
+  "Planen" moves it to another day or meal at once. A changed amount moves the stock
   of a Vorrat entry too, and every change offers an undo. Prepared meals and
   combined entries list their foods and have no amount field.
 - Quick-eat flow from inventory, prepared meals, or AI/manual product entry.

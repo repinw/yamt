@@ -4249,7 +4249,7 @@ Given: the diary entry "Haferflocken", 60 g, today, Frühstück.
 When: I tap it in the diary.
 Then: the page shows the number "60" with the field "Gramm" in the dock at
 the bottom; no keyboard is open and the number is not selected; the main
-button reads "Nochmal".
+button reads "Nochmal eintragen". (Changed 2026-12-29, user, #1061 solution 4F, AM9: was "Nochmal".)
 When: I tap the number.
 Then: the keyboard opens and the whole number is selected.
 When: I type 80.
@@ -4258,16 +4258,16 @@ table show the kcal of 80 g, and "Planen" goes away as K59 (inventory) says.
 (Changed 2026-12-24, user "ja, kcal auf dem knopf weg", inventory K139: was
 "Speichern" with the kcal of 80 g.)
 And: X with the changed amount asks first (D6).
-The entry counts as unchanged ("Nochmal") while its total stays the same
+The entry counts as unchanged ("Nochmal eintragen") while its total stays the same
 and no other named portion is picked (session decision 2026-12-24, user may
 object):
 
-| On the entry "Brot", 2× "Brotscheibe" of 40 g (80 g), I … | Main button | Stock             |
-| ---------------------------------------------------------- | ----------- | ----------------- |
-| change nothing                                             | "Nochmal"   | –                 |
-| pick "Gramm", the number reads 80                          | "Nochmal"   | –                 |
-| pick another named portion "Kanten 80 g", 1                | "Speichern" | moves nothing     |
-| type 3                                                     | "Speichern" | as for any change |
+| On the entry "Brot", 2× "Brotscheibe" of 40 g (80 g), I … | Main button         | Stock             |
+| ---------------------------------------------------------- | ------------------- | ----------------- |
+| change nothing                                             | "Nochmal eintragen" | –                 |
+| pick "Gramm", the number reads 80                          | "Nochmal eintragen" | –                 |
+| pick another named portion "Kanten 80 g", 1                | "Speichern"         | moves nothing     |
+| type 3                                                     | "Speichern"         | as for any change |
 
 | Page from the diary       | On opening                           |
 | ------------------------- | ------------------------------------ |
@@ -4371,8 +4371,9 @@ Changed 2026-12-24: the photo no longer sits in the top right corner.
 Retired line: "the photo sits flush in the top right corner".
 Given: the entry "Haferflocken" by "Kölln", 60 g, with a product photo;
 per 100 g 372 kcal, 7 g Fett, 58,7 g Kohlenhydrate, 13,5 g Eiweiß.
-Then: the top row reads, from the left: the close button, the pill "Heute ·
-Frühstück", and on the right "Planen" where the entry has it today
+Then: the top row reads, from the left: the close button, "Heute" above
+"Frühstück" as plain text, and on the right "Verschieben" and "Planen" (AM9);
+"Planen" shows where the entry has it today
 (inventory K38: the single plan button, no arrow); below it on the left the
 photo, 112 wide and 88 high, with the kcal strip "223 kcal" under it
 (inventory K125, K127), and right of it the name with every word (inventory
@@ -4412,8 +4413,13 @@ keeps the picture it was saved with and uses the recipe picture only
 without one; a plan shows the recipe's current picture. Before, the row
 read "no photo of its own, saved after the recipe picture came".
 
-The same holds on the plan page.
+The same holds on the plan page, except for its top row: it keeps the pill
+"<day> · Frühstück" beside the close button and has no "Verschieben".
 Phone only: the placement with real product photos, as inventory K115.
+(Changed 2026-12-29, user, "das einzige was komisch anfühlt ist Heute Snack,
+dass man darüber den eintrag verschiebt statt über einen deutlichen knopf";
+AM9. Retired: the pill "Heute · Frühstück" beside the close button of an
+eaten entry, user 2026-12-23.)
 
 #### AM6 – Food that never lay in the Vorrat gives nothing to the Vorrat and takes nothing from it
 Source: bug of the phone test #1062 2026-12-24 ("Banane" 130 g eaten from
@@ -4526,6 +4532,55 @@ one today (only the meal time's table, M31, sums them). When one comes, the
 rule of M31 applies to it.
 Must not: a row that the eat page showed missing on the entry, a copy or a
 plan of it; "mind." dropped from a value by copying, moving or planning.
+
+#### AM9 – An eaten entry says where it is, and "Verschieben" moves it
+Source: User 2026-12-29 (#1061, solution 4, mock page 4, version F: "das
+einzige was komisch anfühlt ist Heute Snack, dass man darüber den eintrag
+verschiebt statt über einen deutlichen knopf. aber irgendwo muss auch
+setehn wo sich die mahlzeit befindet"; "F siehtr gut aus"; "ne planen soll
+immer grün bleiben mir egal"; "Was passt denn nicht? außer knopf
+ausschreiben").
+Given: the entry "Banane", 120 g, eaten today as Snack; today is 12.12.2026.
+Then: the top row reads, from the left: the close button; "Heute" in small
+grey letters above "Snack"; at the right end, directly beside each other,
+the grey button "Verschieben" and the green button "Planen", both equally
+high. The main button below reads "Nochmal eintragen".
+When: I tap "Heute" or "Snack".
+Then: nothing happens.
+When: I tap "Verschieben".
+Then: the choice opens that the pill opened before: the meals with a check
+at "Snack", and "Anderer Tag…". A pick saves at once and offers
+"Rückgängig", and the text beside the close button follows:
+
+| I pick                          | Text beside the close button |
+| ------------------------------- | ---------------------------- |
+| "Frühstück"                     | "Heute" above "Frühstück"    |
+| "Anderer Tag…", 10 December     | "10. Dez." above "Snack"     |
+
+When: I change the amount.
+Then: the main button reads "Speichern" and "Planen" goes away, as before;
+"Verschieben" stays where it was and still works (session decision
+2026-12-29, user may object: the pill worked then too, and a button that
+jumps is hit by mistake).
+And: an entry without "Planen" (portions of a cooked meal) has
+"Verschieben" alone at the right end (session decision 2026-12-29, user may
+object).
+
+| Phone 360 wide, text size         | Where the two buttons stand                    |
+| --------------------------------- | ---------------------------------------------- |
+| 1.0, "Heute" above "Mittagessen"  | in the row of the close button                 |
+| 1.0, "10. Dez." above "Frühstück" | in the row of the close button                 |
+| 1.6 and 2.0, "Heute" / "Frühstück" | together in a second row, at the right end    |
+
+And: every word stays whole at each size, a date never splits, and the
+close button stays level with the text beside it.
+And: a screen reader reads the day and the meal as one text, and
+"Verschieben" as a button.
+Must not: "…" or a cut word in the top row; one button in the first row and
+the other in the second; an arrow or a pill around the day and the meal.
+Out of scope: the plan page and the pages for food that is not eaten yet
+keep their pill.
+Phone only: whether the two buttons are easy to tell apart and to hit.
 
 ## Look finding of the phone test (2026-12-27)
 
