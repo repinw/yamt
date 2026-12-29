@@ -582,50 +582,42 @@ and feature description docs. This is product-facing; architecture rules stay in
 
 ## Fortschritt
 
-- Fortschritt tab with two chips, "Aktuelles Ziel" and "Gesamt".
-  "Aktuelles Ziel" covers the current goal from its start (at least 7 days
-  for the charts); "Ziel" opens a menu of all goals, and a past goal shows
-  only that goal, from its start to the day before the next goal, without
-  forecast, TDEE change lines, or week section, and its goal card shows speed,
-  start date, start and end weight, end date, and reached date; "Gesamt" covers all goals from the first start, hides the
-  goal card and the run, and marks each goal start ("Ziel 2") in the weight
-  and TDEE charts. From top to bottom:
-  - the goal ("Lose weight to 78 kg"), a four-part bar of the way from the
-    start weight to the target by trend weight, the kg to go and the pace,
-    the daily calories with protein, carbs, and fat;
-  - the current 7-day run, headed "Run 3 · Tag 2 von 7": the average kcal
-    per day as the main number with the goal, the week budget (eaten of the
-    run's total, one segment per day, kcal left), and one row per day with
-    weekday, day type emoji, a bar of four quarters of the day's goal, and
-    the eaten kcal. The bars fill in the
-    macro colors (protein red, carbs blue, fat yellow) by kcal share; the part
-    over the goal is hatched orange. Under them the average grams per macro
-    against their goals;
-  - progress photos, under the goal card: pose chips, "Vorher" (the first
-    photo of the pose in the scope; in Gesamt also photos from before the
-    first goal) next to "Nachher" (the newest), each with its day and weight
-    (a tile without a photo of the pose says "Noch kein Foto"),
-    the weight change between them and the weeks in between. "Alle Fotos"
-    opens every photo grouped by goal, newest first; a long press deletes a
-    photo after a question. "Vergleichen" works from two photos of the pose
-    and lays both photos on top of each other with a slider between them; both
-    days can be picked. Without
-    photos the section offers "Foto hinzufügen"; with photos an add-photo
-    button next to "Alle Fotos" and "Vergleichen" opens the capture sheet
-    with the chosen pose (not in a past goal);
-  - the weight trend: weigh-ins as squares, the trend as a line through gaps,
-    the average change of the trend per week over the selected scope with
-    the days it covers ("Ø seit 7. Sept.": the current goal from its start,
-    "Gesamt" from the first goal or first weigh-in, a past goal only its own
-    days; left out under 7 days of weights), and the day the trend reaches
-    the goal weight.
-    "Alle Gewichte" (or a tap on the section) opens the weight list;
-  - the daily TDEE: a line per day from the first goal on, the value that
-    the day's intake and weight trend imply as a small grey square, and a
-    square on the line for each confirmed check-in; the head shows today's
-    TDEE, the change since yesterday and this week, and the next check-in;
-  - training days against rest days up to yesterday: days of each,
-    and average kcal, protein, carbs, and fat.
+- The Fortschritt tab shows the chosen goal as tiles on one screen. "Dieses
+  Ziel" is the running goal, "Frühere" opens a menu of the ended goals with
+  their time ("Aug. bis Sept."), and "Alles" covers every goal from the first
+  start. The choice counts for every tile and the page behind it. A tap on a
+  tile opens its page:
+  - "Gewicht": the trend weight, its pace, and the way from the start to the
+    goal weight as a line, with a wedge around the forecast and the day it
+    arrives. Without movement or against the goal there is no day; against the
+    goal the pace is orange and the daily calories that lead back show. The
+    page draws the trend and the weigh-ins, joined by a soft curve; from 8 days
+    without a weigh-in the curve stops and the trend is dashed. Below it are
+    the kg left, the last three weigh-ins, and "Alle Gewichte", which opens the
+    weight list.
+  - "Verbrauch": the TDEE of today with a line of the last months and how sure
+    it is ("ziemlich sicher" to "noch unsicher"). The page draws the TDEE with
+    the range in which the real one probably lies, narrower with every weigh-in
+    and full day, and what was eaten per week as bars, then the average eaten
+    per day with its macros and the next "Rückblick".
+  - "Dieser Abschnitt" (only for the running goal): the average of the full days
+    against their goal. The page shows the kcal left in the 7-day run, a bar
+    per day against the goal of that day, and the average macros. Losing or
+    keeping the weight, the part over the goal is orange; gaining, a finished
+    day below the goal has a red number.
+  - "Fotos": the first and the newest photo. The page has pose chips, "Vorher"
+    next to "Nachher" with day and weight (a tile without a photo of the pose
+    says "Kein Foto"), the weight change, and the weeks in between.
+    "Vergleichen" works from two photos of the pose and lays both on top of
+    each other with a slider; both days can be picked. "Foto hinzufügen" opens
+    the capture sheet with the chosen pose (not for an earlier goal). "Alle
+    Fotos" opens every photo grouped by goal, newest first; a long press
+    deletes a photo after a question.
+  - "Trainingstage": how much more kcal, fat, carbs, and protein are eaten on
+    training days than on normal days, up to yesterday, with a bar for each.
+- The charts of "Gewicht" and "Verbrauch" show 4 weeks, 3 months, or all days;
+  arrows move the period. A tap or a finger sliding sideways picks a day, and
+  its values replace the head of the page; the chart does not move.
 - The button of the bar ("Erfassen") opens the Fortschritt actions:
   - "Wiegen" opens the weight entry for today, filled with the newest single
     weighing (not the chart's last weigh-in). It adds a weighing; saving
@@ -636,7 +628,7 @@ and feature description docs. This is product-facing; architecture rules stay in
     saved at once; a day holds one photo per pose, and a new one replaces
     the old. A typed weight stays on the photo and never becomes a weigh-in;
     without it the weight of the day applies.
-- The weight list "Gewichte" opens from the weight section and from the
+- The weight list "Gewichte" opens from the page "Gewicht" and from the
   profile's weight card. Chips "Ziel" (default), "4 Wochen", and "Alles"
   pick the range. At the top: the trend change since the start of the range
   ("Seit Zielstart 7. Sept."), the trend, the kg still to go to the goal
