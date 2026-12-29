@@ -4543,6 +4543,22 @@ Must not: an entered amount is written to the Vorrat by this; "Skyr" comes
 back with 500 g after I entered 200 g; a button that does nothing and
 shows no message.
 
+### K169 – What I enter on the eat page counts, also when the Vorrat loads anew meanwhile
+Source: integration test run 52341176154 on master (#473): the eat page
+closed with "Mit anderem Lebensmittel kombinieren" and no selection started.
+Shown by the tests of this criterion: when the Vorrat loads anew while the eat
+page slides in, the list below is built anew, and what the eat page closes with
+was dropped without a message. Details: proposal
+2026-12-29, user may object.
+Given: "Skyr" with 500 g in the Vorrat; I open its eat page from the list and
+enter 200 g; the Vorrat loads anew while the page opens.
+| What I tap                                 | What happens                                                    |
+| ------------------------------------------ | --------------------------------------------------------------- |
+| "Mit anderem Lebensmittel kombinieren"     | the selection starts with "Skyr"; Kombinieren shows 200 g (K157) |
+| "Ins Tagebuch"                             | 200 g "Skyr" are saved in the diary, once                        |
+And: the same when the Vorrat shows tiles, or is grouped by receipt.
+Must not: the page closes and nothing happens.
+
 ## Look finding of the phone test (2026-12-27)
 
 ### K161 (Look) – Wrapped meal chips keep a gap between their rows
