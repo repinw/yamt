@@ -54,15 +54,6 @@ class DiaryCalendarWeekdayRow extends StatelessWidget {
   }
 }
 
-/// The plans a calendar day holds.
-enum DiaryCalendarDayPlan {
-  /// Plans that are still to come.
-  open,
-
-  /// Plans of a day that is over and were never eaten.
-  overdue,
-}
-
 /// One day of a diary calendar: its number in a circle that fills when
 /// selected, and a dot for today and for days with plans.
 class DiaryCalendarDayCell extends StatelessWidget {
@@ -71,7 +62,7 @@ class DiaryCalendarDayCell extends StatelessWidget {
     required this.day,
     required this.isSelected,
     required this.isToday,
-    required this.plan,
+    required this.hasPlan,
     required this.onTap,
     this.ringsToday = false,
     super.key,
@@ -90,8 +81,8 @@ class DiaryCalendarDayCell extends StatelessWidget {
   /// Whether the day is today.
   final bool isToday;
 
-  /// The plans of the day, or null without plans.
-  final DiaryCalendarDayPlan? plan;
+  /// Whether the day holds open plans.
+  final bool hasPlan;
 
   /// Called on a tap; null when the day cannot be picked.
   final VoidCallback? onTap;
@@ -110,15 +101,14 @@ class DiaryCalendarDayCell extends StatelessWidget {
         : onTap != null
         ? colors.onSurface
         : colors.onSurface.withValues(alpha: AppOpacities.disabledContent);
-    final dotColor = switch ((isSelected, plan)) {
-      (true, null) => null,
-      (true, _) => colors.onPrimary,
-      (false, DiaryCalendarDayPlan.overdue) => colors.error,
+    final dotColor = switch ((isSelected, hasPlan)) {
+      (true, false) => null,
+      (true, true) => colors.onPrimary,
       _ when isToday && ringsToday => null,
       // Today's own dot also stands for its plans.
       _ when isToday => accent,
-      (false, DiaryCalendarDayPlan.open) => FoodLabelColors.of(context).plan,
-      (false, null) => null,
+      (false, true) => FoodLabelColors.of(context).plan,
+      (false, false) => null,
     };
 
     return Center(

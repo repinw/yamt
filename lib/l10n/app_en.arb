@@ -10065,5 +10065,46 @@
   "feedbackShakeSaveFailed": "We could not save the switch.",
   "@feedbackShakeSaveFailed": {
     "description": "Error when the switch for shaking could not be saved."
+  },
+  "diaryCalendarHitDays": "{count, plural, =1{{hits} of 1 day} other{{hits} of {count} days}}",
+  "@diaryCalendarHitDays": {
+    "description": "Large line of the diary calendar: how many of the month's counted days are on target. {hits} is set large and must stand before {count}.",
+    "placeholders": {
+      "hits": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "diaryCalendarOnTarget": "on target",
+  "@diaryCalendarOnTarget": {
+    "description": "Beside a gold disc in the diary calendar: the day's kcal hit its budget. Also read by the screen reader on such a day."
+  },
+  "diaryCalendarNoCountedDays": "No day counted yet",
+  "@diaryCalendarNoCountedDays": {
+    "description": "Large line of the diary calendar for a month in which no day counts yet."
+  },
+  "diaryCalendarLoadFailed": "We could not load the days.",
+  "@diaryCalendarLoadFailed": {
+    "description": "In place of the large line of the diary calendar when the month cannot load."
+  },
+  "diaryCalendarSectionEnd": "Run until {date}",
+  "@diaryCalendarSectionEnd": {
+    "description": "Below the diary calendar: the last day of the running 7-day section. {date} is a short date with weekday.",
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "diaryCalendarPlanned": "planned",
+  "@diaryCalendarPlanned": {
+    "description": "Legend of the dashed ring in the diary calendar: the day has plans. Also read by the screen reader."
+  },
+  "diaryCalendarPlanMissed": "Plan open",
+  "@diaryCalendarPlanMissed": {
+    "description": "Legend of the red dashed ring in the diary calendar: a plan of a past day that was never eaten."
   }
 }

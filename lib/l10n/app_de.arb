@@ -5853,5 +5853,12 @@
   "feedbackThisPage": "diese Seite",
   "feedbackPlatformAndroid": "Android",
   "feedbackPlatformIos": "iOS",
-  "feedbackShakeSaveFailed": "Wir konnten den Schalter nicht speichern."
+  "feedbackShakeSaveFailed": "Wir konnten den Schalter nicht speichern.",
+  "diaryCalendarHitDays": "{count, plural, =1{{hits} von 1 Tag} other{{hits} von {count} Tagen}}",
+  "diaryCalendarOnTarget": "im Ziel",
+  "diaryCalendarNoCountedDays": "Noch kein Tag gezählt",
+  "diaryCalendarLoadFailed": "Wir konnten die Tage nicht laden.",
+  "diaryCalendarSectionEnd": "Abschnitt bis {date}",
+  "diaryCalendarPlanned": "geplant",
+  "diaryCalendarPlanMissed": "Plan offen"
 }

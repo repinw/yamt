@@ -144,7 +144,14 @@ and feature description docs. This is product-facing; architecture rules stay in
   by 100 steps a day. Off until the user turns on "Schritte im Tagebuch" in
   the settings; turning it on connects Health when needed.
 - Date selection and calendar strip navigation. Swiping the diary slides to
-  the previous or next day. The header shows a small line over the date
+  the previous or next day. A tap on the date opens the month: one line says
+  on how many of its past days the kcal hit the budget ("6 von 10 Tagen im
+  Ziel", the same limit as the card's gold foil) and how many training days
+  it had. Those days are filled with gold, a dumbbell or a pause sign stands
+  under training and pause days up to today, a light surface lies behind the
+  running 7-day section, and a dashed ring marks days with a plan, red when a
+  past plan was never eaten. Today, pause days and days without entries do
+  not count. The header shows a small line over the date
   ("Do, 19. Nov."): Heute, Gestern, Morgen, Übermorgen, otherwise "vor N
   Tagen" or "in N Tagen". Einkauf is the rightmost header tool: in Vorrat it
   always shows, in the diary (on today) and in Kochbuch only while the

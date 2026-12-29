@@ -24,4 +24,10 @@ abstract final class HoloFoilColors {
     Color(0xFFF6D98A),
     Color(0xFFD9A43A),
   ];
+
+  /// Glitter dots on a disc that is gold all over.
+  static const discGlitter = Color(0xFFFFFFFF);
+
+  /// Text and signs on such a disc.
+  static const onDisc = Color(0xFF141414);
 }

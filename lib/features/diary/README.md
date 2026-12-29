@@ -305,6 +305,10 @@ Main application adapters and mappers:
   detailed daily card; not saved, closed after a restart)
 - `presentation/diary_calendar_controller.dart` (selected day and
   `diaryCalendarBoundsProvider`; range rules in `domain/diary_calendar_bounds.dart`)
+- `application/diary_calendar_month_provider.dart` (what the calendar sheet in
+  `presentation/widgets/diary_calendar_overview_sheet/` shows of a month: days
+  on target against the budget with carryover, training and pause days, and
+  the running section)
 
 ## Accepted Dependencies
 

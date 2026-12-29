@@ -111,7 +111,8 @@ const glowGradientExceptions = <String, String>{
   'lib/core/widgets/barcode_scanner/barcode_scanner_overlay_painter.dart':
       'scanner beam: functional gradient of the moving beam',
   'lib/core/widgets/holo_foil_painter.dart':
-      'holo gold budget card keeps its look (B2)',
+      'holo gold budget card keeps its look (B2); the days on target in the '
+      'diary calendar take the same gold (user 2026-12-29, #491)',
   'lib/features/diary/presentation/widgets/diary_steps_card/'
           'diary_steps_card_fire.dart':
       'steps fire at twice the goal is a reward and stays (B2a)',

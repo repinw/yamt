@@ -48,7 +48,7 @@ DiaryCalendarDayCell _cell({required bool isSelected, required bool isToday}) =>
       day: DateTime(2026, 4, 27),
       isSelected: isSelected,
       isToday: isToday,
-      plan: null,
+      hasPlan: false,
       onTap: () {},
     );
 

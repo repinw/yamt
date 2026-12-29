@@ -58,4 +58,31 @@ abstract final class AppHoloFoil {
 
   /// How sharply a glitter dot flashes at its angle; higher is shorter.
   static const double glitterSharpness = 6;
+
+  /// Half the width of the shine on a gold disc, as a share of the disc.
+  static const double discShine = 0.14;
+
+  /// Where the shine of a gold disc lies at the earliest.
+  static const double discShineStart = 0.4;
+
+  /// How far that shine moves from disc to disc at most.
+  static const double discShineSpread = 0.25;
+
+  /// Number of glitter dots on a gold disc.
+  static const int discGlitterCount = 9;
+
+  /// Largest radius of such a dot, as a share of the disc's radius.
+  static const double discGlitterRadius = 0.033;
+
+  /// Slant of the shine on a gold disc, as an alignment on its edge.
+  static const double discShineSlant = 0.6;
+
+  /// Where the glitter of a gold disc starts, as a share of its radius.
+  static const double discGlitterStart = 0.65;
+
+  /// Width of the ring that holds this glitter, as a share of the radius.
+  static const double discGlitterSpread = 0.27;
+
+  /// Smallest size and strength of such a dot, as a share of the largest.
+  static const double discGlitterLeast = 0.5;
 }
