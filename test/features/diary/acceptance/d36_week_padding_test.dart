@@ -1,5 +1,6 @@
-// D36 of lib/features/diary/CRITERIA.md (#1061): with the background on, the
-// week tile's content has the budget card's side padding.
+// D36 and K29 (tap area) of lib/features/diary/CRITERIA.md (#1061): with the
+// background on, the week tile's content has the budget card's side padding,
+// and on a phone a day is high enough for the thumb.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
@@ -56,6 +57,15 @@ void _expectLinedUp(WidgetTester tester) {
 const _phoneWidth = 328.0;
 
 void main() {
+  testWidgets('K29: on a 360 wide phone the tap area of a day is at least 48 '
+      'high', (tester) async {
+    await dashboardDay().pumpDiary(tester);
+    await setGridWidth(tester, _phoneWidth);
+
+    final card = tester.getRect(find.byKey(WeekCardKeys.card));
+    expect(card.height, greaterThanOrEqualTo(48));
+  });
+
   for (final width in <double?>[null, _phoneWidth]) {
     final where = width == null ? 'wide dashboard' : 'phone width $width';
 
