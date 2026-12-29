@@ -4,6 +4,7 @@ import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 
+import '../../../helpers/kcal_bar_handles.dart';
 import '../kochmodus_fixtures.dart';
 import 'vorbereiten_harness.dart';
 
@@ -84,5 +85,23 @@ void main() {
 
     expect(_struck(tester, v.row('kuemmel')), isTrue);
     expect(_struck(tester, v.row('hack')), isFalse);
+  });
+
+  testWidgets('P49: every row is the shared row with the values of its food, '
+      'and has the arrow; P47: a card with one ingredient has no bar', (
+    tester,
+  ) async {
+    final v = await _open(tester);
+
+    for (final line in _run().lines) {
+      final text = ingredientRowText(tester, 'assign-${line.id}');
+      final counts = {'hack', 'kohl', 'kohl6'}.contains(line.id);
+      expect(text.contains(' kcal'), counts, reason: text);
+    }
+    expect(
+      ingredientRowText(tester, 'assign-hack'),
+      startsWith('Rinderhack | 400 g | '),
+    );
+    expect(kcalBarsIn(v.card), findsNothing);
   });
 }

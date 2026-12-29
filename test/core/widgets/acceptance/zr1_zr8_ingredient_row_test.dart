@@ -41,7 +41,7 @@ AppIngredient _food(
   buttons: buttons,
 );
 
-final _tomatoes = _food(
+final AppIngredient _tomatoes = _food(
   'tom',
   'Rispentomaten',
   amount: '400 g',
@@ -425,6 +425,52 @@ void main() {
         reason: 'One line: no break inside the word.',
       );
       expect(_rect(tester, 'amount', 'long').right, lessThanOrEqualTo(328));
+    });
+  }
+
+  for (final width in [328.0, 379.0]) {
+    testWidgets('ZR7: with an amount to tap and two buttons F, KH and E stand '
+        'on one line ($width wide)', (tester) async {
+      var taps = 0;
+      await _pump(tester, width: width, [
+        for (final (id, name, values) in [
+          ('paprika', 'Paprika', [38.0, 0.3, 9.6, 1.6]),
+          ('reis', 'Langkornreis', [1047.0, 2.0, 233.0, 21.0]),
+        ])
+          _food(
+            id,
+            name,
+            amount: '1',
+            values: values,
+            onAmountTap: () => taps += 1,
+            buttons: [
+              for (final icon in [Icons.swap_horiz, Icons.close])
+                (
+                  key: ValueKey('$id $icon'),
+                  icon: icon,
+                  tooltip: '$icon',
+                  onPressed: () {},
+                ),
+            ],
+          ),
+      ]);
+
+      for (final id in ['paprika', 'reis']) {
+        final fat = _rect(tester, 'macro_fat', id);
+        final protein = _rect(tester, 'macro_protein', id);
+        expect(protein.top, fat.top, reason: id);
+        expect(protein.right, lessThanOrEqualTo(width - 96));
+        expect(
+          _rect(
+            tester,
+            'amount',
+            id,
+          ).overlaps(_rect(tester, 'macro_protein', id)),
+          isFalse,
+        );
+        await tester.tap(find.byKey(Key('ingredient_amount_$id')));
+      }
+      expect(taps, 2);
     });
   }
 

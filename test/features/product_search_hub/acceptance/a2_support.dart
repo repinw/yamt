@@ -13,6 +13,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart' show Key, RichText, Text;
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../helpers/kcal_bar_handles.dart';
 import 'search_hub_scenario.dart';
 
 /// [text] with no-break spaces read as plain spaces.
@@ -72,13 +73,14 @@ List<String> _barLines(WidgetTester tester, Finder row) {
 String kcalOf(WidgetTester tester, Finder row) =>
     _barLines(tester, row).firstOrNull ?? '';
 
-/// What the kcal of [row] hold for, the second line of its bar: "je 100 g"
-/// or "für 200 g" (K88); empty when the row has no bar.
+/// What the kcal of [row] hold for, as the screen reader reads it right after
+/// them: "je 100 g" or "für 200 g" (K88); empty when the row has no bar. The
+/// bar itself shows only the kcal, and its colour tells the two apart.
 String referenceOf(WidgetTester tester, Finder row) {
   final lines = _barLines(tester, row);
   if (lines.isEmpty) return '';
-  expect(lines, hasLength(2), reason: 'the kcal and what they hold for');
-  return lines.last;
+  expect(lines, hasLength(1), reason: 'a bar has one line (L16)');
+  return spokenKcalReference(tester, row)!;
 }
 
 final RegExp _macro = RegExp(r'(?<![A-Za-z])(F|KH|E) [\d,]+');

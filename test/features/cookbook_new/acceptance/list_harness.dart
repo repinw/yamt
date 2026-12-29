@@ -50,6 +50,7 @@ import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/recipes/data/recipe_last_cook_repository.dart';
 import 'package:yamt/features/recipes/domain/recipe_last_cook.dart';
 
+import '../../../helpers/kcal_bar_handles.dart';
 import '../../../helpers/look_text_checks.dart';
 import '../../../helpers/memory_app_preferences.dart';
 import '../../../support/prepared_meal_test_data.dart';
@@ -429,6 +430,7 @@ RowValues valuesIn(WidgetTester tester, Finder row, String what) {
       ? const <String>[]
       : wordsIn(tester, bar);
   final barText = barLines.firstOrNull;
+  expect(barLines.length, lessThan(2), reason: 'one line (L16)');
   final words = wordsIn(tester, row);
   barLines.forEach(words.remove);
   String? lineKcal;
@@ -440,7 +442,7 @@ RowValues valuesIn(WidgetTester tester, Finder row, String what) {
   }
   return RowValues(
     kcalText: barText,
-    referenceText: barLines.elementAtOrNull(1),
+    referenceText: barText == null ? null : spokenKcalReference(tester, row),
     lineKcalText: lineKcal,
     fat: fat,
     carbs: carbs,

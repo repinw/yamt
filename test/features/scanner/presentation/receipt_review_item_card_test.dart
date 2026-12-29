@@ -8,6 +8,8 @@ import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_review_item_card.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/kcal_bar_handles.dart';
+
 Future<void> pumpCard(
   WidgetTester tester,
   ReceiptLineItem item, {
@@ -293,6 +295,68 @@ void main() {
         findsOneWidget,
       );
       expect(find.text('Noch offen: Salz'), findsOneWidget);
+    });
+  });
+
+  group('the comparison bar', () {
+    ProductCandidate product(double? kcal, {String size = '500 g'}) =>
+        ProductCandidate(
+          id: 'skyr',
+          name: 'Skyr Natur',
+          packageSize: size,
+          nutrition: GlobalFoodNutrition(
+            qualityStatus: GlobalFoodNutritionQualityStatus.verified,
+            per100Kcal: kcal,
+            per100Fat: 0.2,
+            per100Carbs: 4,
+            per100Protein: 11,
+          ),
+        );
+
+    for (final (what, candidate, bar) in [
+      ('a food', product(62), ['62 kcal', 'je 100 g']),
+      ('a drink', product(21, size: '1 l'), ['21 kcal', 'je 100 ml']),
+      ('a product without kcal', product(null), <String>[]),
+    ]) {
+      testWidgets('B16: the picture of a line with $what: $bar, and no kcal '
+          'beside the macros', (tester) async {
+        await pumpCard(
+          tester,
+          ReceiptLineItem(
+            id: 'i1',
+            rawName: 'ARLA SKYR NATUR',
+            totalPrice: 1.49,
+            status: ReceiptItemStatus.confirmed,
+            matchedProduct: candidate,
+          ),
+        );
+
+        expect(kcalBarLines(tester, find.byType(ReceiptReviewItemCard)), bar);
+        expect(
+          find.textContaining('kcal', findRichText: true),
+          findsNWidgets(bar.isEmpty ? 0 : 1),
+        );
+      });
+    }
+
+    testWidgets('B17: a suggestion shows its comparison bar and no kcal text', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        ReceiptLineItem(
+          id: 'i2',
+          rawName: 'ARLA SKYR NATUR',
+          totalPrice: 1.49,
+          status: ReceiptItemStatus.suggested,
+          candidates: [product(62)],
+        ),
+        onConfirmSuggestion: () {},
+      );
+
+      final tile = find.byKey(const Key('receipt_suggestion_i2'));
+      expect(kcalBarLines(tester, tile), ['62 kcal', 'je 100 g']);
+      expect(find.textContaining('kcal', findRichText: true), findsOneWidget);
     });
   });
 }

@@ -1,6 +1,6 @@
-// DiaryFoodRowValues (K152): the amount stands at the right end of the macro line
-// while both fit there, else on a line of its own under the macros; it is
-// never cut and nothing overflows.
+// DiaryFoodRowValues (K152): the amount stands at the right end of the
+// macro line while both fit there, else on a line of its own under the
+// macros; it is never cut and nothing overflows.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

@@ -223,7 +223,7 @@ drawn icon, and the drawing stays visible.
 | "Haferflocken" | selected     | a small check mark, on the placeholder           |
 Then: the picture (or the placeholder with "H") stays visible in the row;
 the indicator covers only its lower right corner.
-Changed 2026-12-29 (K162, #1021; proposal, user may object): the kcal bar
+Changed 2026-12-29 (K170, #1021; proposal, user may object): the kcal bar
 stands at the lower end of the picture, so the circle and the check mark sit
 in its upper right corner and never cover the bar. Read "lower right" above
 so.
@@ -1161,7 +1161,7 @@ Source: User 2026-12-17, "A: ganz zeigen" (phone test #1062: "Paniermehl aus ofe
 ### K54 (Look): The kcal in the info line of a Vorrat row is never cut
 The info line "Marke · 363 kcal/100 g" always shows the number with its unit, "363 kcal/100 g", whole. When space is short, the brand gives way (it may be shortened or wrap), never the kcal.
 Source: User 2026-12-17, "A: ganz zeigen" (phone test #1062: "Haferflocken … 363 kc…" had the kcal cut).
-Retired 2026-12-28: the kcal left the info line for the comparison bar under the picture (K162, Stellen 2026-12-26, place 19); the bar keeps them whole (core widgets L11).
+Retired 2026-12-28: the kcal left the info line for the comparison bar under the picture (K170, Stellen 2026-12-26, place 19); the bar keeps them whole (core widgets L11).
 
 ### K55 (Look): A long food name on the Vorrat tile shows in full
 On the small tile of the quick overview grid a long name wraps at word boundaries over as many lines as it needs, with no "…".
@@ -1174,7 +1174,7 @@ Source: User 2026-12-17, "A: ganz zeigen" (phone test #1062: at text size 1.3 "5
 ### K57 (Look): The package size "von …" stands at the same place in every Vorrat row
 In a Vorrat list row the package size, such as "von 800 g", always stands right-aligned directly under the amount, in every row and at any text size (also 1.3 and 2.0). When the info line "Marke · 363 kcal/100 g" and the package size do not fit side by side, the info line wraps (as in K54: the brand gives way, the kcal stays whole), and the package size stays on the right under the amount. "von 800 g" itself never splits.
 Must not: the package size moves to its own line on the left, under the info line.
-Changed 2026-12-28 (K162): the info line no longer holds "· 363 kcal/100 g"; the rule holds for the info line without it.
+Changed 2026-12-28 (K170): the info line no longer holds "· 363 kcal/100 g"; the rule holds for the info line without it.
 Source: phone test 2026-12-19 (with a long info line or large text "von 800 g" moved to its own line on the left; the tester persona could not find the package size at a fixed place); User 2026-12-17, "A: ganz zeigen" (number and unit never split).
 
 ### K58 (Look): The food name in the eat page header shows in full
@@ -4626,7 +4626,7 @@ picture: the shared piece of `lib/core/widgets/CRITERIA.md` L1 to L15
 - **Indikator 2026-12-26** = core widgets, section "Two roles of the bar".
 - **Proposal 2026-12-28** = this criteria run; the user may object.
 
-### K162 – A Vorrat list row shows the comparison bar; "kcal/100 g" leaves the info line
+### K170 – A Vorrat list row shows the comparison bar; "kcal/100 g" leaves the info line
 Source: Stellen 2026-12-26, places 19 and 20; core widgets L8, L12, L13;
 product_search_hub K12 for per 100 g or per 100 ml; proposal 2026-12-28 for
 the measures, a meal "Im Topf", and the selection mark.
@@ -4669,7 +4669,7 @@ Phone only: how the list looks with the bars, light and dark.
 
 ### K163 – The Kacheln view shows the comparison bar; the tile keeps its height
 Source: Stellen 2026-12-26, place 21; core widgets L8, L10.
-Then: each tile shows its picture with the comparison bar below it, as K162
+Then: each tile shows its picture with the comparison bar below it, as K170
 says for the row ("350 kcal" over "je 100 g", "388 kcal" over "pro
 Portion", none without kcal). The tile is as high as before: picture and bar
 together take the room of today's picture (64 high).
@@ -4677,7 +4677,7 @@ together take the room of today's picture (64 high).
 | ----------------------- | ----------------------------- | --------------- |
 | "Basmatireis"           | "350 kcal" over "je 100 g"    | as before       |
 | "Chili sin Carne"       | "388 kcal" over "pro Portion" | as before       |
-| "Frikadellen", 12 Stück, whole meal 1.552 kcal (K162) | "129 kcal" over "pro Stück" | as before |
+| "Frikadellen", 12 Stück, whole meal 1.552 kcal (K170) | "129 kcal" over "pro Stück" | as before |
 | a food without kcal     | none; the picture fills the piece | as before   |
 And: a long name still wraps (K55).
 Must not: a taller tile; a kcal text elsewhere on the tile.
@@ -4688,7 +4688,7 @@ note: the sheet that asks from which pack the stock comes; "Gleiche Zeile
 wie im Vorrat, also gleiche Regel"); core widgets L8.
 Given: I eat a food that lies in the Vorrat in several packs, and the sheet
 "Vom Vorrat abziehen?" opens.
-Then: each pack stands as its Vorrat row, so K162 holds for it: the
+Then: each pack stands as its Vorrat row, so K170 holds for it: the
 comparison piece ("350 kcal" over "je 100 g", "47 kcal" over "je 100 ml"),
 and no "kcal/100 g" in its info line. The rest of the row, what open plans
 keep of it, and "Nicht abziehen" stay.

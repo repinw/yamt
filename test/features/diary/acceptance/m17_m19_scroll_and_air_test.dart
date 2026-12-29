@@ -8,7 +8,6 @@ import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_home_shell_top_chrome.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 
-import '../../../helpers/app_font_test_utils.dart';
 import '../../home/acceptance/bar_geometry.dart' show barTop;
 import 'acceptance_harness.dart';
 import 'meal_views_harness.dart';

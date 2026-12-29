@@ -117,7 +117,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('K54, K162: beside a long brand the kcal stand whole in the '
+    testWidgets('K54, K170: beside a long brand the kcal stand whole in the '
         'bar and not in the info line (text scale $scale)', (tester) async {
       await _pump(
         tester,
@@ -129,11 +129,9 @@ void main() {
       );
 
       final bar = find.byKey(AppKcalPicture.barKey);
-      for (final words in ['363 kcal', 'je 100 g']) {
-        final text = find.descendant(of: bar, matching: find.text(words));
-        expect(text, findsOneWidget, reason: words);
-        expect(_paragraphOf(tester, text).didExceedMaxLines, isFalse);
-      }
+      final text = find.descendant(of: bar, matching: find.text('363 kcal'));
+      expect(text, findsOneWidget);
+      expect(_paragraphOf(tester, text).didExceedMaxLines, isFalse);
       expect(find.textContaining('/100'), findsNothing);
       expect(find.textContaining('kcal'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -173,8 +171,10 @@ void main() {
       expect(_paragraphOf(tester, name).didExceedMaxLines, isFalse);
     });
 
-    testWidgets('K56: "500 g" in the Verlauf stays together, no break '
-        'between number and unit (text scale $scale)', (tester) async {
+    testWidgets('K56, K166: "500 g" in the Verlauf stays together, no '
+        'break between number and unit, and no kcal (text scale $scale)', (
+      tester,
+    ) async {
       await _pump(
         tester,
         const InventoryActivityTimeline(
@@ -212,6 +212,8 @@ void main() {
       expect(title, findsOneWidget);
       final text = (tester.widget(title) as Text).data!;
       // A no-break space (U+00A0 or U+202F) joins number and unit.
+      expect(find.byType(AppKcalPicture), findsNothing);
+      expect(find.textContaining('kcal'), findsNothing);
       expect(text, matches(RegExp('500[  ]g')));
     });
   }

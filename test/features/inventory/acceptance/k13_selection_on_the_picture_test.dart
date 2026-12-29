@@ -2,8 +2,6 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_image_tile.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/inventory_entry_picture.dart';
 
 import 'unified_look_harness.dart';

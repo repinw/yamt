@@ -33,6 +33,9 @@ CookRun _run(List<CookRunLine> lines) => buildCookRun(
   lines: lines,
 );
 
+// "≈ 3 g", not the "≈ 4 kcal" of the line's row (ZR3).
+final _guessedTake = RegExp(r'≈\s*[\d.,]+\s*g');
+
 void main() {
   late KochmodusCookingHarness harness;
 
@@ -388,7 +391,7 @@ void main() {
         findsOneWidget,
       );
       // The guess is no fact: no take is named.
-      expect(find.textContaining('≈'), findsNothing);
+      expect(find.textContaining(_guessedTake), findsNothing);
     });
 
     testWidgets('a spoon on a pack in g says the pack and the weighing, not a '
@@ -411,7 +414,7 @@ void main() {
         find.text(l10n.kochmodusEnteredPackWeigh('1.000${_nbsp}g')),
         findsOneWidget,
       );
-      expect(find.textContaining('≈'), findsNothing);
+      expect(find.textContaining(_guessedTake), findsNothing);
     });
   });
 

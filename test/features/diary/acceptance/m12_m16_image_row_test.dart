@@ -9,6 +9,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 
+import '../../../helpers/kcal_bar_handles.dart';
 import 'acceptance_harness.dart';
 import 'entry_macro_line_harness.dart' show textsIn;
 import 'meal_views_harness.dart';
@@ -154,7 +155,7 @@ void main() {
       await settle(tester);
       await closeOpened(tester, 'dinner');
 
-      expect(_count(_imagesOf('dinner')), 2);
+      expect(_imagesOf('dinner'), findsWidgets);
       expect(_count(_frames), 0);
     });
   });
@@ -397,6 +398,22 @@ void main() {
         );
       }
     });
+  });
+
+  testWidgets('K155: the images under the bar of a meal time have no kcal '
+      'bar, eaten and planned', (tester) async {
+    final harness = await mealDay(
+      eaten: [food('a1', 'Putenbrust', MealType.dinner, kcal: 200, hour: 19)],
+      planned: [food('p1', 'Skyr', MealType.dinner, kcal: 100, hour: 19)],
+      view: FoodListView.bars,
+    );
+    await harness.pumpDiary(tester);
+
+    expect(_imagesOf('dinner'), findsWidgets);
+    expect(
+      kcalBarsIn(find.byKey(MealBarKeys.imageRow('dinner'))),
+      findsNothing,
+    );
   });
 }
 

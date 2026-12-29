@@ -1,9 +1,11 @@
 // K33 to K37 for generic foods in the way in Vorrat: the plus takes a piece
 // or asks, the list counts in pieces, the switch Stück/Gramm, saving.
-import 'package:flutter/widgets.dart' show EditableText;
+import 'package:flutter/widgets.dart' show EditableText, Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/product_search_hub/presentation/widgets/product_search_collection_view.dart';
 
+import '../../../helpers/kcal_bar_handles.dart';
 import 'collect_scenario.dart';
 import 'generic_scenario.dart';
 import 'search_hub_scenario.dart';
@@ -323,5 +325,34 @@ void main() {
       expect(apples.amountUnit, InventoryAmountUnit.gram);
       expect(apples.currentAmount, 750);
     });
+  });
+
+  searchTest('K91: the collected list for the Vorrat has no kcal bar', (
+    tester,
+  ) async {
+    await openVorrat(tester);
+    await collectTyped(tester, 'Apfel', 'Apfel');
+    await openList(tester, 1);
+
+    final list = find.byType(ProductSearchCollectionView);
+    expect(
+      find.descendant(of: list, matching: find.text('Apfel')),
+      findsWidgets,
+    );
+    expect(kcalBarsIn(list), findsNothing);
+  });
+
+  searchTest('K91: "Selbst eintragen" has no kcal bar', (tester) async {
+    await openVorrat(tester);
+    await tester.tap(
+      find.byKey(const Key('product_search_hub_search_create_own_action')),
+    );
+    await settle(tester);
+
+    expect(
+      find.byKey(const Key('receipt_review_manual_name_field')),
+      findsOneWidget,
+    );
+    expect(kcalBarsIn(), findsNothing);
   });
 }

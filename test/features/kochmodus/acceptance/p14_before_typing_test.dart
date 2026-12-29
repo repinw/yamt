@@ -3,6 +3,7 @@ import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
+import '../../../helpers/kcal_bar_handles.dart';
 import 'p13_pick_harness.dart';
 
 // P14: before typing, "Passt vielleicht", the plain food, "Alles im Vorrat";
@@ -40,8 +41,9 @@ double _top(WidgetTester tester, Finder finder) =>
 void main() {
   setUpAll(loadRealFonts);
   group('P14', () {
-    testWidgets('P14: from the top: "Passt vielleicht", the fitting rice foods, the card with the plain food, '
-        '"Alles im Vorrat", the other foods', (tester) async {
+    testWidgets('P14: from the top: "Passt vielleicht", the fitting rice '
+        'foods, the card with the plain food, "Alles im Vorrat", the other '
+        'foods', (tester) async {
       final w = await _open(tester);
 
       final heading = find.text('Passt vielleicht');
@@ -134,5 +136,28 @@ void main() {
       expect((await w.line('l')).settlement, isA<LineOpen>());
       expect((await w.stored()).reservations, isEmpty);
     });
+  });
+
+  testWidgets('P46: each food shows its comparison bar, the headings carry '
+      'no "je 100 g/ml"', (tester) async {
+    final w = await _open(
+      tester,
+      stock: [
+        macroFood('lang', 'Langkornreis', 800, kcal: 349),
+        macroFood(
+          'milch',
+          'Milch',
+          500,
+          kcal: 47,
+          unit: InventoryAmountUnit.milliliter,
+        ),
+      ],
+    );
+
+    expect(kcalBarLines(tester, w.pickRow('lang')), ['349 kcal', 'je 100 g']);
+    expect(kcalBarLines(tester, w.pickRow('milch')), ['47 kcal', 'je 100 ml']);
+    expect(kcalBarLines(tester, pickPlain('reis-roh')).last, 'je 100 g');
+    expect(find.text('Passt vielleicht'), findsOneWidget);
+    expect(w.screen, isNot(contains('je 100 g/ml')));
   });
 }
