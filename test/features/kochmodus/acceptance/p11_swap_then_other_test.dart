@@ -23,7 +23,7 @@ void main() {
     );
     await w.tapCard('Austauschen');
     await w.tap(w.pickRow('china'));
-    expect(w.flat(w.row('l')), contains('800 g Chinakohl'));
+    expect(w.title('l'), contains('800 g Chinakohl'));
 
     // Back on the covered line: it offers another food.
     await w.tap(find.byKey(KochmodusEnteredCard.changeKey));
@@ -35,7 +35,7 @@ void main() {
       find.byKey(KochmodusTakeSheet.answerKey(KochmodusTakeAnswer.recipe)),
     );
 
-    expect(w.flat(w.row('l')), contains('800 g Wirsing'));
+    expect(w.title('l'), contains('800 g Wirsing'));
     expect(w.textsOf(w.row('l')), contains('statt Spitzkohl'));
     expect(w.flat(w.row('l')), isNot(contains('Chinakohl')));
     final stored = await w.stored();

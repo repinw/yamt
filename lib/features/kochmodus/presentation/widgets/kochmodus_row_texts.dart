@@ -32,7 +32,7 @@ String? kochmodusReadyNote(
   KochmodusView view,
   KochmodusLineView line,
 ) {
-  if (line.notCounted) return kochmodusNotWeighedRowText(l10n, line);
+  if (line.notCounted) return l10n.kochmodusRowNotCounted;
   if (line.settlement is LineIgnored) return l10n.kochmodusRowIgnored;
   if (_swapped(l10n, line) case final note?) return note;
   final (recipe, need) = (line.parsed, line.need);

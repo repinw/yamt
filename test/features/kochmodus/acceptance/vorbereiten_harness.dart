@@ -110,6 +110,13 @@ class Vorbereiten {
   Finder row(String lineId) =>
       find.byKey(KochmodusIngredientRow.rowKey(lineId));
 
+  /// Amount and name of the row of the line [lineId] ("500 g Rinderhack"); the
+  /// amount stands at the right of the name (P48).
+  String title(String lineId) => [
+    for (final part in ['amount', 'name'])
+      ...textsOf(find.byKey(Key('ingredient_${part}_assign-$lineId'))),
+  ].join(' ');
+
   /// The texts of every `Text` under [of], white space joined to one blank.
   List<String> textsOf(Finder of) => [
     for (final rich in tester.widgetList<RichText>(

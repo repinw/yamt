@@ -1850,7 +1850,9 @@ we assume: "nicht gewogen · ≈ 5 g", the same wording on the rows of
 in the view "Zutaten" and on "Portionen"; the weight in the tile's unit
 (K41). Without a weight, or while the estimate is on its way, only "nicht
 gewogen", no number. The column "Row and tile" above names the state; with
-a weight it reads as below. Source: user on the phone 2026-12-25 ("es
+a weight it reads as below. (Changed 2026-12-28, P48,
+P49: on the rows of "Vorbereiten" and "Alles bereit" the weight is the
+amount at the right, "≈ 5 g", and "nicht gewogen" stands alone.) Source: user on the phone 2026-12-25 ("es
 steht nicht mehr wie viel geraten wird", "nicht wiegen soll sagen, dass
 wir schätzen"); the wording follows the built text "nicht gewogen ·
 ungefähr 5 g" with "≈" in place of "ungefähr", as the tiles write an
@@ -3290,7 +3292,7 @@ K69 (Look): In the sheet of P8 every action has its icon in front of it: "Menge 
 ### K70 (Look) – "Weglassen" has the icon x everywhere
 K70 (Look): Everywhere in the Kochmodus where "Weglassen" stands (the card of "Vorbereiten", the sheet of a row (K69), the sheet "Wiegen" (K41), a menu), it has the icon x in front of it. Source: coordinator 2026-12-25, user may object.
 
-K71 (Look): On "Vorbereiten" and "Alles bereit" every row whose text begins with its amount shows that amount in bold, also a swapped line ("2 EL Margarine") and a line with a weight (also one taken with "Wie viel nimmst du?"). The text of the row stays as it is. Source: phone test 2026-12-25 (the row "2 EL Margarine" was the only one without a bold amount).
+K71 (Look): On "Vorbereiten" and "Alles bereit" every row whose text begins with its amount shows that amount in bold, also a swapped line ("2 EL Margarine") and a line with a weight (also one taken with "Wie viel nimmst du?"). The text of the row stays as it is. Source: phone test 2026-12-25 (the row "2 EL Margarine" was the only one without a bold amount). Changed 2026-12-28 (#1021, P48, P49): the bold amount stands at the right end of the row, not before the name.
 
 K72 (Look): While the values of a portion are estimated, the nutrition table on "Alles bereit" and on "Fertig gekocht" says so like the line with the values on "Alles bereit": in the column of the portion "≈" stands before the kJ and before the kcal ("≈ 4.778 kJ", "≈ 1.142 kcal"). The other values of that column carry "≈" too, as the table marks estimates; its column per 100 g stays as it is. Values that are not estimated carry none; no other nutrition table of the app changes. With two or more pots the "≈" is decided per pot, from that pot's own lines (review 2026-12-26). Source: phone test 2026-12-25 (the line said "≈ 1.142 kcal", the table the same without "≈", and no "≈" at the kJ). That the other values of the column carry "≈", and that a guessed weight also marks the table on "Fertig gekocht": proposal 2026-12-25 (small-fix), user may object.
 
@@ -3716,13 +3718,15 @@ for it (cookbook_new ZS2), for the amount the row shows:
 | "1 TL Kümmel", "Weglassen"                                        | struck through as ZR5 | none               | "1 TL"     |
 | any line, the cooking started from an estimate without line values (cookbook_new ZS2, ZS3 not done): open | none (ZR4) | none | its amount |
 | the same, the line answered with a Vorrat food                    | that food's values, exact | its values      | its amount |
+| any line, open, and another member saved other lines or portions onto the Fassung since this cooking started | none (ZR4), never the value of another line | none | its amount |
 A Vorrat food whose own values carry "≈" where its Vorrat row shows them
 (core widgets L15) gives "≈" here too. The app never chooses a Vorrat food
 for a line (hard rule); a row only shows what the cook chose.
 Source for this table: Stellen 2026-12-26; cookbook_new ZS1, ZS2; core
 widgets ZR3, ZR4, ZR5; the row "Nicht wiegen" with "≈ 6 g": board A
 ("Butter", "≈ 20 g", "nicht gewogen"; P43); the rows for 6 portions and
-the Vorrat food with "≈": proposal 2026-12-28, user may object.
+the Vorrat food with "≈": proposal 2026-12-28, user may object; the row for a
+Fassung saved meanwhile: review finding 2026-12-29, as the recipe page.
 
 ### P48 – "Vorbereiten": the shared row, an arrow only on answered rows
 Source: Zutatenansicht 2026-12-28 (board A, column "Vorbereiten": answered
@@ -3788,7 +3792,7 @@ pot stays under the row, and a tap on it moves the line as today.
 | "400 g Rispentomaten", picked, 420 g used              | its kcal for 420 g, exact | "Rispentomaten" … "420 g" | "Im Rezept 400 g" |
 | "20 g Butter", "Nicht wiegen", its food came           | "≈ 148 kcal"  | "Butter" … "≈ 20 g"          | none               |
 | "3 g Salz", suggested amount, no estimate yet           | none (ZR4)    | "Salz" … "≈ 3 g" (K76)       | none               |
-| a line weggelassen                                     | as ZR5        | struck through               | none               |
+| a line weggelassen                                     | as ZR5        | struck through               | "weggelassen" (ZR5, ZR8; 2026-12-29) |
 | a line that holds the step back ("Nährwerte fehlen", "Gewicht fehlt") | none (ZR4) | its name … its amount | the text that holds it back, as today |
 And: what the pencil, the x, "Rückgängig" and the pot chip do stays as
 today.

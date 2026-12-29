@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/ingredients/app_ingredient_rows.dart';
 import 'package:yamt/features/kochmodus/presentation/controllers/kochmodus_controller.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_line_assign_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_portion_view.dart';
@@ -102,14 +103,24 @@ class KochmodusPortionLines extends StatelessWidget {
               : l10n.cookIngredients,
           style: textTheme.labelMedium?.copyWith(color: colors.muted),
         ),
-        for (final line in portion.lines)
-          KochmodusPortionLine(
-            target: target,
-            line: line,
-            pots: pots.length > 1 ? pots : const [],
-          ),
-        for (final line in portion.ignoredLines)
-          KochmodusPortionLine(target: target, line: line, pots: const []),
+        AppIngredientRows(
+          ingredients: [
+            for (final line in portion.lines)
+              KochmodusPortionLine.ingredient(
+                context,
+                target: target,
+                line: line,
+                pots: pots.length > 1 ? pots : const [],
+              ),
+            for (final line in portion.ignoredLines)
+              KochmodusPortionLine.ingredient(
+                context,
+                target: target,
+                line: line,
+                pots: const [],
+              ),
+          ],
+        ),
       ],
     );
   }

@@ -73,16 +73,6 @@ String kochmodusNotWeighedText(AppLocalizations l10n, KochmodusLineView line) {
   return state;
 }
 
-/// What the row of a "nicht gewogen" [line] says on "Vorbereiten" and "Alles
-/// bereit": as [kochmodusNotWeighedText], but without the weight where the
-/// row's title says it already ("≈ 3 g Salz").
-String kochmodusNotWeighedRowText(
-  AppLocalizations l10n,
-  KochmodusLineView line,
-) => line.approxText
-    ? l10n.kochmodusRowNotCounted
-    : kochmodusNotWeighedText(l10n, line);
-
 String _keptText(
   AppLocalizations l10n,
   double amount,

@@ -53,6 +53,42 @@ typedef KochmodusCardHint = ({String text, bool warn});
       : (amount: keepNumbersWithUnits(measure.measure), name: measure.food);
 }
 
+/// What the row of [line] says of it: its amount at the right and its food.
+/// A "nicht gewogen" line says the weight we assume once there is one
+/// ("≈ 6 g"); any other its amount in this cooking, [weighed] as in
+/// [kochmodusCardTitle].
+({String? amount, String name}) kochmodusRowTitle(
+  AppLocalizations l10n,
+  KochmodusLineView line, {
+  required bool weighed,
+}) {
+  final title = kochmodusCardTitle(l10n, line, weighed: weighed);
+  if (line.notCounted) {
+    return switch (line.weight) {
+      CookWeightEstimated(:final grams) => (
+        amount: l10n.eatPageApprox(
+          kochmodusWeightText(l10n, grams, line.pictureItem),
+        ),
+        name: title.name,
+      ),
+      _ => title,
+    };
+  }
+  final need = line.shown;
+  // A used rough weight stands in place of a measure in words ("≈ 3 g" and
+  // "Zucker" for "etwas Zucker").
+  return weighed &&
+          line.settlement is LineAssigned &&
+          line.roughNeed &&
+          need != null &&
+          !(line.weighsInstead && line.line.weighed != null)
+      ? (
+          amount: l10n.eatPageApprox(kochmodusNeedText(l10n, need)),
+          name: cookTextMeasure(line.namedText)?.food ?? need.name,
+        )
+      : title;
+}
+
 /// [need] as its amount and its food: "1 Dose" and "Mais" for "1 Dose Mais",
 /// "2 EL" and "Mayonnaise", "500 g" and "Hack". A measure word the parser
 /// left in the name of a count ("Dose") goes to the amount.
@@ -110,7 +146,7 @@ String kochmodusCardLabel(AppLocalizations l10n, KochmodusLineView line) =>
 /// while cooking.
 String kochmodusRowWord(AppLocalizations l10n, KochmodusLineView line) =>
     switch (line.settlement) {
-      _ when line.notCounted => kochmodusNotWeighedRowText(l10n, line),
+      _ when line.notCounted => l10n.kochmodusRowNotCounted,
       LineOpen() => l10n.kochmodusRowOpen,
       LineAssigned() when line.shortBy != null => l10n.kochmodusRowShort,
       LineAssigned() when line.needsOtherFood => l10n.kochmodusRowUnclear,

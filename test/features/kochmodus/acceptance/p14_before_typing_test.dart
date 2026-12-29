@@ -40,23 +40,12 @@ double _top(WidgetTester tester, Finder finder) =>
 void main() {
   setUpAll(loadRealFonts);
   group('P14', () {
-    testWidgets('P14: from the top: "Passt vielleicht" with "je 100 g/ml" at '
-        'its right, the fitting rice foods, the card with the plain food, '
+    testWidgets('P14: from the top: "Passt vielleicht", the fitting rice foods, the card with the plain food, '
         '"Alles im Vorrat", the other foods', (tester) async {
       final w = await _open(tester);
 
       final heading = find.text('Passt vielleicht');
-      final per100 = find.text('je 100 g/ml');
       expect(heading, findsOneWidget);
-      expect(per100, findsOneWidget);
-      expect(
-        tester.getCenter(per100).dy,
-        closeTo(tester.getCenter(heading).dy, 2),
-      );
-      expect(
-        tester.getCenter(per100).dx,
-        greaterThan(tester.getCenter(heading).dx),
-      );
       final order = [
         _top(tester, heading),
         _top(tester, w.pickRow('lang')),

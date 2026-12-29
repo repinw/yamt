@@ -44,7 +44,7 @@ void main() {
 
       await w.tap(pickPlain('china-roh'));
 
-      expect(w.flat(w.row('l')), contains('800 g Chinakohl'));
+      expect(w.title('l'), contains('800 g Chinakohl'));
       expect(w.textsOf(w.row('l')), contains('statt Spitzkohl'));
       expect((await w.stored()).reservations.values.single, 800);
     });

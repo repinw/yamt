@@ -125,7 +125,7 @@ void main() {
 
       expect(queries.estimates.single, contains('Chinakohl'));
       expect(find.byKey(pickAiPageKey), findsNothing);
-      expect(w.flat(w.row('l')), contains('800 g Chinakohl'));
+      expect(w.title('l'), contains('800 g Chinakohl'));
       expect(w.textsOf(w.row('l')), contains('statt Spitzkohl'));
     });
 

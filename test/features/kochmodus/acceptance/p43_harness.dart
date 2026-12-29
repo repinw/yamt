@@ -99,6 +99,13 @@ class Estimating {
   Finder row(String lineId) =>
       find.byKey(KochmodusIngredientRow.rowKey(lineId));
 
+  /// Amount and name of the row of the line [lineId] ("500 g Rinderhack"); the
+  /// amount stands at the right of the name (P48).
+  String title(String lineId) => [
+    for (final part in ['amount', 'name'])
+      ...textsOf(find.byKey(Key('ingredient_${part}_assign-$lineId'))),
+  ].join(' ');
+
   /// The texts of every `Text` under [of], white space joined to one blank.
   List<String> textsOf(Finder of) => [
     for (final rich in tester.widgetList<RichText>(
@@ -163,10 +170,11 @@ List<String> takenItemIds(CookRunLine line) => switch (line.settlement) {
   _ => const <String>[],
 };
 
-/// A row that says the state and the weight we assume: "nicht gewogen · ≈ 5 g"
-/// (P43, once the estimate has a weight).
-final Matcher saysWeightRow = anyElement(
-  matches(RegExp(r'^nicht gewogen · ≈ [\d.,]+ g$')),
+/// A row that says the weight we assume as its amount, "≈ 5 g", and the state
+/// "nicht gewogen" (P43, P48, once the estimate has a weight).
+final Matcher saysWeightRow = allOf(
+  anyElement(matches(RegExp(r'^≈ [\d.,]+ g$'))),
+  contains('nicht gewogen'),
 );
 
 /// A row whose state is "nicht gewogen", with or without the weight.

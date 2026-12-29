@@ -207,7 +207,7 @@ void main() {
   group('P43: "Nicht wiegen" in the sheet of a row (P8, P28)', () {
     testWidgets('P28 (changed 2026-12-26, "abziehen"): a picked line, "Nicht '
         'wiegen": the pick stays, the line takes 6 g of my jar, the row says '
-        '"nicht gewogen · ≈ 6 g"', (tester) async {
+        '"≈ 6 g" and "nicht gewogen"', (tester) async {
       final e = await Estimating.open(
         tester,
         run: vorbereitenRun([
@@ -235,7 +235,7 @@ void main() {
       expect(run.reservations, {'paprika-vorrat': 6});
       expect(run.isNotWeighed('p'), isTrue);
       expect(e.queries.estimates, isEmpty, reason: 'no estimate is asked');
-      expect(e.textsOf(e.row('p')), contains('nicht gewogen · ≈ 6 g'));
+      expect(e.textsOf(e.row('p')), saysWeightRow);
     });
 
     testWidgets('P43: "Nicht wiegen" then, before the estimate comes, '
