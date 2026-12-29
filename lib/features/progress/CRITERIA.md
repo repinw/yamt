@@ -36,7 +36,7 @@ button in a past goal, the button's label, the hint in an empty
 
 ### K1 – An add button stands next to "Vergleichen"
 Source: issue ("Wunsch", first point; Handytest step 1).
-Given: Fortschritt in the scope "Aktuelles Ziel" or "Gesamt", with at least
+Given: Fortschritt in the scope "Dieses Ziel" or "Alles", with at least
 one progress photo in that scope.
 When: I look at the photo area.
 Then: next to "Vergleichen" there is a button to add a photo (its text: K5).
@@ -79,7 +79,7 @@ Then: the add button carries the text "Foto hinzufügen" and stands beside
 ### K6 – No add button in a past goal
 Source: night-shift assumption 2026-12-09, phone test 2026-12-16 without
 objection.
-Given: Fortschritt in the scope of a past goal chosen from "Ziel", with at
+Given: Fortschritt in the scope of a past goal chosen from "Frühere", with at
 least one progress photo in that scope.
 When: I look at the photo area.
 Then: there is no add button; "Alle Fotos" and "Vergleichen" are shown as
@@ -110,7 +110,7 @@ Phone only: whether the tile still looks like a photo loading.
 ### K9 – "Vergleichen" works only from two photos of the chosen pose on
 Source: orchestrator decision 2026-12-16 (point 4); phone test 2026-12-16 (it
 was active with one photo in a past goal).
-Given: a scope ("Aktuelles Ziel", "Gesamt", or a past goal) and a chosen pose
+Given: a scope ("Dieses Ziel", "Alles", or a past goal) and a chosen pose
 chip.
 When: I look at "Vergleichen".
 Then: it is enabled only when the scope holds a "Vorher" and a "Nachher"
@@ -123,7 +123,7 @@ photo of the chosen pose, that is at least two photos of that pose.
 | 3                                      | enabled                       |
 | 1, but 2 of another pose               | disabled                      |
 
-K10: (retired 2026-12-29, #998: the page "Diese Woche" names the days instead, F11.)
+K10: (retired 2026-12-29, #998: the page "Dieser Abschnitt" names the days instead, F11.)
 K11 (Look): No text on Fortschritt says "TDEE" or "Check-in"; it says "Verbrauch" and "Rückblick". Source: User 2026-12-17, "es ist ja der berechnete Verbrauch", "7-Tage-Rückblick"; "Verbrauch" alone: Mock (#998).
 K12: (retired 2026-12-29, #998: the page "Trainingstage" replaces the section, F14.)
 K13 (Look): No text on Fortschritt uses "Ø". Source: User 2026-12-17, "passt so". The goal card with "Im Schnitt 1.980 kcal am Tag" is gone since 2026-12-29 (#998, F1).
@@ -237,7 +237,8 @@ Words:
   behind a tile.
 - **Trend**: the trend weight. **Pace**: how fast the trend changes now (over
   the last 14 days), in kg per week. The forecast uses the same pace, so pace,
-  kilograms left and date fit together. An earlier goal and „Alles“ have no
+  kilograms left and date fit together. Without a weigh-in in those 14 days there
+  is no pace and no date. An earlier goal and „Alles“ have no
   forecast; there the pace is the average over their days (Proposal: the mock's
   „+0,2 kg pro Woche“ after a loss can only be the pace of now).
 - **Verbrauch**: the calculated consumption of a day. **Area**: the range
@@ -251,7 +252,7 @@ the trend is 77,5 kg. Training days have a goal of 2.400 kcal, others 2.120.
 ### F1 – The start page is tiles on one screen
 Source: Concept; Mock; Tidy.
 Then: from top to bottom: the goal choice (F2), a wide tile „Gewicht“, and
-under it in two columns „Verbrauch“, „Diese Woche“, „Fotos“ and
+under it in two columns „Verbrauch“, „Dieser Abschnitt“, „Fotos“ and
 „Trainingstage“. The sections and the goal card of before are gone.
 And: at normal text size on a phone of 411 × 844 dp all of it is above the
 bottom bar without scrolling. A smaller phone scrolls, and nothing is cut off.
@@ -264,7 +265,8 @@ Source: Goals.
 | one running, two ended      | „Dieses Ziel“, „Frühere“, „Alles“ | the two ended ones, newest first |
 Each entry has the name and the time of the goal: „Abnehmen auf 82,0 kg“ and
 „Aug. bis Sept.“. The running goal is not in the list. With another year than
-this one the time names the year (Proposal).
+this one the time names the year (Proposal), and so does every other day on
+the tiles and pages that has passed.
 When: I pick an ended goal. Then: „Frühere“ is the picked button.
 
 ### F3 – The chosen goal counts for every tile and its page
@@ -273,11 +275,14 @@ Source: Goals; what each tile shows: Proposal.
 | ------------- | ----------------------- | ---------------------------------- | --------------------------- |
 | Gewicht       | the way to the goal (F5) | its days, start and end weight, no forecast | all days, no forecast |
 | Verbrauch     | today                   | its last day                       | today                       |
-| Diese Woche   | this week               | (no tile)                          | (no tile)                   |
+| Dieser Abschnitt   | this week               | (no tile)                          | (no tile)                   |
 | Fotos         | photos of the goal      | photos of that goal                | all photos                  |
 | Trainingstage | days of the goal        | days of that goal                  | days of all goals           |
-Without „Diese Woche“ the tile „Verbrauch“ takes the whole width.
+Without „Dieser Abschnitt“ the tile „Verbrauch“ takes the whole width.
 When: I open a tile and go back. Then: the chosen goal is still picked.
+
+And: with only one photo per pose the tile „Fotos“ shows the one of the newest
+day from the front, before one from the side or the back.
 
 ### F4 – A tile opens its page
 Source: Concept; Mock.
@@ -285,7 +290,7 @@ Source: Concept; Mock.
 | --------------- | --------------- |
 | Gewicht         | „Gewicht“       |
 | Verbrauch       | „Verbrauch“     |
-| Diese Woche     | „Diese Woche“   |
+| Dieser Abschnitt     | „Dieser Abschnitt“   |
 | Fotos           | „Fotos“         |
 | Trainingstage   | „Trainingstage“ |
 The arrow at the top and the back gesture return to the start page at the
@@ -314,7 +319,7 @@ For „Zunehmen“ everything is the other way round: falling is orange.
 Source: Mock („Wenn es gerade nicht klappt“).
 Given: „Abnehmen“, and the trend rises by 0,2 kg per week.
 Then: „+0,2 kg pro Woche“ is orange, and below it stands the same calorie goal
-as on the tile „Diese Woche“: „Zum Ziel: 2.260 kcal am Tag“ (Proposal: the
+as on the tile „Dieser Abschnitt“: „Zum Ziel: 2.260 kcal am Tag“ (Proposal: the
 mock had another number, but two tiles must not name two goals, #1065). No date
 is shown.
 Must not: a text that blames, or a guess when the goal is reached.
@@ -352,6 +357,10 @@ And: the change fits the two weights beside it, also after rounding.
 And: between two weigh-ins the curve never rises above the higher or falls
 below the lower one. Where the next weigh-in is 8 or more days away the curve
 stops and the trend is dashed.
+And: a weigh-in from before the goal carries the trend into its days, so a new
+goal without a weigh-in of its own has a line, too.
+And: on the first day of a goal the trend is a point, as one day makes no line
+(user, 2026-12-29).
 And: a weigh-in that I ignored is no point of the curve.
 
 ### F10 – The page „Verbrauch“ sets it against what was eaten
@@ -360,13 +369,20 @@ Then: it shows the Verbrauch of today, „wahrscheinlich 2.380 bis 2.790“, wha
 was eaten per day in the period with Fett, Kohlenhydrate and Eiweiß, and a
 chart with the line, the area, and one bar per week for the average eaten.
 A short text explains the area.
+And: on the first day of a goal the line is a point and the area a small bar
+(user, 2026-12-29).
 And: today and pause days never count for what was eaten, and days without an
 entry never count as 0 kcal.
 And: the date of the next Rückblick stands on the page, or that one waits in
 the diary (Proposal: today's page shows it, the mock leaves it out).
 
-### F11 – The page „Diese Woche“
-Source: Mock; Colours. Averages without today: Mock („4 volle Tage“).
+And: the legend calls the bars „gegessen am Tag (Wochenschnitt)“, as they are no
+sums of a week.
+
+### F11 – The page „Dieser Abschnitt“
+Source: Mock; Colours. Averages without today: Mock („4 volle Tage“). The
+name „Dieser Abschnitt“ instead of „Diese Woche“: the user's phone test,
+2026-12-29, as a run of 7 days starts on any weekday.
 Given: the week 25 to 31 December.
 | Day            | Eaten | Goal  |
 | -------------- | ----- | ----- |
@@ -380,7 +396,7 @@ Given: the week 25 to 31 December.
 Then: „5.455 kcal übrig“, „10.505 von 15.960 kcal gegessen“, „Tag 5 von 7“.
 And: „Im Schnitt, 4 volle Tage“ says 2.256 of 2.260 kcal, and Fett,
 Kohlenhydrate and Eiweiß each with grams, name, and goal.
-And: the tile „Diese Woche“ shows the same average: 2.256 kcal and „am Tag,
+And: the tile „Dieser Abschnitt“ shows the same average: 2.256 kcal and „am Tag,
 Ziel 2.260“.
 And: a sentence says why the goal differs from day to day.
 | Case (Proposal)                 | Then                                              |
@@ -403,7 +419,7 @@ it name the eaten kcal and the goal of that day.
 | Zunehmen             | green, also above the line; number not orange | green            |
 Far over the goal the bar ends at its edge, and the number says how much.
 | Zunehmen, a finished day | (as above)                             | number red, like diary K23 (Proposal) |
-And: on the tile „Diese Woche“ the line „am Tag, Ziel …“ is orange when the
+And: on the tile „Dieser Abschnitt“ the line „am Tag, Ziel …“ is orange when the
 average is over the goal, for „Abnehmen“ and „Halten“ only.
 Must not: quarters, or nutrients in the bar of a day.
 
@@ -415,6 +431,8 @@ to add a photo, and „Alle Fotos“ with their number. K1 to K4 and K6 to K9 st
 as they are.
 The add button and its place: K5 and K7.
 And: the change fits the two weights below it, also after rounding (#1065).
+And: photos less than 7 days apart say „weniger als 1 Woche“, as they need not
+be from this week.
 And: the tile shows „Vorher“ and „Nachher“ of the first pose that has two
 photos; with one photo only that one; without photos „Noch keine Fotos“.
 
@@ -439,6 +457,7 @@ after I lift the finger, and the chart does not move.
 | a day without a weigh-in  | the trend, „nicht gewogen“     | as above                                  |
 | a day without an entry    |                                | value and range, „nichts eingetragen“     |
 | today                     | as above                       | „Gegessen bis jetzt“                      |
+And: the point on the chart lies on the number that stands above it.
 A swipe up or down scrolls the page and picks nothing.
 Phone only: how sliding feels.
 
@@ -450,7 +469,8 @@ Given: the page opens. Then: the chart shows the last three months.
 | „4 Wochen“, „3 Monate“  | the last 28 or 90 days up to today                     |
 | „Alles“                 | every day of the chosen goal                           |
 | arrow back, arrow on    | as many days earlier or later                          |
-Between the arrows stands the period („30. Sept. – 29. Dez.“). An arrow
+Between the arrows stands the period („1. Okt. – 29. Dez.“, 90 days; the mock
+had miscounted by one). An arrow
 without days to show is grey. A goal shorter than the period shows all its
 days. For an earlier goal the period ends with its last day. Each tap goes
 back from a picked day to the numbers of the period.
@@ -488,6 +508,8 @@ Given: text size 1,0, 1,3 or 2,0 (the largest of Android), in light and in dark
 mode, on phones 360 and 411 dp wide.
 Then: no word, number or date breaks in the middle or is cut off, on the start
 page and on every detail page.
+And: the words in the graph of the tile „Gewicht“ lie neither on each other nor
+on the line of the goal, also where Android enlarges big sizes less.
 And: the small tiles stand in two columns while „Kohlenhydrate“ and its grams
 fit side by side in one; otherwise all tiles stand in one column and the page
 scrolls.
