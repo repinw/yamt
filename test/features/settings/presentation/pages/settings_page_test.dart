@@ -239,17 +239,14 @@ void main() {
     expect(find.byKey(SettingsPageKeys.profileCard), findsOneWidget);
 
     expect(_settingsTile(SettingsPageKeys.householdTile), findsOneWidget);
-    expect(find.text('Household'), findsNWidgets(2));
-    expect(
-      find.text('Invite members and manage shared access'),
-      findsOneWidget,
-    );
+    expect(find.text('Household'), findsOneWidget);
+    expect(find.text('Invite members and share'), findsOneWidget);
     expect(find.text('Account'), findsNothing);
     expect(find.text('Manage profile and sign-in'), findsNothing);
     await _scrollToText(tester, 'Health Connect');
-    expect(find.byIcon(Icons.link_off_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.monitor_heart_rounded), findsOneWidget);
     expect(find.text('Health Connect'), findsOneWidget);
-    expect(find.text('Remove Health Connect access for YAMT.'), findsOneWidget);
+    expect(find.text('We read and save your weight there.'), findsOneWidget);
     expect(find.text('Set goal manually'), findsNothing);
 
     await _scrollToText(tester, 'Language');
@@ -257,7 +254,7 @@ void main() {
     expect(find.text('Language'), findsOneWidget);
     expect(find.text('English'), findsOneWidget);
 
-    await _scrollToText(tester, 'Reminder for missing ingredients');
+    await _scrollToText(tester, 'Remind me of missing ingredients');
     expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
     expect(
       find.text('The day before, when planned food lacks something'),
@@ -288,7 +285,6 @@ void main() {
     await _scrollToText(tester, 'About');
     expect(find.byIcon(Icons.info_outline_rounded), findsOneWidget);
     expect(find.text('About'), findsOneWidget);
-    expect(find.text('App version and information'), findsOneWidget);
     expect(find.text('1.1.0+2'), findsOneWidget);
   });
 
@@ -301,7 +297,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await _scrollToText(tester, 'Reminder for missing ingredients');
+    await _scrollToText(tester, 'Remind me of missing ingredients');
     await tester.tap(_settingsTile(SettingsPageKeys.planShortageReminderTile));
     await tester.pumpAndSettle();
 
@@ -316,11 +312,10 @@ void main() {
           .value,
       isFalse,
     );
-    await tester.tap(
+    expect(
       _settingsTile(SettingsPageKeys.planShortageReminderTimeTile),
+      findsNothing,
     );
-    await tester.pumpAndSettle();
-    expect(find.byType(TimePickerDialog), findsNothing);
   });
 
   group('blocked reminder', () {
@@ -345,7 +340,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await _scrollToText(tester, 'Reminder for missing ingredients');
+      await _scrollToText(tester, 'Remind me of missing ingredients');
       expect(find.text(blockedText), findsOneWidget);
       await tester.tap(
         _settingsTile(SettingsPageKeys.planShortageReminderTile),
@@ -369,7 +364,7 @@ void main() {
         notifications: notifications,
       );
       await tester.pumpAndSettle();
-      await _scrollToText(tester, 'Reminder for missing ingredients');
+      await _scrollToText(tester, 'Remind me of missing ingredients');
       final switchFinder = find.descendant(
         of: _settingsTile(SettingsPageKeys.planShortageReminderTile),
         matching: find.byType(Switch),
@@ -398,7 +393,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await _scrollToText(tester, 'Reminder for missing ingredients');
+      await _scrollToText(tester, 'Remind me of missing ingredients');
       await tester.tap(
         _settingsTile(SettingsPageKeys.planShortageReminderTile),
       );
@@ -420,7 +415,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await _scrollToText(tester, 'Reminder for missing ingredients');
+      await _scrollToText(tester, 'Remind me of missing ingredients');
       expect(find.text(blockedText), findsNothing);
     });
 
@@ -435,7 +430,7 @@ void main() {
         preferenceStrings: permissionAsked,
       );
       await tester.pumpAndSettle();
-      await _scrollToText(tester, 'Reminder for missing ingredients');
+      await _scrollToText(tester, 'Remind me of missing ingredients');
       final switchFinder = find.descendant(
         of: _settingsTile(SettingsPageKeys.planShortageReminderTile),
         matching: find.byType(Switch),
@@ -509,7 +504,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(SettingsPageKeys.profileCard), findsOneWidget);
-    expect(find.text('jane@example.com'), findsNWidgets(2));
+    expect(find.text('jane@example.com'), findsOneWidget);
   });
 
   testWidgets('profile card renders guest mode without profile', (
@@ -565,7 +560,7 @@ void main() {
 
     await _scrollToText(tester, 'Health Connect');
     expect(
-      find.text('Allow YAMT to read and save your weight in Health Connect.'),
+      find.text('Allow us to read and save your weight in Health Connect.'),
       findsOneWidget,
     );
 
@@ -691,7 +686,7 @@ void main() {
 
     expect(healthService.requestHistoryAuthorizationCallCount, 1);
     expect(find.text('Health access could not be connected.'), findsNothing);
-    expect(find.text('Remove Health Connect access for YAMT.'), findsOneWidget);
+    expect(find.text('We read and save your weight there.'), findsOneWidget);
   });
 
   testWidgets('health connect tile handles install-required connect result', (
@@ -845,7 +840,7 @@ void main() {
     expect(healthService.disconnectCallCount, 1);
     expect(
       find.text(
-        'Health access disconnected. Restart YAMT before reconnecting '
+        'Health access disconnected. Restart the app before reconnecting '
         'Health Connect.',
       ),
       findsOneWidget,
@@ -990,7 +985,7 @@ void main() {
     await tester.pumpAndSettle();
 
     await _scrollToText(tester, 'Apple Health');
-    expect(find.text('Stop using Apple Health in YAMT.'), findsOneWidget);
+    expect(find.text('We read and save your weight there.'), findsOneWidget);
 
     await tester.tap(_settingsTile(SettingsPageKeys.healthConnectTile));
     await tester.pumpAndSettle();
@@ -998,8 +993,8 @@ void main() {
     expect(find.text('Disconnect health access?'), findsOneWidget);
     expect(
       find.text(
-        'YAMT will stop using Apple Health data until you connect it again. '
-        'Apple Health permissions on your iPhone stay unchanged.',
+        'We will stop using your Apple Health data until you connect it again. '
+        'The permissions on your iPhone stay unchanged.',
       ),
       findsOneWidget,
     );
@@ -1010,8 +1005,8 @@ void main() {
     expect(healthService.disconnectCallCount, 1);
     expect(
       find.text(
-        'Apple Health disconnected in YAMT. You can reconnect it anytime '
-        'from Settings.',
+        'Apple Health disconnected. You can reconnect it anytime in '
+        'Settings.',
       ),
       findsOneWidget,
     );
@@ -1172,7 +1167,6 @@ void main() {
     expect(find.byType(CircularProgressIndicator), findsNothing);
     expect(find.byKey(SettingsPageKeys.aboutTrailing), findsNothing);
     expect(find.text('1.1.0+2'), findsNothing);
-    expect(find.text('App version and information'), findsOneWidget);
   });
 
   testWidgets('Profile card opens AccountPage', (tester) async {

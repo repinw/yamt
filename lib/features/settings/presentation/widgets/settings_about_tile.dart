@@ -20,7 +20,6 @@ class SettingsAboutTile extends ConsumerWidget {
       key: SettingsPageKeys.aboutTile,
       icon: Icons.info_outline_rounded,
       title: l10n.settingsAboutTitle,
-      subtitle: l10n.settingsAboutSubtitle,
       trailing: switch (version) {
         AsyncData(:final value) => KeyedSubtree(
           key: SettingsPageKeys.aboutTrailing,

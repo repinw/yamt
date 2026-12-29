@@ -3858,11 +3858,11 @@ abstract class AppLocalizations {
   /// **'Calorie calculator'**
   String get caloriesCalculatorSheetTitle;
 
-  /// No description provided for @caloriesCalculatorOnboardingSubtitle.
+  /// No description provided for @settingsGoalCalculatorSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'We use a few details to calculate a daily calorie target for you.'**
-  String get caloriesCalculatorOnboardingSubtitle;
+  /// **'From a few details about you'**
+  String get settingsGoalCalculatorSubtitle;
 
   /// No description provided for @caloriesCalculatorStepProgress.
   ///
@@ -6806,12 +6806,6 @@ abstract class AppLocalizations {
   /// **'Could not load profile.'**
   String get settingsProfileSummaryLoadFailed;
 
-  /// No description provided for @settingsAccountHouseholdSectionTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Household'**
-  String get settingsAccountHouseholdSectionTitle;
-
   /// No description provided for @settingsHealthGoalsSectionTitle.
   ///
   /// In en, this message translates to:
@@ -7241,7 +7235,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHouseholdSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Invite members and manage shared access'**
+  /// **'Invite members and share'**
   String get settingsHouseholdSubtitle;
 
   /// No description provided for @settingsAccountTitle.
@@ -7259,7 +7253,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHealthConnectSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Allow YAMT to read and save your weight in Health Connect.'**
+  /// **'Allow us to read and save your weight in Health Connect.'**
   String get settingsHealthConnectSubtitle;
 
   /// No description provided for @settingsAppleHealthTitle.
@@ -7271,7 +7265,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAppleHealthConnectSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Allow YAMT to read and save your weight in Apple Health.'**
+  /// **'Allow us to read and save your weight in Apple Health.'**
   String get settingsAppleHealthConnectSubtitle;
 
   /// No description provided for @settingsHealthHistorySubtitle.
@@ -7286,17 +7280,23 @@ abstract class AppLocalizations {
   /// **'Install Health Connect before you can connect health data here.'**
   String get settingsHealthInstallSubtitle;
 
-  /// No description provided for @settingsHealthDisconnectSubtitle.
+  /// No description provided for @settingsHealthConnectedSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Remove Health Connect access for YAMT.'**
-  String get settingsHealthDisconnectSubtitle;
+  /// **'We read and save your weight there.'**
+  String get settingsHealthConnectedSubtitle;
 
-  /// No description provided for @settingsAppleHealthDisconnectSubtitle.
+  /// Second line of the connected Health row in the settings while the steps show in the diary.
   ///
   /// In en, this message translates to:
-  /// **'Stop using Apple Health in YAMT.'**
-  String get settingsAppleHealthDisconnectSubtitle;
+  /// **'We read your weight and steps there and save your weight.'**
+  String get settingsHealthConnectedStepsSubtitle;
+
+  /// No description provided for @settingsHealthConnectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get settingsHealthConnectedLabel;
 
   /// No description provided for @settingsHealthDisconnectDialogTitle.
   ///
@@ -7307,14 +7307,20 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHealthDisconnectDialogBody.
   ///
   /// In en, this message translates to:
-  /// **'YAMT will lose access to Health Connect until you connect it again.'**
+  /// **'We will no longer read or save your weight there until you connect Health Connect again.'**
   String get settingsHealthDisconnectDialogBody;
 
   /// No description provided for @settingsAppleHealthDisconnectDialogBody.
   ///
   /// In en, this message translates to:
-  /// **'YAMT will stop using Apple Health data until you connect it again. Apple Health permissions on your iPhone stay unchanged.'**
+  /// **'We will stop using your Apple Health data until you connect it again. The permissions on your iPhone stay unchanged.'**
   String get settingsAppleHealthDisconnectDialogBody;
+
+  /// Last sentence of the question whether to disconnect Health, while the steps show in the diary. {switchTitle} is settingsStepsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This also turns off “{switchTitle}”.'**
+  String settingsHealthDisconnectStepsNote(String switchTitle);
 
   /// No description provided for @settingsHealthDisconnectAction.
   ///
@@ -7325,13 +7331,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHealthDisconnectSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Health access disconnected. Restart YAMT before reconnecting Health Connect.'**
+  /// **'Health access disconnected. Restart the app before reconnecting Health Connect.'**
   String get settingsHealthDisconnectSuccess;
 
   /// No description provided for @settingsAppleHealthDisconnectSuccess.
   ///
   /// In en, this message translates to:
-  /// **'Apple Health disconnected in YAMT. You can reconnect it anytime from Settings.'**
+  /// **'Apple Health disconnected. You can reconnect it anytime in Settings.'**
   String get settingsAppleHealthDisconnectSuccess;
 
   /// No description provided for @settingsHealthDisconnectOpenedSettings.
@@ -7904,12 +7910,6 @@ abstract class AppLocalizations {
   /// **'About'**
   String get settingsAboutTitle;
 
-  /// No description provided for @settingsAboutSubtitle.
-  ///
-  /// In en, this message translates to:
-  /// **'App version and information'**
-  String get settingsAboutSubtitle;
-
   /// Title of the page Quellen in Settings. Also the label of the row Quellen directly above the row About the app.
   ///
   /// In en, this message translates to:
@@ -8063,7 +8063,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsPlanShortageReminderTitle.
   ///
   /// In en, this message translates to:
-  /// **'Reminder for missing ingredients'**
+  /// **'Remind me of missing ingredients'**
   String get settingsPlanShortageReminderTitle;
 
   /// No description provided for @settingsPlanShortageReminderSubtitle.
@@ -12933,7 +12933,7 @@ abstract class AppLocalizations {
   /// Subtitle of the settings switch for steps in the diary.
   ///
   /// In en, this message translates to:
-  /// **'Shows your steps under the daily budget'**
+  /// **'Below the daily budget'**
   String get settingsStepsSubtitle;
 
   /// Snackbar when the user turned steps on but did not grant the steps permission.
@@ -16078,13 +16078,13 @@ abstract class AppLocalizations {
   /// **'Applies to all foods'**
   String get inventoryRestToStockDontAskAgainAllFoods;
 
-  /// Settings switch row in section Personalization (settingsPersonalizationSection); on means the app asks whether the rest of a package goes into stock after eating less than the package.
+  /// Settings switch row in section Questions and reminders (settingsQuestionsRemindersSection); on means the app asks whether the rest of a package goes into stock after eating less than the package.
   ///
   /// In en, this message translates to:
   /// **'Ask about the rest after eating'**
   String get settingsRestToStockQuestionTitle;
 
-  /// Title of the settings switch row in section Personalization (settingsPersonalizationSection); on means items without a picture get an icon requested for them.
+  /// Title of the settings switch row in section Appearance (settingsAppearanceSectionTitle); on means items without a picture get an icon requested for them.
   ///
   /// In en, this message translates to:
   /// **'Icons for items without a picture'**
@@ -16102,11 +16102,11 @@ abstract class AppLocalizations {
   /// **'Don\'t ask again'**
   String get inventoryRestToStockDontAskAgain;
 
-  /// Section header in the settings that groups the personal settings.
+  /// Section header in the settings above the question about the rest after eating and the reminder for missing ingredients.
   ///
   /// In en, this message translates to:
-  /// **'Personalization'**
-  String get settingsPersonalizationSection;
+  /// **'Questions and reminders'**
+  String get settingsQuestionsRemindersSection;
 
   /// Subtitle of the settings switch row about the rest question; explains that the app asks after eating whether the rest of a package goes into stock.
   ///

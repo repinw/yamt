@@ -87,6 +87,7 @@ class SettingsTile extends StatelessWidget {
     required this.icon,
     required this.title,
     this.subtitle,
+    this.status,
     this.trailing,
     this.onTap,
     this.enabled = true,
@@ -103,6 +104,10 @@ class SettingsTile extends StatelessWidget {
 
   /// Optional row subtitle.
   final String? subtitle;
+
+  /// Optional state of the row, such as "Verbunden". It stands before the
+  /// chevron, with large text below the title.
+  final Widget? status;
 
   /// Optional trailing widget before the chevron.
   final Widget? trailing;
@@ -129,6 +134,8 @@ class SettingsTile extends StatelessWidget {
     final resolvedIconColor = iconColor ?? colors.onSurface;
     final effectiveOnTap = enabled ? onTap : null;
     final opacity = enabled ? 1.0 : AppOpacities.disabledContent;
+    final statusBelow =
+        MediaQuery.textScalerOf(context).scale(1) > AppSizes.largeTextScale;
 
     return Material(
       color: Colors.transparent,
@@ -157,6 +164,7 @@ class SettingsTile extends StatelessWidget {
                         title,
                         style: Theme.of(context).textTheme.titleSmall,
                       ),
+                      if (statusBelow) ?status,
                       if (subtitle case final subtitle?) ...[
                         const SizedBox(height: AppSpacing.xxs),
                         Text(
@@ -168,6 +176,10 @@ class SettingsTile extends StatelessWidget {
                     ],
                   ),
                 ),
+                if (status case final status? when !statusBelow) ...[
+                  const SizedBox(width: AppSpacing.xs),
+                  status,
+                ],
                 if (trailing case final trailing?) ...[
                   const SizedBox(width: AppSpacing.xs),
                   trailing,

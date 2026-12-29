@@ -2476,8 +2476,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get caloriesCalculatorSheetTitle => 'Kalorienrechner';
 
   @override
-  String get caloriesCalculatorOnboardingSubtitle =>
-      'Wir berechnen aus ein paar Angaben dein tägliches Kalorienziel.';
+  String get settingsGoalCalculatorSubtitle => 'Aus ein paar Angaben von dir';
 
   @override
   String caloriesCalculatorStepProgress(int current, int total) {
@@ -4360,9 +4359,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Profil konnte nicht geladen werden.';
 
   @override
-  String get settingsAccountHouseholdSectionTitle => 'Haushalt';
-
-  @override
   String get settingsHealthGoalsSectionTitle => 'Gesundheit und Ziele';
 
   @override
@@ -4602,7 +4598,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsHouseholdSubtitle =>
-      'Mitglieder einladen und geteilten Zugriff verwalten';
+      'Mitglieder einladen und gemeinsam nutzen';
 
   @override
   String get settingsAccountTitle => 'Konto';
@@ -4612,14 +4608,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsHealthConnectSubtitle =>
-      'Erlaube YAMT, dein Gewicht in Health Connect zu lesen und zu speichern.';
+      'Erlaube uns, dein Gewicht in Health Connect zu lesen und zu speichern.';
 
   @override
   String get settingsAppleHealthTitle => 'Apple Health';
 
   @override
   String get settingsAppleHealthConnectSubtitle =>
-      'Erlaube YAMT, dein Gewicht in Apple Health zu lesen und zu speichern.';
+      'Erlaube uns, dein Gewicht in Apple Health zu lesen und zu speichern.';
 
   @override
   String get settingsHealthHistorySubtitle =>
@@ -4630,34 +4626,42 @@ class AppLocalizationsDe extends AppLocalizations {
       'Installiere Health Connect, bevor du hier Gesundheitsdaten verbinden kannst.';
 
   @override
-  String get settingsHealthDisconnectSubtitle =>
-      'Entferne den Health-Connect-Zugriff für YAMT.';
+  String get settingsHealthConnectedSubtitle =>
+      'Wir lesen und speichern dort dein Gewicht.';
 
   @override
-  String get settingsAppleHealthDisconnectSubtitle =>
-      'Stoppe die Nutzung von Apple Health in YAMT.';
+  String get settingsHealthConnectedStepsSubtitle =>
+      'Wir lesen dort Gewicht und Schritte und speichern dein Gewicht.';
+
+  @override
+  String get settingsHealthConnectedLabel => 'Verbunden';
 
   @override
   String get settingsHealthDisconnectDialogTitle => 'Health-Zugriff trennen?';
 
   @override
   String get settingsHealthDisconnectDialogBody =>
-      'YAMT verliert den Zugriff auf Health Connect, bis du es erneut verbindest.';
+      'Wir lesen und speichern dein Gewicht dort nicht mehr, bis du Health Connect erneut verbindest.';
 
   @override
   String get settingsAppleHealthDisconnectDialogBody =>
-      'YAMT nutzt Apple-Health-Daten nicht mehr, bis du es erneut verbindest. Die Apple-Health-Berechtigungen auf deinem iPhone bleiben unverändert.';
+      'Wir nutzen deine Daten aus Apple Health nicht mehr, bis du es erneut verbindest. Die Berechtigungen auf deinem iPhone bleiben unverändert.';
+
+  @override
+  String settingsHealthDisconnectStepsNote(String switchTitle) {
+    return 'Dabei schaltet sich auch „$switchTitle“ aus.';
+  }
 
   @override
   String get settingsHealthDisconnectAction => 'Trennen';
 
   @override
   String get settingsHealthDisconnectSuccess =>
-      'Health-Zugriff getrennt. Starte YAMT neu, bevor du Health Connect erneut verbindest.';
+      'Health-Zugriff getrennt. Starte die App neu, bevor du Health Connect erneut verbindest.';
 
   @override
   String get settingsAppleHealthDisconnectSuccess =>
-      'Apple Health in YAMT getrennt. Du kannst es jederzeit in den Einstellungen wieder verbinden.';
+      'Apple Health getrennt. Du kannst es jederzeit in den Einstellungen wieder verbinden.';
 
   @override
   String get settingsHealthDisconnectOpenedSettings =>
@@ -4991,9 +4995,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsAboutTitle => 'Über die App';
 
   @override
-  String get settingsAboutSubtitle => 'App-Version und Informationen';
-
-  @override
   String get settingsSourcesTitle => 'Quellen';
 
   @override
@@ -5084,7 +5085,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsPlanShortageReminderTitle =>
-      'Erinnerung für fehlende Zutaten';
+      'An fehlende Zutaten erinnern';
 
   @override
   String get settingsPlanShortageReminderSubtitle =>
@@ -8213,8 +8214,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsStepsTitle => 'Schritte im Tagebuch';
 
   @override
-  String get settingsStepsSubtitle =>
-      'Zeigt deine Schritte unter dem Tagesbudget';
+  String get settingsStepsSubtitle => 'Unter dem Tagesbudget';
 
   @override
   String get settingsStepsDenied =>
@@ -10376,7 +10376,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get inventoryRestToStockDontAskAgain => 'Nicht mehr fragen';
 
   @override
-  String get settingsPersonalizationSection => 'Personalisierung';
+  String get settingsQuestionsRemindersSection => 'Fragen und Erinnerungen';
 
   @override
   String get settingsRestToStockQuestionSubtitle =>

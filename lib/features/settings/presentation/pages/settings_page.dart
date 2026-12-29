@@ -19,8 +19,6 @@ import 'package:yamt/features/settings/presentation/pages/settings_page_keys.dar
 import 'package:yamt/features/settings/presentation/widgets/settings_about_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_appearance_section.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_health_connect_tile/settings_health_connect_tile.dart';
-import 'package:yamt/features/settings/presentation/widgets/settings_home_widget_tile/settings_home_widget_tile.dart';
-import 'package:yamt/features/settings/presentation/widgets/settings_item_icon_requests_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_link_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_macro_goals_sheet/settings_macro_goals_sheet.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_plan_shortage_reminder_tile/settings_plan_shortage_reminder_tile.dart';
@@ -65,27 +63,22 @@ class SettingsPage extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        const SettingsProfileCard(),
-                        const SizedBox(height: AppSpacing.md),
-                        SettingsSection(
-                          title: l10n.settingsAccountHouseholdSectionTitle,
-                          children: [_HouseholdTile(l10n: l10n)],
+                        const SettingsSection(
+                          children: [SettingsProfileCard(), _HouseholdTile()],
                         ),
                         const _HealthGoalsSection(),
                         SettingsAppearanceSection(reveal: revealAppearance),
                         SettingsSection(
-                          key: SettingsPageKeys.personalizationSection,
-                          title: l10n.settingsPersonalizationSection,
+                          key: SettingsPageKeys.questionsRemindersSection,
+                          title: l10n.settingsQuestionsRemindersSection,
                           children: const [
                             SettingsRestToStockQuestionTile(),
-                            SettingsItemIconRequestsTile(),
+                            SettingsPlanShortageReminderTile(),
                           ],
                         ),
                         SettingsSection(
                           title: l10n.settingsAppSectionTitle,
                           children: [
-                            const SettingsPlanShortageReminderTile(),
-                            const SettingsPlanShortageReminderTimeTile(),
                             SettingsLinkTile(
                               key: SettingsPageKeys.privacyTile,
                               icon: Icons.lock_outline_rounded,
@@ -102,7 +95,6 @@ class SettingsPage extends ConsumerWidget {
                                 context.push(AppRoutes.homeProgressExport),
                               ),
                             ),
-                            const SettingsHomeWidgetTile(),
                             const SettingsShakeFeedbackTile(),
                             SettingsTile(
                               key: SettingsPageKeys.sourcesTile,
@@ -208,7 +200,7 @@ class _CalorieGoalCalculatorTile extends ConsumerWidget {
       key: SettingsPageKeys.calorieGoalCalculatorTile,
       icon: Icons.track_changes_rounded,
       title: l10n.caloriesCalculatorAction,
-      subtitle: l10n.caloriesCalculatorOnboardingSubtitle,
+      subtitle: l10n.settingsGoalCalculatorSubtitle,
       enabled: settings != null && !settingsState.isLoading,
       onTap: settings == null || settingsState.isLoading
           ? null
@@ -240,12 +232,11 @@ class _MacroGoalsTile extends ConsumerWidget {
 }
 
 class _HouseholdTile extends StatelessWidget {
-  const new({required this.l10n});
-
-  final AppLocalizations l10n;
+  const new();
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return SettingsTile(
       key: SettingsPageKeys.householdTile,
       icon: Icons.groups_2_rounded,

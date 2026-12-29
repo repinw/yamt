@@ -2227,7 +2227,7 @@
   "caloriesGoalStartDateLabel": "Date",
   "caloriesGoalStartSaveFailed": "Could not update goal start.",
   "caloriesCalculatorSheetTitle": "Calorie calculator",
-  "caloriesCalculatorOnboardingSubtitle": "We use a few details to calculate a daily calorie target for you.",
+  "settingsGoalCalculatorSubtitle": "From a few details about you",
   "caloriesCalculatorStepProgress": "Step {current} of {total}",
   "@caloriesCalculatorStepProgress": {
     "placeholders": {
@@ -3579,7 +3579,6 @@
     }
   },
   "settingsProfileSummaryLoadFailed": "Could not load profile.",
-  "settingsAccountHouseholdSectionTitle": "Household",
   "settingsHealthGoalsSectionTitle": "Health and goals",
   "settingsMacroGoalsTitle": "Macro Goals",
   "settingsMacroGoalsSubtitle": "Fat, carbs and protein",
@@ -3751,22 +3750,35 @@
     "description": "Address of the app's privacy text in this language, opened in the browser. It is not shown on screen."
   },
   "settingsHouseholdTitle": "Household",
-  "settingsHouseholdSubtitle": "Invite members and manage shared access",
+  "settingsHouseholdSubtitle": "Invite members and share",
   "settingsAccountTitle": "Account",
   "settingsHealthConnectPlatformTitle": "Health Connect",
-  "settingsHealthConnectSubtitle": "Allow YAMT to read and save your weight in Health Connect.",
+  "settingsHealthConnectSubtitle": "Allow us to read and save your weight in Health Connect.",
   "settingsAppleHealthTitle": "Apple Health",
-  "settingsAppleHealthConnectSubtitle": "Allow YAMT to read and save your weight in Apple Health.",
+  "settingsAppleHealthConnectSubtitle": "Allow us to read and save your weight in Apple Health.",
   "settingsHealthHistorySubtitle": "Allow older Health Connect history so earlier weigh-ins can load.",
   "settingsHealthInstallSubtitle": "Install Health Connect before you can connect health data here.",
-  "settingsHealthDisconnectSubtitle": "Remove Health Connect access for YAMT.",
-  "settingsAppleHealthDisconnectSubtitle": "Stop using Apple Health in YAMT.",
+  "settingsHealthConnectedSubtitle": "We read and save your weight there.",
+  "settingsHealthConnectedStepsSubtitle": "We read your weight and steps there and save your weight.",
+  "@settingsHealthConnectedStepsSubtitle": {
+    "description": "Second line of the connected Health row in the settings while the steps show in the diary."
+  },
+  "settingsHealthConnectedLabel": "Connected",
   "settingsHealthDisconnectDialogTitle": "Disconnect health access?",
-  "settingsHealthDisconnectDialogBody": "YAMT will lose access to Health Connect until you connect it again.",
-  "settingsAppleHealthDisconnectDialogBody": "YAMT will stop using Apple Health data until you connect it again. Apple Health permissions on your iPhone stay unchanged.",
+  "settingsHealthDisconnectDialogBody": "We will no longer read or save your weight there until you connect Health Connect again.",
+  "settingsAppleHealthDisconnectDialogBody": "We will stop using your Apple Health data until you connect it again. The permissions on your iPhone stay unchanged.",
+  "settingsHealthDisconnectStepsNote": "This also turns off “{switchTitle}”.",
+  "@settingsHealthDisconnectStepsNote": {
+    "description": "Last sentence of the question whether to disconnect Health, while the steps show in the diary. {switchTitle} is settingsStepsTitle.",
+    "placeholders": {
+      "switchTitle": {
+        "type": "String"
+      }
+    }
+  },
   "settingsHealthDisconnectAction": "Disconnect",
-  "settingsHealthDisconnectSuccess": "Health access disconnected. Restart YAMT before reconnecting Health Connect.",
-  "settingsAppleHealthDisconnectSuccess": "Apple Health disconnected in YAMT. You can reconnect it anytime from Settings.",
+  "settingsHealthDisconnectSuccess": "Health access disconnected. Restart the app before reconnecting Health Connect.",
+  "settingsAppleHealthDisconnectSuccess": "Apple Health disconnected. You can reconnect it anytime in Settings.",
   "settingsHealthDisconnectOpenedSettings": "Opened Settings so you can manage Apple Health access.",
   "settingsHealthDisconnectFailed": "Health access could not be disconnected.",
   "settingsHealthConnectFailed": "Health access could not be connected.",
@@ -3903,7 +3915,6 @@
     "description": "Body of the dialog HouseholdAccessLostListener shows when the server confirms the user lost access to the shared household; the app then shows the user's own household again."
   },
   "settingsAboutTitle": "About",
-  "settingsAboutSubtitle": "App version and information",
   "settingsSourcesTitle": "Sources",
   "@settingsSourcesTitle": {
     "description": "Title of the page Quellen in Settings. Also the label of the row Quellen directly above the row About the app."
@@ -3998,7 +4009,7 @@
   },
   "settingsHomeWidgetVerboseModeTitle": "Detailed home screen widget",
   "settingsHomeWidgetVerboseModeSubtitle": "Show meals and macros, not just kcal left",
-  "settingsPlanShortageReminderTitle": "Reminder for missing ingredients",
+  "settingsPlanShortageReminderTitle": "Remind me of missing ingredients",
   "settingsPlanShortageReminderSubtitle": "The day before, when planned food lacks something",
   "settingsPlanShortageReminderBlocked": "Notifications are off. Tap to allow them.",
   "@settingsPlanShortageReminderBlocked": {
@@ -6734,7 +6745,7 @@
   "@settingsStepsTitle": {
     "description": "Title of the settings switch that shows the user's steps from Health in the diary."
   },
-  "settingsStepsSubtitle": "Shows your steps under the daily budget",
+  "settingsStepsSubtitle": "Below the daily budget",
   "@settingsStepsSubtitle": {
     "description": "Subtitle of the settings switch for steps in the diary."
   },
@@ -9785,11 +9796,11 @@
   },
   "settingsRestToStockQuestionTitle": "Ask about the rest after eating",
   "@settingsRestToStockQuestionTitle": {
-    "description": "Settings switch row in section Personalization (settingsPersonalizationSection); on means the app asks whether the rest of a package goes into stock after eating less than the package."
+    "description": "Settings switch row in section Questions and reminders (settingsQuestionsRemindersSection); on means the app asks whether the rest of a package goes into stock after eating less than the package."
   },
   "settingsItemIconRequestsTitle": "Icons for items without a picture",
   "@settingsItemIconRequestsTitle": {
-    "description": "Title of the settings switch row in section Personalization (settingsPersonalizationSection); on means items without a picture get an icon requested for them."
+    "description": "Title of the settings switch row in section Appearance (settingsAppearanceSectionTitle); on means items without a picture get an icon requested for them."
   },
   "inventoryRestToStockTitle": "{amount} {food} left – put it into stock?",
   "@inventoryRestToStockTitle": {
@@ -9807,9 +9818,9 @@
   "@inventoryRestToStockDontAskAgain": {
     "description": "Switch label in the rest-to-stock question dialog; on means the question never shows again."
   },
-  "settingsPersonalizationSection": "Personalization",
-  "@settingsPersonalizationSection": {
-    "description": "Section header in the settings that groups the personal settings."
+  "settingsQuestionsRemindersSection": "Questions and reminders",
+  "@settingsQuestionsRemindersSection": {
+    "description": "Section header in the settings above the question about the rest after eating and the reminder for missing ingredients."
   },
   "settingsRestToStockQuestionSubtitle": "Ask after eating whether the rest of a package goes into stock",
   "@settingsRestToStockQuestionSubtitle": {

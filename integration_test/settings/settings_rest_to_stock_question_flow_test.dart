@@ -79,10 +79,10 @@ void main() {
     final tile = find.byKey(SettingsPageKeys.restToStockQuestionTile);
     await tester.ensureVisible(tile);
     await tester.pumpAndSettle();
-    // K50: the row sits in the group "Personalisierung", not in "App".
+    // K50: the row sits in the group "Fragen und Erinnerungen", not in "App".
     expect(
       find.descendant(
-        of: find.byKey(SettingsPageKeys.personalizationSection),
+        of: find.byKey(SettingsPageKeys.questionsRemindersSection),
         matching: tile,
       ),
       findsOneWidget,

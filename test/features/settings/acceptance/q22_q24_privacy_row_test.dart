@@ -24,7 +24,7 @@ const _rows = <_Row>[
     url: 'https://yamt.de/datenschutz-app/',
     failed: 'Der Link konnte nicht geöffnet werden.',
     opensInBrowser: 'Öffnet im Browser',
-    above: 'Erinnerung für fehlende Zutaten',
+    above: 'An fehlende Zutaten erinnern',
     below: 'Daten exportieren',
   ),
   (
@@ -34,7 +34,7 @@ const _rows = <_Row>[
     url: 'https://yamt.de/datenschutz-app/en/',
     failed: 'The link could not be opened.',
     opensInBrowser: 'Opens in the browser',
-    above: 'Reminder for missing ingredients',
+    above: 'Remind me of missing ingredients',
     below: 'Export data',
   ),
 ];
@@ -48,8 +48,8 @@ void main() {
       await pumpSettings(tester, fake: fake, locale: row.locale);
       await reveal(tester, find.text(row.title));
       expect(find.text(row.detail), findsOneWidget);
-      // Its old place in the group "App": between the time of the reminder
-      // and the data export.
+      // On top of the group "App": below the reminder of the group before
+      // (E1) and above the data export.
       final group = find.ancestor(
         of: find.text(row.title),
         matching: find.byType(SettingsSection),

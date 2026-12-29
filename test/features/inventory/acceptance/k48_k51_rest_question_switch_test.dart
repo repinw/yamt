@@ -241,44 +241,47 @@ void main() {
       await expectNoRestInVorrat(app);
     });
 
-    testWidgets('K50: the row sits in "Personalisierung" with its subtitle, '
-        'after "Darstellung" and before "App"', (tester) async {
-      useTallScreen(tester);
-      await pump(tester);
-      final tile = await openRestQuestionRow(tester);
+    testWidgets(
+      'K50: the row sits in "Fragen und Erinnerungen" with its subtitle, '
+      'after "Darstellung" and before "App"',
+      (tester) async {
+        useTallScreen(tester);
+        await pump(tester);
+        final tile = await openRestQuestionRow(tester);
 
-      expect(
-        textHas(
-          'Nach dem Essen fragen, ob der Rest einer Packung in den '
-          'Vorrat kommt',
-        ),
-        findsOneWidget,
-      );
-      final titles = tester
-          .widgetList<SettingsSection>(find.byType(SettingsSection))
-          .map((section) => section.title)
-          .toList();
-      final personal = titles.indexOf('Personalisierung');
-      expect(personal, isNonNegative);
-      expect(personal, titles.indexOf('Darstellung') + 1);
-      expect(titles.indexOf('App'), greaterThan(personal));
-      expect(
-        find.descendant(
-          of: find.byKey(SettingsPageKeys.personalizationSection),
-          matching: tile,
-        ),
-        findsOneWidget,
-      );
-      expect(
-        find.descendant(
-          of: find.byWidgetPredicate(
-            (widget) => widget is SettingsSection && widget.title == 'App',
+        expect(
+          textHas(
+            'Nach dem Essen fragen, ob der Rest einer Packung in den '
+            'Vorrat kommt',
           ),
-          matching: tile,
-        ),
-        findsNothing,
-      );
-    });
+          findsOneWidget,
+        );
+        final titles = tester
+            .widgetList<SettingsSection>(find.byType(SettingsSection))
+            .map((section) => section.title)
+            .toList();
+        final personal = titles.indexOf('Fragen und Erinnerungen');
+        expect(personal, isNonNegative);
+        expect(personal, titles.indexOf('Darstellung') + 1);
+        expect(titles.indexOf('App'), greaterThan(personal));
+        expect(
+          find.descendant(
+            of: find.byKey(SettingsPageKeys.questionsRemindersSection),
+            matching: tile,
+          ),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byWidgetPredicate(
+              (widget) => widget is SettingsSection && widget.title == 'App',
+            ),
+            matching: tile,
+          ),
+          findsNothing,
+        );
+      },
+    );
   });
 
   group('K51: the switch "Nicht mehr fragen" is off at every open', () {

@@ -2,6 +2,10 @@ import 'dart:ui';
 
 /// Shared fixed dimensions used by widgets.
 abstract final class AppSizes {
+  /// Above this text scale a row puts one part below another instead of
+  /// beside it.
+  static const double largeTextScale = 1.3;
+
   /// Default icon size.
   static const double iconSmall = 20;
 
