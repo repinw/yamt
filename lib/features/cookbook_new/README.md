@@ -205,8 +205,11 @@ It replaces the meal templates list.
   cooked, and until the cooking is known. The heart is the favourite
   (`CookbookController.setPinned`); a Vorlage has none. "Planen" starts
   `RecipePlanFlow`.
-- The ingredient rows (`RecipeIngredientRows`, `RecipeIngredientTile`): each
-  shows its picture (`RecipeLinePicture`): the drawn icon of the line's food,
+- The ingredient rows (`RecipeIngredientRows`) are the app's shared
+  ingredient row (`AppIngredientRows`, `lib/core/widgets/ingredients/`): the
+  picture over the kcal of the line, the name, fat, carbs and protein, and the
+  amount at the right. The picture (`RecipeLinePicture`) is the drawn icon of
+  the line's food,
   or, after the cook chose a Vorrat item for the line in "Vorbereiten", the
   photo of that item with "Aus deinem Vorrat gewählt". A row without such a
   choice claims nothing about the Vorrat. While a cooking runs, each row ends
@@ -265,23 +268,20 @@ It replaces the meal templates list.
 - The nutrition detail of the idea window (`RecipeNutritionSection`): the
   closed row "Nährwerte im Detail" opens the food label of one estimated
   portion ("1 Portion · geschätzt", `RecipeView.portionFacts`, whole kcal and
-  grams), and under it "Nährwerte je Zutat". Nothing without an estimate and
-  none on the way.
-- "Nährwerte je Zutat" (`RecipeLineNutritionSection`): a folded row under the
-  food label in the idea window, and on the recipe page under "Nährwerte" while
-  no cooking runs. It shows when the recipe's estimate has values per line. Its head row says "Für N Portionen":
-  N follows the portion stepper on the recipe page and is the recipe's own
-  portions in the idea window. Each row names the food alone
-  (`cookLineFoodName`, `inventory`: "Knoblauch" for "2 Zehen Knoblauch",
-  "Zitrone" for "½ Zitrone", "Tomaten" for "1 Dose (400 g) Tomaten";
-  `RecipeView.lineNutrition`).
+  grams). Nothing without an estimate and none on the way.
+- The values per ingredient (`RecipeView.lineNutrition`): each row of the
+  idea window and the recipe page shows its line's share of the estimate, for
+  the portions shown. A line without values shows none, never 0.
 - The recipe page reads a line like the Kochmodus (`parseIngredientExactly`,
   `recipes`, which normalizes the line itself; the page does not): "½
   Zitrone", "eine halbe Zitrone", and "zwei Zwiebeln" get their amount. A
   Vorlage's component names are read as written (`parseName`). A line whose amount rounds to 0 for matching ("0,1 g Safran", "1/4
   Zitrone") keeps its text whole.
 - The AI estimate of a recipe: `RecipeEstimateRepository` calls the Firebase
-  AI template `recipe-estimate-template`; `RecipeEstimateService` runs it in
+  AI template `recipe-estimate-lines-template`, which gives the values and the
+  weight per ingredient line (app versions up to 3.11.1 call
+  `recipe-estimate-template`, which has no values per line, so it stays on the
+  server); `RecipeEstimateService` runs it in
   the background and saves it on the latest recipe or, for a Fassung, onto that
   Fassung. The Kochbuch page starts
   it for the recipes without a fitting estimate, at most three at once. Failures

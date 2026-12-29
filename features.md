@@ -745,9 +745,10 @@ and feature description docs. This is product-facing; architecture rules stay in
   "Fast leer" mark asks "Vorrat ist bald leer, auf Einkaufsliste setzen?"
   with "Auf die Liste" and "Nicht jetzt". It asks once until the food is
   restocked, and not when the food is on the shopping list already.
-- Each row shows a tilted, framed picture (photo, ingredient photos of a
+- Each row shows a framed picture (photo, ingredient photos of a
   meal, or its drawn icon, else the first letter), the name, the amount left and the full amount,
-  brand and kcal per 100 g (for a meal its portions or its missing
+  brand, the kcal of 100 g or 100 ml (of a meal: of one portion or piece) in a grey
+  bar under the picture, none when unknown (for a meal its portions or its missing
   ingredients; "Aus Rezept" or "Kombiniert" names where a meal comes from), and a stock bar with one segment per pack, or per portion for
   a meal. Under a quarter left the amount and the bar turn orange with "fast
   leer".
@@ -1016,8 +1017,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   Vorrat holds ("231 ml da", "1 Stück da") stands at the end of the first
   line, beside the name. The right end of the second line says what the plus
   takes ("90 g", "1 Stück", "500 g"); a row without a plus shows the package
-  size. With less in the Vorrat than typed it says what is left. The line
-  "je 100 g/ml" above each group says what the values are for. A food that lacks a value says
+  size. With less in the Vorrat than typed it says what is left. A grey kcal
+  bar holds for 100 g or 100 ml, a light one for the typed amount. A food that lacks a value says
   "Nährwerte fehlen" and has a pencil instead of the plus; the pencil opens
   its page to fill it in. A food that was made only for eating has no package
   size. Every row
@@ -1058,7 +1059,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   product of its own. A pack in the Vorrat stands on top.
 - An amount typed with the food, such as "200g apfel" or "milch 400ml",
   searches only the name. The plus and the page take the amount and the rows
-  show their values for it ("für 200 g" above the group, else "je 100 g/ml").
+  show their values for it, with a light kcal bar instead of the grey one.
   A number without a unit or a percentage stays in the search word. This works in the diary and the Vorrat only.
 - "Erstellen" in the product form writes a product with a barcode to the
   shared catalog at once in the diary and the Vorrat, so the next search and
@@ -1657,14 +1658,16 @@ and feature description docs. This is product-facing; architecture rules stay in
   line is open). While the estimate is being made, the strip says "Wir schätzen
   die Nährwerte …" in its place and keeps its height. The table "Nährwerte" is
   open and is the same nutrition table as on the food pages: the same numbers
-  with more rows ("–" for a value nobody knows). "Nährwerte je Zutat" shows when
-  the estimate has values per ingredient and no cooking runs; its head row says
-  "Für N Portionen", following the portion stepper, and each row names the food
-  alone ("Knoblauch" for "2 Zehen Knoblauch", "Zitrone" for "½ Zitrone",
-  "Tomaten" for "1 Dose (400 g) Tomaten"). A recipe idea has the values per
+  with more rows ("–" for a value nobody knows). A recipe idea has the values per
   ingredient from the start; its window shows no check for the Vorrat.
-- Each ingredient is its picture, its amount in bold, and its text, muted when
-  the recipe ignores it. The picture is the drawn icon of its food. Only when
+- An ingredient looks the same on every page of the app: its picture with its
+  kcal in a bar under it, its name, the amount in bold at the right, and fat,
+  carbs, and protein under the name. An arrow at the end stands only where a
+  tap opens something. The values are those of the amount shown; an ingredient
+  whose values nobody knows shows none, never 0. "≈" marks estimated kcal.
+  Leaving out or swapping an ingredient changes only its own part of the
+  recipe's values.
+- On the recipe page an ingredient is muted when the recipe ignores it. The picture is the drawn icon of its food. Only when
   the cook chose a Vorrat item for the line in "Vorbereiten" does the row show
   that item's product photo and "Aus deinem Vorrat gewählt"; the app never
   picks an item itself, and a row without such a choice says nothing about the
@@ -1779,7 +1782,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   ingredient takes the card. Under the card, "Alle Zutaten" lists every
   ingredient with its picture (the photo of the Vorrat item once the cook
   chose one for it, never one picked by the app, else its drawn icon; the
-  pictures do not grow with the text size), a badge (check, cart, or minus), and
+  pictures do not grow with the text size), a check once it is ready, and
   its state in a word ("bereit", "im Einkauf", "weggelassen", "nicht
   gewogen", "offen", "zu wenig da"); a tap on an open row puts that ingredient on
   the card, a tap on an answered row opens a sheet with "Menge ändern" (with a

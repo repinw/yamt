@@ -111,10 +111,19 @@ Building blocks for the look (spec: `lib/core/theme/CRITERIA.md`):
   food, meal or day shows through `AppMacroLine` with F, K and E in the macro
   colours on the numbers; `AppMacroLine` takes `kcal` null and then shows only
   F, K and E. One exception: the diary's budget card and its preview in the
-  colour settings list protein, carbs, fat (diary K74, settings V1). In
-  the product search and the Kochbuch the kcal stand in a bar under the
-  picture beside that line (`AppKcalPicture`; its `fillsFrame`
-  constructor fills the full height of a card).
+  colour settings list protein, carbs, fat (diary K74, settings V1). A
+  food or meal with a picture shows its kcal in a bar under the picture
+  (`AppKcalPicture`), and the line beside it only F, K and E: the kcal of the
+  row's amount, or on grey the kcal per 100 g, 100 ml, portion or piece where
+  foods are compared. The screen reader says what they hold for (`reference`);
+  the bar shows it only by its colour. Missing kcal show no bar,
+  never 0. Its `fillsFrame` constructor fills the full height of a card. In a
+  `ListTile` the picture goes into `AppPictureTitle`, because `leading` limits
+  its height.
+- A list of ingredients is `AppIngredientRows`
+  (`lib/core/widgets/ingredients/`) on every page. A page gives it
+  `AppIngredient`s and builds no row of its own. The arrow is set only where a
+  tap on the row opens something.
 - A field sets no fill, border, radius or font size of its own. It takes its
   shape from the theme (`lib/core/theme/app_input_theme.dart`, spec F1 to F11
   in `lib/core/theme/CRITERIA.md`). A unit shows through

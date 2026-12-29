@@ -233,8 +233,8 @@ Other features may consume these public Inventory entry points:
   recipe line. The Kochbuch writes them, and a saved recipe idea brings
   them. An estimate can carry the kcal and macros of each whole line
   (`RecipeEstimate.lines`, a `RecipeLineNutrition` per line, in the order of
-  the lines); the estimate of the recipe estimate template has none. They are
-  stored inside the encrypted template.
+  the lines); an estimate made by app version 3.11.1 or older has none. They
+  are stored inside the encrypted template.
 - `PreparedMeal.recipeAiAssignment` (`RecipeAiAssignment`,
   `domain/recipe_ai_assignment.dart`): what the AI made of a template's
   ingredient lines and steps: the ingredient lines each step uses. It carries
@@ -579,10 +579,18 @@ already documented as a reusable presentation surface.
   not name: portion, piece, package and its halves; `eat_sheet_l10n.dart`; the
   diary uses it),
   `EatHead` (eat_head.dart, what the head of an eat page shows: name, nutrition
-  rows, picture; the diary's entry and plan pages build it), `EatIngredient`
-  and `EatIngredientList` (eat_ingredient.dart, eat_ingredient_list.dart, the
-  frame "Zutaten" with one row per food; the diary's entry page and the
-  product search's food estimate page use them),
+  rows, picture; the diary's entry and plan pages build it), `EatIngredientList`
+  (eat_ingredient_list.dart, the frame "Zutaten" around the shared ingredient
+  rows of `lib/core/widgets/ingredients/`; the diary's entry page and the
+  product search's food estimate page use them), `eatMealIngredients`
+  (`eat_meal_ingredients_box.dart`, the foods of a cooked meal as ingredient
+  rows; the "Gekocht" page of `cookbook_new` uses it), `eatFoodPicture`,
+  `eatIngredientPicture`, `eatListedValue` and `eatRowIds`
+  (`eat_ingredient.dart`, what a food puts into an ingredient row; the diary
+  uses them), `inventoryKcalComparison`, `inventoryItemKcalComparison`,
+  `preparedMealKcalComparison` and `kcalComparisonWidth`
+  (`presentation/widgets/inventory_kcal_comparison.dart`, the comparison bar
+  of a Vorrat food or meal; the diary's "Aus Vorrat essen" uses them),
   `foodEstimateLevelLabel` and `foodEstimateIngredients` (the name of an AI
   food's preparation level and its ingredient rows at that level;
   `eat_food_estimate_section.dart`), so later
