@@ -79,7 +79,7 @@ void main() {
       tester,
       InventoryEntryRow(
         entry: InventoryFoodEntry(_food(left: 750, packs: 2, full: 1000)),
-        tiltLeft: true,
+        pictureWidth: 64,
       ),
     );
 
@@ -99,7 +99,7 @@ void main() {
       tester,
       InventoryEntryRow(
         entry: InventoryFoodEntry(_food(left: 100)),
-        tiltLeft: false,
+        pictureWidth: 64,
       ),
     );
 
@@ -117,14 +117,17 @@ void main() {
       tester,
       Column(
         children: [
-          InventoryEntryRow(entry: InventoryMealEntry(_meal()), tiltLeft: true),
+          InventoryEntryRow(
+            entry: InventoryMealEntry(_meal()),
+            pictureWidth: 64,
+          ),
           InventoryEntryRow(
             entry: InventoryMealEntry(_meal(recipe: ['Bohnen'])),
-            tiltLeft: false,
+            pictureWidth: 64,
           ),
           InventoryEntryRow(
             entry: InventoryMealEntry(_meal(pending: ['Reis', 'Mais'])),
-            tiltLeft: false,
+            pictureWidth: 64,
           ),
         ],
       ),
@@ -186,7 +189,7 @@ void main() {
       tester,
       InventoryEntryRow(
         entry: InventoryFoodEntry(_food(left: 400)),
-        tiltLeft: true,
+        pictureWidth: 64,
         planned: 400,
         missing: 100,
       ),
@@ -203,7 +206,7 @@ void main() {
       tester,
       InventoryEntryRow(
         entry: InventoryMealEntry(_meal()),
-        tiltLeft: true,
+        pictureWidth: 64,
         planned: 2,
       ),
     );
@@ -219,7 +222,6 @@ void main() {
       tester,
       InventoryEntryTile(
         entry: InventoryFoodEntry(_food(left: 400)),
-        tiltLeft: true,
         planned: 250,
       ),
     );
@@ -235,7 +237,7 @@ void main() {
       tester,
       InventoryEntryRow(
         entry: InventoryFoodEntry(_food(left: 400)),
-        tiltLeft: true,
+        pictureWidth: 64,
         planned: 250,
       ),
     );

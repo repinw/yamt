@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
@@ -19,33 +20,37 @@ void main() {
     late AppLocalizations l10n;
 
     await tester.pumpWidget(
-      nestedNavigatorHarness(
-        rootObserver: rootObserver,
-        nestedObserver: nestedObserver,
-        locale: const Locale('en'),
-        localizationsDelegates: appLocalizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        child: Scaffold(
-          body: Builder(
-            builder: (context) {
-              l10n = AppLocalizations.of(context)!;
-              return TextButton(
-                onPressed: () {
-                  unawaited(
-                    showPendingIngredientSelectionSheet(
-                      context: context,
-                      ingredient: 'Tomato',
-                      stock: (
-                        best: null,
-                        candidates: [_item(id: 'tomato', name: 'Tomato sauce')],
-                        hidesByUnit: false,
+      ProviderScope(
+        child: nestedNavigatorHarness(
+          rootObserver: rootObserver,
+          nestedObserver: nestedObserver,
+          locale: const Locale('en'),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          child: Scaffold(
+            body: Builder(
+              builder: (context) {
+                l10n = AppLocalizations.of(context)!;
+                return TextButton(
+                  onPressed: () {
+                    unawaited(
+                      showPendingIngredientSelectionSheet(
+                        context: context,
+                        ingredient: 'Tomato',
+                        stock: (
+                          best: null,
+                          candidates: [
+                            _item(id: 'tomato', name: 'Tomato sauce'),
+                          ],
+                          hidesByUnit: false,
+                        ),
                       ),
-                    ),
-                  );
-                },
-                child: const Text('Open'),
-              );
-            },
+                    );
+                  },
+                  child: const Text('Open'),
+                );
+              },
+            ),
           ),
         ),
       ),

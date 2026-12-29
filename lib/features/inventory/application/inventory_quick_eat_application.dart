@@ -62,7 +62,8 @@ class InventoryQuickEatApplication {
   /// when it failed. [asPlan], or a day after today, saves a plan and keeps
   /// the portions. [potNetWeight], the food in the pot when the cook weighed
   /// it on the eat page, is stored on the meal first for the household;
-  /// [consumedPortions] already count from it.
+  /// [consumedPortions] already count from it. [estimated] marks the values of
+  /// an eaten entry as a guess ("≈").
   Future<PreparedMealEatResult?> consumePreparedMeal({
     required PreparedMeal meal,
     required num consumedPortions,
@@ -70,6 +71,7 @@ class InventoryQuickEatApplication {
     required DateTime loggedDay,
     bool asPlan = false,
     int? potNetWeight,
+    bool estimated = false,
   }) {
     return _mutationQueue.run<PreparedMealEatResult?>(
       operation: () => _consumePreparedMeal(
@@ -79,6 +81,7 @@ class InventoryQuickEatApplication {
         loggedDay: loggedDay,
         asPlan: asPlan,
         potNetWeight: potNetWeight,
+        estimated: estimated,
       ),
       fallbackValue: null,
       onError: _logMutationError,
@@ -135,6 +138,7 @@ class InventoryQuickEatApplication {
     required DateTime loggedDay,
     required bool asPlan,
     required int? potNetWeight,
+    required bool estimated,
   }) async {
     final weighed = potNetWeight == null
         ? meal
@@ -163,6 +167,7 @@ class InventoryQuickEatApplication {
       now: _now,
       nextEntryId: const Uuid().v4,
       loggedDay: loggedDay,
+      estimated: estimated,
     );
     if (commitStore == null || entry == null) {
       return null;

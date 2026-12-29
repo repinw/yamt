@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
@@ -6,9 +7,11 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
 import 'package:yamt/core/widgets/graphit_stock_bar.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_entry.dart';
+import 'package:yamt/features/inventory/presentation/widgets/inventory_kcal_comparison.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_entry_info_line.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
@@ -17,13 +20,14 @@ import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_entry_texts.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Flat Vorrat row: framed picture, name, amount left, info line and a stock
+/// Flat Vorrat row: picture over its kcal per 100 g or per portion, name,
+/// amount left, info line and a stock
 /// bar with one segment per pack or portion. A rule separates the rows.
 class InventoryEntryRow extends StatelessWidget {
   /// Creates the row for [entry].
   const new({
     required this.entry,
-    required this.tiltLeft,
+    required this.pictureWidth,
     this.onTap,
     this.onLongPress,
     this.isSelectionMode = false,
@@ -38,8 +42,8 @@ class InventoryEntryRow extends StatelessWidget {
   /// The food or meal.
   final InventoryListEntry entry;
 
-  /// Whether the picture tilts to the left; rows alternate.
-  final bool tiltLeft;
+  /// Width of the picture, one for the whole list ([kcalComparisonWidth]).
+  final double pictureWidth;
 
   /// Opens the entry, or toggles it in selection mode.
   final VoidCallback? onTap;
@@ -81,6 +85,7 @@ class InventoryEntryRow extends StatelessWidget {
     final amountColor = entry.isLow ? colors.low : colors.ink;
     final small = textTheme.labelSmall?.copyWith(color: colors.muted);
 
+    final comparison = inventoryKcalComparison(l10n, entry);
     final selecting = isSelectionMode && entry is InventoryFoodEntry;
 
     return Semantics(
@@ -104,16 +109,22 @@ class InventoryEntryRow extends StatelessWidget {
                   Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      InventoryEntryPicture(
-                        entry: entry,
-                        size: AppGraphit.stockRowPicture,
-                        tiltLeft: tiltLeft,
-                        icon: icon,
+                      AppKcalPicture(
+                        picture: InventoryEntryPicture(
+                          entry: entry,
+                          icon: icon,
+                        ),
+                        width: pictureWidth,
+                        pictureHeight: AppFoodLabel.rowPicture,
+                        barHeight: AppFoodLabel.rowKcalBar,
+                        radius: AppFoodLabel.rowPictureRadius,
+                        kcal: comparison.kcal,
+                        reference: comparison.reference,
                       ),
                       if (selecting)
                         Positioned(
                           right: -AppSpacing.xxs,
-                          bottom: -AppSpacing.xxs,
+                          top: -AppSpacing.xxs,
                           child: _SelectMark(
                             key: ValueKey(
                               'inventory_entry_select_indicator_'
@@ -164,7 +175,6 @@ class InventoryEntryRow extends StatelessWidget {
                         ),
                         InventoryEntryInfoLine(
                           info: texts.info,
-                          infoEnd: texts.infoEnd,
                           infoStyle: texts.infoIsWarning
                               ? small?.copyWith(color: colors.low)
                               : small,
@@ -195,7 +205,8 @@ class InventoryEntryRow extends StatelessWidget {
   }
 }
 
-/// Small round mark at the lower right of the picture: an empty circle, or a
+/// Small round mark at the top right of the picture, off its kcal: an empty
+/// circle, or a
 /// check mark on the accent fill when the food is selected.
 class _SelectMark extends StatelessWidget {
   const new({required this.isSelected, super.key});

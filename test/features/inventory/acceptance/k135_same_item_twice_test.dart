@@ -62,7 +62,7 @@ final Finder _rows = find.byWidgetPredicate(
   (widget) =>
       widget.key is ValueKey<String> &&
       (widget.key! as ValueKey<String>).value.startsWith(
-        'eat_ingredient_row_milch#',
+        'ingredient_row_milch#',
       ),
   description: 'the rows of "Milch"',
 );
@@ -70,7 +70,7 @@ final Finder _rows = find.byWidgetPredicate(
 final Finder _removes = find.byWidgetPredicate(
   (widget) =>
       widget.key is Key &&
-      widget.key.toString().contains('eat_ingredient_remove_milch'),
+      widget.key.toString().contains('ingredient_remove_milch'),
   description: 'the X of a "Milch" row',
 );
 

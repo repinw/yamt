@@ -1,51 +1,15 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/utils/product_image_url.dart';
-import 'package:yamt/core/widgets/app_cached_network_image.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
+import 'package:yamt/core/widgets/app_picture_title.dart';
 import 'package:yamt/core/widgets/app_selection_list_tiles.dart';
 import 'package:yamt/features/inventory/application/pending_ingredient_stock.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
+import 'package:yamt/features/inventory/presentation/widgets/inventory_kcal_comparison.dart';
+import 'package:yamt/features/inventory/presentation/widgets/inventory_list/inventory_entry_picture.dart';
 import 'package:yamt/l10n/app_localizations.dart';
-
-class _PendingIngredientPreview extends StatelessWidget {
-  const new({this.imageUrl});
-
-  final String? imageUrl;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    final normalizedImageUrl = normalizeProductImageUrl(imageUrl);
-
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.md),
-      child: SizedBox.square(
-        dimension: 44,
-        child: normalizedImageUrl == null
-            ? ColoredBox(
-                color: colors.surfaceContainerHighest,
-                child: Icon(
-                  Icons.restaurant_menu_rounded,
-                  color: colors.onSurfaceVariant,
-                ),
-              )
-            : AppCachedNetworkImage(
-                imageUrl: normalizedImageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (_, error, stackTrace) {
-                  return ColoredBox(
-                    color: colors.surfaceContainerHighest,
-                    child: Icon(
-                      Icons.restaurant_menu_rounded,
-                      color: colors.onSurfaceVariant,
-                    ),
-                  );
-                },
-              ),
-      ),
-    );
-  }
-}
 
 /// Key of the option for the Vorrat item [itemId] in the picker.
 ValueKey<String> pendingIngredientOptionKey(String itemId) =>
@@ -89,6 +53,11 @@ Future<List<String>?> showPendingIngredientSelectionSheet({
 
       return StatefulBuilder(
         builder: (dialogContext, setDialogState) {
+          final bars = [
+            for (final item in candidates)
+              inventoryItemKcalComparison(l10n, item),
+          ];
+          final pictureWidth = kcalComparisonWidth(dialogContext, bars);
           return SafeArea(
             child: ConstrainedBox(
               constraints: BoxConstraints(maxHeight: maxHeight),
@@ -132,12 +101,22 @@ Future<List<String>?> showPendingIngredientSelectionSheet({
                                   key: pendingIngredientOptionKey(item.id),
                                   value: isSelected,
                                   contentPadding: EdgeInsets.zero,
-                                  secondary: _PendingIngredientPreview(
-                                    imageUrl: item.imageUrl,
-                                  ),
-                                  title: Text(item.name),
-                                  subtitle: Text(
-                                    pendingIngredientInventoryAmount(item),
+                                  title: AppPictureTitle(
+                                    picture: AppKcalPicture(
+                                      picture: InventoryEntryPicture(
+                                        entry: InventoryFoodEntry(item),
+                                      ),
+                                      width: pictureWidth,
+                                      pictureHeight: AppFoodLabel.rowPicture,
+                                      barHeight: AppFoodLabel.rowKcalBar,
+                                      radius: AppFoodLabel.rowPictureRadius,
+                                      kcal: bars[index].kcal,
+                                      reference: bars[index].reference,
+                                    ),
+                                    title: Text(item.name),
+                                    subtitle: Text(
+                                      pendingIngredientInventoryAmount(item),
+                                    ),
                                   ),
                                   onChanged: (checked) {
                                     setDialogState(() {

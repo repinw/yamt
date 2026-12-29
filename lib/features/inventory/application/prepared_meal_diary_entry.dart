@@ -45,7 +45,8 @@ CalorieEntry? preparedMealPlanWithPortions(
 ///
 /// A meal with open rows has no known nutrition, so it can only be planned
 /// as a reminder: the entry then has no values and is marked
-/// [CalorieEntry.nutritionPending].
+/// [CalorieEntry.nutritionPending]. [estimated] marks the values as a guess,
+/// "≈", as for a meal cooked with a line "nicht gewogen".
 CalorieEntry? buildConsumedPreparedMealCalorieEntry({
   required PreparedMeal meal,
   required num consumedPortions,
@@ -53,6 +54,7 @@ CalorieEntry? buildConsumedPreparedMealCalorieEntry({
   required DateTime Function() now,
   required String Function() nextEntryId,
   DateTime? loggedDay,
+  bool estimated = false,
 }) {
   if (meal.totalPortions < 1 || consumedPortions <= 0) {
     return null;
@@ -91,6 +93,7 @@ CalorieEntry? buildConsumedPreparedMealCalorieEntry({
     updatedAt: currentTime,
   ).copyWith(
     nutritionPending: pending,
+    nutritionEstimated: estimated && !pending,
     nutrientDetails: pending
         ? null
         : calorieNutrientDetailsOfMeal(

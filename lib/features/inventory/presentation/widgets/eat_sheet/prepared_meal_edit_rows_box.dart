@@ -1,4 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/provider/item_icons.dart';
+import 'package:yamt/core/widgets/ingredients/app_ingredient_rows.dart';
 import 'package:yamt/features/inventory/presentation/models/prepared_meal_edit_draft.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_edit_page.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_framed_box.dart';
@@ -9,7 +12,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 /// The framed box of the meal editor: the ingredients with their amounts, the
 /// rows no food fills, and the link that adds more foods from the stock.
-class PreparedMealEditRowsBox extends StatelessWidget {
+class PreparedMealEditRowsBox extends ConsumerWidget {
   /// Creates the box. With [isLocked] the ingredients are fixed: no x, no
   /// amount field, no link.
   const new({
@@ -57,15 +60,17 @@ class PreparedMealEditRowsBox extends StatelessWidget {
   final VoidCallback onAdd;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final icons = ref.watch(itemIconsProvider);
     return EatFramedBox(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
+      child: AppIngredientRows(
+        ingredients: [
           for (final (position, row) in rows.indexed)
-            PreparedMealEditFoodRow(
-              key: ValueKey<int>(row.id),
-              row: row,
+            preparedMealEditIngredient(
+              l10n,
+              icons,
+              row,
               removeKey: PreparedMealEditPage.removeKey(
                 row.itemId,
                 occurrence: rows.occurrenceAt(position),
@@ -77,15 +82,18 @@ class PreparedMealEditRowsBox extends StatelessWidget {
                   ? null
                   : (amount) => onAmountChanged(row.id, amount),
             ),
-          PreparedMealEditOpenRows(
-            openRows: openRows,
-            ignoredRows: ignoredRows,
-            onDelete: isLocked ? null : onDeleteRow,
-          ),
+        ],
+        footer: [
+          if (openRows.isNotEmpty || ignoredRows.isNotEmpty)
+            PreparedMealEditOpenRows(
+              openRows: openRows,
+              ignoredRows: ignoredRows,
+              onDelete: isLocked ? null : onDeleteRow,
+            ),
           if (!isLocked)
             EatTextLink(
               buttonKey: PreparedMealEditPage.addKey,
-              label: AppLocalizations.of(context)!.eatPageCombineAdd,
+              label: l10n.eatPageCombineAdd,
               onPressed: onAdd,
             ),
         ],

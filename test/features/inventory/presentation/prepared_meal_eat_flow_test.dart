@@ -47,6 +47,7 @@ class _FakeQuickEatActions implements InventoryQuickEatApplication {
     required MealType mealType,
     required DateTime loggedDay,
     bool asPlan = false,
+    bool estimated = false,
     int? potNetWeight,
   }) async {
     consumedMeal = meal;

@@ -132,7 +132,7 @@ void main() {
     await _openHub(tester, repository);
     await dockEnterAmount(tester, '100');
     await tester.pumpAndSettle();
-    expect(find.text('60 kcal'), findsOneWidget);
+    expect(find.text('≈ 60 kcal'), findsOneWidget);
 
     await _tapKey(
       tester,
@@ -144,8 +144,8 @@ void main() {
     expect(saved.nutrition, _estimate.per100At(FoodEstimateLevel.rich));
     expect(_amount(tester), '100');
     // Rice: 75 g of 150 g at 1.5 times the normal energy.
-    expect(find.text('90 kcal'), findsOneWidget);
-    expect(find.text('60 kcal'), findsOneWidget);
+    expect(find.text('≈ 90 kcal'), findsOneWidget);
+    expect(find.text('≈ 60 kcal'), findsOneWidget);
   });
 
   testWidgets('a level that fails to save stays as it was (#763)', (

@@ -113,6 +113,7 @@ class RecipePlanTakeService {
         now: _clock,
         nextEntryId: const Uuid().v4,
         loggedDay: plan.loggedAt,
+        estimated: plan.nutritionEstimated,
       );
       if (entry == null) {
         throw PlanAcceptFailedException('The meal ${only.meal.id} is empty.');
@@ -137,7 +138,11 @@ class RecipePlanTakeService {
       imageUrl: plan.imageUrl,
       nutrientDetails: details.hasAnyValue ? details : null,
       components: [for (final one in taken) _component(one)],
-    ).copyWith(name: plan.name, imageAssetId: plan.imageAssetId);
+    ).copyWith(
+      name: plan.name,
+      imageAssetId: plan.imageAssetId,
+      nutritionEstimated: plan.nutritionEstimated,
+    );
   }
 
   static CalorieEntryBundleComponent _component(TakenMeal one) {

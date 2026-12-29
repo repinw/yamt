@@ -104,11 +104,7 @@ void main() {
       tester,
     ) async {
       await typedBanane(tester);
-      expect(
-        tester.view.viewInsets.bottom,
-        0,
-        reason: 'no keyboard on screen',
-      );
+      expect(tester.view.viewInsets.bottom, 0, reason: 'no keyboard on screen');
       await pressSystemBack(tester);
       await dockSettle(tester);
       expect(find.byKey(eatDockKey), findsNothing, reason: 'the page is left');

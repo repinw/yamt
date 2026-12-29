@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/core/widgets/ingredients/app_ingredient.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/food_estimate_level_change.dart';
@@ -28,7 +29,7 @@ String foodEstimateLevelLabel(AppLocalizations l10n, FoodEstimateLevel level) {
 
 /// The rows of list A for [grams] of [estimate] prepared at [level]; a line
 /// of an estimate lists its kcal alone.
-List<EatIngredient> foodEstimateIngredients(
+List<AppIngredient> foodEstimateIngredients(
   AppLocalizations l10n,
   FoodEstimate estimate,
   FoodEstimateLevel level, {
@@ -38,18 +39,17 @@ List<EatIngredient> foodEstimateIngredients(
   final ids = eatRowIds([for (final line in lines) line.name]);
   return [
     for (final (index, line) in lines.indexed)
-      EatIngredient(
+      AppIngredient(
         id: ids[index],
-        food: eatFoodPicture(line.name),
+        name: line.name,
+        picture: eatIngredientPicture(eatFoodPicture(line.name)),
         amount: eatComponentAmount(
           l10n,
           line.grams.roundToDouble(),
           InventoryAmountUnit.gram,
         ),
         kcal: line.kcal,
-        fat: null,
-        carbs: null,
-        protein: null,
+        isEstimated: true,
       ),
   ];
 }

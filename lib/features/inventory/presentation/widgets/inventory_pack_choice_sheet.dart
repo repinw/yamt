@@ -9,6 +9,7 @@ import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_demand.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_entry.dart';
+import 'package:yamt/features/inventory/presentation/widgets/inventory_kcal_comparison.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_entry_row.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -73,6 +74,9 @@ class _PackChoiceSheet extends ConsumerWidget {
     final known = ref.watch(itemIconsProvider);
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
+    final pictureWidth = kcalComparisonWidth(context, [
+      for (final pack in packs) inventoryItemKcalComparison(l10n, pack),
+    ]);
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
@@ -95,12 +99,12 @@ class _PackChoiceSheet extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final (index, pack) in packs.indexed)
+                  for (final pack in packs)
                     InventoryEntryRow(
                       key: inventoryPackChoiceRowKey(pack.id),
                       entry: InventoryFoodEntry(pack),
                       icon: inventoryItemIcon(pack, known),
-                      tiltLeft: index.isEven,
+                      pictureWidth: pictureWidth,
                       planned: demand?.plannedOrReservedOf(pack.id) ?? 0,
                       missing: demand?.missingByItemId[pack.id] ?? 0,
                       onTap: () => onChoice(InventoryPackChosen(pack)),

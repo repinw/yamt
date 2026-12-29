@@ -45,7 +45,7 @@ EatHead preparedMealEatHead(
         recipe?.foods ??
         [
           for (final component in meal.components)
-            eatMealIngredient(l10n, icons, component).food,
+            eatMealFoodPicture(icons, component),
         ],
     heroTag: HeroTags.preparedMealImage(meal.id),
   );

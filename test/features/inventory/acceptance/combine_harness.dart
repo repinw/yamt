@@ -176,7 +176,7 @@ Future<CombineApp> pumpCombine(
 }
 
 /// The row of the food [id] ("reis", "linsen").
-Finder combineRow(String id) => find.byKey(Key('eat_ingredient_row_$id'));
+Finder combineRow(String id) => find.byKey(Key('ingredient_row_$id'));
 
 /// The amount field of the food [id].
 Finder combineField(String id) =>

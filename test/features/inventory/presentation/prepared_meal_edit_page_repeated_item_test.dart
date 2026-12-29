@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
+import 'package:yamt/core/widgets/ingredients/app_ingredient_row.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_edit.dart';
 import 'package:yamt/features/inventory/application/'
     'prepared_meal_mutation_models.dart';
@@ -10,8 +11,6 @@ import 'package:yamt/features/inventory/presentation/inventory_combine_pick_page
 import 'package:yamt/features/inventory/presentation/models/'
     'prepared_meal_edit_draft.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_edit_page.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_combine_food_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'prepared_meal_edit_open_rows.dart';
 
@@ -71,7 +70,7 @@ Future<void> _typeAmount(
 ) async {
   final row = find.ancestor(
     of: _remove(occurrence),
-    matching: find.byType(EatCombineFoodRow),
+    matching: find.byType(AppIngredientRow),
   );
   await tapEditor(
     tester,

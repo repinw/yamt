@@ -60,7 +60,7 @@ Future<void> _pump(WidgetTester tester, PreparedMeal meal) async {
         home: Scaffold(
           body: InventoryEntryRow(
             entry: InventoryMealEntry(meal),
-            tiltLeft: true,
+            pictureWidth: 64,
           ),
         ),
       ),

@@ -69,7 +69,7 @@ Future<void> _confirm(WidgetTester tester) async {
   await look.settle(tester);
 }
 
-Finder _row(String id) => find.byKey(Key('eat_ingredient_row_$id'));
+Finder _row(String id) => find.byKey(Key('ingredient_row_$id'));
 
 void _expectAmount(String id, String amount) {
   final shown = [

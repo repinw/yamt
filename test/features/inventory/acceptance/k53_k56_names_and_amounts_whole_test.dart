@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
 import 'package:yamt/features/inventory/data/'
     'inventory_activity_event_repository.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
@@ -20,7 +21,7 @@ import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_entry_tile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-import '../../../helpers/look_text_checks.dart';
+import '../../../helpers/app_font_test_utils.dart';
 
 const _scales = [1.0, 1.3, 2.0];
 const _longName = 'Paniermehl aus ofenfrischem Weizenbrot mit Röstaromen';
@@ -95,6 +96,9 @@ RenderParagraph _paragraphOf(WidgetTester tester, Finder text) {
 }
 
 void main() {
+  // The test font is one em wide per glyph, far wider than the real one.
+  setUpAll(loadRealFonts);
+
   for (final scale in _scales) {
     testWidgets('K53: a long name in the Vorrat row shows in full, no "…" '
         '(text scale $scale)', (tester) async {
@@ -102,7 +106,7 @@ void main() {
         tester,
         InventoryEntryRow(
           entry: InventoryFoodEntry(_food(name: _longName)),
-          tiltLeft: true,
+          pictureWidth: 64,
         ),
         scale: scale,
       );
@@ -113,36 +117,25 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('K54: the kcal "363 kcal/100 g" is never cut, a long brand '
-        'gives way (text scale $scale)', (tester) async {
+    testWidgets('K54, K162: beside a long brand the kcal stand whole in the '
+        'bar and not in the info line (text scale $scale)', (tester) async {
       await _pump(
         tester,
         InventoryEntryRow(
           entry: InventoryFoodEntry(_food(brand: _longBrand)),
-          tiltLeft: true,
+          pictureWidth: 64,
         ),
         scale: scale,
       );
 
-      final kcal = paragraphWhere(
-        (words) => words.contains('363 kcal/100 g'),
-        description: 'a paragraph with "363 kcal/100 g"',
-      );
-      expect(kcal, findsWidgets);
-      for (var i = 0; i < kcal.evaluate().length; i++) {
-        final one = kcal.at(i);
-        expect(
-          tester.renderObject<RenderParagraph>(one).didExceedMaxLines,
-          isFalse,
-        );
-        expectNotClipped(tester, one, 'the kcal');
-        // At text scale 2.0 the kcal are wider than the whole line even on a
-        // line of their own (in the test font), so they cannot stay whole.
-        final checked = expectPartsOnOneLine(tester, one, ['363 kcal/100 g']);
-        if (scale < 2) {
-          expect(checked, 1, reason: 'the kcal fit the line, so stay whole');
-        }
+      final bar = find.byKey(AppKcalPicture.barKey);
+      for (final words in ['363 kcal', 'je 100 g']) {
+        final text = find.descendant(of: bar, matching: find.text(words));
+        expect(text, findsOneWidget, reason: words);
+        expect(_paragraphOf(tester, text).didExceedMaxLines, isFalse);
       }
+      expect(find.textContaining('/100'), findsNothing);
+      expect(find.textContaining('kcal'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -164,7 +157,6 @@ void main() {
                     Expanded(
                       child: InventoryEntryTile(
                         entry: InventoryFoodEntry(_food(name: _longName)),
-                        tiltLeft: true,
                       ),
                     ),
                   ],

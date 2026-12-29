@@ -67,10 +67,7 @@ void main() {
       _actions(),
     );
 
-    expect(
-      find.byKey(const ValueKey('eat_ingredient_row_rice')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('ingredient_row_rice')), findsOneWidget);
     expect(find.byKey(EatMealIngredientsBox.unassignKey('rice')), findsNothing);
   });
 
