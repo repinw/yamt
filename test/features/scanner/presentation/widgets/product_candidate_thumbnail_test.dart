@@ -63,8 +63,12 @@ Future<void> _pump(
 }
 
 void main() {
-  const thumbnail = ProductCandidateThumbnail(name: 'Apfel', iconName: 'apfel');
-  const noIcon = ProductCandidateThumbnail(name: 'Apfel');
+  const thumbnail = ProductCandidateThumbnail(
+    product: ProductCandidate(id: 'p1', name: 'Apfel', iconName: 'apfel'),
+  );
+  const noIcon = ProductCandidateThumbnail(
+    product: ProductCandidate(id: 'p1', name: 'Apfel'),
+  );
 
   testWidgets('an own choice goes before the icon the product brings and the '
       'icon of a same-named item', (tester) async {

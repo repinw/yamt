@@ -1018,4 +1018,8 @@ carbs, protein in this order. All pieces of one list have one width.
 | a suggestion without kcal         | no bar                       | its known values, no kcal |
 And: the piece has the measures of the search row (core widgets L3, L10:
 36 + 18 given) (proposal 2026-12-28).
+And: at a text size above 1.0 "Übernehmen" stands below the name where the
+two do not fit beside each other, and macros that have no room shrink; neither the name "Bananen
+lose" nor a value is cut on a 360 dp phone (proposal 2026-12-29, user may
+object).
 Must not: "62 kcal" as a text; the macros in another order.

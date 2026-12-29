@@ -2,6 +2,8 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:yamt/features/inventory/domain/generic_food.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
+import 'package:yamt/features/product_search_hub/domain/product_search_rules.dart';
 
 part 'product_candidate.freezed.dart';
 part 'product_candidate.g.dart';
@@ -127,6 +129,12 @@ abstract class ProductCandidate with _$ProductCandidate {
     );
   }
 
+  /// Whether the [nutrition] counts per 100 ml: the package size is in ml or l,
+  /// or the plain food is kept in ml.
+  bool get per100Ml =>
+      (genericFood?.unit ?? parseProductSearchPackageSize(packageSize)?.unit) ==
+      InventoryAmountUnit.milliliter;
+
   /// Energy in kcal per 100g/ml if available.
   double? get kcal => nutrition?.per100Kcal;
 
@@ -144,11 +152,10 @@ abstract class ProductCandidate with _$ProductCandidate {
       kcal != null || protein != null || carbs != null || fat != null;
 
   /// Compact formatted macro overview string
-  /// (e.g. '64 kcal · F: 3.5g · KH: 4.8g · P: 3.4g').
+  /// (e.g. 'F: 3.5g · KH: 4.8g · P: 3.4g').
   String? get formattedMacros {
-    if (!hasNutrition) return null;
+    if (fat == null && carbs == null && protein == null) return null;
     final parts = <String>[];
-    if (kcal != null) parts.add('${kcal!.round()} kcal');
     if (fat != null) parts.add('F: ${fat!.toStringAsFixed(1)}g');
     if (carbs != null) parts.add('KH: ${carbs!.toStringAsFixed(1)}g');
     if (protein != null) parts.add('P: ${protein!.toStringAsFixed(1)}g');

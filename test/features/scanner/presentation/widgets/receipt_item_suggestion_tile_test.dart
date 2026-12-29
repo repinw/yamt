@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/core/widgets/app_image_placeholder.dart';
 import 'package:yamt/core/widgets/macro_grams.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
@@ -10,7 +11,11 @@ import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_item_suggestion_tile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../helpers/app_font_test_utils.dart';
+
 void main() {
+  setUpAll(loadAppFonts);
+
   const plain = ProductCandidate(id: 'p1', name: 'Bananen lose');
   const withNutrition = ProductCandidate(
     id: 'p2',
@@ -38,13 +43,20 @@ void main() {
     ProductCandidate suggestion = plain,
     VoidCallback? onAccept,
     double? width,
+    double textScale = 1,
   }) {
     return tester.pumpWidget(
       ProviderScope(
         child: MaterialApp(
+          theme: AppTheme.light(),
           locale: const Locale('de'),
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery.withClampedTextScaling(
+            minScaleFactor: textScale,
+            maxScaleFactor: textScale,
+            child: child!,
+          ),
           home: Scaffold(
             body: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -291,7 +303,44 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('at a narrow width the macro line wraps, never ellipsized', (
+    // A 360 dp phone leaves the tile 296 dp inside the card of its line.
+    for (final (scale, below) in [(1.0, false), (1.3, true), (2.0, true)]) {
+      testWidgets('B17: on a 360 dp phone at text size $scale nothing is cut, '
+          '"Übernehmen" stands ${below ? 'below' : 'beside'} the name', (
+        tester,
+      ) async {
+        await pumpTile(
+          tester,
+          width: 296,
+          textScale: scale,
+          suggestion: product(packageSize: '500 g', kcal: 256, macros: true),
+        );
+
+        final name = find.text('Bananen lose');
+        final accept = find.text('Übernehmen');
+        expect(
+          tester.renderObject<RenderParagraph>(name).didExceedMaxLines,
+          isFalse,
+        );
+        if (below) {
+          expect(
+            tester.getTopLeft(accept).dy,
+            greaterThanOrEqualTo(tester.getBottomLeft(name).dy),
+          );
+        } else {
+          expect(
+            tester.getTopLeft(accept).dx,
+            greaterThanOrEqualTo(tester.getTopRight(name).dx),
+          );
+        }
+        expect(_macroParagraph(tester).didExceedMaxLines, isFalse);
+        final macros = tester.getRect(find.byType(MacroGrams));
+        expect(macros.right, lessThanOrEqualTo(296));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('at a narrow width the macro line shrinks, never ellipsized', (
       tester,
     ) async {
       await pumpTile(

@@ -117,13 +117,7 @@ class ReceiptItemMatchedProductCard extends StatelessWidget {
 
   Widget _buildProductThumbnail(ProductCandidate? product, ColorScheme colors) {
     if (product != null) {
-      return ProductCandidateThumbnail(
-        name: product.name,
-        imageUrl: product.imageUrl,
-        iconName: product.iconName,
-        size: AppSizes.matchedProductThumbnail,
-        borderRadius: AppRadius.sm,
-      );
+      return ProductCandidateThumbnail(product: product);
     }
     return Container(
       width: AppSizes.matchedProductThumbnail,

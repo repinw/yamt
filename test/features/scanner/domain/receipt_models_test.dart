@@ -49,7 +49,7 @@ void main() {
         ),
       );
 
-      expect(product.formattedMacros, '46 kcal · F: 1.4g · KH: 6.8g · P: 0.8g');
+      expect(product.formattedMacros, 'F: 1.4g · KH: 6.8g · P: 0.8g');
     });
 
     test('Initial line item is unmatched by default', () {

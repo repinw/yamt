@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_item_matched_product_card.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/item_icon_finders.dart';
 
@@ -16,6 +18,9 @@ Future<void> _pumpCard(
 }) => tester.pumpWidget(
   ProviderScope(
     child: MaterialApp(
+      locale: const Locale('de'),
+      localizationsDelegates: appLocalizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: ReceiptItemMatchedProductCard(
           product: product,
@@ -78,7 +83,7 @@ void main() {
       expect(find.text('1.4 g'), findsOneWidget);
       expect(find.text('KH'), findsOneWidget);
       expect(find.text('6.8 g'), findsOneWidget);
-      expect(find.text('Protein'), findsOneWidget);
+      expect(find.text('Eiweiß'), findsOneWidget);
       expect(find.text('0.8 g'), findsOneWidget);
 
       await tester.tap(find.text('Produkt wechseln'));
