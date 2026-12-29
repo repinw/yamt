@@ -98,6 +98,10 @@ const glowGradientExceptions = <String, String>{
       'recipe hero: the scrim keeps the title readable on the photo',
   'lib/core/widgets/home_bottom_nav_bar.dart':
       'bottom bar fade: content fades out under the bar instead of being cut',
+  'lib/core/widgets/app_bottom_frame.dart':
+      'shadow of the menu frame and the snack bar on it (home CRITERIA K24, '
+      'core/widgets SB1; user, 2026-12-28: "nur ein rahmen mit schatten für '
+      'das menü")',
   'lib/core/widgets/app_color_wheel_painter.dart':
       'colour wheel: the hue sweep and saturation fade are the control',
   'lib/core/widgets/app_color_picker.dart':

@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/features/scanner/data/receipt_gateway_providers.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
@@ -108,10 +109,12 @@ class _ReceiptReviewPageState extends ConsumerState<ReceiptReviewPage> {
             ReceiptSaveErrorBanner(
               onRetry: () => unawaited(_notifier.saveReceipt()),
             ),
-          ReceiptReviewBottomBar(
-            receipt: receipt,
-            isSaving: state.isSaving,
-            onSave: () => unawaited(_notifier.saveReceipt()),
+          AppSnackBarFloor(
+            child: ReceiptReviewBottomBar(
+              receipt: receipt,
+              isSaving: state.isSaving,
+              onSave: () => unawaited(_notifier.saveReceipt()),
+            ),
           ),
         ],
       ),

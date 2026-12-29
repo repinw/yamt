@@ -5,6 +5,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_shopping_constants.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_list_page_keys.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_page/shopping_flights.dart';
@@ -42,28 +43,30 @@ class ShoppingShopFoot extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    return Material(
-      key: ShoppingListPageKeys.shopFoot,
-      color: colors.surfaceContainerLow,
-      borderRadius: const BorderRadius.vertical(
-        top: Radius.circular(AppRadius.xl),
-      ),
-      child: SafeArea(
-        top: false,
-        minimum: const EdgeInsets.fromLTRB(
-          AppSpacing.xxl,
-          AppSpacing.md,
-          AppSpacing.xxl,
-          AppSpacing.xl,
+    return AppSnackBarFloor(
+      child: Material(
+        key: ShoppingListPageKeys.shopFoot,
+        color: colors.surfaceContainerLow,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.xl),
         ),
-        child: LayoutBuilder(
-          builder: (context, room) => _arranged(
-            beside: _fitsBeside(context, room.maxWidth),
-            main: _main(context),
-            add: FilledButton.tonal(
-              key: ShoppingListPageKeys.shopAdd,
-              onPressed: onAdd,
-              child: Text(l10n.shoppingShopAdd),
+        child: SafeArea(
+          top: false,
+          minimum: const EdgeInsets.fromLTRB(
+            AppSpacing.xxl,
+            AppSpacing.md,
+            AppSpacing.xxl,
+            AppSpacing.xl,
+          ),
+          child: LayoutBuilder(
+            builder: (context, room) => _arranged(
+              beside: _fitsBeside(context, room.maxWidth),
+              main: _main(context),
+              add: FilledButton.tonal(
+                key: ShoppingListPageKeys.shopAdd,
+                onPressed: onAdd,
+                child: Text(l10n.shoppingShopAdd),
+              ),
             ),
           ),
         ),

@@ -164,27 +164,26 @@ class _Meal extends StatelessWidget {
   }
 }
 
-/// The app's snack bar on top, as after logging a food: the card tinted
-/// with the accent, text, icon and action in the text color.
+/// The app's snack bar, as after logging a food: ring and action in the
+/// accent, the text in the text color.
 class _SnackBar extends StatelessWidget {
   const new();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final scheme = Theme.of(context).colorScheme;
-
-    // The card picks the accent, its text and action the text color; the
-    // action only shows.
+    // The card picks the card color, its text the text color and its button
+    // the accent.
+    final scope = context
+        .dependOnInheritedWidgetOfExactType<SettingsCustomPreviewScope>();
     return SettingsCustomPreviewTap(
-      color: AppCustomColor.accent,
+      color: AppCustomColor.card,
       child: AppSnackBarCard(
-        message: l10n.settingsCustomPreviewLogged,
-        icon: Icons.check_circle_rounded,
-        background: scheme.primaryContainer,
-        foreground: scheme.onPrimaryContainer,
+        message: l10n.loggedEntryMessage(l10n.settingsCustomPreviewCurry),
+        icon: Icons.check_rounded,
+        ring: FoodLabelColors.of(context).accentText,
         actionLabel: l10n.commonUndoAction,
-        onAction: () {},
+        onAction: () => scope?.onPick(AppCustomColor.accent),
         // Only the words pick the text color, not the room beside them.
         wrapText: (text) => Align(
           alignment: AlignmentDirectional.centerStart,

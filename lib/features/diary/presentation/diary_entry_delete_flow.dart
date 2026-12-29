@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_confirm_question.dart';
+import 'package:yamt/core/widgets/app_food_picture.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_delete_result.dart';
@@ -93,6 +94,12 @@ abstract final class DiaryEntryDeleteFlow {
         result.restoredToInventory
             ? l10n.caloriesEntryReturnedToInventoryMessage
             : l10n.caloriesEntryDeletedMessage,
+        picture: AppFoodPicture(
+          name: entry.name,
+          icon: entry.icon,
+          imageUrl: entry.imageUrl,
+          imageAssetId: entry.imageAssetId,
+        ),
         // Read again: the controller of the delete may be gone by now.
         onUndo: () => _controller(container)
             .undoDelete(entry, restoredToInventory: result.restoredToInventory),

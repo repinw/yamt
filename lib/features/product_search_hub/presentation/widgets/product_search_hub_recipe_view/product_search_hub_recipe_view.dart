@@ -4,6 +4,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -133,7 +134,9 @@ class ProductSearchHubRecipeView extends ConsumerWidget {
     final hasStock = stock.value?.isNotEmpty ?? false;
     return Scaffold(
       backgroundColor: colors.paper,
-      bottomNavigationBar: RecipeGuessButton(args: args, onGuessed: onGuessed),
+      bottomNavigationBar: AppSnackBarFloor(
+        child: RecipeGuessButton(args: args, onGuessed: onGuessed),
+      ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

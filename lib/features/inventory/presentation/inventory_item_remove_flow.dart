@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/core/widgets/app_confirm_question.dart';
+import 'package:yamt/core/widgets/app_food_picture.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -96,6 +97,7 @@ abstract final class InventoryItemRemoveFlow {
     return _report(
       hubMessenger,
       messenger,
+      item: item,
       failure: l10n.inventoryItemActionFailed,
       message: (deleted ?? false)
           ? l10n.inventoryItemRemovedMessage(item.name)
@@ -121,6 +123,7 @@ abstract final class InventoryItemRemoveFlow {
     return _report(
       hubMessenger,
       messenger,
+      item: item,
       failure: l10n.inventoryItemActionFailed,
       message: result == null
           ? null
@@ -139,6 +142,7 @@ abstract final class InventoryItemRemoveFlow {
   static bool _report(
     ScaffoldMessengerState hubMessenger,
     ScaffoldMessengerState messenger, {
+    required InventoryItem item,
     required String? message,
     required String failure,
     required Future<bool> Function() onUndo,
@@ -147,7 +151,15 @@ abstract final class InventoryItemRemoveFlow {
       return _fail(hubMessenger, failure);
     }
     if (messenger.mounted) {
-      messenger.showAppSnackBar(message, onUndo: onUndo);
+      messenger.showAppSnackBar(
+        message,
+        picture: AppFoodPicture(
+          name: item.name,
+          icon: item.icon,
+          imageUrl: item.imageUrl,
+        ),
+        onUndo: onUndo,
+      );
     }
     return true;
   }

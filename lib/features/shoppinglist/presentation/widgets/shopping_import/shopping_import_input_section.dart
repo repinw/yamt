@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/device/document_scanner.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_import_reading.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_import_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_import/shopping_import_keys.dart';
@@ -135,25 +136,29 @@ class _ShoppingImportInputSectionState
             ],
           ),
         ),
-        Padding(
-          padding: AppInsets.page,
-          child: SizedBox(
-            width: double.infinity,
-            child: isText
-                ? ListenableBuilder(
-                    listenable: widget.text,
-                    builder: (context, _) => FilledButton(
-                      key: ShoppingImportKeys.readButton,
-                      onPressed: widget.text.text.trim().isEmpty ? null : _read,
-                      child: Text(l10n.shoppingImportReadAction),
+        AppSnackBarFloor(
+          child: Padding(
+            padding: AppInsets.page,
+            child: SizedBox(
+              width: double.infinity,
+              child: isText
+                  ? ListenableBuilder(
+                      listenable: widget.text,
+                      builder: (context, _) => FilledButton(
+                        key: ShoppingImportKeys.readButton,
+                        onPressed: widget.text.text.trim().isEmpty
+                            ? null
+                            : _read,
+                        child: Text(l10n.shoppingImportReadAction),
+                      ),
+                    )
+                  : FilledButton.icon(
+                      key: ShoppingImportKeys.scanButton,
+                      onPressed: _scan,
+                      icon: const Icon(Icons.document_scanner_rounded),
+                      label: Text(l10n.shoppingImportScanAction),
                     ),
-                  )
-                : FilledButton.icon(
-                    key: ShoppingImportKeys.scanButton,
-                    onPressed: _scan,
-                    icon: const Icon(Icons.document_scanner_rounded),
-                    label: Text(l10n.shoppingImportScanAction),
-                  ),
+            ),
           ),
         ),
       ],

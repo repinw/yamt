@@ -9,7 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/widgets/app_snack_bar_view.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart'
@@ -224,7 +224,7 @@ void main() {
 
       await _takeFrontPhoto(tester);
 
-      expect(find.byType(AppSnackBarView), findsNothing);
+      expect(find.byType(AppSnackBarCard), findsNothing);
       final name = tester.widget<TextField>(
         find.byKey(ManualProductFormField.name.key),
       );
@@ -293,7 +293,7 @@ void main() {
       await _takeFrontPhoto(tester);
 
       expect(
-        tester.widget<AppSnackBarView>(find.byType(AppSnackBarView)).message,
+        tester.widget<AppSnackBarCard>(find.byType(AppSnackBarCard)).message,
         message,
       );
     });

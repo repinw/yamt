@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The "Verwerfen" and "In Vorrat" buttons under the "Gekocht" page.
@@ -26,33 +27,35 @@ class CookedMealSaveBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
-      child: Row(
-        spacing: AppSpacing.md,
-        children: [
-          TextButton(
-            key: discardKey,
-            onPressed: onDiscard,
-            style: TextButton.styleFrom(
-              foregroundColor: colors.ink,
-              minimumSize: const Size(0, AppGraphit.buttonHeight),
-            ),
-            child: Text(l10n.cookingDiscardAction),
-          ),
-          Expanded(
-            child: FilledButton(
-              key: saveKey,
-              onPressed: onSave,
-              style: FilledButton.styleFrom(
-                backgroundColor: colors.accent,
-                foregroundColor: colors.onAccent,
-                minimumSize: const Size.fromHeight(AppGraphit.buttonHeight),
+    return AppSnackBarFloor(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.xl),
+        child: Row(
+          spacing: AppSpacing.md,
+          children: [
+            TextButton(
+              key: discardKey,
+              onPressed: onDiscard,
+              style: TextButton.styleFrom(
+                foregroundColor: colors.ink,
+                minimumSize: const Size(0, AppGraphit.buttonHeight),
               ),
-              child: Text(l10n.cookedSave),
+              child: Text(l10n.cookingDiscardAction),
             ),
-          ),
-        ],
+            Expanded(
+              child: FilledButton(
+                key: saveKey,
+                onPressed: onSave,
+                style: FilledButton.styleFrom(
+                  backgroundColor: colors.accent,
+                  foregroundColor: colors.onAccent,
+                  minimumSize: const Size.fromHeight(AppGraphit.buttonHeight),
+                ),
+                child: Text(l10n.cookedSave),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

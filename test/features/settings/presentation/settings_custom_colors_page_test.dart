@@ -221,8 +221,11 @@ void main() {
       _start[AppCustomColor.plan],
     );
     expect(await pickerAfterTapOn('Scannen'), _start[AppCustomColor.accent]);
-    expect(await pickerAfterTapOn('Rückgängig'), _start[AppCustomColor.ink]);
-    expect(await pickerAfterTapOn('Curry gebucht'), _start[AppCustomColor.ink]);
+    expect(await pickerAfterTapOn('Rückgängig'), _start[AppCustomColor.accent]);
+    expect(
+      await pickerAfterTapOn('Linsen-Curry eingetragen'),
+      _start[AppCustomColor.ink],
+    );
   });
 
   testWidgets('nothing scrolls, also with the largest text on a small phone', (

@@ -92,6 +92,12 @@ changes.
 - The new-goal flow opens the calculator sheet that ends the active goal and
   starts a new one. It completes with whether a new goal was saved and can
   show a back arrow for callers that return to where the user came from.
+- `showLoggedEntry` (`presentation/widgets/logged_entry_snack_bar.dart`) shows the
+  snack bar after a food was logged, with its picture and amount;
+  `formatEntryAmount` (`presentation/widgets/consumed_amount_l10n.dart`) names
+  the amount of an entry. Every flow that logs uses them. The diary row
+  formats its amount with `formatMealPortions` and `formatConsumedAmount` of
+  the same file.
 - `TrainingDayChips` and `TrainingWeekDepotChart` pick the training days of
   a week and show how the week's calories spread over training and rest days.
   Onboarding and the weekly check-in use them.

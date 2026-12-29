@@ -775,9 +775,8 @@ Future<void> chooseModeInDiary(
   await leaveEditMode(tester);
 }
 
-/// Waits until no snack bar is on the screen. The app's snack bars sit at
-/// the top, over the day navigator, so a user lets one pass (four seconds,
-/// K41) before paging.
+/// Waits until no snack bar is on the screen: a user lets one pass (four
+/// seconds, K41) before paging.
 Future<void> waitForSnackBarToPass(WidgetTester tester) async {
   final snackBar = find.byType(AppSnackBarView);
   if (snackBar.evaluate().isEmpty) return;

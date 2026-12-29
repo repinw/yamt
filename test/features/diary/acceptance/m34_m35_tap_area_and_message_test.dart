@@ -3,7 +3,7 @@
 // "Hinzufügen".
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
-import 'package:yamt/core/widgets/app_snack_bar_view.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 
 import 'acceptance_harness.dart';
@@ -78,7 +78,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
 
-      final message = find.byType(AppSnackBarView);
+      final message = find.byType(AppSnackBarCard);
       expect(message, findsOneWidget, reason: 'the app shows a message');
       final add = find.byKey(MealPageKeys.addButton);
       expect(add.hitTestable(), findsOneWidget, reason: 'it can be tapped');

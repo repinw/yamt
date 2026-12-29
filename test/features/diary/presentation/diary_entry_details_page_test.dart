@@ -13,6 +13,7 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/core/router/hero_sheet_page.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/data/calorie_log_repository_contract.dart';
@@ -526,7 +527,8 @@ void main() {
     expect(restored, [('inventory-1', 100)]);
   });
 
-  testWidgets('removes the entry, closes, and can undo it', (tester) async {
+  testWidgets('SB4: removes the entry with its picture and no amount line, '
+      'closes, and can undo it', (tester) async {
     final repository = await _open(tester, [_skyr()]);
 
     await _tapCardLine(tester, eatDockBinKey);
@@ -541,6 +543,9 @@ void main() {
     expect(repository.entries, isEmpty);
     expect(_isPageOpen(), isFalse);
     expect(find.text('Entry removed'), findsOneWidget);
+    final card = tester.widget<AppSnackBarCard>(find.byType(AppSnackBarCard));
+    expect(card.picture, isNotNull);
+    expect(card.detail, isNull);
 
     await _tapUndo(tester);
 
@@ -619,7 +624,9 @@ void main() {
     expect(find.text('Could not save entry.'), findsWidgets);
   });
 
-  testWidgets('logs the same food again and closes', (tester) async {
+  testWidgets('SB4: logs the same food again, names it and closes', (
+    tester,
+  ) async {
     final repository = await _open(tester, [_skyr()]);
 
     await _tapCardLine(tester, eatDockMainButtonKey);
@@ -630,7 +637,8 @@ void main() {
     expect(repeated.consumedAmount, 200);
     expect(repeated.loggedAt, _now);
     expect(_isPageOpen(), isFalse);
-    expect(find.text('Logged again'), findsOneWidget);
+    expect(find.text('Skyr logged'), findsOneWidget);
+    expect(find.text('200 g · just now'), findsOneWidget);
   });
 
   testWidgets('"Nochmal" on a Vorrat entry asks for the pack and takes stock', (
@@ -657,7 +665,8 @@ void main() {
     expect(repeated.sourceInventoryAmountToRestore, 200);
     expect(takenBack, [('inventory-1', 200)]);
     expect(_isPageOpen(), isFalse);
-    expect(find.text('Logged again'), findsOneWidget);
+    expect(find.text('Skyr logged'), findsOneWidget);
+    expect(find.text('200 g · just now'), findsOneWidget);
 
     await _tapUndo(tester);
 

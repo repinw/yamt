@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_leave_guard.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_edit_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_edit_save_flow.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_editor_flow.dart';
@@ -231,13 +232,15 @@ class _RecipeEditFormState extends ConsumerState<RecipeEditForm> {
                   ),
                 ),
               ),
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.xl),
-                child: FilledButton(
-                  onPressed: edit.isSaving
-                      ? null
-                      : () => unawaited(_continue()),
-                  child: Text(l10n.cookbookContinueAction),
+              AppSnackBarFloor(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: FilledButton(
+                    onPressed: edit.isSaving
+                        ? null
+                        : () => unawaited(_continue()),
+                    child: Text(l10n.cookbookContinueAction),
+                  ),
                 ),
               ),
             ],

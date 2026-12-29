@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_recipe_links.dart';
+import 'package:yamt/features/calories/presentation/widgets/logged_entry_snack_bar.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_plan_delete_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_taken_meals_sheet.dart';
@@ -54,12 +55,13 @@ Future<void> acceptDiaryPlanFlow(
     return;
   }
   final entry = result.entry;
-  messenger.showAppSnackBar(
-    plan.bundleSourceTemplateId != null && !plan.isRecipePlanLinked
+  messenger.showLoggedEntry(
+    entry,
+    message: plan.bundleSourceTemplateId != null && !plan.isRecipePlanLinked
         ? l10n.diaryPlanAcceptedRecipe
         : result.missedStock
         ? l10n.diaryPlanAcceptedWithoutStock
-        : l10n.diaryPlanAccepted,
+        : null,
     onUndo: () => container
         .read(diaryPlanControllerProvider.notifier)
         .undoAccept(entry, plan),

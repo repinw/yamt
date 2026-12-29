@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/meal_type_l10n.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
 import 'package:yamt/core/widgets/home_shell_menu_scope.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_day_label_text.dart';
@@ -95,24 +96,26 @@ class DiaryMealPageFrame extends StatelessWidget {
           body: body,
           // The rows fade out above the button, as the diary does above its
           // bottom bar.
-          bottomNavigationBar: HomeBarBackdrop(
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpacing.xl,
-                  vertical: AppSpacing.xs,
-                ),
-                child: SizedBox(
-                  width: double.infinity,
-                  child: FilledButton.icon(
-                    key: DiaryMealPageKeys.addButton,
-                    onPressed: scope?.openActions,
-                    icon: const Icon(
-                      Icons.add_rounded,
-                      key: DiaryMealPageKeys.addIcon,
+          bottomNavigationBar: AppSnackBarFloor(
+            child: HomeBarBackdrop(
+              child: SafeArea(
+                top: false,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl,
+                    vertical: AppSpacing.xs,
+                  ),
+                  child: SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      key: DiaryMealPageKeys.addButton,
+                      onPressed: scope?.openActions,
+                      icon: const Icon(
+                        Icons.add_rounded,
+                        key: DiaryMealPageKeys.addIcon,
+                      ),
+                      label: Text(l10n.diaryMealPageAdd),
                     ),
-                    label: Text(l10n.diaryMealPageAdd),
                   ),
                 ),
               ),

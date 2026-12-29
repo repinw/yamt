@@ -6,6 +6,7 @@ import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_confirm_question.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_layout.dart';
 import 'package:yamt/features/diary/domain/diary_dashboard_tiles.dart';
@@ -80,18 +81,20 @@ class DiaryDashboardEditBar extends ConsumerWidget {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (_, _) => finish(),
-      child: HomeBarBackdrop(
-        key: DiaryDashboardKeys.editBar,
-        child: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.md,
-              0,
-              AppSpacing.md,
-              bottomMargin,
+      child: AppSnackBarFloor(
+        child: HomeBarBackdrop(
+          key: DiaryDashboardKeys.editBar,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(
+                AppSpacing.md,
+                0,
+                AppSpacing.md,
+                bottomMargin,
+              ),
+              child: card,
             ),
-            child: card,
           ),
         ),
       ),

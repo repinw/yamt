@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 
 import 'discard_free_harness.dart';
@@ -17,18 +18,24 @@ void main() {
     (eier(10), '0,5', '${withUnit('0,5', 'Stk')} Eier aussortiert.'),
   ];
   for (final (item, entered, message) in itemRows) {
-    testWidgets('K81: ${item.name}, $entered: "$message" with "Rückgängig"', (
-      tester,
-    ) async {
-      await pumpDiscardFree(tester, items: [item], openItemId: item.id);
-      await tapTrash(tester);
+    testWidgets(
+      'K81, SB4: ${item.name}, $entered: "$message" with "Rückgängig"',
+      (tester) async {
+        await pumpDiscardFree(tester, items: [item], openItemId: item.id);
+        await tapTrash(tester);
 
-      await typeAmount(tester, entered);
-      await tapAmountConfirm(tester);
+        await typeAmount(tester, entered);
+        await tapAmountConfirm(tester);
 
-      expectOneMessage(message);
-      expect(find.text('Rückgängig'), findsOneWidget);
-    });
+        expectOneMessage(message);
+        expect(find.text('Rückgängig'), findsOneWidget);
+        final card = tester.widget<AppSnackBarCard>(
+          find.byType(AppSnackBarCard),
+        );
+        expect(card.picture, isNotNull);
+        expect(card.detail, isNull);
+      },
+    );
   }
 
   testWidgets('K81: all of "Skyr": "Skyr aussortiert." with "Rückgängig"', (

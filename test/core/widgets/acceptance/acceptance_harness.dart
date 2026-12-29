@@ -47,12 +47,20 @@ void setScreen(
   double top = 0,
   double bottom = 0,
   double keyboard = 0,
+  double left = 0,
+  double right = 0,
 }) {
+  final edges = FakeViewPadding(
+    left: left,
+    top: top,
+    right: right,
+    bottom: bottom,
+  );
   tester.view
     ..devicePixelRatio = 1
     ..physicalSize = size
-    ..padding = FakeViewPadding(top: top, bottom: bottom)
-    ..viewPadding = FakeViewPadding(top: top, bottom: bottom)
+    ..padding = edges
+    ..viewPadding = edges
     ..viewInsets = FakeViewPadding(bottom: keyboard);
   addTearDown(tester.view.reset);
 }

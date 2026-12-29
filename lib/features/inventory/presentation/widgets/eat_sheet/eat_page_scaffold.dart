@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
 import 'package:yamt/core/widgets/measure_only.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock.dart';
@@ -256,16 +257,16 @@ class _EatPageScaffoldState extends State<EatPageScaffold> {
           child: content,
         ),
       ),
-      // Snack bars of this page float above the buttons instead of
-      // covering them.
-      bottomNavigationBar: head == null
-          ? bar
-          // The part under a head fades out above the buttons.
-          : HomeBarBackdrop(
-              fadeHeight: EatPageHeader.fadeHeight,
-              fadeKey: const Key('eat_page_scroll_fade'),
-              child: bar,
-            ),
+      bottomNavigationBar: AppSnackBarFloor(
+        child: head == null
+            ? bar
+            // The part under a head fades out above the buttons.
+            : HomeBarBackdrop(
+                fadeHeight: EatPageHeader.fadeHeight,
+                fadeKey: const Key('eat_page_scroll_fade'),
+                child: bar,
+              ),
+      ),
     );
 
     return isDocked ? EatPageKeyboard(child: page) : page;

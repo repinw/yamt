@@ -41,12 +41,6 @@ abstract final class AppInsets {
   /// Default card padding.
   static const EdgeInsets card = EdgeInsets.all(AppSpacing.xl);
 
-  /// Margin used for floating snack bars.
-  static const EdgeInsets snackBarMargin = EdgeInsets.symmetric(
-    horizontal: AppSpacing.xl,
-    vertical: AppSpacing.md,
-  );
-
   /// Outer inset for dialogs.
   static const EdgeInsets dialogInset = EdgeInsets.symmetric(
     horizontal: AppSpacing.xxl,
@@ -122,6 +116,16 @@ abstract final class AppDurations {
 abstract final class AppOpacities {
   /// Opacity of the snack bar handle on the snack bar color.
   static const double snackBarHandle = 0.3;
+
+  /// Opacity of a snack bar that floats over the page.
+  static const double snackBarSurface = 0.86;
+
+  /// Opacity of the shadow around the menu's frame and the snack bar in light
+  /// mode.
+  static const double bottomShadowLight = 0.2;
+
+  /// The same shadow in dark mode.
+  static const double bottomShadowDark = 0.5;
 
   /// Compact search surface opacity.
   static const double compactSearchSurface = 0.72;

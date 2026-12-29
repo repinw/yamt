@@ -4,6 +4,7 @@ import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_bottom_frame.dart';
 import 'package:yamt/core/widgets/app_haptic_feedback.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/core/widgets/home_nav_action.dart';
@@ -17,9 +18,9 @@ import 'package:yamt/core/widgets/home_nav_label_sizes.dart';
 /// as a lime button with a plus and the action's word under it, so the button
 /// keeps its size for every word.
 ///
-/// The bar's own box ends at the top edge of the capsule and the button and
-/// is solid below it. The soft fade into the page is painted above that box,
-/// outside it, so the box height is the space a page has to leave free.
+/// Both stand on an [AppBottomFrame]. The bar's own box ends at the top edge
+/// of that frame; only its shadow lies outside, so the box height is the space
+/// a page has to leave free.
 ///
 /// The four tab words share one size: the largest at which every word fits
 /// its tab with [AppGraphit.navWordGap] on each side, never above the scaled
@@ -80,7 +81,7 @@ class HomeBottomNavBar extends StatelessWidget {
         ),
       ),
     );
-    return HomeBarBackdrop(
+    return AppBottomFrame(
       child: SafeArea(
         top: false,
         child: Padding(

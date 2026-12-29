@@ -6,6 +6,7 @@ import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/presentation/widgets/logged_entry_snack_bar.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_change_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_plan_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_inventory_food_picker.dart';
@@ -154,8 +155,8 @@ class DiaryQuickEatFlow {
       );
       return;
     }
-    ScaffoldMessenger.of(context).showAppSnackBar(
-      l10n.diaryQuickEntrySaved,
+    ScaffoldMessenger.of(context).showLoggedEntry(
+      entry,
       onUndo: () async {
         final result = await container
             .read(diaryEntryChangeControllerProvider.notifier)

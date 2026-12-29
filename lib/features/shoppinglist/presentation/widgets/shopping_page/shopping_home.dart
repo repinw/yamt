@@ -4,6 +4,7 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_scope.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_stock_images.dart';
@@ -115,10 +116,8 @@ class _ShoppingHomeState extends ConsumerState<ShoppingHome> {
     _onlyFalls = true;
     await open();
     if (!mounted) return;
-    _openSheets--;
-    if (_openSheets == 0 && MediaQuery.viewInsetsOf(context).bottom == 0) {
-      _onlyFalls = false;
-    }
+    if (--_openSheets > 0) return;
+    if (MediaQuery.viewInsetsOf(context).bottom == 0) _onlyFalls = false;
   }
 
   /// Shows the newest entry, which stands last, once the list is laid out.
@@ -270,8 +269,13 @@ class _ShoppingHomeState extends ConsumerState<ShoppingHome> {
               ),
             ),
           ),
-          // Never higher than the room, also while the keyboard comes up.
-          SizedBox(height: math.min(room, heights.atStep(step)), child: tray),
+          AppSnackBarFloor(
+            enabled: _keyboard > 0,
+            child: SizedBox(
+              height: math.min(room, heights.atStep(step)),
+              child: tray,
+            ),
+          ),
         ],
       ),
       child: ValueListenableBuilder(

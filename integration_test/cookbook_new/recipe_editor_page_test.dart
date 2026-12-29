@@ -283,7 +283,7 @@ void main() {
     await tester.tap(find.byKey(RecipeEditorActions.scanKey));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.priority_high_rounded), findsOneWidget);
     expect(_ingredientLine(0), findsOneWidget);
     expect(_ingredientLine(1), findsNothing);
   });
@@ -311,7 +311,7 @@ void main() {
     await tester.tap(find.byKey(RecipeEditorActions.scanKey));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.priority_high_rounded), findsOneWidget);
     expect(_text(tester, RecipeEditorHeader.nameKey), 'Brot');
     expect(
       tester.widget<Text>(find.byKey(RecipeEditorHeader.portionsKey)).data,
@@ -330,7 +330,7 @@ void main() {
     await tester.tap(find.byKey(RecipeEditorActions.saveKey));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.priority_high_rounded), findsOneWidget);
     expect(find.byType(RecipeEditorPage), findsOneWidget);
     expect(find.byType(RecipePage), findsNothing);
     expect(templates.templates, isEmpty);

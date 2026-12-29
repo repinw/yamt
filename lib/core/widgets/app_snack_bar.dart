@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -37,18 +39,22 @@ final _overlays = Expando<OverlayState>();
 
 /// Shows the one snack bar design of the app.
 ///
-/// The snack bar sits at the top of the screen, under the status bar, in the
-/// root overlay of the app. So it looks the same on every page and never
-/// depends on the bottom bar, buttons, or sheets of the page that shows it.
+/// The snack bar sits at the bottom of the screen, in the root overlay of the
+/// app: on the frame of the menu, else above the page's fixed bar, an open
+/// sheet, or the keyboard. A page marks its fixed bar with AppSnackBarFloor.
 extension AppSnackBar on ScaffoldMessengerState {
   /// Replaces the current snack bar with [message].
   ///
   /// The snack bar hides itself after four seconds, also when it has an
-  /// action, unless [staysUntilClosed]; the user can swipe it up. [onUndo]
+  /// action, unless [staysUntilClosed]; the user can swipe it down. [detail]
+  /// is a muted second line, and [picture] stands in the ring instead of the
+  /// icon of [tone], for a message about one food. [onUndo]
   /// adds the undo action; when it completes with false, a failure snack bar
   /// follows. [action] adds a different action; pass at most one of them.
   AppSnackBarController showAppSnackBar(
     String message, {
+    String? detail,
+    Widget? picture,
     AppSnackBarTone tone = AppSnackBarTone.success,
     Future<bool> Function()? onUndo,
     AppSnackBarAction? action,
@@ -75,32 +81,33 @@ extension AppSnackBar on ScaffoldMessengerState {
     final shown = _ShownSnackBar(overlay);
     shown.entry = OverlayEntry(
       builder: (context) {
-        final colors = Theme.of(context).colorScheme;
-        final (background, foreground, icon) = switch (tone) {
-          AppSnackBarTone.success => (
-            colors.primaryContainer,
-            colors.onPrimaryContainer,
-            Icons.check_circle_rounded,
-          ),
+        final colors = FoodLabelColors.of(context);
+        final (ring, icon) = switch (tone) {
+          AppSnackBarTone.success => (colors.accentText, Icons.check_rounded),
           AppSnackBarTone.error => (
-            colors.errorContainer,
-            colors.onErrorContainer,
-            Icons.error_outline_rounded,
+            Theme.of(context).colorScheme.error,
+            Icons.priority_high_rounded,
           ),
-          AppSnackBarTone.info => (
-            colors.primaryContainer,
-            colors.onPrimaryContainer,
-            Icons.info_outline_rounded,
-          ),
+          AppSnackBarTone.info => (colors.muted, Icons.info_outline_rounded),
         };
         return AppSnackBarView(
           key: key,
-          message: message,
-          icon: icon,
-          background: background,
-          foreground: foreground,
-          actionLabel: effectiveAction?.label,
-          onAction: effectiveAction?.onPressed,
+          overlay: overlay,
+          hasAction: effectiveAction != null,
+          cardBuilder: ({required isAttached, required close}) =>
+              AppSnackBarCard(
+                message: message,
+                detail: detail,
+                picture: picture,
+                icon: icon,
+                ring: ring,
+                actionLabel: effectiveAction?.label,
+                onAction: () {
+                  close();
+                  effectiveAction?.onPressed();
+                },
+                isAttached: isAttached,
+              ),
           timeout: staysUntilClosed ? null : AppDurations.snackBar,
           onClosed: shown.close,
           onGone: shown.forget,

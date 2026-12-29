@@ -1293,7 +1293,6 @@
   "eatPageCombineConfirm": "Meal to diary",
   "eatPageCombineRemove": "Remove from the list",
   "eatPageCombineAmount": "Amount",
-  "eatPageCombineSaved": "Meal logged.",
   "eatPageCombineFailed": "Could not log the meal.",
   "eatPageWhen": "{day} · {meal}",
   "@eatPageWhen": {
@@ -1489,7 +1488,6 @@
   "inventoryManualAddLookupFailed": "Barcode lookup failed. Please try again.",
   "inventoryManualAddLookupOffline": "Without a connection, the barcode cannot be looked up. Try again once you are online.",
   "inventoryManualAddSaveFailed": "The product could not be added to the inventory.",
-  "inventoryManualAddEatSucceeded": "Added to diary",
   "inventoryManualAddPackageSizeLabel": "Package size",
   "inventoryManualAddResultActionInventory": "Inventory",
   "inventoryManualAddResultActionEat": "Eat",
@@ -2532,7 +2530,6 @@
   },
   "caloriesEntryDeletedMessage": "Entry removed",
   "caloriesEntryReturnedToInventoryMessage": "Returned to inventory",
-  "caloriesEatAgainDoneMessage": "Logged again",
   "caloriesEatAgainMissedStockMessage": "Logged again. Your inventory ran out, so it is empty now.",
   "diaryEntryDiscardConsequence": "The entry stays as it was.",
   "@diaryEntryDiscardConsequence": {
@@ -2635,7 +2632,6 @@
     "description": "Body of the question before a quick diary entry is discarded."
   },
   "diaryQuickEntryAiAction": "Estimate with AI instead",
-  "diaryQuickEntrySaved": "Added to diary",
   "diaryPlanSavedFor": "Planned for {day}",
   "@diaryPlanSavedFor": {
     "placeholders": {
@@ -2701,7 +2697,6 @@
   "diaryPlanCopyFailed": "Plans could not be saved",
   "diaryPlanSemanticsLabel": "Plan",
   "diaryPlanAcceptAction": "Eaten as planned",
-  "diaryPlanAccepted": "Eaten as planned",
   "diaryPlanAcceptedWithoutStock": "Logged – no longer in stock",
   "diaryPlanAcceptedRecipe": "Logged – stock not deducted",
   "diaryPlanAcceptFailed": "Plan could not be logged",
@@ -3612,7 +3607,6 @@
   "settingsCustomColorSignal": "Signal",
   "settingsCustomPreviewCurry": "Lentil curry",
   "settingsCustomPreviewBar": "Protein bar",
-  "settingsCustomPreviewLogged": "Curry logged",
   "settingsCustomPreviewScan": "Scan",
   "colorPickerHue": "Hue",
   "colorPickerSaturation": "Saturation",
@@ -3933,6 +3927,24 @@
   "authErrorProviderAlreadyLinked": "This sign-in provider is already linked to your account.",
   "authErrorGoogleSignInCanceled": "Google sign-in failed. Please try again.",
   "authErrorGoogleIdTokenMissing": "Google sign-in did not return a valid token.",
+  "loggedEntryMessage": "{name} logged",
+  "@loggedEntryMessage": {
+    "description": "First line of the snack bar after a food or meal was logged in the diary.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "loggedEntryDetail": "{amount} · just now",
+  "@loggedEntryDetail": {
+    "description": "Second line of that snack bar; {amount} is the logged amount with its unit, such as 120 g.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
   "commonUndoAction": "Undo",
   "commonDiscardAction": "Discard",
   "@commonDiscardAction": {

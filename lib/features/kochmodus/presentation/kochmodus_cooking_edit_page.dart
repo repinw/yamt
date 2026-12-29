@@ -7,6 +7,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_leave_guard.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/core/widgets/app_state_views.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/portion_stepper.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_flow_top_bar.dart';
@@ -137,11 +138,13 @@ class _KochmodusCookingEditPageState
               ),
             ),
             if (edit != null)
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.xl),
-                child: FilledButton(
-                  onPressed: edit.isSaving ? null : () => unawaited(_apply()),
-                  child: Text(l10n.recipeCookingEditSave),
+              AppSnackBarFloor(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.xl),
+                  child: FilledButton(
+                    onPressed: edit.isSaving ? null : () => unawaited(_apply()),
+                    child: Text(l10n.recipeCookingEditSave),
+                  ),
                 ),
               ),
           ],

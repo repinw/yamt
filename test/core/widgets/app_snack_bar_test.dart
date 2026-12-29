@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
-import 'package:yamt/core/widgets/app_snack_bar_view.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 void main() {
@@ -37,11 +37,11 @@ void main() {
     await tester.pump();
 
     expect(find.text('Saved'), findsOneWidget);
-    expect(find.byIcon(Icons.check_circle_rounded), findsOneWidget);
-    expect(find.byType(TextButton), findsNothing);
+    expect(find.byIcon(Icons.check_rounded), findsOneWidget);
+    expect(find.byKey(AppSnackBarCard.actionKey), findsNothing);
   });
 
-  testWidgets('sits at the top of the screen', (tester) async {
+  testWidgets('sits at the bottom of the screen', (tester) async {
     final messenger = await pumpMessenger(tester);
 
     messenger.showAppSnackBar('Saved');
@@ -49,8 +49,8 @@ void main() {
 
     final screen = tester.getSize(find.byType(MaterialApp));
     expect(
-      tester.getRect(find.byType(AppSnackBarView)).bottom,
-      lessThan(screen.height / 2),
+      tester.getRect(find.byType(AppSnackBarCard)).top,
+      greaterThan(screen.height / 2),
     );
   });
 
@@ -93,7 +93,7 @@ void main() {
 
     expect(find.text('First'), findsNothing);
     expect(find.text('Failed'), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.priority_high_rounded), findsOneWidget);
     expect(await first.closed, isFalse);
   });
 
@@ -139,7 +139,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Could not undo.'), findsOneWidget);
-    expect(find.byIcon(Icons.error_outline_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.priority_high_rounded), findsOneWidget);
   });
 
   testWidgets('hides itself after the timeout, also with an action', (
@@ -161,12 +161,12 @@ void main() {
     expect(await shown.closed, isFalse);
   });
 
-  testWidgets('a swipe up closes it', (tester) async {
+  testWidgets('a swipe down closes it', (tester) async {
     final messenger = await pumpMessenger(tester);
 
     final shown = messenger.showAppSnackBar('Saved');
     await tester.pumpAndSettle();
-    await tester.fling(find.text('Saved'), const Offset(0, -200), 1000);
+    await tester.fling(find.text('Saved'), const Offset(0, 200), 1000);
     await tester.pumpAndSettle();
 
     expect(find.text('Saved'), findsNothing);

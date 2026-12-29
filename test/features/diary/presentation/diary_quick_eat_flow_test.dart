@@ -147,7 +147,8 @@ void main() {
 
     expect(find.byType(DiaryQuickEntryPage), findsNothing);
     expect(calorieLog.entries.single.isQuickEntry, isTrue);
-    expect(find.text('Added to diary'), findsOneWidget);
+    expect(find.text('Quick entry logged'), findsOneWidget);
+    expect(find.text('300 kcal · just now'), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
