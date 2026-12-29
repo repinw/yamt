@@ -75,3 +75,7 @@ names are in parentheses.
   being weighed and counts with an estimate ("≈"). It takes nothing from the
   Vorrat, unless the line already has a food from there. Not the same as
   **Weglassen**, where it does not go into the pot.
+- **Meldung** (feedback report, `FeedbackReport`): a text with up to three
+  pictures that a user sends to us from the app. We can read it, unlike the
+  encrypted diary. Its state is Gesendet, Gelesen or Behoben, and it can carry one
+  answer from us. Not a chat, and not an error message of the app.
