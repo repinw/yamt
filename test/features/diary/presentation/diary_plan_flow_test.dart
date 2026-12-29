@@ -20,9 +20,12 @@ import '../../calories/support/fake_planned_entry_repository.dart';
 
 /// Eats a plan, or throws [error] when it is set.
 class _FakeAcceptService implements InventoryPlanAcceptService {
-  new([this.error]);
+  new([this.error, this.missedStock = false]);
 
   final InventoryException? error;
+
+  /// Whether the Vorrat no longer held the food.
+  final bool missedStock;
 
   @override
   Future<InventoryPlanAcceptResult> accept(
@@ -33,7 +36,7 @@ class _FakeAcceptService implements InventoryPlanAcceptService {
     if (error case final error?) {
       throw error;
     }
-    return (entry: plan.copyWith(id: 'entry'), missedStock: false);
+    return (entry: plan.copyWith(id: 'entry'), missedStock: missedStock);
   }
 
   @override
@@ -63,6 +66,7 @@ Future<void> _accept(
   WidgetTester tester, {
   CalorieEntry? plan,
   InventoryException? error,
+  bool missedStock = false,
 }) async {
   final accepted = plan ?? _recipePlan;
   await tester.pumpWidget(
@@ -72,7 +76,7 @@ Future<void> _accept(
           FakePlannedEntryRepository(plans: [accepted]),
         ),
         inventoryPlanAcceptServiceProvider.overrideWithValue(
-          _FakeAcceptService(error),
+          _FakeAcceptService(error, missedStock),
         ),
         inventoryQuickEatInventoryProvider.overrideWith(
           (ref) async =>
@@ -108,12 +112,65 @@ void main() {
     expect(find.text('Eingetragen – Vorrat nicht abgezogen'), findsOneWidget);
   });
 
-  testWidgets('RP5: an accepted linked recipe plan says it was eaten as '
-      'planned', (tester) async {
+  testWidgets('RP5: an accepted linked recipe plan names what was '
+      'logged', (tester) async {
     await _accept(tester, plan: _linkedPlan);
 
-    expect(find.text('Wie geplant gegessen'), findsOneWidget);
+    expect(find.text('${_linkedPlan.name} eingetragen'), findsOneWidget);
     expect(find.text('Eingetragen – Vorrat nicht abgezogen'), findsNothing);
+  });
+
+  testWidgets('SB4: an accepted recipe plan names its portions as the diary '
+      'row does', (tester) async {
+    await _accept(
+      tester,
+      plan:
+          CalorieEntry.create(
+            id: 'plan',
+            userId: 'user-1',
+            name: 'Bauerntopf',
+            mealType: MealType.dinner,
+            consumedAmount: 100,
+            consumedUnit: ConsumedUnit.grams,
+            per100Kcal: 700,
+            per100Protein: 40,
+            per100Carbs: 50,
+            per100Fat: 30,
+            loggedAt: DateTime(2026, 10, 6, 19),
+          ).copyWith(
+            bundleSourceTemplateId: 'stew',
+            bundleSourcePreparedMealId: 'meal',
+            bundleConsumedPortions: 1,
+            bundleTotalPortions: 4,
+          ),
+    );
+
+    expect(find.text('Bauerntopf eingetragen'), findsOneWidget);
+    expect(find.text('1 von 4 Portionen · gerade eben'), findsOneWidget);
+  });
+
+  testWidgets('SB4: a plan whose food is no longer in the Vorrat says so, with '
+      'its amount', (tester) async {
+    await _accept(
+      tester,
+      missedStock: true,
+      plan: CalorieEntry.create(
+        id: 'plan',
+        userId: 'user-1',
+        name: 'Skyr',
+        mealType: MealType.dinner,
+        consumedAmount: 200,
+        consumedUnit: ConsumedUnit.grams,
+        per100Kcal: 60,
+        per100Protein: 10,
+        per100Carbs: 4,
+        per100Fat: 0,
+        loggedAt: DateTime(2026, 10, 6, 19),
+      ),
+    );
+
+    expect(find.text('Eingetragen – nicht mehr im Vorrat'), findsOneWidget);
+    expect(find.text('200 g · gerade eben'), findsOneWidget);
   });
 
   testWidgets('a recipe plan without values says the recipe has none', (

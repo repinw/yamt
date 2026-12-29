@@ -64,7 +64,7 @@ Finder restQuestionSwitch() => find.descendant(
 Future<void> eatMagerquarkUntilQuestion(WidgetTester tester) =>
     startEatingStraightIntoDiary(tester, eatNowResult(magerquark(), 200));
 
-/// Lets the snack bar "Ins Tagebuch eingetragen" of an earlier eat run out:
+/// Lets the snack bar "… eingetragen" of an earlier eat run out:
 /// it covers the "run" button until then.
 Future<void> letSnackBarRunOut(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 10));

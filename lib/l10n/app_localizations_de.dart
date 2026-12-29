@@ -1328,9 +1328,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get eatPageCombineAmount => 'Menge';
 
   @override
-  String get eatPageCombineSaved => 'Mahlzeit eingetragen.';
-
-  @override
   String get eatPageCombineFailed =>
       'Mahlzeit konnte nicht eingetragen werden.';
 
@@ -1554,9 +1551,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get inventoryManualAddSaveFailed =>
       'Das Produkt konnte nicht zum Inventar hinzugefügt werden.';
-
-  @override
-  String get inventoryManualAddEatSucceeded => 'Ins Tagebuch eingetragen';
 
   @override
   String get inventoryManualAddPackageSizeLabel => 'Packungsgröße';
@@ -3065,9 +3059,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get caloriesEntryReturnedToInventoryMessage => 'Zurück im Vorrat';
 
   @override
-  String get caloriesEatAgainDoneMessage => 'Nochmal eingetragen';
-
-  @override
   String get caloriesEatAgainMissedStockMessage =>
       'Nochmal eingetragen. Dein Vorrat hat nicht gereicht und ist jetzt leer.';
 
@@ -3282,9 +3273,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryQuickEntryAiAction => 'Lieber mit KI schätzen';
 
   @override
-  String get diaryQuickEntrySaved => 'Ins Tagebuch eingetragen';
-
-  @override
   String diaryPlanSavedFor(String day) {
     return 'Für $day geplant';
   }
@@ -3384,9 +3372,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryPlanAcceptAction => 'Wie geplant gegessen';
-
-  @override
-  String get diaryPlanAccepted => 'Wie geplant gegessen';
 
   @override
   String get diaryPlanAcceptedWithoutStock =>
@@ -4426,9 +4411,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsCustomPreviewBar => 'Proteinriegel';
 
   @override
-  String get settingsCustomPreviewLogged => 'Curry gebucht';
-
-  @override
   String get settingsCustomPreviewScan => 'Scannen';
 
   @override
@@ -5069,6 +5051,16 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get authErrorGoogleIdTokenMissing =>
       'Google-Anmeldung hat kein gültiges Token geliefert.';
+
+  @override
+  String loggedEntryMessage(String name) {
+    return '$name eingetragen';
+  }
+
+  @override
+  String loggedEntryDetail(String amount) {
+    return '$amount · gerade eben';
+  }
 
   @override
   String get commonUndoAction => 'Rückgängig';

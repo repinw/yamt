@@ -9,6 +9,7 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_edits.dart';
+import 'package:yamt/features/calories/presentation/widgets/logged_entry_snack_bar.dart';
 import 'package:yamt/features/diary/presentation/controllers/'
     'diary_entry_change_controller.dart';
 import 'package:yamt/features/diary/presentation/controllers/'
@@ -153,18 +154,21 @@ abstract final class DiaryEntryDetailsFlow {
     if (!context.mounted) {
       return;
     }
-    if (eaten != null) {
-      context.pop();
+    if (eaten == null) {
+      messenger.showAppSnackBar(
+        l10n.caloriesSaveFailed,
+        tone: AppSnackBarTone.error,
+      );
+      return;
     }
-    _showResult(
-      messenger,
-      succeeded: eaten != null,
-      successMessage: eaten?.missedStock ?? false
+    context.pop();
+    final logged = eaten.entry;
+    messenger.showLoggedEntry(
+      logged,
+      message: eaten.missedStock
           ? l10n.caloriesEatAgainMissedStockMessage
-          : l10n.caloriesEatAgainDoneMessage,
-      failureMessage: l10n.caloriesSaveFailed,
+          : null,
       onUndo: () async {
-        final logged = eaten!.entry;
         final result = await _controller(container).delete(
           logged,
           restoreToInventory: logged.sourceInventoryItemId != null,

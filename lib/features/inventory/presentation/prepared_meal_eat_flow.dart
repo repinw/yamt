@@ -5,6 +5,7 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
+import 'package:yamt/features/calories/presentation/widgets/logged_entry_snack_bar.dart';
 import 'package:yamt/features/inventory/domain/inventory_prepared_meal_eat_request.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/inventory_item_eat_flow.dart';
@@ -62,25 +63,28 @@ abstract final class PreparedMealEatFlow {
           return null;
         }
         final (:entry, :isPlan) = eaten;
-        scope.messenger.showAppSnackBar(
-          isPlan
-              ? plansSavedMessage(
-                  scope.l10n,
-                  name: request.meal.name,
-                  days: [entry.loggedAt],
-                  today: scope.container.read(clockProvider)(),
-                )
-              : scope.l10n.inventoryManualAddEatSucceeded,
-          onUndo: () => isPlan
-              ? InventoryItemEatFlow.undoPlans(
-                  container: scope.container,
-                  plans: [entry],
-                )
-              : InventoryItemEatFlow.undoEat(
-                  container: scope.container,
-                  entry: entry,
-                ),
-        );
+        if (isPlan) {
+          scope.messenger.showAppSnackBar(
+            plansSavedMessage(
+              scope.l10n,
+              name: request.meal.name,
+              days: [entry.loggedAt],
+              today: scope.container.read(clockProvider)(),
+            ),
+            onUndo: () => InventoryItemEatFlow.undoPlans(
+              container: scope.container,
+              plans: [entry],
+            ),
+          );
+        } else {
+          scope.messenger.showLoggedEntry(
+            entry,
+            onUndo: () => InventoryItemEatFlow.undoEat(
+              container: scope.container,
+              entry: entry,
+            ),
+          );
+        }
         return entry;
       } on Object catch (error, stackTrace) {
         developer.log(

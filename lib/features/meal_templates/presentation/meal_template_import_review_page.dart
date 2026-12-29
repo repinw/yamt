@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/features/meal_templates/presentation/controllers/'
     'meal_template_import_save_controller.dart';
 import 'package:yamt/features/meal_templates/presentation/models/'
@@ -92,30 +93,32 @@ class _MealTemplateImportReviewPageState
       ),
       // The actions stay outside the lazy list, so they are always built
       // and visible, however long the recipe is.
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: AppInsets.page,
-          child: Row(
-            children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: _isSaving ? null : context.pop,
-                  child: Text(l10n.inventoryReceiptReviewCancelAction),
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: FilledButton(
-                  key: const Key('meal_template_import_review_save_button'),
-                  onPressed: _isSaving ? null : _saveTemplate,
-                  child: Text(
-                    _isSaving
-                        ? l10n.preparedMealTemplateImportReviewSavingAction
-                        : l10n.preparedMealSaveTemplateAction,
+      bottomNavigationBar: AppSnackBarFloor(
+        child: SafeArea(
+          child: Padding(
+            padding: AppInsets.page,
+            child: Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(
+                    onPressed: _isSaving ? null : context.pop,
+                    child: Text(l10n.inventoryReceiptReviewCancelAction),
                   ),
                 ),
-              ),
-            ],
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: FilledButton(
+                    key: const Key('meal_template_import_review_save_button'),
+                    onPressed: _isSaving ? null : _saveTemplate,
+                    child: Text(
+                      _isSaving
+                          ? l10n.preparedMealTemplateImportReviewSavingAction
+                          : l10n.preparedMealSaveTemplateAction,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

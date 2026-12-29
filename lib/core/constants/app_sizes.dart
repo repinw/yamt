@@ -37,18 +37,37 @@ abstract final class AppSizes {
   static const double homeBottomNavIcon = 20;
 
   /// Icon size in snack bars.
-  static const double snackBarIcon = 20;
+  static const double snackBarIcon = 24;
 
   /// Icon size in the offline strip under the status bar.
   static const double offlineBannerIcon = 16;
 
-  /// Elevation of a snack bar over the page.
-  static const double snackBarElevation = 6;
+  /// Edge length of the round picture in a snack bar.
+  static const double snackBarPicture = 44;
 
-  /// How far a hidden snack bar sits above its place, in card heights.
-  static const double snackBarHiddenSlide = -1.5;
+  /// Stroke width of the ring around that picture.
+  static const double snackBarRing = 2;
 
-  /// Width of the handle that shows a snack bar can be swiped up.
+  /// Corner radius of a snack bar.
+  static const double snackBarRadius = 32;
+
+  /// Blur of the page behind a floating snack bar.
+  static const double snackBarBlur = 18;
+
+  /// How far a snack bar reaches into the menu's frame, so the frame's round
+  /// corners leave no gap below it.
+  static const double snackBarOverlap = 4;
+
+  /// Room around a snack bar on the menu's frame in which its shadow shows.
+  static const double snackBarShadowRoom = 32;
+
+  /// How far below its place a floating snack bar starts, in card heights.
+  static const double snackBarFloatSlide = 0.4;
+
+  /// Up to this text scale the action stands beside the text of a snack bar.
+  static const double snackBarBesideMaxTextScale = 1.3;
+
+  /// Width of the handle that shows a snack bar can be swiped down.
   static const double snackBarHandleWidth = 32;
 
   /// Height of the snack bar handle.

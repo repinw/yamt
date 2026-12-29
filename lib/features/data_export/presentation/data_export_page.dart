@@ -6,6 +6,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_progress_button.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/features/data_export/application/data_export_labels.dart';
 import 'package:yamt/features/data_export/application/data_export_report_provider.dart';
 import 'package:yamt/features/data_export/domain/data_export_purpose.dart';
@@ -76,7 +77,9 @@ class _DataExportPageState extends ConsumerState<DataExportPage> {
           _Summary(report: report),
         ],
       ),
-      bottomNavigationBar: _ShareBar(purpose: _purpose, report: report),
+      bottomNavigationBar: AppSnackBarFloor(
+        child: _ShareBar(purpose: _purpose, report: report),
+      ),
     );
   }
 }

@@ -37,12 +37,12 @@ void main() {
       expectLastAboveBar(tester);
     });
 
-    testWidgets('K16: ${tab.name}, scrolled to the end, no fade of the bar '
-        'lies over the last element', (tester) async {
+    testWidgets('K16: ${tab.name}, scrolled to the end, the frame of the bar '
+        'does not lie over the last element', (tester) async {
       await _pump(tester, tab);
       await scrollToEnd(tester);
 
-      expectLastAboveFade(tester);
+      expectLastAboveFrame(tester);
     });
 
     for (final scale in textScales.where((scale) => scale > 1)) {
@@ -113,7 +113,7 @@ void main() {
 
       expect(find.textContaining('Ding 39'), findsWidgets);
       expectLastAboveBar(tester);
-      expectLastAboveFade(tester);
+      expectLastAboveFrame(tester);
     });
   }
 
@@ -179,7 +179,7 @@ void main() {
   }
 
   testWidgets('K16: Tagebuch, the page keeps as much room at its bottom as '
-      'the bar and its fade take, in edit mode and after "Fertig"', (
+      'the bar and the gap above it take, in edit mode and after "Fertig"', (
     tester,
   ) async {
     final shell = await pumpHomeShell(
@@ -191,21 +191,10 @@ void main() {
     double pagePadding(Finder inside) =>
         MediaQuery.paddingOf(tester.element(inside)).bottom;
     final entries = find.byKey(DiaryDashboardKeys.tile(DiaryTileIds.entries));
-    final fade = tester
-        .getRect(
-          find.descendant(
-            of: find.byType(HomeBottomNavBar),
-            matching: find.byWidgetPredicate(
-              (w) =>
-                  w is DecoratedBox &&
-                  w.decoration is BoxDecoration &&
-                  (w.decoration as BoxDecoration).gradient != null,
-            ),
-          ),
-        )
-        .height;
+    // The gap that K16 asks for between the last element and the bar.
+    const gap = 40.0;
     final homeHeight = tester.getRect(find.byType(HomeBottomNavBar)).height;
-    expect(pagePadding(entries), homeHeight + fade);
+    expect(pagePadding(entries), homeHeight + gap);
 
     shell.container.read(diaryDashboardEditControllerProvider.notifier).start();
     await settle(tester);
@@ -214,8 +203,8 @@ void main() {
         .height;
     expect(
       pagePadding(find.byKey(DiaryTileEditKeys.plusTile)),
-      editHeight + fade,
-      reason: 'edit bar box height $editHeight, fade $fade',
+      editHeight + gap,
+      reason: 'edit bar box height $editHeight, gap $gap',
     );
 
     shell.container
@@ -223,6 +212,6 @@ void main() {
         .finish();
     await settle(tester);
     final homeAgain = tester.getRect(find.byType(HomeBottomNavBar)).height;
-    expect(pagePadding(entries), homeAgain + fade);
+    expect(pagePadding(entries), homeAgain + gap);
   });
 }

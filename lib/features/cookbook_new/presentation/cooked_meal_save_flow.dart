@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
+import 'package:yamt/core/widgets/app_food_picture.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'cooked_meal_controller.dart';
@@ -84,6 +85,11 @@ abstract final class CookedMealSaveFlow {
         inCookbook
             ? l10n.cookedSavedWithCookbook(cooked.name)
             : l10n.cookedSaved(cooked.name),
+        picture: AppFoodPicture(
+          name: cooked.name,
+          imageUrl: cooked.imageUrl,
+          imageAssetId: cooked.imageAssetId,
+        ),
       );
     }
     return null;

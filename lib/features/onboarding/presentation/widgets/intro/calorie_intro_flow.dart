@@ -11,6 +11,7 @@ import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/app_haptic_feedback.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/calories/presentation/controllers/calorie_goal_calculator_form_controller.dart';
@@ -186,25 +187,27 @@ class _CalorieIntroFlowState extends ConsumerState<CalorieIntroFlow> {
             ),
             onChange: _introController.syncPage,
             freeze: true,
-            overrideDone: (context, _) => FilledButton(
-              key: CalorieGoalOnboardingKeys.introFinishAction,
-              style: FilledButton.styleFrom(
-                backgroundColor: accent,
-                minimumSize: const Size.fromHeight(AppSizes.minTapTarget),
-              ),
-              onPressed: isSaving ? null : () => unawaited(_handleFinish()),
-              child: isSaving
-                  ? SizedBox.square(
-                      dimension: AppSizes.inlineProgressIndicator,
-                      child: CircularProgressIndicator(
-                        strokeWidth: AppSizes.progressStrokeWidth,
-                        color: colors.onPrimary,
+            overrideDone: (context, _) => AppSnackBarFloor(
+              child: FilledButton(
+                key: CalorieGoalOnboardingKeys.introFinishAction,
+                style: FilledButton.styleFrom(
+                  backgroundColor: accent,
+                  minimumSize: const Size.fromHeight(AppSizes.minTapTarget),
+                ),
+                onPressed: isSaving ? null : () => unawaited(_handleFinish()),
+                child: isSaving
+                    ? SizedBox.square(
+                        dimension: AppSizes.inlineProgressIndicator,
+                        child: CircularProgressIndicator(
+                          strokeWidth: AppSizes.progressStrokeWidth,
+                          color: colors.onPrimary,
+                        ),
+                      )
+                    : FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(finishLabel, maxLines: 1),
                       ),
-                    )
-                  : FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(finishLabel, maxLines: 1),
-                    ),
+              ),
             ),
             showBackButton: introState.showsBackAction,
             showNextButton: introState.showsNextAction,
@@ -219,21 +222,23 @@ class _CalorieIntroFlowState extends ConsumerState<CalorieIntroFlow> {
                   ),
             skipOrBackFlex: 0,
             dotsFlex: 0,
-            overrideNext: (context, _) => OutlinedButton(
-              key: CalorieGoalOnboardingKeys.introNextAction,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: accent,
-                minimumSize: const Size.fromHeight(AppSizes.minTapTarget),
-                side: BorderSide(
-                  color: accent.withValues(
-                    alpha: AppIntroLayout.controlBorderOpacity,
+            overrideNext: (context, _) => AppSnackBarFloor(
+              child: OutlinedButton(
+                key: CalorieGoalOnboardingKeys.introNextAction,
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: accent,
+                  minimumSize: const Size.fromHeight(AppSizes.minTapTarget),
+                  side: BorderSide(
+                    color: accent.withValues(
+                      alpha: AppIntroLayout.controlBorderOpacity,
+                    ),
                   ),
                 ),
-              ),
-              onPressed: () => unawaited(_handleNext()),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(nextLabel, maxLines: 1),
+                onPressed: () => unawaited(_handleNext()),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(nextLabel, maxLines: 1),
+                ),
               ),
             ),
             overrideBack: (context, _) => Padding(

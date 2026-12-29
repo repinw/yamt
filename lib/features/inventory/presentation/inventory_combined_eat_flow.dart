@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/combined_calorie_entry.dart';
+import 'package:yamt/features/calories/presentation/widgets/logged_entry_snack_bar.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/domain/inventory_manual_add_amount_service.dart';
@@ -79,8 +80,8 @@ abstract final class InventoryCombinedEatFlow {
         throw StateError('The combined entry was not saved.');
       }
       final entry = eaten.entry;
-      messenger.showAppSnackBar(
-        l10n.eatPageCombineSaved,
+      messenger.showLoggedEntry(
+        entry,
         onUndo: () async {
           final undone = await InventoryItemEatFlow.undoEat(
             container: container,

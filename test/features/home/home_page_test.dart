@@ -12,7 +12,7 @@ import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/router/app_route_observer.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
-import 'package:yamt/core/widgets/app_snack_bar_view.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/core/widgets/content_visibility.dart';
 import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
 import 'package:yamt/core/widgets/home_header_tool.dart';
@@ -1263,30 +1263,30 @@ void main() {
       <InventoryItem>[_inventoryItem('item-1')],
     ),
   ]) {
-    testWidgets(
-      'app snack bar sits at the top, clear of the bottom bar on $label',
-      (tester) async {
-        final repository = FakeCalorieSettingsRepository();
-        addTearDown(repository.dispose);
+    testWidgets('app snack bar sits on the bottom bar on $label', (
+      tester,
+    ) async {
+      final repository = FakeCalorieSettingsRepository();
+      addTearDown(repository.dispose);
 
-        await tester.pumpWidget(
-          _buildHarness(
-            settingsRepository: repository,
-            initialLocation: location,
-            inventoryRepository: _FakeInventoryItemRepository(inventoryItems),
-          ),
-        );
-        await tester.pumpAndSettle();
+      await tester.pumpWidget(
+        _buildHarness(
+          settingsRepository: repository,
+          initialLocation: location,
+          inventoryRepository: _FakeInventoryItemRepository(inventoryItems),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        ScaffoldMessenger.of(tester.element(find.byType(HomePage)))
-            .showAppSnackBar('Saved');
-        await tester.pumpAndSettle();
+      ScaffoldMessenger.of(tester.element(find.byType(HomePage)))
+          .showAppSnackBar('Saved');
+      await tester.pumpAndSettle();
 
-        final snackBar = tester.getRect(find.byType(AppSnackBarView));
-        final navTop = tester.getRect(find.byType(HomeBottomNavBar)).top;
-        expect(snackBar.bottom, lessThan(navTop / 2));
-      },
-    );
+      final snackBar = tester.getRect(find.byType(AppSnackBarCard));
+      final navTop = tester.getRect(find.byType(HomeBottomNavBar)).top;
+      // It reaches a little under the round corners of the bar's frame.
+      expect(snackBar.bottom, inInclusiveRange(navTop, navTop + 8));
+    });
   }
 
   testWidgets('inventory action opens the add actions', (tester) async {

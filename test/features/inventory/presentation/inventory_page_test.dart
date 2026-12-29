@@ -1318,7 +1318,7 @@ void main() {
       find.byKey(const Key('inventory_item_amount_dialog_add_more_button')),
     );
 
-    expect(find.text('Meal logged.'), findsOneWidget);
+    expect(find.text('Milk + Bread logged'), findsOneWidget);
     expect(commitStore.entry?.name, 'Milk + Bread');
     final breadPending = commitStore.pendingConsumptions!.last;
     expect(breadPending.itemId, isNot('draft-bread'));
@@ -1633,7 +1633,7 @@ void main() {
       find.byKey(const Key('inventory_item_amount_dialog_add_more_button')),
     );
 
-    expect(find.text('Meal logged.'), findsOneWidget);
+    expect(find.text('Milk + Oats logged'), findsOneWidget);
     expect(commitStore.entry?.name, 'Milk + Oats');
     expect(commitStore.entry?.isCombined, isTrue);
     expect(commitStore.pendingConsumptions?.map((p) => (p.itemId, p.amount)), [

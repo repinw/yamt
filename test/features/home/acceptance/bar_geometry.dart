@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_bottom_frame.dart';
 import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
 
 import 'acceptance_harness.dart';
@@ -15,7 +16,8 @@ const phoneSize = Size(420, 640);
 const textScales = [1.0, 1.3, 2.0];
 const bottomInsets = [0.0, 24.0, 48.0];
 
-/// The capsule: the outermost box around the tab words of the bar.
+/// The capsule: the outermost box around the tab words of the bar, inside its
+/// frame.
 Rect capsuleRect(WidgetTester tester) {
   final word = find.descendant(
     of: find.byType(HomeBottomNavBar),
@@ -24,7 +26,10 @@ Rect capsuleRect(WidgetTester tester) {
   final boxes = find.ancestor(
     of: word,
     matching: find.descendant(
-      of: find.byType(HomeBottomNavBar),
+      of: find.descendant(
+        of: find.byType(AppBottomFrame),
+        matching: find.byType(SafeArea),
+      ),
       matching: find.byType(DecoratedBox),
     ),
   );
@@ -49,31 +54,19 @@ double barTop(WidgetTester tester) {
   return capsule < button ? capsule : button;
 }
 
-/// The top edge of the soft fade above the bar: the gradient box that the
-/// bar paints above its own top edge.
-double fadeTop(WidgetTester tester) {
-  final fades = find.descendant(
-    of: find.byType(HomeBottomNavBar),
-    matching: find.byWidgetPredicate(
-      (widget) =>
-          widget is DecoratedBox &&
-          widget.decoration is BoxDecoration &&
-          (widget.decoration as BoxDecoration).gradient != null,
-    ),
-  );
-  expect(fades, findsOneWidget, reason: 'the bar paints one fade strip');
-  return tester.getRect(fades).top;
-}
+/// The menu's frame: its box ends at its top edge (K24).
+Rect frameRect(WidgetTester tester) =>
+    tester.getRect(find.byType(AppBottomFrame));
 
-/// Expects the last element of the page above the top of the bar's fade, so
-/// no wash of the page colour lies over it.
-void expectLastAboveFade(WidgetTester tester, {String? reason}) {
-  final top = fadeTop(tester);
+/// Expects the last element of the page above the top of the bar's frame, so
+/// neither the frame nor the page's edge cuts it.
+void expectLastAboveFrame(WidgetTester tester, {String? reason}) {
+  final top = frameRect(tester).top;
   final bottom = lastTextBottom(tester);
   expect(
     bottom,
     lessThanOrEqualTo(top),
-    reason: '${reason ?? ''} last text bottom $bottom, fade top $top',
+    reason: '${reason ?? ''} last text bottom $bottom, frame top $top',
   );
 }
 
@@ -157,7 +150,22 @@ void expectLastAboveBar(WidgetTester tester, {String? reason}) {
   );
 }
 
-/// Pixels of the whole screen as RGBA bytes.
+/// Pixels of the whole screen with everything over the page, such as a snack
+/// bar, as RGBA bytes.
+Future<ByteData> screenPixelsWithOverlays(WidgetTester tester) async {
+  final view = tester.binding.renderViews.single;
+  final data = await tester.runAsync(() async {
+    final image = await (view.debugLayer! as OffsetLayer).toImage(
+      Offset.zero & tester.view.physicalSize,
+    );
+    final bytes = await image.toByteData();
+    image.dispose();
+    return bytes;
+  });
+  return data!;
+}
+
+/// Pixels of the page as RGBA bytes.
 Future<ByteData> screenPixels(WidgetTester tester) async {
   final boundary = tester.renderObject<RenderRepaintBoundary>(
     find.byType(RepaintBoundary).first,

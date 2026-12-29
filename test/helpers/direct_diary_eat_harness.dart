@@ -411,7 +411,7 @@ Future<void> openShoppingPage(WidgetTester tester) async {
     await tester.tap(notNow);
     await settleDirectEat(tester);
   }
-  // The snack bar "Ins Tagebuch eingetragen" covers the button until it has
+  // The snack bar "… eingetragen" covers the button until it has
   // run out (K6: the question no longer stands in its way).
   await tester.pump(const Duration(seconds: 10));
   await tester.pump(const Duration(seconds: 1));

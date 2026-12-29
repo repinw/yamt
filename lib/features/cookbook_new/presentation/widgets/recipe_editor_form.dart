@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/features/cookbook_new/domain/ingredient_input_split.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_editor_draft.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
@@ -257,20 +258,24 @@ class _RecipeEditorFormState extends ConsumerState<RecipeEditorForm> {
             ],
           ),
         ),
-        ListenableBuilder(
-          listenable: pending,
-          builder: (context, _) => RecipeEditorActions(
-            draft: _withPending(draft),
-            isSaving: editor.isSaving,
-            onScan: editor.isBusy
-                ? null
-                : () => unawaited(RecipeEditorFlow.scan(context, _controller)),
-            onPaste: editor.isBusy
-                ? null
-                : () => unawaited(RecipeEditorFlow.paste(context, _controller)),
-            onSave: !editor.isBusy && _withPending(draft).canSave
-                ? () => unawaited(_save())
-                : null,
+        AppSnackBarFloor(
+          child: ListenableBuilder(
+            listenable: pending,
+            builder: (context, _) => RecipeEditorActions(
+              draft: _withPending(draft),
+              isSaving: editor.isSaving,
+              onScan: editor.isBusy
+                  ? null
+                  : () =>
+                        unawaited(RecipeEditorFlow.scan(context, _controller)),
+              onPaste: editor.isBusy
+                  ? null
+                  : () =>
+                        unawaited(RecipeEditorFlow.paste(context, _controller)),
+              onSave: !editor.isBusy && _withPending(draft).canSave
+                  ? () => unawaited(_save())
+                  : null,
+            ),
           ),
         ),
       ],

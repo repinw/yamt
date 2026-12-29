@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_import_review.dart';
 import 'package:yamt/features/shoppinglist/presentation/controllers/shopping_import_controller.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_import/shopping_import_keys.dart';
@@ -81,14 +82,16 @@ class _ShoppingImportReviewSectionState
             },
           ),
         ),
-        Padding(
-          padding: AppInsets.page,
-          child: SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              key: ShoppingImportKeys.addButton,
-              onPressed: _saving || selected == 0 ? null : _add,
-              child: Text(l10n.shoppingImportAddAction(selected)),
+        AppSnackBarFloor(
+          child: Padding(
+            padding: AppInsets.page,
+            child: SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                key: ShoppingImportKeys.addButton,
+                onPressed: _saving || selected == 0 ? null : _add,
+                child: Text(l10n.shoppingImportAddAction(selected)),
+              ),
             ),
           ),
         ),

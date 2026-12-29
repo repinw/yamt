@@ -3,6 +3,7 @@ import 'dart:developer' show log;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/widgets/app_food_picture.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart';
@@ -66,9 +67,14 @@ Future<ProductSearchHubCompletionResult> completeProductSearchHubResult({
     return completion;
   }
   if (effectiveMode == ProductSearchHubMode.inventory) {
-    ScaffoldMessenger.of(
-      context,
-    ).showAppSnackBar(strings.productSearchHubStoredInVorrat(result.item.name));
+    ScaffoldMessenger.of(context).showAppSnackBar(
+      strings.productSearchHubStoredInVorrat(result.item.name),
+      picture: AppFoodPicture(
+        name: result.item.name,
+        icon: result.item.icon,
+        imageUrl: result.item.imageUrl,
+      ),
+    );
   }
   return const ProductSearchHubCompletionResult.closeHub();
 }

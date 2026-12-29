@@ -1332,9 +1332,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get eatPageCombineAmount => 'Amount';
 
   @override
-  String get eatPageCombineSaved => 'Meal logged.';
-
-  @override
   String get eatPageCombineFailed => 'Could not log the meal.';
 
   @override
@@ -1552,9 +1549,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get inventoryManualAddSaveFailed =>
       'The product could not be added to the inventory.';
-
-  @override
-  String get inventoryManualAddEatSucceeded => 'Added to diary';
 
   @override
   String get inventoryManualAddPackageSizeLabel => 'Package size';
@@ -3029,9 +3023,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get caloriesEntryReturnedToInventoryMessage => 'Returned to inventory';
 
   @override
-  String get caloriesEatAgainDoneMessage => 'Logged again';
-
-  @override
   String get caloriesEatAgainMissedStockMessage =>
       'Logged again. Your inventory ran out, so it is empty now.';
 
@@ -3245,9 +3236,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryQuickEntryAiAction => 'Estimate with AI instead';
 
   @override
-  String get diaryQuickEntrySaved => 'Added to diary';
-
-  @override
   String diaryPlanSavedFor(String day) {
     return 'Planned for $day';
   }
@@ -3347,9 +3335,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diaryPlanAcceptAction => 'Eaten as planned';
-
-  @override
-  String get diaryPlanAccepted => 'Eaten as planned';
 
   @override
   String get diaryPlanAcceptedWithoutStock => 'Logged – no longer in stock';
@@ -4382,9 +4367,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsCustomPreviewBar => 'Protein bar';
 
   @override
-  String get settingsCustomPreviewLogged => 'Curry logged';
-
-  @override
   String get settingsCustomPreviewScan => 'Scan';
 
   @override
@@ -5020,6 +5002,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get authErrorGoogleIdTokenMissing =>
       'Google sign-in did not return a valid token.';
+
+  @override
+  String loggedEntryMessage(String name) {
+    return '$name logged';
+  }
+
+  @override
+  String loggedEntryDetail(String amount) {
+    return '$amount · just now';
+  }
 
   @override
   String get commonUndoAction => 'Undo';

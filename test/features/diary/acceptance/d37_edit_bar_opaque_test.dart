@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_dashboard_edit_controller.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_keys.dart';
 
@@ -30,7 +29,6 @@ void main() {
         calorieEntries: diaryEntries(24),
         bottomInset: inset,
       );
-      final homeFade = tester.getRect(_fadeIn(find.byType(HomeBottomNavBar)));
       shell.container
           .read(diaryDashboardEditControllerProvider.notifier)
           .start();
@@ -64,12 +62,11 @@ void main() {
             'colour, first ${wrong.isEmpty ? null : wrong.first}',
       );
 
-      // Above the bar the page fades over the height it fades above the home
-      // bar.
+      // Above the bar the page fades over 40 dp.
       final fades = _fadeIn(find.byKey(DiaryDashboardKeys.editBar));
       expect(fades, findsOneWidget, reason: 'the edit bar has a fade strip');
       final fade = tester.getRect(fades);
-      expect(fade.height, homeFade.height);
+      expect(fade.height, 40);
       expect(fade.bottom, box.top);
     });
   }

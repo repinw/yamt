@@ -2,7 +2,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/widgets/app_snack_bar_view.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 
 import 'acceptance_harness.dart';
 
@@ -30,10 +30,10 @@ Future<void> _paste(WidgetTester tester, String clipboard) async {
 IconData _symbolOf(WidgetTester tester, String message) {
   final card = find.ancestor(
     of: find.text(message),
-    matching: find.byType(AppSnackBarView),
+    matching: find.byType(AppSnackBarCard),
   );
   expect(card, findsOneWidget, reason: 'Expected the message "$message".');
-  return tester.widget<AppSnackBarView>(card).icon;
+  return tester.widget<AppSnackBarCard>(card).icon;
 }
 
 void main() {
@@ -55,7 +55,7 @@ void main() {
 
     expect(
       _symbolOf(tester, 'Der Text ist zu lang. Füg nur das Rezept ein.'),
-      Icons.error_outline_rounded,
+      Icons.priority_high_rounded,
     );
   });
 }

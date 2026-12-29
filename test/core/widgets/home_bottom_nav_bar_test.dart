@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/app_fonts.dart';
+import 'package:yamt/core/widgets/app_bottom_frame.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
 import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
@@ -111,14 +112,19 @@ void main() {
       );
     });
 
-    testWidgets('its own box starts at the capsule top, the fade is outside', (
+    testWidgets('its own box starts at the top edge of its frame', (
       tester,
     ) async {
       await _pump(tester, width: 400, textScale: 1);
 
       final bar = tester.getRect(find.byType(HomeBottomNavBar));
       final button = tester.getRect(find.byKey(HomeBottomNavBar.actionKey));
-      expect(bar.top, button.top, reason: 'no fade or margin above the box');
+      expect(
+        bar.top,
+        tester.getRect(find.byType(AppBottomFrame)).top,
+        reason: 'no fade or margin above the box',
+      );
+      expect(button.top, bar.top + 12);
       expect(bar.bottom, 800, reason: 'the box ends at the screen bottom');
     });
 

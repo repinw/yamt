@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'acceptance_harness.dart';
 import 'bar_geometry.dart';
@@ -21,6 +22,12 @@ void main() {
       );
       final capsule = capsuleRect(tester).inflate(2);
       final button = buttonRect(tester).inflate(2);
+      // Beside its round top corners the page shows, as beside any card.
+      final frame = RRect.fromRectAndCorners(
+        frameRect(tester).deflate(1),
+        topLeft: const Radius.circular(24),
+        topRight: const Radius.circular(24),
+      );
       final top = barTop(tester).ceil();
       final width = tester.view.physicalSize.width.toInt();
       final height = tester.view.physicalSize.height.toInt();
@@ -39,7 +46,9 @@ void main() {
         for (var y = top; y < height; y += 1) {
           for (var x = 0; x < width; x += 1) {
             final point = Offset(x + .5, y + .5);
-            if (capsule.contains(point) || button.contains(point)) {
+            if (capsule.contains(point) ||
+                button.contains(point) ||
+                !frame.contains(point)) {
               continue;
             }
             if (_differs(before, after, (y * width + x) * 4)) {

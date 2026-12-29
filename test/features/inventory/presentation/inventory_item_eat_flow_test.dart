@@ -396,7 +396,12 @@ final DateTime _editorLoggedAt = DateTime.parse('2026-04-06T12:30:00Z');
 
 const _failedMessage = 'Aktion fehlgeschlagen. Bitte erneut versuchen.';
 const _notSavedMessage = 'Eintrag konnte nicht gespeichert werden.';
-const _eatenMessage = 'Ins Tagebuch eingetragen';
+
+/// The message SB4 names for a saved entry called [name].
+Finder _eatenMessage(String name) => find.text('$name eingetragen');
+
+/// Any message that something was logged.
+final Finder _anyEaten = find.textContaining(' eingetragen');
 
 InventoryItemEatRequest _gramRequest(int amount) => InventoryItemEatRequest(
   inventoryAmount: amount,
@@ -570,7 +575,7 @@ void main() {
       expect(page.committedStockReleased, isTrue);
       expect(finalized.single.itemId, item.id);
       expect(finalized.single.currentAmount, 500);
-      expect(find.text(_eatenMessage), findsOneWidget);
+      expect(_eatenMessage('Waffelhörnchen Haselnuss-Vanille'), findsOneWidget);
       expect(page.controllerAlive, isFalse);
     });
 
@@ -641,7 +646,7 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(page.commitStore.entry?.consumedAmount, 250);
       expect(page.committedStockReleased, isTrue);
-      expect(find.text(_eatenMessage), findsNothing);
+      expect(_anyEaten, findsNothing);
       expect((page.results.single as CalorieEntry?)?.consumedAmount, 250);
     });
   });
@@ -678,7 +683,7 @@ void main() {
       expect(commits.entry?.sourceInventoryItemId, staged.itemId);
       expect(commits.entry?.sourceInventoryAmountToRestore, staged.amount);
       expect(page.committedStockReleased, isTrue);
-      expect(find.text(_eatenMessage), findsOneWidget);
+      expect(_eatenMessage('Waffelhörnchen Haselnuss-Vanille'), findsOneWidget);
       expect(find.text('Rückgängig'), findsOneWidget);
     });
 
@@ -695,7 +700,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(page.commitStore.entry, isNull);
-      expect(find.text(_eatenMessage), findsNothing);
+      expect(_anyEaten, findsNothing);
       expect(page.results, [null]);
       // The controller lives until `cancel` ran.
       expect(page.controllerAlive, isFalse);
@@ -734,7 +739,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text(_notSavedMessage), findsOneWidget);
-      expect(find.text(_eatenMessage), findsNothing);
+      expect(_anyEaten, findsNothing);
       expect(page.committedStockReleased, isTrue);
       expect(page.controllerAlive, isFalse);
       expect(page.results, [null]);
@@ -887,7 +892,7 @@ void main() {
 
       expect(page.results, [true]);
       expect(page.commitStore.entry?.consumedAmount, 250);
-      expect(find.text(_eatenMessage), findsOneWidget);
+      expect(_eatenMessage('Waffelhörnchen Haselnuss-Vanille'), findsOneWidget);
       expect(page.committedStockReleased, isTrue);
     });
 
@@ -931,7 +936,7 @@ void main() {
       expect(page.results, [true]);
       expect(page.commitStore.pendingConsumption?.amount, 100);
       expect(page.commitStore.entry?.sourceInventoryAmountToRestore, 100);
-      expect(find.text(_eatenMessage), findsOneWidget);
+      expect(_eatenMessage('Skyr'), findsOneWidget);
     });
 
     testWidgets('a page that is gone while the write is open still saves '
@@ -991,7 +996,7 @@ void main() {
 
       expect(page.results, [true]);
       expect(page.commitStore.pendingConsumption?.amount, 100);
-      expect(find.text(_eatenMessage), findsOneWidget);
+      expect(_eatenMessage('Skyr'), findsOneWidget);
     });
 
     testWidgets('a page that is gone while the list loads eats nothing and '

@@ -76,10 +76,15 @@ counted line fails too.
   Fixed exceptions: `glowGradientExceptions` in
   `test/architecture/look_rules.dart` names the files that keep a gradient or
   glow on purpose (colour wheel and sliders, scanner beam, holo gold budget
-  card, steps fire, bottom bar fade, recipe hero scrim, and the shadow under
+  card, steps fire, the fade above a bar, the shadow of the menu's frame and
+  the snack bar, recipe hero scrim, and the shadow under
   the floating diary tile menu in
   `lib/features/diary/presentation/widgets/diary_dashboard/diary_dashboard_menu_shadow.dart`),
   each with its reason. Only `look-glow-gradient` skips them. Add a file there only with the user's yes.
+- Wrap a bar or button that is fixed at the bottom of a page in
+  `AppSnackBarFloor`, so a snack bar stands above it. A bottom sheet needs
+  none. *Enforced by: `test/architecture/snack_bar_floor_test.dart` for every
+  `bottomNavigationBar`.*
 - NEVER add a `TextOverflow.ellipsis`. Names show in full and wrap; a number
   with its unit or a date stays whole (user, 2026-12-17, "A: ganz zeigen").
   The counts in the baseline only go down. A count goes up only with the

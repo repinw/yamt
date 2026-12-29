@@ -233,7 +233,7 @@ void main() {
     ]);
     expect(find.byKey(openPageButtonKey), findsOneWidget, reason: 'closed');
     expect(
-      find.byIcon(Icons.error_outline_rounded),
+      find.byIcon(Icons.priority_high_rounded),
       findsNothing,
       reason: 'no error message',
     );

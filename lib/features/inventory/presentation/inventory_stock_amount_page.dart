@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_open_eat_stock.dart';
 import 'package:yamt/features/inventory/domain/inventory_stock_count.dart';
@@ -171,36 +172,38 @@ class _InventoryStockAmountPageState extends State<InventoryStockAmountPage> {
                 ],
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(AppSpacing.xl),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (counted == null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.xs),
-                      child: Text(
-                        l10n.stockAmountEnterValue,
-                        textAlign: TextAlign.center,
-                        style: Theme.of(context).textTheme.bodyMedium
-                            ?.copyWith(color: colors.muted),
+            AppSnackBarFloor(
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (counted == null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: AppSpacing.xs),
+                        child: Text(
+                          l10n.stockAmountEnterValue,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.bodyMedium
+                              ?.copyWith(color: colors.muted),
+                        ),
                       ),
-                    ),
-                  FilledButton(
-                    key: InventoryStockAmountPage.applyKey,
-                    onPressed: counted == null
-                        ? null
-                        : () => Navigator.of(context).pop(counted),
-                    style: FilledButton.styleFrom(
-                      backgroundColor: colors.accent,
-                      foregroundColor: colors.onAccent,
-                      minimumSize: const Size.fromHeight(
-                        AppGraphit.buttonHeight,
+                    FilledButton(
+                      key: InventoryStockAmountPage.applyKey,
+                      onPressed: counted == null
+                          ? null
+                          : () => Navigator.of(context).pop(counted),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: colors.accent,
+                        foregroundColor: colors.onAccent,
+                        minimumSize: const Size.fromHeight(
+                          AppGraphit.buttonHeight,
+                        ),
                       ),
+                      child: Text(l10n.eatPageStockApply),
                     ),
-                    child: Text(l10n.eatPageStockApply),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ],

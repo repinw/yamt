@@ -2086,12 +2086,6 @@ abstract class AppLocalizations {
   /// **'Amount'**
   String get eatPageCombineAmount;
 
-  /// No description provided for @eatPageCombineSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Meal logged.'**
-  String get eatPageCombineSaved;
-
   /// No description provided for @eatPageCombineFailed.
   ///
   /// In en, this message translates to:
@@ -2397,12 +2391,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The product could not be added to the inventory.'**
   String get inventoryManualAddSaveFailed;
-
-  /// No description provided for @inventoryManualAddEatSucceeded.
-  ///
-  /// In en, this message translates to:
-  /// **'Added to diary'**
-  String get inventoryManualAddEatSucceeded;
 
   /// No description provided for @inventoryManualAddPackageSizeLabel.
   ///
@@ -4806,12 +4794,6 @@ abstract class AppLocalizations {
   /// **'Returned to inventory'**
   String get caloriesEntryReturnedToInventoryMessage;
 
-  /// No description provided for @caloriesEatAgainDoneMessage.
-  ///
-  /// In en, this message translates to:
-  /// **'Logged again'**
-  String get caloriesEatAgainDoneMessage;
-
   /// No description provided for @caloriesEatAgainMissedStockMessage.
   ///
   /// In en, this message translates to:
@@ -5184,12 +5166,6 @@ abstract class AppLocalizations {
   /// **'Estimate with AI instead'**
   String get diaryQuickEntryAiAction;
 
-  /// No description provided for @diaryQuickEntrySaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Added to diary'**
-  String get diaryQuickEntrySaved;
-
   /// No description provided for @diaryPlanSavedFor.
   ///
   /// In en, this message translates to:
@@ -5333,12 +5309,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Eaten as planned'**
   String get diaryPlanAcceptAction;
-
-  /// No description provided for @diaryPlanAccepted.
-  ///
-  /// In en, this message translates to:
-  /// **'Eaten as planned'**
-  String get diaryPlanAccepted;
 
   /// No description provided for @diaryPlanAcceptedWithoutStock.
   ///
@@ -6981,12 +6951,6 @@ abstract class AppLocalizations {
   /// **'Protein bar'**
   String get settingsCustomPreviewBar;
 
-  /// No description provided for @settingsCustomPreviewLogged.
-  ///
-  /// In en, this message translates to:
-  /// **'Curry logged'**
-  String get settingsCustomPreviewLogged;
-
   /// No description provided for @settingsCustomPreviewScan.
   ///
   /// In en, this message translates to:
@@ -8090,6 +8054,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Google sign-in did not return a valid token.'**
   String get authErrorGoogleIdTokenMissing;
+
+  /// First line of the snack bar after a food or meal was logged in the diary.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} logged'**
+  String loggedEntryMessage(String name);
+
+  /// Second line of that snack bar; {amount} is the logged amount with its unit, such as 120 g.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} · just now'**
+  String loggedEntryDetail(String amount);
 
   /// No description provided for @commonUndoAction.
   ///

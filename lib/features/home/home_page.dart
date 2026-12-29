@@ -8,6 +8,8 @@ import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/router/app_route_observer.dart';
 import 'package:yamt/core/utils/exclusive_runner.dart';
+import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/core/widgets/content_visibility.dart';
 import 'package:yamt/core/widgets/home_action_entry.dart';
 import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
@@ -108,10 +110,14 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
     }
   }
 
-  void _open(HomeSlidePanel panel) => setState(() {
-    _panel = panel;
-    _isMenuOpen = true;
-  });
+  void _open(HomeSlidePanel panel) {
+    // The panel fills the screen down to its lowest entry (core SB2).
+    ScaffoldMessenger.of(context).hideAppSnackBar();
+    setState(() {
+      _panel = panel;
+      _isMenuOpen = true;
+    });
+  }
 
   void _closeMenu() => setState(() => _isMenuOpen = false);
 
@@ -213,15 +219,19 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
   }
 
   Widget _bottomNav(AppLocalizations l10n, HomeTabType currentTab) =>
-      HomeBottomNavBar(
-        entries: homeNavEntries(
-          l10n,
-          currentTab: currentTab,
-          onTabTapped: _onTabTapped,
-        ),
-        action: HomeNavAction(
-          label: _actionLabel(l10n, currentTab),
-          onPressed: _onActionPressed,
+      AppSnackBarFloor(
+        isMenu: true,
+        enabled: _mealPage == null && !_isMenuOpen,
+        child: HomeBottomNavBar(
+          entries: homeNavEntries(
+            l10n,
+            currentTab: currentTab,
+            onTabTapped: _onTabTapped,
+          ),
+          action: HomeNavAction(
+            label: _actionLabel(l10n, currentTab),
+            onPressed: _onActionPressed,
+          ),
         ),
       );
 
@@ -235,9 +245,8 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
         closeMenu: _closeMenu,
         child: Stack(
           children: [
-            // The tab pages see the bar and its fade strip as bottom padding,
-            // so their SafeArea, lists and homeShellPageBottomPadding clear
-            // both.
+            // The tab pages see the bar and a gap above it as bottom padding,
+            // so their SafeArea and lists clear both.
             Builder(
               builder: (context) {
                 final media = MediaQuery.of(context);
@@ -264,20 +273,14 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
                 offstage: _mealPage != null,
                 child: SizeReporter(
                   onChanged: _onBarSize,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      // While the diary's tiles are edited, their bar takes
-                      // the place of the home bar.
-                      if (currentTab == HomeTabType.diary)
-                        DiaryDashboardBarSlot(
+                  // While the diary's tiles are edited, their bar takes the
+                  // place of the home bar.
+                  child: currentTab == HomeTabType.diary
+                      ? DiaryDashboardBarSlot(
                           bottomMargin: AppGraphit.navBarBottomMargin,
                           child: _bottomNav(l10n, currentTab),
                         )
-                      else
-                        _bottomNav(l10n, currentTab),
-                    ],
-                  ),
+                      : _bottomNav(l10n, currentTab),
                 ),
               ),
             ),

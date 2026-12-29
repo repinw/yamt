@@ -337,7 +337,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(actions.consumedMeal, filled);
-    expect(find.text('Added to diary'), findsOneWidget);
+    expect(find.text('Rice bowl logged'), findsOneWidget);
   });
 
   testWidgets('the detail page logs the newer Vorrat meal from the start', (
@@ -411,7 +411,7 @@ void main() {
       onResult: (_) {},
     );
 
-    expect(find.text('Added to diary'), findsOneWidget);
+    expect(find.text('Rice bowl logged'), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();

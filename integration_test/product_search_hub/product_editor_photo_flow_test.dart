@@ -9,7 +9,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/widgets/app_snack_bar_view.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/'
     'inventory_receipt_manual_product_models.dart'
@@ -258,7 +258,7 @@ String _text(WidgetTester tester, ManualProductFormField field) {
 }
 
 String _snackBarMessage(WidgetTester tester) {
-  return tester.widget<AppSnackBarView>(find.byType(AppSnackBarView)).message;
+  return tester.widget<AppSnackBarCard>(find.byType(AppSnackBarCard)).message;
 }
 
 /// Pumps until [finder] finds a widget ([present]) or none, for at most
@@ -367,7 +367,7 @@ void main() {
     // The AI gives up on the front without a word; the name stays empty.
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.byType(AppSnackBarView), findsNothing);
+    expect(find.byType(AppSnackBarCard), findsNothing);
     expect(_text(tester, ManualProductFormField.name), isEmpty);
 
     await _typeProduct(tester);
@@ -383,7 +383,7 @@ void main() {
 
     // The upload is no AI read: it fails offline and says that the photo
     // waits on the device (#849).
-    await _pumpUntil(tester, find.byType(AppSnackBarView), present: true);
+    await _pumpUntil(tester, find.byType(AppSnackBarCard), present: true);
     expect(_snackBarMessage(tester), 'Photos will be uploaded later.');
   });
 
@@ -401,7 +401,7 @@ void main() {
     await tester.tap(find.byKey(ManualProductPhotoSection.frontKey));
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.byType(AppSnackBarView), findsNothing);
+    expect(find.byType(AppSnackBarCard), findsNothing);
 
     await _typeProduct(tester);
     await tester.ensureVisible(find.byKey(ManualProductDetailsForm.saveKey));

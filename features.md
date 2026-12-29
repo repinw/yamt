@@ -39,7 +39,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   shows a snackbar "yamt <version> is available" once per version. "Update"
   opens Google Play on Android and TestFlight on iOS.
 - What's new: after an update, the app shows once per version a notice "New
-  in <version>: <first new point>" at the top, once the app is on its home
+  in <version>: <first new point>" as a snack bar, once the app is on its home
   pages. "See all" opens a sheet with what is new, improved, and fixed, in
   the device language. A fresh install shows nothing; a device counts as
   updated when an account finished the onboarding on it.
@@ -53,6 +53,10 @@ and feature description docs. This is product-facing; architecture rules stay in
   with a connection shows nothing. The app reads the connections of the
   device (`connectivity_plus`), not whether a server answers: Wi-Fi without
   internet counts as online.
+- Snack bars stand at the bottom: on the frame of the menu, as one surface
+  with it, or floating above the page's fixed button, an open sheet, or the
+  keyboard. A logged food shows its picture, "<name> logged", its amount, and
+  "Undo". A swipe down or four seconds close them.
 - Responsive page layouts for mobile and wider screens.
 - English and German localization.
 
@@ -2468,7 +2472,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   picked accent (cancel keeps the design). The Darstellung section then
   shows "Farben bearbeiten" (with "Aufgebaut auf Hell/Dunkel") instead of
   the accent row. The editor shows a small diary day in the own colors
-  (the app's snack bar on top, the budget card, a lunch with a plan, the scan
+  (the app's snack bar, the budget card, a lunch with a plan, the scan
   button), a row of swatches (Eiweiß, Kohlenh., Fett, Plan, Akzent, Signal,
   Hintergrund, Karten, Text, Nebentext, Linien), and the switch "Makros
   immer bunt" under it. Nothing scrolls: the preview shrinks when room is
@@ -2483,8 +2487,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   The undo arrow takes back the last saved color or reset, step by step,
   while the editor is open.
   Signal is the error color (errors, deleting, the over part of budget
-  lines); snack bars take the card tinted with the accent, text in the
-  text color.
+  lines); snack bars stand on the picture tile color, text in the text color,
+  their button and ring in the accent.
   "Makros immer bunt" shows every macro of the budget card in its color
   instead of only the lowest one; it is one choice for every design, off by
   default, and the reset leaves it alone. The reset icon ("Farben

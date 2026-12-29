@@ -8,6 +8,7 @@ import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/presentation/calorie_entry_editor_flow.dart';
+import 'package:yamt/features/calories/presentation/widgets/logged_entry_snack_bar.dart';
 import 'package:yamt/features/inventory/domain/inventory_eat_outcome.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_policy.dart';
@@ -277,10 +278,9 @@ class InventoryItemEatFlow {
     InventoryEatFailure.cannotPlan => l10n.inventoryItemCannotPlan,
   };
 
-  static void _showError(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-        .showAppSnackBar(message, tone: AppSnackBarTone.error);
-  }
+  static void _showError(BuildContext context, String message) =>
+      ScaffoldMessenger.of(context)
+          .showAppSnackBar(message, tone: AppSnackBarTone.error);
 
   static void _showEaten(
     BuildContext context,
@@ -288,8 +288,8 @@ class InventoryItemEatFlow {
     InventoryItem item,
     InventoryEatLogged logged,
   ) {
-    ScaffoldMessenger.of(context).showAppSnackBar(
-      AppLocalizations.of(context)!.inventoryManualAddEatSucceeded,
+    ScaffoldMessenger.of(context).showLoggedEntry(
+      logged.entry,
       onUndo: () => undoEat(container: container, entry: logged.entry),
     );
     unawaited(
