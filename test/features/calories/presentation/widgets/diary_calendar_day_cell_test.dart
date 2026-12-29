@@ -19,14 +19,14 @@ Future<void> _pump(
                   day: _day,
                   isSelected: isSelected,
                   isToday: isToday,
-                  plan: null,
+                  hasPlan: false,
                   onTap: () {},
                 )
               : DiaryCalendarDayCell(
                   day: _day,
                   isSelected: isSelected,
                   isToday: isToday,
-                  plan: null,
+                  hasPlan: false,
                   onTap: () {},
                   ringsToday: ringsToday,
                 ),

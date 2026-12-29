@@ -109,3 +109,71 @@ class HoloFoilPainter extends CustomPainter {
       sparkle != oldDelegate.sparkle ||
       isDark != oldDelegate.isDark;
 }
+
+/// Paints a disc of the same gold, for a day that hit its budget: gold all
+/// over with one narrow shine and fine glitter near its edge. It stands
+/// still.
+class HoloFoilDiscPainter extends CustomPainter {
+  /// Creates the painter.
+  const new({required this.seed, required this.isDark});
+
+  /// Varies the place of shine and glitter, so discs side by side differ.
+  final int seed;
+
+  /// Whether the page is dark, which takes the bright gold.
+  final bool isDark;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final disc = Offset.zero & size;
+    final radius = size.shortestSide / 2;
+    final random = math.Random(seed);
+    final [gold, shine, deepGold] = isDark
+        ? HoloFoilColors.sheen
+        : HoloFoilColors.sheenOnLight;
+    final at =
+        AppHoloFoil.discShineStart +
+        random.nextDouble() * AppHoloFoil.discShineSpread;
+    canvas.drawCircle(
+      disc.center,
+      radius,
+      Paint()
+        ..shader = LinearGradient(
+          begin: const Alignment(-1, -AppHoloFoil.discShineSlant),
+          end: const Alignment(1, AppHoloFoil.discShineSlant),
+          colors: [deepGold, gold, shine, gold, deepGold],
+          stops: [
+            0,
+            at - AppHoloFoil.discShine,
+            at,
+            at + AppHoloFoil.discShine,
+            1,
+          ],
+        ).createShader(disc),
+    );
+    for (var i = 0; i < AppHoloFoil.discGlitterCount; i += 1) {
+      canvas.drawCircle(
+        disc.center +
+            Offset.fromDirection(
+              random.nextDouble() * 2 * math.pi,
+              radius *
+                  (AppHoloFoil.discGlitterStart +
+                      random.nextDouble() * AppHoloFoil.discGlitterSpread),
+            ),
+        radius * AppHoloFoil.discGlitterRadius * _glitterShare(random),
+        Paint()
+          ..color = HoloFoilColors.discGlitter.withValues(
+            alpha: _glitterShare(random),
+          ),
+      );
+    }
+  }
+
+  double _glitterShare(math.Random random) =>
+      AppHoloFoil.discGlitterLeast +
+      random.nextDouble() * (1 - AppHoloFoil.discGlitterLeast);
+
+  @override
+  bool shouldRepaint(HoloFoilDiscPainter oldDelegate) =>
+      seed != oldDelegate.seed || isDark != oldDelegate.isDark;
+}

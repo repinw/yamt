@@ -16400,6 +16400,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'We could not save the switch.'**
   String get feedbackShakeSaveFailed;
+
+  /// Large line of the diary calendar: how many of the month's counted days are on target. {hits} is set large and must stand before {count}.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{hits} of 1 day} other{{hits} of {count} days}}'**
+  String diaryCalendarHitDays(String hits, int count);
+
+  /// Beside a gold disc in the diary calendar: the day's kcal hit its budget. Also read by the screen reader on such a day.
+  ///
+  /// In en, this message translates to:
+  /// **'on target'**
+  String get diaryCalendarOnTarget;
+
+  /// Large line of the diary calendar for a month in which no day counts yet.
+  ///
+  /// In en, this message translates to:
+  /// **'No day counted yet'**
+  String get diaryCalendarNoCountedDays;
+
+  /// In place of the large line of the diary calendar when the month cannot load.
+  ///
+  /// In en, this message translates to:
+  /// **'We could not load the days.'**
+  String get diaryCalendarLoadFailed;
+
+  /// Below the diary calendar: the last day of the running 7-day section. {date} is a short date with weekday.
+  ///
+  /// In en, this message translates to:
+  /// **'Run until {date}'**
+  String diaryCalendarSectionEnd(String date);
+
+  /// Legend of the dashed ring in the diary calendar: the day has plans. Also read by the screen reader.
+  ///
+  /// In en, this message translates to:
+  /// **'planned'**
+  String get diaryCalendarPlanned;
+
+  /// Legend of the red dashed ring in the diary calendar: a plan of a past day that was never eaten.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan open'**
+  String get diaryCalendarPlanMissed;
 }
 
 class _AppLocalizationsDelegate

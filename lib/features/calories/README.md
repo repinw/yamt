@@ -64,7 +64,10 @@ changes.
   order. The Vorrat eat flow uses it.
 - The plan days grid: `diaryPlanDaysProvider`
   (`application/diary_plan_days_provider.dart`) gives the days that hold open
-  plans, for the calendar dots and the plan days grid.
+  plans, for the rings of the diary's calendar and the plan days grid.
+- `hitsDayTarget` (`domain/day_target_hit.dart`): the one limit (5 %) for a
+  day whose kcal hit its budget. The diary's gold budget card and its
+  calendar both ask it.
 - `calorieEntryDayChange`: a write outside Calories, such as a delete with
   its stock, reports the entry's day. Calories then refreshes the diary
   overview and marks the weekly check-ins from that day as stale.
@@ -123,9 +126,10 @@ changes.
   shows exactly 14 days (today and the next 13) in two rows of seven, and
   `title` replaces the month header; the inventory sheet sets both. Without
   `plain` the grid keeps its Monday start.
-  `DiaryCalendarDayCell`, `DiaryCalendarWeekdayRow` and `DiaryCalendarDayPlan`
-  (`presentation/widgets/diary_calendar_day_cell.dart`) are its day cell,
-  weekday row and plan dot, which the diary's calendar overview uses too.
+  `DiaryCalendarDayCell` and `DiaryCalendarWeekdayRow`
+  (`presentation/widgets/diary_calendar_day_cell.dart`) are its day cell with
+  the plan dot and its weekday row. The diary's calendar overview uses the
+  weekday row too.
   The weekday row starts on Monday; with `startsOnReference` it starts on the
   weekday of its reference day (the `plain` grid sets it).
   The cell option `ringsToday` draws today as a ring instead of a tinted fill.

@@ -31,7 +31,7 @@ import 'package:yamt/features/calories/presentation/widgets/calorie_debug_keys.d
 import 'package:yamt/features/diary/presentation/diary_calendar_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_weekly_checkin_preview_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
-    'diary_calendar_overview_sheet/diary_calendar_overview_sheet.dart';
+    'diary_calendar_overview_sheet/diary_calendar_overview_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_day_navigator.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_home_shell_top_chrome.dart';

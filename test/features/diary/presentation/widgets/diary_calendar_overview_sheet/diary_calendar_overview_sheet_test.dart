@@ -3,13 +3,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
-import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/features/calories/application/diary_plan_days_provider.dart';
-import 'package:yamt/features/calories/presentation/widgets/diary_calendar_day_cell.dart';
 import 'package:yamt/features/diary/domain/diary_calendar_bounds.dart';
+import 'package:yamt/features/diary/presentation/widgets/'
+    'diary_calendar_overview_sheet/diary_calendar_overview_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_calendar_overview_sheet/diary_calendar_overview_sheet.dart';
 import 'package:yamt/l10n/app_localizations.dart';
+
+import '../../../acceptance/acceptance_harness.dart';
 
 void main() {
   setUpAll(() async {
@@ -25,17 +26,14 @@ void main() {
   Future<({Future<DateTime?> selection})> openSheet(
     WidgetTester tester, {
     DateTime? selectedDay,
-    Set<DateTime> planDays = const {},
   }) async {
     late Future<DateTime?> result;
     await tester.pumpWidget(
       ProviderScope(
-        overrides: [
-          diaryPlanDaysProvider(
-            bounds.earliestDay,
-            bounds.latestDay,
-          ).overrideWith((ref) async => planDays),
-        ],
+        overrides: DiaryAcceptanceHarness(
+          now: morningOf(today),
+          goalStart: DateTime(2026, 3, 10),
+        ).overrides(),
         child: MaterialApp(
           locale: const Locale('de'),
           localizationsDelegates: appLocalizationsDelegates,
@@ -120,30 +118,5 @@ void main() {
     await tester.tap(find.byKey(DiaryCalendarOverviewKeys.today));
     await tester.pumpAndSettle();
     expect(await result, today);
-  });
-
-  testWidgets('dots mark open plans in the plan color, overdue in error', (
-    tester,
-  ) async {
-    final overdue = DateTime(2026, 4, 20);
-    final upcoming = DateTime(2026, 4, 29);
-    await openSheet(tester, planDays: {overdue, upcoming});
-
-    Color? dotColor(DateTime day) {
-      final dot = find.descendant(
-        of: find.byKey(DiaryCalendarDayCell.dotKey(day)),
-        matching: find.byType(DecoratedBox),
-      );
-      if (dot.evaluate().isEmpty) {
-        return null;
-      }
-      return (tester.widget<DecoratedBox>(dot).decoration as BoxDecoration)
-          .color;
-    }
-
-    final context = tester.element(find.text('15'));
-    expect(dotColor(overdue), Theme.of(context).colorScheme.error);
-    expect(dotColor(upcoming), FoodLabelColors.of(context).plan);
-    expect(dotColor(DateTime(2026, 4, 15)), isNull);
   });
 }

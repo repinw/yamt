@@ -142,7 +142,7 @@ class _DayCell extends StatelessWidget {
       day: day,
       isSelected: isSelected,
       isToday: isSameCalendarDay(day, today),
-      plan: hasPlans ? DiaryCalendarDayPlan.open : null,
+      hasPlan: hasPlans,
       ringsToday: plain,
       onTap: day.isBefore(today) ? null : () => onToggle(day),
     );

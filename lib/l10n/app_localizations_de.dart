@@ -10554,4 +10554,35 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get feedbackShakeSaveFailed =>
       'Wir konnten den Schalter nicht speichern.';
+
+  @override
+  String diaryCalendarHitDays(String hits, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$hits von $count Tagen',
+      one: '$hits von 1 Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diaryCalendarOnTarget => 'im Ziel';
+
+  @override
+  String get diaryCalendarNoCountedDays => 'Noch kein Tag gezählt';
+
+  @override
+  String get diaryCalendarLoadFailed => 'Wir konnten die Tage nicht laden.';
+
+  @override
+  String diaryCalendarSectionEnd(String date) {
+    return 'Abschnitt bis $date';
+  }
+
+  @override
+  String get diaryCalendarPlanned => 'geplant';
+
+  @override
+  String get diaryCalendarPlanMissed => 'Plan offen';
 }

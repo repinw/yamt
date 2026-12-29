@@ -54,6 +54,11 @@ extension GraphitTextStyles on BuildContext {
   TextStyle? graphitNameOn(TextStyle? base) =>
       base?.copyWith(fontWeight: FontWeight.w600);
 
+  /// [base] as a label: the weight between text and names (w500). Keeps the
+  /// size and color of [base].
+  TextStyle? graphitLabelOn(TextStyle? base) =>
+      base?.copyWith(fontWeight: FontWeight.w500);
+
   /// Display style for names and numbers, built on [base].
   TextStyle? graphitDisplayStyle(TextStyle? base, {Color? color}) {
     final colors = FoodLabelColors.of(this);
