@@ -2509,7 +2509,21 @@ and feature description docs. This is product-facing; architecture rules stay in
 - "Quellen" row directly above "Über die App": a page that names where our
   product data, product photos and the values of plain foods come from, with
   their credits and licences and links that open in the browser.
+- "Schütteln für Feedback": a switch per phone, on at first.
 - About/app version tile.
+
+## Feedback
+
+- "Feedback senden" in the side menu, or shaking the phone, which asks first.
+  Shaking does nothing in the cooking mode, before sign-in is done, and in the
+  background.
+- A sheet with a text and up to three pictures: the page behind it, or pictures
+  from the gallery. Nothing is attached at first.
+- Pictures can be marked and blacked out; the black is part of the sent
+  picture, the original stays on the phone.
+- The sheet names what goes along: version, platform, page and language.
+- "Verlauf": the own ones with "Gesendet", "Gelesen" or "Behoben in X"
+  and our answer. A point at the menu entry shows a new answer or a fix.
 
 ## Recipes Support
 

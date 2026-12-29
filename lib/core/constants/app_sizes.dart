@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 /// Shared fixed dimensions used by widgets.
 abstract final class AppSizes {
   /// Default icon size.
@@ -265,4 +267,13 @@ abstract final class AppSizes {
   /// Largest text scale of a worded app bar action; the app bar title stops
   /// growing there too.
   static const double appBarActionMaxTextScale = 1.34;
+
+  /// Size of the preview of a picture attached to feedback.
+  static const Size feedbackPicture = Size(76, 112);
+
+  /// Edge of the round x on that preview; its tap target is larger.
+  static const double feedbackPictureRemove = 24;
+
+  /// Edge of the point that shows news.
+  static const double newsPoint = 8;
 }

@@ -9775,5 +9775,203 @@
   "settingsItemIconRequestsSubtitle": "The item's name goes to our server and an AI service for this",
   "@settingsItemIconRequestsSubtitle": {
     "description": "Subtitle of the settings switch row about icons for items without a picture; says that the item's name is sent to the app's own server and to an AI service to get the icon."
+  },
+  "feedbackSendAction": "Send feedback",
+  "@feedbackSendAction": {
+    "description": "Menu entry and button that open the feedback sheet."
+  },
+  "feedbackShakeTitle": "Something stuck?",
+  "@feedbackShakeTitle": {
+    "description": "Title of the question after the phone was shaken."
+  },
+  "feedbackShakeMessage": "You shook the phone. Do you want to write to us?",
+  "@feedbackShakeMessage": {
+    "description": "Text of the question after the phone was shaken."
+  },
+  "feedbackShakeDecline": "No",
+  "@feedbackShakeDecline": {
+    "description": "Button that closes the question after shaking."
+  },
+  "feedbackTextLabel": "What happened, or what would you like?",
+  "@feedbackTextLabel": {
+    "description": "Label of the text field in the feedback sheet."
+  },
+  "feedbackAttachHint": "Attach a picture if you like",
+  "@feedbackAttachHint": {
+    "description": "Line above the picture buttons in the feedback sheet."
+  },
+  "feedbackAttachPage": "This page",
+  "@feedbackAttachPage": {
+    "description": "Button that attaches a screenshot of the page behind the sheet."
+  },
+  "feedbackAttachGallery": "From gallery",
+  "@feedbackAttachGallery": {
+    "description": "Button that attaches a picture from the gallery."
+  },
+  "feedbackMarkHint": "Tap a picture to mark something or black it out.",
+  "@feedbackMarkHint": {
+    "description": "Hint below the attached pictures."
+  },
+  "feedbackPictureOpen": "Edit picture {number}",
+  "@feedbackPictureOpen": {
+    "description": "Screen reader label of an attached picture.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackPictureRemove": "Remove picture {number}",
+  "@feedbackPictureRemove": {
+    "description": "Label of the x on an attached picture.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "feedbackContext": "Sent along: version {version} · {platform} · {page} · {language}",
+  "@feedbackContext": {
+    "description": "What is sent with the feedback, on a page with a name.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      },
+      "platform": {
+        "type": "String"
+      },
+      "page": {
+        "type": "String"
+      },
+      "language": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackLanguage": "English",
+  "@feedbackLanguage": {
+    "description": "Name of the app language in the line about what is sent along."
+  },
+  "feedbackPrivacyNote": "We can read text and pictures. Your diary stays encrypted and is not sent.",
+  "@feedbackPrivacyNote": {
+    "description": "Privacy note in the feedback sheet."
+  },
+  "feedbackSubmit": "Send",
+  "@feedbackSubmit": {
+    "description": "Button that sends the feedback."
+  },
+  "feedbackSendFailed": "We could not send your feedback. Check the connection and try again.",
+  "@feedbackSendFailed": {
+    "description": "Error in the feedback sheet."
+  },
+  "feedbackPictureFailed": "We could not attach the picture.",
+  "@feedbackPictureFailed": {
+    "description": "Error in the feedback sheet when a picture cannot be read."
+  },
+  "feedbackThanksTitle": "Thank you!",
+  "@feedbackThanksTitle": {
+    "description": "Title after the feedback was sent."
+  },
+  "feedbackThanksMessage": "We read every message. You find our answer in “History”.",
+  "@feedbackThanksMessage": {
+    "description": "Text after the feedback was sent."
+  },
+  "feedbackDone": "Done",
+  "@feedbackDone": {
+    "description": "Button that closes the thanks, and the one that ends marking a picture."
+  },
+  "feedbackShowReports": "Show history",
+  "@feedbackShowReports": {
+    "description": "Button after sending that opens the list of own messages."
+  },
+  "feedbackReportsTitle": "History",
+  "@feedbackReportsTitle": {
+    "description": "Title of the list of own messages and the link to it."
+  },
+  "feedbackReportsEmpty": "You have not written to us yet.",
+  "@feedbackReportsEmpty": {
+    "description": "Shown when the list of own messages is empty."
+  },
+  "feedbackReportsLoadFailed": "We could not load your messages.",
+  "@feedbackReportsLoadFailed": {
+    "description": "Error on the list of own messages."
+  },
+  "feedbackNews": "New answer",
+  "@feedbackNews": {
+    "description": "Screen reader label of the point that shows news about own messages."
+  },
+  "feedbackStatusSent": "Sent",
+  "@feedbackStatusSent": {
+    "description": "State of a message we have not opened."
+  },
+  "feedbackStatusRead": "Read",
+  "@feedbackStatusRead": {
+    "description": "State of a message we have opened."
+  },
+  "feedbackStatusFixed": "Fixed in {version}",
+  "@feedbackStatusFixed": {
+    "description": "State of a message we have fixed.",
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackAnswer": "Us: {answer}",
+  "@feedbackAnswer": {
+    "description": "Our answer below a message.",
+    "placeholders": {
+      "answer": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackDiscardTitle": "Discard feedback?",
+  "@feedbackDiscardTitle": {
+    "description": "Question when the sheet closes with unsent content."
+  },
+  "feedbackDiscardConsequence": "Your text and pictures will be lost.",
+  "@feedbackDiscardConsequence": {
+    "description": "Consequence in that question."
+  },
+  "feedbackMarkTool": "Mark",
+  "@feedbackMarkTool": {
+    "description": "Tool that draws a line on a picture."
+  },
+  "feedbackRedactTool": "Black out",
+  "@feedbackRedactTool": {
+    "description": "Tool that covers an area of a picture with a black bar."
+  },
+  "feedbackMarkTitle": "Edit picture",
+  "@feedbackMarkTitle": {
+    "description": "Title of the page where a picture is marked."
+  },
+  "settingsShakeFeedbackTitle": "Shake for feedback",
+  "@settingsShakeFeedbackTitle": {
+    "description": "Settings switch row."
+  },
+  "settingsShakeFeedbackSubtitle": "Shake the phone to write to us",
+  "@settingsShakeFeedbackSubtitle": {
+    "description": "Subtitle of that row."
+  },
+  "feedbackRetryAction": "Try again",
+  "@feedbackRetryAction": {
+    "description": "Button that tries again on the feedback pages."
+  },
+  "feedbackThisPage": "this page",
+  "@feedbackThisPage": {
+    "description": "Stands for a page without a name in the line about what is sent along."
+  },
+  "feedbackPlatformAndroid": "Android",
+  "@feedbackPlatformAndroid": {
+    "description": "Name of the system in the line about what is sent along."
+  },
+  "feedbackPlatformIos": "iOS",
+  "@feedbackPlatformIos": {
+    "description": "Name of the system in the line about what is sent along."
+  },
+  "feedbackShakeSaveFailed": "We could not save the switch.",
+  "@feedbackShakeSaveFailed": {
+    "description": "Error when the switch for shaking could not be saved."
   }
 }

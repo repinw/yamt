@@ -44,6 +44,7 @@ class AppSheet extends StatelessWidget {
     this.footer,
     this.error,
     this.closeButtonKey = closeKey,
+    this.canClose = true,
     super.key,
   });
 
@@ -82,6 +83,9 @@ class AppSheet extends StatelessWidget {
   /// The key of the X; [closeKey] unless the sheet names its own.
   final Key closeButtonKey;
 
+  /// Whether the X works; it is grey while the sheet has to stay open.
+  final bool canClose;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -119,6 +123,7 @@ class AppSheet extends StatelessWidget {
                 subtitle: subtitle,
                 leading: leading,
                 closeButtonKey: closeButtonKey,
+                canClose: canClose,
               ),
               if (compact)
                 Padding(padding: _contentPadding, child: child)
@@ -202,6 +207,7 @@ class _Header extends StatelessWidget {
   const new({
     required this.title,
     required this.closeButtonKey,
+    required this.canClose,
     this.subtitle,
     this.leading,
   });
@@ -210,6 +216,7 @@ class _Header extends StatelessWidget {
   final String? subtitle;
   final Widget? leading;
   final Key closeButtonKey;
+  final bool canClose;
 
   @override
   Widget build(BuildContext context) {
@@ -251,7 +258,7 @@ class _Header extends StatelessWidget {
               Icons.close_rounded,
               semanticLabel: MaterialLocalizations.of(context).closeButtonLabel,
             ),
-            onPressed: () => Navigator.of(context).maybePop(),
+            onPressed: canClose ? () => Navigator.of(context).maybePop() : null,
           ),
         ],
       ),

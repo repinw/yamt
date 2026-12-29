@@ -141,6 +141,9 @@ class _FakeUploadTask extends Fake implements UploadTask {
   final Future<TaskSnapshot> _result;
 
   @override
+  Future<bool> cancel() async => true;
+
+  @override
   Future<R> then<R>(
     FutureOr<R> Function(TaskSnapshot value) onValue, {
     Function? onError,

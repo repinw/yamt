@@ -6,8 +6,6 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_routes.dart';
-import 'package:yamt/core/constants/app_sizes.dart';
-import 'package:yamt/core/provider/app_version_provider.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
@@ -19,6 +17,7 @@ import 'package:yamt/features/calories/presentation/widgets/'
 import 'package:yamt/features/health/application/health_connection_controller.dart';
 import 'package:yamt/features/health/domain/health_connection_models.dart';
 import 'package:yamt/features/settings/presentation/pages/settings_page_keys.dart';
+import 'package:yamt/features/settings/presentation/widgets/settings_about_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_appearance_section.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_health_connect_tile/settings_health_connect_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_home_widget_tile/settings_home_widget_tile.dart';
@@ -27,6 +26,7 @@ import 'package:yamt/features/settings/presentation/widgets/settings_macro_goals
 import 'package:yamt/features/settings/presentation/widgets/settings_plan_shortage_reminder_tile/settings_plan_shortage_reminder_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_profile_card/settings_profile_card.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_rest_to_stock_question_tile.dart';
+import 'package:yamt/features/settings/presentation/widgets/settings_shake_feedback_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_steps_tile.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_tiles/settings_tiles.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_week_balance_tile.dart';
@@ -106,6 +106,7 @@ class SettingsPage extends ConsumerWidget {
                               ),
                             ),
                             const SettingsHomeWidgetTile(),
+                            const SettingsShakeFeedbackTile(),
                             SettingsTile(
                               key: SettingsPageKeys.sourcesTile,
                               icon: Icons.menu_book_rounded,
@@ -115,7 +116,7 @@ class SettingsPage extends ConsumerWidget {
                                 context.push(AppRoutes.homeSettingsSources),
                               ),
                             ),
-                            const _AboutTile(),
+                            const SettingsAboutTile(),
                           ],
                         ),
                       ],
@@ -237,40 +238,6 @@ class _MacroGoalsTile extends ConsumerWidget {
       title: l10n.settingsMacroGoalsTitle,
       subtitle: l10n.settingsMacroGoalsSubtitle,
       onTap: () => unawaited(showSettingsMacroGoalsSheet(context)),
-    );
-  }
-}
-
-class _AboutTile extends ConsumerWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final l10n = AppLocalizations.of(context)!;
-    final version = ref.watch(appVersionProvider);
-
-    return SettingsTile(
-      key: SettingsPageKeys.aboutTile,
-      icon: Icons.info_outline_rounded,
-      title: l10n.settingsAboutTitle,
-      subtitle: l10n.settingsAboutSubtitle,
-      trailing: switch (version) {
-        AsyncData(:final value) => KeyedSubtree(
-          key: SettingsPageKeys.aboutTrailing,
-          child: SettingsTrailingValue(value: value),
-        ),
-        AsyncLoading() => const KeyedSubtree(
-          key: SettingsPageKeys.aboutTrailing,
-          child: SizedBox.square(
-            dimension: AppSizes.smallProgressIndicator,
-            child: CircularProgressIndicator(
-              strokeWidth: AppSizes.progressStrokeWidth,
-            ),
-          ),
-        ),
-        AsyncError() => null,
-      },
-      showChevron: version is! AsyncLoading,
     );
   }
 }
