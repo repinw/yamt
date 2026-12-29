@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_list_entry.dart';
+import 'package:yamt/features/inventory/presentation/widgets/inventory_kcal_comparison.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/inventory_entry_row.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -52,6 +53,10 @@ class _InventoryCombinePickPageState extends State<InventoryCombinePickPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final pictureWidth = kcalComparisonWidth(context, [
+      for (final item in widget.candidates)
+        inventoryItemKcalComparison(l10n, item),
+    ]);
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -87,7 +92,7 @@ class _InventoryCombinePickPageState extends State<InventoryCombinePickPage> {
                 return InventoryEntryRow(
                   key: ValueKey('combine_pick_row_${item.id}'),
                   entry: InventoryFoodEntry(item),
-                  tiltLeft: index.isEven,
+                  pictureWidth: pictureWidth,
                   isSelectionMode: true,
                   isSelected: _selected.contains(item.id),
                   onTap: () => _toggle(item.id),

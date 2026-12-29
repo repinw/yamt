@@ -12,10 +12,12 @@ import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_view_preferences.dart';
+import 'package:yamt/features/inventory/presentation/widgets/inventory_kcal_comparison.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_entry_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_entry_tile.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 const _tileColumns = 3;
 
@@ -129,7 +131,6 @@ class InventoryEntriesSliver extends ConsumerWidget {
                                   'inventory_entry_tile_${entries[index].id}',
                                 ),
                                 entry: entries[index],
-                                tiltLeft: index.isEven,
                                 isSelected: selectedItemIds.contains(
                                   entries[index].id,
                                 ),
@@ -148,6 +149,10 @@ class InventoryEntriesSliver extends ConsumerWidget {
         ),
       );
     }
+    final l10n = AppLocalizations.of(context)!;
+    final pictureWidth = kcalComparisonWidth(context, [
+      for (final entry in entries) inventoryKcalComparison(l10n, entry),
+    ]);
     return SliverPadding(
       key: listKey,
       padding: padding,
@@ -158,7 +163,7 @@ class InventoryEntriesSliver extends ConsumerWidget {
           return InventoryEntryRow(
             key: ValueKey('inventory_entry_row_${entry.id}'),
             entry: entry,
-            tiltLeft: index.isEven,
+            pictureWidth: pictureWidth,
             isSelectionMode: isSelectionMode,
             isSelected: selectedItemIds.contains(entry.id),
             onTap: onTap(entry),

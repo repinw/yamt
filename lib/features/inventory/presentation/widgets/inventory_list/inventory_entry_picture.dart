@@ -1,35 +1,28 @@
+import 'dart:typed_data';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/hero_tags.dart';
 import 'package:yamt/core/data/local_image_asset_ref.dart';
 import 'package:yamt/core/data/local_image_store_provider.dart';
 import 'package:yamt/core/provider/item_icons.dart';
+import 'package:yamt/core/utils/product_image_url.dart';
+import 'package:yamt/core/widgets/app_image_placeholder.dart';
+import 'package:yamt/core/widgets/app_item_picture.dart';
+import 'package:yamt/core/widgets/product_image_collage.dart';
+import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_entry.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_image_tile.dart';
 
-/// Tilted, framed picture of a Vorrat entry: its photo, the photos of a
-/// meal's ingredients, its drawn icon, or the first letter of its name.
+/// Picture of a Vorrat entry: its photo, the photos of a meal's ingredients,
+/// its drawn icon, or the first letter of its name. It fills the frame it
+/// gets.
 class InventoryEntryPicture extends ConsumerWidget {
   /// Creates the picture.
-  const new({
-    required this.entry,
-    required this.size,
-    required this.tiltLeft,
-    this.icon,
-    super.key,
-  });
+  const new({required this.entry, this.icon, super.key});
 
   /// The food or meal.
   final InventoryListEntry entry;
-
-  /// Edge length.
-  final double size;
-
-  /// Whether the frame tilts to the left.
-  final bool tiltLeft;
 
   /// Name of the drawn icon that a list knows for the entry; without one a
   /// food shows the icon it stores. The own choice for the name goes before
@@ -38,41 +31,66 @@ class InventoryEntryPicture extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final letter = inventoryPictureLetter(entry.name);
     final choice = ref.watch(
       itemIconsProvider.select((known) => known.choiceFor(entry.name)),
     );
-    final angle = tiltLeft ? -AppGraphit.pictureTilt : AppGraphit.pictureTilt;
-    final tile = switch (entry) {
-      InventoryFoodEntry(:final item) => EatImageTile(
-        imageUrl: item.imageUrl,
-        size: size,
-        angle: angle,
-        fallbackLetter: letter,
-        icon: choice ?? icon ?? item.icon?.name,
+    return switch (entry) {
+      InventoryFoodEntry(:final item) => Hero(
+        tag: HeroTags.stockItemImage(item.id),
+        child: _orCutlery(
+          name: item.name,
+          imageUrl: item.imageUrl,
+          icon: choice ?? icon ?? item.icon?.name,
+        ),
       ),
-      InventoryMealEntry(:final meal) => EatImageTile(
-        imageUrl: meal.imageUrl,
-        imageBytes: switch (maybeLocalImageAssetRef(meal.imageAssetId)) {
-          final imageRef? =>
-            ref.watch(localImageBytesProvider(imageRef)).asData?.value,
-          null => null,
-        },
-        collageImageUrls: [
-          for (final component in meal.components) component.imageUrl,
-        ],
-        size: size,
-        angle: angle,
-        fallbackLetter: letter,
-        icon: choice ?? icon,
+      InventoryMealEntry(:final meal) => Hero(
+        tag: HeroTags.preparedMealImage(meal.id),
+        child: _meal(ref, meal, choice ?? icon),
       ),
     };
-    return Hero(
-      tag: switch (entry) {
-        InventoryFoodEntry(:final item) => HeroTags.stockItemImage(item.id),
-        InventoryMealEntry(:final meal) => HeroTags.preparedMealImage(meal.id),
-      },
-      child: tile,
-    );
   }
+
+  Widget _meal(WidgetRef ref, PreparedMeal meal, String? icon) {
+    final imageRef = maybeLocalImageAssetRef(meal.imageAssetId);
+    final bytes = imageRef == null
+        ? null
+        : ref.watch(localImageBytesProvider(imageRef)).asData?.value;
+    final hasPhoto =
+        bytes != null || normalizeProductImageUrl(meal.imageUrl) != null;
+    final collage = productCollageImageUrls([
+      for (final component in meal.components) component.imageUrl,
+    ]);
+    return !hasPhoto && collage.isNotEmpty
+        ? SizedBox.expand(child: ProductImageCollage(imageUrls: collage))
+        : _orCutlery(
+            name: meal.name,
+            imageUrl: meal.imageUrl,
+            imageBytes: bytes,
+            icon: icon,
+          );
+  }
+
+  // The picture of an item; the cutlery where it has neither a picture nor a
+  // name whose letter could stand for it.
+  static Widget _orCutlery({
+    required String name,
+    required String? imageUrl,
+    required String? icon,
+    Uint8List? imageBytes,
+  }) =>
+      icon == null &&
+          imageBytes == null &&
+          normalizeProductImageUrl(imageUrl) == null &&
+          inventoryPictureLetter(name) == null
+      ? const AppImageSurface(
+          fillsFrame: true,
+          child: Icon(Icons.restaurant_rounded),
+        )
+      : AppItemPicture(
+          name: name,
+          imageUrl: imageUrl,
+          imageBytes: imageBytes,
+          icon: icon,
+          fillsFrame: true,
+        );
 }

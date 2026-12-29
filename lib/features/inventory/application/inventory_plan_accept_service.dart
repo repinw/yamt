@@ -114,6 +114,7 @@ class InventoryPlanAcceptService {
           consumedPortions: portions,
           mealType: plan.mealType,
           loggedDay: plan.loggedAt,
+          estimated: plan.nutritionEstimated,
         );
         if (eaten == null) {
           throw PlanAcceptFailedException('The meal $mealId was not eaten.');

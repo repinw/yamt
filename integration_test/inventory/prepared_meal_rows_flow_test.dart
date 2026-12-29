@@ -11,6 +11,7 @@ import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/core/widgets/app_confirm_dialog.dart';
 import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/core/widgets/app_snack_bar_view.dart';
+import 'package:yamt/core/widgets/ingredients/app_ingredient_row.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meals.dart';
@@ -29,7 +30,6 @@ import 'package:yamt/features/inventory/presentation/controllers/prepared_meals_
 import 'package:yamt/features/inventory/presentation/inventory_combine_pick_page.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_detail_flow.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_edit_page.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_combine_food_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_meal_ingredients_box.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
@@ -180,12 +180,12 @@ void main() {
       await _tap(
         tester,
         find.descendant(
-          of: find.byType(EatCombineFoodRow),
+          of: find.byType(AppIngredientRow),
           matching: find.text('Reis'),
         ),
       );
       final field = find.descendant(
-        of: find.byType(EatCombineFoodRow),
+        of: find.byType(AppIngredientRow),
         matching: find.byType(TextField),
       );
       expect(field, findsOneWidget, reason: 'the tapped row opens its field');

@@ -1,9 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/ingredients/app_ingredient_row.dart';
 import 'package:yamt/features/inventory/presentation/inventory_combine_pick_page.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_edit_page.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_combine_food_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_meal_ingredients_box.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
@@ -31,7 +30,7 @@ Future<void> openEditor(WidgetTester tester) async {
 }
 
 /// The ingredient rows of the editor, in order.
-Finder get editorRows => find.byType(EatCombineFoodRow);
+Finder get editorRows => find.byType(AppIngredientRow);
 
 /// The row [index] of the editor.
 Finder editorRow(int index) => editorRows.at(index);

@@ -2,9 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/core/provider/item_icons.dart';
+import 'package:yamt/core/widgets/ingredients/app_ingredient.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_components_list.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_head.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ingredient.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_ingredient_list.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_missing_row.dart';
@@ -29,7 +31,7 @@ class EatMealIngredientsBox extends ConsumerWidget {
 
   /// Key of the x that takes the food of the Vorrat item [itemId] out.
   static ValueKey<String> unassignKey(String itemId) =>
-      ValueKey<String>('eat_ingredient_remove_$itemId');
+      ValueKey<String>('ingredient_remove_$itemId');
 
   /// Key of the open row [row].
   static ValueKey<String> openRowKey(String row) =>
@@ -111,7 +113,7 @@ class EatMealIngredientsBox extends ConsumerWidget {
 /// The rows of list A for [parts] of a meal, each as [eatMealIngredient]
 /// makes it. A Vorrat item that is several foods of the meal gives each of
 /// its rows an id of its own. [onRemove] takes a food out again.
-List<EatIngredient> eatMealIngredients(
+List<AppIngredient> eatMealIngredients(
   AppLocalizations l10n,
   KnownItemIcons icons,
   List<({PreparedMealComponent component, double? amount})> parts, {
@@ -133,9 +135,23 @@ List<EatIngredient> eatMealIngredients(
   ];
 }
 
+/// The picture of the food [component] of a meal.
+EatFoodPicture eatMealFoodPicture(
+  KnownItemIcons icons,
+  PreparedMealComponent component,
+) => eatFoodPicture(
+  component.name,
+  imageUrl: component.imageUrl,
+  icon: icons.shownIcon(
+    component.name,
+    icons.ofItem(component.inventoryItemId) ??
+        component.sourceItemSnapshot.icon,
+  ),
+);
+
 /// The row of list A for [component] of a meal, with [amount] of it in place
 /// of its whole amount. An ingredient whose label lacks values says so.
-EatIngredient eatMealIngredient(
+AppIngredient eatMealIngredient(
   AppLocalizations l10n,
   KnownItemIcons icons,
   PreparedMealComponent component, {
@@ -152,27 +168,29 @@ EatIngredient eatMealIngredient(
         final total? => total * share,
         null => null,
       };
-  return EatIngredient(
+  return AppIngredient(
     id: rowId ?? itemId,
-    food: eatFoodPicture(
-      component.name,
-      imageUrl: component.imageUrl,
-      icon: icons.shownIcon(
-        component.name,
-        icons.ofItem(itemId) ?? component.sourceItemSnapshot.icon,
-      ),
-    ),
+    name: component.name,
+    picture: eatIngredientPicture(eatMealFoodPicture(icons, component)),
     amount: eatComponentAmount(l10n, amount ?? whole, component.usedUnit),
     kcal: value(component.totalKcal, label?.per100Kcal),
     fat: value(component.totalFat, label?.per100Fat),
     carbs: value(component.totalCarbs, label?.per100Carbs),
     protein: value(component.totalProtein, label?.per100Protein),
-    note: component.hasIncompleteNutrition
-        ? l10n.eatPageIngredientNutritionIncomplete
-        : null,
+    isEstimated: component.sourceItemSnapshot.aiEstimated,
+    notes: [
+      if (component.hasIncompleteNutrition)
+        l10n.eatPageIngredientNutritionIncomplete,
+    ],
     noteKey: EatMealIngredientsBox.incompleteKey(itemId),
-    onRemove: onRemove,
-    removeKey: EatMealIngredientsBox.unassignKey(itemId),
-    removeTooltip: l10n.preparedMealUnassignAction,
+    buttons: [
+      if (onRemove != null)
+        (
+          key: EatMealIngredientsBox.unassignKey(itemId),
+          icon: Icons.close_rounded,
+          tooltip: l10n.preparedMealUnassignAction,
+          onPressed: onRemove,
+        ),
+    ],
   );
 }

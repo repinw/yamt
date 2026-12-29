@@ -14,7 +14,6 @@ Future<void> _pump(
   required double scale,
   required String ofFull,
   String info = 'Milsani',
-  String infoEnd = '120 kcal · E 3 · K 12 · F 4',
 }) {
   return tester.pumpWidget(
     MaterialApp(
@@ -33,7 +32,6 @@ Future<void> _pump(
             width: width,
             child: InventoryEntryInfoLine(
               info: info,
-              infoEnd: infoEnd,
               infoStyle: const TextStyle(fontSize: 12),
               ofFull: ofFull,
               ofFullStyle: const TextStyle(fontSize: 12),
@@ -76,43 +74,5 @@ void main() {
     final rect = tester.getRect(paragraphOf('von 1000 g'));
     expect(rect.right, closeTo(300, 0.5));
     expect(rect.height, lessThan(40));
-  });
-
-  testWidgets('with a brand, the end of the line is " · 120 kcal", joined by '
-      'no-break spaces', (tester) async {
-    await _pump(
-      tester,
-      width: 360,
-      scale: 1,
-      ofFull: 'von 800 g',
-      infoEnd: '120 kcal',
-    );
-
-    final texts = tester
-        .widgetList<RichText>(find.byType(RichText))
-        .map((text) => text.text.toPlainText())
-        .toList();
-    expect(texts, contains('\u00A0·\u00A0120\u00A0kcal'));
-    expect(texts, contains('Milsani'));
-  });
-
-  testWidgets('without a brand, only the kcal stand there, with no dot', (
-    tester,
-  ) async {
-    await _pump(
-      tester,
-      width: 360,
-      scale: 1,
-      ofFull: 'von 800 g',
-      info: '',
-      infoEnd: '120 kcal',
-    );
-
-    final texts = tester
-        .widgetList<RichText>(find.byType(RichText))
-        .map((text) => text.text.toPlainText())
-        .toList();
-    expect(texts, contains('120\u00A0kcal'));
-    expect(texts.where((text) => text.contains('·')), isEmpty);
   });
 }

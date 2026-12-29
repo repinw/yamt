@@ -109,27 +109,27 @@ Key eatHeadMacroValueKey(String macro) => Key('eat_head_macro_value_$macro');
 Key eatHeadMacroWordKey(String macro) => Key('eat_head_macro_word_$macro');
 
 /// The framed list "Zutaten" of list A (K134, K135).
-const eatIngredientListKey = Key('eat_ingredient_list');
+const eatIngredientListKey = Key('ingredient_list');
 
 /// The row of the food [id] (the id of the Vorrat item) in list A.
-Key eatIngredientRowKey(String id) => Key('eat_ingredient_row_$id');
+Key eatIngredientRowKey(String id) => Key('ingredient_row_$id');
 
 /// The picture piece of the row, 40 dp wide: the picture and the kcal strip.
-Key eatIngredientPictureKey(String id) => Key('eat_ingredient_picture_$id');
+Key eatIngredientPictureKey(String id) => Key('ingredient_picture_$id');
 
 /// The `Text` with the name of the row.
-Key eatIngredientNameKey(String id) => Key('eat_ingredient_name_$id');
+Key eatIngredientNameKey(String id) => Key('ingredient_name_$id');
 
 /// The picture inside the piece of the row: 36 dp high, as wide as the
 /// piece (K134); the whole piece when the row has no strip.
-Key eatIngredientImageKey(String id) => Key('eat_ingredient_image_$id');
+Key eatIngredientImageKey(String id) => Key('ingredient_image_$id');
 
 /// A column of line 2 of the row: a `Text.rich` "F 1,2", "KH 36" or "E 19"
 /// whose first span (the letter) is grey and whose second span (the number)
 /// has the colour of fat, carbs or protein. [macro] is `'fat'`, `'carbs'` or
 /// `'protein'`.
 Key eatIngredientMacroKey(String id, String macro) =>
-    Key('eat_ingredient_macro_${macro}_$id');
+    Key('ingredient_macro_${macro}_$id');
 
 /// The kcal strip of the row ("252 kcal"), 18 dp high: the shared bar inside
 /// the row's piece. It finds nothing when the kcal are unknown.
@@ -139,17 +139,17 @@ Finder eatIngredientStrip(String id) => find.descendant(
 );
 
 /// The `Text` with the amount ("240 g") of the row; tappable on Kombinieren.
-Key eatIngredientAmountKey(String id) => Key('eat_ingredient_amount_$id');
+Key eatIngredientAmountKey(String id) => Key('ingredient_amount_$id');
 
 /// The text field that opens under a tapped amount (Kombinieren only).
 Key eatIngredientAmountFieldKey(String id) =>
-    Key('eat_ingredient_amount_field_$id');
+    Key('ingredient_amount_field_$id');
 
 /// The X of the row.
-Key eatIngredientRemoveKey(String id) => Key('eat_ingredient_remove_$id');
+Key eatIngredientRemoveKey(String id) => Key('ingredient_remove_$id');
 
 /// The link "+ Lebensmittel hinzufügen" of Kombinieren.
-const eatIngredientAddKey = Key('eat_ingredient_add');
+const eatIngredientAddKey = Key('ingredient_add');
 
 /// The three macros with the word the table uses.
 const macroWords = <String, String>{

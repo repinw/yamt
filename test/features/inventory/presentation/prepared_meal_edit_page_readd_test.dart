@@ -1,13 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
+import 'package:yamt/core/widgets/ingredients/app_ingredient_row.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_edit.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/inventory_combine_pick_page.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_edit_page.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
-    'eat_combine_food_row.dart';
 
 import '../../../helpers/prepared_meal_edit_harness.dart';
 import 'prepared_meal_edit_page_harness.dart';
@@ -41,7 +40,7 @@ void main() {
 
       final row = find.ancestor(
         of: _remove(0),
-        matching: find.byType(EatCombineFoodRow),
+        matching: find.byType(AppIngredientRow),
       );
       await tapEditor(
         tester,

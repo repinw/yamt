@@ -77,22 +77,22 @@ class _EatDockState extends State<EatDock> {
               child: SingleChildScrollView(
                 reverse: true,
                 child: amount != null && _isAddingPortion
-                  ? EatDockNewPortion(
-                      amount: amount.newPortionAmount,
-                      unit: amount.newPortionUnit,
-                      onSave: amount.onSavePortion!,
-                      onSaved: _showNumber,
-                      onCancel: _showNumber,
-                    )
-                  : Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: AppSpacing.xs,
-                      children: [
-                        if (amount != null) ..._amountRows(amount),
-                        widget.buttons,
-                      ],
-                    ),
+                    ? EatDockNewPortion(
+                        amount: amount.newPortionAmount,
+                        unit: amount.newPortionUnit,
+                        onSave: amount.onSavePortion!,
+                        onSaved: _showNumber,
+                        onCancel: _showNumber,
+                      )
+                    : Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        spacing: AppSpacing.xs,
+                        children: [
+                          if (amount != null) ..._amountRows(amount),
+                          widget.buttons,
+                        ],
+                      ),
               ),
             ),
           ),

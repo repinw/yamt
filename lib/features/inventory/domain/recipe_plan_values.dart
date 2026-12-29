@@ -28,13 +28,17 @@ RecipePlanValues? recipePlanValues(
   PreparedMeal? cooked,
 }) {
   final own = lastCooks.firstWhereOrNull(
-    (last) => last.recipeId == recipe.id && last.versionId == versionId,
+    (last) => last.isOf(recipe.id, versionId),
   );
   if (own != null) {
     final facts = own.perPortion;
     return facts.kcal == null
         ? null
-        : (facts: facts, estimated: false, atLeast: own.atLeast ?? const {});
+        : (
+            facts: facts,
+            estimated: own.isEstimated,
+            atLeast: own.atLeast ?? const {},
+          );
   }
   final lines = cooked ?? (versionId == null ? recipe : null);
   final estimate = lines?.recipeEstimate;

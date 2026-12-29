@@ -76,7 +76,7 @@ Future<void> _pump(
         home: Scaffold(
           body: InventoryEntryRow(
             entry: InventoryFoodEntry(_food(brand: brand)),
-            tiltLeft: true,
+            pictureWidth: 64,
           ),
         ),
       ),

@@ -4,11 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_image_tile.dart';
+import 'package:yamt/features/inventory/presentation/widgets/inventory_list/inventory_entry_picture.dart';
 
 import 'unified_look_harness.dart';
 
 // K13: while selecting, the picture stays and the selection shows on it, in
-// its lower right corner: an empty circle when not selected, a check mark
+// its upper right corner: an empty circle when not selected, a check mark
 // when selected. Skyr has a picture, Haferflocken has none (placeholder "H").
 
 final List<InventoryItem> _items = [
@@ -53,7 +54,7 @@ Future<void> _tap(WidgetTester tester, String id) async {
 Rect _picture(WidgetTester tester, String id, {String? letter}) {
   final picture = find.descendant(
     of: rowOf(id),
-    matching: find.byType(EatImageTile),
+    matching: find.byType(InventoryEntryPicture),
   );
   expect(
     picture,
@@ -76,12 +77,13 @@ Rect _picture(WidgetTester tester, String id, {String? letter}) {
   return rect;
 }
 
-bool _inLowerRightCorner(Rect indicator, Rect picture) {
+bool _inUpperRightCorner(Rect indicator, Rect picture) {
   final center = indicator.center;
   return indicator.width <= picture.width * 0.6 &&
-      indicator.height <= picture.height * 0.6 &&
+      // The picture is low above its comparison bar.
+      indicator.height <= picture.height * 0.8 &&
       center.dx > picture.center.dx &&
-      center.dy > picture.center.dy &&
+      center.dy < picture.center.dy &&
       picture.inflate(10).contains(center);
 }
 
@@ -92,7 +94,7 @@ bool _isCircleDecoration(Decoration? decoration) {
 }
 
 /// Small icons of [icons] and small round shapes in the row of [id] whose
-/// centre lies in the lower right corner of [picture].
+/// centre lies in the upper right corner of [picture].
 List<Rect> _cornerIcons(
   WidgetTester tester,
   String id,
@@ -103,7 +105,7 @@ List<Rect> _cornerIcons(
       in find.descendant(of: rowOf(id), matching: find.byType(Icon)).evaluate())
     if (icons.contains((element.widget as Icon).icon))
       tester.getRect(find.byWidget(element.widget)),
-].where((rect) => _inLowerRightCorner(rect, picture)).toList();
+].where((rect) => _inUpperRightCorner(rect, picture)).toList();
 
 List<Rect> _cornerCircles(WidgetTester tester, String id, Rect picture) => [
   for (final element
@@ -123,7 +125,7 @@ List<Rect> _cornerCircles(WidgetTester tester, String id, Rect picture) => [
           )
           .evaluate())
     tester.getRect(find.byWidget(element.widget)),
-].where((rect) => _inLowerRightCorner(rect, picture)).toList();
+].where((rect) => _inUpperRightCorner(rect, picture)).toList();
 
 void _expectEmptyCircle(WidgetTester tester, String id, Rect picture) {
   expect(
@@ -138,7 +140,7 @@ void _expectEmptyCircle(WidgetTester tester, String id, Rect picture) {
     circle,
     isTrue,
     reason:
-        '"$id" is not selected: a small empty circle in the lower right '
+        '"$id" is not selected: a small empty circle in the upper right '
         'corner of its picture',
   );
 }
@@ -148,7 +150,7 @@ void _expectCheckMark(WidgetTester tester, String id, Rect picture) {
     _cornerIcons(tester, id, picture, _checkIcons),
     isNotEmpty,
     reason:
-        '"$id" is selected: a small check mark in the lower right corner '
+        '"$id" is selected: a small check mark in the upper right corner '
         'of its picture',
   );
 }

@@ -140,7 +140,7 @@ TextField _field(WidgetTester tester, String itemId) {
 
 /// The row of the food [name] ("Rice": the Vorrat item "rice").
 Finder _rowOf(String name) =>
-    find.byKey(Key('eat_ingredient_row_${name.toLowerCase()}'));
+    find.byKey(Key('ingredient_row_${name.toLowerCase()}'));
 
 Finder _inRow(String name, String text) {
   return find.descendant(of: _rowOf(name), matching: find.text(text));

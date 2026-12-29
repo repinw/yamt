@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/known_item_icons.dart';
 import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/utils/decimal_mark.dart';
+import 'package:yamt/core/widgets/ingredients/app_ingredient.dart';
 import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_eat_policy.dart';
@@ -36,14 +37,14 @@ class EatCombineSection extends ConsumerStatefulWidget {
   });
 
   /// Key of the link that adds a food.
-  static const addKey = Key('eat_ingredient_add');
+  static const addKey = Key('ingredient_add');
 
   /// Key of the tappable amount in the row of the food [itemId].
-  static Key amountKey(String itemId) => Key('eat_ingredient_amount_$itemId');
+  static Key amountKey(String itemId) => Key('ingredient_amount_$itemId');
 
   /// Key of the amount field in the row of the food [itemId].
   static Key amountFieldKey(String itemId) =>
-      Key('eat_ingredient_amount_field_$itemId');
+      Key('ingredient_amount_field_$itemId');
 
   /// The hub's item.
   final InventoryItem hubItem;
@@ -100,7 +101,7 @@ class _EatCombineSectionState extends ConsumerState<EatCombineSection> {
 
   /// Row of the hub's item. Its amount is the page's own and is checked
   /// like there: an invalid amount shows its error once the page confirms.
-  EatIngredient _hubRow(
+  AppIngredient _hubRow(
     InventoryItemEatSheetState hubState,
     KnownItemIcons icons,
     AppLocalizations l10n,
@@ -140,7 +141,7 @@ class _EatCombineSectionState extends ConsumerState<EatCombineSection> {
   }
 
   /// Row of a picked food.
-  EatIngredient _pickRow(
+  AppIngredient _pickRow(
     InventoryCombinePick pick,
     KnownItemIcons icons,
     AppLocalizations l10n,

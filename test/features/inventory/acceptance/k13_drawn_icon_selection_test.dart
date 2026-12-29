@@ -8,7 +8,7 @@ import 'unified_look_harness.dart' show enterSelectionByLongPress;
 
 // Source: K13 in lib/features/inventory/CRITERIA.md, as changed 2026-12-22
 // (#967): a food without a picture shows its drawn icon on the placeholder;
-// while selecting, the circle or check mark sits on the lower right corner
+// while selecting, the circle or check mark sits on the upper right corner
 // of the drawn icon and the drawing stays visible. "Haferflocken" has the
 // stored icon `muesli`; "Skyr" has a picture.
 
@@ -51,13 +51,14 @@ Rect _picture(WidgetTester tester) => tester.getRect(
 
 bool _inCorner(Rect mark, Rect picture) =>
     mark.width <= picture.width * 0.6 &&
-    mark.height <= picture.height * 0.6 &&
+    // The picture is low above its comparison bar.
+    mark.height <= picture.height * 0.8 &&
     mark.center.dx > picture.center.dx &&
-    mark.center.dy > picture.center.dy &&
+    mark.center.dy < picture.center.dy &&
     picture.inflate(10).contains(mark.center);
 
 /// Whether an icon of [icons] in the row of Haferflocken has its centre in
-/// the lower right corner of the picture.
+/// the upper right corner of the picture.
 bool _hasCornerIcon(WidgetTester tester, List<IconData> icons) {
   final picture = _picture(tester);
   return [
@@ -71,7 +72,7 @@ bool _hasCornerIcon(WidgetTester tester, List<IconData> icons) {
 }
 
 /// Whether a small round mark (an empty circle, whatever widget draws it)
-/// sits in the lower right corner of the picture.
+/// sits in the upper right corner of the picture.
 bool _hasCornerCircle(WidgetTester tester) {
   final picture = _picture(tester);
   bool round(Decoration? d) =>
@@ -109,7 +110,7 @@ Iterable<Rect> _cornerRects(WidgetTester tester) => [
 
 void main() {
   testWidgets('K13: Haferflocken not selected: the drawn icon stays and a '
-      'small empty circle sits on its lower right corner', (tester) async {
+      'small empty circle sits on its upper right corner', (tester) async {
     await _open(tester);
 
     expectIconOnly(rowOf('hafer'), 'muesli');
@@ -122,7 +123,7 @@ void main() {
   });
 
   testWidgets('K13: Haferflocken selected: the drawing stays visible and a '
-      'check mark sits on its lower right corner', (tester) async {
+      'check mark sits on its upper right corner', (tester) async {
     await _open(tester);
     await tester.tap(rowOf('hafer'));
     await settle(tester);

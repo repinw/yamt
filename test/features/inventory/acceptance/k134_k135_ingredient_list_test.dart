@@ -482,7 +482,7 @@ void main() {
       expectOpenList(tester, ['Rice', 'Oil']);
       // The lines follow the eaten amount: the whole portion of 200 g.
       await dockEnterAmount(tester, '200');
-      expect(stripText(tester, eatIngredientStrip('Rice')), '120 kcal');
+      expect(stripText(tester, eatIngredientStrip('Rice')), '≈ 120 kcal');
       for (final macro in macroWords.keys) {
         final text = plainOf(
           textAt(tester, eatIngredientMacroKey('Rice', macro)),
@@ -505,7 +505,7 @@ void main() {
       await openEstimateSearchPage(tester);
       expect(find.text('Linsensuppe'), findsWidgets);
       expectOpenList(tester, ['Linsen']);
-      expect(stripText(tester, eatIngredientStrip('Linsen')), '100 kcal');
+      expect(stripText(tester, eatIngredientStrip('Linsen')), '≈ 100 kcal');
       await expectAmountDoesNothing(tester, 'Linsen');
     });
   });

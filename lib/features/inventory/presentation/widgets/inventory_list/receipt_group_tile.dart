@@ -11,6 +11,7 @@ import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_expand_indicator.dart';
+import 'package:yamt/features/inventory/presentation/widgets/inventory_kcal_comparison.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
     'inventory_entry_row.dart';
 import 'package:yamt/features/inventory/presentation/widgets/inventory_list/'
@@ -95,6 +96,11 @@ class _ReceiptGroupTileState extends ConsumerState<ReceiptGroupTile> {
     final colors = Theme.of(context).colorScheme;
     final title = widget.group.title(l10n: l10n, dateFormat: widget.dateFormat);
 
+    final pictureWidth = kcalComparisonWidth(context, [
+      for (final item in widget.group.items)
+        inventoryItemKcalComparison(l10n, item),
+    ]);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -132,15 +138,14 @@ class _ReceiptGroupTileState extends ConsumerState<ReceiptGroupTile> {
               ? Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.md),
                   child: Column(
-                    children: widget.group.items.indexed
-                        .map((indexed) {
-                          final (index, item) = indexed;
+                    children: widget.group.items
+                        .map((item) {
                           final selection = widget.selection;
                           return InventoryEntryRow(
                             key: ValueKey('receipt_item_row_${item.id}'),
                             entry: InventoryFoodEntry(item),
                             icon: inventoryItemIcon(item, known),
-                            tiltLeft: index.isEven,
+                            pictureWidth: pictureWidth,
                             isSelectionMode: selection.isSelectionMode,
                             isSelected: selection.selectedItemIds.contains(
                               item.id,

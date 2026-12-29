@@ -33,7 +33,14 @@ List<CalorieEntry> relinkRecipePlans({
   required DateTime today,
 }) {
   final recipes = {for (final template in templates) template.id: template};
-  final portions = _Portions({for (final meal in meals) meal.id: meal});
+  final portions = _Portions(
+    {for (final meal in meals) meal.id: meal},
+    // Whether each cooking still on record holds a guess, by its meals.
+    {
+      for (final cook in lastCooks)
+        for (final meal in cook.meals) meal.mealId: cook.isEstimated,
+    },
+  );
   final ordered = plans
       .where((plan) => _isRecipePlan(plan, recipes))
       .sorted(_byDay);
@@ -87,11 +94,12 @@ CalorieEntry _next(
   final values = recipe == null
       ? null
       : recipePlanValues(recipe, versionId, lastCooks, cooked: cooked);
-  // An estimate never replaces values that are no guess, such as those of a
-  // cooking whose record is gone.
+  // The estimate of the recipe never replaces values that are no guess, such
+  // as those of a cooking whose record is gone.
   final keepsValues =
       values == null ||
       (values.estimated &&
+          !lastCooks.any((cook) => cook.isOf(recipe!.id, versionId)) &&
           !plan.isRecipePlanLinked &&
           !plan.nutritionPending &&
           !plan.nutritionEstimated);
@@ -130,9 +138,13 @@ int _byDay(CalorieEntry a, CalorieEntry b) {
 
 /// The portions of the cooked meals that plans hold.
 class _Portions {
-  new(this.meals);
+  new(this.meals, this.estimated);
 
   final Map<String, PreparedMeal> meals;
+
+  /// Whether the values of a meal hold a guess, by meal id; a meal without a
+  /// record of its cooking is missing.
+  final Map<String, bool> estimated;
 
   /// Held portions by meal id or cooking id.
   final _held = <String, num>{};
@@ -219,7 +231,7 @@ class _Portions {
     return recipePlanCounting(
       plan.copyWith(recipeCooking: cooking),
       cook.perPortion,
-      estimated: false,
+      estimated: cook.isEstimated,
       atLeast: cook.atLeast ?? const {},
       totalPortions: cooking.portions,
     );
@@ -257,7 +269,7 @@ class _Portions {
     return math.max(1, (cooking.portions * share + 1e-9).floor());
   }
 
-  static CalorieEntry _ofMeal(
+  CalorieEntry _ofMeal(
     CalorieEntry plan,
     PreparedMeal meal, {
     required num portions,
@@ -269,7 +281,10 @@ class _Portions {
     return recipePlanCounting(
       plan,
       nutrition.total,
-      estimated: false,
+      // A linked plan whose cooking is no longer on record keeps its mark.
+      estimated:
+          estimated[meal.id] ??
+          (plan.isRecipePlanLinked && plan.nutritionEstimated),
       portions: portions,
       totalPortions: meal.totalPortions,
       atLeast: nutrition.incomplete,

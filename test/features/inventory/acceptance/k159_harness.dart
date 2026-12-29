@@ -194,7 +194,7 @@ Future<void> _showVorratRow(WidgetTester tester, MealEditApp app) async {
         home: Scaffold(
           body: InventoryEntryRow(
             entry: InventoryMealEntry(app.meal),
-            tiltLeft: true,
+            pictureWidth: 64,
           ),
         ),
       ),

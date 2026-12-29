@@ -223,6 +223,10 @@ drawn icon, and the drawing stays visible.
 | "Haferflocken" | selected     | a small check mark, on the placeholder           |
 Then: the picture (or the placeholder with "H") stays visible in the row;
 the indicator covers only its lower right corner.
+Changed 2026-12-29 (K162, #1021; proposal, user may object): the kcal bar
+stands at the lower end of the picture, so the circle and the check mark sit
+in its upper right corner and never cover the bar. Read "lower right" above
+so.
 When: I tap a selected row again.
 Then: its check mark turns back into the empty circle.
 Screen reader (source: Review 2026-12-10, regression: the old checkbox
@@ -4638,6 +4642,7 @@ line, and at the right the amount and the package size (K57).
 | "Chili sin Carne"                 | "388 kcal" over "pro Portion" | as today                 | "3 Portionen"    |
 | a food without a kcal value       | no bar (core widgets L13)     | as today, without kcal   | its amount       |
 | a cooked meal still "Im Topf"     | no bar: its portion is not set yet (proposal 2026-12-28) | as today | as today |
+| a cooked meal with an open row ("Zeile füllen") | no bar: its nutrition is not known, and what is known is not the whole (2026-12-29, user may object) | as today | as today |
 | a food with 3480 kcal per 100 g   | "3.480 kcal" over "je 100 g"; every piece of the list as wide (core widgets L12) | as today | its amount |
 And: the same row stands in a receipt group of the Vorrat list and in the
 list that "Mit anderem Lebensmittel kombinieren" opens to pick a food.

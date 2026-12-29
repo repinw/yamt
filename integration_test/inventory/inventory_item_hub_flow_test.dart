@@ -332,9 +332,9 @@ void main() {
       await _pumpVisibleStep(tester);
       // Without the hub's oats the meal is 100 g each of skyr and blueberries.
       await tester.ensureVisible(
-        find.byKey(Key('eat_ingredient_remove_${_oats.id}')),
+        find.byKey(Key('ingredient_remove_${_oats.id}')),
       );
-      await tester.tap(find.byKey(Key('eat_ingredient_remove_${_oats.id}')));
+      await tester.tap(find.byKey(Key('ingredient_remove_${_oats.id}')));
       await _pumpVisibleStep(tester);
 
       final table = find.byKey(EatMealTable.tableKey);
@@ -644,7 +644,7 @@ void main() {
     await _pumpVisibleStep(tester);
     expect(
       find.descendant(
-        of: find.byKey(ValueKey<String>('eat_ingredient_row_${_rice.id}')),
+        of: find.byKey(ValueKey<String>('ingredient_row_${_rice.id}')),
         matching: find.text('137 g'),
       ),
       findsOneWidget,
@@ -656,7 +656,7 @@ void main() {
     await _pumpVisibleStep(tester);
     expect(
       find.descendant(
-        of: find.byKey(ValueKey<String>('eat_ingredient_row_${_rice.id}')),
+        of: find.byKey(ValueKey<String>('ingredient_row_${_rice.id}')),
         matching: find.text('100 g'),
       ),
       findsOneWidget,

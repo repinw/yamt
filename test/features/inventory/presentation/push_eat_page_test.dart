@@ -65,9 +65,7 @@ void main() {
   });
 
   testWidgets('the caller leaves with the system back while the food is read: '
-      'no eat page opens afterwards and the call returns null', (
-    tester,
-  ) async {
+      'no eat page opens afterwards and the call returns null', (tester) async {
     final memory = EatMemory()..readDelay = const Duration(milliseconds: 200);
     final item = stockFood('Skyr Natur', id: 'skyr');
     Object? result = 'never';

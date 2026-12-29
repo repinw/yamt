@@ -108,9 +108,8 @@ void main() {
       final other = await repository.read(foodFingerprint: 'skyr__milbona');
       expect(other.map((p) => p.label), ['Becher']);
       expect(
-        (await global.readSuggestions(
-          foodFingerprint: 'skyr__milbona',
-        )).personalSuggestion,
+        (await global.readSuggestions(foodFingerprint: 'skyr__milbona'))
+            .personalSuggestion,
         isNull,
       );
     });
