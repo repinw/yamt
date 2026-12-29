@@ -5,45 +5,47 @@ import 'k62_a1_support.dart';
 import 'search_hub_scenario.dart';
 
 void main() {
-  searchTest('K14 (A2): own packs first under the line "je 100 g/ml", then '
-      '"Bestimmte Marke" with "je 100 g/ml" at its right, then the brand '
-      'hits', (tester) async {
-    await openSearch(
-      tester,
-      ways['Essen']!,
-      vorrat: [vorratFood('Bauernbrot', left: 320)],
-      hits: [
-        hit('Roggenbrot', brand: 'Lieken', nutrition: label(kcal: 219)),
-        hit('Dinkelbrot', brand: 'Harry', nutrition: label(kcal: 230)),
-      ],
-    );
-    await typeSearch(tester, 'Brot');
+  searchTest(
+    'K14 (A2): own packs first, then "Bestimmte Marke", then the brand '
+    'hits, each with its basis in the bar (K88)',
+    (tester) async {
+      await openSearch(
+        tester,
+        ways['Essen']!,
+        vorrat: [vorratFood('Bauernbrot', left: 320)],
+        hits: [
+          hit('Roggenbrot', brand: 'Lieken', nutrition: label(kcal: 219)),
+          hit('Dinkelbrot', brand: 'Harry', nutrition: label(kcal: 230)),
+        ],
+      );
+      await typeSearch(tester, 'Brot');
 
-    final heading = find.text('Bestimmte Marke');
-    expect(heading, findsOneWidget);
-    expect(rowOf('Bauernbrot'), findsOneWidget);
-    expect(rowOf('Roggenbrot Lieken'), findsOneWidget);
-    expect(rowOf('Dinkelbrot Harry'), findsOneWidget);
-    expect(
-      centerY(tester, rowOf('Bauernbrot')),
-      lessThan(centerY(tester, heading)),
-    );
-    expect(
-      centerY(tester, heading),
-      lessThan(centerY(tester, rowOf('Roggenbrot Lieken'))),
-    );
-    expect(
-      centerY(tester, rowOf('Roggenbrot Lieken')),
-      lessThan(centerY(tester, rowOf('Dinkelbrot Harry'))),
-      reason: 'brand hits keep the order of the search',
-    );
-    expectLines(tester, card: 'je 100 g/ml', brand: 'je 100 g/ml');
+      final heading = find.text('Bestimmte Marke');
+      expect(heading, findsOneWidget);
+      expect(rowOf('Bauernbrot'), findsOneWidget);
+      expect(rowOf('Roggenbrot Lieken'), findsOneWidget);
+      expect(rowOf('Dinkelbrot Harry'), findsOneWidget);
+      expect(
+        centerY(tester, rowOf('Bauernbrot')),
+        lessThan(centerY(tester, heading)),
+      );
+      expect(
+        centerY(tester, heading),
+        lessThan(centerY(tester, rowOf('Roggenbrot Lieken'))),
+      );
+      expect(
+        centerY(tester, rowOf('Roggenbrot Lieken')),
+        lessThan(centerY(tester, rowOf('Dinkelbrot Harry'))),
+        reason: 'brand hits keep the order of the search',
+      );
+      expectLines(tester, card: 'je 100 g/ml', brand: 'je 100 g/ml');
 
-    final pack = rowText(tester, rowOf('Bauernbrot'));
-    expect(pack, contains('320 g da'));
-    expect(pack, isNot(contains('je 100 g')), reason: 'stock text instead');
-    expect(find.text('Meine Packung'), findsNothing);
-  });
+      final pack = rowText(tester, rowOf('Bauernbrot'));
+      expect(pack, contains('320 g da'));
+      expect(pack, isNot(contains('je 100 g')), reason: 'stock text instead');
+      expect(find.text('Meine Packung'), findsNothing);
+    },
+  );
 
   final naming = <String, (String, String?, String, String)>{
     // typed: (vorrat name, brand, typed, shown)

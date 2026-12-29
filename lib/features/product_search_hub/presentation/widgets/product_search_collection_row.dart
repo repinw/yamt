@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_product_search_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/utils/text_measure.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_amount.dart';
 import 'package:yamt/features/product_search_hub/domain/collected_food.dart';
@@ -16,8 +16,9 @@ import 'package:yamt/features/product_search_hub/presentation/widgets/'
     'product_search_value_text.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// One collected food in the list (K26, K34): picture, name and brand, the
-/// amount that a tap changes, and the "x" that takes it out.
+/// One collected food in the list (K26, K34): picture, in the diary with the
+/// kcal of the amount below it (K89), name and brand, the amount that a tap
+/// changes, and the "x" that takes it out.
 class ProductSearchCollectionRow extends StatelessWidget {
   /// Creates the row of [food].
   new({
@@ -47,22 +48,36 @@ class ProductSearchCollectionRow extends StatelessWidget {
   /// The values of all foods of the list, whose columns line up (K64).
   final List<ProductSearchMacroGrams> listed;
 
-  /// The largest kcal of the foods of the list; in the diary every row keeps
-  /// its width free for the kcal, so the values of all rows wrap alike (K64).
+  /// The largest kcal of the foods of the list, which sets the one width of
+  /// their pictures (K89).
   final double largestKcal;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     // What the search row showed: the picture of the product or Vorrat item.
-    final picture = ProductSearchRowPicture(
+    final foodPicture = ProductSearchRowPicture(
       name: food.name,
+      fillsFrame: isDiary,
       imageUrl: food.imageUrl,
       item: switch (food.source) {
         CollectedNewFood(:final result) => result.item,
         CollectedStockFood(:final packs) => packs.first,
       },
     );
+    final kcal = food.amount.isEmpty ? null : food.kcal;
+    final picture = isDiary
+        ? AppKcalPicture(
+            picture: foodPicture,
+            kcal: kcal == null ? null : _kcalText(l10n, kcal),
+            width: AppKcalPicture.widthFor(context, [
+              _kcalText(l10n, largestKcal),
+            ], barHeight: AppProductSearch.kcalBarHeight),
+            pictureHeight: AppProductSearch.kcalPictureHeight,
+            barHeight: AppProductSearch.kcalBarHeight,
+            radius: AppProductSearch.kcalPictureRadius,
+          )
+        : foodPicture;
     final isLargeText =
         MediaQuery.textScalerOf(context).scale(1) >
         AppProductSearch.largeTextScale;
@@ -98,9 +113,8 @@ class ProductSearchCollectionRow extends StatelessWidget {
       ),
     );
 
-    // In the diary F, KH, E and the kcal share the last line, so the amount
-    // takes no room from them (K26). Large text moves the amount below, so the
-    // name keeps its width.
+    // In the diary F, KH and E have the last line for themselves (K26). Large
+    // text moves the amount below, so the name keeps its width.
     final Widget content;
     if (isDiary && !isLargeText) {
       content = Row(
@@ -119,25 +133,8 @@ class ProductSearchCollectionRow extends StatelessWidget {
                     amount,
                   ],
                 ),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  spacing: AppSpacing.xs,
-                  children: [
-                    Expanded(child: macros),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        minWidth: _kcalWidth(context, l10n),
-                      ),
-                      child: Align(
-                        alignment: Alignment.topRight,
-                        widthFactor: 1,
-                        heightFactor: 1,
-                        child: belowAmount,
-                      ),
-                    ),
-                  ],
-                ),
                 ?onlyLeft,
+                Align(alignment: Alignment.centerLeft, child: macros),
               ],
             ),
           ),
@@ -179,13 +176,8 @@ class ProductSearchCollectionRow extends StatelessWidget {
     );
   }
 
-  double _kcalWidth(BuildContext context, AppLocalizations l10n) =>
-      AppSpacing.tight +
-      measureTextWidth(
-        context,
-        l10n.productSearchKcal(productSearchKcalNumber(l10n, largestKcal)),
-        Theme.of(context).textTheme.bodySmall,
-      );
+  static String _kcalText(AppLocalizations l10n, double kcal) =>
+      l10n.productSearchKcal(productSearchKcalNumber(l10n, kcal));
 
   InventoryAmountUnit? get _unit => switch (food.amount) {
     CollectedMeasure(:final unit) || CollectedPieces(:final unit) => unit,
@@ -193,15 +185,9 @@ class ProductSearchCollectionRow extends StatelessWidget {
     CollectedPacks() => null,
   };
 
-  /// The kcal of the amount in the diary; in the Vorrat what a piece weighs
-  /// or a pack holds.
+  /// What a piece weighs or a pack holds, in the Vorrat.
   String? _below(AppLocalizations l10n) {
-    if (isDiary) {
-      final kcal = food.amount.isEmpty ? null : food.kcal;
-      return kcal == null
-          ? null
-          : l10n.productSearchKcal(productSearchKcalNumber(l10n, kcal));
-    }
+    if (isDiary) return null;
     return switch (food.amount) {
       CollectedPacks(:final count, :final size?) => _perPack(
         l10n,

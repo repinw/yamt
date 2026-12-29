@@ -140,7 +140,7 @@ void main() {
   });
 
   group('Vorrat: a brand hit without a package size', () {
-    searchTest('K62: the row says 200 g (the line says "je 100 g/ml") '
+    searchTest('K62: the row says 200 g (the bar says "je 100 g") '
         'and the plus takes 200 g', (tester) async {
       await openCollecting(tester, ways['Vorrat']!, off: _skyr(size: null));
       await typeSearch(tester, 'skyr 200 g');

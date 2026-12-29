@@ -16,19 +16,16 @@ sealed class ProductSearchRowEnd {
   const new();
 }
 
-/// An amount: what the plus takes, or the typed one the values are for.
+/// An amount: what the plus takes, or the typed one.
 final class ProductSearchAmountEnd extends ProductSearchRowEnd {
-  /// Creates the end; [isTyped] says the row's values are for this amount.
-  const new(this.value, this.unit, {this.isTyped = false});
+  /// Creates the end.
+  const new(this.value, this.unit);
 
   /// The amount.
   final double value;
 
   /// Gram, milliliter or piece.
   final InventoryAmountUnit unit;
-
-  /// Whether it is the typed amount of K62.
-  final bool isTyped;
 }
 
 /// A package size.
@@ -39,19 +36,6 @@ final class ProductSearchSizeEnd extends ProductSearchRowEnd {
   /// The package size.
   final ProductSearchPackageSize size;
 }
-
-/// "je 100 g" or "je 100 ml": what the values of the row are for.
-final class ProductSearchBasisEnd extends ProductSearchRowEnd {
-  /// Creates the end; [per100Ml] says "je 100 ml".
-  const new({required this.per100Ml});
-
-  /// Whether the values are per 100 ml.
-  final bool per100Ml;
-}
-
-/// The line at the right above a group of rows, true for every row under it
-/// (K62): "für `forAmount`", or "je 100 g/ml" when that is null.
-typedef ProductSearchGroupLine = ({CollectedMeasure? forAmount});
 
 /// The one rule for the right end of the second line of [row] (K50), the first
 /// case that fits; null for nothing. A row converted for a typed amount says
@@ -65,23 +49,14 @@ ProductSearchRowEnd? productSearchRowEnd(
   required bool offersPlus,
   required List<InventoryItem> vorrat,
 }) {
-  final view = row.typedView;
-  final basis = view != null && view.saysBasis
-      ? ProductSearchBasisEnd(per100Ml: row.per100Ml)
-      : null;
-  if (!row.hasPlusValues) {
-    // Known kcal stay per 100 below a "für …" line, so the row says so (K19).
-    if (basis != null && row.nutrition?.per100Kcal != null) return basis;
-    return offersPlus ? null : productSearchPackEnd(row);
-  }
-  if (basis != null) return basis;
-  if (view?.forAmount case final typed?) {
+  if (!row.hasPlusValues) return offersPlus ? null : productSearchPackEnd(row);
+  if (row.typedView?.forAmount case final typed?) {
     // The packs hold less than typed, so the plus takes what is left (S19).
     if (row.typedTake case final take?
         when isDiary && take.value < typed.value) {
       return _diaryPlus(row, vorrat);
     }
-    return ProductSearchAmountEnd(typed.value, typed.unit, isTyped: true);
+    return ProductSearchAmountEnd(typed.value, typed.unit);
   }
   if (isDiary) return _diaryPlus(row, vorrat);
   if (offersPlus && _plusOpensForm(row)) return null;

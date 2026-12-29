@@ -57,17 +57,28 @@ _Part _titlePart(WidgetTester tester, Finder row, List<String> names) {
 String titleOf(WidgetTester tester, Finder row, List<String> names) =>
     _titlePart(tester, row, names).text;
 
-/// The kcal text in the bar below the picture of [row], "58 kcal"; empty
-/// when the row has no bar (L2).
-String kcalOf(WidgetTester tester, Finder row) {
+List<String> _barLines(WidgetTester tester, Finder row) {
   expect(row, findsOneWidget, reason: 'the row exists');
   final bar = find.descendant(of: row, matching: find.byKey(kcalBarKey));
-  if (bar.evaluate().isEmpty) return '';
   final texts = find.descendant(of: bar, matching: find.byType(Text));
   return [
     for (var i = 0; i < texts.evaluate().length; i++)
       _plainOf(tester.widget<Text>(texts.at(i))),
-  ].join(' ').trim();
+  ];
+}
+
+/// The kcal text in the bar below the picture of [row], "58 kcal"; empty
+/// when the row has no bar (L2).
+String kcalOf(WidgetTester tester, Finder row) =>
+    _barLines(tester, row).firstOrNull ?? '';
+
+/// What the kcal of [row] hold for, the second line of its bar: "je 100 g"
+/// or "für 200 g" (K88); empty when the row has no bar.
+String referenceOf(WidgetTester tester, Finder row) {
+  final lines = _barLines(tester, row);
+  if (lines.isEmpty) return '';
+  expect(lines, hasLength(2), reason: 'the kcal and what they hold for');
+  return lines.last;
 }
 
 final RegExp _macro = RegExp(r'(?<![A-Za-z])(F|KH|E) [\d,]+');
@@ -154,14 +165,18 @@ void expectTitle(
   expect(title, isNot(contains('·')), reason: 'no size behind "$title"');
 }
 
-/// Expects that no row of the page says its basis: no `Text` that reads "ml"
-/// or starts with "je 100" (A2, K50; the lines above the groups are not in a
-/// row).
+/// Expects that no row of the page says its basis outside its bar: no `Text`
+/// that reads "ml" or starts with "je 100" (A2, K50, K88).
 void expectNoBasisInRows(WidgetTester tester) {
   expect(searchRows, findsWidgets, reason: 'rows stand there');
+  final inBar = find
+      .descendant(of: find.byKey(kcalBarKey), matching: find.byType(Text))
+      .evaluate()
+      .toSet();
   final texts = find.descendant(of: searchRows, matching: find.byType(Text));
-  for (var i = 0; i < texts.evaluate().length; i++) {
-    final text = _plainOf(tester.widget<Text>(texts.at(i)));
+  for (final element in texts.evaluate()) {
+    if (inBar.contains(element)) continue;
+    final text = _plainOf(element.widget as Text);
     expect(text, isNot('ml'), reason: 'a single "ml" in a row');
     expect(text, isNot(startsWith('je 100')), reason: 'a basis in a row');
   }

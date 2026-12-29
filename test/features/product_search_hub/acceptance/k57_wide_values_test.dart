@@ -64,7 +64,8 @@ void main() {
         );
         expect(m.kh.top, m.f.top, reason: 'F, KH, E in one line (K57)');
         expect(m.e.top, m.f.top, reason: 'F, KH, E in one line (K57)');
-        expect(m.f.center.dy, closeTo(barRect(tester, row).center.dy, 3));
+        final bar = barRect(tester, row);
+        expect(m.f.center.dy, inInclusiveRange(bar.top, bar.bottom));
       }
       final edeka = rowWith('Edeka');
       for (final letters in ['F', 'KH', 'E']) {

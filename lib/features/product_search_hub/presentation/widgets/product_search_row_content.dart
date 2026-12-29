@@ -24,10 +24,12 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// A text at the right of the name of a row, in `color`.
 typedef ProductSearchRowNote = ({String text, Color color});
 
-/// What a food row shows (K85): the picture with the kcal in a bar below it,
-/// beside it the name with the stock text, and level with the bar F, KH and E
-/// with [end] behind them. A food that lacks a value says so instead (K19).
-/// At large text the name stands above the picture, over the whole width (K87).
+/// What a food row shows (K85): the picture over its kcal, in a grey bar for
+/// 100 g or 100 ml and in a light one for a typed amount (K88), beside it the
+/// name with the stock text, and below the name F, KH and E with [end] behind
+/// them. A food that lacks a value says so instead (K19). The picture stands in
+/// the middle beside a long name (K86). At large text the name stands above the
+/// picture, over the whole width (K87).
 ///
 /// Everything shows whole: a long name wraps, and where a line has no room for
 /// its right end, that goes below (K86, K87). It is read as one text (K40).
@@ -86,15 +88,10 @@ class ProductSearchRowContent extends StatelessWidget {
       ProductSearchAmountEnd(:final value, :final unit) =>
         productSearchAmountText(l10n, value, unit),
       ProductSearchSizeEnd(:final size) => productSearchSizeText(l10n, size),
-      ProductSearchBasisEnd(:final per100Ml) =>
-        per100Ml ? l10n.productSearchPer100ml : l10n.productSearchPer100g,
     };
-    // What the plus takes stands out; "je 100 ml" is only a note.
-    final endStyle = end is ProductSearchBasisEnd
-        ? muted
-        : context
-              .graphitNumberOn(textTheme.bodySmall)
-              ?.copyWith(color: colors.ink);
+    final endStyle = context
+        .graphitNumberOn(textTheme.bodySmall)
+        ?.copyWith(color: colors.ink);
     final shownEnd = endText == null ? null : Text(endText, style: endStyle);
     final columns = [
       for (final other in listed)
@@ -144,7 +141,8 @@ class ProductSearchRowContent extends StatelessWidget {
             stock: stock,
             stockColor: note?.color,
             width: isLargeText ? constraints.maxWidth : width,
-            // As high as the picture, so line 2 starts where the bar does.
+            // As high as the picture, so line 2 starts where the bar does
+            // beside a name of one line.
             minHeight: isLargeText ? 0 : AppProductSearch.kcalPictureHeight,
           );
           return Column(
@@ -156,11 +154,13 @@ class ProductSearchRowContent extends StatelessWidget {
                 const SizedBox(height: AppSpacing.tight),
               ],
               Row(
-                // They start at the top of the picture; one line of values
-                // stays level with the bar.
-                crossAxisAlignment: valuesWrap
-                    ? CrossAxisAlignment.start
-                    : CrossAxisAlignment.end,
+                // Under the name at large text, values that wrap start at the
+                // top of the picture, one line of them is level with the bar.
+                crossAxisAlignment: switch (isLargeText) {
+                  false => CrossAxisAlignment.center,
+                  true when valuesWrap => CrossAxisAlignment.start,
+                  true => CrossAxisAlignment.end,
+                },
                 children: [
                   AppKcalPicture(
                     picture: ProductSearchFoodPicture(
@@ -168,6 +168,9 @@ class ProductSearchRowContent extends StatelessWidget {
                       fillsFrame: true,
                     ),
                     kcal: kcal,
+                    reference: row.typedView?.forAmount == null
+                        ? _reference(l10n, row)
+                        : null,
                     width: barWidth,
                     pictureHeight: AppProductSearch.kcalPictureHeight,
                     barHeight: AppProductSearch.kcalBarHeight,
@@ -181,10 +184,14 @@ class ProductSearchRowContent extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
                         if (!isLargeText) nameLine,
-                        // Level with the kcal bar, whose height it takes.
+                        // As high as the kcal bar, level with it beside a
+                        // name of one line.
                         ConstrainedBox(
-                          constraints: const BoxConstraints(
-                            minHeight: AppProductSearch.kcalBarHeight,
+                          constraints: BoxConstraints(
+                            minHeight: AppKcalPicture.shownBarHeight(
+                              context,
+                              barHeight: AppProductSearch.kcalBarHeight,
+                            ),
                           ),
                           child: Row(
                             spacing: AppSpacing.tight,
@@ -211,8 +218,18 @@ class ProductSearchRowContent extends StatelessWidget {
   String _kcalText(AppLocalizations l10n, double kcal) =>
       l10n.productSearchKcal(productSearchKcalNumber(l10n, kcal));
 
-  // In the order of the pack (K40). The line above the group is not part of
-  // the row, so a typed amount is read as "für 200 g".
+  /// What the kcal of [row] hold for: "je 100 g", "je 100 ml", or for a typed
+  /// amount "für 200 g" (K88).
+  static String _reference(AppLocalizations l10n, ProductSearchRow row) =>
+      switch (row.typedView?.forAmount) {
+        final typed? => l10n.productSearchForAmount(
+          productSearchAmountText(l10n, typed.value, typed.unit),
+        ),
+        null when row.per100Ml => l10n.commonPer100ml,
+        null => l10n.commonPer100g,
+      };
+
+  // In the order of the pack (K40), what the kcal hold for right after them.
   String _spoken(
     AppLocalizations l10n, {
     required String name,
@@ -223,7 +240,7 @@ class ProductSearchRowContent extends StatelessWidget {
     final macros = row.shownMacros;
     return [
       name,
-      ?kcal,
+      if (kcal != null) '$kcal ${_reference(l10n, row)}',
       if (row.hasPlusValues)
         for (final (label, grams) in [
           (l10n.caloriesFatLabel, macros.fat),
@@ -236,17 +253,7 @@ class ProductSearchRowContent extends StatelessWidget {
           )
       else
         l10n.productSearchNutritionMissing,
-      // The plus takes less than typed, so both amounts are read.
-      if (this.end case ProductSearchAmountEnd(isTyped: false))
-        if (row.typedView?.forAmount case final typed?)
-          l10n.productSearchForAmount(
-            productSearchAmountText(l10n, typed.value, typed.unit),
-          ),
-      if (end != null)
-        if (this.end case ProductSearchAmountEnd(isTyped: true))
-          l10n.productSearchForAmount(end)
-        else
-          end,
+      ?end,
       ?stock,
     ].reduce(l10n.productSearchBarItem);
   }

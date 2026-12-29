@@ -1,10 +1,7 @@
-// K26 (S80), K59, K56 for the list in the diary, round 3 of #940: the top
-// row (back arrow, day and meal at the left beside it, "Planen" with its
-// arrow at the right), amount and kcal on one right edge, and the old amount
-// selected when I change it.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
 
 import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/plain_words_layout.dart';
@@ -104,20 +101,32 @@ void main() {
     expect(find.text('Abendessen'), findsWidgets, reason: 'the menu opens');
   });
 
-  searchTest('K59: amount and kcal of a row end on one right edge', (
-    tester,
-  ) async {
-    await _listWithTwo(tester);
-    for (final (amount, kcal) in [('90 g', '52 kcal'), ('160 g', '187 kcal')]) {
-      expect(find.text(amount), findsOneWidget, reason: amount);
-      expect(find.text(kcal), findsOneWidget, reason: kcal);
-      expect(
-        tester.getRect(find.text(kcal)).right,
-        closeTo(tester.getRect(find.text(amount)).right, 0.5),
-        reason: '"$amount" and "$kcal" end on one right edge',
-      );
-    }
-  });
+  searchTest(
+    'K89: the amounts end on one right edge, the kcal stand in bars of '
+    'one width',
+    (tester) async {
+      await _listWithTwo(tester);
+      for (final (amount, kcal) in [
+        ('90 g', '52 kcal'),
+        ('160 g', '187 kcal'),
+      ]) {
+        expect(find.text(amount), findsOneWidget, reason: amount);
+        expect(find.text(kcal), findsOneWidget, reason: kcal);
+        expect(
+          tester.getRect(find.text(amount)).right,
+          closeTo(tester.getRect(find.text('90 g')).right, 0.5),
+          reason: 'the amounts end on one right edge',
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(AppKcalPicture.barKey),
+            matching: find.text(kcal),
+          ),
+          findsOneWidget,
+        );
+      }
+    },
+  );
 
   searchTest('K56: the amount in the diary list opens with the old number '
       'selected, and a typed 200 replaces 145', (tester) async {

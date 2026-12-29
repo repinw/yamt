@@ -17,8 +17,8 @@ void _expectInOrder(String text, List<String> parts) {
 }
 
 void main() {
-  searchTest('K12: "Zuletzt" with "je 100 g/ml" at its right, rows with kcal, '
-      'F, KH, E and the stock text', (tester) async {
+  searchTest('K12/K88: "Zuletzt" without a line beside it, rows with kcal over '
+      '"je 100 g", F, KH, E and the stock text', (tester) async {
     await openSearch(
       tester,
       ways['Essen']!,
@@ -39,18 +39,9 @@ void main() {
       ],
     );
     final heading = find.text('Zuletzt');
-    final per100 = find.text('je 100 g/ml');
     expect(heading, findsOneWidget);
-    expect(per100, findsOneWidget);
-    expect(
-      centerY(tester, per100),
-      closeTo(centerY(tester, heading), 2),
-      reason: '"je 100 g/ml" stands on the heading line',
-    );
-    expect(
-      tester.getCenter(per100).dx,
-      greaterThan(tester.getCenter(heading).dx),
-    );
+    expect(find.text('je 100 g/ml'), findsNothing);
+    expect(referenceOf(tester, rowOf('Haferflocken')), 'je 100 g');
 
     final text = rowText(tester, rowOf('Haferflocken'));
     expect(
@@ -78,7 +69,7 @@ void main() {
   });
 
   searchTest('K12/K50 (A2): in Essen a food that is not in stock shows no '
-      'package size, a drink shows no "ml" and no "je 100 ml"', (tester) async {
+      'package size, a drink says "je 100 ml" only in its bar', (tester) async {
     await openSearch(
       tester,
       ways['Essen']!,
@@ -105,8 +96,9 @@ void main() {
     final reis = rowText(tester, rowOf('Reis'));
     expect(reis, isNot(contains('400 g')), reason: 'no size in Essen');
     expect(reis, isNot(contains(' da')));
-    expect(find.text('je 100 g/ml'), findsOneWidget);
-    expect(find.text('je 100 ml'), findsNothing);
+    expect(find.text('je 100 g/ml'), findsNothing);
+    expect(referenceOf(tester, rowOf('Reis')), 'je 100 g');
+    expect(referenceOf(tester, rowOf('Milch')), 'je 100 ml');
     final milch = rowText(tester, rowOf('Milch'));
     expect(milch, isNot(contains('je 100 ml')));
     expect(milch, isNot(contains('1 l')), reason: 'no size in Essen');

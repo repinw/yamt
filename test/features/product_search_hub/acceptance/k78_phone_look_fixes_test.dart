@@ -82,14 +82,9 @@ void main() {
   });
 
   searchTest('K79: the circle of the plus and of the check mark ends where '
-      'the divider and "je 100 g/ml" end; the tap area stays 48 by 48', (
-    tester,
-  ) async {
+      'the divider ends; the tap area stays 48 by 48', (tester) async {
     await _openHits(tester);
     final rule = tester.getRect(_brandRule);
-    final line = tester.getRect(find.text('je 100 g/ml').last);
-    expect(line.right, closeTo(rule.right, 0.1));
-
     final circle = _circleOf(tester, 'Marke 0');
     expect(circle.right, closeTo(rule.right, 0.1));
     expect(circle.width, closeTo(44, 0.1));
