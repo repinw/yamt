@@ -132,8 +132,8 @@ void main() {
     expect(templates.templates.single.recipeEstimate, isNotNull);
     expect(estimates.calls, 1);
 
-    // "Bearbeiten": one amount changes. The edit makes a Fassung (F10), and
-    // the recipe typed by hand needs one new estimate for it (Z7).
+    // "Bearbeiten": one amount changes. The edit makes a Fassung (F10), whose
+    // values come from those of the lines, without a new AI call (Z7, ZS1).
     await _tapMenuEntry(tester, RecipePage.editKey);
     expect(find.byType(RecipeEditorPage), findsOneWidget);
     await tester.tap(
@@ -146,7 +146,6 @@ void main() {
     );
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    estimates.hold();
     await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
     await tester.pumpAndSettle();
     expect(
@@ -178,15 +177,16 @@ void main() {
       ),
       findsOneWidget,
     );
-    // The estimate was made for the old line, so one new AI call follows,
-    // and the page waits for it.
-    expect(estimates.calls, 2);
-    expect(find.text('Nutrition is being estimated …'), findsOneWidget);
-    estimates.release();
-    await _waitForEstimate(tester);
     expect(find.text('Nutrition is being estimated …'), findsNothing);
-    expect(find.byKey(RecipeVersionSummary.valuesKey), findsOneWidget);
-    expect(estimates.calls, 2);
+    // One portion was 420 kcal, half of it from the flour, now 250 g of 200 g.
+    expect(
+      find.descendant(
+        of: find.byKey(RecipeVersionSummary.valuesKey),
+        matching: find.textContaining('473 kcal', findRichText: true),
+      ),
+      findsOneWidget,
+    );
+    expect(estimates.calls, 1);
   });
 
   testWidgets('a scan fills the editor and its lines can be saved', (

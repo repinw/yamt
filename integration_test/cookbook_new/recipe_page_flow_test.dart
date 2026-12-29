@@ -753,6 +753,15 @@ void main() {
         portions: _recipe.totalPortions,
         linesKey: recipeLinesKey(_recipe.recipeIngredients),
         createdAt: DateTime.utc(2026, 10, 9),
+        lines: [
+          for (final _ in _recipe.recipeIngredients)
+            const RecipeLineNutrition(
+              kcal: 300,
+              protein: 20,
+              carbs: 27,
+              fat: 8,
+            ),
+        ],
       ),
     );
     final client = FakeRecipeEstimateClient();
@@ -963,14 +972,8 @@ void main() {
       findsOneWidget,
     );
     final values = find.byKey(key('recipe-values'));
-    expect(textOf(values), startsWith('600 kcal'));
-    expect(
-      find.descendant(
-        of: values,
-        matching: find.textContaining('≈', findRichText: true),
-      ),
-      findsNothing,
-    );
+    // The salt was not weighed, so the values are estimated (ZS4).
+    expect(textOf(values), startsWith('≈ 600 kcal'));
     expect(find.byKey(key('recipe-keep-version')), findsNothing);
   });
 

@@ -12,12 +12,14 @@ import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/data/global_food_item_repository.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
+import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_page.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/product_search_hub/support/'
     'fake_product_search_sources.dart';
+import '../../test/helpers/kcal_bar_handles.dart';
 import '../../test/helpers/soft_keyboard_test_utils.dart';
 
 const _openKey = Key('open_product_search');
@@ -93,6 +95,10 @@ Widget _buildHarness() {
               code: '4000000000031',
               name: 'Eier',
               score: 1,
+              nutrition: GlobalFoodNutrition(
+                qualityStatus: GlobalFoodNutritionQualityStatus.verified,
+                per100Kcal: 137,
+              ),
             ),
           ],
         ),
@@ -155,6 +161,12 @@ void main() {
     ]) {
       expect(find.byKey(key), findsOneWidget);
     }
+    // The hit with kcal compares them for 100 g; the one without has no bar.
+    expect(kcalBarLines(tester, find.byKey(_eggsKey)), [
+      '137 kcal',
+      'je 100 g',
+    ]);
+    expect(kcalBarsIn(find.byKey(_freeRangeEggsKey)), findsNothing);
     // K20: the hit whose name is the typed word stands first, then the
     // others in the order of the search; other users' meals stay last (#655).
     expect(_top(tester, _eggsKey), lessThan(_top(tester, _ownMealKey)));

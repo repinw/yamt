@@ -46,6 +46,7 @@ import '../../test/features/calories/support/fake_planned_entry_repository.dart'
 import '../../test/helpers/auth_user_data_key_session.dart';
 import '../../test/helpers/diary_food_list_preferences.dart';
 import '../../test/helpers/fake_health_steps_service.dart';
+import '../../test/helpers/kcal_bar_handles.dart';
 import '../../test/helpers/memory_app_preferences.dart';
 
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;
@@ -349,6 +350,9 @@ void main() {
         findsOneWidget,
       );
     }
+
+    // The kcal of both entries stand in the bar under the picture.
+    expect(kcalBarLines(tester, row), hasLength(1));
 
     // A tap opens the group: the foods show, the macro line stays.
     await _tapVisible(tester, row);

@@ -35,6 +35,7 @@ import '../../test/helpers/fake_prepared_meal_repository.dart';
 import '../../test/helpers/fake_prepared_meal_template_repository.dart';
 import '../../test/helpers/fake_signed_in_user.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
+import '../../test/helpers/kcal_bar_handles.dart';
 import '../../test/helpers/memory_app_preferences.dart';
 
 /// A Vorrat without stock.
@@ -197,6 +198,9 @@ void main() {
         find.byKey(const Key('receipt_matched_product_switch_button')),
         findsOneWidget,
       );
+      // The product has no nutrition: no bar, and never "0 kcal".
+      expect(kcalBarsIn(), findsNothing);
+      expect(find.textContaining('kcal'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
