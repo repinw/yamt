@@ -1770,7 +1770,9 @@ away saved data, the app asks with the choice sheet of #1040
 (`lib/core/widgets/CRITERIA.md` C1–C5): the question as title, one red row
 named after the deed with one sentence of what happens, no „Abbrechen“;
 X, scrim and back: nothing happens. The „Rückgängig“ snackbar stays where it
-is today, unchanged. **Decision Dialog** (user, 2026-12-19; see the
+is today, unchanged.
+Changed 2026-12-28 (User, #1021): its look and place follow core/widgets SB1 to SB8; its time and undo stay as they were.
+**Decision Dialog** (user, 2026-12-19; see the
 shared rule in the diary file): since 2026-12-19 the question is the
 confirm dialog (`lib/core/widgets/CRITERIA.md` C6–C11), a dialog in the
 middle with the deed button on the left (grey, red text) and the safe
@@ -1801,8 +1803,8 @@ Then, on the question:
 | ---------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- |
 | tap "Entfernen"              | it leaves the Kochbuch; "Linsensuppe entfernt" with "Rückgängig", as today | the page closes, it leaves the Kochbuch; "Linsensuppe entfernt" with "Rückgängig" on the Kochbuch, as today |
 | tap "Behalten", the scrim, or back | nothing changes; the Kochbuch shows it as before            | nothing changes; the recipe page stays open                                      |
-And: "Rückgängig" brings it back as today; the snackbar does not change
-(diary RA3).
+And: "Rückgängig" brings it back as today; the time and undo of the
+snackbar do not change (diary RA3).
 And: the recipe's Fassungen, "Wie letztes Mal", and their values go with it,
 and "Rückgängig" brings all of them back (F18).
 And: its last cookings go with it too, and "Rückgängig" brings them back

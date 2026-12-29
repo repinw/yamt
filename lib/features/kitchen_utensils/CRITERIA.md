@@ -216,7 +216,9 @@ away saved data, the app asks with the choice sheet of #1040
 (`lib/core/widgets/CRITERIA.md` C1–C5): the question as title, one red row
 named after the deed with one sentence of what happens, no „Abbrechen“;
 X, scrim and back: nothing happens. The „Rückgängig“ snackbar stays where it
-is today, unchanged. **Decision Eingabe** (user, 2026-12-17, „Ja, mit
+is today, unchanged.
+Changed 2026-12-28 (User, #1021): its look and place follow core/widgets SB1 to SB8; its time and undo stay as they were.
+**Decision Eingabe** (user, 2026-12-17, „Ja, mit
 dazu“): X/Zurück in an editor with typed, unsaved input also asks first,
 with the same sheet. **Decision Dialog** (user, 2026-12-19; see the shared
 rule in the diary file): since 2026-12-19 the question is the confirm

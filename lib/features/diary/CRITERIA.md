@@ -2303,7 +2303,7 @@ Open questions for the user (#1061):
   288–328 dp grids): Closed 2026-12-16: names and numbers stay, the numbers
   may be small. Source: User 2026-12-16, phone test ("nehme ich so hin").
 
-D37 (Look): the tile edit bar is opaque like the home bar: the whole box of the bar (beside the card and below it down to the screen edge) is filled with the page's paper colour so no tile shows beside or below it, and above the bar the page fades softly over the same height as above the home bar (home K20 and K21 apply to the edit bar too). Source: proposal 2026-12-17 by the orchestrator, user may object; follows the user's choice of 2026-12-17 for the home bar ("deckend lassen wie jetzt").
+D37 (Look): the tile edit bar is opaque like the home bar: the whole box of the bar (beside the card and below it down to the screen edge) is filled with the page's paper colour so no tile shows beside or below it, and above the bar the page fades softly over 40 dp (home K20 applies to the edit bar too; the home bar itself has its frame, home K24, since 2026-12-28). Source: proposal 2026-12-17 by the orchestrator, user may object; follows the user's choice of 2026-12-17 for the home bar ("deckend lassen wie jetzt").
 
 D38 (Look): in edit mode the content of an edge-to-edge tile (a tile whose content runs to its edge: "Essensliste", or a tile with "Hintergrund" off, D31) keeps a clear gap to the inner edge of its outline on the left and on the right: at least 8 dp, so no letter, number, unit or image touches or looks cut by it; the outline stays fully on screen (the page margin is about 16 dp); the same holds for the thicker selection outline of a selected tile and for a stack of such tiles; a tile with a card keeps its outline as it is. This sharpens the row "drawn a little outside the tile's box" of D31 and D34. Source: User 2026-12-19, phone finding ("hä, die zahlen ragen doch drüber?", then "es ist kosmetisch, also direkt beheben"); the 8 dp are a proposal 2026-12-19, user may object.
 Changed 2026-12-22: "Essensliste" is an edge-to-edge tile only in the view "Liste"; in "Balken" it has a card (M53) and keeps its outline like a tile with a card (M25). This replaces the line of 2026-12-19 that said D38 holds in every view of "Essensliste". Source: User 2026-12-22, mock E; Session decision 2026-12-22, not yet confirmed by the user.
@@ -2347,8 +2347,8 @@ zusammen. Source: proposal 2026-12-17, user may object.
 
 Criteria for "Rückfrage vor Datenverlust" (Issue: #1091), added
 2026-12-17: the app asks with the confirm dialog of #1040
-(`lib/core/widgets/CRITERIA.md` C6–C11; until 2026-12-19 the choice sheet
-C1–C5) before a deed that takes away saved data, and before an editor with
+(`lib/core/widgets/CRITERIA.md` C6–C11; until 2026-12-19 the choice
+sheet C1–C5) before a deed that takes away saved data, and before an editor with
 typed, unsaved input closes. This section
 holds the shared rule (RA1–RA6) and the session decisions (E21–E33) for
 every feature; it stands in the diary file because the diary has the most
@@ -2378,7 +2378,9 @@ Sources and their short names:
   title, one red row named after the deed with one sentence of what
   happens, no „Abbrechen“, X/scrim/back = nothing happens. The existing
   „Rückgängig“ snackbar stays where it exists today; the snackbar itself
-  (look, place, 4 s) does not change. Changed 2026-12-19 by Decision
+  (look, place, 4 s) does not change.
+  Changed 2026-12-28 (User, #1021): its look and place follow core/widgets SB1 to SB8; its time and undo stay as they were.
+  Changed 2026-12-19 by Decision
   Dialog: the look of the question.
 - **Decision Eingabe** (user, 2026-12-17, „Ja, mit dazu“): X/Zurück in an
   editor with typed, unsaved input also asks first, with the same choice
@@ -2461,8 +2463,9 @@ Source: Decision A.
 | ---------------------------------- | ----------------------------------------------------------------------------------- |
 | shows a snackbar with "Rückgängig" | the same snackbar: same text, place, and time (4 s); "Rückgängig" restores as today |
 | shows no "Rückgängig"              | still none                                                                          |
-Must not: the question replaces the snackbar; the snackbar changes its look,
-place or time.
+Changed 2026-12-28 (User, #1021): look and place of every snackbar follow
+core/widgets SB1 to SB8; time and undo stay.
+Must not: the question replaces the snackbar; the snackbar changes its time.
 
 #### RA4 – Leaving an editor with unsaved input asks first
 Source: Decision Eingabe; Funde (#1061, #1062); caller brief 2026-12-17
@@ -2613,6 +2616,7 @@ Sources:
   „Abbrechen“; X, scrim and back: nothing happens. The „Rückgängig“
   snackbar stays where it is today; the snackbar itself (look, place, 4 s)
   does not change.
+  Changed 2026-12-28 (User, #1021): its look and place follow core/widgets SB1 to SB8; its time and undo stay as they were.
 - **Decision Eingabe** (user, 2026-12-17, „Ja, mit dazu“): X/Zurück in an
   editor with typed, unsaved input also asks first, with the same sheet.
 - **Decision Dialog** (user, 2026-12-19; see the shared rule above): since
