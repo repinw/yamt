@@ -14,7 +14,8 @@ part of 'recipe_planned_nutrition.dart';
 /// each line planned from the Vorrat brings its real values instead of its
 /// estimate; once no line is open or waits on the shopping list, the portion
 /// holds only real values and is no longer `estimated`, unless a line is
-/// "nicht gewogen". `null` without an estimate while a line still needs one.
+/// "nicht gewogen" or the AI estimated a chosen food. `null` without an
+/// estimate while a line still needs one.
 
 @ProviderFor(shownRecipePortion)
 final shownRecipePortionProvider = ShownRecipePortionFamily._();
@@ -25,7 +26,8 @@ final shownRecipePortionProvider = ShownRecipePortionFamily._();
 /// each line planned from the Vorrat brings its real values instead of its
 /// estimate; once no line is open or waits on the shopping list, the portion
 /// holds only real values and is no longer `estimated`, unless a line is
-/// "nicht gewogen". `null` without an estimate while a line still needs one.
+/// "nicht gewogen" or the AI estimated a chosen food. `null` without an
+/// estimate while a line still needs one.
 
 final class ShownRecipePortionProvider
     extends
@@ -41,7 +43,8 @@ final class ShownRecipePortionProvider
   /// each line planned from the Vorrat brings its real values instead of its
   /// estimate; once no line is open or waits on the shopping list, the portion
   /// holds only real values and is no longer `estimated`, unless a line is
-  /// "nicht gewogen". `null` without an estimate while a line still needs one.
+  /// "nicht gewogen" or the AI estimated a chosen food. `null` without an
+  /// estimate while a line still needs one.
   ShownRecipePortionProvider._({
     required ShownRecipePortionFamily super.from,
     required String super.argument,
@@ -103,7 +106,8 @@ String _$shownRecipePortionHash() =>
 /// each line planned from the Vorrat brings its real values instead of its
 /// estimate; once no line is open or waits on the shopping list, the portion
 /// holds only real values and is no longer `estimated`, unless a line is
-/// "nicht gewogen". `null` without an estimate while a line still needs one.
+/// "nicht gewogen" or the AI estimated a chosen food. `null` without an
+/// estimate while a line still needs one.
 
 final class ShownRecipePortionFamily extends $Family
     with $FunctionalFamilyOverride<ShownRecipePortion?, String> {
@@ -122,11 +126,111 @@ final class ShownRecipePortionFamily extends $Family
   /// each line planned from the Vorrat brings its real values instead of its
   /// estimate; once no line is open or waits on the shopping list, the portion
   /// holds only real values and is no longer `estimated`, unless a line is
-  /// "nicht gewogen". `null` without an estimate while a line still needs one.
+  /// "nicht gewogen" or the AI estimated a chosen food. `null` without an
+  /// estimate while a line still needs one.
 
   ShownRecipePortionProvider call(String recipeId) =>
       ShownRecipePortionProvider._(argument: recipeId, from: this);
 
   @override
   String toString() => r'shownRecipePortionProvider';
+}
+
+/// What each row of the running cooking of the recipe [recipeId] shows, by
+/// line id ([cookingRowValues]); empty without a cooking.
+
+@ProviderFor(recipeRowValues)
+final recipeRowValuesProvider = RecipeRowValuesFamily._();
+
+/// What each row of the running cooking of the recipe [recipeId] shows, by
+/// line id ([cookingRowValues]); empty without a cooking.
+
+final class RecipeRowValuesProvider
+    extends
+        $FunctionalProvider<
+          Map<String, CookingLineValues>,
+          Map<String, CookingLineValues>,
+          Map<String, CookingLineValues>
+        >
+    with $Provider<Map<String, CookingLineValues>> {
+  /// What each row of the running cooking of the recipe [recipeId] shows, by
+  /// line id ([cookingRowValues]); empty without a cooking.
+  RecipeRowValuesProvider._({
+    required RecipeRowValuesFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'recipeRowValuesProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$recipeRowValuesHash();
+
+  @override
+  String toString() {
+    return r'recipeRowValuesProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<Map<String, CookingLineValues>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  Map<String, CookingLineValues> create(Ref ref) {
+    final argument = this.argument as String;
+    return recipeRowValues(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(Map<String, CookingLineValues> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<Map<String, CookingLineValues>>(
+        value,
+      ),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is RecipeRowValuesProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$recipeRowValuesHash() => r'488cf7ecea7005f0f207d16f5bea45b427b0fc08';
+
+/// What each row of the running cooking of the recipe [recipeId] shows, by
+/// line id ([cookingRowValues]); empty without a cooking.
+
+final class RecipeRowValuesFamily extends $Family
+    with $FunctionalFamilyOverride<Map<String, CookingLineValues>, String> {
+  RecipeRowValuesFamily._()
+    : super(
+        retry: null,
+        name: r'recipeRowValuesProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// What each row of the running cooking of the recipe [recipeId] shows, by
+  /// line id ([cookingRowValues]); empty without a cooking.
+
+  RecipeRowValuesProvider call(String recipeId) =>
+      RecipeRowValuesProvider._(argument: recipeId, from: this);
+
+  @override
+  String toString() => r'recipeRowValuesProvider';
 }

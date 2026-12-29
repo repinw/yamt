@@ -161,6 +161,8 @@ void main() {
     await tester.tap(planen, warnIfMissed: false);
     await world.app.settle(tester);
     expect(PlanKeys.sheet, findsNothing);
+    world.app.estimate.release();
+    await world.app.settle(tester);
   });
 
   testWidgets('P4: the long press "Planen" opens the same sheet, then P2', (

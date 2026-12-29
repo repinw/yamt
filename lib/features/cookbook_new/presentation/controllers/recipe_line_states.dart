@@ -1,5 +1,6 @@
 import 'dart:math' show max;
 
+import 'package:collection/collection.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_row.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
@@ -80,10 +81,20 @@ final class RecipeLineOpen extends RecipeLineState {
 /// or, with [notCounted], it is "nicht gewogen", which he still adds.
 final class RecipeLineIgnored extends RecipeLineState {
   /// Creates the state of the line [text].
-  const new(super.text, {super.own, super.swappedTo, this.notCounted = false});
+  const new(
+    super.text, {
+    super.own,
+    super.swappedTo,
+    this.notCounted = false,
+    this.guessed,
+  });
 
   /// Whether the line is "nicht gewogen" (`CookRun.notWeighed`).
   final bool notCounted;
+
+  /// The estimated amount a "nicht gewogen" line counts, such as 6 g; `null`
+  /// before its estimate comes.
+  final ({int amount, InventoryAmountUnit unit})? guessed;
 }
 
 /// The state of each recipe line of the cook run of the recipe [recipeId] by
@@ -105,21 +116,22 @@ Map<String, RecipeLineState>? recipeLineStates(Ref ref, String recipeId) {
 }
 
 /// The state of each line the cooking of the recipe [recipeId] added itself,
-/// in its order; a line's rest on the shopping list is not one of them. Empty
+/// by its id and in its order; a line's rest on the shopping list is not one
+/// of them. Empty
 /// without a cook run.
 @riverpod
-List<RecipeLineState> recipeAddedLineStates(Ref ref, String recipeId) {
+Map<String, RecipeLineState> recipeAddedLineStates(Ref ref, String recipeId) {
   final run = ref.watch(recipeCookRunProvider(recipeId)).value;
   if (run == null) {
-    return const [];
+    return const {};
   }
   final (items, reserved) = _stockOf(ref);
   final rests = {for (final line in run.lines) cookRestLineId(line.id)};
-  return [
+  return {
     for (final line in run.lines)
       if (line.origin != CookLineOrigin.recipe && !rests.contains(line.id))
-        _lineState(line, run, items, reserved),
-  ];
+        line.id: _lineState(line, run, items, reserved),
+  };
 }
 
 // The Vorrat items by id, and what all cook runs together hold of them, without
@@ -163,6 +175,7 @@ RecipeLineState _lineState(
       own: _ownAmount(line, portions),
       swappedTo: swappedTo,
       notCounted: true,
+      guessed: _guessed(line, items),
     ),
     // A take of 0 only keeps its item with the line while another one takes.
     LineAssigned(:final takes) => _assigned(
@@ -199,6 +212,21 @@ RecipeLineState _lineState(
       swappedTo: swappedTo,
     ),
   };
+}
+
+// What the estimated food of a "nicht gewogen" [line] weighs.
+({int amount, InventoryAmountUnit unit})? _guessed(
+  CookRunLine line,
+  Map<String, InventoryItem> items,
+) {
+  final takes = switch (line.settlement) {
+    LineAssigned(:final takes) => takes.where((take) => take.amount > 0),
+    _ => const <ItemTake>[],
+  };
+  final unit = items[takes.firstOrNull?.itemId]?.amountUnit;
+  return unit == null
+      ? null
+      : (amount: takes.map((take) => take.amount).sum, unit: unit);
 }
 
 RecipeLineAssigned _assigned(

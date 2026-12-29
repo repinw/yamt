@@ -190,6 +190,16 @@ class FakeVersionEstimates implements RecipeEstimateRepository {
         portions: portions,
         linesKey: recipeLinesKey(lines),
         createdAt: now,
+        // As much of each line, so that they add up to the portion.
+        lines: [
+          for (final _ in lines)
+            RecipeLineNutrition(
+              kcal: 999 * portions / lines.length,
+              protein: 99 * portions / lines.length,
+              carbs: 99 * portions / lines.length,
+              fat: 99 * portions / lines.length,
+            ),
+        ],
       ),
       weights: [for (final (i, _) in lines.indexed) aiWeight(100 + i)],
     );

@@ -1,8 +1,7 @@
 // R3 and R4 while a cooking runs: a line whose rest waits for the shopping
 // counts once among the open lines; a nutrient other than kcal and macros is
-// known only when every part of it is, never a partial sum; a chosen Vorrat
-// item without complete kcal and macros makes the portion fall back to the
-// whole estimate of the cooked Fassung, estimated.
+// known only when every part of it is, never a partial sum. ZS2: a chosen
+// Vorrat item without complete kcal and macros counts the estimate of its line.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/features/inventory/domain/recipe_version.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
@@ -116,21 +115,22 @@ void main() {
     },
   );
 
-  test('R3: a chosen item without complete kcal and macros: the whole '
-      'estimate of the cooked Original, estimated', () async {
+  test('ZS2: a chosen item without complete kcal and macros counts the '
+      'estimate of its line in the Original, estimated', () async {
     final run = runOf(
       originalLines,
       settle: rest({0: const LineIgnored(), 1: takes('i-nofat', 800)}),
     );
     final app = await open(run);
     final portion = (await shownPortion(app))!;
-    expect(portion.facts.kcal, closeTo(332, near));
-    expect(portion.facts.protein, closeTo(33.2, near));
+    // Spitzkohl: 200 kcal and 20 g protein for 4 portions.
+    expect(portion.facts.kcal, closeTo(50, near));
+    expect(portion.facts.protein, closeTo(5, near));
     expect(portion.estimated, isTrue);
     expect(portion.openLines, 0);
   });
 
-  test('R3: the same for a Fassung: its own whole estimate', () async {
+  test('ZS2: the same for a Fassung: the line of its own estimate', () async {
     final run = runOf(
       hackLines,
       versionId: 'v-hack',
@@ -144,7 +144,7 @@ void main() {
     );
     final app = await open(run);
     final portion = (await shownPortion(app))!;
-    expect(portion.facts.kcal, closeTo(230, near));
+    expect(portion.facts.kcal, closeTo(150, near));
     expect(portion.estimated, isTrue);
   });
 }

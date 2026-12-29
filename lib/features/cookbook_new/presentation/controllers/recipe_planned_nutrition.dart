@@ -2,15 +2,14 @@ import 'dart:math' show max;
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/nutrition_facts.dart';
+import 'package:yamt/features/cookbook_new/application/cooking_line_values.dart';
 import 'package:yamt/features/cookbook_new/domain/cooking_difference.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/shown_recipe.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
-import 'package:yamt/features/inventory/application/prepared_meal_inventory_math.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
-import 'package:yamt/features/inventory/domain/recipe_line_scaling.dart';
 import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
@@ -46,7 +45,8 @@ typedef ShownRecipePortion = ({
 /// each line planned from the Vorrat brings its real values instead of its
 /// estimate; once no line is open or waits on the shopping list, the portion
 /// holds only real values and is no longer `estimated`, unless a line is
-/// "nicht gewogen". `null` without an estimate while a line still needs one.
+/// "nicht gewogen" or the AI estimated a chosen food. `null` without an
+/// estimate while a line still needs one.
 @riverpod
 ShownRecipePortion? shownRecipePortion(Ref ref, String recipeId) {
   final shown = ref.watch(shownRecipeProvider(recipeId)).value;
@@ -59,6 +59,21 @@ ShownRecipePortion? shownRecipePortion(Ref ref, String recipeId) {
     run == null ? const {} : _items(ref),
     omitted: shown.lastTime?.omitted ?? const {},
   );
+}
+
+/// What each row of the running cooking of the recipe [recipeId] shows, by
+/// line id ([cookingRowValues]); empty without a cooking.
+@riverpod
+Map<String, CookingLineValues> recipeRowValues(Ref ref, String recipeId) {
+  final shown = ref.watch(shownRecipeProvider(recipeId)).value;
+  return switch (shown?.run) {
+    final run? => cookingRowValues(
+      run,
+      estimate: shown!.recipe.fittingRecipeEstimate,
+      items: _items(ref),
+    ),
+    null => const {},
+  };
 }
 
 /// The values of one portion of [estimate].
@@ -90,13 +105,14 @@ ShownRecipePortion? _portion(
     final ignored = cookingIgnoredByRecipe(recipe, run, omitted: omitted);
     final parts = _runParts(run, estimate, items, ignored);
     if (parts != null) {
-      // The food of a "nicht gewogen" line is only an estimate.
       final guessed = run.lines.any(
-        (line) => line.settlement is LineAssigned && run.isNotWeighed(line.id),
+        (line) =>
+            run.isNotWeighed(line.id) &&
+            (line.settlement is LineAssigned || !ignored.contains(line.id)),
       );
       return (
-        facts: _sum(parts),
-        estimated: openLines > 0 || guessed,
+        facts: sumOfFacts(parts.facts).scaled(1 / max(1, run.portions)),
+        estimated: openLines > 0 || guessed || parts.estimated,
         openLines: openLines,
       );
     }
@@ -110,10 +126,10 @@ ShownRecipePortion? _portion(
   );
 }
 
-// One portion of the finished cooking [last]: real values, where a nutrient
+// One portion of the finished cooking [last]: its values, where a nutrient
 // that no food gave is unknown.
 ShownRecipePortion _cooked(RecipeLastCook last) =>
-    (facts: last.perPortion, estimated: false, openLines: 0);
+    (facts: last.perPortion, estimated: last.isEstimated, openLines: 0);
 
 // The lines of [run] that are open or wait for the shopping; a line whose
 // rest waits there counts once.
@@ -128,90 +144,55 @@ int _openLines(CookRun run) {
   }.length;
 }
 
-// One portion of what [run] cooks, part by part: the Vorrat food its lines
-// take and the estimate of each recipe line that takes none yet. `null` when
-// that cannot be told: a food lacks energy or a macro, a waiting line has no
-// estimate of its own, such as one the cooking added, or a "nicht gewogen"
-// line has no food yet.
-List<NutritionFacts>? _runParts(
+// What a line of unknown values counts: nothing of the energy and macros, and
+// its other nutrients make their sums unknown.
+const _unknownPart = NutritionFacts(kcal: 0, fat: 0, carbs: 0, protein: 0);
+
+// What [run] cooks, part by part, for all its portions, and whether a part is
+// a guess: its row shows "≈", or the estimate stands in for a chosen food that
+// lacks energy or a macro. `null`
+// when it cannot be told: such a food has no estimate of its line, the
+// estimate has no values per line, or no line has a known part.
+({List<NutritionFacts> facts, bool estimated})? _runParts(
   CookRun run,
   RecipeEstimate? estimate,
   Map<String, InventoryItem> items,
   Set<String> ignoredByRecipe,
 ) {
-  // The estimate has its values per line in the order of the recipe lines.
-  final recipeLines = [
-    for (final line in run.lines)
-      if (line.origin == CookLineOrigin.recipe) line.id,
-  ];
+  final values = cookingLineValues(run, estimate: estimate, items: items);
   final parts = <NutritionFacts>[];
+  var unknown = 0;
+  var estimated = false;
   for (final line in run.lines) {
+    if (values[line.id] case (:final facts, estimated: final isGuess)) {
+      parts.add(facts);
+      estimated |= isGuess;
+      continue;
+    }
     switch (line.settlement) {
       case LineOpen() || LineShopping():
-        final index = recipeLines.indexOf(line.id);
-        final values = index < 0
-            ? null
-            : estimate?.lines?.elementAtOrNull(index);
-        if (values == null) return null;
-        // A line's estimate is for the whole recipe of its portions, with
-        // the recipe's amount.
-        final share = _ownShare(run, line) / max(1, estimate!.portions);
-        final RecipeLineNutrition(:kcal, :protein, :carbs, :fat) = values
-            .scaled(share);
-        parts.add(
-          NutritionFacts(kcal: kcal, protein: protein, carbs: carbs, fat: fat),
-        );
+        if (line.origin == CookLineOrigin.recipe &&
+            run.swapOf(line.id) == null) {
+          return null;
+        }
+        unknown += 1;
       case LineIgnored():
         // "Weggelassen" adds nothing. A "nicht gewogen" line without its food
         // is in the pot, unless the recipe itself leaves it out.
         if (run.isNotWeighed(line.id) && !ignoredByRecipe.contains(line.id)) {
-          return null;
+          unknown += 1;
         }
       case LineAssigned(:final takes):
-        for (final take in takes) {
-          if (take.amount <= 0) continue;
-          final item = items[take.itemId];
-          final nutrition = item?.nutrition;
-          if (item == null || !hasCompleteNutrition(nutrition)) return null;
-          final food = buildPreparedMealComponent(
-            item: item,
-            usedAmount: take.amount,
-            usedUnit: resolveUsedUnit(item),
-            nutrition: nutrition!,
-          ).nutritionFacts;
-          parts.add(food.scaled(1 / max(1, run.portions)));
-        }
+        if (!takes.any((take) => take.amount > 0)) continue;
+        final guess = cookingLineEstimate(run, line, estimate: estimate);
+        if (guess == null) return null;
+        parts.add(guess);
+        estimated = true;
     }
   }
-  return parts;
-}
-
-// The cook's own amount of [line] as a share of the recipe's; 1 without one.
-double _ownShare(CookRun run, CookRunLine line) {
-  final (amount, portions) = (line.amount, line.amountPortions);
-  final recipe = recipeLineAmount(line.text)?.quantity;
-  if (amount == null || portions == null || recipe == null || recipe <= 0) {
-    return 1;
-  }
-  return amount / (recipe * portions / max(1, run.basePortions));
-}
-
-// The sum of [parts]. A nutrient that one of them lacks is unknown, never a
-// partial sum.
-NutritionFacts _sum(List<NutritionFacts> parts) {
-  double? of(Nutrient nutrient) => parts.fold<double?>(0, (sum, part) {
-    final value = nutrient.of(part);
-    return sum == null || value == null ? null : sum + value;
-  });
-  return NutritionFacts(
-    kcal: of(Nutrient.kcal),
-    fat: of(Nutrient.fat),
-    saturatedFat: of(Nutrient.saturatedFat),
-    polyunsaturatedFat: of(Nutrient.polyunsaturatedFat),
-    carbs: of(Nutrient.carbs),
-    sugar: of(Nutrient.sugar),
-    fiber: of(Nutrient.fiber),
-    protein: of(Nutrient.protein),
-    salt: of(Nutrient.salt),
+  if (parts.isEmpty && unknown > 0) return null;
+  return (
+    facts: [...parts, for (var i = 0; i < unknown; i += 1) _unknownPart],
+    estimated: estimated,
   );
 }

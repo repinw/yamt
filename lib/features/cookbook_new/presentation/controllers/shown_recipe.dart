@@ -84,6 +84,18 @@ class ShownRecipe {
         !recipe.needsRecipeEstimate) {
       return false;
     }
+    return _isStored;
+  }
+
+  /// Whether the AI can give the estimate of [recipe] the values per
+  /// ingredient line it lacks, so that a cooking counts each line on its own.
+  /// Its old values show until then. A Fassung with the values of its own
+  /// cooking gets them for its next cooking; "Wie letztes Mal" never does.
+  bool get needsLineNutrition =>
+      versionId != lastCookVersionId && recipe.lacksLineNutrition && _isStored;
+
+  // Whether the stored recipe or Fassung has these lines and portions.
+  bool get _isStored {
     final stored = versionId == null ? saved : version?.applyTo(saved);
     return stored?.recipeEstimateKey == recipe.recipeEstimateKey;
   }

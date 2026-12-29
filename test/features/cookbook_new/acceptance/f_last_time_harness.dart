@@ -101,7 +101,8 @@ RecipeLastCook lastCook({
     RecipeLastCookMeal(mealId: '$id-pan', portions: meals, inPieces: false),
   ],
   total: perPortion.scaled(meals.toDouble()),
-  lines: lines ?? cookedLines(kuemmel: RecipeLastCookLineState.notWeighed),
+  // Every line weighed, so the values carry no "≈" (ZS4).
+  lines: lines ?? cookedLines(kuemmel: RecipeLastCookLineState.taken),
   steps: originalSteps,
   basePortions: 4,
 );

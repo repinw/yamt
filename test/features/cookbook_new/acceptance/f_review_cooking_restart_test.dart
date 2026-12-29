@@ -49,7 +49,8 @@ void main() {
     expect(textOf(values), contains('560 kcal'));
     expect(textOf(values), contains('≈'));
     expect(textOf(difference), isNot(contains('850')));
-    expect(txt('500 g Rinderhack', within: row(0)), findsOneWidget);
+    expect(txt('500 g', within: row(0)), findsOneWidget);
+    expect(txt('Rinderhack', within: row(0)), findsOneWidget);
   });
 
   testWidgets('F14: after "Original: 500 g" the kept Fassung shows "≈" '
@@ -131,7 +132,8 @@ void main() {
 
     await keepAt(tester, app);
 
-    expect(textOf(values), '560 kcal F 14 g KH 62 g E 46 g');
+    // "≈": the cook did not weigh the Kümmel (ZS4).
+    expect(textOf(values), '≈ 560 kcal F 14 g KH 62 g E 46 g');
     expect(txtHas('zuletzt gekocht am', within: note), findsOneWidget);
   });
 

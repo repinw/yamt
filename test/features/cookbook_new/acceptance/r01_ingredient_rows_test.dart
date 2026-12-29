@@ -13,6 +13,7 @@ import 'package:yamt/core/widgets/app_cached_network_image.dart';
 
 import '../../../helpers/fake_item_icon_server.dart';
 import '../../../helpers/item_icon_finders.dart';
+import '../../../helpers/recipe_ingredient_harness.dart';
 import '../../kochmodus/kochmodus_fixtures.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import 'acceptance_harness.dart';
@@ -63,8 +64,8 @@ void main() {
     lines: _lines,
   );
 
-  testWidgets('R1: each row shows the drawing of its food, the amount in '
-      'bold, and the food', (tester) async {
+  testWidgets('R1: each row shows the drawing of its food, its amount '
+      'and the food', (tester) async {
     final server = _server();
     final app = await CookbookAcceptance.open(recipes: [recipe]);
     app.extraOverrides = [iconServerOverride(server)];
@@ -75,7 +76,7 @@ void main() {
     for (var i = 0; i < _lines.length; i++) {
       _expectIconRow(tester, i);
     }
-    expect(boldSpanIn(tester, _row(0)), '1 kg');
+    expect(recipeRowAmount(tester), '1 kg');
     expect(
       find.textContaining('Kartoffeln', findRichText: true),
       findsOneWidget,

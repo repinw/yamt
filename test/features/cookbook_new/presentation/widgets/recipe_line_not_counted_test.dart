@@ -5,8 +5,9 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_row.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_line_states.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient_tile.dart';
 import 'package:yamt/l10n/app_localizations.dart';
+
+import '../../../../helpers/recipe_ingredient_harness.dart';
 
 Widget _host(Widget child) => ProviderScope(
   child: MaterialApp(
@@ -20,17 +21,13 @@ Widget _host(Widget child) => ProviderScope(
 Future<void> _pumpTile(WidgetTester tester, RecipeLineState state) =>
     tester.pumpWidget(
       _host(
-        KeyedSubtree(
-          key: RecipeIngredientTile.tileKey(0),
-          child: RecipeIngredientTile(
-            line: const RecipeIngredientLine(
-              ingredient: 'Salt',
-              isIgnored: false,
-              row: RecipeIngredientRow(text: 'Salt'),
-            ),
-            state: state,
+        recipeIngredientRows(const [
+          RecipeIngredientLine(
+            ingredient: 'Salt',
+            isIgnored: false,
+            row: RecipeIngredientRow(text: 'Salt'),
           ),
-        ),
+        ], state: state),
       ),
     );
 
@@ -41,7 +38,7 @@ Color? _colorOf(WidgetTester tester, String text) => tester
     ?.color;
 
 void main() {
-  group('RecipeIngredientTile', () {
+  group('recipeIngredient', () {
     testWidgets('a line that does not count says so and stays plain', (
       tester,
     ) async {

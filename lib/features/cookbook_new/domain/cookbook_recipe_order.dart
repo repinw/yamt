@@ -49,7 +49,8 @@ class CookbookRecipe {
   }
 
   /// Whether [portionValues] are a guess, shown with "≈".
-  bool get isEstimated => lastCook == null && portionValues != null;
+  bool get isEstimated =>
+      portionValues != null && (lastCook?.isEstimated ?? true);
 }
 
 /// The recipes of [templates] in [order], favourites among the others. A

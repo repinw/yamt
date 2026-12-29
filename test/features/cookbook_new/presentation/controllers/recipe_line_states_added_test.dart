@@ -34,7 +34,7 @@ Future<List<RecipeLineState>> _added(CookRun? run) async {
   final container = _open(run);
   await container.read(recipeCookRunProvider('t1').future);
   await container.read(inventoryItemsProvider.future);
-  return await container.read(recipeAddedLineStatesProvider('t1'));
+  return container.read(recipeAddedLineStatesProvider('t1')).values.toList();
 }
 
 Future<Map<String, RecipeLineState>?> _states(CookRun run) async {

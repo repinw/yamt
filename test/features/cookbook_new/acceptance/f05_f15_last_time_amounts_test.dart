@@ -48,7 +48,8 @@ void main() {
       findsOneWidget,
     );
     expect(textOf(portions), contains('6'));
-    expect(txt('850 g Rinderhack', within: row(0)), findsOneWidget);
+    expect(txt('850 g', within: row(0)), findsOneWidget);
+    expect(txt('Rinderhack', within: row(0)), findsOneWidget);
     expect(
       txtHas('Kümmel (letztes Mal weggelassen)', within: row(4)),
       findsOneWidget,
@@ -86,10 +87,12 @@ void main() {
 
     await setPortions(tester, 4);
 
-    expect(txt('200 g Möhren', within: row(2)), findsOneWidget);
+    expect(txt('200 g', within: row(2)), findsOneWidget);
+    expect(txt('Möhren', within: row(2)), findsOneWidget);
     expect(txtHas('800 g', within: row(1)), findsOneWidget);
     expect(txtHas('Chinakohl', within: row(1)), findsOneWidget);
-    expect(txt('850 g Rinderhack', within: row(0)), findsOneWidget);
+    expect(txt('850 g', within: row(0)), findsOneWidget);
+    expect(txt('Rinderhack', within: row(0)), findsOneWidget);
     expect(txt(question, within: row(0)), findsOneWidget);
     expect(txt('Bei 850 g bleiben', within: row(0)), findsOneWidget);
     expect(txt('Original: 500 g', within: row(0)), findsOneWidget);
@@ -113,7 +116,8 @@ void main() {
     await tester.tap(txt('Bei 850 g bleiben'));
     await settlePage(tester);
 
-    expect(txt('850 g Rinderhack', within: row(0)), findsOneWidget);
+    expect(txt('850 g', within: row(0)), findsOneWidget);
+    expect(txt('Rinderhack', within: row(0)), findsOneWidget);
     expect(txtHas('So lassen?'), findsNothing);
   });
 
@@ -126,7 +130,8 @@ void main() {
     await tester.tap(txt('Original: 500 g'));
     await settlePage(tester);
 
-    expect(txt('500 g Rinderhack', within: row(0)), findsOneWidget);
+    expect(txt('500 g', within: row(0)), findsOneWidget);
+    expect(txt('Rinderhack', within: row(0)), findsOneWidget);
     expect(txtHas('So lassen?'), findsNothing);
   });
 
@@ -137,7 +142,8 @@ void main() {
     await setPortions(tester, 4);
     await setPortions(tester, 6);
 
-    expect(txt('850 g Rinderhack', within: row(0)), findsOneWidget);
+    expect(txt('850 g', within: row(0)), findsOneWidget);
+    expect(txt('Rinderhack', within: row(0)), findsOneWidget);
     expect(txtHas('So lassen?'), findsNothing);
   });
 

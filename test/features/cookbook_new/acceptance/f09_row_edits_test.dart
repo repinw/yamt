@@ -53,11 +53,11 @@ void main() {
       'amount, with the keyboard open', (tester) async {
     await open(tester);
 
-    await tester.tap(find.byKey(key('recipe-editor-amount-0')));
+    await tester.tap(find.byKey(key('ingredient_amount_edit-0')));
     await edit.pump();
 
-    expect(find.byKey(key('recipe-editor-amount-field')), findsOneWidget);
-    expect(edit.fieldText('recipe-editor-amount-field'), '500');
+    expect(find.byKey(key('ingredient_amount_edit-field')), findsOneWidget);
+    expect(edit.fieldText('ingredient_amount_edit-field'), '500');
     expect(tester.testTextInput.isVisible, isTrue);
   });
 

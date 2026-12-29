@@ -16,7 +16,6 @@ import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart'
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_async_view.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_cook_bar.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient_rows.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_nutrition_section.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_page_head.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_portion_nutrition.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_portions_hint.dart';
@@ -271,19 +270,6 @@ class _RecipeContent extends ConsumerWidget {
         ],
         if (!view.isVorlage) ...[
           RecipePortionNutrition(shown: shown, portion: portion),
-          if (view.lineNutrition case final rows? when run == null)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl,
-                AppSpacing.md,
-                AppSpacing.xl,
-                0,
-              ),
-              child: RecipeLineNutritionSection(
-                rows: rows,
-                portions: view.portions,
-              ),
-            ),
         ],
       ],
     );

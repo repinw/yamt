@@ -127,6 +127,16 @@ PreparedMeal withEstimate(
     portions: recipe.totalPortions,
     linesKey: recipeLinesKey(recipe.recipeIngredients),
     createdAt: acceptanceNow,
+    // Each line holds an even part of the whole recipe.
+    lines: [
+      for (final _ in recipe.recipeIngredients)
+        RecipeLineNutrition(
+          kcal: kcal,
+          protein: protein,
+          carbs: carbs,
+          fat: fat,
+        ).scaled(recipe.totalPortions / recipe.recipeIngredients.length),
+    ],
   ),
 );
 

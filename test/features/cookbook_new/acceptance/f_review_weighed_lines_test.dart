@@ -60,7 +60,8 @@ void main() {
       choose: lastCookId,
     );
 
-    expect(txt('1 Zwiebel', within: row(3)), findsOneWidget);
+    expect(txt('1', within: row(3)), findsOneWidget);
+    expect(txt('Zwiebel', within: row(3)), findsOneWidget);
     expect(find.textContaining('95'), findsNothing);
     expect(textOf(difference), isNot(contains('Zwiebel')));
 
@@ -89,7 +90,8 @@ void main() {
       choose: lastCookId,
     );
 
-    expect(txt(_oil, within: row(4)), findsOneWidget);
+    expect(txt('2 EL', within: row(4)), findsOneWidget);
+    expect(txt('Olivenöl', within: row(4)), findsOneWidget);
     expect(textOf(difference), isNot(contains('Olivenöl')));
     await morePortions(tester);
     expect(txtHas('So lassen?'), findsNothing);
@@ -113,6 +115,8 @@ void main() {
         ),
       ],
     );
+    // The estimate of the values per line (ZS3) brings weights of its own.
+    app.estimates.hold();
     await showPage(tester, app, choose: lastCookId);
     await tester.tap(keep);
     await settlePage(tester);
@@ -148,7 +152,8 @@ void main() {
         choose: lastCookId,
       );
 
-      expect(txt(_oil, within: row(3)), findsOneWidget);
+      expect(txt('2 EL', within: row(3)), findsOneWidget);
+      expect(txt('Olivenöl', within: row(3)), findsOneWidget);
       expect(txtHas('weggelassen', within: row(3)), findsNothing);
       expect(txtHas('weggelassen', within: row(4)), findsOneWidget);
     });

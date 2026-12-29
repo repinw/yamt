@@ -6,6 +6,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../helpers/recipe_ingredient_harness.dart';
 import 'acceptance_harness.dart';
 
 /// (line, portions saved, portions shown, amount on the row)
@@ -50,7 +51,7 @@ void main() {
 
       final row = find.byKey(const ValueKey<String>('recipe-ingredient-0'));
       expect(row, findsOneWidget);
-      expect(boldSpanIn(tester, row), amount);
+      expect(recipeRowAmount(tester), amount);
     });
   }
 }

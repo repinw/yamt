@@ -5,14 +5,12 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/core/widgets/nutrition_facts_rows.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_nutrition_section.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_label_table.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// "Nährwerte im Detail" under the ingredients of a recipe idea: a row that
 /// opens the food label of one estimated portion, whatever portions the cook
-/// chooses, and under it "Nährwerte je Zutat" when the estimate has values
-/// per line. Without an estimate there is no row.
+/// chooses. Without an estimate there is no row.
 class RecipeNutritionSection extends StatefulWidget {
   /// Creates the section of [view].
   const new({required this.view, this.initiallyOpen = false, super.key});
@@ -93,15 +91,12 @@ class _RecipeNutritionSectionState extends State<RecipeNutritionSection> {
                 ),
               ),
             ),
-            if (_open) ...[
+            if (_open)
               EatLabelTable(
                 key: RecipeNutritionSection.labelKey,
                 rows: nutritionFactsRows(context, eaten: facts),
                 eatenHeader: l10n.recipeNutritionPortionEstimated,
               ),
-              if (view.lineNutrition case final rows?)
-                RecipeLineNutritionSection(rows: rows, portions: view.portions),
-            ],
           ],
         ),
       ),

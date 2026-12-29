@@ -9,13 +9,15 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_entry_ink_well.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_recipe_value_line.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
 /// Most lines of a Vorlage name; a longer one ends with "…" (B30).
 const int _vorlageNameLines = 3;
 
 /// A wide framed card in a row of the Kochbuch: the picture at the left with
-/// the kcal of one portion in a bar, at its right the name and under it the
-/// macros. A tap opens it, a long press offers "Planen" and "Entfernen".
+/// the kcal of one portion in a comparison bar, at its right the name and
+/// under it the macros. A tap opens it, a long press offers "Planen" and
+/// "Entfernen".
 ///
 /// It has an intrinsic height, so that the cards of a row can all be as high
 /// as the highest.
@@ -112,6 +114,7 @@ class CookbookCard extends StatelessWidget {
                     child: AppKcalPicture.fillsFrame(
                       picture: picture,
                       kcal: kcalText,
+                      reference: AppLocalizations.of(context)!.commonPerPortion,
                       width: pictureWidth,
                       barHeight: AppGraphit.cookbookCardBarHeight,
                       readsKcal: false,

@@ -23,7 +23,7 @@ void main() {
         expect(
           find.descendant(
             of: row,
-            matching: find.byKey(key('recipe-editor-amount-${5 + offset}')),
+            matching: find.byKey(key('ingredient_amount_edit-${5 + offset}')),
           ),
           findsOneWidget,
         );

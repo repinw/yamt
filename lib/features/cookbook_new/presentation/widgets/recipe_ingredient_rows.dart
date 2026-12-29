@@ -1,18 +1,23 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/widgets/ingredients/app_ingredient_rows.dart';
 import 'package:yamt/features/cookbook_new/domain/last_time.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_row.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_line_states.dart';
+import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_planned_nutrition.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_cook_flow.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient_tile.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_last_time_question.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_section_header.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
-/// The ingredient rows of the recipe page. While a cooking [run] runs, each
+/// The ingredients of the recipe page under their heading, which names the
+/// portions they are for. While a cooking [run] runs, each
 /// shows where its line stands in it and opens "Vorbereiten" there on a tap;
 /// without one a row opens nothing.
 class RecipeIngredientRows extends ConsumerWidget {
@@ -49,46 +54,64 @@ class RecipeIngredientRows extends ConsumerWidget {
       portions: view.portions,
     );
 
+    final l10n = AppLocalizations.of(context)!;
+    final estimated = run == null ? view.lineNutrition : null;
+    final values = ref.watch(recipeRowValuesProvider(recipeId));
+    final added = ref.watch(recipeAddedLineStatesProvider(recipeId));
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final (index, line) in view.lines.indexed)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-            child: RecipeIngredientTile(
-              key: RecipeIngredientTile.tileKey(index),
-              line: line,
-              state: stateAt(index, line.ingredient),
-              isOmittedLastTime: lastTime?.omitted.contains(index) ?? false,
-              below: switch ((lastTime, lastTime?.questions[index])) {
-                (final last?, final question?) => RecipeLastTimeQuestion(
-                  cookingId: last.cookingId,
-                  place: index,
-                  question: question,
-                  cookedPortions: last.cookedPortions,
-                ),
-                _ => null,
-              },
-              onTap: run == null
-                  ? null
-                  : () => openLine(
-                      stateAt(index, line.ingredient) == null ? null : index,
+        RecipeSectionHeader(
+          title: l10n.cookingIngredientsTitle,
+          end: l10n.recipeIngredientsPortions(view.portions),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
+          child: AppIngredientRows(
+            ingredients: [
+              for (final (index, line) in view.lines.indexed)
+                recipeIngredient(
+                  l10n,
+                  line,
+                  index: index,
+                  state: stateAt(index, line.ingredient),
+                  values: estimated == null
+                      ? values[lineIds.elementAtOrNull(index)]
+                      : estimatedLineValues(estimated[index]),
+                  isOmittedLastTime: lastTime?.omitted.contains(index) ?? false,
+                  below: switch ((lastTime, lastTime?.questions[index])) {
+                    (final last?, final question?) => RecipeLastTimeQuestion(
+                      cookingId: last.cookingId,
+                      place: index,
+                      question: question,
+                      cookedPortions: last.cookedPortions,
                     ),
-            ),
+                    _ => null,
+                  },
+                  onTap: run == null
+                      ? null
+                      : () => openLine(
+                          stateAt(index, line.ingredient) == null
+                              ? null
+                              : index,
+                        ),
+                ),
+              // What the cooking added, after the recipe's lines.
+              for (final (at, MapEntry(key: id, value: state))
+                  in added.entries.indexed)
+                recipeIngredient(
+                  l10n,
+                  _addedLine(state.text),
+                  index: view.lines.length + at,
+                  state: state,
+                  values: values[id],
+                  isAdded: true,
+                  onTap: () => openLine(null),
+                ),
+            ],
           ),
-        // What the cooking added, after the recipe's lines.
-        for (final (at, state)
-            in ref.watch(recipeAddedLineStatesProvider(recipeId)).indexed)
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-            child: RecipeIngredientTile(
-              key: RecipeIngredientTile.tileKey(view.lines.length + at),
-              line: _addedLine(state.text),
-              state: state,
-              isAdded: true,
-              onTap: () => openLine(null),
-            ),
-          ),
+        ),
       ],
     );
   }

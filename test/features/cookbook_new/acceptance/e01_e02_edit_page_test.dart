@@ -60,7 +60,7 @@ void main() {
     ]) {
       final row = edit.row(index);
       expect(
-        txt(amount, within: find.byKey(key('recipe-editor-amount-$index'))),
+        txt(amount, within: find.byKey(key('ingredient_amount_edit-$index'))),
         findsOneWidget,
       );
       expect(txtHas(food, within: row), findsOneWidget);

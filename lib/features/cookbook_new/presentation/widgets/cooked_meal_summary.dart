@@ -1,10 +1,12 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
-import 'package:yamt/features/inventory/domain/prepared_meal_component.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_components_list.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_meal_ingredients_box.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The name field of the "Gekocht" step, starting with the meal's [seed].
@@ -21,8 +23,8 @@ class CookedMealNameController extends TextEditingController {
 }
 
 /// The top of the "Gekocht" step: the meal's name to edit, its ingredients with
-/// amounts and kcal, and its open rows with "Füllen".
-class CookedMealSummary extends StatelessWidget {
+/// amounts and values, and its open rows with "Füllen".
+class CookedMealSummary extends ConsumerWidget {
   /// Creates the summary of [meal].
   const new({
     required this.meal,
@@ -47,7 +49,7 @@ class CookedMealSummary extends StatelessWidget {
   final VoidCallback onFill;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final colors = FoodLabelColors.of(context);
     final textTheme = Theme.of(context).textTheme;
@@ -66,18 +68,14 @@ class CookedMealSummary extends StatelessWidget {
         const SizedBox(height: AppSpacing.md),
         if (meal.components.isNotEmpty)
           EatComponentsList(
-            components: [
-              for (final component in meal.components)
-                (
-                  name: component.name,
-                  amount: eatComponentAmount(
-                    l10n,
-                    preparedMealComponentDisplayAmount(component),
-                    component.usedUnit,
-                  ),
-                  kcal: component.totalKcal,
-                ),
-            ],
+            ingredients: eatMealIngredients(
+              l10n,
+              ref.watch(itemIconsProvider),
+              [
+                for (final component in meal.components)
+                  (component: component, amount: null),
+              ],
+            ),
           ),
         if (openRows > 0)
           Row(

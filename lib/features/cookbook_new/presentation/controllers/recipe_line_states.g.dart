@@ -113,26 +113,29 @@ final class RecipeLineStatesFamily extends $Family
 }
 
 /// The state of each line the cooking of the recipe [recipeId] added itself,
-/// in its order; a line's rest on the shopping list is not one of them. Empty
+/// by its id and in its order; a line's rest on the shopping list is not one
+/// of them. Empty
 /// without a cook run.
 
 @ProviderFor(recipeAddedLineStates)
 final recipeAddedLineStatesProvider = RecipeAddedLineStatesFamily._();
 
 /// The state of each line the cooking of the recipe [recipeId] added itself,
-/// in its order; a line's rest on the shopping list is not one of them. Empty
+/// by its id and in its order; a line's rest on the shopping list is not one
+/// of them. Empty
 /// without a cook run.
 
 final class RecipeAddedLineStatesProvider
     extends
         $FunctionalProvider<
-          List<RecipeLineState>,
-          List<RecipeLineState>,
-          List<RecipeLineState>
+          Map<String, RecipeLineState>,
+          Map<String, RecipeLineState>,
+          Map<String, RecipeLineState>
         >
-    with $Provider<List<RecipeLineState>> {
+    with $Provider<Map<String, RecipeLineState>> {
   /// The state of each line the cooking of the recipe [recipeId] added itself,
-  /// in its order; a line's rest on the shopping list is not one of them. Empty
+  /// by its id and in its order; a line's rest on the shopping list is not one
+  /// of them. Empty
   /// without a cook run.
   RecipeAddedLineStatesProvider._({
     required RecipeAddedLineStatesFamily super.from,
@@ -157,21 +160,21 @@ final class RecipeAddedLineStatesProvider
 
   @$internal
   @override
-  $ProviderElement<List<RecipeLineState>> $createElement(
+  $ProviderElement<Map<String, RecipeLineState>> $createElement(
     $ProviderPointer pointer,
   ) => $ProviderElement(pointer);
 
   @override
-  List<RecipeLineState> create(Ref ref) {
+  Map<String, RecipeLineState> create(Ref ref) {
     final argument = this.argument as String;
     return recipeAddedLineStates(ref, argument);
   }
 
   /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(List<RecipeLineState> value) {
+  Override overrideWithValue(Map<String, RecipeLineState> value) {
     return $ProviderOverride(
       origin: this,
-      providerOverride: $SyncValueProvider<List<RecipeLineState>>(value),
+      providerOverride: $SyncValueProvider<Map<String, RecipeLineState>>(value),
     );
   }
 
@@ -187,14 +190,15 @@ final class RecipeAddedLineStatesProvider
 }
 
 String _$recipeAddedLineStatesHash() =>
-    r'c9515aaa49086d31ceacca4f97fbf87c64edd1ab';
+    r'db3e3c6a897fb60ef7716ad4c32084cb4bcedf1b';
 
 /// The state of each line the cooking of the recipe [recipeId] added itself,
-/// in its order; a line's rest on the shopping list is not one of them. Empty
+/// by its id and in its order; a line's rest on the shopping list is not one
+/// of them. Empty
 /// without a cook run.
 
 final class RecipeAddedLineStatesFamily extends $Family
-    with $FunctionalFamilyOverride<List<RecipeLineState>, String> {
+    with $FunctionalFamilyOverride<Map<String, RecipeLineState>, String> {
   RecipeAddedLineStatesFamily._()
     : super(
         retry: null,
@@ -205,7 +209,8 @@ final class RecipeAddedLineStatesFamily extends $Family
       );
 
   /// The state of each line the cooking of the recipe [recipeId] added itself,
-  /// in its order; a line's rest on the shopping list is not one of them. Empty
+  /// by its id and in its order; a line's rest on the shopping list is not one
+  /// of them. Empty
   /// without a cook run.
 
   RecipeAddedLineStatesProvider call(String recipeId) =>

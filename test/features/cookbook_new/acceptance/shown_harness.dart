@@ -55,6 +55,7 @@ class ShownApp {
     bool keepDraft = true,
     List<Override> extraOverrides = const [],
     FakeCookRunRepository? cookRunRepository,
+    bool holdsEstimates = false,
   }) async {
     final versionStore = store ?? await VersionStore.open();
     final seeding = RecipeVersionRepository(scope: versionStore.scope);
@@ -62,6 +63,7 @@ class ShownApp {
       await seeding.save(version);
     }
     final estimates = FakeVersionEstimates();
+    if (holdsEstimates) estimates.hold();
     final assignments = FakeVersionAssignments();
     final templates = FakePreparedMealTemplateRepository(
       templates: recipes ?? [originalRecipe()],

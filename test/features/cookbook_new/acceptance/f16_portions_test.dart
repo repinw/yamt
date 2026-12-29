@@ -10,7 +10,15 @@ import 'package:yamt/features/recipes/domain/cook_line_settlement.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 
+import '../../../helpers/recipe_ingredient_harness.dart';
 import 'f16_harness.dart';
+
+/// The amount in the ingredient row of [food].
+String? _amountOf(WidgetTester tester, String food) {
+  for (var i = 0; ; i++) {
+    if (recipeRowFood(tester, i) == food) return recipeRowAmount(tester, i);
+  }
+}
 
 void main() {
   // Lines: 0 Reis, 1 Rinderhack (400 g here, with its item), 2 Spitzkohl
@@ -110,9 +118,9 @@ void main() {
 
     await changePortions(edit, up: true);
 
-    expect(txtHas('360 g Reis'), findsOneWidget);
-    expect(txtHas('600 g Rinderhack'), findsOneWidget);
-    expect(txtHas('75 g Sahne'), findsOneWidget);
+    expect(_amountOf(tester, 'Reis'), '360 g');
+    expect(_amountOf(tester, 'Rinderhack'), '600 g');
+    expect(_amountOf(tester, 'Sahne'), '75 g');
     // Paprikapulver stays "Nicht wiegen": its state word is "nicht gewogen".
     expect(txt('nicht gewogen'), findsOneWidget);
     expect(txtHas('zählt nicht mit'), findsNothing);
@@ -155,8 +163,8 @@ void main() {
     expect(run.lineOf('line-2')!.settlement, isA<LineOpen>());
     expect(run.swapOf('line-2'), 'Chinakohl');
     expect(run.lineOf('line-3')!.weighed, 210);
-    expect(txtHas('240 g Reis'), findsOneWidget);
-    expect(txtHas('50 g Sahne'), findsOneWidget);
+    expect(_amountOf(tester, 'Reis'), '240 g');
+    expect(_amountOf(tester, 'Sahne'), '50 g');
   });
 
   for (final step in [

@@ -43,7 +43,8 @@ class RecipeLinePicture extends ConsumerWidget {
   /// Edge length of the picture.
   final double size;
 
-  /// Passed on to [AppItemPicture.fillsFrame].
+  /// Passed on to [AppItemPicture.fillsFrame]; a photo in a frame stands
+  /// straight.
   final bool fillsFrame;
 
   /// Whether the drawing or the letter has its own surface.
@@ -74,7 +75,7 @@ class RecipeLinePicture extends ConsumerWidget {
     );
     // A picture, not text: large text does not make it larger.
     return MediaQuery.withNoTextScaling(
-      child: url == null
+      child: url == null || fillsFrame
           ? picture
           : Transform.rotate(angle: AppFoodLabel.imageTilt, child: picture),
     );

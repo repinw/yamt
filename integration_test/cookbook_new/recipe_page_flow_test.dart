@@ -26,9 +26,7 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'cookbook_recipe_row.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_ingredient_tile.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_line_nutrition_section.dart';
+    'recipe_ingredient.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_version_summary.dart';
 import 'package:yamt/features/inventory/data/'
@@ -163,7 +161,7 @@ void main() {
     await tester.pumpAndSettle();
     await _openRecipe(tester);
 
-    final row = find.byKey(RecipeIngredientTile.tileKey(1));
+    final row = find.byKey(recipeIngredientKey(1));
     await tester.scrollUntilVisible(row, 100);
     // The row may lie under the bottom bar after the scroll.
     await tester.ensureVisible(row);
@@ -280,12 +278,9 @@ void main() {
     expect(find.byKey(RecipePage.morePortionsKey), findsNothing);
 
     // Ready: what the Vorrat food holds; left out; open.
-    await tester.scrollUntilVisible(
-      find.byKey(RecipeIngredientTile.tileKey(2)),
-      100,
-    );
+    await tester.scrollUntilVisible(find.byKey(recipeIngredientKey(2)), 100);
     Finder inTile(int index, String text) => find.descendant(
-      of: find.byKey(RecipeIngredientTile.tileKey(index)),
+      of: find.byKey(recipeIngredientKey(index)),
       matching: find.text(text),
     );
     expect(inTile(0, 'ready'), findsOneWidget);
@@ -333,13 +328,10 @@ void main() {
       tester.widget<Text>(find.byKey(RecipePage.portionsKey)).data,
       '6 portions',
     );
-    await tester.scrollUntilVisible(
-      find.byKey(RecipeIngredientTile.tileKey(0)),
-      100,
-    );
+    await tester.scrollUntilVisible(find.byKey(recipeIngredientKey(0)), 100);
     expect(
       find.descendant(
-        of: find.byKey(RecipeIngredientTile.tileKey(0)),
+        of: find.byKey(recipeIngredientKey(0)),
         matching: find.textContaining('1.5 kg', findRichText: true),
       ),
       findsOneWidget,
@@ -368,13 +360,17 @@ void main() {
     await _openRecipe(tester);
 
     Finder inTile(int index, String text) => find.descendant(
-      of: find.byKey(RecipeIngredientTile.tileKey(index)),
+      of: find.byKey(recipeIngredientKey(index)),
       matching: find.text(text, findRichText: true),
     );
-    expect(inTile(0, '1/2 Zitrone'), findsOneWidget);
-    expect(inTile(1, '1/2 Zitrone'), findsOneWidget);
-    expect(inTile(2, '2 Zwiebeln'), findsOneWidget);
-    expect(inTile(3, '1.25 kg Mehl'), findsOneWidget);
+    expect(inTile(0, '1/2'), findsOneWidget);
+    expect(inTile(0, 'Zitrone'), findsOneWidget);
+    expect(inTile(1, '1/2'), findsOneWidget);
+    expect(inTile(1, 'Zitrone'), findsOneWidget);
+    expect(inTile(2, '2'), findsOneWidget);
+    expect(inTile(2, 'Zwiebeln'), findsOneWidget);
+    expect(inTile(3, '1.25 kg'), findsOneWidget);
+    expect(inTile(3, 'Mehl'), findsOneWidget);
   });
 
   testWidgets('cooks a Vorlage from its foods', (tester) async {
@@ -411,7 +407,7 @@ void main() {
     await tester.pumpAndSettle();
     await _openRecipe(tester, vorlage: true);
 
-    expect(find.byKey(RecipeIngredientTile.tileKey(0)), findsOneWidget);
+    expect(find.byKey(recipeIngredientKey(0)), findsOneWidget);
     // A Vorlage is combined from Vorrat foods, so the menu has no entry.
     await tester.tap(find.byKey(_menuKey));
     await tester.pumpAndSettle();
@@ -842,39 +838,27 @@ void main() {
     await tester.pumpAndSettle();
     await _openRecipe(tester);
 
-    // The table of one portion stands open above the nutrition per
-    // ingredient (R4).
-    final label = find.byType(EatLabelTable);
-    await tester.scrollUntilVisible(label, 200);
-    expect(label, findsOneWidget);
-    final toggle = find.byKey(RecipeLineNutritionSection.toggleKey);
-    await tester.scrollUntilVisible(toggle, 200);
-    // Clear of the lower edge, so the tap hits it.
-    await tester.drag(find.byType(Scrollable).first, const Offset(0, -150));
-    await tester.pumpAndSettle();
-    expect(toggle, findsOneWidget);
-    expect(find.byKey(RecipeLineNutritionSection.tableKey), findsNothing);
-
-    await tester.tap(toggle);
-    await tester.pumpAndSettle();
-
-    final table = find.byKey(RecipeLineNutritionSection.tableKey);
-    await tester.scrollUntilVisible(table, 200);
-    expect(table, findsOneWidget);
-    // The head names the portions of the recipe, and the stepper moves it.
-    expect(
-      find.descendant(of: table, matching: find.text('For 2 portions')),
-      findsOneWidget,
+    // Every ingredient has its part of the estimate for the portions the head
+    // names (R14), and the stepper moves both.
+    Finder inRow(int index, String text) => find.descendant(
+      of: find.byKey(recipeIngredientKey(index)),
+      matching: find.text(text),
     );
-    // The portions stand at the top of the page.
+    await tester.scrollUntilVisible(find.byKey(recipeIngredientKey(1)), 100);
+    expect(find.text('for 2 servings'), findsOneWidget);
+    expect(inRow(0, '≈ 800 kcal'), findsOneWidget);
+    expect(inRow(1, '≈ 80 kcal'), findsOneWidget);
     await tester.drag(find.byType(Scrollable).first, const Offset(0, 5000));
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(RecipePage.morePortionsKey));
     await tester.pumpAndSettle();
-    expect(
-      find.descendant(of: table, matching: find.text('For 3 portions')),
-      findsOneWidget,
-    );
+    expect(find.text('for 3 servings'), findsOneWidget);
+    expect(inRow(0, '≈ 1,200 kcal'), findsOneWidget);
+
+    // The table of one portion stands open below the steps (R4).
+    final label = find.byType(EatLabelTable);
+    await tester.scrollUntilVisible(label, 200);
+    expect(label, findsOneWidget);
 
     final plain = _recipe.copyWith(recipeEstimate: estimate());
     await tester.pumpWidget(
@@ -889,8 +873,8 @@ void main() {
     await _openRecipe(tester);
 
     expect(find.byType(RecipePage), findsOneWidget);
-    expect(find.byKey(RecipeLineNutritionSection.toggleKey), findsNothing);
-    // The table stands alone then, open.
+    // Without values per line the rows have no bar (R15).
+    expect(inRow(0, '≈ 800 kcal'), findsNothing);
     await tester.scrollUntilVisible(label, 200);
     expect(label, findsOneWidget);
   });

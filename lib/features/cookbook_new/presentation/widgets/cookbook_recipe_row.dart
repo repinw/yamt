@@ -15,8 +15,8 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Recipe in the Kochbuch list, under a hairline: its picture with the kcal of
-/// one portion in a bar, its name with the macros, and the heart of a
-/// favourite. A tap opens the recipe page.
+/// one portion in a comparison bar, its name with the macros, and the heart of
+/// a favourite. A tap opens the recipe page.
 class CookbookRecipeRow extends StatelessWidget {
   /// Creates the row of [recipe].
   const new({
@@ -67,8 +67,9 @@ class CookbookRecipeRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = FoodLabelColors.of(context);
     final meal = recipe.meal;
+    final l10n = AppLocalizations.of(context)!;
     final kcalText = cookbookKcalText(
-      AppLocalizations.of(context)!,
+      l10n,
       recipe.portionValues,
       isEstimated: recipe.isEstimated,
     );
@@ -99,6 +100,7 @@ class CookbookRecipeRow extends StatelessWidget {
                   key: pictureKey(meal.id),
                   picture: RecipePicture(recipe: meal, fillsFrame: true),
                   kcal: kcalText,
+                  reference: l10n.commonPerPortion,
                   width: pictureWidth,
                   pictureHeight: AppGraphit.recipeRowPictureHeight,
                   barHeight: AppGraphit.recipeRowBarHeight,

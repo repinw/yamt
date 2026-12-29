@@ -166,6 +166,7 @@ RecipeLastCook lastCookOf(
   double? carbs,
   double? fat,
   String cookingId = 'c1',
+  bool notWeighed = false,
 }) => RecipeLastCook(
   recipeId: recipeId,
   versionId: versionId,
@@ -176,7 +177,14 @@ RecipeLastCook lastCookOf(
     RecipeLastCookMeal(mealId: '$cookingId-m', portions: 1, inPieces: false),
   ],
   total: NutritionFacts(kcal: kcal, protein: protein, carbs: carbs, fat: fat),
-  lines: const [],
+  lines: [
+    if (notWeighed)
+      const RecipeLastCookLine(
+        text: '1 TL Salz',
+        index: 1,
+        state: RecipeLastCookLineState.notWeighed,
+      ),
+  ],
 );
 
 extension ListAcceptance on CookbookAcceptance {
@@ -358,6 +366,7 @@ List<String> wordsIn(WidgetTester tester, Finder row) => [
 class RowValues {
   const new({
     required this.kcalText,
+    required this.referenceText,
     required this.lineKcalText,
     required this.fat,
     required this.carbs,
@@ -368,6 +377,9 @@ class RowValues {
   /// The text of the kcal bar in the picture (B25), e.g. "≈ 324 kcal" or
   /// "351 kcal"; null without a bar.
   final String? kcalText;
+
+  /// What the kcal hold for, the second line of the bar (B53).
+  final String? referenceText;
 
   /// A group with a number of kcal in the line under the name; B39 says the
   /// line has none, so this is null.
@@ -413,11 +425,12 @@ RowValues valuesIn(WidgetTester tester, Finder row, String what) {
     of: row,
     matching: find.byKey(AppKcalPicture.barKey),
   );
-  final barText = bar.evaluate().isEmpty
-      ? null
-      : wordsIn(tester, bar).join(' ').trim();
+  final barLines = bar.evaluate().isEmpty
+      ? const <String>[]
+      : wordsIn(tester, bar);
+  final barText = barLines.firstOrNull;
   final words = wordsIn(tester, row);
-  if (barText != null) words.remove(barText);
+  barLines.forEach(words.remove);
   String? lineKcal;
   for (final paragraph in words) {
     for (final group in paragraph.split(RegExp(r' · |\n'))) {
@@ -427,6 +440,7 @@ RowValues valuesIn(WidgetTester tester, Finder row, String what) {
   }
   return RowValues(
     kcalText: barText,
+    referenceText: barLines.elementAtOrNull(1),
     lineKcalText: lineKcal,
     fat: fat,
     carbs: carbs,
@@ -447,6 +461,11 @@ void expectValues(
 }) {
   final values = valuesOfRow(tester, id);
   expect(values.kcalText, kcalText, reason: 'bar of "$id"');
+  expect(
+    values.referenceText,
+    kcalText == null ? null : 'pro Portion',
+    reason: 'what the kcal of "$id" hold for (B53)',
+  );
   expect(values.lineKcalText, isNull, reason: 'no kcal in the line of "$id"');
   expect(values.fat, fat, reason: 'fat number of "$id"');
   expect(values.carbs, carbs, reason: 'carbs number of "$id"');

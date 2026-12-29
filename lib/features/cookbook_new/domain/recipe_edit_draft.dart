@@ -9,6 +9,7 @@ import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_version_edit.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_difference.dart';
+import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 import 'package:yamt/features/inventory/domain/recipe_line_scaling.dart';
 import 'package:yamt/features/inventory/domain/recipe_version.dart';
 
@@ -134,6 +135,18 @@ class RecipeEditDraft {
             scaleRecipeLine(original, portions / originalPortions),
             0,
           );
+  }
+
+  /// The kcal and macros of the line at [index] by the estimate of [base], for
+  /// its amount and [portions]; `null` for a line the estimate does not know,
+  /// such as one with another food.
+  RecipeLineNutrition? nutritionOf(int index) {
+    final RecipeEditRow(:baseIndex, :factor) = rows[index];
+    final values = base.fittingRecipeEstimate?.lines;
+    if (baseIndex == null || factor == null) return null;
+    return values
+        ?.elementAtOrNull(baseIndex)
+        ?.scaled(factor * portions / max(1, base.totalPortions));
   }
 
   /// What the draft changes against the Original.

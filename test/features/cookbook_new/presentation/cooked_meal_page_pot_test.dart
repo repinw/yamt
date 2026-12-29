@@ -119,7 +119,10 @@ Future<(StreamController<List<PreparedMeal>>, _Cooking)> _open(
 }
 
 Future<void> _pickPot(WidgetTester tester) async {
-  await tester.tap(find.byKey(CookedMealPotSection.utensilKey));
+  final utensil = find.byKey(CookedMealPotSection.utensilKey);
+  await tester.ensureVisible(utensil);
+  await tester.pumpAndSettle();
+  await tester.tap(utensil);
   await tester.pumpAndSettle();
   await tester.tap(find.byKey(CookedMealPotSection.utensilOptionKey('u-1')));
   await tester.pumpAndSettle();

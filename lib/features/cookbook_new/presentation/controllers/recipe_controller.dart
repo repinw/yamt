@@ -42,15 +42,16 @@ class RecipeController extends _$RecipeController {
       ref.read(recipeEstimateServiceProvider).estimateInBackground(recipeId);
 
   /// Estimates [shown] in the background when it lacks a fitting estimate
-  /// ([ShownRecipe.needsEstimate]), such as a recipe the AI chef, the editor,
-  /// or "Ins Kochbuch" saved, once for each Fassung and version of its lines
-  /// and portions; an estimate that runs already is joined. One that ends
+  /// ([ShownRecipe.needsEstimate]) or the values per line of an old one
+  /// ([ShownRecipe.needsLineNutrition]), such as a recipe the AI chef, the
+  /// editor, or "Ins Kochbuch" saved, once for each Fassung and version of its
+  /// lines and portions; an estimate that runs already is joined. One that ends
   /// without an estimate goes into [RecipeDraft.failedEstimates], so the page
   /// stops waiting for it and no page tries it again while the app runs; the
   /// cook is not told more.
   void estimateIfMissing(ShownRecipe shown) {
     final key = shown.estimateKey;
-    if (shown.needsEstimate &&
+    if ((shown.needsEstimate || shown.needsLineNutrition) &&
         !state.failedEstimates.contains(key) &&
         _estimated.add(key)) {
       unawaited(_estimate(key, shown.versionId));
@@ -69,7 +70,7 @@ class RecipeController extends _$RecipeController {
         if (!ref.mounted) return true;
         return await ref
             .read(recipeEstimateServiceProvider)
-            .estimate(recipeId, versionId: versionId);
+            .estimate(recipeId, versionId: versionId, renews: true);
       });
     } on Object catch (error, stackTrace) {
       log(

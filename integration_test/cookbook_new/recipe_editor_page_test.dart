@@ -32,7 +32,7 @@ import 'package:yamt/features/cookbook_new/presentation/widgets/'
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_editor_header.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_ingredient_tile.dart';
+    'recipe_ingredient.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_line_list.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
@@ -119,8 +119,8 @@ void main() {
     expect(saved.recipeIngredients, ['200 g Mehl', '1 Zwiebel']);
     expect(saved.recipeInstructions, ['Zwiebel anbraten']);
     expect(saved.totalPortions, 2);
-    expect(find.byKey(RecipeIngredientTile.tileKey(0)), findsOneWidget);
-    expect(find.byKey(RecipeIngredientTile.tileKey(1)), findsOneWidget);
+    expect(find.byKey(recipeIngredientKey(0)), findsOneWidget);
+    expect(find.byKey(recipeIngredientKey(1)), findsOneWidget);
     // The save and the Kochbuch below share one AI call.
     expect(estimates.calls, 1);
     // The values line keeps its place with a waiting text while the AI works.
@@ -137,11 +137,11 @@ void main() {
     await _tapMenuEntry(tester, RecipePage.editKey);
     expect(find.byType(RecipeEditorPage), findsOneWidget);
     await tester.tap(
-      find.byKey(const ValueKey<String>('recipe-editor-amount-0')),
+      find.byKey(const ValueKey<String>('ingredient_amount_edit-0')),
     );
     await tester.pumpAndSettle();
     await tester.enterText(
-      find.byKey(const ValueKey<String>('recipe-editor-amount-field')),
+      find.byKey(const ValueKey<String>('ingredient_amount_edit-field')),
       '250',
     );
     await tester.testTextInput.receiveAction(TextInputAction.done);
@@ -173,7 +173,7 @@ void main() {
     );
     expect(
       find.descendant(
-        of: find.byKey(RecipeIngredientTile.tileKey(0)),
+        of: find.byKey(recipeIngredientKey(0)),
         matching: find.textContaining('250', findRichText: true),
       ),
       findsOneWidget,

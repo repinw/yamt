@@ -2,9 +2,13 @@
 // cooking runs and the versions finish loading).
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../helpers/app_font_test_utils.dart';
 import 'recipe_page_harness.dart';
 
 void main() {
+  // The test font is one em wide per glyph, so its macros would wrap.
+  setUpAll(loadRealFonts);
+
   /// Where the parts below the values line stand.
   List<Offset> places(WidgetTester tester) => [
     for (final finder in [
