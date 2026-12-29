@@ -8,6 +8,8 @@ import 'package:yamt/features/inventory/domain/food_estimate.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
     'eat_when_menu.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
+    'eat_when_text.dart';
 import 'package:yamt/features/product_search_hub/data/'
     'food_estimate_repository.dart';
 import 'package:yamt/features/product_search_hub/domain/food_estimate.dart';
@@ -56,11 +58,18 @@ class FixedEstimates implements FoodEstimateRepository {
   );
 }
 
-/// What the day and meal button of the page in front says.
+/// The day and meal at the top of the page in front, "Heute · Snack": on the
+/// pill, or as text beside the button "Ändern".
 String whenLabel(WidgetTester tester) {
   final button = find.byKey(EatWhenMenu.buttonKey);
   expect(button, findsWidgets, reason: 'the button of day and meal');
-  return tester.widget<PopupMenuButton<Object>>(button.last).tooltip!;
+  final pill = tester.widget<PopupMenuButton<Object>>(button.last).tooltip!;
+  if (pill.isNotEmpty) return pill;
+  final texts = find.descendant(
+    of: find.byKey(EatWhenText.textKey).last,
+    matching: find.byType(Text),
+  );
+  return tester.widgetList<Text>(texts).map((text) => text.data).join(' · ');
 }
 
 /// Picks [meal] in the menu of the page in front.

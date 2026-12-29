@@ -1,4 +1,3 @@
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
@@ -12,16 +11,20 @@ import 'k58_k59_support.dart';
 import 'plan_days_support.dart';
 
 // Source: K59 in lib/features/inventory/CRITERIA.md (#1062). The text size
-// is 2.0. The pill shows whole; when it does not fit beside "Planen", "Planen"
-// goes right-aligned under it (decided, see k59_top_row_layout_test.dart).
+// is 2.0. The day and the meal show whole; when the buttons do not fit beside
+// them, they go right-aligned under them (decided, see
+// k59_top_row_layout_test.dart).
 const _scale = 2.0;
 
-void expectPillWhole(WidgetTester tester, String words, List<String> parts) {
-  final pill = paragraphOf(words, within: whenPill);
-  expect(pill, findsOneWidget, reason: 'the pill reads "$words"');
-  expectShownInFull(tester, pill);
-  expectNotClipped(tester, pill, 'the pill');
-  expectPartsOnOneLine(tester, pill, parts);
+/// The day and the meal each show whole, on one line.
+void expectWhenWhole(WidgetTester tester, List<String> words) {
+  for (final word in words) {
+    final text = paragraphOf(word, within: whenText);
+    expect(text, findsOneWidget, reason: 'the top reads "$word"');
+    expectShownInFull(tester, text);
+    expectNotClipped(tester, text, word);
+    expectPartsOnOneLine(tester, text, [word]);
+  }
   expect(tester.takeException(), isNull);
 }
 
@@ -29,7 +32,7 @@ void expectPillWhole(WidgetTester tester, String words, List<String> parts) {
 /// the page has them).
 void expectTopRowReachable(WidgetTester tester) {
   final screen = tester.view.physicalSize.width;
-  for (final finder in [closeButton, planPart, planArrow]) {
+  for (final finder in [closeButton, whenPill, planPart, planArrow]) {
     if (finder.evaluate().isEmpty) continue;
     final rect = tester.getRect(finder);
     expect(rect.left, greaterThanOrEqualTo(0));
@@ -54,7 +57,7 @@ Future<void> pickMealAndDay(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('K59: plan page: "Heute · Mittagessen" shows whole, no "…"', (
+  testWidgets('K59: plan page: "Heute" and "Mittagessen" show whole, no "…"', (
     tester,
   ) async {
     await openPlan(
@@ -64,19 +67,19 @@ void main() {
     useScreen(tester, _scale);
     await settle(tester);
 
-    expectPillWhole(tester, 'Heute · Mittagessen', ['Heute']);
+    expectWhenWhole(tester, ['Heute', 'Mittagessen']);
     expectTopRowReachable(tester);
   });
 
-  testWidgets('K59: eat page "Aus Vorrat essen": "Heute · Mittagessen" '
-      'shows whole, no "…"', (tester) async {
+  testWidgets('K59: eat page "Aus Vorrat essen": "Heute" and '
+      '"Mittagessen" show whole, no "…"', (tester) async {
     await openVorratEatPage(tester, _scale);
     await tester.tap(whenPill);
     await settle(tester);
     await tester.tap(find.byKey(EatWhenMenu.mealKey(MealType.lunch)));
     await settle(tester);
 
-    expectPillWhole(tester, 'Heute · Mittagessen', ['Heute']);
+    expectWhenWhole(tester, ['Heute', 'Mittagessen']);
     expectTopRowReachable(tester);
     await tester.tap(planArrow);
     await settle(tester);
@@ -88,18 +91,8 @@ void main() {
     await openVorratEatPage(tester, _scale);
     await pickMealAndDay(tester);
 
-    final pill = paragraphWhere(
-      (words) => words.endsWith('· Abendessen') && !words.startsWith('Heute'),
-      within: whenPill,
-      description: 'the pill with a date and "Abendessen"',
-    );
-    expect(pill, findsOneWidget, reason: 'a later day is picked');
-    expectShownInFull(tester, pill);
-    expectNotClipped(tester, pill, 'the pill');
-    final words = plainWords(tester.widget<RichText>(pill).text.toPlainText());
-    final date = words.substring(0, words.indexOf(' · '));
-    expect(date, contains('Dez'), reason: 'the date reads "$date"');
-    expectPartsOnOneLine(tester, pill, [date, 'Abendessen']);
+    expect(find.text('Heute'), findsNothing, reason: 'a later day is picked');
+    expectWhenWhole(tester, ['15. Dez.', 'Abendessen']);
     expectTopRowReachable(tester);
     expect(tester.takeException(), isNull);
   });

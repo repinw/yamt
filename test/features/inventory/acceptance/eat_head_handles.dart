@@ -358,7 +358,11 @@ void expectHead(
     reason: 'the macros stand under the picture',
   );
   expect(macros.top, greaterThanOrEqualTo(nameBox.bottom - 1));
-  for (final key in ['eat_page_when_button', 'eat_page_plan_button']) {
+  for (final key in [
+    'eat_page_when_text',
+    'eat_page_when_button',
+    'eat_page_plan_button',
+  ]) {
     final finder = find.byKey(Key(key));
     if (finder.evaluate().isEmpty) continue;
     final rect = tester.getRect(finder);
@@ -376,8 +380,8 @@ void expectHead(
   expect(tester.takeException(), isNull);
 }
 
-/// The top row reads, from the left, the close button, then the pill, then
-/// "Planen" (K126), as far as the page has them.
+/// The top row reads, from the left, the close button, then the button of
+/// the day and meal, then "Planen" (K126), as far as the page has them.
 void expectTopRowOrder(WidgetTester tester) {
   final close = find.descendant(
     of: find.byKey(eatHeadTopRowKey),
@@ -390,7 +394,7 @@ void expectTopRowOrder(WidgetTester tester) {
     expect(
       tester.getCenter(close).dx,
       lessThan(tester.getCenter(pill).dx),
-      reason: 'close, then the pill',
+      reason: 'close, then the button',
     );
   }
   if (pill.evaluate().isNotEmpty && plan.evaluate().isNotEmpty) {

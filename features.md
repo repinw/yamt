@@ -339,8 +339,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   undo: it takes no stock and no portions until it is eaten. An item whose
   amount needs the calorie editor cannot be planned yet.
 - The eat page of a Vorrat item, a cooked meal, or a found food has a plan
-  button ("Planen") at the top, next to the day and meal, as high as the day
-  pill beside it: it saves the food
+  button ("Planen") at the top. The day and the meal stand beside the close
+  button as text, and "Ändern" beside "Planen" changes them. "Planen" saves
+  the food
   at once as a plan for that day and meal, also for today. Its arrow opens
   the sheet "Für welche Tage?" with the header "Nächste 14 Tage" and a grid
   of the next 14 days in two rows of seven, starting on today (ringed), with the
@@ -1040,7 +1041,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   collected foods. Amounts from 1000 g or ml show as "1 kg" or "1 l".
   "Ins Tagebuch" or "In den Vorrat" saves everything at once. The list stays
   on screen while it saves, then the diary or the Vorrat shows. In the diary
-  the list has the day and meal at the top, as the eat page has them, and
+  the list has the day and meal on a pill at the top, which changes them, and
   "Planen" with an arrow for several days, which plans everything collected
   instead of eating it; on a later day the button says "Einplanen". If
   saving fails, what was saved leaves the list and the rest stays for

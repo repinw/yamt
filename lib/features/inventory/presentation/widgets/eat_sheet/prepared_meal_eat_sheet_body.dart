@@ -180,7 +180,8 @@ class _PreparedMealEatSheetBodyState
         isInPot: isInPot,
         facts: facts,
       ),
-      whenControl: EatWhenMenu(
+      whenButton: EatWhenMenu(
+        buttonLabel: l10n.eatPageChangeWhenAction,
         loggedAt: state.loggedAt,
         today: state.today,
         mealType: state.mealType,

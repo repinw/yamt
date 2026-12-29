@@ -753,6 +753,7 @@
       }
     }
   },
+  "eatPageChangeWhenAction": "Ändern",
   "eatPagePickDay": "Anderer Tag…",
   "eatPagePortionNameHint": "z. B. Scheibe",
   "eatPageSavePortion": "Speichern",

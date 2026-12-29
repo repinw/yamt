@@ -13,12 +13,14 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/inventory_item_eat_label_section.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The day and meal control of the item eat page.
+/// The button that changes the day and meal of the item eat page.
 EatWhenMenu inventoryItemEatWhenMenu(
+  AppLocalizations l10n,
   InventoryItemEatSheetState state,
   InventoryItemEatSheetController controller,
   bool allowsPlanDays,
 ) => EatWhenMenu(
+  buttonLabel: l10n.eatPageChangeWhenAction,
   loggedAt: state.loggedAt,
   today: state.today,
   mealType: state.mealType,

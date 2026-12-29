@@ -181,7 +181,6 @@ class _ManualProductDetailsFormState extends State<ManualProductDetailsForm> {
 
     return EatPageScaffold(
       // Snack bars of the editor come through the route's context.
-      whenControl: const SizedBox.shrink(),
       confirmButtonKey: ManualProductDetailsForm.saveKey,
       confirmLabel: widget.confirmLabel ?? l10n.productEditorCreateAction,
       onConfirm: widget.canSave ? widget.onSave : null,

@@ -3350,8 +3350,9 @@ to the other.
 ### K126 – The top row stands above the picture
 Source: User 2026-12-23 ("Heute - snack wandert nach oben links neben x");
 User 2026-12-24 ("wir nehmen kopf 1."); boards P1-*, S-*; K29, K38, K59.
-Then: the top row holds, from the left, the close button, the pill with day
-and meal, free space, and "Planen" with its arrow; picture and name start
+Then: the top row holds, from the left, the close button, the day above the
+meal, free space, "Ändern" (K174; until 2026-12-29 a pill with day and meal),
+and "Planen" with its arrow; picture and name start
 below it and nothing of the top row lies over them.
 
 | Page                     | Top row                                                        |
@@ -3475,7 +3476,7 @@ open.
 When: I scroll the page up and down.
 Then: the picture with its kcal strip, the name, the line under it, the
 macros, the table and the cards move together, as one page; only the top
-row (X, the pill with day and meal, "Planen") stays in place. What scrolls
+row (X, day and meal, "Ändern" (K174), "Planen") stays in place. What scrolls
 up goes under the top row and is not seen above it or through it.
 And: nothing of the page scrolls into the status bar; clock and status icons
 stay on the page colour, readable.
@@ -4789,6 +4790,7 @@ high.
 | Page                                                  | Right end of the top row        |
 | ----------------------------------------------------- | ------------------------------- |
 | eat page of a food from the Vorrat or the search      | "Ändern", "Planen" with arrow   |
+| AI estimate page                                      | "Ändern", "Planen" with arrow   |
 | eat page of a cooked meal                             | "Ändern", "Planen" with arrow   |
 | Kombinieren, and any page that shows no "Planen"      | "Ändern" alone                  |
 

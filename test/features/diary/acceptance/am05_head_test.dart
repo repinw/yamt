@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' show Key;
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
@@ -143,12 +142,6 @@ void main() {
       expectHead(tester, name: 'Haferflocken', line: 'Kölln');
       expect(_macros(tester), ['4,2 g', '35,2 g', '8,1 g']);
       expectMacrosFollowTable(tester);
-      // The plan page keeps the pill.
-      expect(
-        textOf(tester, const Key('eat_page_when_button')),
-        endsWith(' · Frühstück'),
-      );
-      expect(find.text('Verschieben'), findsNothing);
     });
   });
 

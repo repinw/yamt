@@ -212,7 +212,8 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
       ),
       isDocked: true,
       dockAmount: _dockAmount(state),
-      whenControl: EatWhenMenu(
+      whenButton: EatWhenMenu(
+        buttonLabel: l10n.diaryEntryMoveAction,
         loggedAt: state.loggedAt,
         today: widget.today,
         mealType: state.mealType,

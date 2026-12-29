@@ -1332,6 +1332,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get eatPageChangeWhenAction => 'Change';
+
+  @override
   String get eatPagePickDay => 'Other day…';
 
   @override

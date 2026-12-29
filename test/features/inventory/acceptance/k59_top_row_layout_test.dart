@@ -75,8 +75,8 @@ void main() {
     expect(planPart, findsOneWidget, reason: 'Plan shows before a change');
     expect(
       tester.getTopLeft(planPart).dy,
-      greaterThanOrEqualTo(tester.getBottomLeft(whenPill).dy - 0.5),
-      reason: 'precondition: Plan wrapped under the pill',
+      greaterThanOrEqualTo(tester.getBottomLeft(whenText).dy - 0.5),
+      reason: 'precondition: Plan wrapped under the day and meal',
     );
     final gross = find.byKey(EatPotWeighingSection.grossKey);
     await tester.ensureVisible(gross);

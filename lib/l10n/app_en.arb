@@ -1289,6 +1289,10 @@
       }
     }
   },
+  "eatPageChangeWhenAction": "Change",
+  "@eatPageChangeWhenAction": {
+    "description": "Button at the top of the eat page, beside the day and meal the food will be logged to. Opens the choice of another day or meal."
+  },
   "eatPagePickDay": "Other day…",
   "eatPagePortionNameHint": "e.g. slice",
   "eatPageSavePortion": "Save",
@@ -2535,7 +2539,7 @@
   },
   "diaryEntryMoveAction": "Move",
   "@diaryEntryMoveAction": {
-    "description": "Button at the top of the page of a logged diary entry. Opens the choice of another day or meal for the entry."
+    "description": "Button at the top of the page of a logged or planned diary entry. Opens the choice of another day or meal for the entry."
   },
   "caloriesEntryPer100Label": "Per 100 {unit}",
   "caloriesEntryAmountStockExhaustedMessage": "Amount changed. Your inventory ran out, so it is empty now.",
