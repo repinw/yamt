@@ -4,12 +4,11 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_hero.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient_tile.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_line_nutrition_section.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_template_repository.dart';
@@ -23,6 +22,7 @@ import '../../../helpers/fake_cook_run_repository.dart';
 import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_prepared_meal_template_repository.dart';
 import '../../../helpers/fake_signed_in_user.dart';
+import '../../../helpers/recipe_ingredient_harness.dart';
 import '../../../support/prepared_meal_test_data.dart';
 import '../../shoppinglist/support/fake_shopping_list_repository.dart';
 
@@ -115,91 +115,57 @@ Future<void> _pump(
   await tester.pumpAndSettle();
 }
 
-/// R4 (changed 2026-12-23): the table stands open below the steps; there is
-/// no row "Nährwerte im Detail" to open first, so only the page settles.
-Future<void> _openDetail(WidgetTester tester) => tester.pumpAndSettle();
+Finder _bar(int index, String kcal) => find.descendant(
+  of: find.byKey(recipeIngredientKey(index)),
+  matching: find.text(kcal),
+);
 
 void main() {
-  testWidgets('shows the nutrition per ingredient folded when the estimate has '
-      'values per line', (tester) async {
+  testWidgets('R14: each row has its part of the estimate, for the portions '
+      'the head names', (tester) async {
     await _pump(tester, _recipe(estimate: _estimate(lines: _perLine)));
 
-    await _openDetail(tester);
-
-    expect(find.byKey(RecipeLineNutritionSection.toggleKey), findsOneWidget);
-    expect(find.byKey(RecipeLineNutritionSection.tableKey), findsNothing);
-
-    await tester.ensureVisible(
-      find.byKey(RecipeLineNutritionSection.toggleKey),
-    );
-    await tester.tap(find.byKey(RecipeLineNutritionSection.toggleKey));
-    await tester.pumpAndSettle();
-
-    final table = find.byKey(RecipeLineNutritionSection.tableKey);
-    expect(table, findsOneWidget);
-    expect(find.descendant(of: table, matching: find.text('700')), findsOne);
-    expect(find.descendant(of: table, matching: find.text('20')), findsOne);
-  });
-
-  testWidgets('scales the table to the chosen portions', (tester) async {
-    await _pump(tester, _recipe(estimate: _estimate(lines: _perLine)));
-    await tester.tap(find.byKey(RecipePage.morePortionsKey));
-    await tester.pumpAndSettle();
-    await _openDetail(tester);
-
-    await tester.ensureVisible(
-      find.byKey(RecipeLineNutritionSection.toggleKey),
-    );
-    await tester.tap(find.byKey(RecipeLineNutritionSection.toggleKey));
-    await tester.pumpAndSettle();
+    expect(find.text('for 2 servings'), findsOneWidget);
+    expect(_bar(0, '≈ 700 kcal'), findsOneWidget);
+    expect(_bar(1, '≈ 20 kcal'), findsOneWidget);
 
     // From 2 to 3 portions: 700 kcal become 1,050, and the head says so.
-    final table = find.byKey(RecipeLineNutritionSection.tableKey);
+    await tester.tap(find.byKey(RecipePage.morePortionsKey));
+    await tester.pumpAndSettle();
+
+    expect(find.text('for 3 servings'), findsOneWidget);
+    expect(_bar(0, '≈ 1,050 kcal'), findsOneWidget);
+  });
+
+  testWidgets('R15: without values per line a row has neither bar nor macros', (
+    tester,
+  ) async {
+    await _pump(tester, _recipe(estimate: _estimate()));
+
+    final row = find.byKey(recipeIngredientKey(0));
+    expect(row, findsOneWidget);
     expect(
-      find.descendant(of: table, matching: find.text('For 3 portions')),
-      findsOne,
+      find.descendant(of: row, matching: find.byKey(AppKcalPicture.barKey)),
+      findsNothing,
     );
-    expect(find.descendant(of: table, matching: find.text('1,050')), findsOne);
     expect(
-      find.descendant(of: table, matching: find.text('700')),
+      find.byKey(const Key('ingredient_macro_fat_recipe-0')),
       findsNothing,
     );
   });
 
-  testWidgets('says the portions of the recipe in the head of the table', (
-    tester,
-  ) async {
-    await _pump(tester, _recipe(estimate: _estimate(lines: _perLine)));
-    await _openDetail(tester);
-    await tester.ensureVisible(
-      find.byKey(RecipeLineNutritionSection.toggleKey),
-    );
-    await tester.tap(find.byKey(RecipeLineNutritionSection.toggleKey));
-    await tester.pumpAndSettle();
-
-    final table = find.byKey(RecipeLineNutritionSection.tableKey);
-    expect(
-      find.descendant(of: table, matching: find.text('For 2 portions')),
-      findsOne,
-    );
-  });
-
-  testWidgets('shows no section for an estimate without values per line', (
-    tester,
-  ) async {
-    await _pump(tester, _recipe(estimate: _estimate()));
-    await _openDetail(tester);
-
-    expect(find.byKey(RecipeLineNutritionSection.toggleKey), findsNothing);
-  });
-
-  testWidgets('shows no section when the values do not match the ingredients', (
+  testWidgets('R15: values that do not match the ingredients do not show', (
     tester,
   ) async {
     await _pump(tester, _recipe(estimate: _estimate(lines: [_perLine.first])));
-    await _openDetail(tester);
 
-    expect(find.byKey(RecipeLineNutritionSection.toggleKey), findsNothing);
+    expect(
+      find.descendant(
+        of: find.byKey(recipeIngredientKey(0)),
+        matching: find.byKey(AppKcalPicture.barKey),
+      ),
+      findsNothing,
+    );
   });
 
   testWidgets('shows the preparation when the recipe has steps', (
@@ -230,21 +196,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    // The letter of the picture is a Text too; the line is the rich one.
-    String amountOf(int index) => tester
-        .widgetList<Text>(
-          find.descendant(
-            of: find.byKey(RecipeIngredientTile.tileKey(index)),
-            matching: find.byType(Text),
-          ),
-        )
-        .firstWhere((text) => text.textSpan != null)
-        .textSpan!
-        .toPlainText();
-
-    expect(amountOf(0), startsWith('2,5 TL'));
-    expect(amountOf(1), startsWith('1,25'));
-    expect(amountOf(2), startsWith('5 EL'));
+    expect(recipeRowAmount(tester), '2,5 TL');
+    expect(recipeRowAmount(tester, 1), '1,25');
+    expect(recipeRowAmount(tester, 2), '5 EL');
   });
 
   testWidgets('starts the picture below the status bar', (tester) async {

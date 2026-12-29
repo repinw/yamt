@@ -743,6 +743,7 @@ void main() {
   });
 
   group('estimateIfMissing', () {
+    // With values per line, so nothing is missing (ZS3).
     RecipeEstimate fitting(PreparedMeal recipe) => RecipeEstimate(
       kcal: 450,
       protein: 30,
@@ -751,6 +752,10 @@ void main() {
       portions: recipe.totalPortions,
       linesKey: recipeLinesKey(recipe.recipeIngredients),
       createdAt: DateTime.utc(2026, 10, 9),
+      lines: [
+        for (final _ in recipe.recipeIngredients)
+          const RecipeLineNutrition(kcal: 9, protein: 3, carbs: 4, fat: 1),
+      ],
     );
 
     // The real service over a fake template store and a fake AI client: the

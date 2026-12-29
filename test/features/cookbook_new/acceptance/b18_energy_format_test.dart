@@ -66,7 +66,12 @@ void main() {
       tester,
       recipes: [
         base.copyWith(
-          recipeEstimate: estimateOf(originalLines, 4, kcalPerPortion: 1189),
+          recipeEstimate: estimateOf(
+            originalLines,
+            4,
+            values: lineKcal,
+            kcalPerPortion: 1189,
+          ),
         ),
       ],
       versions: [haehnchen()],

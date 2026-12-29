@@ -64,7 +64,7 @@ final class RecipeControllerProvider
   }
 }
 
-String _$recipeControllerHash() => r'abc7b86de33e6ac51728e6b4b00388da87789154';
+String _$recipeControllerHash() => r'0180aaf86e1f53ed95d8b84cda2f4d85b823ab4b';
 
 /// Holds the chosen Fassung and portions of the recipe [recipeId], cooks a
 /// Vorlage, and plans it; a recipe is planned by `RecipePlanController`.

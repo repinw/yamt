@@ -49,7 +49,7 @@ RecipeView _view(PreparedMeal recipe, {int? portions}) => buildRecipeView(
 
 void main() {
   group('RecipeView.lineNutrition', () {
-    test('gives each ingredient with its own nutrition for its portions', () {
+    test('gives the nutrition of each ingredient for its portions', () {
       final view = _view(
         _recipe(estimate: _estimate(lines: const [_pasta, _tomato])),
       );
@@ -57,10 +57,8 @@ void main() {
       final rows = view.lineNutrition!;
 
       expect(rows, hasLength(2));
-      expect(rows.first.food, view.lines.first.row.foodName);
-      expect(rows.first.nutrition, _pasta);
-      expect(rows.last.food, view.lines.last.row.foodName);
-      expect(rows.last.nutrition, _tomato);
+      expect(rows.first, _pasta);
+      expect(rows.last, _tomato);
     });
 
     test('scales to the chosen portions', () {
@@ -71,9 +69,9 @@ void main() {
 
       final rows = view.lineNutrition!;
 
-      expect(rows.first.nutrition.kcal, 2100);
-      expect(rows.first.nutrition.protein, 72);
-      expect(rows.last.nutrition.fat, 1.5);
+      expect(rows.first.kcal, 2100);
+      expect(rows.first.protein, 72);
+      expect(rows.last.fat, 1.5);
     });
 
     test('scales down to fewer portions', () {
@@ -82,7 +80,7 @@ void main() {
         portions: 1,
       );
 
-      expect(view.lineNutrition!.first.nutrition.kcal, 350);
+      expect(view.lineNutrition!.first.kcal, 350);
     });
 
     test('is null for an estimate without per-line values', () {
@@ -121,35 +119,6 @@ void main() {
 
       expect(view.lineNutrition, isNull);
     });
-  });
-
-  group('the names of the rows', () {
-    const names = {
-      '500 g Penne Rigate': 'Penne Rigate',
-      '2 Zehen Knoblauch': 'Knoblauch',
-      '2 EL Olivenöl': 'Olivenöl',
-      '1 Prise Salz': 'Salz',
-      '1 Prise Schwarzer Pfeffer': 'Schwarzer Pfeffer',
-      '1 TL Oregano getrocknet': 'Oregano getrocknet',
-      '½ Zitrone': 'Zitrone',
-      'eine halbe Zitrone': 'Zitrone',
-      'zwei Zwiebeln': 'Zwiebeln',
-      '1 Dose (400 g) Tomaten': 'Tomaten',
-      'Öl, 30 g': 'Öl',
-    };
-
-    for (final MapEntry(key: line, value: food) in names.entries) {
-      test('"$line" is "$food"', () {
-        final view = _view(
-          _recipe(
-            lines: [line],
-            estimate: _estimate(lines: const [_pasta], forLines: [line]),
-          ),
-        );
-
-        expect(view.lineNutrition!.single.food, food);
-      });
-    }
   });
 
   group('RecipeView.portionFacts', () {

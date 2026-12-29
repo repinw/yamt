@@ -222,6 +222,16 @@ class RecipeLastCook {
     _ => runPortions ?? meals.map((meal) => meal.portions).sum,
   };
 
+  /// Whether this is the last cooking of the version [versionId] of the recipe
+  /// [recipeId], `null` for the original.
+  bool isOf(String recipeId, String? versionId) =>
+      this.recipeId == recipeId && this.versionId == versionId;
+
+  /// Whether a guess is in [total], shown with "≈": a line was "nicht
+  /// gewogen", so its food is estimated or unknown.
+  bool get isEstimated =>
+      lines.any((line) => line.state == RecipeLastCookLineState.notWeighed);
+
   /// The nutrients of one portion of the recipe.
   NutritionFacts get perPortion => total.scaled(1 / portionCount);
 

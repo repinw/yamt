@@ -52,7 +52,9 @@ class RecipeEstimateService {
   /// Estimates the saved recipe [recipeId], or its version [versionId], unless
   /// its estimate already fits its ingredient lines and portions
   /// ([RecipeIngredientLines.needsRecipeEstimate]) or this app run got an
-  /// answer for them that could not be used. A caller while the same lines
+  /// answer for them that could not be used. With [renews] an estimate without
+  /// values per line ([RecipeIngredientLines.lacksLineNutrition]) is made anew
+  /// too. A caller while the same lines
   /// and portions are being estimated joins that estimate, so they cost one
   /// AI call. Each version is estimated on its own.
   ///
@@ -60,24 +62,32 @@ class RecipeEstimateService {
   /// keeping the weights the cook typed; for a version only onto the version.
   /// It is dropped when the recipe or version is gone, when the lines or
   /// portions changed meanwhile, since that change estimates again, or when a
-  /// fitting estimate came first.
+  /// fitting estimate with values per line came first.
   ///
   /// Returns whether the saved recipe or version holds an estimate that fits
   /// it: one that was there, came first, or was saved now. It is `false` when
   /// it is gone, its lines or portions changed meanwhile, or the AI's answer
   /// for them could not be used.
   /// Throws when reading, estimating, or saving fails.
-  Future<bool> estimate(String recipeId, {String? versionId}) async {
+  Future<bool> estimate(
+    String recipeId, {
+    String? versionId,
+    bool renews = false,
+  }) async {
     var recipe = await _load(recipeId);
     if (recipe != null && versionId != null) {
       final version = await _versions.load(versionId);
       recipe = version?.recipeId == recipeId ? version!.applyTo(recipe) : null;
     }
-    return recipe != null && await _estimate(recipe, versionId);
+    return recipe != null && await _estimate(recipe, versionId, renews: renews);
   }
 
-  Future<bool> _estimate(PreparedMeal recipe, String? versionId) async {
-    if (!recipe.needsRecipeEstimate) {
+  Future<bool> _estimate(
+    PreparedMeal recipe,
+    String? versionId, {
+    bool renews = false,
+  }) async {
+    if (!recipe.needsRecipeEstimate && !(renews && recipe.lacksLineNutrition)) {
       return true;
     }
     final key = recipe.estimateKeyOf(versionId);
@@ -105,7 +115,7 @@ class RecipeEstimateService {
     var fits = false;
     PreparedMeal? save(PreparedMeal latest) {
       fits = latest.recipeEstimateKey == recipe.recipeEstimateKey;
-      return !fits || latest.fittingRecipeEstimate != null
+      return !fits || latest.fittingRecipeEstimate?.lines != null
           ? null
           : latest.withRecipeEstimate(answer.estimate, answer.weights);
     }

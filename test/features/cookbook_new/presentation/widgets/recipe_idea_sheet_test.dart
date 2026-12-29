@@ -5,15 +5,14 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
 import 'package:yamt/features/ai_chef/data/ai_chef_image_generator.dart';
 import 'package:yamt/features/ai_chef/data/ai_chef_repository.dart';
 import 'package:yamt/features/cookbook_new/data/recipe_assignment_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_idea_sheet.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_ingredient_tile.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/'
-    'recipe_line_nutrition_section.dart';
+    'recipe_ingredient.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
     'recipe_nutrition_section.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
@@ -184,11 +183,10 @@ void main() {
     final l10n = _l10n(tester);
 
     expect(find.text(l10n.cookingIngredientsTitle), findsOneWidget);
-    expect(find.byKey(RecipeIngredientTile.tileKey(0)), findsOneWidget);
-    expect(find.byKey(RecipeIngredientTile.tileKey(1)), findsOneWidget);
-    expect(find.byKey(RecipeIngredientTile.tileKey(2)), findsNothing);
-    // The label of the portion and the nutrition per ingredient come before
-    // the steps.
+    expect(find.byKey(recipeIngredientKey(0)), findsOneWidget);
+    expect(find.byKey(recipeIngredientKey(1)), findsOneWidget);
+    expect(find.byKey(recipeIngredientKey(2)), findsNothing);
+    // The label of the portion comes before the steps.
     await _scrollTo(tester, find.text(l10n.recipeStepsTitle));
     expect(find.text(l10n.recipeStepsTitle), findsOneWidget);
     expect(find.text('Pasta kochen.'), findsOneWidget);
@@ -205,7 +203,7 @@ void main() {
     for (final index in [0, 1]) {
       expect(
         find.descendant(
-          of: find.byKey(RecipeIngredientTile.tileKey(index)),
+          of: find.byKey(recipeIngredientKey(index)),
           matching: find.byIcon(Icons.check_rounded),
         ),
         findsNothing,
@@ -215,8 +213,8 @@ void main() {
       tester
           .getTopLeft(
             find.descendant(
-              of: find.byKey(RecipeIngredientTile.tileKey(0)),
-              matching: find.byType(Text),
+              of: find.byKey(recipeIngredientKey(0)),
+              matching: find.byType(AppKcalPicture),
             ),
           )
           .dx,
@@ -225,17 +223,15 @@ void main() {
     expect(h.closed, isFalse);
   });
 
-  testWidgets('shows the food label of one estimated portion above the '
-      'nutrition per ingredient', (tester) async {
+  testWidgets('shows the food label of one estimated portion under the '
+      'ingredients', (tester) async {
     await _harness(tester).then((h) => _open(tester));
     final l10n = _l10n(tester);
-    final toggle = find.byKey(RecipeLineNutritionSection.toggleKey);
-
-    await _scrollTo(tester, toggle);
-
     final label = find.byKey(RecipeNutritionSection.labelKey);
+
+    await _scrollTo(tester, label);
+
     expect(label, findsOneWidget);
-    expect(tester.getTopLeft(label).dy, lessThan(tester.getTopLeft(toggle).dy));
     final table = tester.widget<EatLabelTable>(label);
     expect(table.eatenHeader, l10n.recipeNutritionPortionEstimated);
     expect(table.per100Header, isNull);
@@ -243,21 +239,6 @@ void main() {
     expect(table.rows, hasLength(4));
     expect(table.rows.first.eaten, allOf(contains('kJ'), contains('300')));
     expect(table.rows.map((row) => row.eaten).skip(1), ['7 g', '40 g', '10 g']);
-  });
-
-  testWidgets('has the nutrition per ingredient folded', (tester) async {
-    await _harness(tester).then((h) => _open(tester));
-    final toggle = find.byKey(RecipeLineNutritionSection.toggleKey);
-
-    await _scrollTo(tester, toggle);
-    expect(toggle, findsOneWidget);
-    expect(find.byKey(RecipeLineNutritionSection.tableKey), findsNothing);
-
-    await tester.tap(toggle);
-    await tester.pump();
-    await _scrollTo(tester, find.byKey(RecipeLineNutritionSection.tableKey));
-
-    expect(find.byKey(RecipeLineNutritionSection.tableKey), findsOneWidget);
   });
 
   testWidgets('shows no steps heading when the idea has no steps', (
@@ -313,9 +294,7 @@ void main() {
     );
     await _open(tester);
     final pictureSize = tester.getSize(find.byKey(RecipeIdeaSheet.pictureKey));
-    final tileTop = tester
-        .getTopLeft(find.byKey(RecipeIngredientTile.tileKey(0)))
-        .dy;
+    final tileTop = tester.getTopLeft(find.byKey(recipeIngredientKey(0))).dy;
     expect(h.chef.pictureCalls, 1);
 
     hold.complete();
@@ -328,10 +307,7 @@ void main() {
     expect(place, findsOneWidget);
     expect(tester.getSize(place), pictureSize);
     expect(pictureSize.height, closeTo(pictureSize.width * 9 / 16, 0.5));
-    expect(
-      tester.getTopLeft(find.byKey(RecipeIngredientTile.tileKey(0))).dy,
-      tileTop,
-    );
+    expect(tester.getTopLeft(find.byKey(recipeIngredientKey(0))).dy, tileTop);
   });
 
   testWidgets('has one save button on one line', (tester) async {

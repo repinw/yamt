@@ -60,7 +60,7 @@ final class RecipeEstimateTemplateClientProvider
 }
 
 String _$recipeEstimateTemplateClientHash() =>
-    r'880431d869ef1339bbe0bc66e675b17e50b58ea1';
+    r'bdefb02fdfd193c17ba506b59a673e173930e40b';
 
 /// Recipe estimate repository.
 

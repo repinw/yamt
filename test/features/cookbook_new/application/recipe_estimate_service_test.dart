@@ -267,6 +267,10 @@ void main() {
         portions: 2,
         linesKey: recipeLinesKey(_recipe().recipeIngredients),
         createdAt: _now,
+        lines: const [
+          RecipeLineNutrition(kcal: 1, protein: 1, carbs: 1, fat: 1),
+          RecipeLineNutrition(kcal: 1, protein: 1, carbs: 1, fat: 1),
+        ],
       );
       estimates.onRequest = () async {
         await setup.templates.save(_recipe(estimate: first));
@@ -307,6 +311,10 @@ void main() {
       portions: recipe.totalPortions,
       linesKey: recipeLinesKey(recipe.recipeIngredients),
       createdAt: _now,
+      lines: [
+        for (final _ in recipe.recipeIngredients)
+          const RecipeLineNutrition(kcal: 1, protein: 1, carbs: 1, fat: 1),
+      ],
     );
 
     test('true for an estimate that was there already', () async {

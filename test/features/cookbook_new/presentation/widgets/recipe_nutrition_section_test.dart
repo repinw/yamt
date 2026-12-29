@@ -4,7 +4,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_view_builder.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_line_nutrition_section.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_nutrition_section.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
@@ -100,15 +99,6 @@ void main() {
     await _pump(tester, _view(), initiallyOpen: true);
 
     expect(label, findsOneWidget);
-  });
-
-  testWidgets('"Nährwerte je Zutat" stands under the label only when the '
-      'estimate has values per line', (tester) async {
-    await _pump(tester, _view(), initiallyOpen: true);
-    expect(find.byKey(RecipeLineNutritionSection.toggleKey), findsNothing);
-
-    await _pump(tester, _view(perLine: true), initiallyOpen: true);
-    expect(find.byKey(RecipeLineNutritionSection.toggleKey), findsOneWidget);
   });
 
   testWidgets('without an estimate there is no row', (tester) async {

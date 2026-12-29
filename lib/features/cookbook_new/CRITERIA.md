@@ -473,7 +473,9 @@ reihenfolge stehen.").
 And: while a cooking runs, the values are those of this cooking: the chosen
 Vorrat items where the cook chose one, the estimate for the other lines.
 And: "≈" stands before the kcal whenever any part of the values is
-estimated, and never when all are real.
+estimated, and never when all are real. A chosen Vorrat food whose values the
+AI estimated is such a part: its row and the strip both show "≈" (review
+finding 2026-12-29).
 And: the three macro numbers show in the app's fixed fat, carbs, and protein
 colours, on the numbers only.
 And: the photo of the page head (package 3) shows no kcal. (Changed
@@ -1150,6 +1152,9 @@ And: it shows the values of that cooking without "≈", with the note "pro
 Portion · zuletzt gekocht am 22. Dez."; the AI is asked only as Z7 says.
 Changed 2026-12-28 (ZS4): with "≈" when a line of that cooking was "nicht
 gewogen".
+Changed 2026-12-29 (ZS3; proposal, user may object): the values of a cooking
+hold for the whole portion only, so the page that shows the new Fassung asks
+once for its values per line. The values of that cooking stay on the page.
 And: "Wie letztes Mal" stays in the menu as it was.
 And: "Als Fassung merken" does not stand on the page while the Original or
 an own Fassung is shown, or while a cooking runs.
@@ -1612,6 +1617,9 @@ portions never ask.
 Changed 2026-12-28 (ZS1): every new estimate has values per line, not only
 a Rezeptidee's; the rows "typed by hand" hold only for an estimate made
 before that change, until ZS3 replaces it.
+Changed 2026-12-29 (ZS3, F14; proposal, user may object): the rows "Als
+Fassung merken" say what the saving asks; the page then asks once for the
+values per line, as for every Fassung without them.
 Changed 2026-12-22 (#967, see the section note): "symbols and" is struck;
 the table decides only whether the AI is asked for the steps. What an
 edited line shows is I2.
@@ -2327,6 +2335,8 @@ kcal" or "– kcal".
 Phone only: how the bar looks over photos in light and dark.
 Changed 2026-12-28 (B53, Stellen 2026-12-26): the bar is the comparison bar
 with "pro Portion" as its second line, no longer the light bar of one line.
+Changed 2026-12-29 (core widgets L16): grey, but one line again, 20 and 24 high;
+"pro Portion" is only read.
 
 ### B26 – Three switch buttons choose the row
 Source: mock 12F (three buttons in one line; the chosen one filled in the
@@ -3346,9 +3356,10 @@ B12 (Look): On the pages of a new recipe and of editing a recipe, a typed ingred
 ### B13 (Look) – A measure in words is bold like an amount
 B13 (Look): On the recipe page and in the recipe idea, a line without a number as amount that starts with a measure shows the measure in bold like "500 g": "1 Prise" of "1 Prise Salz", "etwas" of "etwas Öl". The text stays the same word for word; a line without a measure ("Salz") has nothing bold. A swapped line and a struck "Wie letztes Mal" line look as before. Source: phone test "Kochen und Fertig" 2026-12-24, finding passed on by the orchestrator ("500 g" bold, "1 Prise" not); proposal 2026-12-24, user may object.
 Changed 2026-12-25 (phone test 2026-12-25: "1 Prise(n) Zucker" was not bold, "1 Prise Salz" was): a measure the app already knows counts also with the endings the source writes, "(n)" and "/n": "1 Prise(n)" of "1 Prise(n) Zucker" and "1,5 Stange/n" of "1,5 Stange/n Lauch" are bold as a whole; the text stays word for word. No word is added to a list for this; the endings work for every measure the app knows. Proposal 2026-12-25, user may object.
+Changed 2026-12-28 (R18, core widgets ZR1): amount and measure stand at the right end of the row, the food at the left; "1 Prise", "etwas" and "1,5 Stange/n" stand there as a whole. Word for word as before.
 
 ### B14 (Look) – At a large text the state of a line stands under its food
-B14 (Look): While a cooking runs, at a large text the state word of a line ("bereit", "offen", "im Einkauf", "weggelassen", "nicht gewogen" (was "zählt nicht mit" until 2026-12-25), "… da · … im Einkauf") stands under the food, at its left edge and above "statt …" and "Im Rezept …", so the row neither runs off a screen 320 wide nor breaks a word (F21). At the normal text size it stays beside the food, except where the amount would then stand alone above its food: when amount and food fit on one line of the row only without the state word, the state goes under the food at every text size, as at a large text ("600 ml Gemüsebrühe", "weggelassen" under it; never "600 ml" alone with "Gemüsebrühe" on the next line). Changed 2026-12-25: phone test 2026-12-25 ("600 ml" stood alone, "Gemüsebrühe" below, because "weggelassen" took the room); proposal 2026-12-25, user may object. Source: finding passed on by the orchestrator, 2026-12-24 (the row ran over the right edge at 320 wide and text scale 2.0); F21; proposal 2026-12-24, user may object.
+B14 (Look): While a cooking runs, at a large text the state word of a line ("bereit", "offen", "im Einkauf", "weggelassen", "nicht gewogen" (was "zählt nicht mit" until 2026-12-25), "… da · … im Einkauf") stands under the food, at its left edge and above "statt …" and "Im Rezept …", so the row neither runs off a screen 320 wide nor breaks a word (F21). At the normal text size it stays beside the food, except where the amount would then stand alone above its food: when amount and food fit on one line of the row only without the state word, the state goes under the food at every text size, as at a large text ("600 ml Gemüsebrühe", "weggelassen" under it; never "600 ml" alone with "Gemüsebrühe" on the next line). Changed 2026-12-28 (R18, core widgets ZR1): the state stands under the amount at the right end; where food and amount or the state have no room beside each other, amount and state stand under the food, and no word breaks. Changed 2026-12-25: phone test 2026-12-25 ("600 ml" stood alone, "Gemüsebrühe" below, because "weggelassen" took the room); proposal 2026-12-25, user may object. Source: finding passed on by the orchestrator, 2026-12-24 (the row ran over the right edge at 320 wide and text scale 2.0); F21; proposal 2026-12-24, user may object.
 
 ### B15 (Look) – The headings of the recipe page look alike
 B15 (Look): On the recipe page the headings "Portionen", "Zubereitung" and "Nährwerte" have one style: the same size, weight and colour, the one "Portionen" and "Nährwerte" have today; "Zubereitung" is no longer smaller and grey. Light and dark. Source: phone test 2026-12-25 ("Zubereitung" small and grey, "Portionen" and "Nährwerte" white and bigger); proposal 2026-12-25, user may object.
@@ -3409,6 +3420,9 @@ R19). **Proposal 2026-12-28** = this
 criteria run; the user may object.
 
 ### B53 – Rows and cards show the comparison bar "pro Portion"
+Changed 2026-12-29 (core widgets L16, phone test): the bar is grey and shows only
+the kcal, as high as in B25; the picture gives up no room. The screen reader
+reads "351 kcal pro Portion", "ungefähr 324 kcal pro Portion", once per row or card.
 Source: Stellen 2026-12-26, place 23; abgleich 2026-12-28 for the Vorlagen
 (proposal 2026-12-28, user may object); B25; core widgets L8, L10, L12, L15.
 The bar of B25, in every row of "Alle Rezepte" and every card of the row
@@ -3527,6 +3541,9 @@ Then the strip of R3 and its note show (Vorrat values per 100 g as named):
 | portions 6, Zwiebel weggelassen                                                 | "≈ 624 kcal" F 29 KH 60 E 30   | "pro Portion · dieses Kochen, noch 8 offen"    |
 | "50 g Sahne" added (F16), still open, nothing else answered                      | "≈ 631 kcal" F 29 KH 61 E 30: the new line has no value and counts nothing | "pro Portion · dieses Kochen, noch 10 offen" |
 | then the cook takes 50 g of the Vorrat food "Sahne" (288 kcal, F 30, KH 2, E 2) for it | "≈ 667 kcal" F 33 KH 61 E 30 | "pro Portion · dieses Kochen, noch 9 offen"  |
+And: a line answered with a Vorrat food whose label lacks kcal, fat, carbs
+or protein counts its part of the estimate, with "≈" (2026-12-29, user may
+object; review finding).
 And: a line answered with a Vorrat food counts that food for its amount; an
 open line counts its part of the estimate; a weggelassen line counts
 nothing; the app never chooses a Vorrat food for a line (hard rule).
@@ -3613,9 +3630,13 @@ recipe; ZS3 for an old one.
 | 9 lines, one without fat                                     | no    | see below                                      |
 | cut off before its end                                       | no    | see below                                      |
 | "unclear" (the lines are no food)                            | no    | as today                                       |
+| empty, or no JSON                                           | no    | see below                                      |
+| no answer after 60 seconds, or the call fails               | no    | see below                                      |
 "See below": a new recipe or a Fassung whose estimate was asked shows
 "Wir konnten die Nährwerte noch nicht schätzen." (F17); an old recipe
 keeps its old number (ZS3). Nothing reads 0.
+And: the recipe stays saved with its name, lines and portions, its rows
+stand without bar and macros, and the page can be used as before.
 Must not: a part of an answer used; a missing value counted as 0.
 
 ## Die gemeinsame Zutatenzeile im Kochbuch (#1021, 2026-12-28)

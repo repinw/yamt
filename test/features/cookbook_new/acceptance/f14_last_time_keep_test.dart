@@ -168,7 +168,7 @@ void main() {
 
   testWidgets('F14: "Als neue Fassung": 6 portions, 850 g Rinderhack, 300 g '
       "Möhren (310 is under 10 %), no Kümmel; shown with the cooking's "
-      'values; no AI; "Wie letztes Mal" stays', (tester) async {
+      'values; "Wie letztes Mal" stays', (tester) async {
     final app = await openKeep(tester);
     await tester.tap(keep);
     await settlePage(tester);
@@ -191,7 +191,7 @@ void main() {
       txt('pro Portion · zuletzt gekocht am 22. Dez.', within: note),
       findsOneWidget,
     );
-    expect(app.estimates.calls, 0, reason: 'the cooking brings the values');
+    expect(app.estimates.calls, 1, reason: 'values per line (ZS3)');
     expect(app.assignments.calls, 0, reason: 'the cooking added no line');
 
     await openMenu(tester);
@@ -202,7 +202,7 @@ void main() {
   });
 
   testWidgets('F14: a cooking that swapped a line asks for the step '
-      'assignment once, never for the estimate (Z7)', (tester) async {
+      'assignment once, and once for values per line (ZS3)', (tester) async {
     final app = await openLastTimeHousehold(
       tester,
       lastCooks: [sixCook(swap: 'Chinakohl')],
@@ -215,7 +215,7 @@ void main() {
     await settlePage(tester);
     await tester.runAsync(app.settle);
 
-    expect(app.estimates.calls, 0);
+    expect(app.estimates.calls, 1);
     expect(app.assignments.calls, 1);
   });
 }

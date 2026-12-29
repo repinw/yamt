@@ -197,18 +197,21 @@ void main() {
   });
 
   group('B25 sizes and one width', () {
-    testWidgets('B25: rows: the bar is at least 68 wide and 20 high, all rows '
-        'of the list have one width', (tester) async {
-      final app = await _open(tester, [
-        listRecipe('a', 'Shakshuka', kcal: 324),
-        listRecipe('b', 'Linsensuppe', kcal: 466),
-      ]);
-      await app.start(tester);
+    testWidgets(
+      'B25, B53: rows: the bar is at least 68 wide and 20 high, all rows '
+      'of the list have one width',
+      (tester) async {
+        final app = await _open(tester, [
+          listRecipe('a', 'Shakshuka', kcal: 324),
+          listRecipe('b', 'Linsensuppe', kcal: 466),
+        ]);
+        await app.start(tester);
 
-      expect(_width(tester, _bar('a')), greaterThanOrEqualTo(68));
-      expect(tester.getSize(_bar('a')).height, 20);
-      expect(_width(tester, _bar('a')), _width(tester, _bar('b')));
-    });
+        expect(_width(tester, _bar('a')), greaterThanOrEqualTo(68));
+        expect(tester.getSize(_bar('a')).height, 20);
+        expect(_width(tester, _bar('a')), _width(tester, _bar('b')));
+      },
+    );
 
     testWidgets('B25: one long value "≈ 3.480 kcal" widens every row of the '
         'list', (tester) async {
@@ -231,7 +234,7 @@ void main() {
       expect(_width(tester, _bar('b')), _width(tester, _bar('big')));
     });
 
-    testWidgets('B25: cards: at least 100 wide and 24 high; one width for '
+    testWidgets('B25, B53: cards: at least 100 wide and 24 high; one width for '
         'the row; a long value widens all cards of the row', (tester) async {
       final app = await _open(tester, [
         listRecipe('a', 'Shakshuka', kcal: 324, pinned: true),
@@ -336,7 +339,7 @@ void main() {
   });
 
   testWidgets('B35: the screen reader reads the kcal of a card and a row '
-      'once, as "351 kcal"', (tester) async {
+      'once, as "351 kcal pro Portion"', (tester) async {
     final handle = tester.ensureSemantics();
     final app = await _open(
       tester,
@@ -348,10 +351,11 @@ void main() {
     for (final key in [ListKeys.card('sha'), ListKeys.row('sha')]) {
       final label = tester.getSemantics(find.byKey(key)).label;
       expect(
-        RegExp(r'351\skcal').allMatches(label).length,
+        RegExp(r'351\skcal\spro\sPortion').allMatches(label).length,
         1,
         reason: 'kcal once in "$label"',
       );
+      expect('kcal'.allMatches(label), hasLength(1));
     }
     handle.dispose();
   });

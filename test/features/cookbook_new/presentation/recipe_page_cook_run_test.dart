@@ -8,9 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
-import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_line_states.dart';
 import 'package:yamt/features/cookbook_new/presentation/recipe_page.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient_tile.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient.dart';
 import 'package:yamt/features/inventory/data/inventory_item_repository.dart';
 import 'package:yamt/features/inventory/data/'
     'prepared_meal_template_repository.dart';
@@ -27,6 +26,7 @@ import '../../../helpers/fake_cook_run_repository.dart';
 import '../../../helpers/fake_inventory_item_repository.dart';
 import '../../../helpers/fake_prepared_meal_template_repository.dart';
 import '../../../helpers/fake_signed_in_user.dart';
+import '../../../helpers/recipe_ingredient_harness.dart';
 import '../../../support/prepared_meal_test_data.dart';
 import '../../kochmodus/kochmodus_fixtures.dart';
 import '../../kochmodus/presentation/kochmodus_cooking_harness.dart'
@@ -183,9 +183,6 @@ Widget _app({
     ),
   );
 }
-
-RecipeIngredientTile _tile(WidgetTester tester, int index) =>
-    tester.widget(find.byKey(RecipeIngredientTile.tileKey(index)));
 
 FilledButton _cookButton(WidgetTester tester) =>
     tester.widget(find.byKey(RecipePage.cookKey));
@@ -516,13 +513,13 @@ void main() {
     await tester.pumpAndSettle();
 
     // The rows are the cooking's lines, not the edited recipe's.
-    expect(find.byKey(RecipeIngredientTile.tileKey(3)), findsNothing);
-    expect(_tile(tester, 0).line.ingredient, '200 g Mehl');
-    expect(_tile(tester, 0).state, isA<RecipeLineAssigned>());
-    expect(_tile(tester, 1).line.ingredient, '2 Eier');
-    expect(_tile(tester, 1).state, isA<RecipeLineOpen>());
-    expect(_tile(tester, 2).line.ingredient, 'Pfeffer');
-    expect(_tile(tester, 2).state, isA<RecipeLineIgnored>());
+    expect(find.byKey(recipeIngredientKey(3)), findsNothing);
+    expect(recipeRowFood(tester), 'Mehl');
+    expect(recipeRowState(tester), 'ready');
+    expect(recipeRowFood(tester, 1), 'Eier');
+    expect(recipeRowState(tester, 1), 'open');
+    expect(recipeRowFood(tester, 2), 'Pfeffer');
+    expect(recipeRowState(tester, 2), 'not weighed');
   });
 
   testWidgets('a tap on a row of the cooking whose line the recipe lost '
@@ -550,10 +547,10 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(_tile(tester, 0).line.ingredient, '200 g Mehl');
-    expect(_tile(tester, 0).state, isNotNull);
+    expect(recipeRowFood(tester), 'Mehl');
+    expect(recipeRowState(tester), isNotNull);
 
-    await tester.tap(find.byKey(RecipeIngredientTile.tileKey(0)));
+    await tester.tap(find.byKey(recipeIngredientKey(0)));
     await tester.pumpAndSettle();
 
     expect(
@@ -585,9 +582,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(_tile(tester, 1).state, isNotNull);
+    expect(recipeRowState(tester, 1), isNotNull);
 
-    await tester.tap(find.byKey(RecipeIngredientTile.tileKey(1)));
+    await tester.tap(find.byKey(recipeIngredientKey(1)));
     await tester.pumpAndSettle();
 
     expect(

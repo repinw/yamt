@@ -8,23 +8,23 @@ final _now = DateTime.utc(2026, 11, 7, 12);
 
 const _lines = ['1 Zwiebel', '200 ml Milch', 'Salz nach Geschmack'];
 
+Map<String, Object?> _line(num amount, String unit, {Object? kcal = 0}) => {
+  'amount': amount,
+  'unit': unit,
+  'kcal': kcal,
+  'protein': 24,
+  'carbs': 69,
+  'fat': 18,
+};
+
 Map<String, Object?> _answer({
   Object status = 'ok',
-  Object? kcal = 420.5,
+  Object? kcal = 1682,
   List<Object?>? lines,
 }) => {
   'status': status,
-  'kcal': kcal,
-  'protein': 18,
-  'carbs': 52.25,
-  'fat': 14,
   'lines':
-      lines ??
-      [
-        {'amount': 150, 'unit': 'g'},
-        {'amount': 200, 'unit': 'ml'},
-        {'amount': 0, 'unit': 'g'},
-      ],
+      lines ?? [_line(150, 'g', kcal: kcal), _line(200, 'ml'), _line(0, 'g')],
 };
 
 RecipeEstimateRepository _repository(
@@ -63,8 +63,8 @@ void main() {
         final estimate = answer.estimate;
         expect(estimate.kcal, 420.5);
         expect(estimate.protein, 18);
-        expect(estimate.carbs, 52.25);
-        expect(estimate.fat, 14);
+        expect(estimate.carbs, 51.75);
+        expect(estimate.fat, 13.5);
         expect(estimate.portions, 4);
         expect(estimate.createdAt, _now);
         expect(estimate.linesKey, recipeLinesKey(_lines));
@@ -108,13 +108,7 @@ void main() {
 
     test('throws when the answer has another number of lines', () {
       final repository = _repository(
-        (_) async => jsonEncode(
-          _answer(
-            lines: [
-              {'amount': 150, 'unit': 'g'},
-            ],
-          ),
-        ),
+        (_) async => jsonEncode(_answer(lines: [_line(150, 'g')])),
       );
 
       expect(_load(repository), throwsFormatException);
@@ -123,13 +117,7 @@ void main() {
     test('throws for an unknown unit', () {
       final repository = _repository(
         (_) async => jsonEncode(
-          _answer(
-            lines: [
-              {'amount': 150, 'unit': 'g'},
-              {'amount': 2, 'unit': 'cup'},
-              {'amount': 0, 'unit': 'g'},
-            ],
-          ),
+          _answer(lines: [_line(150, 'g'), _line(2, 'cup'), _line(0, 'g')]),
         ),
       );
 
@@ -147,7 +135,11 @@ void main() {
     group('throws for an answer of another shape', () {
       final answers = <String, Object?>{
         'nothing but the status': {'status': 'ok'},
-        'no number': _answer()..remove('kcal'),
+        'no number': _answer(
+          lines: [
+            for (final unit in ['g', 'ml', 'g']) _line(1, unit)..remove('kcal'),
+          ],
+        ),
         'a null number': _answer(kcal: null),
         'a number as text': _answer(kcal: '420'),
         'no lines': _answer()..remove('lines'),

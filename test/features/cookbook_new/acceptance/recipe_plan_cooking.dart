@@ -5,30 +5,35 @@ import 'package:yamt/core/data/sealed_collection.dart';
 import 'package:yamt/features/inventory/application/recipe_last_cook_service.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/recipes/data/recipe_last_cook_repository.dart';
+import 'package:yamt/features/recipes/domain/cook_run_changes.dart';
 
 import '../../recipes/last_cook/last_cook_harness.dart' as cooks;
-
 import 'recipe_plan_harness.dart';
 
 extension PlanCooking on PlanWorld {
   /// A cooking that ends with "Fertig": its [pots] go into the Vorrat (a pot
   /// with `left` of 0 is eaten at once and leaves no meal), the last cooking
-  /// is recorded. Returns the ids of the meals.
+  /// is recorded. With [notWeighed] its first line is "Nicht wiegen". Returns
+  /// the ids of the meals.
   Future<List<String>> cook(
     WidgetTester tester, {
     String? recipeId = 'shakshuka',
     List<Pot> pots = const [shakshukaPot],
     int runPortions = 4,
     String name = 'Shakshuka',
+    bool notWeighed = false,
   }) async {
     final cookedAt = DateTime.utc(2026, 12, 23, 15, cookings++);
-    final run = recipeId == null
+    final started = recipeId == null
         ? cooks.freeRun(toCookbook: false, startedAt: cookedAt)
         : cooks.recipeRun(
             portions: runPortions,
             recipeId: recipeId,
             startedAt: cookedAt,
           );
+    final run = notWeighed
+        ? started.withNotWeighed(started.lines.first.id)
+        : started;
     final meals = [
       for (final pot in pots)
         cooks

@@ -6,6 +6,7 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 import 'package:yamt/core/utils/no_break_space.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
 import 'package:yamt/core/widgets/app_macro_line.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -18,12 +19,13 @@ String? cookbookKcalText(
   required bool isEstimated,
 }) => switch (values?.kcal?.round()) {
   null || <= 0 => null,
-  final kcal when isEstimated => l10n.cookbookCardEstimate(kcal),
+  final kcal when isEstimated => l10n.commonKcalEstimated(kcal),
   final kcal => l10n.commonKcalValue(kcal),
 };
 
 /// The macros of one portion under the name of a recipe. The kcal stand in the
-/// bar under its picture; the screen reader reads them here, after the name.
+/// bar under its picture; the screen reader reads them here, after the name,
+/// with "pro Portion", which the bar does not show.
 /// Unknown kcal read "kcal offen"; an unknown macro is left out, never 0.
 class CookbookRecipeValueLine extends StatelessWidget {
   /// Creates the line of [values]; [kcalText] is what the bar shows.
@@ -36,8 +38,16 @@ class CookbookRecipeValueLine extends StatelessWidget {
   final String? kcalText;
 
   @override
-  Widget build(BuildContext context) =>
-      Semantics(label: kcalText, child: _line(context));
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return Semantics(
+      label: switch (kcalText) {
+        final kcal? => spokenKcalText(l10n, '$kcal ${l10n.commonPerPortion}'),
+        null => null,
+      },
+      child: _line(context),
+    );
+  }
 
   Widget _line(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;

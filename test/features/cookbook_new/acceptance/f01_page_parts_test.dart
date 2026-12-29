@@ -59,7 +59,10 @@ void main() {
       'at the right stand in one row, under the note', (tester) async {
     await openRecipePage(tester);
 
-    final portions = txtHas('4 Portionen');
+    final portions = txtHas(
+      '4 Portionen',
+      within: find.byKey(key('recipe-portions')),
+    );
     expect(portions, findsOneWidget);
     final row = tester.getCenter(button()).dy;
     for (final part in [less(), more(), portions]) {
@@ -137,7 +140,10 @@ void main() {
         expect(less(), findsNothing);
         expect(more(), findsNothing);
         // R8: the stepper shows this cooking's portions, no "−" and "+".
-        expect(txtHas('4 Portionen'), findsOneWidget);
+        expect(
+          txtHas('4 Portionen', within: find.byKey(key('recipe-portions'))),
+          findsOneWidget,
+        );
         expect(txt(label, within: cook()), findsOneWidget);
         // A tap on the version button opens nothing.
         await tester.tap(button());

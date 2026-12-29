@@ -223,7 +223,7 @@ class _Entry extends StatelessWidget {
                       if (values != null)
                         RecipeValuesLine(
                           facts: values,
-                          estimated: lastCook == null,
+                          estimated: lastCook?.isEstimated ?? true,
                         ),
                     ],
                   ),

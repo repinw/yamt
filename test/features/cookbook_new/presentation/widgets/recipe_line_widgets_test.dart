@@ -14,11 +14,12 @@ import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_line_
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_estimate_line.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_hero.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient_tile.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../helpers/recipe_ingredient_harness.dart';
 import '../../../../support/prepared_meal_test_data.dart';
 
 Widget _host(Widget child) => ProviderScope(
@@ -30,9 +31,9 @@ Widget _host(Widget child) => ProviderScope(
   ),
 );
 
-RecipeIngredientLine _line({bool ignored = false}) => RecipeIngredientLine(
+RecipeIngredientLine _line() => RecipeIngredientLine(
   ingredient: '200 g Flour',
-  isIgnored: ignored,
+  isIgnored: false,
   row: const RecipeIngredientRow(
     text: '200 g Flour',
     requirement: TemplateIngredientRequirement(
@@ -46,32 +47,24 @@ RecipeIngredientLine _line({bool ignored = false}) => RecipeIngredientLine(
 Finder _pictureIn(Finder scope) =>
     find.descendant(of: scope, matching: find.byType(AppItemPicture));
 
-Finder get _tile => find.byKey(RecipeIngredientTile.tileKey(0));
+Finder get _tile => find.byKey(recipeIngredientKey(0));
 
 Finder _inTile(String text) => find.descendant(
-  of: find.byKey(RecipeIngredientTile.tileKey(0)),
+  of: find.byKey(recipeIngredientKey(0)),
   matching: find.text(text),
 );
 
 Future<void> _pumpTile(WidgetTester tester, RecipeLineState? state) =>
-    tester.pumpWidget(
-      _host(
-        KeyedSubtree(
-          key: RecipeIngredientTile.tileKey(0),
-          child: RecipeIngredientTile(line: _line(), state: state),
-        ),
-      ),
-    );
+    tester.pumpWidget(_host(recipeIngredientRows([_line()], state: state)));
 
 void main() {
-  group('RecipeIngredientTile', () {
+  group('recipeIngredient', () {
     testWidgets('without a state it starts with the picture and has no state '
         'text', (tester) async {
       await _pumpTile(tester, null);
 
       expect(_pictureIn(_tile), findsOneWidget);
       expect(_inTile('open'), findsNothing);
-      expect(_inTile('200 g '), findsNothing);
       expect(find.textContaining('Flour', findRichText: true), findsOneWidget);
     });
 
@@ -166,21 +159,6 @@ void main() {
       expect(find.byType(AppCachedNetworkImage), findsNothing);
     });
 
-    testWidgets('without the picture the tile starts with the text', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _host(
-          KeyedSubtree(
-            key: RecipeIngredientTile.tileKey(0),
-            child: RecipeIngredientTile(line: _line(), showPicture: false),
-          ),
-        ),
-      );
-
-      expect(_pictureIn(_tile), findsNothing);
-    });
-
     testWidgets("the cook's own amount replaces the recipe amount", (
       tester,
     ) async {
@@ -190,14 +168,8 @@ void main() {
       );
 
       // R1: the row reads the cook's amount, and names the recipe's below.
-      expect(
-        find.textContaining('300 g Flour', findRichText: true),
-        findsOneWidget,
-      );
-      expect(
-        find.textContaining('200 g Flour', findRichText: true),
-        findsNothing,
-      );
+      expect(recipeRowAmount(tester), '300 g');
+      expect(recipeRowFood(tester), 'Flour');
       expect(find.text('In the recipe 200 g'), findsOneWidget);
     });
 
@@ -211,10 +183,7 @@ void main() {
         ),
       );
 
-      expect(
-        find.textContaining('0 g Flour', findRichText: true),
-        findsOneWidget,
-      );
+      expect(recipeRowAmount(tester), '0 g');
     });
   });
 

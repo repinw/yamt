@@ -5,10 +5,10 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/'
     'recipe_line_states.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_view_builder.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient_tile.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../helpers/recipe_ingredient_harness.dart';
 import '../../../../support/prepared_meal_test_data.dart';
 
 // F16: a cooking that changed an amount shows it on the line, with "Im
@@ -42,8 +42,8 @@ Future<void> _pump(
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(
-          body: RecipeIngredientTile(
-            line: view.lines.single,
+          body: recipeIngredientRows(
+            [view.lines.single],
             state: state,
             isAdded: isAdded,
           ),

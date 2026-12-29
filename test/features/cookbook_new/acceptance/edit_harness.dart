@@ -11,8 +11,8 @@
 //   the stepper buttons
 // - `recipe-editor-row-<i>`: line i of the list as shown (from 0) with its
 //   amount, food, "statt …", "Austauschen", and "Entfernen";
-//   `recipe-editor-amount-<i>`: its amount button
-// - `recipe-editor-amount-field`, `recipe-editor-swap-field`: the text field
+//   `ingredient_amount_edit-<i>`: its amount button
+// - `ingredient_amount_edit-field`, `recipe-editor-swap-field`: the text field
 //   of the amount and of the swap sheet
 // - `recipe-editor-step-<i>`: step i with its "Entfernen"
 // - `recipe-editor-add-line` (exists): the row "Zutat hinzufügen"
@@ -116,9 +116,9 @@ class EditApp {
 
   /// Types the new amount [text] into the amount button of line [index].
   Future<void> setAmount(int index, String text) async {
-    await tester.tap(find.byKey(key('recipe-editor-amount-$index')));
+    await tester.tap(find.byKey(key('ingredient_amount_edit-$index')));
     await pump();
-    await _enter(_field(key('recipe-editor-amount-field')), text);
+    await _enter(_field(key('ingredient_amount_edit-field')), text);
   }
 
   /// "Austauschen" at line [index], typing [text] into the swap sheet.
@@ -197,6 +197,7 @@ Future<EditApp> openEditor(
   double textScale = 1,
   Brightness brightness = Brightness.light,
   List<Override> extraOverrides = const [],
+  bool holdsEstimates = false,
 }) async {
   final shopping = FakeShoppingListRepository();
   addTearDown(shopping.dispose);
@@ -206,6 +207,7 @@ Future<EditApp> openEditor(
       versions: versions,
       runs: runs,
       store: store,
+      holdsEstimates: holdsEstimates,
       extraOverrides: [
         shoppingListRepositoryProvider.overrideWithValue(shopping),
         ...extraOverrides,

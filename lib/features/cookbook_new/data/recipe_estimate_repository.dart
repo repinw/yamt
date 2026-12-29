@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:developer' show log;
+import 'dart:math' show max;
 
+import 'package:collection/collection.dart';
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:flutter/foundation.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -8,12 +10,14 @@ import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
 
 part 'recipe_estimate_repository.g.dart';
 
-/// Firebase AI server prompt template that estimates the nutrition of one
-/// portion of a recipe and the weight of each of its ingredient lines.
+/// Firebase AI server prompt template that estimates the weight, energy, and
+/// macros of each ingredient line of a recipe, for the whole recipe. Up to app
+/// 3.11.1 the app asks `recipe-estimate-template`, which gives the nutrition
+/// of one portion instead.
 ///
 /// The prompt, model, and output schema live on the server, so they can
 /// change without an app release.
-const recipeEstimateTemplateId = 'recipe-estimate-template';
+const recipeEstimateTemplateId = 'recipe-estimate-lines-template';
 
 const _requestTimeout = Duration(seconds: 60);
 const _logName = 'RecipeEstimateRepository';
@@ -29,9 +33,10 @@ typedef RecipeEstimateTemplateClient = Future<String?> Function(
 RecipeEstimateTemplateClient recipeEstimateTemplateClient(Ref ref) {
   final model = FirebaseAI.googleAI().templateGenerativeModel();
   return (inputs) async {
-    final response = await model
-        .generateContent(recipeEstimateTemplateId, inputs: inputs)
-        .timeout(_requestTimeout);
+    final response = await model.generateContent(
+      recipeEstimateTemplateId,
+      inputs: inputs,
+    );
     return response.text;
   };
 }
@@ -58,11 +63,13 @@ class RecipeEstimateRepository {
 
   final RecipeEstimateTemplateClient _templateClient;
 
-  /// Estimates one portion of the recipe [name] written for [portions]
-  /// portions with the ingredient [lines], made at [now]. Throws when the
-  /// request fails; a [FormatException] says the answer cannot be used, as
-  /// when the AI cannot tell, a number is negative, the lines do not match,
-  /// or the answer has another shape.
+  /// Estimates the recipe [name] written for [portions] portions with the
+  /// ingredient [lines], made at [now]: the values of each line, and of one
+  /// portion as their sum divided by [portions]. Throws when the request
+  /// fails or gets no answer in 60 seconds; a [FormatException] says the
+  /// answer cannot be used, as when the AI cannot tell, a line lacks a value
+  /// or has a negative one, the lines do not match, or the answer was cut or
+  /// has another shape.
   Future<RecipeEstimateAnswer> loadEstimate({
     required String name,
     required int portions,
@@ -73,7 +80,7 @@ class RecipeEstimateRepository {
       'name': name,
       'portions': portions,
       'lines': lines,
-    });
+    }).timeout(_requestTimeout);
     if (kDebugMode) {
       log('Raw recipe estimate response:\n${text ?? '<null>'}', name: _logName);
     }
@@ -94,30 +101,45 @@ class RecipeEstimateRepository {
     if (answered.length != lines.length) {
       throw const FormatException('Recipe estimate lines do not match');
     }
-    double value(String key) => switch (json[key]) {
-      final num number when number >= 0 => number.toDouble(),
-      final other => throw FormatException('Bad recipe estimate $key: $other'),
-    };
+    final maps = [
+      for (final line in answered)
+        switch (line) {
+          final Map<String, dynamic> map => map,
+          final other => throw FormatException(
+            'Bad recipe estimate line: $other',
+          ),
+        },
+    ];
+    final values = [for (final line in maps) _nutrition(line)];
+    double perPortion(double Function(RecipeLineNutrition line) value) =>
+        values.map(value).sum / max(1, portions);
 
     return (
       estimate: RecipeEstimate(
-        kcal: value('kcal'),
-        protein: value('protein'),
-        carbs: value('carbs'),
-        fat: value('fat'),
+        kcal: perPortion((line) => line.kcal),
+        protein: perPortion((line) => line.protein),
+        carbs: perPortion((line) => line.carbs),
+        fat: perPortion((line) => line.fat),
         portions: portions,
         linesKey: recipeLinesKey(lines),
         createdAt: now,
+        lines: values,
       ),
-      weights: [
-        for (final line in answered)
-          switch (line) {
-            final Map<String, dynamic> map => _weight(map),
-            final other => throw FormatException(
-              'Bad recipe estimate line: $other',
-            ),
-          },
-      ],
+      weights: [for (final line in maps) _weight(line)],
+    );
+  }
+
+  // The values of a whole line. A 0 is a value, such as for water.
+  static RecipeLineNutrition _nutrition(Map<String, dynamic> json) {
+    double value(String key) => switch (json[key]) {
+      final num number when number >= 0 => number.toDouble(),
+      final other => throw FormatException('Bad line $key: $other'),
+    };
+    return RecipeLineNutrition(
+      kcal: value('kcal'),
+      protein: value('protein'),
+      carbs: value('carbs'),
+      fat: value('fat'),
     );
   }
 

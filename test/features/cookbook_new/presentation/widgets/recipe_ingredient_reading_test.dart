@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_view_builder.dart';
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient_tile.dart';
 import 'package:yamt/features/recipes/application/template_ingredient_parser.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../../helpers/recipe_ingredient_harness.dart';
 import '../../../../support/prepared_meal_test_data.dart';
 
 RecipeView _view(List<String> lines) => buildRecipeView(
@@ -33,37 +33,14 @@ Future<void> _pump(WidgetTester tester, RecipeView view) => tester.pumpWidget(
       localizationsDelegates: appLocalizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
-        body: ListView(
-          children: [
-            for (final (index, line) in view.lines.indexed)
-              KeyedSubtree(
-                key: RecipeIngredientTile.tileKey(index),
-                child: RecipeIngredientTile(line: line),
-              ),
-          ],
-        ),
+        body: ListView(children: [recipeIngredientRows(view.lines)]),
       ),
     ),
   ),
 );
 
-// The text of the line: the tile starts with the picture, whose letter is
-// a RichText too (one character), so the longer one is meant.
-String _shown(WidgetTester tester, int index) => tester
-    .widgetList<RichText>(
-      find.descendant(
-        of: find.byKey(RecipeIngredientTile.tileKey(index)),
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is RichText &&
-              widget.text.toPlainText().length > 1 &&
-              RegExp('[A-Za-z]').hasMatch(widget.text.toPlainText()),
-        ),
-      ),
-    )
-    .first
-    .text
-    .toPlainText();
+String _shown(WidgetTester tester, int index) =>
+    [?recipeRowAmount(tester, index), recipeRowFood(tester, index)].join(' ');
 
 void main() {
   group('the recipe page reads a line like the Kochmodus', () {

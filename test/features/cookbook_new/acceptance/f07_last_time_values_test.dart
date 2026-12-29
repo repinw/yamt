@@ -169,7 +169,7 @@ void main() {
     );
     await openLastTimePage(tester, lastCooks: [shared]);
 
-    expect(textOf(values), startsWith('448 kcal'));
+    expect(textOf(values), startsWith('≈ 448 kcal'));
   });
 
   testWidgets('F7: two pots cooked for 4 portions: the sum of both per 4', (
@@ -192,7 +192,8 @@ void main() {
     );
     await openLastTimePage(tester, lastCooks: [pots]);
 
-    expect(textOf(values), '560 kcal F 14 g KH 62 g E 46 g');
+    // "≈": the Kümmel was not weighed (ZS4).
+    expect(textOf(values), '≈ 560 kcal F 14 g KH 62 g E 46 g');
   });
 
   testWidgets('F7: the record cannot be read: as never cooked, with "≈", and '

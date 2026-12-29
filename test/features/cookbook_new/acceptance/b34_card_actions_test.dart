@@ -84,6 +84,8 @@ void main() {
     await tester.tap(entry, warnIfMissed: false);
     await world.app.settle(tester);
     expect(find.text('Für welche Tage?'), findsNothing);
+    world.app.estimate.release();
+    await world.app.settle(tester);
     handle.dispose();
   });
 

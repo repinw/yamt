@@ -77,8 +77,9 @@ void main() {
     final edit = await openEditor(
       tester,
       recipes: [pageOriginal(hasLineValues: false)],
+      // The page asks for the values per line, but no answer came yet.
+      holdsEstimates: true,
     );
-    edit.app.estimates.hold();
     await edit.setAmount(0, '400');
 
     await save(edit);

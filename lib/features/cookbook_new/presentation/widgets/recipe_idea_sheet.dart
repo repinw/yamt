@@ -7,12 +7,13 @@ import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sheet_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/ingredients/app_ingredient_rows.dart';
 import 'package:yamt/features/ai_chef/data/ai_chef_repository.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_idea_controller.dart';
 import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_planned_nutrition.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_bottom_bar.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_estimate_line.dart';
-import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient_tile.dart';
+import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_ingredient.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_nutrition_section.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_section_header.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/recipe_step_list.dart';
@@ -22,8 +23,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// A recipe idea as the recipe page shows it, in a tall window: its picture
 /// once it is there, the name, the estimate per portion, the portions, the
 /// ingredients, which claim nothing about the Vorrat, the food label of one
-/// portion and the nutrition of each ingredient folded under them, and the
-/// steps.
+/// portion, and the steps.
 /// "Im Kochbuch speichern" saves it and closes the window; `RecipeIdeaFlow`
 /// says how saving went, also when the cook closes the window while it
 /// saves. Closing it before saving drops the idea.
@@ -113,6 +113,7 @@ class _RecipeIdeaSheetState extends ConsumerState<RecipeIdeaSheet> {
       recipeIdeaViewProvider(widget.idea, l10n.localeName),
     );
     final recipe = view.recipe;
+    final values = view.lineNutrition;
     const inset = EdgeInsets.symmetric(horizontal: AppSpacing.xl);
 
     return Column(
@@ -163,15 +164,23 @@ class _RecipeIdeaSheetState extends ConsumerState<RecipeIdeaSheet> {
               ),
               const SizedBox(height: AppSpacing.md),
               RecipeSectionHeader(title: l10n.cookingIngredientsTitle),
-              for (final (index, line) in view.lines.indexed)
-                Padding(
-                  padding: inset,
-                  child: RecipeIngredientTile(
-                    key: RecipeIngredientTile.tileKey(index),
-                    line: line,
-                    showPicture: false,
-                  ),
+              Padding(
+                padding: inset,
+                child: AppIngredientRows(
+                  ingredients: [
+                    for (final (index, line) in view.lines.indexed)
+                      recipeIngredient(
+                        l10n,
+                        line,
+                        index: index,
+                        values: switch (values) {
+                          final values? => estimatedLineValues(values[index]),
+                          null => null,
+                        },
+                      ),
+                  ],
                 ),
+              ),
               RecipeNutritionSection(view: view, initiallyOpen: true),
               if (recipe.recipeInstructions.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),

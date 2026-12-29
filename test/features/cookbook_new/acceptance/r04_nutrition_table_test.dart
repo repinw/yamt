@@ -141,24 +141,14 @@ void main() {
     ]);
   });
 
-  testWidgets('R4: "Nährwerte je Zutat" stays as a closed row under the '
-      'table with values per line and no cooking', (tester) async {
-    await openRecipePage(tester);
-
-    final perLine = find.text('Nährwerte je Zutat');
-    expect(perLine, findsOneWidget);
-    expect(topOf(tester, perLine), greaterThan(topOf(tester, table)));
-  });
-
-  testWidgets('R4: no "Nährwerte je Zutat" while a cooking runs, nor without '
-      'values per line', (tester) async {
-    await openRecipePage(tester, runs: [runOf(originalLines)]);
-    expect(find.text('Nährwerte je Zutat'), findsNothing);
-  });
-
-  testWidgets('R4: an estimate for the portion only: no "Nährwerte je '
-      'Zutat"', (tester) async {
-    await openRecipePage(tester, recipes: [pageOriginal(hasLineValues: false)]);
-    expect(find.text('Nährwerte je Zutat'), findsNothing);
-  });
+  for (final hasLineValues in [true, false]) {
+    testWidgets('R4, R14: no "Nährwerte je Zutat" on the page (values per '
+        'line: $hasLineValues)', (tester) async {
+      await openRecipePage(
+        tester,
+        recipes: [pageOriginal(hasLineValues: hasLineValues)],
+      );
+      expect(find.text('Nährwerte je Zutat'), findsNothing);
+    });
+  }
 }

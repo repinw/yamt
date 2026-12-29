@@ -5,7 +5,6 @@ import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/domain/nutrition_facts.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_row.dart';
-import 'package:yamt/features/inventory/domain/cook_line_food.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_estimate.dart';
@@ -92,23 +91,14 @@ class RecipeView {
     null => null,
   };
 
-  /// The kcal and macros of each ingredient for [portions], by its food
-  /// alone as the Kochmodus names it (`cookLineFoodName`: "Knoblauch" for "2
-  /// Zehen Knoblauch", "Salz" for "1 Prise Salz", "Zitrone" for "½ Zitrone"),
-  /// while the [estimate] has them per line; `null` without them.
-  List<({String food, RecipeLineNutrition nutrition})>? get lineNutrition {
+  /// The kcal and macros of each of the [lines] for [portions], while the
+  /// [estimate] has them per line; `null` without them.
+  List<RecipeLineNutrition>? get lineNutrition {
     final perLine = estimate?.lines;
     if (perLine == null || perLine.length != lines.length) {
       return null;
     }
-    final factor = portions / basePortions;
-    return [
-      for (final (index, line) in lines.indexed)
-        (
-          food: cookLineFoodName(line.ingredient),
-          nutrition: perLine[index].scaled(factor),
-        ),
-    ];
+    return [for (final line in perLine) line.scaled(portions / basePortions)];
   }
 
   /// The Vorrat items to use up, by the ingredient of [recipe].

@@ -42,6 +42,14 @@ extension RecipeIngredientLines on PreparedMeal {
   bool get needsRecipeEstimate =>
       recipeIngredients.isNotEmpty && fittingRecipeEstimate == null;
 
+  /// Whether the [fittingRecipeEstimate] has only the values of a portion and
+  /// none per ingredient line, as one made up to app 3.11.1. It still counts
+  /// until a new one takes its place.
+  bool get lacksLineNutrition => switch (fittingRecipeEstimate) {
+    final estimate? => estimate.lines == null,
+    null => false,
+  };
+
   /// What an estimate of the recipe is made for: its id, portions, and
   /// ingredient lines. A changed line or portion count is a new key.
   String get recipeEstimateKey =>
