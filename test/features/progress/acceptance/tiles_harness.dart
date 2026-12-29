@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
+import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/router/progress_routes.dart';
@@ -20,6 +22,7 @@ import 'package:yamt/features/health/domain/manual_health_weight_entry.dart';
 import 'package:yamt/features/health/domain/progress_photo.dart';
 import 'package:yamt/features/home/home_page.dart';
 import 'package:yamt/features/progress/presentation/progress_page.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_tile_board.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_progress_photo_repository.dart';
@@ -52,11 +55,15 @@ const tilesProfile = CalorieCalculatorProfile(
   trainingDayKcalOffset: 280,
 );
 
-/// The running goal of [profile], after two ended ones on demand.
+/// The running goal of [profile] from [start], after two ended ones of
+/// [earlierYear] on demand.
 CalorieGoalSettings tilesSettings({
   CalorieCalculatorProfile profile = tilesProfile,
   bool withEarlier = true,
+  int earlierYear = 2026,
+  DateTime? start,
 }) {
+  final goalStart = start ?? tilesGoalStart;
   CalorieGoalHistoryEntry goal(
     DateTime start, {
     required CalorieCalculatorProfile profile,
@@ -72,21 +79,21 @@ CalorieGoalSettings tilesSettings({
   return CalorieGoalSettings(
     dailyKcalGoal: 2280,
     calculatorProfile: profile,
-    updatedAt: tilesGoalStart,
+    updatedAt: goalStart,
     goalHistory: [
       if (withEarlier) ...[
         goal(
-          DateTime(2026, 4, 3),
+          DateTime(earlierYear, 4, 3),
           profile: tilesProfile.copyWith(goalMode: CalorieGoalMode.maintain),
-          end: DateTime(2026, 7, 30),
+          end: DateTime(earlierYear, 7, 30),
         ),
         goal(
-          DateTime(2026, 8, 3),
+          DateTime(earlierYear, 8, 3),
           profile: tilesProfile.copyWith(weightKg: 84, targetWeightKg: 82),
-          end: DateTime(2026, 9, 10),
+          end: DateTime(earlierYear, 9, 10),
         ),
       ],
-      goal(tilesGoalStart, profile: profile),
+      goal(goalStart, profile: profile),
     ],
     pendingWeeklyCheckIn: null,
     skippedIntakeDayKeys: const <String>[],
@@ -102,7 +109,7 @@ List<ManualHealthWeightEntry> tilesWeighIns({
   double bend = 0,
 }) {
   final random = math.Random(7);
-  final count = tilesNow.difference(tilesGoalStart).inDays;
+  final count = localDaysBetween(tilesGoalStart, normalizeLocalDay(tilesNow));
   return [
     for (var i = 0; i <= count; i++)
       if (i % 7 != 2 && i % 7 != 5)
@@ -127,7 +134,7 @@ const tilesWeek = [2310.0, 2105.0, 2420.0, 2190.0, 1480.0];
 List<CalorieEntry> tilesEntries({List<double> week = tilesWeek}) {
   final random = math.Random(3);
   final first = DateTime(2026, 12, 25);
-  final count = tilesNow.difference(tilesGoalStart).inDays;
+  final count = localDaysBetween(tilesGoalStart, normalizeLocalDay(tilesNow));
   return [
     for (var i = 0; i <= count; i++)
       if (DateTime(2026, 9, 11 + i) case final day)
@@ -138,7 +145,7 @@ List<CalorieEntry> tilesEntries({List<double> week = tilesWeek}) {
             day.isBefore(first)
                 ? (training ? 2440 : 2120) +
                       ((random.nextDouble() - .5) * 200).roundToDouble()
-                : week[day.difference(first).inDays],
+                : week[localDaysBetween(first, day)],
             carbs: training ? 262 : 192,
             fat: training ? 80 : 76,
             protein: training ? 156 : 155,
@@ -190,9 +197,12 @@ Future<void> pumpTiles(
   CalorieGoalSettings? settings,
   List<ManualHealthWeightEntry>? weighIns,
   List<CalorieEntry>? entries,
+  FakeCalorieLogRepository? log,
   FakeProgressPhotoRepository? photos,
+  List<Override> overrides = const [],
   Size size = const Size(411, 891),
   double textScale = 1,
+  TextScaler? textScaler,
   bool dark = true,
   Key? boundary,
 }) async {
@@ -207,9 +217,9 @@ Future<void> pumpTiles(
     initialSettings: settings ?? tilesSettings(),
   );
   addTearDown(settingsRepository.dispose);
-  final calorieLog = FakeCalorieLogRepository(
-    initialEntries: entries ?? tilesEntries(),
-  );
+  final calorieLog =
+      log ??
+      FakeCalorieLogRepository(initialEntries: entries ?? tilesEntries());
   addTearDown(calorieLog.dispose);
   GoRoute empty(String path) =>
       GoRoute(path: path, builder: (context, state) => const SizedBox());
@@ -251,6 +261,7 @@ Future<void> pumpTiles(
         progressPhotoRepositoryProvider.overrideWithValue(
           photos ?? FakeProgressPhotoRepository(photos: tilesPhotos()),
         ),
+        ...overrides,
       ],
       child: RepaintBoundary(
         key: boundary,
@@ -261,9 +272,54 @@ Future<void> pumpTiles(
           localizationsDelegates: appLocalizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: router,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: textScaler),
+            child: child!,
+          ),
         ),
       ),
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// The tile that opens [path].
+Finder tileOf(String path) =>
+    find.byKey(ProgressTileBoard.tileKey(path), skipOffstage: false);
+
+/// Taps the tile that opens [path].
+Future<void> openTile(WidgetTester tester, String path) async {
+  await tester.ensureVisible(tileOf(path));
+  await tester.pumpAndSettle();
+  await tester.tap(tileOf(path));
+  await tester.pumpAndSettle();
+}
+
+/// The words [text], as a whole paragraph, inside [within].
+Finder wordsIn(Finder within, String text) =>
+    find.descendant(of: within, matching: find.text(text, findRichText: true));
+
+/// Taps the arrow at the top of a page.
+Future<void> goBack(WidgetTester tester) async {
+  await tester.tap(find.byType(BackButton));
+  await tester.pumpAndSettle();
+}
+
+/// The color of the first word of the only paragraph in [paragraph].
+Color? firstColor(WidgetTester tester, Finder paragraph) {
+  Color? color;
+  void visit(InlineSpan span, Color? inherited) {
+    if (span is! TextSpan || color != null) return;
+    final own = span.style?.color ?? inherited;
+    if (span.text?.isNotEmpty ?? false) {
+      color = own;
+      return;
+    }
+    for (final child in span.children ?? const <InlineSpan>[]) {
+      visit(child, own);
+    }
+  }
+
+  visit(tester.widget<RichText>(paragraph).text, null);
+  return color;
 }
