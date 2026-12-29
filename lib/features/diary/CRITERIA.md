@@ -4751,3 +4751,154 @@ Summe steht direkt darüber").
 Then: the images under a meal's bar in "Balken" (M12, M13, M48), eaten and
 planned, show no kcal bar and no kcal.
 Must not: a kcal bar or a kcal text on these images.
+
+## Kalender mit einer Aussage (#491, 2026-12-29)
+
+The calendar that opens from the date at the top of the diary. Sources:
+
+- **Mock J** = "J · Eine Aussage", page "Neu" of the canvas
+  `4e962c3d-a32f-428b-aad4-7607b3df8ff3`, chosen by the user on 2026-12-29
+  ("okay jetzt noch plan umrandung und dann haben wir es", "detaisl kann weg
+  denke ich, mehr brauchen wir nicht", "dann kannst du bauen").
+- **User 2026-12-26 / 2026-12-29** = the user's words, quoted at the
+  criterion.
+- **Proposal 2026-12-29** = set by the session; the user may object.
+
+Example used below, unless a criterion names another one: today is Monday,
+14 December 2026. The goal of 2.000 kcal counts since Friday, 27 November,
+so the sections start on 27 November, 4 and 11 December. Mode "Anzeigen"
+(no carryover).
+
+### KA1 – "Im Ziel" is the gold card: one limit for both
+Source: User 2026-12-26, "man bekommt ja ein holo widget im tagebuch bei
+einer bestimmten grenze. mach die grenze gleich. im code gibt es dann eine
+stelle die die grenze bestimmt"; K33.
+Then: a past day is "im Ziel" in the calendar exactly when its budget card
+wears the gold foil: eaten within 5 % of the card's budget, over or under.
+| Budget of the past day | Eaten | Card and calendar |
+| ---------------------- | ----- | ----------------- |
+| 2.000                  | 1.900 | gold              |
+| 2.000                  | 2.100 | gold              |
+| 2.000                  | 1.899 | not gold          |
+| 2.000                  | 2.101 | not gold          |
+And: the budget is the card's, with the carryover. Goal 2.200, the section
+starts on Monday, Monday to Wednesday brought a plus, so Thursday's budget
+is 2.300 in mode "Mit Übertrag" and 2.200 in "Anzeigen"; I ate 2.310 on
+Thursday, and it is Friday. Then Thursday is gold in "Mit Übertrag" and in
+"Anzeigen" (2.310 is exactly 5 % over 2.200); with 2.350 eaten it is gold
+only in "Mit Übertrag".
+And: a training day counts against its own higher goal.
+And: a plan of a past day that was never eaten does not count, as on the card.
+
+### KA2 – The big line counts the days im Ziel of the shown month
+Source: Mock J; User 2026-12-29 for pause days ("pause ist ein tag der nicht
+gold ist also gehört es nicht zu 6 von 10 goldenen tage"); for empty days K25
+and User 2026-12-29 ("leere tage werden abgefragt": the answer decides, #503,
+#1039; until then an empty day does not count); proposal 2026-12-29 for today.
+Given: in December 1, 2, 4, 6, 7 and 11 are im Ziel; 3, 5, 8 and 9 are
+logged and not im Ziel; 10 has no entries; 12 and 13 are pause days with
+entries.
+Then: the calendar opens with "6 von 10 Tagen" and below it a small gold disc
+with "im Ziel".
+And: today does not count and is not gold, because it is not over; pause
+days, days without entries and days on which no goal counts yet (K49) do not
+count either.
+| Shown month                              | Big line                 |
+| ---------------------------------------- | ------------------------ |
+| one day counts, im Ziel                  | "1 von 1 Tag"            |
+| no day counts (first day, a month ahead) | "Noch kein Tag gezählt"  |
+And: when I swipe or tap to another month, the line shows that month.
+And: when I log food on a past day, the calendar opened after it counts it.
+
+### KA3 – A day im Ziel is filled with the gold of the budget card
+Source: User 2026-12-29, "okay statt grün nimm die holo farbe aus dem
+tagebuch widget"; Mock J.
+Then: a day im Ziel has a disc in the gold of the budget card's foil with a
+dark number, in light and in dark; any other past day shows only its number.
+And: the foil stands still, it does not follow the phone (proposal
+2026-12-29).
+Must not: a sign for too much or too little.
+Phone only: how the gold looks, light and dark.
+
+### KA4 – A dumbbell shows when I trained
+Source: User 2026-12-29, "okay und jetzt noch anzeigen wann man training
+gemacht hat"; proposal 2026-12-29: trained = the day is a "Trainingstag".
+Given: 2, 4, 7, 9 and 11 December and today are training days, and so are
+16 and 18 December.
+Then: a small dumbbell stands under the number of 2, 4, 7, 9, 11 and today,
+not under 16 and 18; beside "im Ziel" stands a dumbbell with
+"6 Trainingstage" (one: "1 Trainingstag"; none: "0 Trainingstage").
+
+And: the dumbbell under a number is as large as the one beside
+"6 Trainingstage" (User 2026-12-29 after the phone test, "Ja, größer", to the
+question whether dumbbell and pause sign should be larger). It never touches
+the number or the ring of today; the numbers stand a little higher for it.
+
+### KA5 – A pause sign marks the pause days the same way
+Source: User 2026-12-29, "pausentage werden so markiert".
+Given: 12 and 13 December are pause days, and so is 17 December.
+Then: a pause sign stands under the number of 12 and 13, not under 17.
+A day that is both, a pause and a training day, is a pause day.
+And: it is as large as the pause sign in the line below the month (User
+2026-12-29, as in KA4).
+
+### KA6 – All day numbers stand at the same height
+Source: User 2026-12-29, "die zahlen sollen horizontal auf gleicher höhe
+sein".
+Then: the numbers of one week stand at the same height, with a dumbbell, a
+pause sign, a disc, a ring or nothing.
+
+### KA7 – The running section stands out
+Source: User 2026-12-29, "und noch den abschnitt abheben"; Mock J.
+Then: one light surface lies behind 11, 12 and 13 December and one behind 14
+to 17 December, and below the month stands "Abschnitt bis Do, 17. Dez.".
+And: in a month without a day of the running section, and while no goal
+counts yet (I set a new goal today that starts on 16 December, K49), neither
+the surface nor the line shows; nothing else moves (proposal 2026-12-29).
+
+### KA8 – A dashed ring marks days with a plan
+Source: User 2026-12-29, "okay jetzt noch plan umrandung"; Mock J; red:
+proposal 2026-12-29, as the red dot before it.
+Given: open plans on 10, 15 and 16 December.
+Then: 15 and 16 have a dashed ring in the plan colour, 10 has a red one.
+And: these rings replace the dots under the days in this calendar. The
+two-week calendar for planning keeps its dots.
+And: a line below explains them: "geplant", "Plan offen" and the pause sign
+with "Pause". It stays in every month, so nothing jumps (proposal
+2026-12-29).
+
+### KA9 – Today has a firm ring, and I get out at the top
+Source: Mock J.
+Then: today has a solid ring, also when it holds a plan. "Heute" and a cross
+stand at the top right beside the month,
+with large text at the right below it: "Heute" opens today, the cross
+closes the calendar and the day stays as it is.
+And: a tap on a day opens it; days before the plan started and more than 14
+days ahead are greyed and cannot be tapped.
+And: the calendar opens on the month of the open day. That day has no mark of
+its own (proposal 2026-12-29).
+
+### KA10 – While it loads and when it fails, the days stay usable
+Source: proposal 2026-12-29.
+Then: until the month has loaded, its big line stays empty and the days can
+already be tapped. When it cannot load, "Wir konnten die Tage nicht laden."
+stands in place of the big line, with "Erneut versuchen"; the days can still
+be tapped.
+And: a month that loaded before and then fails shows no gold and no signs
+beside that message.
+Must not: "0 von 0 Tagen"; a big line of the month before; a screen reader
+that already reads the empty line.
+
+### KA11 – The screen reader says what the signs show
+Source: proposal 2026-12-29.
+Then: a day reads its date and what stands on it, for example "Freitag, 11.
+Dezember, im Ziel, Trainingstag", "Donnerstag, 10. Dezember, Plan offen",
+"Dienstag, 15. Dezember, geplant", "Montag, 14. Dezember, Heute,
+Trainingstag"; the two arrows and the cross have names.
+
+### KA12 – It fits a narrow phone and large text
+Source: architecture/widgets-and-ui.md; proposal 2026-12-29.
+Given: a phone 360 wide and text at 200 %, in light and in dark mode.
+Then: nothing is cut off; what does not fit in height scrolls.
+And: the day numbers in the grid grow only to 115 %, because a day is one
+seventh of the width; number and sign do not touch.
