@@ -69,11 +69,23 @@ class ProgressPhotoOverview {
       after: after,
       beforeKg: beforeKg,
       afterKg: afterKg,
-      changeKg: beforeKg == null || afterKg == null ? null : afterKg - beforeKg,
+      // From the weights as they show, so the change fits them.
+      changeKg: beforeKg == null || afterKg == null
+          ? null
+          : ((afterKg * 10).round() - (beforeKg * 10).round()) / 10,
       weeks: before == null || after == null
           ? null
           : localDaysBetween(before.day, after.day) ~/ 7,
     );
+  }
+
+  /// The comparison of the first pose with two photos, or `null` without one.
+  ProgressPhotoBeforeAfter? get tilePair {
+    for (final pose in ProgressPhotoPose.values) {
+      final pair = beforeAfter(pose);
+      if (pair.after != null) return pair;
+    }
+    return null;
   }
 
   /// The days of the scope grouped by goal, newest goal and day first.

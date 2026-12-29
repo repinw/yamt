@@ -235,8 +235,11 @@ Words:
 
 - **Start page**: what the tab Fortschritt shows. **Detail page**: the page
   behind a tile.
-- **Trend**: the trend weight. **Pace**: how fast the trend changes now, in
-  kg per week; the forecast uses the same pace.
+- **Trend**: the trend weight. **Pace**: how fast the trend changes now (over
+  the last 14 days), in kg per week. The forecast uses the same pace, so pace,
+  kilograms left and date fit together. An earlier goal and „Alles“ have no
+  forecast; there the pace is the average over their days (Proposal: the mock's
+  „+0,2 kg pro Woche“ after a loss can only be the pace of now).
 - **Verbrauch**: the calculated consumption of a day. **Area**: the range
   around it in which the real Verbrauch probably lies.
 - **Chosen goal**: what F2 has picked: this goal, an earlier one, or all.
@@ -292,13 +295,15 @@ same place.
 Source: Concept (graph of B); Mock. The example of the forecast: Proposal.
 Then: it shows the trend „77,5 kg“, the pace, „noch 3,5 kg bis 74“, and the
 trend line from the goal start („11. Sept.“, „82,6“) to „heute“.
+A pace that shows as 0,0 (less than 0,05 kg per week) is no movement.
 | Trend now, pace                          | From „heute“ on                   | Text                          |
 | ---------------------------------------- | --------------------------------- | ----------------------------- |
 | 77,5 kg, −0,7 kg per week                | dashed to 74 kg                   | „um den 2. Feb.“              |
 | 77,5 kg, 0,0 kg per week                 | no dashed way; the goal as a line | „Ziel 74 kg“, no date         |
 | 79,0 kg, +0,2 kg per week                | dashed upwards, orange; the goal as a line | F6                   |
 | 73,9 kg                                  | nothing                           | „Ziel erreicht“               |
-| the way takes longer than a year         | dashed towards the goal up to the edge | „noch … kg bis 74“, no date |
+| 77,5 kg, −0,1 kg per week (245 days)     | dashed to 74 kg                   | „um den 31. Aug.“             |
+| 84,0 kg, −0,1 kg per week (700 days, more than 365) | dashed towards the goal up to the edge | „noch 10,0 kg bis 74“, no date |
 | fewer than 7 days with weights, no pace yet | nothing                        | „noch … kg bis 74“, no pace   |
 | goal „Gewicht halten“                    | nothing                           | „Gewicht halten“ and the pace |
 | no weigh-in                              | nothing                           | a hint that weights are missing |
@@ -308,8 +313,10 @@ For „Zunehmen“ everything is the other way round: falling is orange.
 ### F6 – Away from the goal the tile says what leads back
 Source: Mock („Wenn es gerade nicht klappt“).
 Given: „Abnehmen“, and the trend rises by 0,2 kg per week.
-Then: „+0,2 kg pro Woche“ is orange, and below it stands today's calorie goal:
-„Zum Ziel: 2.230 kcal am Tag“. No date is shown.
+Then: „+0,2 kg pro Woche“ is orange, and below it stands the same calorie goal
+as on the tile „Diese Woche“: „Zum Ziel: 2.260 kcal am Tag“ (Proposal: the
+mock had another number, but two tiles must not name two goals, #1065). No date
+is shown.
 Must not: a text that blames, or a guess when the goal is reached.
 
 ### F7 – The forecast gets wider with the distance
@@ -392,6 +399,9 @@ it name the eaten kcal and the goal of that day.
 | Abnehmen, Halten     | green up to the line, orange above; number orange | green        |
 | Zunehmen             | green, also above the line; number not orange | green            |
 Far over the goal the bar ends at its edge, and the number says how much.
+| Zunehmen, a finished day | (as above)                             | number red, like diary K23 (Proposal) |
+And: on the tile „Diese Woche“ the line „am Tag, Ziel …“ is orange when the
+average is over the goal, for „Abnehmen“ and „Halten“ only.
 Must not: quarters, or nutrients in the bar of a day.
 
 ### F13 – The page „Fotos“
@@ -434,7 +444,7 @@ Source: Mock. The rules at the edges: Proposal.
 Given: the page opens. Then: the chart shows the last three months.
 | Tap                     | Then                                                   |
 | ----------------------- | ------------------------------------------------------ |
-| „4 Wochen“, „3 Monate“  | that many days up to today                             |
+| „4 Wochen“, „3 Monate“  | the last 28 or 90 days up to today                     |
 | „Alles“                 | every day of the chosen goal                           |
 | arrow back, arrow on    | as many days earlier or later                          |
 Between the arrows stands the period („30. Sept. – 29. Dez.“). An arrow
@@ -471,9 +481,13 @@ square or a letter alone.
 
 ### F19 – Large text
 Source: Mock („Große Schrift“); #1065 (broken words in the week).
-Given: the largest text size of the phone.
-Then: the tiles stand in one column, the page scrolls, and no word, number or
-date breaks in the middle, on the start page and on every detail page.
+Given: text size 1,0, 1,3 or 2,0 (the largest of Android), in light and in dark
+mode, on phones 360 and 411 dp wide.
+Then: no word, number or date breaks in the middle or is cut off, on the start
+page and on every detail page.
+And: the small tiles stand in two columns while „Kohlenhydrate“ and its grams
+fit side by side in one; otherwise all tiles stand in one column and the page
+scrolls.
 
 ### F20 – New data and errors stay calm
 Source: Proposal.

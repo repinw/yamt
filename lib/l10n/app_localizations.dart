@@ -5898,6 +5898,210 @@ abstract class AppLocalizations {
   /// **'average per day'**
   String get progressAveragePerDay;
 
+  /// No description provided for @progressScopeThisGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'This goal'**
+  String get progressScopeThisGoal;
+
+  /// No description provided for @progressScopeEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier'**
+  String get progressScopeEarlier;
+
+  /// No description provided for @progressGoalTime.
+  ///
+  /// In en, this message translates to:
+  /// **'{start} to {end}'**
+  String progressGoalTime(String start, String end);
+
+  /// No description provided for @progressTileWeight.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight'**
+  String get progressTileWeight;
+
+  /// No description provided for @progressTileTdee.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy use'**
+  String get progressTileTdee;
+
+  /// No description provided for @progressTileWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get progressTileWeek;
+
+  /// No description provided for @progressTilePhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos'**
+  String get progressTilePhotos;
+
+  /// No description provided for @progressTileTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'Training days'**
+  String get progressTileTraining;
+
+  /// No description provided for @progressPace.
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} kg per week'**
+  String progressPace(String kg);
+
+  /// No description provided for @progressWayLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} kg left to {target}'**
+  String progressWayLeft(String kg, String target);
+
+  /// No description provided for @progressWayBack.
+  ///
+  /// In en, this message translates to:
+  /// **'To the goal: {kcal} kcal a day'**
+  String progressWayBack(String kcal);
+
+  /// No description provided for @progressWayReached.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached'**
+  String get progressWayReached;
+
+  /// No description provided for @progressWayMaintain.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep your weight'**
+  String get progressWayMaintain;
+
+  /// No description provided for @progressWayArrival.
+  ///
+  /// In en, this message translates to:
+  /// **'around {date}'**
+  String progressWayArrival(String date);
+
+  /// No description provided for @progressWayTarget.
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} kg'**
+  String progressWayTarget(String kg);
+
+  /// No description provided for @progressWayTargetLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal {kg} kg'**
+  String progressWayTargetLine(String kg);
+
+  /// No description provided for @progressWayFromTo.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} → {to} kg'**
+  String progressWayFromTo(String from, String to);
+
+  /// No description provided for @progressWayEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your weight and we draw your way.'**
+  String get progressWayEmpty;
+
+  /// No description provided for @progressWayLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Weight from the start to today and the way to the goal'**
+  String get progressWayLabel;
+
+  /// No description provided for @progressTdeeFairlySure.
+  ///
+  /// In en, this message translates to:
+  /// **'fairly certain'**
+  String get progressTdeeFairlySure;
+
+  /// No description provided for @progressTdeeGettingSurer.
+  ///
+  /// In en, this message translates to:
+  /// **'getting more certain'**
+  String get progressTdeeGettingSurer;
+
+  /// No description provided for @progressTdeeUnsure.
+  ///
+  /// In en, this message translates to:
+  /// **'not certain yet'**
+  String get progressTdeeUnsure;
+
+  /// No description provided for @progressTdeeNotWeighed.
+  ///
+  /// In en, this message translates to:
+  /// **'uncertain: not weighed for {days} days'**
+  String progressTdeeNotWeighed(String days);
+
+  /// No description provided for @progressTdeeOnDay.
+  ///
+  /// In en, this message translates to:
+  /// **'on {date}'**
+  String progressTdeeOnDay(String date);
+
+  /// No description provided for @progressTdeeFirstGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'The value starts with your first goal.'**
+  String get progressTdeeFirstGoal;
+
+  /// No description provided for @progressTdeeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Energy use over time. The narrower the area, the more certain.'**
+  String get progressTdeeLabel;
+
+  /// No description provided for @progressWeekPerDay.
+  ///
+  /// In en, this message translates to:
+  /// **'a day, goal {kcal}'**
+  String progressWeekPerDay(String kcal);
+
+  /// No description provided for @progressWeekToday.
+  ///
+  /// In en, this message translates to:
+  /// **'today, goal {kcal}'**
+  String progressWeekToday(String kcal);
+
+  /// No description provided for @progressWeekNoGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'a day'**
+  String get progressWeekNoGoal;
+
+  /// No description provided for @progressPhotoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'{kg} kg, {weeks, plural, =0{this week} =1{1 week} other{{weeks} weeks}}'**
+  String progressPhotoChange(String kg, int weeks);
+
+  /// No description provided for @progressPhotosNone.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos yet'**
+  String get progressPhotosNone;
+
+  /// No description provided for @progressTrainingAgainst.
+  ///
+  /// In en, this message translates to:
+  /// **'against normal days'**
+  String get progressTrainingAgainst;
+
+  /// No description provided for @progressTrainingNoTraining.
+  ///
+  /// In en, this message translates to:
+  /// **'No training days with food in the diary yet.'**
+  String get progressTrainingNoTraining;
+
+  /// No description provided for @progressTrainingNoNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'No normal days with food in the diary yet.'**
+  String get progressTrainingNoNormal;
+
   /// No description provided for @progressScopeGoal.
   ///
   /// In en, this message translates to:
@@ -5907,7 +6111,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressScopeAll.
   ///
   /// In en, this message translates to:
-  /// **'Overall'**
+  /// **'Everything'**
   String get progressScopeAll;
 
   /// No description provided for @progressScopePastGoal.

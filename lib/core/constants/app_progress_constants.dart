@@ -89,4 +89,40 @@ abstract final class AppProgress {
 
   /// Opacity of a day that is still ahead.
   static const double futureOpacity = 0.4;
+
+  /// Height of the way to the goal on the start page at the normal text size.
+  static const double wayHeight = 128;
+
+  /// Width of the trend line on the way to the goal.
+  static const double wayStroke = 4;
+
+  /// Radius of the points for today and the goal on the way.
+  static const double wayPointRadius = 5.5;
+
+  /// Most points through which the line of the way runs.
+  static const int wayPoints = 26;
+
+  /// Gap between two dashes of a dashed way.
+  static const double dashGap = 5;
+
+  /// Opacity of the wedge around the forecast.
+  static const double wedgeOpacity = 0.14;
+
+  /// Opacity of the area around the Verbrauch.
+  static const double areaOpacity = 0.3;
+
+  /// Smallest kg range that the way spans.
+  static const double minRangeKg = 1;
+
+  /// Height of the small Verbrauch line on its tile.
+  static const double sparkHeight = 50;
+
+  /// Most days that the small Verbrauch line shows.
+  static const int sparkDays = 90;
+
+  /// Radius of the last point of the small Verbrauch line.
+  static const double sparkPointRadius = 4;
+
+  /// Height of a photo on its tile.
+  static const double tilePhotoHeight = 84;
 }
