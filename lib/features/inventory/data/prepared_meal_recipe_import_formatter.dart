@@ -65,7 +65,7 @@ class Ingredient {
 }
 
 Ingredient _calculateIngredient(String rawIngredientString) {
-  var ingredientString = _replaceFractions(rawIngredientString.trim());
+  final ingredientString = _replaceFractions(rawIngredientString.trim());
   if (ingredientString.isEmpty) {
     return const Ingredient(name: '', quantity: null);
   }
@@ -86,7 +86,6 @@ Ingredient _calculateIngredient(String rawIngredientString) {
       if (amount != null) {
         ingredientParts[0] = amount.toString();
         ingredientParts.insert(1, unit);
-        ingredientString = ingredientParts.join(' ');
         break;
       }
     }
@@ -98,45 +97,91 @@ Ingredient _calculateIngredient(String rawIngredientString) {
       ? double.tryParse(amountMatch.replaceAll(',', '.'))
       : null;
 
-  final unitMatch = RegExp(
-    r'\b(?<=\s)(?<unit>' + _unitsPattern + r')(?![^$ _])\b',
-    caseSensitive: false,
-  ).stringMatch(ingredientString);
-
-  final nameParts = amount != null && ingredientParts.isNotEmpty
-      ? ingredientParts.sublist(1)
-      : ingredientParts;
-
-  var name = nameParts.join(' ');
-  if (unitMatch != null && unitMatch.isNotEmpty) {
-    name = name.replaceFirst(
-      RegExp(r'\b' + RegExp.escape(unitMatch) + r'\b'),
-      '',
-    );
+  if (amount == null) {
+    return Ingredient(name: ingredientParts.join(' '), quantity: null);
   }
-  name = name.replaceAll(RegExp(r'\s+'), ' ').trim();
 
-  return Ingredient(name: name, quantity: amount, unit: unitMatch);
+  final rest = ingredientParts.skip(1).join(' ');
+  // "30 g 2 EL Butter": behind a unit, a number is a second amount, no range.
+  final rangeEnd = _unitAfterAmount.hasMatch(rest)
+      ? ''
+      : _rangeEnd.stringMatch(rest) ?? '';
+  final measured = rest.substring(rangeEnd.length);
+  final match =
+      _unitAfterAmount.firstMatch(measured) ??
+      _unitBehindWordOrBracket.firstMatch(measured);
+  if (match == null) {
+    return Ingredient(name: rest, quantity: amount);
+  }
+  final between = match.namedGroup('between')!;
+  final food = measured.substring(match.end).trim();
+  return Ingredient(
+    name: '$rangeEnd$between$food',
+    quantity: amount,
+    unit: match.namedGroup('unit'),
+  );
 }
 
-String _replaceFractions(String ingredientString) {
-  const fractions = {
-    '½': '0.5',
-    '¼': '0.25',
-    '¾': '0.75',
-    '⅓': '0.33',
-    '⅔': '0.66',
-    '⅛': '0.125',
-    '⅜': '0.375',
-    '⅝': '0.625',
-    '⅞': '0.875',
-  };
+// "- 150 " or "bis 300 ": the end of a range belongs to the amount before it. A
+// word with a capital letter is a food or a pack ("1 Becher 200 g Schmand").
+final _rangeEnd = RegExp(r'^(?:[-–—]|[a-zäöüß]+)\s+\d+(?:[.,/]\d+)?\s+');
 
-  var result = ingredientString;
-  for (final entry in fractions.entries) {
-    result = result.replaceAll(entry.key, entry.value);
-  }
-  return result;
+// "g Mehl", "EL": the unit stands right after the amount.
+final _unitAfterAmount = RegExp(
+  '^(?<between>)(?<unit>$_unitsPattern)'
+  r'\b(?=\s|$)',
+  caseSensitive: false,
+);
+
+// "gehäufter EL Zucker", "(400 g) Dose Tomaten": one bracket, one word, or both
+// stand before the unit, and a food follows it. A comma ends the search, so the
+// size in "Eier, L" is no unit.
+final _unitBehindWordOrBracket = RegExp(
+  r'^(?<between>(?:\([^)]*\)\s+)?(?:[^\s,;()]+\s+)?)'
+  '(?<unit>$_unitsPattern)'
+  r'\b(?=\s+\S)',
+  caseSensitive: false,
+);
+
+const _fractionSigns = {
+  '½': 0.5,
+  '¼': 0.25,
+  '¾': 0.75,
+  '⅓': 0.33,
+  '⅔': 0.66,
+  '⅛': 0.125,
+  '⅜': 0.375,
+  '⅝': 0.625,
+  '⅞': 0.875,
+};
+
+// "½", "1½", "1 ½".
+final _signFraction = RegExp(
+  '(?:(?<whole>\\d+)\\s*)?(?<sign>[${_fractionSigns.keys.join()}])',
+);
+
+// "1/2", "1 1/2" at the start of the line; further back it is part of a name.
+// One digit each: "250/300 g" names two amounts.
+final _writtenFraction = RegExp(
+  r'^(?:(?<whole>\d+)\s+)?(?<part>[1-9])/(?<parts>[2-9])(?!\d)',
+);
+
+String _replaceFractions(String ingredientString) {
+  num whole(RegExpMatch match) => num.parse(match.namedGroup('whole') ?? '0');
+
+  return ingredientString
+      .replaceAllMapped(_signFraction, (match) {
+        final fraction = match as RegExpMatch;
+        final part = _fractionSigns[fraction.namedGroup('sign')]!;
+        return '${whole(fraction) + part}';
+      })
+      .replaceFirstMapped(_writtenFraction, (match) {
+        final fraction = match as RegExpMatch;
+        final part = int.parse(fraction.namedGroup('part')!);
+        final parts = int.parse(fraction.namedGroup('parts')!);
+        if (part >= parts) return match[0]!;
+        return '${whole(fraction) + part / parts}';
+      });
 }
 
 /// Formats scraped recipe data into strings shown in the app.
