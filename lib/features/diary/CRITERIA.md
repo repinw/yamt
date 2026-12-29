@@ -4549,12 +4549,20 @@ Then: nothing happens.
 When: I tap "Verschieben".
 Then: the choice opens that the pill opened before: the meals with a check
 at "Snack", and "Anderer Tag…". A pick saves at once and offers
-"Rückgängig", and the text beside the close button follows:
+"Rückgängig", and the text beside the close button and the message follow
+(message: phone test finding 2026-12-29, "Eintrag aktualisiert" did not say
+where the entry went; wording session decision, user may object):
 
-| I pick                          | Text beside the close button |
-| ------------------------------- | ---------------------------- |
-| "Frühstück"                     | "Heute" above "Frühstück"    |
-| "Anderer Tag…", 10 December     | "10. Dez." above "Snack"     |
+| I pick                      | Text beside the close button | Message                          |
+| --------------------------- | ---------------------------- | -------------------------------- |
+| "Frühstück"                 | "Heute" above "Frühstück"    | "Zum Frühstück verschoben"       |
+| "Anderer Tag…", 10 December | "10. Dez." above "Snack"     | "Auf den 10. Dez. verschoben"    |
+| from there back to today    | "Heute" above "Snack"        | "Auf heute verschoben"           |
+
+And: the open choice lies below the button, so the day, the meal and the
+button stay in sight. The calendar of "Anderer Tag…" is titled "Verschieben
+auf", the one of "Planen" "Planen für" (phone test findings 2026-12-29:
+the choice covered them, both calendars said only "Datum auswählen").
 
 When: I change the amount.
 Then: the main button reads "Speichern" and "Planen" goes away, as before;
@@ -4573,6 +4581,9 @@ object).
 
 And: every word stays whole at each size, a date never splits, and the
 close button stays level with the text beside it.
+And: at 1.6 and 2.0 both buttons grow with their word, with at least 4 of
+colour above and below it, and stay equally high (phone test finding
+2026-12-29: the word nearly touched the edge).
 And: a screen reader reads the day and the meal as one text, and
 "Verschieben" as a button.
 Must not: "…" or a cut word in the top row; one button in the first row and
@@ -4588,8 +4599,26 @@ Then: the top row reads, from the left: the close button; "13. Dez." in
 small grey letters above "Frühstück" as plain text; "Verschieben" alone at
 the right end. A tap on the day or the meal does nothing.
 When: I tap "Verschieben" and pick "Abendessen".
-Then: the text reads "13. Dez." above "Abendessen" and the main button
-"Plan speichern". Nothing is saved before I tap it, as before.
+Then: the plan moves at once, without "Plan speichern" (user 2026-12-29:
+"sofort verschieben weil wir ja rückgänig knopf haben"; until then nothing
+was saved before "Plan speichern"). The page stays open (session decision
+2026-12-29, as on an eaten entry; user may object), and "Rückgängig" puts
+the plan back, on the page too:
+
+| I pick                      | Text beside the close button  | Message                       | Main button                             |
+| --------------------------- | ----------------------------- | ----------------------------- | --------------------------------------- |
+| "Abendessen"                | "13. Dez." above "Abendessen" | "Zum Abendessen verschoben"   | "Wie geplant gegessen", locked          |
+| "Anderer Tag…", 15 December | "15. Dez." above "Frühstück"  | "Auf den 15. Dez. verschoben" | locked, above it "Geht erst am 15. Dez." |
+| "Anderer Tag…", 12 December | "Heute" above "Frühstück"     | "Auf heute verschoben"        | "Wie geplant gegessen", can be tapped   |
+
+And: what I do on the page after a move counts for the moved plan: moved to
+Abendessen and to today, "Wie geplant gegessen" logs it at Abendessen today.
+And: a typed amount stays typed and unsaved while the plan moves; the main
+button still reads "Plan speichern", and saving keeps the new place.
+And: when the move cannot be saved, "Plan konnte nicht geändert werden"
+shows and the page shows the old day and meal again.
+And: the calendar of "Anderer Tag…" is titled "Verschieben auf", and the
+open choice lies below the button (AM9).
 And: at text size 2.0 every word shows whole; "Verschieben" stands in a
 second row at the right end when it does not fit beside the text.
 Must not: the pill "13. Dez. · Frühstück"; "Planen" on this page.

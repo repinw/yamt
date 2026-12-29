@@ -1,5 +1,4 @@
 import 'package:meta/meta.dart';
-import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_state.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_diary_entry.dart';
@@ -7,15 +6,13 @@ import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal_rules.dart';
 
-/// State of the plan details page: the plan, and the day, meal, amount or
-/// portions the user entered, which save only on confirm.
+/// State of the plan details page: the plan, and the amount or portions the
+/// user entered, which save only on confirm.
 @immutable
 class DiaryPlanDetailsState {
   /// Creates the state.
   const new({
     required this.amount,
-    required this.loggedAt,
-    required this.mealType,
     required this.now,
     this.meal,
     this.portionsText,
@@ -23,12 +20,6 @@ class DiaryPlanDetailsState {
 
   /// The plan and the typed amount, with the rules of the entry details.
   final DiaryEntryDetailsState amount;
-
-  /// The picked day, at the plan's time of day.
-  final DateTime loggedAt;
-
-  /// The picked meal.
-  final MealType mealType;
 
   /// When the page opened, the update time of a plan with other portions.
   final DateTime now;
@@ -99,33 +90,22 @@ class DiaryPlanDetailsState {
     return preparedMealPlanWithPortions(plan, meal, portions, now: () => now);
   }
 
-  /// The plan with its totals at the entered amount or portions.
+  /// The plan with its totals at the entered amount or portions, as it is
+  /// saved.
   CalorieEntry get preview => _resized ?? amount.preview;
 
   /// Whether the main button saves instead of eating the plan as is. An
   /// invalid number counts as changed, so the plan is not eaten as is.
   bool get isChanged =>
-      loggedAt != plan.loggedAt ||
-      mealType != plan.mealType ||
-      _resized != null ||
-      hasPortionsError ||
-      amount.isChanged;
-
-  /// The plan to save.
-  CalorieEntry get changed =>
-      preview.copyWith(loggedAt: loggedAt, mealType: mealType);
+      _resized != null || hasPortionsError || amount.isChanged;
 
   /// Copy with the given fields replaced.
   DiaryPlanDetailsState copyWith({
     DiaryEntryDetailsState? amount,
-    DateTime? loggedAt,
-    MealType? mealType,
     String? portionsText,
   }) {
     return DiaryPlanDetailsState(
       amount: amount ?? this.amount,
-      loggedAt: loggedAt ?? this.loggedAt,
-      mealType: mealType ?? this.mealType,
       now: now,
       meal: meal,
       portionsText: portionsText ?? this.portionsText,

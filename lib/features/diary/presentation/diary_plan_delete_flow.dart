@@ -10,8 +10,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// and changes nothing when the question is left; the details page asks
 /// before it closes, so it does not.
 Future<void> deleteDiaryPlanFlow(
-  BuildContext context,
-  WidgetRef ref, {
+  BuildContext context, {
   required CalorieEntry plan,
   bool ask = false,
 }) async {
@@ -22,7 +21,9 @@ Future<void> deleteDiaryPlanFlow(
   // The undo may come after the row is gone, so it reads the controller from
   // the container then.
   final container = ProviderScope.containerOf(context, listen: false);
-  if (!await ref.read(diaryPlanControllerProvider.notifier).delete(plan)) {
+  if (!await container
+      .read(diaryPlanControllerProvider.notifier)
+      .delete(plan)) {
     messenger.showAppSnackBar(
       l10n.diaryPlanDeleteFailed,
       tone: AppSnackBarTone.error,

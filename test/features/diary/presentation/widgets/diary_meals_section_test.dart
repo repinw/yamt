@@ -206,13 +206,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(EatWhenMenu.mealKey(MealType.lunch)));
     await tester.pumpAndSettle();
-    expect(find.text('Save plan'), findsOneWidget);
-
-    await tester.tap(find.byKey(DiaryPlanDetailsPage.acceptButtonKey));
-    await tester.pumpAndSettle();
+    expect(find.text('Save plan'), findsNothing);
     expect(repository.plans.single.mealType, MealType.lunch);
     expect(repository.plans.single.loggedAt, plan.loggedAt);
-    expect(find.text('Plan changed'), findsOneWidget);
+    expect(find.text('Moved to Lunch'), findsOneWidget);
 
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();

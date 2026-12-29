@@ -12,6 +12,7 @@ import 'package:yamt/features/diary/presentation/controllers/diary_entry_details
 import 'package:yamt/features/diary/presentation/controllers/diary_entry_details_state.dart';
 import 'package:yamt/features/diary/presentation/diary_entry_delete_flow.dart';
 import 'package:yamt/features/diary/presentation/diary_entry_details_flow.dart';
+import 'package:yamt/features/diary/presentation/diary_move_flow.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_dock_amount.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_ingredients.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_entry_label_section.dart';
@@ -132,13 +133,14 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
       // stay on the diary after the page closes.
       whenButton: EatWhenMenu(
         buttonLabel: l10n.diaryEntryMoveAction,
+        pickDayTitle: l10n.diaryMoveDayTitle,
         loggedAt: entry.loggedAt,
         today: state.today,
         mealType: entry.mealType,
         onMealTypeChanged: (type) =>
-            unawaited(_move(() => _controller.moveToMeal(type))),
+            unawaited(_move(state, () => _controller.moveToMeal(type))),
         onDayPicked: (day) =>
-            unawaited(_move(() => _controller.moveToDay(day))),
+            unawaited(_move(state, () => _controller.moveToDay(day))),
       ),
       // A prepared meal's portions cannot repeat; its button only closes.
       confirmLabel: isChanged || !canRepeat
@@ -182,7 +184,10 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
 
   /// Saves the move that [start] shows, and shows the stored entry again
   /// when the save fails.
-  Future<void> _move(DiaryEntryMove? Function() start) {
+  Future<void> _move(
+    DiaryEntryDetailsState state,
+    DiaryEntryMove? Function() start,
+  ) {
     return _run(() async {
       final move = start();
       if (move == null) {
@@ -192,6 +197,13 @@ class _DiaryEntryDetailsPageState extends ConsumerState<DiaryEntryDetailsPage> {
         context,
         previous: move.previous,
         updated: move.updated,
+        message: diaryMoveMessage(
+          context,
+          previousLoggedAt: move.previous.loggedAt,
+          loggedAt: move.updated.loggedAt,
+          mealType: move.updated.mealType,
+          today: state.today,
+        ),
         onUndone: _reloadAfterUndo(),
       );
       if (!saved && mounted) {

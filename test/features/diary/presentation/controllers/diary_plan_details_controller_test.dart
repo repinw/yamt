@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
@@ -73,7 +74,7 @@ void main() {
     expect(state.maxPortions, 3);
   });
 
-  test('other portions change the plan, kept on its day and meal', () async {
+  test('other portions change the plan', () async {
     final container = setUp(Stream.value([_meal()]));
     await pumpEventQueue();
     final provider = diaryPlanDetailsControllerProvider(
@@ -82,33 +83,14 @@ void main() {
       today,
     );
 
-    container.read(provider.notifier)
-      ..setPortionsText('2')
-      ..setMealType(MealType.lunch);
+    container.read(provider.notifier).setPortionsText('2');
 
     final state = container.read(provider)!;
     expect(state.isChanged, isTrue);
     expect(state.preview.totalKcal, 400);
-    expect(state.changed.id, plan.id);
-    expect(state.changed.loggedAt, plan.loggedAt);
-    expect(state.changed.mealType, MealType.lunch);
-    expect(state.changed.bundleConsumedPortions, 2);
-  });
-
-  test('a picked day keeps the time of day', () async {
-    final container = setUp(Stream.value([_meal()]));
-    final provider = diaryPlanDetailsControllerProvider(
-      plan.id,
-      planDay,
-      today,
-    );
-
-    container.read(provider.notifier).setDay(DateTime(2026, 10, 9));
-
-    final loggedAt = container.read(provider)!.changed.loggedAt;
-    expect(loggedAt.day, 9);
-    expect(loggedAt.hour, plan.loggedAt.hour);
-    expect(loggedAt.minute, plan.loggedAt.minute);
+    expect(state.preview.id, plan.id);
+    expect(state.preview.loggedAt, plan.loggedAt);
+    expect(state.preview.bundleConsumedPortions, 2);
   });
 
   test('a meal portioned anew counts the plan in its new portions', () async {
@@ -171,7 +153,7 @@ void main() {
       DateTime(2026, 10, 5),
     );
 
-    void setUpDay(PreparedMeal meal) {
+    void setUpDay(PreparedMeal meal, {List<Override> more = const []}) {
       day = FakeDiaryDayDashboardController(
         diaryDashboardLoadedStateForTest(
           selectedDay: planDay,
@@ -185,6 +167,7 @@ void main() {
             () => FakePreparedMeals(Stream.value([meal])),
           ),
           diaryDayDashboardControllerProvider(planDay).overrideWith(() => day),
+          ...more,
         ],
       );
       addTearDown(container.dispose);
@@ -223,8 +206,58 @@ void main() {
       );
 
       final state = container.read(provider)!;
-      expect(state.mealType, MealType.lunch);
+      expect(state.plan.mealType, MealType.lunch);
       expect(state.isChanged, isFalse);
+    });
+
+    test('a moved plan stays while its new day loads, and typed portions '
+        'with it', () async {
+      final newDay = DateTime(2026, 10, 9);
+      final target = FakeDiaryDayDashboardController(
+        const DiaryDayDashboardState(
+          data: null,
+          isFromCache: false,
+          isRefreshing: true,
+          error: null,
+        ),
+      );
+      setUpDay(
+        _meal(),
+        more: [
+          diaryDayDashboardControllerProvider(newDay)
+              .overrideWith(() => target),
+        ],
+      );
+      await pumpEventQueue();
+      final controller = container.read(provider.notifier)
+        ..setPortionsText('2');
+      final moved = controller.moveToDay(newDay)!.updated;
+      expect(moved.loggedAt, DateTime(2026, 10, 9, plan.loggedAt.hour));
+      expect(container.read(provider)?.plan, moved);
+
+      // The old copy of the new day does not know the plan yet.
+      replaceFakeDiaryDashboardState(
+        target,
+        diaryDashboardLoadedStateForTest(selectedDay: newDay),
+      );
+      expect(container.read(provider)?.plan, moved);
+      expect(container.read(provider)?.portions, 2);
+
+      replaceFakeDiaryDashboardState(
+        target,
+        diaryDashboardLoadedStateForTest(
+          selectedDay: newDay,
+          plannedEntries: [moved],
+        ),
+      );
+      expect(container.read(provider)?.plan, moved);
+
+      // Eaten elsewhere, it is gone from its new day.
+      replaceFakeDiaryDashboardState(
+        target,
+        diaryDashboardLoadedStateForTest(selectedDay: newDay),
+      );
+      expect(container.read(provider), isNull);
     });
 
     test('more portions than the meal has left cannot be saved', () async {

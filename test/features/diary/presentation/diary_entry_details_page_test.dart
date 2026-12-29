@@ -618,7 +618,7 @@ void main() {
     expect(repository.entries.single.updatedAt, _now);
     expect(_isPageOpen(), isTrue);
     expect(_whenTexts(tester), ['Feb\u00A025', 'Snack']);
-    expect(find.text('Entry updated'), findsWidgets);
+    expect(find.text('Moved to Snack'), findsOneWidget);
 
     await _tapUndo(tester);
 

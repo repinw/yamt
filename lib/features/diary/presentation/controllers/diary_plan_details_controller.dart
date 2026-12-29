@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:collection/collection.dart';
 import 'package:riverpod/riverpod.dart' show ProviderListenableSelect;
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
+import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/diary/application/diary_entry_food_service.dart';
 import 'package:yamt/features/diary/presentation/controllers/diary_day_dashboard_controller.dart';
@@ -17,11 +19,18 @@ import 'package:yamt/features/inventory/domain/eat_portion.dart';
 
 part 'diary_plan_details_controller.g.dart';
 
-/// Controller of the details page of the plan [planId] on [planDay]: holds
-/// the day, meal, amount and portions the user enters until they save. Null
+/// Controller of the details page of the plan [planId], which lies on
+/// [planDay] when the page opens: holds the amount and portions the user
+/// enters until they save, and follows the plan when the page moves it. Null
 /// once the plan is gone from its day, for example eaten.
 @riverpod
 class DiaryPlanDetailsController extends _$DiaryPlanDetailsController {
+  /// The day the page moved the plan to, or null while it lies on [planDay].
+  DateTime? _movedDay;
+
+  /// The plan as the page moved it, until its day delivers it there.
+  CalorieEntry? _awaited;
+
   @override
   DiaryPlanDetailsState? build(
     String planId,
@@ -29,20 +38,26 @@ class DiaryPlanDetailsController extends _$DiaryPlanDetailsController {
     DateTime today,
   ) {
     final day = ref.watch(
-      diaryDayDashboardControllerProvider(planDay).select(
+      diaryDayDashboardControllerProvider(_movedDay ?? planDay).select(
         (state) => (
           isLoaded: state.data != null,
+          isFromCache: state.isFromCache,
           plan: state.data?.plannedEntries.firstWhereOrNull(
             (entry) => entry.id == planId,
           ),
         ),
       ),
     );
+    // The saved copy of a day may still show the plan from an earlier move.
+    if (day.plan case final arrived?
+        when !day.isFromCache && _isWhereAwaited(arrived)) {
+      _awaited = null;
+    }
     // A day that reloads without data keeps the page as it is.
-    if (!day.isLoaded) {
+    if (!day.isLoaded && _awaited == null) {
       return stateOrNull;
     }
-    final plan = day.plan;
+    final plan = _awaited ?? day.plan;
     if (plan == null) {
       return null;
     }
@@ -56,13 +71,6 @@ class DiaryPlanDetailsController extends _$DiaryPlanDetailsController {
     final previous = stateOrNull;
     final next = DiaryPlanDetailsState(
       amount: _amountOf(plan, today, previous?.amount),
-      // A day or meal the user did not pick follows the plan.
-      loggedAt: previous == null || previous.loggedAt == previous.plan.loggedAt
-          ? plan.loggedAt
-          : previous.loggedAt,
-      mealType: previous == null || previous.mealType == previous.plan.mealType
-          ? plan.mealType
-          : previous.mealType,
       now: previous?.now ?? now,
       meal: meal,
       portionsText: previous?.portionsText,
@@ -178,11 +186,26 @@ class DiaryPlanDetailsController extends _$DiaryPlanDetailsController {
     return deleted;
   }
 
-  /// Takes a picked day; the plan keeps its time of day.
-  void setDay(DateTime day) {
-    _update((current) {
-      final time = current.loggedAt;
-      return current.copyWith(
+  /// Shows the plan in [mealType] while the move saves. Returns the move to
+  /// save, or null when the plan is already in that meal.
+  DiaryEntryMove? moveToMeal(MealType mealType) {
+    final plan = state?.plan;
+    return plan == null || plan.mealType == mealType
+        ? null
+        : _move(plan, plan.copyWith(mealType: mealType));
+  }
+
+  /// Shows the plan on [day], at its old time of day, while the move saves.
+  /// Returns the move to save, or null when the plan is already on that day.
+  DiaryEntryMove? moveToDay(DateTime day) {
+    final plan = state?.plan;
+    if (plan == null || isSameCalendarDay(plan.loggedAt, day)) {
+      return null;
+    }
+    final time = plan.loggedAt;
+    return _move(
+      plan,
+      plan.copyWith(
         loggedAt: DateTime(
           day.year,
           day.month,
@@ -190,13 +213,36 @@ class DiaryPlanDetailsController extends _$DiaryPlanDetailsController {
           time.hour,
           time.minute,
         ),
-      );
-    });
+      ),
+    );
   }
 
-  /// Takes a picked meal.
-  void setMealType(MealType mealType) {
-    _update((current) => current.copyWith(mealType: mealType));
+  DiaryEntryMove _move(CalorieEntry previous, CalorieEntry updated) {
+    showMoved(updated);
+    return (previous: previous, updated: updated);
+  }
+
+  /// Shows [plan] at its new day and meal, before or after it is saved there.
+  /// What the user typed stays.
+  void showMoved(CalorieEntry plan) {
+    _awaited = plan;
+    _movedDay = normalizeLocalDay(plan.loggedAt);
+    ref.invalidateSelf();
+  }
+
+  /// Shows the plan as stored again, on the day of [previous], after a move
+  /// that was not saved.
+  void showStored(CalorieEntry previous) {
+    _awaited = null;
+    _movedDay = normalizeLocalDay(previous.loggedAt);
+    ref.invalidateSelf();
+  }
+
+  bool _isWhereAwaited(CalorieEntry plan) {
+    final awaited = _awaited;
+    return awaited != null &&
+        plan.mealType == awaited.mealType &&
+        isSameCalendarDay(plan.loggedAt, awaited.loggedAt);
   }
 
   /// Takes a typed number of portions of the cooked meal.

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
@@ -145,10 +146,15 @@ void main() {
       );
     }
     expect(find.text('Anderer Tag…'), findsOneWidget);
+    // The choice covers neither the day and the meal nor the button.
+    final choice = tester.getRect(_meal(MealType.sectionOrder.first));
+    expect(choice.top, greaterThanOrEqualTo(tester.getRect(whenText).bottom));
+    expect(choice.top, greaterThanOrEqualTo(tester.getRect(_movePill).bottom));
 
     await tester.tap(_meal(MealType.breakfast));
     await tester.pumpAndSettle();
     expect(textsUnder(tester, whenText), ['Heute', 'Frühstück']);
+    expect(find.text('Zum Frühstück verschoben'), findsOneWidget);
     expect(find.text('Rückgängig'), findsWidgets);
   });
 
@@ -160,10 +166,41 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(EatWhenMenu.pickDayKey));
     await tester.pumpAndSettle();
+    expect(find.text('Verschieben auf'), findsOneWidget);
     await tester.tap(find.text('10'));
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
     expect(textsUnder(tester, whenText).map(plainWords), ['10. Dez.', 'Snack']);
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Text &&
+            plainWords(widget.data ?? '') == 'Auf den 10. Dez. verschoben',
+      ),
+      findsOneWidget,
+    );
+
+    // On this short screen the message lies over the calendar's "OK".
+    await tester.pump(AppDurations.snackBar);
+    await tester.pumpAndSettle();
+    await tester.tap(_move);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(EatWhenMenu.pickDayKey));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('12'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(textsUnder(tester, whenText), ['Heute', 'Snack']);
+    expect(find.text('Auf heute verschoben'), findsOneWidget);
+  });
+
+  testWidgets('AM9: the calendar of "Planen" is titled "Planen für"', (
+    tester,
+  ) async {
+    await _open(tester, _banane());
+    await tester.tap(_plan);
+    await tester.pumpAndSettle();
+    expect(find.text('Planen für'), findsOneWidget);
   });
 
   testWidgets('AM9: a changed amount hides "Planen"; "Verschieben" stays '
@@ -225,8 +262,21 @@ void main() {
       );
       final move = tester.getRect(_movePill);
       final plan = tester.getRect(_planPill);
-      expect(move.top, greaterThan(tester.getRect(whenText).bottom));
+      expect(
+        move.top,
+        greaterThanOrEqualTo(tester.getRect(whenText).bottom - 0.5),
+      );
       expect(move.center.dy, closeTo(plan.center.dy, 0.5));
+      expect(move.height, closeTo(plan.height, 0.5));
+      // Colour stays above and below each word.
+      for (final (word, button, pill) in [
+        ('Verschieben', _move, move),
+        ('Planen', _plan, plan),
+      ]) {
+        final text = tester.getRect(paragraphOf(word, within: button));
+        expect(text.top - pill.top, greaterThanOrEqualTo(4 - 0.01));
+        expect(pill.bottom - text.bottom, greaterThanOrEqualTo(4 - 0.01));
+      }
       expect(move.right, lessThan(plan.left));
       expect(tester.view.physicalSize.width - plan.right, lessThan(48));
     });

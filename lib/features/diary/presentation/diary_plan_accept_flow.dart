@@ -45,7 +45,7 @@ Future<void> acceptDiaryPlanFlow(
               onPressed: () {
                 if (context.mounted) {
                   unawaited(
-                    deleteDiaryPlanFlow(context, ref, plan: plan, ask: true),
+                    deleteDiaryPlanFlow(context, plan: plan, ask: true),
                   );
                 }
               },
