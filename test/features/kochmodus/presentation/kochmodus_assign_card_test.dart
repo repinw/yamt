@@ -92,6 +92,9 @@ void main() {
     matching: find.text(text),
   );
 
+  String? state(WidgetTester tester, String lineId) => tester
+      .widget<Text>(find.byKey(Key('ingredient_state_assign-$lineId')))
+      .data;
   Finder badge(String lineId, IconData icon) => find.descendant(
     of: find.byKey(KochmodusIngredientRow.rowKey(lineId)),
     matching: find.byIcon(icon),
@@ -136,7 +139,7 @@ void main() {
     });
 
     testWidgets('a tap on a row of "Alle Zutaten" puts it on the card, the '
-        'row shows the badge of its answer', (tester) async {
+        'row shows the state of its answer', (tester) async {
       await open(
         tester,
         _run([
@@ -148,8 +151,9 @@ void main() {
       );
       await tap(tester, KochmodusCardAnswers.shopKey);
       await tap(tester, KochmodusCardAnswers.ignoreKey);
-      expect(badge('a', Icons.shopping_cart_rounded), findsOneWidget);
-      expect(badge('b', Icons.close_rounded), findsOneWidget);
+      final l10n = harness.l10n(tester);
+      expect(state(tester, 'a'), l10n.kochmodusRowShopping);
+      expect(state(tester, 'b'), l10n.kochmodusRowIgnored);
       expect(badge('c', Icons.check_rounded), findsNothing);
 
       // An open row puts its line on the card; the card can be closed.
@@ -175,7 +179,7 @@ void main() {
         ]).copyWith(notWeighed: const {}),
       );
       expect(onCard('Milch'), findsOneWidget);
-      expect(badge('a', Icons.close_rounded), findsOneWidget);
+      expect(state(tester, 'a'), harness.l10n(tester).kochmodusRowIgnored);
 
       await tap(tester, KochmodusIngredientRow.rowKey('a'));
       // "Weglassen" is offered for it (user 2026-12-24), "Kaufen" too.

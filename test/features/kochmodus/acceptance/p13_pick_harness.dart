@@ -205,6 +205,13 @@ class PickWindow {
   /// The Vorrat row of [id] in the sheet.
   Finder pickRow(String id) => pickOwn(id);
 
+  /// Amount and name of the row of the line [lineId] ("500 g Rinderhack"); the
+  /// amount stands at the right of the name (P48).
+  String title(String lineId) => [
+    for (final part in ['amount', 'name'])
+      ...textsOf(find.byKey(Key('ingredient_${part}_assign-$lineId'))),
+  ].join(' ');
+
   /// Every text under [of], as the user reads it, one string per text.
   List<String> textsOf(Finder of) => [
     for (final rich in tester.widgetList<RichText>(

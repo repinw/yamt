@@ -56,7 +56,7 @@ void main() {
         'arrow', (tester) async {
       final v = await _open(tester);
 
-      expect(v.flat(v.row(id)), contains(name));
+      expect(v.title(id), name);
       expect(v.textsOf(v.row(id)), contains(second));
       expect(
         find.descendant(of: v.row(id), matching: find.byKey(rowArrowKey(id))),

@@ -1,10 +1,10 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/recipes/domain/cook_run.dart';
 import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
-import '../../../helpers/look_text_checks.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
 import 'kochmodus_cooking_harness.dart';
@@ -51,7 +51,11 @@ void main() {
 
     await harness.pumpRun(tester, run.id);
 
-    expect(paragraphOf('≈ 3 g Zucker'), findsOneWidget);
+    String? shown(String part) => tester
+        .widget<Text>(find.byKey(Key('ingredient_${part}_portion-l-sugar')))
+        .data
+        ?.replaceAll(RegExp(r'\s+'), ' ');
+    expect((shown('amount'), shown('name')), ('≈ 3 g', 'Zucker'));
     expect(find.textContaining('etwas'), findsNothing);
   });
 }

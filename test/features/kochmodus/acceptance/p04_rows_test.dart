@@ -71,11 +71,15 @@ void main() {
     expect(v.textsOf(v.row('hefe')), contains('im Einkauf'));
   });
 
-  testWidgets('P4: no row has an arrow on "Vorbereiten"', (tester) async {
+  testWidgets('P4, P48: only the answered rows have an arrow on '
+      '"Vorbereiten"', (tester) async {
     final v = await _open(tester);
 
-    for (final line in _run().lines) {
-      expect(find.byKey(rowArrowKey(line.id)), findsNothing, reason: line.id);
+    for (final id in ['hack', 'kohl', 'paprika', 'kuemmel']) {
+      expect(find.byKey(rowArrowKey(id)), findsOneWidget, reason: id);
+    }
+    for (final id in ['zwiebel', 'honig']) {
+      expect(find.byKey(rowArrowKey(id)), findsNothing, reason: id);
     }
     expect(v.row('hack'), findsOneWidget);
   });

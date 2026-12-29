@@ -29,24 +29,14 @@ CookRun _run({required bool open}) => vorbereitenRun([
   if (open) textLine('mais', '1 Dose Mais'),
 ]).withSwap('butter', 'Margarine');
 
-// The bold part of the title of the row of [lineId], white space joined.
-List<String> _bold(Vorbereiten v, String lineId) {
-  // The picture's letter stands before the title, which names the food.
-  final title = v.tester
-      .widgetList<RichText>(
-        find.descendant(of: v.row(lineId), matching: find.byType(RichText)),
-      )
-      .map((rich) => rich.text)
-      .firstWhere((text) => text.toPlainText().contains(' '));
-  final bold = <String>[];
-  title.visitChildren((span) {
-    if (span case TextSpan(:final text?, :final style?)
-        when (style.fontWeight?.value ?? 0) >= FontWeight.w700.value) {
-      bold.add(text.replaceAll(RegExp(r'\s+'), ' '));
-    }
-    return true;
-  });
-  return bold;
+// The amount of the row of [lineId] where it is bold.
+String? _bold(Vorbereiten v, String lineId) {
+  final amount = v.tester.widget<Text>(
+    find.byKey(Key('ingredient_amount_assign-$lineId')),
+  );
+  return (amount.style?.fontWeight?.value ?? 0) >= FontWeight.w700.value
+      ? amount.data?.replaceAll(RegExp(r'\s+'), ' ')
+      : null;
 }
 
 void main() {
@@ -60,9 +50,9 @@ void main() {
         stock: [food('marge', 'Margarine', 500), food('meat', 'Hack', 500)],
       );
 
-      expect(v.flat(v.row('butter')), contains('2 EL Margarine'));
-      expect(_bold(v, 'hack'), ['400 g']);
-      expect(_bold(v, 'butter'), ['2 EL']);
+      expect(v.title('butter'), '2 EL Margarine');
+      expect(_bold(v, 'hack'), '400 g');
+      expect(_bold(v, 'butter'), '2 EL');
     });
   }
 }

@@ -321,7 +321,7 @@ void main() {
       );
 
       final row = e.flat(e.row('s'));
-      expect(row, contains('≈ 6 g Salz'));
+      expect(e.title('s'), '≈ 6 g Salz');
       expect(e.textsOf(e.row('s')), contains('nicht gewogen'));
       expect(row, isNot(contains('nicht gewogen · ≈')));
     });

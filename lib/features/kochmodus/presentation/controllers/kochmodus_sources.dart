@@ -5,7 +5,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/utils/log_failure.dart';
 import 'package:yamt/features/cookbook_new/application/last_time_answers.dart';
 import 'package:yamt/features/cookbook_new/application/recipe_assignment_service.dart';
+import 'package:yamt/features/cookbook_new/domain/cooked_recipe.dart';
 import 'package:yamt/features/cookbook_new/domain/last_time.dart';
+import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/domain/running_last_time.dart';
 import 'package:yamt/features/cookbook_new/domain/step_text_portions.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
@@ -246,5 +248,15 @@ class KochmodusSources {
         ? const {}
         : _recipe?.recipeIngredientAmountConversions ?? const {},
     recipeIcons: _recipe?.recipeLineIcons ?? const {},
+    // Read by the place of the run's lines, so it has to fit these, not those
+    // the Fassung has now.
+    estimate: switch (_original) {
+      final original? => cookedRecipe(
+        original,
+        run,
+        _version,
+      ).fittingRecipeEstimate,
+      null => null,
+    },
   );
 }

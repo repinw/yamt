@@ -32,7 +32,7 @@ void main() {
 
       await w.tap(w.pickRow('china'));
 
-      expect(w.flat(w.row('l')), contains('800 g Chinakohl'));
+      expect(w.title('l'), contains('800 g Chinakohl'));
       expect(w.textsOf(w.row('l')), contains('statt Spitzkohl'));
       expect(w.screen, isNot(contains('Wie viel nimmst du?')));
       final stored = await w.stored();
@@ -73,7 +73,7 @@ void main() {
 
       await _pick(w, 'Austauschen', 'spitz');
 
-      expect(w.flat(w.row('l')), contains('800 g Spitzkohl'));
+      expect(w.title('l'), contains('800 g Spitzkohl'));
       expect(w.flat(w.row('l')), isNot(contains('statt')));
     });
 
@@ -89,7 +89,7 @@ void main() {
 
         await _pick(w, 'Austauschen', 'p');
 
-        expect(w.flat(w.row('l')), contains('$name $pick'));
+        expect(w.title('l'), contains('$name $pick'));
         expect(w.screen, isNot(contains('Wie viel nimmst du?')));
         expect((await w.stored()).reservations, {'p': held});
       });
@@ -168,7 +168,7 @@ void main() {
       await w.tapRowAction('l', 'Austauschen');
       await w.tap(w.pickRow('wirsing'));
 
-      expect(w.flat(w.row('l')), contains('800 g Wirsing'));
+      expect(w.title('l'), contains('800 g Wirsing'));
       expect(w.textsOf(w.row('l')), contains('statt Spitzkohl'));
       expect(w.flat(w.row('l')), isNot(contains('Chinakohl')));
     });

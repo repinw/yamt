@@ -39,7 +39,7 @@ double _top(WidgetTester tester, Finder f) => tester.getTopLeft(f.first).dy;
 void main() {
   group('P17', () {
     testWidgets('P17: typed "chinak": my Vorrat food with "850 g da", the card '
-        'with the plain food, "Bestimmte Marke" with "je 100 g/ml" and the '
+        'with the plain food, "Bestimmte Marke" and the '
         'brand hit with its size, in this order', (tester) async {
       final w = await _open(tester, _seams);
 
@@ -49,7 +49,6 @@ void main() {
       expect(w.pickRow('moehren'), findsNothing);
       final card = pickPlain('china-roh');
       expect(w.flat(card), contains('typische Werte'));
-      expect(find.text('je 100 g/ml'), findsOneWidget);
       expect(w.flat(pickBrand('b1')), contains('500 g'));
       final order = [
         _top(tester, w.pickRow('china')),
@@ -122,7 +121,7 @@ void main() {
 
       await w.tap(w.pickRow('china'));
 
-      expect(w.flat(w.row('l')), contains('800 g Chinakohl'));
+      expect(w.title('l'), contains('800 g Chinakohl'));
       expect((await w.stored()).reservations, {'china': 800});
     });
 

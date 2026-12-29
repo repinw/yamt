@@ -173,7 +173,7 @@ void main() {
         expect(card, contains(vorbereitenQuestion));
         expect(card, contains('500 g'));
         expect(card, contains('Rinderhack'));
-        expect(v.flat(v.row('l')), contains(text));
+        expect(v.title('l'), contains(text));
       });
     }
   });

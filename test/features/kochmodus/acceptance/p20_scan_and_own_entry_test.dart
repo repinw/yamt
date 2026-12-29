@@ -29,7 +29,7 @@ void main() {
       scanner.scan('4012345678901');
       await w.harness.idle(tester);
 
-      expect(w.flat(w.row('l')), contains('800 g Chinakohl'));
+      expect(w.title('l'), contains('800 g Chinakohl'));
       expect((await w.stored()).reservations, {'china': 800});
     });
 

@@ -13,7 +13,6 @@ import 'package:yamt/features/recipes/domain/cook_run_line.dart';
 import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 import 'package:yamt/features/recipes/domain/template_ingredient_requirement.dart';
 
-import '../../../helpers/look_text_checks.dart';
 import '../../recipes/cook_run_fixtures.dart';
 import '../kochmodus_fixtures.dart';
 import 'kochmodus_cooking_harness.dart';
@@ -44,6 +43,15 @@ CookRun _run(List<CookRunLine> lines) => buildCookRun(
   meals: const [_weighedPot],
   lines: lines,
 );
+
+/// Expects the row of the line [id] to say [amount] and [name] (P50).
+void expectRow(WidgetTester tester, String id, String amount, String name) {
+  String? shown(String part) => tester
+      .widget<Text>(find.byKey(Key('ingredient_${part}_portion-$id')))
+      .data
+      ?.replaceAll(RegExp(r'\s+'), ' ');
+  expect((shown('amount'), shown('name')), (amount, name));
+}
 
 void main() {
   late KochmodusCookingHarness harness;
@@ -136,12 +144,12 @@ void main() {
       );
 
       final chip = find.byKey(KochmodusPortionLine.potKey('l-flour'));
-      final text = paragraphOf('200 g Mehl');
+      expectRow(tester, 'l-flour', '200 g', 'Mehl');
+      final text = find.byKey(const Key('ingredient_name_portion-l-flour'));
       expect(
         tester.getTopLeft(chip).dy,
         greaterThan(tester.getTopLeft(text).dy),
       );
-      expect(tester.getTopLeft(chip).dx, tester.getTopLeft(text).dx);
       expect(
         tester.getTopRight(chip).dx,
         lessThanOrEqualTo(
@@ -175,7 +183,7 @@ void main() {
       );
       final l10n = harness.l10n(tester);
 
-      expect(paragraphOf(l10n.cookAmountOf('300 ml', 'Milch')), findsOneWidget);
+      expectRow(tester, 'l-milk', '300 ml', 'Milch');
       expect(find.text(l10n.kochmodusAssignItems('Item milk', 0)), findsOne);
     });
 
@@ -196,12 +204,8 @@ void main() {
           stockItem('garlic', 100).copyWith(name: 'Knoblauch'),
         ],
       );
-      final l10n = harness.l10n(tester);
 
-      expect(
-        find.text(l10n.cookAmountOf('5 Zehen', 'Knoblauch')),
-        findsOneWidget,
-      );
+      expectRow(tester, 'l-garlic', '5 Zehen', 'Knoblauch');
       expect(find.byKey(KochmodusPortionLine.editKey('l-garlic')), findsOne);
       expect(find.byKey(KochmodusPortionLine.removeKey('l-garlic')), findsOne);
     });
@@ -231,8 +235,9 @@ void main() {
       );
       final l10n = harness.l10n(tester);
 
-      expect(paragraphOf(l10n.cookAmountOf('375 g', 'Zucchini')), findsOne);
-      expect(find.text(l10n.kochmodusAssignItems('Zucchini', 0)), findsNothing);
+      expectRow(tester, 'l-courgette', '375 g', 'Zucchini');
+      // Only the name itself, no second line that says it again.
+      expect(find.text(l10n.kochmodusAssignItems('Zucchini', 0)), findsOne);
       expect(
         find.text(l10n.kochmodusAssignItems('knoblauch', 0)),
         findsNothing,
@@ -258,15 +263,14 @@ void main() {
       );
       final l10n = harness.l10n(tester);
 
-      expect(paragraphOf(l10n.cookAmountOf('375 g', 'Zucchini')), findsOne);
+      expectRow(tester, 'l-courgette', '375 g', 'Zucchini');
       expect(find.text(l10n.kochmodusAssignItems('Gemüsemix', 0)), findsOne);
     });
 
     testWidgets('the weighed grams replace the need', (tester) async {
       await openRows(tester, [_onion(weighed: 80, take: 80)]);
-      final l10n = harness.l10n(tester);
 
-      expect(paragraphOf(l10n.cookAmountOf('80 g', 'Zwiebel')), findsOneWidget);
+      expectRow(tester, 'l-onion', '80 g', 'Zwiebel');
     });
 
     testWidgets('a rough need reads "≈"', (tester) async {
@@ -283,11 +287,11 @@ void main() {
       ]);
       final l10n = harness.l10n(tester);
 
-      expect(
-        paragraphOf(
-          l10n.cookAmountOf(l10n.eatPageApprox('20 g'), 'Butter zum Braten'),
-        ),
-        findsOneWidget,
+      expectRow(
+        tester,
+        'l-butter',
+        l10n.eatPageApprox('20 g'),
+        'Butter zum Braten',
       );
     });
 
@@ -310,21 +314,14 @@ void main() {
       expect(find.text(l10n.kochmodusAssignItems('Item rice', 1)), findsOne);
     });
 
-    testWidgets('a missing weight joins the food and holds the button', (
+    testWidgets('a missing weight stands under the food and holds the button', (
       tester,
     ) async {
       await openRows(tester, [_onion()]);
       final l10n = harness.l10n(tester);
 
-      expect(
-        find.text(
-          l10n.kochmodusJoined(
-            l10n.kochmodusAssignItems('Item onion', 0),
-            l10n.kochmodusWeightMissing,
-          ),
-        ),
-        findsOneWidget,
-      );
+      expect(find.text(l10n.kochmodusAssignItems('Item onion', 0)), findsOne);
+      expect(find.text(l10n.kochmodusWeightMissing), findsOne);
     });
 
     testWidgets('a left-out, a not-counted and an open row say so', (
@@ -338,7 +335,8 @@ void main() {
       final l10n = harness.l10n(tester);
 
       expect(find.text(l10n.kochmodusRowIgnored), findsOneWidget);
-      expect(find.text(l10n.kochmodusRowNotCounted), findsOneWidget);
+      // Its "≈" amount says it, without a word (P50).
+      expect(find.text(l10n.kochmodusRowNotCounted), findsNothing);
       expect(find.text(l10n.kochmodusLineNotAssigned), findsOneWidget);
       expect(
         tester.widget<Text>(find.text('Basilikum')).style?.decoration,
@@ -348,7 +346,7 @@ void main() {
         tester.widget<Text>(find.text('Salz')).style?.decoration,
         isNot(TextDecoration.lineThrough),
       );
-      expect(find.text('2 Eier'), findsWidgets);
+      expectRow(tester, 'l-open', '2', 'Eier');
     });
   });
 
@@ -597,9 +595,9 @@ void main() {
   group('remove', () {
     testWidgets('ignores a recipe line and keeps it below', (tester) async {
       await open(tester, _run([_onion(weighed: 80, take: 80), _flour()]));
-      final weighedTitle = harness.l10n(tester).cookAmountOf('80 g', 'Zwiebel');
+      expectRow(tester, 'l-onion', '80 g', 'Zwiebel');
       expect(
-        tester.getTopLeft(paragraphOf(weighedTitle)).dy,
+        tester.getTopLeft(find.text('Zwiebel')).dy,
         lessThan(tester.getTopLeft(find.text('Mehl')).dy),
       );
 
@@ -611,9 +609,9 @@ void main() {
       );
       // It stays, now below the line that goes into the pot, with a way
       // back instead of edit and remove.
-      expect(find.text('1 Zwiebel'), findsOneWidget);
+      expectRow(tester, 'l-onion', '1', 'Zwiebel');
       expect(
-        tester.getTopLeft(find.text('1 Zwiebel')).dy,
+        tester.getTopLeft(find.text('Zwiebel')).dy,
         greaterThan(tester.getTopLeft(find.text('Mehl')).dy),
       );
       expect(
@@ -719,7 +717,7 @@ void main() {
       expect(run.lines.map((line) => line.id), ['l-flour', 'new-1', 'l-onion']);
       expect(run.lineOf('new-1'), cooked);
       expect(run.droppedItemIds, isEmpty);
-      expect(paragraphOf('50 g Reis'), findsOneWidget);
+      expectRow(tester, 'new-1', '50 g', 'Reis');
     });
   });
 

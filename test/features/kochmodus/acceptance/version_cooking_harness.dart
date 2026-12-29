@@ -40,7 +40,8 @@ import '../presentation/controllers/kochmodus_controller_harness.dart';
 const versionCookingRecipeId = 't1';
 
 /// A Fassung of [recipeId] made at [kochmodusNow]: [ingredients] with the
-/// Original's lines [originals], the [steps], and the lines left out.
+/// Original's lines [originals], the [steps], the lines left out, and
+/// the [estimate].
 RecipeVersion cookVersion({
   required String id,
   String recipeId = versionCookingRecipeId,
@@ -52,6 +53,7 @@ RecipeVersion cookVersion({
   List<String> ignored = const [],
   Map<String, RecipeLineWeight> lineWeights = const {},
   Map<String, RecipeIngredientAmountConversion> amountConversions = const {},
+  RecipeEstimate? estimate,
 }) => RecipeVersion(
   id: id,
   recipeId: recipeId,
@@ -65,6 +67,7 @@ RecipeVersion cookVersion({
   ignoredIngredients: ignored,
   lineWeights: lineWeights,
   amountConversions: amountConversions,
+  estimate: estimate,
 );
 
 /// A version repository that answers only after `gate` completes, when

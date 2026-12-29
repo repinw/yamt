@@ -43,7 +43,7 @@ void main() {
     expect(e.queries.estimates, isEmpty, reason: 'the plain food comes first');
     final texts = e.textsOf(e.row('s'));
     expect(e.flat(e.row('s')), isNot(contains('nicht gewogen · ≈')));
-    expect(e.flat(e.row('s')), contains('≈ 3 g Salz'));
+    expect(e.title('s'), contains('≈ 3 g Salz'));
     expect(texts, contains('nicht gewogen'));
   });
 
@@ -64,7 +64,7 @@ void main() {
     expect(_taken(line), 3);
     expect(run.isNotWeighed('s'), isTrue);
     expect(e.flat(e.row('s')), isNot(contains('nicht gewogen · ≈')));
-    expect(e.flat(e.row('s')), contains('≈ 3 g Salz'));
+    expect(e.title('s'), contains('≈ 3 g Salz'));
   });
 
   testWidgets('P43: "≈ 3 g Salz", offline: unknown, the row reads "≈ 3 g '
@@ -81,7 +81,7 @@ void main() {
     final run = await e.stored();
     expect(run.lineOf('s')!.settlement, const LineIgnored());
     expect(run.isNotWeighed('s'), isTrue);
-    expect(e.flat(e.row('s')), contains('≈ 3 g Salz'));
+    expect(e.title('s'), contains('≈ 3 g Salz'));
     expect(e.textsOf(e.row('s')), contains('nicht gewogen'));
   });
 

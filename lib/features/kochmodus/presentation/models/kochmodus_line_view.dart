@@ -1,5 +1,6 @@
 import 'package:meta/meta.dart';
 import 'package:yamt/core/domain/item_icon.dart';
+import 'package:yamt/features/cookbook_new/application/cooking_line_values.dart';
 import 'package:yamt/features/inventory/application/template_ingredient_unit_mapper.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/kochmodus/domain/cook_line_weight.dart';
@@ -61,6 +62,7 @@ class KochmodusLineView {
     required this.shortBy,
     required this.recipeHasPart,
     required this.icon,
+    this.values,
   });
 
   /// The stored line: its text as written, its own amount and weight, the
@@ -205,11 +207,11 @@ class KochmodusLineView {
   /// The drawn icon the recipe stores for the food of the line.
   final ItemIcon? icon;
 
+  /// What the line brings into the cooking (`cookingLineValues`).
+  final CookingLineValues? values;
+
   /// The line's id.
   String get id => line.id;
-
-  /// Where the line comes from: the recipe, "+ Zutat", or cooking.
-  CookLineOrigin get origin => line.origin;
 
   /// How the line is settled.
   LineSettlement get settlement => line.settlement;

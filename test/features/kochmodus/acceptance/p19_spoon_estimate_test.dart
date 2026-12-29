@@ -74,7 +74,7 @@ void main() {
       final taken = (line.settlement as LineAssigned).takes.single.amount;
       expect(taken, food.currentAmount, reason: 'the whole estimated food');
       if (grams != null) expect(taken, grams);
-      expect(w.flat(w.row('l')), contains(reads));
+      expect(w.title('l'), contains(reads));
       if (instead != null) expect(w.textsOf(w.row('l')), contains(instead));
     });
   }

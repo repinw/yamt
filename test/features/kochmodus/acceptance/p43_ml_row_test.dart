@@ -7,13 +7,13 @@ import '../kochmodus_fixtures.dart';
 import 'p43_harness.dart';
 import 'vorbereiten_harness.dart';
 
-// P43: the row of an estimate in ml says "nicht gewogen · ≈ 10 ml", and the
+// P43: the row of an estimate in ml says "≈ 10 ml" and "nicht gewogen", the
 // weight never breaks from its unit, also at a large text.
 
 void main() {
   for (final scale in [1.0, 2.0]) {
     testWidgets('P43: "10 ml Olivenöl", the estimate is 10 ml: the row says '
-        '"nicht gewogen · ≈ 10 ml" in one piece (text scale $scale)', (
+        '"≈ 10 ml" in one piece and "nicht gewogen" (text scale $scale)', (
       tester,
     ) async {
       final e = await Estimating.open(
@@ -37,11 +37,8 @@ void main() {
         textScale: scale,
       );
 
-      expect(e.textsOf(e.row('o')), contains('nicht gewogen · ≈ 10 ml'));
-      final paragraph = paragraphOf(
-        'nicht gewogen · ≈ 10 ml',
-        within: e.row('o'),
-      );
+      expect(e.textsOf(e.row('o')), containsAll(['≈ 10 ml', 'nicht gewogen']));
+      final paragraph = paragraphOf('≈ 10 ml', within: e.row('o'));
       expect(paragraph, findsOneWidget);
       expectPartsOnOneLine(tester, paragraph, ['≈ 10 ml']);
     });

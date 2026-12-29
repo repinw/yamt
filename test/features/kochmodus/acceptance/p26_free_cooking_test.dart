@@ -91,7 +91,7 @@ void main() {
       await _tap(tester, harness, pickOwn('rind'));
 
       final screen = _flat(tester, find.byType(MaterialApp));
-      expect(screen, contains('400 g Rinderhack'));
+      expect(screen, contains('Rinderhack 400 g'));
       expect(screen, isNot(contains('statt')));
       final stored = await harness.storedRun(tester, 'recipe-t1');
       expect(stored.reservations, {'rind': 400});

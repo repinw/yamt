@@ -44,11 +44,11 @@ CookRunLine _estimated(String id, String text, int grams) => textLine(
 void main() {
   group('P43: the table "Estimate / Shows" on "Vorbereiten"', () {
     for (final (text, grams, shows) in [
-      ('2 TL Paprikapulver', 5, 'nicht gewogen · ≈ 5 g'),
-      ('1 Prise Salz', 1, 'nicht gewogen · ≈ 1 g'),
+      ('2 TL Paprikapulver', 5, '≈ 5 g'),
+      ('1 Prise Salz', 1, '≈ 1 g'),
     ]) {
       testWidgets('P43: "$text", the estimate is there with $grams g: its '
-          'row says "$shows"', (tester) async {
+          'row says "$shows" and "nicht gewogen"', (tester) async {
         final e = await Estimating.open(
           tester,
           run: vorbereitenRun([
@@ -58,7 +58,7 @@ void main() {
           stock: [_estimateFood()],
         );
 
-        expect(e.textsOf(e.row('p')), contains(shows));
+        expect(e.textsOf(e.row('p')), containsAll([shows, 'nicht gewogen']));
       });
     }
 
@@ -152,7 +152,7 @@ void main() {
       );
 
       expect(e.flat(e.card), contains('Alles bereit'));
-      expect(e.textsOf(e.row('p')), contains(_withWeight));
+      expect(e.textsOf(e.row('p')), containsAll(['≈ 5 g', 'nicht gewogen']));
     });
 
     testWidgets('P43: without a weight (on its way, offline) the row says only '

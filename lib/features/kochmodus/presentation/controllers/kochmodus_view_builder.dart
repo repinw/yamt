@@ -1,5 +1,6 @@
 import 'package:collection/collection.dart';
 import 'package:yamt/core/domain/item_icon.dart';
+import 'package:yamt/features/cookbook_new/application/cooking_line_values.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/domain/recipe_ai_assignment.dart';
@@ -37,7 +38,8 @@ import 'package:yamt/features/recipes/domain/cook_run_parts.dart';
 /// AI assignment stored on the recipe the run cooks; it gives the guide steps
 /// their tiles while it fits the run ([cookAssignmentOf]). [recipeWeights]
 /// are the recipe's rough weights by line text, [recipeConversions] its own
-/// piece weights, [recipeIcons] its drawn icons.
+/// piece weights, [recipeIcons] its drawn icons, [estimate] its estimated
+/// values.
 /// [textPortions] are those the step texts are written for, the run's base
 /// portions for `null`.
 KochmodusView buildKochmodusView({
@@ -59,6 +61,7 @@ KochmodusView buildKochmodusView({
   Map<String, RecipeLineWeight> recipeWeights = const {},
   Map<String, RecipeIngredientAmountConversion> recipeConversions = const {},
   Map<String, ItemIcon> recipeIcons = const {},
+  RecipeEstimate? estimate,
   int? guide,
   int? textPortions,
 }) {
@@ -71,6 +74,7 @@ KochmodusView buildKochmodusView({
     for (final MapEntry(key: potId, value: potLines) in byPot.entries)
       for (final line in potLines) line.id: potId,
   };
+  final values = cookingLineValues(run, estimate: estimate, items: byId);
   final lines = [
     for (final line in _restUnderOrigin(run.lines))
       kochmodusLineView(
@@ -86,6 +90,7 @@ KochmodusView buildKochmodusView({
         recipeIcons: recipeIcons,
         recipeWeight: recipeWeights[line.text],
         recipeConversion: recipeConversions[line.text],
+        values: values[line.id],
       ),
   ];
   final viewOf = {for (final line in lines) line.id: line};

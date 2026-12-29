@@ -4,6 +4,8 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/ingredients/app_ingredient.dart';
+import 'package:yamt/core/widgets/ingredients/app_ingredient_rows.dart';
 import 'package:yamt/features/kochmodus/presentation/kochmodus_row_flow.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_line_view.dart';
 import 'package:yamt/features/kochmodus/presentation/models/kochmodus_target.dart';
@@ -122,6 +124,28 @@ class _KochmodusAssignStepState extends State<KochmodusAssignStep> {
     if (done == KochmodusRowAction.unpick) _pick(line.id);
   }
 
+  AppIngredient _row(KochmodusLineView line, {required bool ready}) {
+    final l10n = AppLocalizations.of(context)!;
+    final view = widget.view;
+    String? noteOf(KochmodusLineView line) => ready
+        ? kochmodusReadyNote(l10n, view, line)
+        : kochmodusRowNote(l10n, line);
+    // A rest on the list is no line of its own: its row stands for its line.
+    final tapped =
+        view.lines.firstWhereOrNull(
+          (origin) => origin.restOnList && cookRestLineId(origin.id) == line.id,
+        ) ??
+        line;
+    return KochmodusIngredientRow.ingredient(
+      l10n,
+      line,
+      ready: ready,
+      note: noteOf(line),
+      opens: !view.toAnswer.any((open) => open.id == tapped.id),
+      onTap: () => unawaited(_tapRow(tapped, noteOf(tapped))),
+    );
+  }
+
   Future<void> _addLines() async {
     final added = await KochmodusRowFlow.addLines(context, widget.target);
     if (!added || !mounted) return;
@@ -191,9 +215,8 @@ class _KochmodusAssignStepState extends State<KochmodusAssignStep> {
                 ),
               ),
               // Under the card, so the answers stay where the thumb is when
-              // the line comes and goes.
-              // Only while the line takes something of the food, or holds a
-              // new one it cannot take from yet.
+              // the line comes and goes; only while the line takes something
+              // of the food, or holds a new one it cannot take from yet.
               if (food != null &&
                   foodLine != null &&
                   foodLine.confirms(food)) ...[
@@ -232,33 +255,18 @@ class _KochmodusAssignStepState extends State<KochmodusAssignStep> {
               AppSpacing.xl,
               AppSpacing.xl,
             ),
-            sliver: SliverList.builder(
-              itemCount: view.lines.length + 1,
-              itemBuilder: (context, index) {
-                if (index == view.lines.length) {
-                  return _AddLineRow(onTap: () => unawaited(_addLines()));
-                }
-                final line = view.lines[index];
-                String? noteOf(KochmodusLineView line) => ready
-                    ? kochmodusReadyNote(l10n, view, line)
-                    : kochmodusRowNote(l10n, line);
-                // A rest on the list is no line of its own: its row stands
-                // for its line.
-                final tapped =
-                    view.lines.firstWhereOrNull(
-                      (origin) =>
-                          origin.restOnList &&
-                          cookRestLineId(origin.id) == line.id,
-                    ) ??
-                    line;
-                return KochmodusIngredientRow(
-                  line: line,
-                  onCard: line.id == onCard?.id,
-                  ready: ready,
-                  note: noteOf(line),
-                  onTap: () => unawaited(_tapRow(tapped, noteOf(tapped))),
-                );
-              },
+            sliver: SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AppIngredientRows(
+                    ingredients: [
+                      for (final line in view.lines) _row(line, ready: ready),
+                    ],
+                  ),
+                  _AddLineRow(onTap: () => unawaited(_addLines())),
+                ],
+              ),
             ),
           ),
         ),
