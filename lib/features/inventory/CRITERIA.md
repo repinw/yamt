@@ -1211,7 +1211,7 @@ Given: text size 2.0; the day and meal pill at the top of the page, between the 
 Then: the pill shows its whole day and meal text, with no "…". The pill may wrap or grow for it. A date in it never splits.
 | Page                                            | Pill text                                       | Shows                                            |
 | ----------------------------------------------- | ----------------------------------------------- | ------------------------------------------------ |
-| diary entry details page                        | "Heute · Mittagessen"                           | "Heute" and "Mittagessen" whole, no "…"          |
+| plan page                                       | "Heute · Mittagessen"                           | "Heute" and "Mittagessen" whole, no "…"          |
 | eat page "Aus Vorrat essen"                     | "Heute · Mittagessen"                           | "Heute" and "Mittagessen" whole, no "…"          |
 | eat page "Aus Vorrat essen", a later day picked | "<date> · Abendessen", date e.g. "Di., 15. Dez." | the date on one line, "Abendessen" whole, no "…" |
 The date format is not fixed, as in K40. The close button and "Planen" with its arrow stay whole and can be tapped.
@@ -1225,6 +1225,7 @@ Decided after review (session decision 2026-12-19, confirmed by the orchestrator
 Note for building: the look baseline count of the day and meal pill for "look-name-ellipsis" goes down from 1 to 0 (the entry goes).
 Changed 2026-12-23 (K115): the pill now stands on the left, right after the close button ("Heute - snack wandert nach oben links neben x", user 2026-12-23); "Planen" stands at the right end of the row. The rules above stay. When "Planen" moves under the pill at large text, it lies over the product photo in the corner.
 Changed 2026-12-24 (K115, K126): the top row no longer lies over a picture; when "Planen" moves under the pill, the row grows and the picture and name stand below it. Retired line: "it lies over the product photo in the corner".
+Changed 2026-12-29 (user, #1061 solution 4F, diary AM9): the diary entry details page has no pill any more; it shows the day above the meal as plain text, and "Verschieben" stands beside "Planen". The rules above hold there for that text and for both buttons, which move under it together. The table names the plan page instead.
 Phone only: whether "Planen" stays easy to read and to hit, also when it has moved under the pill. (Changed 2026-12-24: no photo behind it any more.)
 
 ## Rückfrage vor Datenverlust (Issue: #1091)
@@ -3354,7 +3355,7 @@ below it and nothing of the top row lies over them.
 | ------------------------ | -------------------------------------------------------------- |
 | eat page of a food or a cooked meal | X, pill, "Planen" with its arrow (K38)              |
 | "In den Vorrat"          | X; no pill; "Planen" (single, date picker) only where the page offers eating today (K38) |
-| diary entry page         | X, pill, "Planen" where the entry has it today (K38: single, no arrow) |
+| diary entry page         | X, day above meal as plain text, "Verschieben", "Planen" where the entry has it today (K38: single, no arrow) (changed 2026-12-29, user, diary AM9: was the pill) |
 | plan page                | X, pill, as today                                              |
 | Kombinieren              | X, pill; no "Planen" (board Z1)                                |
 
@@ -3924,7 +3925,7 @@ full-width filled buttons (proposal).
 | eat page of the cooked meal "Chili sin Carne"     | "Ins Tagebuch"; no kcal                                |
 | "Eier", 2 "Stück", no weight                      | "Ins Tagebuch"; no kcal and no "–" on it (the head has no strip, K127) |
 | "In den Vorrat"                                   | its text, no kcal (as today)                           |
-| diary entry "Haferflocken", unchanged / 80 typed  | "Nochmal" / "Speichern"; no kcal on either (diary AM1) |
+| diary entry "Haferflocken", unchanged / 80 typed  | "Nochmal eintragen" / "Speichern"; no kcal on either (diary AM1, changed 2026-12-29) |
 | plan page of a planned row                        | its text, no kcal                                      |
 | Kombinieren, two buttons                          | "Mahlzeit ins Tagebuch" and "In Vorrat", neither with kcal |
 | "Skyr Natur", 97 g left, 1000 typed (locked)      | its text, locked, no kcal; "Nur noch 97 g da" still stands above the number (K109) |
