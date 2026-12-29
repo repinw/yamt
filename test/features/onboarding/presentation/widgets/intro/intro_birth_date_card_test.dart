@@ -15,6 +15,7 @@ const _oneItem = 34.0;
 Future<List<DateTime>> _pumpCard(
   WidgetTester tester, {
   DateTime? birthDate,
+  DateTime? today,
   String? errorText,
 }) async {
   final emitted = <DateTime>[];
@@ -26,7 +27,7 @@ Future<List<DateTime>> _pumpCard(
       home: Scaffold(
         body: IntroBirthDateCard(
           birthDate: birthDate,
-          today: _today,
+          today: today ?? _today,
           errorText: errorText,
           onChanged: emitted.add,
         ),
@@ -89,18 +90,61 @@ void main() {
     expect(emitted.last, DateTime(1996, 2, 29));
   });
 
-  testWidgets('never emits a birthday younger than the minimum age', (
+  testWidgets('A5: a saved birthday under 18 shows and stays untouched', (
     tester,
   ) async {
-    final emitted = await _pumpCard(tester, birthDate: DateTime(2010, 9, 17));
+    final emitted = await _pumpCard(
+      tester,
+      birthDate: DateTime(2009, 5, 5),
+      today: DateTime(2026, 9, 24),
+    );
+
+    expect(find.text('5/5/2009 (17 years)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    expect(emitted, isEmpty);
+  });
+
+  testWidgets('A1: the latest birthday is the one of someone who turns 18 '
+      'today', (tester) async {
+    final emitted = await _pumpCard(
+      tester,
+      today: DateTime(2026, 12, 29),
+      birthDate: DateTime(2008, 12, 28),
+    );
 
     await _scrollWheel(
       tester,
       CalorieGoalOnboardingKeys.introBirthDayWheel,
       by: -_oneItem,
     );
+    expect(emitted.last, DateTime(2008, 12, 29));
 
-    expect(emitted.last, DateTime(2010, 9, 17));
+    await _scrollWheel(
+      tester,
+      CalorieGoalOnboardingKeys.introBirthDayWheel,
+      by: -_oneItem,
+    );
+    expect(emitted.last, DateTime(2008, 12, 29));
+  });
+
+  testWidgets('A1: the year wheel ends at the year of the latest birthday', (
+    tester,
+  ) async {
+    await _pumpCard(
+      tester,
+      today: DateTime(2026, 12, 29),
+      birthDate: DateTime(2008, 12, 29),
+    );
+
+    final yearWheel = find.byKey(CalorieGoalOnboardingKeys.introBirthYearWheel);
+    expect(
+      find.descendant(of: yearWheel, matching: find.text('2008')),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(of: yearWheel, matching: find.text('2009')),
+      findsNothing,
+    );
   });
 
   testWidgets('shows the validation message', (tester) async {

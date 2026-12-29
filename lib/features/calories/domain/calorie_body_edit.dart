@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:yamt/features/calories/domain/calorie_age_calculator.dart';
 import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 
@@ -13,11 +15,23 @@ const minimumStartWeightKg = 30.0;
 /// Largest start weight in kg that a body edit accepts.
 const maximumStartWeightKg = 300.0;
 
-/// Youngest age in years that a birthday edit accepts.
-const minimumBodyAgeYears = 16;
+/// Youngest age in years that the app accepts anywhere.
+///
+/// yamt is for adults, as our privacy text says.
+const minimumBodyAgeYears = 18;
 
-/// Oldest age in years that a birthday edit accepts.
+/// Oldest age in years that the app accepts anywhere.
 const maximumBodyAgeYears = 100;
+
+/// Returns the latest birthday of someone who is [minimumBodyAgeYears] old at
+/// [today].
+///
+/// On 29 February it is the 28th, because that year has no 29 February.
+DateTime latestBirthDateAt(DateTime today) {
+  final year = today.year - minimumBodyAgeYears;
+  final lastDayOfMonth = DateTime(year, today.month + 1, 0).day;
+  return DateTime(year, today.month, math.min(today.day, lastDayOfMonth));
+}
 
 /// A change to one body fact of the calculator profile.
 sealed class CalorieBodyEdit {

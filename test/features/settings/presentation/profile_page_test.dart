@@ -24,13 +24,14 @@ import '../../calories/support/fake_calories_repositories.dart';
 
 Future<void> _pumpProfilePage(
   WidgetTester tester,
-  FakeCalorieSettingsRepository repository,
-) async {
+  FakeCalorieSettingsRepository repository, {
+  DateTime? now,
+}) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: profileSummarySourceOverrides(
         settingsRepository: repository,
-        now: DateTime(2026, 9, 24, 10),
+        now: now ?? DateTime(2026, 9, 24, 10),
       ),
       child: const MaterialApp(
         locale: Locale('de'),
@@ -105,6 +106,79 @@ void main() {
           ?.text,
       '79,4',
     );
+  });
+
+  testWidgets('A2: the calendar for my birthday ends at 18 years', (
+    tester,
+  ) async {
+    final repository = FakeCalorieSettingsRepository(
+      initialSettings: CalorieGoalSettings.single(
+        dailyKcalGoal: 2100,
+        calculatorProfile: const CalorieCalculatorProfile.defaults(),
+        effectiveDate: DateTime(2026, 9),
+      ),
+    );
+    addTearDown(repository.dispose);
+    await _pumpProfilePage(tester, repository, now: DateTime(2026, 12, 29, 10));
+
+    await tester.scrollUntilVisible(find.text('Alter'), 200);
+    await tester.tap(find.text('Alter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.calendar_today_rounded));
+    await tester.pumpAndSettle();
+
+    final dialog = tester.widget<DatePickerDialog>(
+      find.byType(DatePickerDialog),
+    );
+    expect(dialog.lastDate, DateTime(2008, 12, 29));
+  });
+
+  testWidgets('A5: an account under 18 loses no value in the profile', (
+    tester,
+  ) async {
+    final repository = FakeCalorieSettingsRepository(
+      initialSettings: CalorieGoalSettings.single(
+        dailyKcalGoal: 2100,
+        calculatorProfile: const CalorieCalculatorProfile.defaults().copyWith(
+          ageYears: 17,
+          birthDate: DateTime(2009, 5, 5),
+        ),
+        effectiveDate: DateTime(2026, 9),
+      ),
+    );
+    addTearDown(repository.dispose);
+    await _pumpProfilePage(tester, repository);
+
+    final height = find.byKey(ProfileBodyTiles.heightTileKey);
+    await tester.scrollUntilVisible(height, 200);
+    await tester.tap(height);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(ProfileNumberInput), '190');
+    await tester.pump();
+    await tester.tap(find.byKey(ProfileEditSheetFrame.applyButtonKey));
+    await tester.pumpAndSettle();
+    expect((await repository.readSettings()).calculatorProfile?.heightCm, 190);
+
+    await tester.tap(find.text('Alter'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.calendar_today_rounded));
+    await tester.pumpAndSettle();
+    final calendar = find.byType(DatePickerDialog);
+    expect(
+      tester.widget<DatePickerDialog>(calendar).initialDate,
+      DateTime(2008, 9, 24),
+    );
+    await tester.tap(
+      find.descendant(of: calendar, matching: find.text('Abbrechen')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Abbrechen'));
+    await tester.pumpAndSettle();
+
+    final profile = (await repository.readSettings()).calculatorProfile;
+    expect(profile?.ageYears, 17);
+    expect(profile?.birthDate, DateTime(2009, 5, 5));
+    expect(find.text('17 Jahre'), findsOneWidget);
   });
 
   testWidgets('a height edit shows the new calorie goal before it saves', (

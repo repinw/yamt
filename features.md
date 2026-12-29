@@ -110,7 +110,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   shifts the target, and what the kitchen features do.
 - Input pages for gender and birthday, height and weight, target weight, goal
   pace, weekly activity level, and training days, with scroll wheels instead of
-  keyboards.
+  keyboards. The birthday wheels end at 18 years, because yamt is for adults;
+  the birthday in the profile and a typed age have the same limit.
 - Weekly activity in four steps that count everyday movement and training
   together, like the activity levels in the calorie settings. Training days only
   spread the weekly budget: they get more, rest days less.

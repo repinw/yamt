@@ -4,17 +4,12 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/widgets/app_scroll_wheel.dart';
 import 'package:yamt/core/widgets/app_wheel_selection_band.dart';
 import 'package:yamt/features/calories/domain/calorie_age_calculator.dart';
+import 'package:yamt/features/calories/domain/calorie_body_edit.dart';
 import 'package:yamt/features/onboarding/presentation/'
     'calorie_goal_onboarding_keys.dart';
 import 'package:yamt/features/onboarding/presentation/widgets/intro/fields/'
     'intro_field_card.dart';
 import 'package:yamt/l10n/app_localizations.dart';
-
-/// Youngest age the calorie calculator accepts.
-const _minimumAgeYears = 16;
-
-/// Oldest age the birthday wheels offer.
-const _maximumAgeYears = 100;
 
 /// Age the wheels start on while no birthday is picked.
 const _defaultAgeYears = 30;
@@ -54,10 +49,9 @@ class IntroBirthDateCard extends StatelessWidget {
       DateTime(today.year - _defaultAgeYears, today.month, today.day);
 
   DateTime get _firstDate =>
-      DateTime(today.year - _maximumAgeYears, today.month, today.day);
+      DateTime(today.year - maximumBodyAgeYears, today.month, today.day);
 
-  DateTime get _lastDate =>
-      DateTime(today.year - _minimumAgeYears, today.month, today.day);
+  DateTime get _lastDate => latestBirthDateAt(today);
 
   void _emit({int? day, int? month, int? year}) {
     final shown = _shownDate;

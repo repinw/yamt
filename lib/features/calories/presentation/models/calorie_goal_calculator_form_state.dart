@@ -27,6 +27,7 @@ class CalorieGoalCalculatorFormState {
     this.trainingDayKcalOffset = 0.0,
     this.sex,
     this.birthDate,
+    this.savedAgeYears,
   });
 
   /// Creates a [CalorieGoalCalculatorFormState] for initial.
@@ -64,6 +65,7 @@ class CalorieGoalCalculatorFormState {
       trainingWeekdays: profile.trainingWeekdays,
       trainingDayKcalOffset: profile.trainingDayKcalOffset,
       birthDate: shouldUseEmptyFields ? null : profile.birthDate,
+      savedAgeYears: initialProfile?.ageYears,
     );
   }
 
@@ -80,6 +82,7 @@ class CalorieGoalCalculatorFormState {
     double trainingDayKcalOffset = 0.0,
     CalorieCalculatorSex? sex,
     DateTime? birthDate,
+    int? savedAgeYears,
     bool isSaving = false,
   }) {
     final weightError = validateCalculatorWeight(weightKgText);
@@ -87,7 +90,11 @@ class CalorieGoalCalculatorFormState {
         ? null
         : validateCalculatorWeight(targetWeightKgText);
     final heightError = validateCalculatorHeight(heightCmText);
-    final ageError = validateCalculatorAge(ageYearsText);
+    // A saved age counts as it is: the flow does not ask for it again, so the
+    // user could not correct it here.
+    final ageError = ageYearsText == savedAgeYears?.toString()
+        ? null
+        : validateCalculatorAge(ageYearsText);
     final goalSpeedError = goalMode == CalorieGoalMode.maintain
         ? null
         : validatePositiveCalculatorDouble(goalSpeedKgPerWeekText);
@@ -121,6 +128,7 @@ class CalorieGoalCalculatorFormState {
     return CalorieGoalCalculatorFormState(
       sex: sex,
       birthDate: birthDate,
+      savedAgeYears: savedAgeYears,
       weightKgText: weightKgText,
       targetWeightKgText: targetWeightKgText,
       heightCmText: heightCmText,
@@ -152,6 +160,9 @@ class CalorieGoalCalculatorFormState {
 
   /// The birth date, when the user picked one.
   final DateTime? birthDate;
+
+  /// The age in the profile this form started from, or `null` without one.
+  final int? savedAgeYears;
 
   /// The weight kg text.
   final String weightKgText;
@@ -265,6 +276,7 @@ class CalorieGoalCalculatorFormState {
     return CalorieGoalCalculatorFormState._create(
       sex: sex ?? this.sex,
       birthDate: birthDate ?? this.birthDate,
+      savedAgeYears: savedAgeYears,
       weightKgText: weightKgText ?? this.weightKgText,
       targetWeightKgText: targetWeightKgText ?? this.targetWeightKgText,
       heightCmText: heightCmText ?? this.heightCmText,

@@ -8,6 +8,7 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/utils/exclusive_runner.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
+import 'package:yamt/features/calories/domain/calorie_body_edit.dart';
 import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings_queries.dart';
@@ -642,7 +643,10 @@ extension _CalorieGoalCalculatorFlowSteps on _CalorieGoalCalculatorFlowState {
   ) {
     return switch (error) {
       CalorieCalculatorFieldError.empty => l10n.caloriesCalculatorAgeEmpty,
-      CalorieCalculatorFieldError.invalid => l10n.caloriesCalculatorAgeInvalid,
+      CalorieCalculatorFieldError.invalid => l10n.caloriesCalculatorAgeInvalid(
+        minimumBodyAgeYears,
+        maximumBodyAgeYears,
+      ),
       null => null,
     };
   }

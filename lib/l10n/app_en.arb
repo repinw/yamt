@@ -2244,7 +2244,17 @@
   "caloriesCalculatorHeightInvalid": "Please enter a valid height.",
   "caloriesCalculatorAgeLabel": "Age (years)",
   "caloriesCalculatorAgeEmpty": "Please enter your age.",
-  "caloriesCalculatorAgeInvalid": "Please enter a valid age.",
+  "caloriesCalculatorAgeInvalid": "Please enter an age from {minimum} to {maximum}.",
+  "@caloriesCalculatorAgeInvalid": {
+    "placeholders": {
+      "minimum": {
+        "type": "int"
+      },
+      "maximum": {
+        "type": "int"
+      }
+    }
+  },
   "caloriesCalculatorActivityLevelLabel": "Activity level (PAL)",
   "caloriesCalculatorActivityLevelHelp": "Choose what matches your daily life. Training counts separately through your training days.",
   "caloriesCalculatorActivityLevelNoneTitle": "Sedentary",

@@ -2499,7 +2499,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get caloriesCalculatorAgeEmpty => 'Please enter your age.';
 
   @override
-  String get caloriesCalculatorAgeInvalid => 'Please enter a valid age.';
+  String caloriesCalculatorAgeInvalid(int minimum, int maximum) {
+    return 'Please enter an age from $minimum to $maximum.';
+  }
 
   @override
   String get caloriesCalculatorActivityLevelLabel => 'Activity level (PAL)';
