@@ -1931,31 +1931,6 @@
       }
     }
   },
-  "progressGoalAverageKcal": "Im Schnitt {kcal} kcal am Tag",
-  "@progressGoalAverageKcal": {
-    "placeholders": {
-      "kcal": {
-        "type": "String"
-      }
-    }
-  },
-  "progressGoalAboveStart": "{kg} kg über Start",
-  "@progressGoalAboveStart": {
-    "placeholders": {
-      "kg": {
-        "type": "String"
-      }
-    }
-  },
-  "progressGoalBelowStart": "{kg} kg unter Start",
-  "@progressGoalBelowStart": {
-    "placeholders": {
-      "kg": {
-        "type": "String"
-      }
-    }
-  },
-  "progressAveragePerDay": "Im Schnitt pro Tag",
   "progressScopeThisGoal": "Dieses Ziel",
   "progressScopeEarlier": "Frühere",
   "progressGoalTime": "{start} bis {end}",
@@ -1971,7 +1946,7 @@
   },
   "progressTileWeight": "Gewicht",
   "progressTileTdee": "Verbrauch",
-  "progressTileWeek": "Diese Woche",
+  "progressTileWeek": "Dieser Abschnitt",
   "progressTilePhotos": "Fotos",
   "progressTileTraining": "Trainingstage",
   "progressPace": "{kg} kg pro Woche",
@@ -2078,7 +2053,7 @@
     }
   },
   "progressWeekNoGoal": "am Tag",
-  "progressPhotoChange": "{kg} kg, {weeks, plural, =0{diese Woche} =1{1 Woche} other{{weeks} Wochen}}",
+  "progressPhotoChange": "{kg} kg, {weeks, plural, =0{weniger als 1 Woche} =1{1 Woche} other{{weeks} Wochen}}",
   "@progressPhotoChange": {
     "placeholders": {
       "kg": {
@@ -2109,7 +2084,7 @@
   "progressLegendWeighed": "gewogen",
   "progressLegendTdee": "Verbrauch",
   "progressLegendLikely": "wahrscheinlich",
-  "progressLegendEaten": "gegessen pro Woche",
+  "progressLegendEaten": "gegessen am Tag (Wochenschnitt)",
   "progressPeriodThreeMonths": "3 Monate",
   "progressPeriodBack": "Früherer Zeitraum",
   "progressPeriodOn": "Späterer Zeitraum",
@@ -2295,41 +2270,8 @@
   },
   "progressScopeGoal": "Aktuelles Ziel",
   "progressScopeAll": "Alles",
-  "progressScopePastGoal": "Ziel",
-  "progressRunKicker": "Abschnitt {run} · Tag {day} von {total}",
-  "@progressRunKicker": {
-    "placeholders": {
-      "run": {
-        "type": "int"
-      },
-      "day": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "progressDayTypeKickerGoal": "Durchschnitt seit Zielstart",
-  "progressDayTypeKickerPastGoal": "Durchschnitt Ziel {number}",
-  "@progressDayTypeKickerPastGoal": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
-  "progressDayTypeKickerAll": "Durchschnitt aller Ziele",
   "progressGoalMarker": "Ziel {number}",
   "@progressGoalMarker": {
-    "placeholders": {
-      "number": {
-        "type": "int"
-      }
-    }
-  },
-  "progressGoalMenuRunning": "Ziel {number} · läuft",
-  "@progressGoalMenuRunning": {
     "placeholders": {
       "number": {
         "type": "int"
@@ -2355,110 +2297,6 @@
       }
     }
   },
-  "progressGoalWeightValue": "{weight} kg",
-  "@progressGoalWeightValue": {
-    "placeholders": {
-      "weight": {
-        "type": "String"
-      }
-    }
-  },
-  "progressGoalSpeedLabel": "Geschwindigkeit",
-  "progressGoalSpeedValue": "{speed} kg/Woche",
-  "@progressGoalSpeedValue": {
-    "placeholders": {
-      "speed": {
-        "type": "String"
-      }
-    }
-  },
-  "progressGoalStartLabel": "Start",
-  "progressGoalStartWeightLabel": "Startgewicht",
-  "progressGoalEndWeightLabel": "Endgewicht",
-  "progressGoalEndLabel": "Ende",
-  "progressGoalReachedLabel": "Erreicht",
-  "progressWeekKicker": "{start} – {end}",
-  "@progressWeekKicker": {
-    "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      }
-    }
-  },
-  "progressGoalKcal": "Ziel {kcal}",
-  "@progressGoalKcal": {
-    "placeholders": {
-      "kcal": {
-        "type": "String"
-      }
-    }
-  },
-  "progressKcalUnderGoal": "{kcal} unter Ziel",
-  "@progressKcalUnderGoal": {
-    "placeholders": {
-      "kcal": {
-        "type": "String"
-      }
-    }
-  },
-  "progressKcalOverGoal": "{kcal} über Ziel",
-  "@progressKcalOverGoal": {
-    "placeholders": {
-      "kcal": {
-        "type": "String"
-      }
-    }
-  },
-  "progressWeekBudgetKicker": "Wochenbudget · {start} – {end}",
-  "@progressWeekBudgetKicker": {
-    "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      }
-    }
-  },
-  "progressWeekBudgetValue": "{eaten} / {goal} kcal",
-  "@progressWeekBudgetValue": {
-    "placeholders": {
-      "eaten": {
-        "type": "String"
-      },
-      "goal": {
-        "type": "String"
-      }
-    }
-  },
-  "progressWeekBudgetLeft": "noch {kcal} kcal",
-  "@progressWeekBudgetLeft": {
-    "placeholders": {
-      "kcal": {
-        "type": "String"
-      }
-    }
-  },
-  "progressWeekBudgetOver": "{kcal} kcal drüber",
-  "@progressWeekBudgetOver": {
-    "placeholders": {
-      "kcal": {
-        "type": "String"
-      }
-    }
-  },
-  "progressDayBarLegend": "Balken = Tagesziel in Vierteln",
-  "progressMacroGoal": "Ziel {grams} g",
-  "@progressMacroGoal": {
-    "placeholders": {
-      "grams": {
-        "type": "String"
-      }
-    }
-  },
   "progressGrams": "{grams} g",
   "@progressGrams": {
     "placeholders": {
@@ -2467,7 +2305,6 @@
       }
     }
   },
-  "progressWeightKicker": "Gewicht · Trend",
   "progressWeightPerWeek": "{kg} kg / Woche",
   "@progressWeightPerWeek": {
     "placeholders": {
@@ -2476,80 +2313,8 @@
       }
     }
   },
-  "progressWeightRateSince": "Im Schnitt seit {date}",
-  "@progressWeightRateSince": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "progressWeightRateRange": "Im Schnitt {start} – {end}",
-  "@progressWeightRateRange": {
-    "placeholders": {
-      "start": {
-        "type": "String"
-      },
-      "end": {
-        "type": "String"
-      }
-    }
-  },
-  "progressWeightForecast": "voraussichtlich {date}",
-  "@progressWeightForecast": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "progressWeightGoalReached": "Ziel erreicht",
-  "progressWeightLegendWeighIn": "Messung",
-  "progressWeightLegendTrend": "Trend",
-  "progressWeightEmpty": "Keine Messung in den letzten vier Wochen.",
   "progressToday": "heute",
-  "progressTdeeKicker": "Berechneter Verbrauch ·\u00a0täglich",
-  "progressTdeeChange": "{kcal} seit gestern",
-  "@progressTdeeChange": {
-    "placeholders": {
-      "kcal": {
-        "type": "String"
-      }
-    }
-  },
-  "progressTdeeWeekChange": "{kcal} diese Woche",
-  "@progressTdeeWeekChange": {
-    "placeholders": {
-      "kcal": {
-        "type": "String"
-      }
-    }
-  },
-  "progressTdeeNextCheckIn": "nächster Rückblick {date}",
-  "@progressTdeeNextCheckIn": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
   "progressTdeeCheckInOpen": "Rückblick wartet im Tagebuch",
-  "progressTdeeLegendLine": "Berechneter Verbrauch",
-  "progressTdeeLegendDay": "Tageswert",
-  "progressTdeeLegendCheckIn": "Rückblick",
-  "progressTdeeEmpty": "Die Kurve beginnt mit deinem ersten Ziel.",
-  "progressDayTypeTitle": "Training und normaler Tag",
-  "progressDayTypeDays": "{type} · {count, plural, =1{1 Tag} other{{count} Tage}}",
-  "@progressDayTypeDays": {
-    "placeholders": {
-      "type": {
-        "type": "String"
-      },
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "progressKcal": "{kcal} kcal",
   "@progressKcal": {
     "placeholders": {
@@ -2558,8 +2323,6 @@
       }
     }
   },
-  "progressEaten": "Gegessen",
-  "progressDayTypeEmpty": "Trag ein paar Tage ein, dann siehst du Training und normale Tage im Vergleich.",
   "progressLoadFailed": "Dieser Bereich konnte nicht geladen werden.",
   "diaryBalanceBaseLabel": "Basis",
   "diaryBalancePlannedLabel": "Geplant",
@@ -3617,9 +3380,6 @@
   "progressGoalLose": "Abnehmen auf {weight} kg",
   "progressGoalGain": "Zunehmen auf {weight} kg",
   "progressGoalMaintain": "Gewicht halten",
-  "progressGoalStart": "Start {weight} kg",
-  "progressGoalRemaining": "noch {weight} kg · {pace} kg/Woche",
-  "progressGoalNone": "Noch kein Ziel gesetzt.",
   "profileHeightTitle": "Größe",
   "profileBirthDateTitle": "Geburtstag",
   "profileSexTitle": "Geschlecht",
@@ -4241,7 +4001,6 @@
   "diaryCheckInPhotoMiddle": "Mitte",
   "diaryCheckInPhotoNew": "Neu",
   "diaryCheckInPhotoAdd": "Foto",
-  "progressPhotosKicker": "Fotos · Vorher / Nachher",
   "progressPhotosEmpty": "Noch keine Fotos. Füg eins hinzu oder mach es im nächsten Rückblick.",
   "progressPhotosEmptyPastGoal": "Keine Fotos aus diesem Ziel.",
   "progressPhotoEmptyHint": "Kein Foto",
@@ -4253,7 +4012,7 @@
   "progressPhotosTitle": "Fotos",
   "progressPhotosGoalGroup": "Ziel {number} · seit {date}",
   "progressPhotosBeforeGoals": "Vor dem ersten Ziel",
-  "progressPhotosWeeks": "{weeks, plural, =0{diese Woche} =1{in 1 Woche} other{in {weeks} Wochen}}",
+  "progressPhotosWeeks": "{weeks, plural, =0{in weniger als 1 Woche} =1{in 1 Woche} other{in {weeks} Wochen}}",
   "progressPhotoDeleteTitle": "Foto löschen?",
   "progressPhotoDeleteBody": "Das Foto wird endgültig gelöscht.",
   "progressPhotoDelete": "Löschen",

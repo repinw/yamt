@@ -5874,30 +5874,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 entry} other{{count} entries}}'**
   String diaryMealEntryCount(int count);
 
-  /// No description provided for @progressGoalAverageKcal.
-  ///
-  /// In en, this message translates to:
-  /// **'Ø {kcal} kcal/day'**
-  String progressGoalAverageKcal(String kcal);
-
-  /// No description provided for @progressGoalAboveStart.
-  ///
-  /// In en, this message translates to:
-  /// **'{kg} kg above start'**
-  String progressGoalAboveStart(String kg);
-
-  /// No description provided for @progressGoalBelowStart.
-  ///
-  /// In en, this message translates to:
-  /// **'{kg} kg below start'**
-  String progressGoalBelowStart(String kg);
-
-  /// No description provided for @progressAveragePerDay.
-  ///
-  /// In en, this message translates to:
-  /// **'average per day'**
-  String get progressAveragePerDay;
-
   /// No description provided for @progressScopeThisGoal.
   ///
   /// In en, this message translates to:
@@ -5931,7 +5907,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressTileWeek.
   ///
   /// In en, this message translates to:
-  /// **'This week'**
+  /// **'This 7-day run'**
   String get progressTileWeek;
 
   /// No description provided for @progressTilePhotos.
@@ -6075,7 +6051,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressPhotoChange.
   ///
   /// In en, this message translates to:
-  /// **'{kg} kg, {weeks, plural, =0{this week} =1{1 week} other{{weeks} weeks}}'**
+  /// **'{kg} kg, {weeks, plural, =0{less than 1 week} =1{1 week} other{{weeks} weeks}}'**
   String progressPhotoChange(String kg, int weeks);
 
   /// No description provided for @progressPhotosNone.
@@ -6159,7 +6135,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressLegendEaten.
   ///
   /// In en, this message translates to:
-  /// **'eaten per week'**
+  /// **'eaten per day (weekly average)'**
   String get progressLegendEaten;
 
   /// No description provided for @progressPeriodThreeMonths.
@@ -6332,7 +6308,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressWeekPause.
   ///
   /// In en, this message translates to:
-  /// **'Break'**
+  /// **'Pause'**
   String get progressWeekPause;
 
   /// No description provided for @progressWeekWhyGoal.
@@ -6407,47 +6383,11 @@ abstract class AppLocalizations {
   /// **'Everything'**
   String get progressScopeAll;
 
-  /// No description provided for @progressScopePastGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'Goal'**
-  String get progressScopePastGoal;
-
-  /// No description provided for @progressRunKicker.
-  ///
-  /// In en, this message translates to:
-  /// **'Run {run} · day {day} of {total}'**
-  String progressRunKicker(int run, int day, int total);
-
-  /// No description provided for @progressDayTypeKickerGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'Since goal start · average'**
-  String get progressDayTypeKickerGoal;
-
-  /// Kicker above the day-type stats when a past goal is selected; the average is over that goal.
-  ///
-  /// In en, this message translates to:
-  /// **'Goal {number} · average'**
-  String progressDayTypeKickerPastGoal(int number);
-
-  /// No description provided for @progressDayTypeKickerAll.
-  ///
-  /// In en, this message translates to:
-  /// **'All goals · average'**
-  String get progressDayTypeKickerAll;
-
   /// No description provided for @progressGoalMarker.
   ///
   /// In en, this message translates to:
   /// **'Goal {number}'**
   String progressGoalMarker(int number);
-
-  /// No description provided for @progressGoalMenuRunning.
-  ///
-  /// In en, this message translates to:
-  /// **'Goal {number} · running'**
-  String progressGoalMenuRunning(int number);
 
   /// No description provided for @progressGoalMenuSince.
   ///
@@ -6461,125 +6401,11 @@ abstract class AppLocalizations {
   /// **'{start} – {end}'**
   String progressGoalMenuRange(String start, String end);
 
-  /// No description provided for @progressGoalWeightValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{weight} kg'**
-  String progressGoalWeightValue(String weight);
-
-  /// No description provided for @progressGoalSpeedLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Speed'**
-  String get progressGoalSpeedLabel;
-
-  /// No description provided for @progressGoalSpeedValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{speed} kg/week'**
-  String progressGoalSpeedValue(String speed);
-
-  /// No description provided for @progressGoalStartLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Start'**
-  String get progressGoalStartLabel;
-
-  /// No description provided for @progressGoalStartWeightLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Starting weight'**
-  String get progressGoalStartWeightLabel;
-
-  /// No description provided for @progressGoalEndWeightLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Ending weight'**
-  String get progressGoalEndWeightLabel;
-
-  /// No description provided for @progressGoalEndLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'End'**
-  String get progressGoalEndLabel;
-
-  /// No description provided for @progressGoalReachedLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Reached'**
-  String get progressGoalReachedLabel;
-
-  /// No description provided for @progressWeekKicker.
-  ///
-  /// In en, this message translates to:
-  /// **'{start} – {end}'**
-  String progressWeekKicker(String start, String end);
-
-  /// No description provided for @progressGoalKcal.
-  ///
-  /// In en, this message translates to:
-  /// **'Goal {kcal}'**
-  String progressGoalKcal(String kcal);
-
-  /// No description provided for @progressKcalUnderGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} under goal'**
-  String progressKcalUnderGoal(String kcal);
-
-  /// No description provided for @progressKcalOverGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} over goal'**
-  String progressKcalOverGoal(String kcal);
-
-  /// No description provided for @progressWeekBudgetKicker.
-  ///
-  /// In en, this message translates to:
-  /// **'Week budget · {start} – {end}'**
-  String progressWeekBudgetKicker(String start, String end);
-
-  /// No description provided for @progressWeekBudgetValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{eaten} / {goal} kcal'**
-  String progressWeekBudgetValue(String eaten, String goal);
-
-  /// No description provided for @progressWeekBudgetLeft.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal left'**
-  String progressWeekBudgetLeft(String kcal);
-
-  /// No description provided for @progressWeekBudgetOver.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} kcal over'**
-  String progressWeekBudgetOver(String kcal);
-
-  /// No description provided for @progressDayBarLegend.
-  ///
-  /// In en, this message translates to:
-  /// **'Bar = daily goal in quarters'**
-  String get progressDayBarLegend;
-
-  /// No description provided for @progressMacroGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'Goal {grams} g'**
-  String progressMacroGoal(String grams);
-
   /// No description provided for @progressGrams.
   ///
   /// In en, this message translates to:
   /// **'{grams} g'**
   String progressGrams(String grams);
-
-  /// No description provided for @progressWeightKicker.
-  ///
-  /// In en, this message translates to:
-  /// **'Weight · trend'**
-  String get progressWeightKicker;
 
   /// No description provided for @progressWeightPerWeek.
   ///
@@ -6587,137 +6413,23 @@ abstract class AppLocalizations {
   /// **'{kg} kg / week'**
   String progressWeightPerWeek(String kg);
 
-  /// No description provided for @progressWeightRateSince.
-  ///
-  /// In en, this message translates to:
-  /// **'avg. since {date}'**
-  String progressWeightRateSince(String date);
-
-  /// No description provided for @progressWeightRateRange.
-  ///
-  /// In en, this message translates to:
-  /// **'avg. {start} – {end}'**
-  String progressWeightRateRange(String start, String end);
-
-  /// No description provided for @progressWeightForecast.
-  ///
-  /// In en, this message translates to:
-  /// **'expected {date}'**
-  String progressWeightForecast(String date);
-
-  /// No description provided for @progressWeightGoalReached.
-  ///
-  /// In en, this message translates to:
-  /// **'Goal reached'**
-  String get progressWeightGoalReached;
-
-  /// No description provided for @progressWeightLegendWeighIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Weigh-in'**
-  String get progressWeightLegendWeighIn;
-
-  /// No description provided for @progressWeightLegendTrend.
-  ///
-  /// In en, this message translates to:
-  /// **'Trend'**
-  String get progressWeightLegendTrend;
-
-  /// No description provided for @progressWeightEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No weigh-ins in the last four weeks.'**
-  String get progressWeightEmpty;
-
   /// No description provided for @progressToday.
   ///
   /// In en, this message translates to:
   /// **'today'**
   String get progressToday;
 
-  /// No description provided for @progressTdeeKicker.
-  ///
-  /// In en, this message translates to:
-  /// **'TDEE · daily'**
-  String get progressTdeeKicker;
-
-  /// No description provided for @progressTdeeChange.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} since yesterday'**
-  String progressTdeeChange(String kcal);
-
-  /// No description provided for @progressTdeeWeekChange.
-  ///
-  /// In en, this message translates to:
-  /// **'{kcal} this week'**
-  String progressTdeeWeekChange(String kcal);
-
-  /// No description provided for @progressTdeeNextCheckIn.
-  ///
-  /// In en, this message translates to:
-  /// **'next check-in {date}'**
-  String progressTdeeNextCheckIn(String date);
-
   /// No description provided for @progressTdeeCheckInOpen.
   ///
   /// In en, this message translates to:
-  /// **'Check-in waits in the diary'**
+  /// **'Review waits in the diary'**
   String get progressTdeeCheckInOpen;
-
-  /// No description provided for @progressTdeeLegendLine.
-  ///
-  /// In en, this message translates to:
-  /// **'TDEE'**
-  String get progressTdeeLegendLine;
-
-  /// No description provided for @progressTdeeLegendDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Daily value'**
-  String get progressTdeeLegendDay;
-
-  /// No description provided for @progressTdeeLegendCheckIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Check-in'**
-  String get progressTdeeLegendCheckIn;
-
-  /// No description provided for @progressTdeeEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'The curve starts with your first goal.'**
-  String get progressTdeeEmpty;
-
-  /// No description provided for @progressDayTypeTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Training vs. normal day'**
-  String get progressDayTypeTitle;
-
-  /// No description provided for @progressDayTypeDays.
-  ///
-  /// In en, this message translates to:
-  /// **'{type} · {count, plural, =1{1 day} other{{count} days}}'**
-  String progressDayTypeDays(String type, int count);
 
   /// No description provided for @progressKcal.
   ///
   /// In en, this message translates to:
   /// **'{kcal} kcal'**
   String progressKcal(String kcal);
-
-  /// No description provided for @progressEaten.
-  ///
-  /// In en, this message translates to:
-  /// **'Eaten'**
-  String get progressEaten;
-
-  /// No description provided for @progressDayTypeEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Log a few days to compare training and normal days.'**
-  String get progressDayTypeEmpty;
 
   /// No description provided for @progressLoadFailed.
   ///
@@ -10406,24 +10118,6 @@ abstract class AppLocalizations {
   /// **'Maintain weight'**
   String get progressGoalMaintain;
 
-  /// No description provided for @progressGoalStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Start {weight} kg'**
-  String progressGoalStart(String weight);
-
-  /// No description provided for @progressGoalRemaining.
-  ///
-  /// In en, this message translates to:
-  /// **'{weight} kg to go · {pace} kg/week'**
-  String progressGoalRemaining(String weight, String pace);
-
-  /// No description provided for @progressGoalNone.
-  ///
-  /// In en, this message translates to:
-  /// **'No goal set yet.'**
-  String get progressGoalNone;
-
   /// No description provided for @profileHeightTitle.
   ///
   /// In en, this message translates to:
@@ -12264,12 +11958,6 @@ abstract class AppLocalizations {
   /// **'Photo'**
   String get diaryCheckInPhotoAdd;
 
-  /// No description provided for @progressPhotosKicker.
-  ///
-  /// In en, this message translates to:
-  /// **'Photos · before / after'**
-  String get progressPhotosKicker;
-
   /// No description provided for @progressPhotosEmpty.
   ///
   /// In en, this message translates to:
@@ -12339,7 +12027,7 @@ abstract class AppLocalizations {
   /// No description provided for @progressPhotosWeeks.
   ///
   /// In en, this message translates to:
-  /// **'{weeks, plural, =0{this week} =1{in 1 week} other{in {weeks} weeks}}'**
+  /// **'{weeks, plural, =0{in less than 1 week} =1{in 1 week} other{in {weeks} weeks}}'**
   String progressPhotosWeeks(int weeks);
 
   /// No description provided for @progressPhotoDeleteTitle.

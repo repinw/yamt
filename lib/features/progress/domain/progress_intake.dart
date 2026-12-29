@@ -8,7 +8,6 @@ class ProgressIntake {
   /// Creates the intake.
   const new({
     required this.weekDays,
-    required this.runNumber,
     required this.week,
     required this.isWeekToday,
     required this.todayGoalKcal,
@@ -30,7 +29,6 @@ class ProgressIntake {
     required DateTime comparisonStart,
     required DateTime comparisonEnd,
     required DateTime today,
-    required int? runNumber,
     required bool isGaining,
   }) {
     final weekDays = days
@@ -53,7 +51,6 @@ class ProgressIntake {
         weekDays.where((day) => day.day == today).firstOrNull?.goalKcal ?? 0;
     return ProgressIntake(
       weekDays: weekDays,
-      runNumber: runNumber,
       week: isWeekToday ? ProgressAverage.of(weekDays) : finished,
       isWeekToday: isWeekToday,
       todayGoalKcal: todayGoalKcal,
@@ -72,9 +69,6 @@ class ProgressIntake {
 
   /// The days of the current 7-day run, oldest first.
   final List<ProgressDay> weekDays;
-
-  /// Number of the current run within the goal, or `null` without a goal.
-  final int? runNumber;
 
   /// Averages of the finished days of the current run; of today while no
   /// day of it is finished.
@@ -134,9 +128,6 @@ class ProgressIntake {
   Iterable<ProgressDay> get _pastWeekDays =>
       weekDays.where((day) => !day.isFuture);
 
-  double _sumPast(double Function(ProgressDay day) value) =>
-      _pastWeekDays.fold<double>(0, (sum, day) => sum + value(day));
-
   /// The days of the week budget: a pause day and a past day without an entry
   /// neither add to it nor take from it.
   Iterable<ProgressDay> get _budgetDays => weekDays.where(
@@ -152,15 +143,6 @@ class ProgressIntake {
   double get weekEatenKcal => _budgetDays
       .where((day) => !day.isFuture)
       .fold<double>(0, (sum, day) => sum + day.eatenKcal);
-
-  /// Kilocalories from protein eaten in the run so far.
-  double get weekProteinKcal => _sumPast((day) => day.proteinKcal);
-
-  /// Kilocalories from carbohydrates eaten in the run so far.
-  double get weekCarbsKcal => _sumPast((day) => day.carbsKcal);
-
-  /// Kilocalories from fat eaten in the run so far.
-  double get weekFatKcal => _sumPast((day) => day.fatKcal);
 
   /// Number of run days up to and including today.
   int get weekDayNumber => _pastWeekDays.length;

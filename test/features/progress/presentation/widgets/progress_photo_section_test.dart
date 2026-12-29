@@ -6,6 +6,7 @@ import 'package:yamt/features/health/domain/progress_photo.dart';
 import 'package:yamt/features/progress/domain/progress_period.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_photo_pose_chips.dart';
 import 'package:yamt/features/progress/presentation/widgets/progress_photo_section.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_photo_tile.dart';
 import 'package:yamt/l10n/app_localizations_de.dart';
 
 import '../../../../helpers/app_font_test_utils.dart';
@@ -42,11 +43,18 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the empty goal scope still links to all photos', (tester) async {
+  testWidgets('a goal without photos still links to all photos', (
+    tester,
+  ) async {
     await _pump(
       tester,
       scope: ProgressScope.goal,
-      photos: FakeProgressPhotoRepository(),
+      photos: FakeProgressPhotoRepository(
+        // The current goal starts on 7 September.
+        photos: progressPhotoExamples()
+            .where((photo) => photo.id == 'old')
+            .toList(),
+      ),
     );
 
     expect(find.byKey(ProgressPhotoSection.addKey), findsOneWidget);
@@ -62,7 +70,6 @@ void main() {
     );
 
     expect(find.byKey(ProgressPhotoSection.addKey), findsNothing);
-    expect(find.byKey(ProgressPhotoSection.allKey), findsOneWidget);
     expect(
       find.text(AppLocalizationsDe().progressPhotosEmptyPastGoal),
       findsOneWidget,
@@ -90,7 +97,7 @@ void main() {
       photos: FakeProgressPhotoRepository(photos: progressPhotoExamples()),
     );
 
-    expect(find.textContaining('10. Sept. 2026 ·'), findsOneWidget);
+    expect(find.text('10. Sept.'), findsOneWidget);
     expect(find.textContaining('86,0 kg'), findsNothing);
   });
 
@@ -108,7 +115,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(ProgressPhotoTile.emptyHintKey), findsOneWidget);
-    expect(find.textContaining('20. Sept. 2026'), findsOneWidget);
+    expect(find.text('20. Sept.'), findsOneWidget);
   });
 
   testWidgets('the buttons open all photos and the comparison of the pose', (

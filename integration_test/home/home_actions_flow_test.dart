@@ -21,11 +21,9 @@ import 'package:yamt/features/home/presentation/widgets/home_action_panel.dart';
 import 'package:yamt/features/home/presentation/widgets/home_menu_panel.dart';
 import 'package:yamt/features/home/presentation/widgets/inventory_add_actions.dart';
 import 'package:yamt/features/home/presentation/widgets/progress_actions.dart';
+import 'package:yamt/features/progress/application/progress_trends_provider.dart';
+import 'package:yamt/features/progress/domain/progress_period.dart';
 import 'package:yamt/features/progress/presentation/progress_page.dart';
-import 'package:yamt/features/progress/presentation/widgets/'
-    'progress_day_chart.dart';
-import 'package:yamt/features/progress/presentation/widgets/'
-    'progress_weight_section.dart';
 import 'package:yamt/features/scanner/data/receipt_ai_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_draft_repository.dart';
 import 'package:yamt/features/scanner/data/receipt_gateway_providers.dart';
@@ -126,16 +124,14 @@ Widget _buildHarness({
   );
 }
 
-/// The weigh-in of today in the weight chart of Fortschritt.
-double? _todaysWeighIn(WidgetTester tester) {
-  final chart = tester.widget<ProgressDayChart>(
-    find.descendant(
-      of: find.byKey(ProgressWeightSection.sectionKey),
-      matching: find.byType(ProgressDayChart),
-    ),
-  );
-  return chart.days.last.dot;
-}
+/// The weigh-in of today that the charts of Fortschritt draw.
+double? _todaysWeighIn(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(ProgressPage)))
+        .read(progressTrendsProvider(ProgressScope.goal))
+        .value
+        ?.days
+        .last
+        .weightKg;
 
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
@@ -181,16 +177,6 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.byKey(ProgressWeightSection.sectionKey),
-      300,
-      scrollable: find
-          .descendant(
-            of: find.byType(ProgressPage),
-            matching: find.byType(Scrollable),
-          )
-          .first,
-    );
     expect(_todaysWeighIn(tester), 82.0);
 
     await tester.tap(find.byKey(HomeBottomNavBar.actionKey));

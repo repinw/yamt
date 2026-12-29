@@ -1,11 +1,5 @@
 import 'package:meta/meta.dart';
 
-/// Kilocalories in one gram of protein or carbohydrate.
-const double kcalPerGramProteinOrCarbs = 4;
-
-/// Kilocalories in one gram of fat.
-const double kcalPerGramFat = 9;
-
 /// What was eaten on one day, against the goal of that day.
 @immutable
 class ProgressDay {
@@ -67,13 +61,4 @@ class ProgressDay {
 
   /// Whether the day counts for averages: past or today, logged, no pause.
   bool get counts => !isFuture && hasEntries && !isPauseDay;
-
-  /// Protein in kilocalories.
-  double get proteinKcal => proteinGrams * kcalPerGramProteinOrCarbs;
-
-  /// Carbohydrates in kilocalories.
-  double get carbsKcal => carbsGrams * kcalPerGramProteinOrCarbs;
-
-  /// Fat in kilocalories.
-  double get fatKcal => fatGrams * kcalPerGramFat;
 }

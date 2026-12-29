@@ -14,15 +14,11 @@ import 'package:yamt/features/diary/presentation/widgets/progress_photo_capture_
 import 'package:yamt/features/home/home_page.dart';
 import 'package:yamt/features/home/presentation/widgets/home_action_panel.dart';
 import 'package:yamt/features/home/presentation/widgets/progress_actions.dart';
+import 'package:yamt/features/progress/application/progress_trends_provider.dart';
+import 'package:yamt/features/progress/domain/progress_period.dart';
 import 'package:yamt/features/progress/presentation/progress_page.dart';
-import 'package:yamt/features/progress/presentation/widgets/'
-    'progress_day_chart.dart';
-import 'package:yamt/features/progress/presentation/widgets/'
-    'progress_goal_card.dart';
-import 'package:yamt/features/progress/presentation/widgets/'
-    'progress_section_header.dart';
-import 'package:yamt/features/progress/presentation/widgets/'
-    'progress_weight_section.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_detail/progress_detail_head.dart';
+import 'package:yamt/features/progress/presentation/widgets/progress_tiles/progress_tile_board.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../helpers/fake_progress_photo_repository.dart';
@@ -95,28 +91,23 @@ Future<void> _pumpProgressTab(
   await (weighInsReady == null ? tester.pumpAndSettle() : tester.pump());
 }
 
-/// The weigh-in of today in the weight chart.
-double? _todaysWeighIn(WidgetTester tester) {
-  final chart = tester.widget<ProgressDayChart>(
-    find.descendant(
-      of: find.byKey(ProgressWeightSection.sectionKey),
-      matching: find.byType(ProgressDayChart),
-    ),
-  );
-  return chart.days.last.dot;
-}
+/// The weigh-in of today that the charts of Fortschritt draw.
+double? _todaysWeighIn(WidgetTester tester) =>
+    ProviderScope.containerOf(tester.element(find.byType(ProgressPage)))
+        .read(progressTrendsProvider(ProgressScope.goal))
+        .value
+        ?.days
+        .last
+        .weightKg;
 
-/// The trend weight at the head of the weight section.
-String _trendWeight(WidgetTester tester) {
-  return tester
-      .widget<ProgressSectionHeader>(
-        find.descendant(
-          of: find.byKey(ProgressWeightSection.sectionKey),
-          matching: find.byType(ProgressSectionHeader),
-        ),
-      )
-      .value;
-}
+/// The head of the tile "Weight": the trend weight, and under the pace the
+/// kg to the goal weight.
+ProgressDetailHead _weightHead(WidgetTester tester) => tester.widget(
+  find.descendant(
+    of: find.byKey(ProgressTileBoard.tileKey(AppRoutes.homeProgressWeight)),
+    matching: find.byType(ProgressDetailHead),
+  ),
+);
 
 void main() {
   testWidgets('Fortschritt shows the action button with its word', (
@@ -170,22 +161,11 @@ void main() {
     expect(find.byKey(DiaryWeightDialogKeys.weightDialogField), findsOneWidget);
   });
 
-  testWidgets('a saved weight shows in the chart and the goal right away', (
-    tester,
-  ) async {
+  testWidgets('a saved weight shows on its tile right away', (tester) async {
     await _pumpProgressTab(tester);
-    // The kg to the goal weight, which follow the trend weight.
-    String? remaining() => tester
-        .widget<Text>(
-          find.descendant(
-            of: find.byKey(ProgressGoalCard.cardKey),
-            matching: find.textContaining('to go'),
-          ),
-        )
-        .data;
     expect(_todaysWeighIn(tester), 82.0);
-    final trendBefore = _trendWeight(tester);
-    final remainingBefore = remaining();
+    final before = _weightHead(tester);
+    expect(before.text, isNotNull);
 
     await tester.tap(find.byKey(HomeBottomNavBar.actionKey));
     await tester.pumpAndSettle();
@@ -201,8 +181,8 @@ void main() {
     expect(find.byKey(DiaryWeightDialogKeys.weightDialogField), findsNothing);
     // A new weighing joins the day's 82.0, so the day counts their median.
     expect(_todaysWeighIn(tester), closeTo(81.2, 0.001));
-    expect(_trendWeight(tester), isNot(trendBefore));
-    expect(remaining(), isNot(remainingBefore));
+    expect(_weightHead(tester).value, isNot(before.value));
+    expect(_weightHead(tester).text, isNot(before.text));
     expect(tester.takeException(), isNull);
   });
 

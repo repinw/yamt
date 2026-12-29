@@ -42,10 +42,10 @@ void main() {
         comparisonStart: DateTime(2026, 8, 29),
         comparisonEnd: comparisonEnd ?? _today,
         today: _today,
-        runNumber: 3,
+        isGaining: false,
       );
 
-  test('averages only logged past days of the run', () {
+  test('averages only the finished, logged days of the run', () {
     final result = intake([
       _day(DateTime(2026, 9, 20), eaten: 5000),
       _day(weekStart, eaten: 1800),
@@ -57,8 +57,7 @@ void main() {
     ]);
 
     expect(result.weekDays, hasLength(6));
-    expect(result.runNumber, 3);
-    expect(result.week.dayCount, 3);
+    expect(result.week.dayCount, 2);
     expect(result.week.eatenKcal, 2000);
     expect(result.week.proteinGrams, 150);
   });
@@ -72,8 +71,21 @@ void main() {
     expect(result.weekGoalKcal, 7 * 2200);
     expect(result.weekEatenKcal, 6 * 2000);
     expect(result.weekDayNumber, 6);
-    expect(result.weekProteinKcal, 6 * 150 * kcalPerGramProteinOrCarbs);
-    expect(result.weekFatKcal, 6 * 60 * kcalPerGramFat);
+  });
+
+  test('leaves pause days and past days without an entry out of the week '
+      'budget', () {
+    final result = intake([
+      _day(weekStart),
+      _day(DateTime(2026, 9, 22), eaten: 3000, pause: true),
+      _day(DateTime(2026, 9, 23), eaten: 0),
+      _day(_today, eaten: 0),
+      _day(weekEnd, eaten: 0),
+    ]);
+
+    // The first day, today, and the day to come.
+    expect(result.weekGoalKcal, 3 * 2200);
+    expect(result.weekEatenKcal, 2000);
   });
 
   test('compares training and rest days from period start to yesterday', () {

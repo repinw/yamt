@@ -3680,24 +3680,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String progressGoalAverageKcal(String kcal) {
-    return 'Ø $kcal kcal/day';
-  }
-
-  @override
-  String progressGoalAboveStart(String kg) {
-    return '$kg kg above start';
-  }
-
-  @override
-  String progressGoalBelowStart(String kg) {
-    return '$kg kg below start';
-  }
-
-  @override
-  String get progressAveragePerDay => 'average per day';
-
-  @override
   String get progressScopeThisGoal => 'This goal';
 
   @override
@@ -3715,7 +3697,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressTileTdee => 'Energy use';
 
   @override
-  String get progressTileWeek => 'This week';
+  String get progressTileWeek => 'This 7-day run';
 
   @override
   String get progressTilePhotos => 'Photos';
@@ -3817,7 +3799,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$weeks weeks',
       one: '1 week',
-      zero: 'this week',
+      zero: 'less than 1 week',
     );
     return '$kg kg, $_temp0';
   }
@@ -3867,7 +3849,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressLegendLikely => 'likely';
 
   @override
-  String get progressLegendEaten => 'eaten per week';
+  String get progressLegendEaten => 'eaten per day (weekly average)';
 
   @override
   String get progressPeriodThreeMonths => '3 months';
@@ -3979,7 +3961,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get progressWeekPause => 'Break';
+  String get progressWeekPause => 'Pause';
 
   @override
   String get progressWeekWhyGoal =>
@@ -4047,32 +4029,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressScopeAll => 'Everything';
 
   @override
-  String get progressScopePastGoal => 'Goal';
-
-  @override
-  String progressRunKicker(int run, int day, int total) {
-    return 'Run $run · day $day of $total';
-  }
-
-  @override
-  String get progressDayTypeKickerGoal => 'Since goal start · average';
-
-  @override
-  String progressDayTypeKickerPastGoal(int number) {
-    return 'Goal $number · average';
-  }
-
-  @override
-  String get progressDayTypeKickerAll => 'All goals · average';
-
-  @override
   String progressGoalMarker(int number) {
     return 'Goal $number';
-  }
-
-  @override
-  String progressGoalMenuRunning(int number) {
-    return 'Goal $number · running';
   }
 
   @override
@@ -4086,88 +4044,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String progressGoalWeightValue(String weight) {
-    return '$weight kg';
-  }
-
-  @override
-  String get progressGoalSpeedLabel => 'Speed';
-
-  @override
-  String progressGoalSpeedValue(String speed) {
-    return '$speed kg/week';
-  }
-
-  @override
-  String get progressGoalStartLabel => 'Start';
-
-  @override
-  String get progressGoalStartWeightLabel => 'Starting weight';
-
-  @override
-  String get progressGoalEndWeightLabel => 'Ending weight';
-
-  @override
-  String get progressGoalEndLabel => 'End';
-
-  @override
-  String get progressGoalReachedLabel => 'Reached';
-
-  @override
-  String progressWeekKicker(String start, String end) {
-    return '$start – $end';
-  }
-
-  @override
-  String progressGoalKcal(String kcal) {
-    return 'Goal $kcal';
-  }
-
-  @override
-  String progressKcalUnderGoal(String kcal) {
-    return '$kcal under goal';
-  }
-
-  @override
-  String progressKcalOverGoal(String kcal) {
-    return '$kcal over goal';
-  }
-
-  @override
-  String progressWeekBudgetKicker(String start, String end) {
-    return 'Week budget · $start – $end';
-  }
-
-  @override
-  String progressWeekBudgetValue(String eaten, String goal) {
-    return '$eaten / $goal kcal';
-  }
-
-  @override
-  String progressWeekBudgetLeft(String kcal) {
-    return '$kcal kcal left';
-  }
-
-  @override
-  String progressWeekBudgetOver(String kcal) {
-    return '$kcal kcal over';
-  }
-
-  @override
-  String get progressDayBarLegend => 'Bar = daily goal in quarters';
-
-  @override
-  String progressMacroGoal(String grams) {
-    return 'Goal $grams g';
-  }
-
-  @override
   String progressGrams(String grams) {
     return '$grams g';
   }
-
-  @override
-  String get progressWeightKicker => 'Weight · trend';
 
   @override
   String progressWeightPerWeek(String kg) {
@@ -4175,93 +4054,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String progressWeightRateSince(String date) {
-    return 'avg. since $date';
-  }
-
-  @override
-  String progressWeightRateRange(String start, String end) {
-    return 'avg. $start – $end';
-  }
-
-  @override
-  String progressWeightForecast(String date) {
-    return 'expected $date';
-  }
-
-  @override
-  String get progressWeightGoalReached => 'Goal reached';
-
-  @override
-  String get progressWeightLegendWeighIn => 'Weigh-in';
-
-  @override
-  String get progressWeightLegendTrend => 'Trend';
-
-  @override
-  String get progressWeightEmpty => 'No weigh-ins in the last four weeks.';
-
-  @override
   String get progressToday => 'today';
 
   @override
-  String get progressTdeeKicker => 'TDEE · daily';
-
-  @override
-  String progressTdeeChange(String kcal) {
-    return '$kcal since yesterday';
-  }
-
-  @override
-  String progressTdeeWeekChange(String kcal) {
-    return '$kcal this week';
-  }
-
-  @override
-  String progressTdeeNextCheckIn(String date) {
-    return 'next check-in $date';
-  }
-
-  @override
-  String get progressTdeeCheckInOpen => 'Check-in waits in the diary';
-
-  @override
-  String get progressTdeeLegendLine => 'TDEE';
-
-  @override
-  String get progressTdeeLegendDay => 'Daily value';
-
-  @override
-  String get progressTdeeLegendCheckIn => 'Check-in';
-
-  @override
-  String get progressTdeeEmpty => 'The curve starts with your first goal.';
-
-  @override
-  String get progressDayTypeTitle => 'Training vs. normal day';
-
-  @override
-  String progressDayTypeDays(String type, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count days',
-      one: '1 day',
-    );
-    return '$type · $_temp0';
-  }
+  String get progressTdeeCheckInOpen => 'Review waits in the diary';
 
   @override
   String progressKcal(String kcal) {
     return '$kcal kcal';
   }
-
-  @override
-  String get progressEaten => 'Eaten';
-
-  @override
-  String get progressDayTypeEmpty =>
-      'Log a few days to compare training and normal days.';
 
   @override
   String get progressLoadFailed => 'Could not load this section.';
@@ -6500,19 +6301,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get progressGoalMaintain => 'Maintain weight';
 
   @override
-  String progressGoalStart(String weight) {
-    return 'Start $weight kg';
-  }
-
-  @override
-  String progressGoalRemaining(String weight, String pace) {
-    return '$weight kg to go · $pace kg/week';
-  }
-
-  @override
-  String get progressGoalNone => 'No goal set yet.';
-
-  @override
   String get profileHeightTitle => 'Height';
 
   @override
@@ -7724,9 +7512,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryCheckInPhotoAdd => 'Photo';
 
   @override
-  String get progressPhotosKicker => 'Photos · before / after';
-
-  @override
   String get progressPhotosEmpty =>
       'No photos yet. Add one, or take it at the next check-in.';
 
@@ -7769,7 +7554,7 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: 'in $weeks weeks',
       one: 'in 1 week',
-      zero: 'this week',
+      zero: 'in less than 1 week',
     );
     return '$_temp0';
   }

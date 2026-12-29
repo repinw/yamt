@@ -40,36 +40,19 @@ void main() {
   setUpAll(loadAppFonts);
 
   for (final scope in [ProgressScope.all, ProgressScope.goal]) {
-    testWidgets('K1: add button with photos next to Alle Fotos and '
-        'Vergleichen (${scope.name})', (tester) async {
+    testWidgets('K1: add button with photos next to Vergleichen '
+        '(${scope.name})', (tester) async {
       await pumpPhotoArea(
         tester,
         scope: scope,
         photos: FakeProgressPhotoRepository(photos: progressPhotoExamples()),
       );
 
-      final add = find.byKey(ProgressPhotoSection.addKey);
-      expect(add, findsOneWidget);
-      expect(
-        find.descendant(
-          of: add,
-          matching: find.byWidgetPredicate(
-            (w) =>
-                w is Icon &&
-                (w.icon == Icons.add_a_photo_outlined ||
-                    w.icon == Icons.add_a_photo_rounded ||
-                    w.icon == Icons.add_a_photo),
-          ),
-        ),
-        findsOneWidget,
-      );
-      final all = tester.getCenter(find.byKey(ProgressPhotoSection.allKey));
+      final add = tester.getCenter(find.byKey(ProgressPhotoSection.addKey));
       final compare = tester.getCenter(
         find.byKey(ProgressPhotoSection.compareKey),
       );
-      final addCenter = tester.getCenter(add);
-      expect((addCenter.dy - all.dy).abs(), lessThan(8));
-      expect((addCenter.dy - compare.dy).abs(), lessThan(8));
+      expect((add.dy - compare.dy).abs(), lessThan(8));
     });
   }
 

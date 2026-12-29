@@ -107,7 +107,6 @@ const _testFontOverflowFiles = [
   'diary_budget_view_switch.dart',
   'diary_food_row.dart',
   'diary_meal_group.dart',
-  'progress_week_budget.dart',
 ];
 
 class _FakeActivityEvents implements InventoryActivityEventRepository {

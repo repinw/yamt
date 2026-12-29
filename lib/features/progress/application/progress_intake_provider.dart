@@ -81,7 +81,6 @@ Future<ProgressIntake> progressIntake(Ref ref, ProgressScope scope) async {
     comparisonStart: comparison.start,
     comparisonEnd: comparison.end,
     today: today,
-    runNumber: resolveCalorieGoalRunNumber(settings: settings, day: today),
     isGaining: settings.calculatorProfile?.goalMode == CalorieGoalMode.gain,
   );
 }
