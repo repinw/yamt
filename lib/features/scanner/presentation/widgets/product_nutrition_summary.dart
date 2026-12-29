@@ -3,7 +3,8 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Prominent nutrition overview for comparing 100 g/ml values with a package.
+/// Prominent overview of the macros for comparing 100 g/ml values with a
+/// package; the kcal stand in the bar of the product's picture.
 class ProductNutritionSummary extends StatelessWidget {
   /// Creates a nutrition summary for [product].
   const new({required this.product, super.key, this.packageSize});
@@ -73,15 +74,6 @@ class ProductNutritionSummary extends StatelessWidget {
             children: [
               Expanded(
                 child: _NutritionValue(
-                  label: l10n?.receiptReviewNutritionEnergy ?? 'Energie',
-                  value: product.kcal != null
-                      ? '${product.kcal!.round()} kcal'
-                      : '–',
-                  emphasized: true,
-                ),
-              ),
-              Expanded(
-                child: _NutritionValue(
                   label: l10n?.receiptReviewNutritionFat ?? 'Fett',
                   value: _grams(product.fat),
                 ),
@@ -117,15 +109,10 @@ class ProductNutritionSummary extends StatelessWidget {
 }
 
 class _NutritionValue extends StatelessWidget {
-  const new({
-    required this.label,
-    required this.value,
-    this.emphasized = false,
-  });
+  const new({required this.label, required this.value});
 
   final String label;
   final String value;
-  final bool emphasized;
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +135,7 @@ class _NutritionValue extends StatelessWidget {
           maxLines: 1,
           style: TextStyle(
             color: colors.onPrimaryContainer,
-            fontSize: emphasized ? 16 : 13,
+            fontSize: 13,
             fontWeight: FontWeight.w800,
           ),
         ),

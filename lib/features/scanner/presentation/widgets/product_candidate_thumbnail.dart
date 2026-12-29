@@ -1,66 +1,83 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/provider/item_icons.dart';
-import 'package:yamt/core/widgets/app_cached_network_image.dart';
 import 'package:yamt/core/widgets/app_item_picture.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
+import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
+import 'package:yamt/l10n/app_localizations.dart';
 
-/// Thumbnail of a product candidate: its image, else, also when that fails to
-/// load, the drawn icon already known for it, else its initial. An own choice
-/// for the name goes before [iconName], and that before the icon known for the
+/// Picture of a product candidate with its kcal per 100 g or 100 ml in the
+/// comparison bar: its image, else, also when that fails to load, the drawn
+/// icon already known for it, else its initial. An own choice for the name
+/// goes before the icon it brings, and that before the icon known for the
 /// name. A candidate is never asked about.
 class ProductCandidateThumbnail extends ConsumerWidget {
-  /// Creates a [ProductCandidateThumbnail].
-  const new({
-    required this.name,
-    this.imageUrl,
-    this.iconName,
-    this.size = 36,
-    this.borderRadius = 6,
-    super.key,
-  });
+  /// Creates the picture of [product].
+  const new({required this.product, this.width, super.key});
 
-  /// Name of the product.
-  final String name;
+  /// The one width for the pictures of a list of [products].
+  static double widthFor(
+    BuildContext context,
+    Iterable<ProductCandidate> products,
+  ) {
+    final l10n = AppLocalizations.of(context)!;
+    final bars = [
+      for (final product in products)
+        if (product.kcal != null) _barOf(l10n, product),
+    ];
+    return AppKcalPicture.widthFor(
+      context,
+      bars.map((bar) => bar.kcal).nonNulls,
+      barHeight: AppFoodLabel.rowKcalBar,
+    );
+  }
 
-  /// Image URL of the product.
-  final String? imageUrl;
+  /// The product.
+  final ProductCandidate product;
 
-  /// Name of the drawn icon that the product brings, as a plain food does.
-  final String? iconName;
+  /// The width of the list ([widthFor]); without one that of [product].
+  final double? width;
 
-  /// Width and height of the thumbnail square.
-  final double size;
-
-  /// Corner radius of the thumbnail.
-  final double borderRadius;
+  static AppKcalComparison _barOf(
+    AppLocalizations l10n,
+    ProductCandidate product,
+  ) => (
+    kcal: switch (product.kcal) {
+      final kcal? => appKcalText(
+        l10n,
+        kcal,
+        estimated: product.source == CandidateSource.aiEstimate,
+      ),
+      null => null,
+    },
+    reference: product.per100Ml ? l10n.commonPer100ml : l10n.commonPer100g,
+  );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final ProductCandidate(:name, :iconName, :imageUrl) = product;
     final own = switch (iconName) {
       final iconName? => ItemIcon.given(iconName),
       null => null,
     };
-    final drawn = SizedBox.square(
-      dimension: size,
-      child: AppItemPicture(
+    final (:kcal, :reference) = _barOf(AppLocalizations.of(context)!, product);
+    return AppKcalPicture(
+      picture: AppItemPicture(
         name: name,
+        imageUrl: imageUrl,
         icon: ref.watch(
           itemIconsProvider.select((known) => known.shownIcon(name, own)),
         ),
+        fillsFrame: true,
       ),
-    );
-    final imageUrl = this.imageUrl;
-    if (imageUrl == null || imageUrl.isEmpty) return drawn;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: AppCachedNetworkImage(
-        imageUrl: imageUrl,
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => drawn,
-      ),
+      kcal: kcal,
+      reference: reference,
+      width: width ?? widthFor(context, [product]),
+      pictureHeight: AppFoodLabel.rowPicture,
+      barHeight: AppFoodLabel.rowKcalBar,
+      radius: AppFoodLabel.rowPictureRadius,
     );
   }
 }

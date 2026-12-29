@@ -9,6 +9,7 @@ import 'package:yamt/features/scanner/data/receipt_gateway_providers.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
 import 'package:yamt/features/scanner/domain/models/scanned_receipt.dart';
 import 'package:yamt/features/scanner/presentation/controllers/receipt_review_controller.dart';
+import 'package:yamt/features/scanner/presentation/widgets/product_candidate_thumbnail.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_add_item_dialog.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_barcode_scanner.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_item_edit_sheet.dart';
@@ -60,6 +61,12 @@ class _ReceiptReviewPageState extends ConsumerState<ReceiptReviewPage> {
 
     final receipt = state.receipt;
     final l10n = AppLocalizations.of(context);
+    final pictureWidth = ProductCandidateThumbnail.widthFor(context, [
+      for (final item in receipt.items) ...[
+        ?item.matchedProduct,
+        ?item.suggestion,
+      ],
+    ]);
 
     return Scaffold(
       appBar: AppBar(
@@ -84,6 +91,7 @@ class _ReceiptReviewPageState extends ConsumerState<ReceiptReviewPage> {
                     key: Key('receipt_review_item_${item.id}'),
                     item: item,
                     currencyCode: receipt.currency,
+                    pictureWidth: pictureWidth,
                     onTap: () => _openItemDetails(item),
                     onConfirmSuggestion: suggestion == null
                         ? null

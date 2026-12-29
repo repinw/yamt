@@ -1,15 +1,20 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/widgets/app_cached_network_image.dart';
+import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/features/scanner/domain/models/product_candidate.dart';
 import 'package:yamt/features/scanner/domain/models/receipt_line_item.dart';
+import 'package:yamt/features/scanner/presentation/widgets/product_candidate_thumbnail.dart';
 
-/// Leading avatar for a receipt line item displaying product thumbnail
-/// and status dot.
+/// Leading avatar for a receipt line item: the picture of its product with the
+/// kcal in a comparison bar and the status in the corner, or only the status.
 class ReceiptItemLeadingAvatar extends StatelessWidget {
   /// Creates a [ReceiptItemLeadingAvatar].
-  const new({required this.status, this.imageUrl, super.key});
+  const new({required this.status, this.product, this.width, super.key});
 
-  /// The product image URL if available.
-  final String? imageUrl;
+  /// The product of the line, if it has one.
+  final ProductCandidate? product;
+
+  /// The width of the pictures of the receipt.
+  final double? width;
 
   /// The traffic-light status of the receipt line item.
   final ReceiptItemStatus status;
@@ -18,24 +23,16 @@ class ReceiptItemLeadingAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    if (imageUrl != null && imageUrl!.isNotEmpty) {
+    if (product case final product?) {
       return Stack(
         clipBehavior: Clip.none,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(6),
-            child: AppCachedNetworkImage(
-              imageUrl: imageUrl!,
-              width: 38,
-              height: 38,
-              fit: BoxFit.cover,
-            ),
-          ),
+          ProductCandidateThumbnail(product: product, width: width),
+          // On the picture, never on the bar below it.
           Positioned(
-            right: -2,
-            bottom: -2,
-            child: Container(
-              padding: const EdgeInsets.all(1),
+            right: -AppSpacing.xxs,
+            top: -AppSpacing.xxs,
+            child: DecoratedBox(
               decoration: BoxDecoration(
                 color: colors.surface,
                 shape: BoxShape.circle,

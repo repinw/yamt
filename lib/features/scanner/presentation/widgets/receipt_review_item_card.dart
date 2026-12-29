@@ -8,6 +8,7 @@ import 'package:yamt/features/scanner/presentation/widgets/product_nutrition_sum
 import 'package:yamt/features/scanner/presentation/widgets/receipt_item_leading_avatar.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_item_missing_values_line.dart';
 import 'package:yamt/features/scanner/presentation/widgets/receipt_item_suggestion_tile.dart';
+import 'package:yamt/features/scanner/presentation/widgets/receipt_suggestions_unavailable_line.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Card representing a single line item with traffic-light status.
@@ -18,6 +19,7 @@ class ReceiptReviewItemCard extends StatelessWidget {
     required this.currencyCode,
     required this.onTap,
     super.key,
+    this.pictureWidth,
     this.onConfirmSuggestion,
     this.onToggleIgnore,
   });
@@ -30,6 +32,10 @@ class ReceiptReviewItemCard extends StatelessWidget {
 
   /// Callback when the card is tapped to open item details.
   final VoidCallback onTap;
+
+  /// The one width of the product pictures of the receipt; without one each
+  /// picture has its own.
+  final double? pictureWidth;
 
   /// Callback to confirm the suggested candidate.
   final VoidCallback? onConfirmSuggestion;
@@ -88,6 +94,7 @@ class ReceiptReviewItemCard extends StatelessWidget {
                 ReceiptItemSuggestionTile(
                   key: Key('receipt_suggestion_${item.id}'),
                   suggestion: suggestion,
+                  pictureWidth: pictureWidth,
                   onAccept: onConfirmSuggestion,
                 ),
               if (item.matchedProduct?.hasNutrition == true) ...[
@@ -101,7 +108,7 @@ class ReceiptReviewItemCard extends StatelessWidget {
               ReceiptItemMissingValuesLine(item: item),
               if (item.suggestionsUnavailable &&
                   item.status == ReceiptItemStatus.unmatched)
-                _SuggestionsUnavailableLine(itemId: item.id),
+                ReceiptSuggestionsUnavailableLine(itemId: item.id),
             ],
           ),
         ),
@@ -123,14 +130,16 @@ class ReceiptReviewItemCard extends StatelessWidget {
   Widget _buildLeadingQuantity(ColorScheme colors) {
     final quantity = item.quantity.toString().replaceAll(RegExp(r'\.0$'), '');
     return SizedBox(
-      width: 38,
+      width: item.matchedProduct == null ? 38 : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
           Align(
+            widthFactor: 1,
             child: ReceiptItemLeadingAvatar(
               status: item.status,
-              imageUrl: item.matchedProduct?.imageUrl,
+              product: item.matchedProduct,
+              width: pictureWidth,
             ),
           ),
           const SizedBox(height: 2),
@@ -271,29 +280,6 @@ class ReceiptReviewItemCard extends StatelessWidget {
           ],
         ),
       ],
-    );
-  }
-}
-
-class _SuggestionsUnavailableLine extends StatelessWidget {
-  const new({required this.itemId});
-  final String itemId;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.xs),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          AppLocalizations.of(context)!.receiptReviewSuggestionsUnavailable,
-          key: Key('receipt_suggestions_unavailable_$itemId'),
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onSurfaceVariant,
-          ),
-        ),
-      ),
     );
   }
 }

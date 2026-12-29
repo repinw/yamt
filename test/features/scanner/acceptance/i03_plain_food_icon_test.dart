@@ -209,11 +209,16 @@ void main() {
 
     await world.pick(tester);
 
+    final line = find.byType(ReceiptReviewItemCard);
     expect(
-      anyIconIn(find.byType(ReceiptReviewItemCard)),
-      findsNothing,
-      reason: 'no drawn icon on the line',
+      find.descendant(
+        of: line,
+        matching: find.byIcon(Icons.check_circle_rounded),
+      ),
+      findsOneWidget,
+      reason: 'the status sign, on the picture of the product (B16)',
     );
+    expect(iconIn(line, 'apfel'), findsOneWidget);
   });
 
   for (final saved in [
