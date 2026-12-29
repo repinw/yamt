@@ -180,3 +180,59 @@ Given: no weight on day 1, and I eat 1500 every day.
 | start weight 80.0 on the day before the start day, none after    | stays 2600 (one weigh-in day, T3)                  |
 | start weight 80.0 on the day before the start day, one on day 7  | stays 2600 through day 6; day 7 differs from day 6 |
 | a weight two days before the start day, one on day 7, no other   | the earlier weight does not count: stays 2600 on every day |
+
+## Mindestalter
+
+yamt is for adults: our privacy text says so, and the terms of the AI service
+allow no app for people under 18. Before, the limit was 16.
+
+Source of A1 to A3: user 2026-12-29 ("ja nimm das so", to the question "Ab
+16 oder ab 18? … Vorschlag: 18").
+
+"18 years old" counts the birthday itself: on 2026-12-29 the latest birthday
+is 2008-12-29. On 29 February it is 28 February of that year.
+
+### A1 – The birthday wheels of the start end at 18 years
+Given: today is 2026-12-29, and I am on the start page with my birthday.
+| I turn the wheels to | The birthday becomes |
+| -------------------- | -------------------- |
+| 2008-12-29           | 2008-12-29           |
+| 2008-12-30           | 2008-12-29           |
+And: the year wheel ends at 2008.
+
+### A2 – The birthday in my profile ends at 18 years
+Given: today is 2026-12-29, and I change my birthday in the profile.
+Then: the calendar offers no day after 2008-12-29.
+
+### A3 – A typed age has to be 18 to 100
+Source of the wording: proposal 2026-12-29, user may object (before:
+„Bitte gib ein gültiges Alter ein.“, which does not say what is wrong with
+17).
+Given: I type my age in the calorie calculator.
+| Age | Then                                                                                                                              |
+| --- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 17  | at once „Bitte gib ein Alter von 18 bis 100 Jahren ein.“ / "Please enter an age from 18 to 100."; „Weiter“ cannot be tapped         |
+| 18  | no message; „Weiter“ goes on                                                                                                      |
+| 100 | no message; „Weiter“ goes on                                                                                                      |
+| 101 | the same as for 17                                                                                                                |
+
+### A4 – An age of 16 or 17 that is already saved keeps working
+Source: the user was told on 2026-12-29 that such an account keeps its age;
+proposal 2026-12-29, user may object (the saved age never blocks a goal).
+Given: my account holds the age 17 from before this change.
+When: I calculate a new calorie goal, where the app lists my body data
+instead of asking for my age.
+Then: the result shows and I can save it; my age and my birthday stay.
+Must not: a result page without a result and with a „Speichern“ that cannot
+be tapped.
+
+### A5 – An account under 18 loses no value
+Source: order 2026-12-29 (an account under 18 must not get stuck or lose
+values).
+Given: today is 2026-09-24, and my account holds the birthday 2009-05-05, so
+I am 17.
+| I do                                               | Then                                                        |
+| -------------------------------------------------- | ----------------------------------------------------------- |
+| change my height in the profile and save           | the new height is saved; my age and my birthday stay        |
+| open the calendar of my birthday and cancel        | it opened on 2008-09-24, the latest day; nothing changed    |
+| see the birthday wheels of the start, turn nothing | they show without an error, and my birthday stays 2009-05-05 |
