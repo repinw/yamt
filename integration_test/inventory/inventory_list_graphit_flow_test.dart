@@ -274,19 +274,21 @@ void main() {
       findsOneWidget,
     );
     await tester.tap(find.byKey(PreparedMealEditPage.saveKey));
-    // The editor closes with its route animation, which can take longer than
-    // one settle on a slow runner.
-    await _pumpUntilAbsent(tester, find.byKey(PreparedMealEditPage.saveKey));
-    await _settle(tester);
-    // The save message shows on the meal page, not on the hidden list.
-    expect(find.byType(EatMealDetailSections), findsOneWidget);
-    expect(
+    // The save message hides itself after four seconds, and on a slow runner
+    // the editor can take longer to close, so the message is awaited first.
+    // A failed save shows a message too, so its words count.
+    await _pumpUntilFound(
+      tester,
       find.descendant(
         of: find.byType(AppSnackBarView),
-        matching: find.byType(Text),
+        matching: find.text(
+          lookupAppLocalizations(const Locale('de')).preparedMealUpdatedMessage,
+        ),
       ),
-      findsWidgets,
     );
+    await _pumpUntilAbsent(tester, find.byKey(PreparedMealEditPage.saveKey));
+    await _settle(tester);
+    expect(find.byType(EatMealDetailSections), findsOneWidget);
 
     expect(tester.takeException(), isNull);
   });
