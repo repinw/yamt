@@ -13,6 +13,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_group_scope.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_meal_group/diary_meals_skeleton.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_picture_width.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_empty_state.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -76,45 +77,51 @@ class DiaryMealsSection extends ConsumerWidget {
     }
 
     if (bars) {
-      return DiaryMealCard(
-        children: [
-          for (final (index, type) in MealType.sectionOrder.indexed) ...[
-            DiaryMealGroupScope(
-              key: ValueKey<MealType>(type),
-              day: normalizedDay,
-              section: data.sectionOf(type),
-              opensPage: true,
-              // A block keeps its air towards a divider; an empty meal
-              // time is a line of 48 dp between its dividers.
-              builder: (context, group) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (!group.section.isEmpty && index > 0)
-                    const SizedBox(height: AppSpacing.xs),
-                  DiaryMealBars(group: group),
-                  if (!group.section.isEmpty &&
-                      index < MealType.sectionOrder.length - 1)
-                    const SizedBox(height: AppSpacing.xs),
-                ],
+      return DiaryPictureWidth(
+        sections: data.mealSections,
+        child: DiaryMealCard(
+          children: [
+            for (final (index, type) in MealType.sectionOrder.indexed) ...[
+              DiaryMealGroupScope(
+                key: ValueKey<MealType>(type),
+                day: normalizedDay,
+                section: data.sectionOf(type),
+                opensPage: true,
+                // A block keeps its air towards a divider; an empty meal
+                // time is a line of 48 dp between its dividers.
+                builder: (context, group) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!group.section.isEmpty && index > 0)
+                      const SizedBox(height: AppSpacing.xs),
+                    DiaryMealBars(group: group),
+                    if (!group.section.isEmpty &&
+                        index < MealType.sectionOrder.length - 1)
+                      const SizedBox(height: AppSpacing.xs),
+                  ],
+                ),
               ),
-            ),
-            if (index < MealType.sectionOrder.length - 1)
-              DiaryMealCard.divider(type),
+              if (index < MealType.sectionOrder.length - 1)
+                DiaryMealCard.divider(type),
+            ],
           ],
-        ],
+        ),
       );
     }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: AppSpacing.xxl,
-      children: [
-        for (final section in loggedSections)
-          DiaryMealGroupScope(
-            day: normalizedDay,
-            section: section,
-            builder: (context, group) => group,
-          ),
-      ],
+    return DiaryPictureWidth(
+      sections: loggedSections,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xxl,
+        children: [
+          for (final section in loggedSections)
+            DiaryMealGroupScope(
+              day: normalizedDay,
+              section: section,
+              builder: (context, group) => group,
+            ),
+        ],
+      ),
     );
   }
 }

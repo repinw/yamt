@@ -84,7 +84,10 @@ void main() {
     expect(find.text('100 g'), findsOneWidget);
     expect(find.byIcon(Icons.expand_more_rounded), findsNothing);
     expect(find.byKey(DiaryMealsSectionKeys.entryTile('Rice')), findsOneWidget);
-    expect(tester.getSize(find.byType(InkWell)).height, 48);
+    expect(
+      tester.getSize(find.byType(InkWell)).height,
+      greaterThanOrEqualTo(48),
+    );
 
     await tester.tap(find.text('Rice'));
     expect(tapped.single.id, 'Rice');
@@ -136,7 +139,7 @@ void main() {
     );
     final rows = find.byType(InkWell);
     expect(rows, findsNWidgets(3));
-    expect(tester.getSize(rows.at(1)).height, 48);
+    expect(tester.getSize(rows.at(1)).height, greaterThanOrEqualTo(48));
     expect(
       tester.getTopLeft(rows.at(1)).dx - tester.getTopLeft(rows.at(0)).dx,
       greaterThan(0),

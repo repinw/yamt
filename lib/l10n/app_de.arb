@@ -5121,17 +5121,6 @@
     }
   },
   "kochmodusLineNotAssigned": "noch nicht zugewiesen",
-  "kochmodusJoined": "{first} · {second}",
-  "@kochmodusJoined": {
-    "placeholders": {
-      "first": {
-        "type": "String"
-      },
-      "second": {
-        "type": "String"
-      }
-    }
-  },
   "kochmodusReview": "Ansehen",
   "kochmodusEstimatedIngredients": "{count, plural, =1{Bei einer Zutat haben wir das Gewicht geschätzt} other{Bei {count} Zutaten haben wir das Gewicht geschätzt}}",
   "@kochmodusEstimatedIngredients": {
@@ -5381,7 +5370,6 @@
       }
     }
   },
-  "diaryEntryKcalEstimated": "≈ {kcal} kcal",
   "diaryEntryNutritionEstimated": "≈ Nährwerte geschätzt",
   "cookbookNewRecipeTitle": "Neues Rezept",
   "cookbookNewRecipeScan": "Scannen",

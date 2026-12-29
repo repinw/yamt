@@ -11,11 +11,9 @@ import 'package:yamt/core/widgets/app_item_picture.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 
-const _thumbSize = 44.0;
-
 /// Entry image, else the food's drawn icon, else its initial.
 class MealThumb extends ConsumerWidget {
-  /// Creates a meal thumbnail for [entry].
+  /// Creates a meal picture for [entry]; it fills the frame it gets.
   ///
   /// With [heroEnabled] the image flies into the entry details page on
   /// open. Only rows that open one entry enable it: a merged row stands for
@@ -66,24 +64,31 @@ class MealThumb extends ConsumerWidget {
         ? null
         : ref.watch(localImageBytesProvider(imageRef)).asData?.value;
     final imageUrl = this.imageUrl;
-    final fallback = AppItemPicture(name: name, icon: icon?.name);
-    final thumb = ClipRRect(
-      borderRadius: BorderRadius.circular(
-        compact ? AppRadius.sm : AppRadius.md,
-      ),
-      child: SizedBox.square(
-        dimension: compact ? AppMealView.thumbSize : _thumbSize,
-        child: storedImageBytes != null
-            ? Image.memory(storedImageBytes, fit: BoxFit.cover)
-            : imageUrl == null
-            ? fallback
-            : AppCachedNetworkImage(
-                imageUrl: imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => fallback,
-              ),
-      ),
+    final fallback = AppItemPicture(
+      name: name,
+      icon: icon?.name,
+      fillsFrame: !compact,
     );
+    final picture = SizedBox.expand(
+      child: storedImageBytes != null
+          ? Image.memory(storedImageBytes, fit: BoxFit.cover)
+          : imageUrl == null
+          ? fallback
+          : AppCachedNetworkImage(
+              imageUrl: imageUrl,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => fallback,
+            ),
+    );
+    final thumb = compact
+        ? ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+            child: SizedBox.square(
+              dimension: AppMealView.thumbSize,
+              child: picture,
+            ),
+          )
+        : picture;
     final hasImage = storedImageBytes != null || imageUrl != null;
 
     final heroEntryId = this.heroEntryId;

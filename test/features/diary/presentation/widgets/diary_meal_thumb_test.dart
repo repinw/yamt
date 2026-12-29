@@ -1,10 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_thumb.dart';
+
+const _frameKey = Key('frame');
 
 void main() {
   const entry = DiaryMealEntry(
@@ -21,34 +22,28 @@ void main() {
     return ProviderScope(
       child: MaterialApp(
         home: Scaffold(
-          body: Center(child: MealThumb(entry: entry)),
+          body: Center(
+            child: SizedBox(
+              key: _frameKey,
+              width: 60,
+              height: 36,
+              child: MealThumb(entry: entry),
+            ),
+          ),
         ),
       ),
     );
   }
 
-  testWidgets('MealThumb renders regular dimensions and initial fallback', (
+  testWidgets('MealThumb fills its frame and falls back to the initial', (
     tester,
   ) async {
     await tester.pumpWidget(buildTestWidget());
 
-    final sizedBox = tester.widget<SizedBox>(
-      find.descendant(
-        of: find.byType(MealThumb),
-        matching: find.byType(SizedBox),
-      ),
+    expect(
+      tester.getSize(find.byType(MealThumb)),
+      tester.getSize(find.byKey(_frameKey)),
     );
-    expect(sizedBox.width, 44);
-    expect(sizedBox.height, 44);
-
-    final clipRRect = tester.widget<ClipRRect>(
-      find.descendant(
-        of: find.byType(MealThumb),
-        matching: find.byType(ClipRRect),
-      ),
-    );
-    expect(clipRRect.borderRadius, BorderRadius.circular(AppRadius.md));
-
     expect(find.text('H'), findsOneWidget);
   });
 

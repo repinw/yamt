@@ -266,11 +266,11 @@
   },
   "commonPer100g": "per 100 g",
   "@commonPer100g": {
-    "description": "Basis label for the values of a food, shown at the right of the heading or a row."
+    "description": "What the kcal in the bar at a food picture hold for: 100 g. Read by the screen reader, also shown as a basis label."
   },
   "commonPer100ml": "per 100 ml",
   "@commonPer100ml": {
-    "description": "Basis label for the values of a drink, shown on its row."
+    "description": "What the kcal in the bar at a food picture hold for: 100 ml. Read by the screen reader, also shown as a basis label."
   },
   "productSearchBrandHeading": "Specific brand",
   "@productSearchBrandHeading": {
@@ -322,7 +322,7 @@
   },
   "productSearchForAmount": "for {amount}",
   "@productSearchForAmount": {
-    "description": "Line above a group of search rows whose values are for a typed amount, e.g. \"for 200 g\"; {amount} is already formatted.",
+    "description": "What the kcal of a search row hold for when an amount was typed, read by the screen reader, e.g. \"for 200 g\"; {amount} is already formatted.",
     "placeholders": {
       "amount": {
         "type": "String"
@@ -8689,18 +8689,6 @@
   "@kochmodusLineNotAssigned": {
     "description": "Sub line of an ingredient on the Portion step that is not assigned from the stock yet."
   },
-  "kochmodusJoined": "{first} · {second}",
-  "@kochmodusJoined": {
-    "description": "Joins two parts with a middle dot: food and weight of a Portion line; portions and estimate summary on the Fertig view.",
-    "placeholders": {
-      "first": {
-        "type": "String"
-      },
-      "second": {
-        "type": "String"
-      }
-    }
-  },
   "kochmodusReview": "View",
   "@kochmodusReview": {
     "description": "Button next to the estimated-lines hint at the foot of the Portion step; opens the list of estimated lines."
@@ -9076,15 +9064,6 @@
     "description": "End screen sentence for one meal that went into the stock. name is the recipe or meal name.",
     "placeholders": {
       "name": {
-        "type": "String"
-      }
-    }
-  },
-  "diaryEntryKcalEstimated": "≈ {kcal} kcal",
-  "@diaryEntryKcalEstimated": {
-    "description": "Calorie value of a diary entry whose nutrition the AI estimated; kcal is already formatted.",
-    "placeholders": {
-      "kcal": {
         "type": "String"
       }
     }

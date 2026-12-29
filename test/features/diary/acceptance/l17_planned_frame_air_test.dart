@@ -58,7 +58,8 @@ void main() {
       'left, clearly more than 1 px', (tester) async {
     await _pump(tester, entries: [_putenbrust()]);
     final frame = tester.getRect(find.byKey(planFrame('pl')));
-    final image = tester.getRect(find.byKey(rowImage('pl')));
+    // The picture with its kcal bar (K153).
+    final image = pieceRect(tester, plannedRow('pl'));
     final top = image.top - frame.top;
     final bottom = frame.bottom - image.bottom;
     final left = image.left - frame.left;

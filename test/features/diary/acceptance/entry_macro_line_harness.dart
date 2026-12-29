@@ -1,26 +1,15 @@
-// Shared setup of the acceptance tests for the entry macro line in columns and
-// the count badge (#1015, step 1; criteria L1 ff. in
-// lib/features/diary/CRITERIA.md). The expectations live in the test files;
-// this file only drives the diary's meal groups and reads what they draw, so
-// that the tests do not depend on how the builder builds the line (one text,
-// several texts, a table): everything is read from the painted text, its
-// position and its colour.
-//
-// The one seam the tests need from the builder: every thin vertical line
-// inside a macro line (L4) carries [EntryMacroLineKeys.firstSeparator] (between
-// E and K) or [EntryMacroLineKeys.secondSeparator] (between K and F). The key
-// sits on the line itself, a box whose width is the line's width. Two keys,
-// because two siblings in one Row may not share a key.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/app_theme.dart';
+import 'package:yamt/core/widgets/app_kcal_picture.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_bundle_component.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_group.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_picture_width.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -88,18 +77,21 @@ Future<void> pumpMeals(
       theme: theme ?? AppTheme.light(),
       home: Scaffold(
         body: SingleChildScrollView(
-          child: Column(
-            children: [
-              for (final section in sections)
-                DiaryMealGroup(
-                  section: section,
-                  targetKcal: 900,
-                  onTapEntry: (_) {},
-                  onTapPlan: (_) {},
-                  onAcceptPlan: withAcceptButton ? (_) {} : null,
-                  planPortionTexts: planPortionTexts,
-                ),
-            ],
+          child: DiaryPictureWidth(
+            sections: sections,
+            child: Column(
+              children: [
+                for (final section in sections)
+                  DiaryMealGroup(
+                    section: section,
+                    targetKcal: 900,
+                    onTapEntry: (_) {},
+                    onTapPlan: (_) {},
+                    onAcceptPlan: withAcceptButton ? (_) {} : null,
+                    planPortionTexts: planPortionTexts,
+                  ),
+              ],
+            ),
           ),
         ),
       ),
@@ -338,6 +330,17 @@ List<Rect> iconsIn(WidgetTester tester, Finder scope) {
       tester.getRect(finder.at(i)),
   ];
 }
+
+/// The picture of the row [scope] with its kcal bar (K152).
+Rect pieceRect(WidgetTester tester, Finder scope) => tester.getRect(
+  find.descendant(of: scope, matching: find.byType(AppKcalPicture)),
+);
+
+/// The right edge of the rightmost text of the row [scope]: its amount.
+double textRight(WidgetTester tester, Finder scope) => tokensIn(
+  tester,
+  scope,
+).map((token) => token.rect.right).reduce((a, b) => a > b ? a : b);
 
 /// The right edge of the word "kcal" in the row [scope].
 double kcalRight(WidgetTester tester, Finder scope) {

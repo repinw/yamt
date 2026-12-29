@@ -1,8 +1,3 @@
-// Edge cases of the entry macro line in columns and the count badge (#1015,
-// lib/features/diary/CRITERIA.md L1 ff.) that the acceptance tests leave out:
-// half-up rounding, numbers of four digits, a large text scale, the frame of a
-// plan and what a screen reader hears from the badge. The acceptance harness
-// reads what the rows paint.
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +7,7 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_group.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_picture_width.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -43,7 +39,12 @@ Future<void> _pump(
         body: SingleChildScrollView(
           // The page's side padding, where the frame of a plan reaches into.
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Column(children: groups),
+          child: DiaryPictureWidth(
+            sections: groups.whereType<DiaryMealGroup>().map(
+              (group) => group.section,
+            ),
+            child: Column(children: groups),
+          ),
         ),
       ),
     ),

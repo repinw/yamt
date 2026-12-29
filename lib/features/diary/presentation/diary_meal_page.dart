@@ -13,6 +13,7 @@ import 'package:yamt/features/diary/presentation/diary_calendar_controller.dart'
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_eat_all_button.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_group.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_group_scope.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_picture_width.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_kcal_line.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_frame.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_keys.dart';
@@ -85,11 +86,14 @@ class _DiaryMealPageState extends ConsumerState<DiaryMealPage> {
         meal: meal,
         day: isToday ? null : day,
         onCopy: section.isEmpty ? null : group.onCopy,
-        body: _MealBody(
-          group: group,
-          nutrition: data.mealNutrition(meal, withPlans: withPlanned),
-          withPlanned: withPlanned,
-          onSwitch: (value) => setState(() => _withPlanned = value),
+        body: DiaryPictureWidth(
+          sections: [section],
+          child: _MealBody(
+            group: group,
+            nutrition: data.mealNutrition(meal, withPlans: withPlanned),
+            withPlanned: withPlanned,
+            onSwitch: (value) => setState(() => _withPlanned = value),
+          ),
         ),
       ),
     );

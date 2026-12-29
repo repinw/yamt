@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
@@ -6,6 +7,7 @@ import 'package:yamt/core/widgets/app_dashed_frame_painter.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_entry_tile.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
+import 'package:yamt/features/recipes/application/recipe_last_cook_providers.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// One plan: a faded food row in a dashed frame in the plan color, so it
@@ -13,7 +15,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// frame reaches past the row on both sides and keeps one small step of air
 /// to the image and the check button, so the row's content and its macro
 /// columns stand where those of an eaten row stand.
-class DiaryPlannedEntryTile extends StatelessWidget {
+class DiaryPlannedEntryTile extends ConsumerWidget {
   /// Creates the row for [plan].
   const new({
     required this.plan,
@@ -44,8 +46,17 @@ class DiaryPlannedEntryTile extends StatelessWidget {
   /// view "Balken" shows its plans without it.
   final bool framed;
 
+  // Whether the values come from a last cooking, not from the estimate of a
+  // recipe never cooked.
+  bool _wasCooked(WidgetRef ref) => switch (plan.recipe) {
+    (:final recipeId, :final versionId) => ref.watch(
+      hasCookedRecipeValuesProvider(recipeId, versionId),
+    ),
+    null => false,
+  };
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context)!;
     final combinedFoods = plan.combinedFoods;
     return Stack(
@@ -82,6 +93,7 @@ class DiaryPlannedEntryTile extends StatelessWidget {
                         // too few portions left matters more than the meal
                         // prep mark.
                         tag: switch (plan.recipeRow) {
+                          DiaryRecipeRow.estimated when _wasCooked(ref) => null,
                           DiaryRecipeRow.estimated => _PlanTag(
                             l10n.diaryPlanRowEstimatedNotCooked,
                           ),

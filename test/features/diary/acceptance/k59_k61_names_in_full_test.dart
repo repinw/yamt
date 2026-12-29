@@ -120,6 +120,8 @@ void main() {
         DiaryInventoryFoodTile(
           title: _longName,
           subtitle: _subtitle,
+          kcal: (kcal: '350 kcal', reference: 'je 100 g'),
+          pictureWidth: 64,
           onTap: () {},
         ),
         scale: scale,

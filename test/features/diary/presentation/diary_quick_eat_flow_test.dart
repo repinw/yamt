@@ -595,6 +595,7 @@ class _TestDiaryQuickEatInventoryActions
     required MealType mealType,
     required DateTime loggedDay,
     bool asPlan = false,
+    bool estimated = false,
     int? potNetWeight,
   }) async {
     if (failConsume) {

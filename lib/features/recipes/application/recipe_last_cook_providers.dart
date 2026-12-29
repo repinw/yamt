@@ -32,6 +32,18 @@ Future<RecipeLastCook?> recipeLastCook(
   );
 }
 
+/// Whether the version [versionId] of the recipe [recipeId], `null` for the
+/// original, has values of its own last cooking; `false` while they load.
+@riverpod
+bool hasCookedRecipeValues(Ref ref, String recipeId, String? versionId) =>
+    ref
+        .watch(recipeLastCooksProvider)
+        .value
+        ?.any(
+          (last) => last.isOf(recipeId, versionId) && last.total.kcal != null,
+        ) ??
+    false;
+
 /// The recipe whose last cooking made the meal [mealId]; `null` for every
 /// other meal, such as one of an older cooking or a combined one.
 @riverpod

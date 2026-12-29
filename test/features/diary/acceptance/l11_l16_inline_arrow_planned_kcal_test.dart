@@ -149,12 +149,14 @@ void main() {
     final painted = _words(tester, row, _long).where((w) => w.rect.width > 0);
     final lastWord = painted.last.rect;
     expect(arrow.left - lastWord.right, inInclusiveRange(0, 40));
-    // The kcal stay right of the arrow.
-    expect(kcalRight(tester, row), greaterThan(arrow.right));
+    // The kcal stand in the bar, left of the name (K152).
+    expect(kcalRight(tester, row), lessThan(arrow.left));
   });
 
-  testWidgets('L16: kcal of a planned row stand at the height of an eaten '
-      'row, amount under them, kcal left of the check button', (tester) async {
+  testWidgets('L16 (K153): kcal of a planned row stand in the bar under its '
+      'picture as in an eaten row, the amount left of the check button', (
+    tester,
+  ) async {
     await pumpMeals(
       tester,
       [
@@ -208,27 +210,25 @@ void main() {
       closeTo(eatenKcal.center.dy - eatenName.center.dy, 1.5),
       reason: 'kcal line vs name line, planned vs eaten',
     );
-    // Not centred: at the top of the row, like the eaten one.
-    expect(
-      planKcal.top - tester.getRect(plan).top,
-      lessThan(tester.getRect(plan).height / 2 - planKcal.height / 2 - 2),
-      reason: 'not vertically centred',
-    );
+    for (final (row, kcal) in [(eatenRow, eatenKcal), (plan, planKcal)]) {
+      final piece = pieceRect(tester, row);
+      expect(kcal.right, lessThanOrEqualTo(piece.right));
+      expect(kcal.center.dy, greaterThan(piece.center.dy));
+    }
 
-    // The amount text under the kcal, as in the eaten row.
+    // The amount stands as high as in the eaten row.
     final eatenAmount = amountOf(eatenRow, '130');
     final planAmount = amountOf(plan, '150');
-    expect(planAmount.top, greaterThanOrEqualTo(planKcal.bottom - 1));
     expect(
-      planAmount.top - planKcal.bottom,
-      closeTo(eatenAmount.top - eatenKcal.bottom, 1.5),
+      planAmount.top - planName.top,
+      closeTo(eatenAmount.top - eatenName.top, 1.5),
     );
 
-    // The kcal left of the check button, which keeps its place and size.
+    // The amount left of the check button, which keeps its place and size.
     final button = tester.getRect(
       find.byKey(DiaryMealsSectionKeys.planAcceptButton('pl')),
     );
-    expect(planKcal.right, lessThanOrEqualTo(button.left + 0.5));
+    expect(planAmount.right, lessThanOrEqualTo(button.left + 0.5));
     expect(button.right, lessThanOrEqualTo(tester.getRect(plan).right));
     expect(
       button.center.dy,

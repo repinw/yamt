@@ -4526,6 +4526,7 @@ Then: each row shows at the left the comparison piece; name and subtitle
 | "Chili sin Carne", 3 von 4 Portionen      | "388 kcal" over "pro Portion"  |
 | "Energydrink", no kcal                    | no bar (core widgets L13)      |
 | a cooked meal still "Im Topf"             | no bar: its portion is not set yet (proposal 2026-12-28, as the running cards of cookbook_new have no bar) |
+| a cooked meal with an open row ("Zeile füllen") | no bar: its nutrition is not known, and what is known is not the whole (2026-12-29, user may object) |
 | a food that counts per 100 ml by product_search_hub K12 (no pack size, the Vorrat holds it in ml) | "… kcal" over "je 100 ml" |
 And: all pieces of the list have one width (core widgets L12).
 And: a cooked meal kept in pieces shows the kcal of one piece over "pro
