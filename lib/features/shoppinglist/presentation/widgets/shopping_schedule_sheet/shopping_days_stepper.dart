@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/theme/app_input_theme.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_stepper.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -113,9 +114,8 @@ class _ShoppingDaysStepperState extends State<ShoppingDaysStepper> {
           style: context.graphitRegularNumberOn(
             Theme.of(context).textTheme.titleMedium,
           ),
-          decoration: const InputDecoration(
-            border: InputBorder.none,
-            constraints: BoxConstraints(minHeight: AppSizes.minTapTarget),
+          decoration: appBareFieldDecoration.copyWith(
+            constraints: const BoxConstraints(minHeight: AppSizes.minTapTarget),
           ),
           onTap: _selectAll,
           onChanged: _onTyped,

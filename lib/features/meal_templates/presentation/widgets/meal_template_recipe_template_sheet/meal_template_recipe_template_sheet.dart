@@ -178,7 +178,6 @@ class _PreparedMealRecipeTemplateSheetState
                     controller: _recipeUrlController,
                     keyboardType: TextInputType.url,
                     onChanged: _onRecipeUrlChanged,
-                    style: theme.textTheme.bodyLarge,
                     decoration: InputDecoration(
                       labelText: l10n.preparedMealTemplateRecipeUrlLabel,
                       hintText: l10n.preparedMealTemplateRecipeUrlHint,

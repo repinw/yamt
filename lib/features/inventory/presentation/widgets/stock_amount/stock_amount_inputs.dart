@@ -2,14 +2,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
 import 'package:yamt/features/inventory/presentation/inventory_amount_unit_l10n.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_chip.dart';
 import 'package:yamt/features/inventory/presentation/widgets/stock_amount_text.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The one big number of the amount page, typed with the number keyboard,
-/// with its unit beside it.
+/// The number of the amount page, typed with the number keyboard, with its
+/// unit.
 class StockAmountField extends StatelessWidget {
   /// Creates the field.
   const new({
@@ -33,50 +34,22 @@ class StockAmountField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = FoodLabelColors.of(context);
-    final textTheme = Theme.of(context).textTheme;
-    final big = context
-        .graphitNumberOn(textTheme.displayMedium)
-        ?.copyWith(color: colors.ink);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      spacing: AppSpacing.md,
-      children: [
-        Expanded(
-          child: TextField(
-            key: fieldKey,
-            controller: controller,
-            autofocus: controller.text.isEmpty,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textInputAction: TextInputAction.done,
-            style: big,
-            cursorColor: colors.accent,
-            decoration: InputDecoration(
-              isDense: true,
-              border: UnderlineInputBorder(
-                borderSide: BorderSide(color: colors.rule),
-              ),
-              enabledBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: colors.rule),
-              ),
-              focusedBorder: UnderlineInputBorder(
-                borderSide: BorderSide(color: colors.ink),
-              ),
-            ),
-            onChanged: onChanged,
-          ),
-        ),
-        Text(
-          unit.localizedName(AppLocalizations.of(context)!),
-          style: textTheme.headlineSmall?.copyWith(color: colors.muted),
-        ),
-      ],
+    return TextField(
+      key: fieldKey,
+      controller: controller,
+      autofocus: controller.text.isEmpty,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      textInputAction: TextInputAction.done,
+      decoration: appUnitFieldDecoration(
+        controller: controller,
+        unit: unit.localizedName(AppLocalizations.of(context)!),
+      ),
+      onChanged: onChanged,
     );
   }
 }
 
-/// Quick choices under the big number, such as a quarter, half, the whole
+/// Quick choices under the number, such as a quarter, half, the whole
 /// or two packs, or common pack sizes; the typed amount is marked.
 class StockAmountChoices extends StatelessWidget {
   /// Creates the choices.
@@ -215,7 +188,6 @@ class StockAmountPieceWeight extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = FoodLabelColors.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xl),
       child: TextField(
@@ -223,17 +195,11 @@ class StockAmountPieceWeight extends StatelessWidget {
         controller: controller,
         keyboardType: TextInputType.number,
         textInputAction: TextInputAction.done,
-        style: Theme.of(context).textTheme.titleMedium
-            ?.copyWith(color: colors.ink),
-        decoration: InputDecoration(
-          filled: true,
-          fillColor: colors.tile,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            borderSide: BorderSide.none,
-          ),
+        decoration: appUnitFieldDecoration(
+          controller: controller,
+          unit: l10n.eatPageStockPerPiece(l10n.caloriesUnitGram),
           hintText: l10n.stockAmountPieceWeightHint,
-          suffixText: l10n.eatPageStockPerPiece(l10n.caloriesUnitGram),
+          isHintPhrase: true,
         ),
         onChanged: onChanged,
       ),

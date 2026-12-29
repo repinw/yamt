@@ -2,7 +2,6 @@ import 'package:form_validator/form_validator.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
-import 'package:yamt/features/shared/widgets/credential_form_ui_constants.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 String _resolveValidationLocaleName(BuildContext context) {
@@ -133,8 +132,9 @@ class AuthTextField extends StatelessWidget {
           keyboardType: keyboardType,
           textInputAction: textInputAction,
           autofillHints: autofillHints,
-          decoration: _authInputDecoration(
-            context,
+          // Beside a 48 high icon the text would stand at the top.
+          textAlignVertical: TextAlignVertical.center,
+          decoration: InputDecoration(
             hintText: placeholder ?? label,
             prefixIcon: prefixIcon,
           ),
@@ -307,8 +307,9 @@ class _AuthPasswordFieldState extends State<AuthPasswordField> {
           obscureText: _isObscured,
           textInputAction: widget.textInputAction,
           autofillHints: widget.autofillHints,
-          decoration: _authInputDecoration(
-            context,
+          // Beside a 48 high icon the text would stand at the top.
+          textAlignVertical: TextAlignVertical.center,
+          decoration: InputDecoration(
             hintText:
                 widget.placeholder ?? (widget.label ?? l10n.passwordLabel),
             prefixIcon: widget.prefixIcon,
@@ -409,49 +410,4 @@ class _AuthFieldLabel extends StatelessWidget {
           ?.copyWith(color: colors.onSurfaceVariant),
     );
   }
-}
-
-InputDecoration _authInputDecoration(
-  BuildContext context, {
-  required String hintText,
-  Widget? prefixIcon,
-  Widget? suffixIcon,
-}) {
-  final colors = Theme.of(context).colorScheme;
-  final borderRadius = BorderRadius.circular(CredentialFormUi.fieldRadius);
-  final borderColor = colors.outlineVariant;
-
-  return InputDecoration(
-    hintText: hintText,
-    hintStyle: Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(color: colors.outlineVariant),
-    filled: true,
-    fillColor: colors.surfaceContainerLow,
-    prefixIcon: prefixIcon,
-    contentPadding: const EdgeInsets.symmetric(
-      horizontal: AppSpacing.md,
-      vertical: AppSpacing.md,
-    ),
-    suffixIcon: suffixIcon,
-    border: OutlineInputBorder(
-      borderRadius: borderRadius,
-      borderSide: BorderSide(color: borderColor),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: borderRadius,
-      borderSide: BorderSide(color: borderColor),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: borderRadius,
-      borderSide: BorderSide(color: colors.primary),
-    ),
-    errorBorder: OutlineInputBorder(
-      borderRadius: borderRadius,
-      borderSide: BorderSide(color: colors.error),
-    ),
-    focusedErrorBorder: OutlineInputBorder(
-      borderRadius: borderRadius,
-      borderSide: BorderSide(color: colors.error),
-    ),
-  );
 }

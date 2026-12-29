@@ -10,7 +10,7 @@ class TextVoiceSearchBar extends StatefulWidget {
   /// Creates shared text search bar with optional voice search.
   const new({
     required this.controller,
-    required this.label,
+    required this.hintText,
     required this.fieldKey,
     super.key,
     this.voiceButtonKey,
@@ -28,19 +28,15 @@ class TextVoiceSearchBar extends StatefulWidget {
     this.onVoiceSearchPressed,
     this.onClearPressed,
     this.trailingActions = const <Widget>[],
-    this.hintText,
     this.listeningHintText,
     this.clearTooltip,
-    this.prefixIcon,
-    this.useCompactSurface = false,
-    this.useBareSurface = false,
+    this.onBackPressed,
+    this.isDescription = false,
+    this.onVoiceFailure,
   });
 
   /// Controller that holds current search text.
   final TextEditingController controller;
-
-  /// Localized field label.
-  final String label;
 
   /// Widget key for the text field.
   final Key fieldKey;
@@ -90,8 +86,8 @@ class TextVoiceSearchBar extends StatefulWidget {
   /// Extra trailing actions rendered after the voice button.
   final List<Widget> trailingActions;
 
-  /// Optional hint text shown inside the field instead of a floating label.
-  final String? hintText;
+  /// What the empty field asks for, such as "Essen suchen".
+  final String hintText;
 
   /// Takes the place of [hintText] while the built-in voice search listens.
   final String? listeningHintText;
@@ -99,16 +95,19 @@ class TextVoiceSearchBar extends StatefulWidget {
   /// Optional clear button tooltip.
   final String? clearTooltip;
 
-  /// Optional custom prefix icon for field.
-  final Widget? prefixIcon;
+  /// Leaves the page, where the field does; the back arrow then stands in
+  /// place of the magnifier.
+  final VoidCallback? onBackPressed;
 
-  /// Whether to render the compact filled search style.
-  final bool useCompactSurface;
+  /// Whether the field takes a description of several lines instead of a
+  /// search: no magnifier, it grows with its text, and the x stands beside
+  /// the microphone.
+  final bool isDescription;
 
-  /// Whether the caller draws the surface around the field: no border, fill
-  /// or search icon, the hint wraps, typed text stays on one line, and while
-  /// there is text only the clear button shows, without a progress indicator.
-  final bool useBareSurface;
+  /// Takes the message of a failed voice search in place of the snackbar,
+  /// which a modal sheet hides. `null` when a new voice search starts, so an
+  /// old message goes.
+  final ValueChanged<String?>? onVoiceFailure;
 
   @override
   State<TextVoiceSearchBar> createState() => TextVoiceSearchBarState();

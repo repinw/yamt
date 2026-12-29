@@ -1,11 +1,11 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/theme/app_field_border.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/utils/text_measure.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_amount.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The number of a dock. A number too long for the field, at large text or on
@@ -27,13 +27,18 @@ class EatDockNumber extends StatelessWidget {
     final style = context
         .graphitNumberOn(Theme.of(context).textTheme.headlineMedium)!
         .copyWith(color: colors.ink);
-    final decoration = eatDockFieldDecoration(context);
-    final padding = decoration.contentPadding!;
-    // An outline keeps room on both sides beside the padding, and the cursor
-    // takes room beside the digits.
-    final outline = decoration.enabledBorder! as OutlineInputBorder;
+    // With one line of the number this makes the field 52 high.
+    const padding = EdgeInsets.symmetric(
+      horizontal: AppSpacing.md,
+      vertical: AppSpacing.xs,
+    );
+    // The field's border keeps room on both sides beside the padding, and
+    // the cursor takes room beside the digits.
     final room =
-        width - padding.horizontal - 2 * outline.gapPadding - AppSpacing.tight;
+        width -
+        padding.horizontal -
+        2 * const AppFieldBorder().gapPadding -
+        AppSpacing.tight;
 
     // The number has no visible label.
     return Semantics(
@@ -60,7 +65,8 @@ class EatDockNumber extends StatelessWidget {
             textInputAction: TextInputAction.done,
             textAlignVertical: TextAlignVertical.center,
             style: fitted,
-            decoration: decoration.copyWith(
+            decoration: InputDecoration(
+              isDense: true,
               contentPadding: padding.add(EdgeInsets.symmetric(vertical: gap)),
             ),
             onChanged: amount.onChanged,

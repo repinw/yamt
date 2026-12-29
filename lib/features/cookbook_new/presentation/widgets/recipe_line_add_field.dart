@@ -1,6 +1,8 @@
+import 'dart:math' as math;
+
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/theme/food_label_colors.dart';
 
 /// The field of the recipe editor that adds a line: the typed text of
 /// [controller] goes to [onAdd] with the plus button or Enter, and the field
@@ -68,17 +70,35 @@ class _RecipeLineAddFieldState extends State<RecipeLineAddField> {
       _focus.unfocus();
       return;
     }
+    final top = _topInPage();
     widget.onAdd(text);
     widget.controller.clear();
     // The new line pushes the field down, or stands below it; once it is laid
     // out, scroll just enough to show it.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      Scrollable.ensureVisible(
-        widget.listBelowKey?.currentContext ?? context,
-        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      if (widget.listBelowKey?.currentContext case final list?) {
+        Scrollable.ensureVisible(
+          list,
+          alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+        );
+        return;
+      }
+      // The new line stands where the field was, a gap higher: show all of
+      // it, down to the end of the field.
+      final box = context.findRenderObject()! as RenderBox;
+      final above = math.max<double>(0, _topInPage() - top) + AppSpacing.md;
+      box.showOnScreen(
+        rect: Rect.fromLTRB(0, -above, box.size.width, box.size.height),
       );
     });
+  }
+
+  /// How far the top of the field is from the top of the scrolled page.
+  double _topInPage() {
+    final box = context.findRenderObject()!;
+    final page = RenderAbstractViewport.maybeOf(box);
+    return page?.getOffsetToReveal(box, 0).offset ?? 0;
   }
 
   @override
@@ -95,8 +115,8 @@ class _RecipeLineAddFieldState extends State<RecipeLineAddField> {
       onEditingComplete: _submit,
       textInputAction: TextInputAction.done,
       textCapitalization: TextCapitalization.sentences,
-      style: Theme.of(context).textTheme.bodyLarge
-          ?.copyWith(color: FoodLabelColors.of(context).ink),
+      // Beside the 48 high plus the text would stand at the top.
+      textAlignVertical: TextAlignVertical.center,
       decoration: InputDecoration(
         hintText: widget.hint,
         // Its own colors: the field would draw the plus in its icon grey.

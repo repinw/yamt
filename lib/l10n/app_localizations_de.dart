@@ -1010,9 +1010,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get inventorySearchLabel => 'Im Vorrat suchen';
-
-  @override
   String get inventorySearchHint => 'Suchen';
 
   @override
@@ -6046,9 +6043,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get foodEstimateHint => 'Foto, Text oder beides. Eins reicht.';
-
-  @override
-  String get foodEstimateDescriptionLabel => 'Beschreibung';
 
   @override
   String get foodEstimateDescriptionHint =>

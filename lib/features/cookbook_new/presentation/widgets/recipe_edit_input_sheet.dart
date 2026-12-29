@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// The small sheet of "Bearbeiten" with one field: a new amount or another
@@ -72,7 +73,13 @@ class _RecipeEditInputSheetState extends State<RecipeEditInputSheet> {
         textInputAction: TextInputAction.done,
         textCapitalization: TextCapitalization.sentences,
         onSubmitted: (_) => _apply(),
-        decoration: InputDecoration(suffixText: widget.unit),
+        decoration: switch (widget.unit) {
+          null => const InputDecoration(),
+          final unit => appUnitFieldDecoration(
+            controller: _controller,
+            unit: unit,
+          ),
+        },
       ),
     );
   }

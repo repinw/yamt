@@ -102,14 +102,8 @@ abstract final class AppSizes {
   /// Gap cut out of the bubble around the camera badge, relative to the icon.
   static const double kiIconBadgeGapScale = 0.05;
 
-  /// Height for compact search fields and adjacent square controls.
+  /// Height of compact search fields, and side of the buttons beside them.
   static const double compactSearchControlHeight = 52;
-
-  /// Width reserved for compact search leading icon.
-  static const double compactSearchPrefixWidth = 42;
-
-  /// Size for compact search inline icon buttons.
-  static const double compactSearchInlineAction = 40;
 
   /// Icon size for compact search controls.
   static const double compactSearchIcon = 18;

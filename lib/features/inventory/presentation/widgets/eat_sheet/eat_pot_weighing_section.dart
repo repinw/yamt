@@ -1,13 +1,11 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_graphit_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/utils/text_measure.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -48,8 +46,8 @@ class EatPotWeighingSection extends StatefulWidget {
   /// Grams of food in the pot after the weighing, or null without one.
   final int? netWeight;
 
-  /// Whether the line that the weight is not above the empty pot shows, in
-  /// the place of the reminder.
+  /// Whether the line that the weight is not above the empty pot shows under
+  /// the field.
   final bool showsError;
 
   /// Whether the last weighing is too old to trust.
@@ -101,38 +99,36 @@ class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
     final textTheme = Theme.of(context).textTheme;
     final muted = textTheme.bodySmall?.copyWith(color: colors.muted);
     final net = widget.netWeight;
-    final number = textTheme.titleLarge?.copyWith(color: colors.ink);
-    // The "g" is as large as the number, so it stands on its line and in the
-    // middle of the field, also while the field is empty.
+    final unit = l10n.inventoryUnitGram;
+    // Narrow sides leave the title beside the field its room at large text.
+    const sides = AppSpacing.xs;
     final decoration =
-        eatDockFieldDecoration(context, unit: l10n.inventoryUnitGram).copyWith(
-          suffixStyle: textTheme.titleLarge?.copyWith(color: colors.muted),
+        appUnitFieldDecoration(
+          controller: _field.controller,
+          unit: unit,
+          centered: true,
+        ).copyWith(
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: sides,
+            vertical: AppSpacing.xs,
+          ),
         );
+    // The theme's red line, which this field shows without a text of its own.
+    final fieldTheme = Theme.of(context).inputDecorationTheme;
     // Wide enough for the longest weight and its "g" at any text size.
-    final fieldWidth = math.max(
-      AppGraphit.numberField,
-      measureTextWidth(context, '0' * _maxWeightDigits, number) +
-          measureTextWidth(
-            context,
-            l10n.inventoryUnitGram,
-            decoration.suffixStyle,
-          ) +
-          decoration.contentPadding!.horizontal +
-          AppSpacing.xs,
+    final fieldWidth = appUnitFieldWidth(
+      context,
+      longest: '0' * _maxWeightDigits,
+      unit: unit,
+      minWidth: AppGraphit.numberField,
+      sidePadding: sides,
     );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: AppSpacing.xs,
       children: [
-        // The line that the weight is too light takes the place of the
-        // reminder, so the dock does not grow over the head.
-        if (net == null && widget.showsError)
-          Text(
-            l10n.eatPotTooLight,
-            style: textTheme.bodySmall?.copyWith(color: colors.low),
-          )
-        else if (net == null && widget.showsReminder)
+        if (net == null && widget.showsReminder)
           Text(
             l10n.eatPotWeighReminder,
             key: EatPotWeighingSection.reminderKey,
@@ -169,12 +165,10 @@ class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(_maxWeightDigits),
                 ],
-                textAlign: TextAlign.center,
-                style: number,
                 decoration: widget.showsError
                     ? decoration.copyWith(
-                        enabledBorder: decoration.errorBorder,
-                        focusedBorder: decoration.focusedErrorBorder,
+                        enabledBorder: fieldTheme.errorBorder,
+                        focusedBorder: fieldTheme.focusedErrorBorder,
                       )
                     : decoration,
                 onChanged: (text) {
@@ -186,6 +180,16 @@ class _EatPotWeighingSectionState extends State<EatPotWeighingSection> {
             ),
           ],
         ),
+        // Under the field, over the width of the row so that it takes few
+        // lines.
+        if (net == null && widget.showsError)
+          Text(
+            l10n.eatPotTooLight,
+            textAlign: TextAlign.end,
+            style: textTheme.bodySmall?.copyWith(
+              color: Theme.of(context).colorScheme.error,
+            ),
+          ),
         if (net != null) ...[
           Text(l10n.eatPotNetWeight(widget.tareWeight, net), style: muted),
           Text(l10n.eatPotTakeOutHint, style: muted),

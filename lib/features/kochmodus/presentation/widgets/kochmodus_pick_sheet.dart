@@ -133,10 +133,7 @@ class _KochmodusPickSheetState extends ConsumerState<KochmodusPickSheet> {
     if (_busy) return;
     final gone = AppLocalizations.of(context)!.kochmodusLineGone;
     final now = _now();
-    if (now == null) {
-      setState(() => _message = gone);
-      return;
-    }
+    if (now == null) return setState(() => _message = gone);
     setState(() {
       _busy = true;
       _guessing = guessing;
@@ -243,6 +240,7 @@ class _KochmodusPickSheetState extends ConsumerState<KochmodusPickSheet> {
         },
         onBackPressed: null,
         onScanPressed: () => unawaited(_scan()),
+        onVoiceFailure: (message) => setState(() => _message = message),
       ),
       searching: search.isSearching,
       listBuilder: (controller) => IgnorePointer(

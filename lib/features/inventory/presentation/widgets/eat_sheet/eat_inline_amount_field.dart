@@ -1,12 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/theme/app_input_theme.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 
-/// One line with a small number field, such as "1 piece = [50] g".
+/// A number field for a small extra amount, with its label inside, such as
+/// "Gramm pro Stück". A unit that the cook can switch stands beside the field
+/// as a button; any other unit stands inside it, behind the number.
 class EatInlineAmountField extends StatelessWidget {
-  /// Creates the line.
+  /// Creates the field.
   const new({
     required this.fieldKey,
     required this.label,
@@ -14,21 +17,25 @@ class EatInlineAmountField extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     required this.onChanged,
+    this.hintText,
     this.errorText,
     this.unitKey,
     this.onUnitPressed,
     this.isAmountMissing = false,
     this.isUnitMissing = false,
     super.key,
-  });
+  }) : assert(
+         onUnitPressed == null || errorText == null,
+         'The unit button would stretch over the error text.',
+       );
 
   /// Key of the number field.
   final Key fieldKey;
 
-  /// Text before the field.
+  /// Label of the field.
   final String label;
 
-  /// Unit after the field.
+  /// Unit of the number.
   final String unitLabel;
 
   /// Text controller of the field.
@@ -40,13 +47,17 @@ class EatInlineAmountField extends StatelessWidget {
   /// Called when the number is typed.
   final ValueChanged<String> onChanged;
 
-  /// Error under the field.
+  /// Hint of the empty field, before its unit.
+  final String? hintText;
+
+  /// Error under the field; not together with [onUnitPressed].
   final String? errorText;
 
   /// Key of the unit button.
   final Key? unitKey;
 
-  /// Makes the unit tappable, for example to switch between g and ml.
+  /// Makes the unit a button beside the field, for example to switch between
+  /// g and ml.
   final VoidCallback? onUnitPressed;
 
   /// Frames the number field in the accent color while a required amount is
@@ -60,92 +71,45 @@ class EatInlineAmountField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = FoodLabelColors.of(context);
-    final style = Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(color: colors.ink);
     final onUnit = onUnitPressed;
-    const textPadding = EdgeInsets.only(top: AppSpacing.xs);
-
-    return Row(
-      // Label, number and unit share one line. The tappable unit of the
-      // product editor keeps its place.
-      crossAxisAlignment: onUnit == null
-          ? CrossAxisAlignment.baseline
-          : CrossAxisAlignment.start,
-      textBaseline: TextBaseline.alphabetic,
-      spacing: AppSpacing.xs,
-      children: [
-        Flexible(
-          child: Padding(
-            padding: textPadding,
-            child: Text(label, style: style),
-          ),
-        ),
-        SizedBox(
-          width: AppFoodLabel.inlineAmountField,
-          child: TextField(
-            key: fieldKey,
+    final decoration = onUnit == null
+        ? appUnitFieldDecoration(
             controller: controller,
-            focusNode: focusNode,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            textInputAction: TextInputAction.done,
-            onTapUpOutside: (_) =>
-                FocusManager.instance.primaryFocus?.unfocus(),
-            cursorColor: colors.ink,
-            style: context.graphitRegularNumberOn(style),
-            decoration: InputDecoration(
-              isDense: true,
-              errorText: errorText,
-              errorMaxLines: 2,
-              contentPadding: isAmountMissing
-                  ? const EdgeInsets.all(AppSpacing.xs)
-                  : null,
-              enabledBorder: isAmountMissing
-                  ? OutlineInputBorder(
-                      borderRadius: BorderRadius.zero,
-                      borderSide: BorderSide(
-                        color: colors.accent,
-                        width: AppFoodLabel.outline,
-                      ),
-                    )
-                  : UnderlineInputBorder(
-                      borderSide: BorderSide(
-                        color: colors.muted,
-                        width: AppFoodLabel.outline,
-                      ),
-                    ),
-              focusedBorder: isAmountMissing
-                  ? OutlineInputBorder(
-                      borderRadius: BorderRadius.zero,
-                      borderSide: BorderSide(
-                        color: colors.ink,
-                        width: AppFoodLabel.outline,
-                      ),
-                    )
-                  : UnderlineInputBorder(
-                      borderSide: BorderSide(
-                        color: colors.ink,
-                        width: AppFoodLabel.outline,
-                      ),
-                    ),
-            ),
-            onChanged: onChanged,
-            onSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-          ),
-        ),
-        if (onUnit == null)
-          Padding(
-            padding: textPadding,
-            child: Text(unitLabel, style: style),
+            unit: unitLabel,
+            hintText: hintText,
           )
-        else
+        : InputDecoration(hintText: hintText);
+    final field = TextField(
+      key: fieldKey,
+      controller: controller,
+      focusNode: focusNode,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      textInputAction: TextInputAction.done,
+      onTapUpOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+      decoration: decoration.copyWith(
+        labelText: label,
+        errorText: errorText,
+        errorMaxLines: 2,
+        enabledBorder: isAmountMissing ? appMissingFieldBorder(colors) : null,
+      ),
+      onChanged: onChanged,
+      onSubmitted: (_) => FocusManager.instance.primaryFocus?.unfocus(),
+    );
+    if (onUnit == null) return field;
+
+    // The button is as high as the field.
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xs,
+        children: [
+          Expanded(child: field),
           // Switching the unit keeps the keyboard for the amount.
           TextFieldTapRegion(
-            child: TextButton(
+            child: FilledButton.tonal(
               key: unitKey,
               onPressed: onUnit,
-              style: TextButton.styleFrom(
-                foregroundColor: colors.ink,
-                shape: const RoundedRectangleBorder(),
+              style: FilledButton.styleFrom(
                 side: isUnitMissing
                     ? BorderSide(
                         color: colors.accent,
@@ -153,13 +117,11 @@ class EatInlineAmountField extends StatelessWidget {
                       )
                     : null,
               ),
-              child: Text(
-                unitLabel,
-                style: style?.copyWith(decoration: TextDecoration.underline),
-              ),
+              child: Text(unitLabel),
             ),
           ),
-      ],
+        ],
+      ),
     );
   }
 }

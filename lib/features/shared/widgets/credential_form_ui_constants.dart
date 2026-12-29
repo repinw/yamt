@@ -18,9 +18,6 @@ abstract final class CredentialFormUi {
   /// The card radius.
   static const double cardRadius = AppRadius.xl;
 
-  /// The field radius.
-  static const double fieldRadius = AppRadius.md;
-
   /// The button radius.
   static const double buttonRadius = AppRadius.md;
 

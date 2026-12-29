@@ -6,6 +6,7 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/graphit_text_styles.dart';
 import 'package:yamt/core/widgets/app_dropdown_button.dart';
 import 'package:yamt/core/widgets/app_section_header.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/portion_stepper.dart';
 import 'package:yamt/features/kitchen_utensils/domain/kitchen_utensil.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -208,9 +209,6 @@ class CookedMealPotSection extends StatelessWidget {
                           initialValue: utensilId,
                           isExpanded: true,
                           hint: Text(l10n.cookedPickUtensil),
-                          decoration: const InputDecoration(
-                            border: InputBorder.none,
-                          ),
                           onChanged: onUtensilChanged,
                           items: [
                             for (final item in utensils)
@@ -236,7 +234,12 @@ class CookedMealPotSection extends StatelessWidget {
               row(
                 Text(l10n.cookedGrossWeight, style: label),
                 SizedBox(
-                  width: AppGraphit.numberField,
+                  width: appUnitFieldWidth(
+                    context,
+                    longest: '0' * _maxWeightDigits,
+                    unit: l10n.inventoryUnitGram,
+                    minWidth: AppGraphit.numberField,
+                  ),
                   child: TextField(
                     key: grossKey,
                     controller: grossController,
@@ -245,9 +248,10 @@ class CookedMealPotSection extends StatelessWidget {
                       FilteringTextInputFormatter.digitsOnly,
                       LengthLimitingTextInputFormatter(_maxWeightDigits),
                     ],
-                    textAlign: TextAlign.center,
-                    decoration: InputDecoration(
-                      suffixText: l10n.inventoryUnitGram,
+                    decoration: appUnitFieldDecoration(
+                      controller: grossController,
+                      unit: l10n.inventoryUnitGram,
+                      centered: true,
                     ),
                   ),
                 ),

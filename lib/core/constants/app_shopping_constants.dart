@@ -60,15 +60,6 @@ abstract final class AppShopping {
   /// Opacity of that bar.
   static const double trayHandleOpacity = 0.55;
 
-  /// Least height of a one-line input field of the list, label included.
-  static const double fieldHeight = 60;
-
-  /// Room at the left and right inside such a field.
-  static const double fieldSidePadding = 14;
-
-  /// Width of its frame while typing, or with an error.
-  static const double fieldStrongBorder = 2;
-
   /// Height of the input of the tray at text scale one.
   static const double trayFieldHeight = 52;
 

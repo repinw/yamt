@@ -126,18 +126,6 @@ abstract final class AppOpacities {
   /// Compact search surface opacity.
   static const double compactSearchSurface = 0.72;
 
-  /// Compact search hint opacity.
-  static const double compactSearchHint = 0.82;
-
-  /// Compact search focus border opacity.
-  static const double compactSearchFocusBorder = 0.38;
-
-  /// Compact search leading icon opacity.
-  static const double compactSearchPrefixIcon = 0.78;
-
-  /// Compact search enabled trailing icon opacity.
-  static const double compactSearchTrailingIcon = 0.72;
-
   /// Compact search settings foreground opacity.
   static const double compactSearchSettingsForeground = 0.86;
 
@@ -208,7 +196,4 @@ abstract final class AppFontSizes {
 
   /// Small line over the date in the diary top bar, such as "Heute".
   static const double diaryDayName = 13;
-
-  /// Compact search field input size.
-  static const double compactSearchInput = 15;
 }

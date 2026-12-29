@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/theme/app_input_theme.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
@@ -53,8 +53,6 @@ class ManualProductEditorHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final colors = FoodLabelColors.of(context);
-    final textTheme = Theme.of(context).textTheme;
     final unit = weightUnit;
 
     return Column(
@@ -74,18 +72,11 @@ class ManualProductEditorHeader extends StatelessWidget {
                     field: ManualProductFormField.brand,
                     wiring: _wiring(ManualProductFormField.brand),
                     hint: l10n.inventoryReceiptReviewFieldBrand,
-                    style: textTheme.labelSmall?.copyWith(
-                      color: colors.muted,
-                      letterSpacing: AppFoodLabel.brandTracking,
-                    ),
                   ),
                   _HeadInput(
                     field: ManualProductFormField.name,
                     wiring: _wiring(ManualProductFormField.name),
                     hint: l10n.inventoryReceiptReviewFieldName,
-                    style: textTheme.headlineMedium?.copyWith(
-                      color: colors.ink,
-                    ),
                   ),
                 ],
               ),
@@ -155,24 +146,17 @@ typedef _HeadInputWiring = ({
   VoidCallback onSubmitted,
 });
 
-/// A borderless input of the head with a quiet underline. A required input
-/// that is still empty gets an accent underline.
+/// An input of the head. A required input that is still empty gets an accent
+/// line.
 class _HeadInput extends StatelessWidget {
-  const new({
-    required this.field,
-    required this.wiring,
-    required this.hint,
-    required this.style,
-  });
+  const new({required this.field, required this.wiring, required this.hint});
 
   final ManualProductFormField field;
   final _HeadInputWiring wiring;
   final String hint;
-  final TextStyle? style;
 
   @override
   Widget build(BuildContext context) {
-    final colors = FoodLabelColors.of(context);
     final controller = wiring.controller;
     final isMissing = field.isRequired && controller.text.trim().isEmpty;
 
@@ -181,27 +165,14 @@ class _HeadInput extends StatelessWidget {
       controller: controller,
       focusNode: wiring.focusNode,
       textInputAction: field.isRequired ? TextInputAction.next : null,
-      cursorColor: colors.ink,
-      style: style,
       onChanged: wiring.onChanged,
       onSubmitted: (_) => wiring.onSubmitted(),
       onTapUpOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       decoration: InputDecoration(
-        isDense: true,
         hintText: hint,
-        hintStyle: style?.copyWith(color: colors.muted),
-        contentPadding: const EdgeInsets.only(bottom: AppSpacing.xs),
-        enabledBorder: UnderlineInputBorder(
-          borderSide: isMissing
-              ? BorderSide(color: colors.accent, width: AppFoodLabel.outline)
-              : BorderSide(color: colors.rule),
-        ),
-        focusedBorder: UnderlineInputBorder(
-          borderSide: BorderSide(
-            color: colors.ink,
-            width: AppFoodLabel.outline,
-          ),
-        ),
+        enabledBorder: isMissing
+            ? appMissingFieldBorder(FoodLabelColors.of(context))
+            : null,
       ),
     );
   }

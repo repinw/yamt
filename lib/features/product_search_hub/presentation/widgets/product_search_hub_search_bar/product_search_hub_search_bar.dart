@@ -48,7 +48,6 @@ class ProductSearchHubSearchBar extends StatelessWidget {
 
     return TextVoiceSearchBar(
       controller: controller,
-      label: hint,
       fieldKey: const Key('product_search_hub_search_field'),
       voiceButtonKey: const Key('product_search_hub_voice_search_button'),
       clearButtonKey: const Key('product_search_hub_search_clear_button'),
@@ -61,7 +60,6 @@ class ProductSearchHubSearchBar extends StatelessWidget {
       hintText: hint,
       listeningHintText: l10n.productSearchHintListening,
       clearTooltip: l10n.productSearchHubClearSearchAction,
-      useCompactSurface: true,
     );
   }
 }

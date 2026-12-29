@@ -1,7 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_food_label_constants.dart';
-import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/utils/date_utils.dart';
@@ -192,8 +190,7 @@ class _DiaryQuickEntryPageState extends ConsumerState<DiaryQuickEntryPage> {
   }
 }
 
-/// The name as a big borderless input with a quiet underline, like the name
-/// on the eat page.
+/// The name of the entry.
 class _NameInput extends StatelessWidget {
   const new({
     required this.controller,
@@ -211,36 +208,16 @@ class _NameInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = FoodLabelColors.of(context);
-    final style = Theme.of(context).textTheme.headlineMedium
-        ?.copyWith(color: colors.ink);
-
     return TextField(
       key: DiaryQuickEntryPage.nameKey,
       controller: controller,
       focusNode: focusNode,
       textCapitalization: TextCapitalization.sentences,
       textInputAction: TextInputAction.next,
-      cursorColor: colors.ink,
-      style: style,
       onChanged: onChanged,
       onSubmitted: (_) => onSubmitted(),
       onTapUpOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-      decoration: InputDecoration(
-        isDense: true,
-        hintText: hint,
-        hintStyle: style?.copyWith(color: colors.muted),
-        contentPadding: const EdgeInsets.only(bottom: AppSpacing.xs),
-        enabledBorder: UnderlineInputBorder(
-          borderSide: BorderSide(color: colors.rule),
-        ),
-        focusedBorder: UnderlineInputBorder(
-          borderSide: BorderSide(
-            color: colors.ink,
-            width: AppFoodLabel.outline,
-          ),
-        ),
-      ),
+      decoration: InputDecoration(hintText: hint),
     );
   }
 }

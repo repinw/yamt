@@ -1558,12 +1558,6 @@ abstract class AppLocalizations {
     String amount,
   );
 
-  /// No description provided for @inventorySearchLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Search inventory'**
-  String get inventorySearchLabel;
-
   /// No description provided for @inventorySearchHint.
   ///
   /// In en, this message translates to:
@@ -9632,12 +9626,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo, text, or both. One is enough.'**
   String get foodEstimateHint;
-
-  /// No description provided for @foodEstimateDescriptionLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Description'**
-  String get foodEstimateDescriptionLabel;
 
   /// No description provided for @foodEstimateDescriptionHint.
   ///

@@ -2,8 +2,8 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -144,9 +144,8 @@ class _EatDockNewPortionState extends State<EatDockNewPortion> {
                     FilteringTextInputFormatter.allow(RegExp('[0-9.,]')),
                   ],
                   textInputAction: TextInputAction.done,
-                  style: theme.textTheme.titleLarge,
-                  decoration: eatDockFieldDecoration(
-                    context,
+                  decoration: appUnitFieldDecoration(
+                    controller: _amount.controller,
                     unit: widget.unit,
                   ),
                   onChanged: (_) => setState(() {}),
@@ -164,11 +163,10 @@ class _EatDockNewPortionState extends State<EatDockNewPortion> {
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.done,
                   maxLength: _maxNameLength,
-                  style: theme.textTheme.titleLarge,
-                  decoration: eatDockFieldDecoration(
-                    context,
+                  decoration: InputDecoration(
                     hintText: l10n.eatPagePortionNameHint,
-                  ).copyWith(counterText: ''),
+                    counterText: '',
+                  ),
                   onChanged: (_) => setState(() {}),
                 ),
               ),

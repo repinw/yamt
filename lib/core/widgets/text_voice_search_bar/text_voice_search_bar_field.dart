@@ -1,8 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/constants/app_sizes.dart';
-import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_trailing.dart';
+import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_decoration.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_voice_button.dart';
 
 const _textVoiceSearchMaxLines = 3;
@@ -15,7 +13,6 @@ class TextVoiceSearchField extends StatelessWidget {
   /// Creates the search text field with its trailing actions.
   const new({
     required this.controller,
-    required this.label,
     required this.hintText,
     required this.fieldKey,
     required this.clearButtonKey,
@@ -24,9 +21,8 @@ class TextVoiceSearchField extends StatelessWidget {
     required this.autofocus,
     required this.enabled,
     required this.isSearching,
-    required this.prefixIcon,
-    required this.useCompactSurface,
-    required this.useBareSurface,
+    required this.onBackPressed,
+    required this.isDescription,
     required this.clearTooltip,
     required this.voiceButtonKey,
     required this.isVoiceListening,
@@ -41,11 +37,8 @@ class TextVoiceSearchField extends StatelessWidget {
   /// Controller that holds current search text.
   final TextEditingController controller;
 
-  /// Localized field label.
-  final String label;
-
-  /// Optional hint text shown inside the field instead of a floating label.
-  final String? hintText;
+  /// What the empty field asks for, or that it listens.
+  final String hintText;
 
   /// Widget key for the text field.
   final Key fieldKey;
@@ -68,14 +61,11 @@ class TextVoiceSearchField extends StatelessWidget {
   /// Whether a search request is currently in progress.
   final bool isSearching;
 
-  /// Optional custom prefix icon for field.
-  final Widget? prefixIcon;
+  /// Leaves the page; the back arrow then stands in place of the magnifier.
+  final VoidCallback? onBackPressed;
 
-  /// Whether to render the compact filled search style.
-  final bool useCompactSurface;
-
-  /// Whether the caller draws the surface around the field.
-  final bool useBareSurface;
+  /// Whether the field takes a description instead of a search.
+  final bool isDescription;
 
   /// Optional clear button tooltip.
   final String? clearTooltip;
@@ -109,157 +99,45 @@ class TextVoiceSearchField extends StatelessWidget {
       isListening: isVoiceListening,
       onPressed: onVoiceButtonPressed,
       tooltip: voiceTooltip,
-      isFullTapTarget: useBareSurface,
     );
 
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: controller,
-      builder: (context, value, child) {
-        final hasText = value.text.trim().isNotEmpty;
-        final colors = Theme.of(context).colorScheme;
-        final borderRadius = BorderRadius.circular(AppRadius.lg);
-        final border = useCompactSurface
-            ? OutlineInputBorder(
-                borderRadius: borderRadius,
-                borderSide: BorderSide.none,
-              )
-            : null;
-
-        // Bare: typed text stays on one line and scrolls; only the hint wraps.
-        final maxLines = useBareSurface && value.text.isNotEmpty
+      builder: (context, value, _) => TextField(
+        key: fieldKey,
+        controller: controller,
+        focusNode: focusNode,
+        keyboardType: TextInputType.text,
+        readOnly: readOnly,
+        autofocus: autofocus,
+        enabled: enabled,
+        minLines: 1,
+        // A search keeps typed text on one line, which scrolls; only its
+        // hint wraps.
+        maxLines: !isDescription && value.text.isNotEmpty
             ? 1
-            : _textVoiceSearchMaxLines;
-
-        final field = TextField(
-          key: fieldKey,
-          controller: controller,
-          focusNode: focusNode,
-          keyboardType: TextInputType.text,
-          readOnly: readOnly,
-          autofocus: autofocus,
-          enabled: enabled,
-          minLines: 1,
-          maxLines: maxLines,
-          inputFormatters: _textVoiceSearchInputFormatters,
-          onTap: onTap,
-          onChanged: onChanged,
-          textInputAction: TextInputAction.search,
-          // Bare: the buttons beside the text are taller than one line.
-          textAlignVertical: useCompactSurface
-              ? TextAlignVertical.top
-              : useBareSurface
-              ? TextAlignVertical.center
-              : null,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-            color: colors.onSurface,
-            fontSize: useCompactSurface || useBareSurface
-                ? AppFontSizes.compactSearchInput
-                : null,
-            fontWeight: useCompactSurface ? FontWeight.w500 : null,
-          ),
-          decoration: useBareSurface
-              ? bareTextVoiceSearchDecoration(
-                  context,
-                  hintText: hintText,
-                  // The hidden hint sizes the field: one line under typed
-                  // text, so that text stands in the middle of the surface.
-                  hintMaxLines: maxLines,
-                  clearButtonKey: clearButtonKey,
-                  clearTooltip: clearTooltip,
-                  onClearPressed: enabled ? onClearPressed : null,
-                  hasText: hasText,
-                  voiceButton: !hasText || isVoiceListening
-                      ? voiceButton
-                      : null,
-                )
-              : InputDecoration(
-                  labelText: hintText == null ? label : null,
-                  hintText: hintText,
-                  hintMaxLines: 1,
-                  hintStyle: useCompactSurface
-                      ? Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: colors.onSurfaceVariant.withValues(
-                            alpha: AppOpacities.compactSearchHint,
-                          ),
-                          fontSize: AppFontSizes.compactSearchInput,
-                          fontWeight: FontWeight.w500,
-                        )
-                      : null,
-                  filled: useCompactSurface ? true : null,
-                  fillColor: useCompactSurface
-                      ? colors.surfaceContainerHigh.withValues(
-                          alpha: AppOpacities.compactSearchSurface,
-                        )
-                      : null,
-                  isDense: useCompactSurface ? true : null,
-                  contentPadding: useCompactSurface
-                      ? const EdgeInsets.symmetric(vertical: AppSpacing.md)
-                      : null,
-                  border: border,
-                  enabledBorder: border,
-                  focusedBorder: useCompactSurface
-                      ? border?.copyWith(
-                          borderSide: BorderSide(
-                            color: colors.primary.withValues(
-                              alpha: AppOpacities.compactSearchFocusBorder,
-                            ),
-                          ),
-                        )
-                      : null,
-                  disabledBorder: border,
-                  floatingLabelBehavior: hintText == null
-                      ? FloatingLabelBehavior.auto
-                      : FloatingLabelBehavior.never,
-                  prefixIcon: prefixIcon ?? const _TextVoiceSearchPrefixIcon(),
-                  prefixIconConstraints: useCompactSurface
-                      ? const BoxConstraints(
-                          minWidth: AppSizes.compactSearchPrefixWidth,
-                          minHeight: AppSizes.compactSearchControlHeight,
-                        )
-                      : null,
-                  suffixIconConstraints: const BoxConstraints(
-                    minWidth: AppSizes.compactSearchInlineAction,
-                    minHeight: AppSizes.compactSearchInlineAction,
-                  ),
-                  suffixIcon: TextVoiceSearchSuffixActions(
-                    isSearching: isSearching,
-                    hasText: hasText,
-                    enabled: enabled,
-                    clearButtonKey: clearButtonKey,
-                    clearTooltip: clearTooltip,
-                    voiceButton: voiceButton,
-                    onClearPressed: onClearPressed,
-                  ),
-                ),
-        );
-
-        if (!useCompactSurface) {
-          return field;
-        }
-
-        return ConstrainedBox(
-          constraints: const BoxConstraints(
-            minHeight: AppSizes.compactSearchControlHeight,
-          ),
-          child: field,
-        );
-      },
-    );
-  }
-}
-
-class _TextVoiceSearchPrefixIcon extends StatelessWidget {
-  const new();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-
-    return Icon(
-      Icons.search_rounded,
-      size: AppSizes.compactSearchIcon,
-      color: colors.onSurfaceVariant.withValues(
-        alpha: AppOpacities.compactSearchPrefixIcon,
+            : _textVoiceSearchMaxLines,
+        inputFormatters: _textVoiceSearchInputFormatters,
+        onTap: onTap,
+        onChanged: onChanged,
+        textInputAction: TextInputAction.search,
+        // The buttons beside the text are taller than one line.
+        textAlignVertical: TextAlignVertical.center,
+        decoration: textVoiceSearchDecoration(
+          hintText: hintText,
+          // The hidden hint sizes the field too: one line under typed text,
+          // so that the text stands in its middle.
+          hintMaxLines: value.text.isEmpty ? _textVoiceSearchMaxLines : 1,
+          onBackPressed: onBackPressed,
+          isDescription: isDescription,
+          isSearching: isSearching,
+          isListening: isVoiceListening,
+          hasText: value.text.trim().isNotEmpty,
+          clearButtonKey: clearButtonKey,
+          clearTooltip: clearTooltip,
+          onClearPressed: enabled ? onClearPressed : null,
+          voiceButton: voiceButton,
+        ),
       ),
     );
   }

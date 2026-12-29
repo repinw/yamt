@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 import 'package:yamt/features/inventory/domain/inventory_amount_parser.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_decoration.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
@@ -108,9 +108,8 @@ class EatRowAmountFieldState extends State<EatRowAmountField> {
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         textInputAction: TextInputAction.done,
         onTapUpOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
-        style: Theme.of(context).textTheme.titleLarge,
-        decoration: eatDockFieldDecoration(
-          context,
+        decoration: appUnitFieldDecoration(
+          controller: _field.controller,
           unit: widget.unit,
         ).copyWith(errorText: _problem ?? widget.errorText, errorMaxLines: 3),
         onChanged: _type,

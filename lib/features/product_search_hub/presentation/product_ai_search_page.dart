@@ -194,11 +194,11 @@ class _ManualProductAiSearchPageState
             controller: _description,
             fieldKey: ManualProductAiSearchPage.descriptionKey,
             voiceButtonKey: ManualProductAiSearchPage.voiceKey,
-            label: l10n.foodEstimateDescriptionLabel,
             hintText: l10n.foodEstimateDescriptionHint,
             enabled: !isLoading,
             voiceSearchService: _voiceService,
             voiceSearchController: _voice,
+            isDescription: true,
           ),
           Wrap(
             spacing: AppSpacing.xs,

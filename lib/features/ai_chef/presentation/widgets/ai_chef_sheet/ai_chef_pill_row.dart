@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// A labeled row of removable pills with an add chip that turns into an
@@ -67,6 +68,9 @@ class AiChefPillRow extends StatefulWidget {
   @override
   State<AiChefPillRow> createState() => _AiChefPillRowState();
 }
+
+/// Lines the hint may take when large text makes it wider than the row.
+const _hintLines = 2;
 
 /// Typed between two entries.
 final _separators = RegExp('[,;]');
@@ -188,7 +192,11 @@ class _AiChefPillRowState extends State<AiChefPillRow> {
               ),
             if (_isAdding)
               SizedBox(
-                width: AppSizes.inlineChipInputWidth,
+                width: appFieldWidth(
+                  context,
+                  longest: widget.hint,
+                  minWidth: AppSizes.inlineChipInputWidth,
+                ),
                 child: TextField(
                   key: AiChefPillRow.inputKey(prefix),
                   controller: _inputController,
@@ -198,6 +206,8 @@ class _AiChefPillRowState extends State<AiChefPillRow> {
                   decoration: InputDecoration(
                     isDense: true,
                     hintText: widget.hint,
+                    // Large text may need more than the whole row.
+                    hintMaxLines: _hintLines,
                   ),
                   onChanged: _splitOnSeparator,
                   onSubmitted: _submit,

@@ -86,7 +86,6 @@ class MealTemplateRecipeOptionsPanel extends StatelessWidget {
                     children: [
                       TextField(
                         controller: nameController,
-                        style: theme.textTheme.bodyMedium,
                         decoration: InputDecoration(
                           labelText: l10n.preparedMealTemplateNameLabel,
                           helperText: l10n.preparedMealTemplateNameHelper,
@@ -99,7 +98,6 @@ class MealTemplateRecipeOptionsPanel extends StatelessWidget {
                       TextField(
                         controller: portionsController,
                         keyboardType: TextInputType.number,
-                        style: theme.textTheme.bodyMedium,
                         decoration: InputDecoration(
                           labelText: l10n.preparedMealTemplatePortionsLabel,
                           helperText: l10n.preparedMealTemplatePortionsHelper,

@@ -1,9 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/constants/app_layout_constants.dart';
-import 'package:yamt/core/theme/food_label_colors.dart';
-import 'package:yamt/core/theme/graphit_text_styles.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 
-/// A big number field with its unit, such as the height in cm.
+/// A number field with its unit, such as the height in cm.
 class ProfileNumberInput extends StatelessWidget {
   /// Creates the number field.
   const new({
@@ -32,24 +30,15 @@ class ProfileNumberInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final label = FoodLabelColors.of(context);
     return TextField(
       controller: controller,
       autofocus: true,
       onChanged: onChanged,
       keyboardType: TextInputType.numberWithOptions(decimal: allowDecimals),
-      style: context.graphitNumberOn(theme.textTheme.headlineSmall),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: label.tile,
-        suffixText: unit,
-        errorText: errorText,
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          borderSide: BorderSide.none,
-        ),
-      ),
+      decoration: appUnitFieldDecoration(
+        controller: controller,
+        unit: unit,
+      ).copyWith(errorText: errorText),
     );
   }
 }

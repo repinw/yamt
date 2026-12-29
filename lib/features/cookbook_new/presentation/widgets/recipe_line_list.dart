@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
+import 'package:yamt/core/theme/app_input_theme.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/features/cookbook_new/domain/recipe_ingredient_lines.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/'
@@ -178,7 +179,10 @@ class _LineFieldState extends State<_LineField> {
       },
       style: Theme.of(context).textTheme.bodyLarge
           ?.copyWith(color: FoodLabelColors.of(context).ink),
-      decoration: const InputDecoration.collapsed(hintText: null),
+      decoration: appBareFieldDecoration.copyWith(
+        isCollapsed: true,
+        contentPadding: EdgeInsets.zero,
+      ),
     );
   }
 }

@@ -3,8 +3,8 @@ import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
 import 'package:yamt/core/device/voice_search_service.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
-import 'package:yamt/core/widgets/home_shell_top_sliver_chrome.dart';
 import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_bar.dart';
+import 'package:yamt/core/widgets/text_voice_search_bar/text_voice_search_decoration.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_view_preferences.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -65,47 +65,49 @@ class InventoryListTopControlsSliver extends StatelessWidget {
     }
 
     // Stays at the top while the list scrolls below it.
-    return HomeShellPinnedSliver(
-      height: AppSizes.compactSearchControlHeight + AppSpacing.xs * 2,
-      child: Padding(
-        padding: responsivePagePadding(
-          context,
-          top: AppSpacing.xs,
-          bottom: AppSpacing.xs,
-        ),
-        child: TextVoiceSearchBar(
-          controller: searchController,
-          label: l10n.inventorySearchLabel,
-          fieldKey: const Key('inventory_list_search_field'),
-          voiceButtonKey: const Key('inventory_list_voice_search_button'),
-          clearButtonKey: const Key('inventory_list_search_clear_button'),
-          onChanged: onSearchChanged,
-          voiceSearchService: voiceSearchService,
-          voiceSearchController: voiceSearchController,
-          hintText: l10n.inventorySearchHint,
-          useCompactSurface: true,
-          trailingActions: [
-            _SquareToolButton(
-              key: const Key('inventory_list_sort_button'),
-              enabled: enabled,
-              icon: Icons.swap_vert_rounded,
-              tooltip: l10n.inventorySortAction,
-              onPressed: onShowSort,
-            ),
-            _ViewModeButton(
-              enabled: enabled,
-              viewMode: viewMode,
-              onPressed: onToggleViewMode,
-            ),
-          ],
+    // It is as high as the field, which grows with the text size.
+    return PinnedHeaderSliver(
+      child: ColoredBox(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        child: Padding(
+          padding: responsivePagePadding(
+            context,
+            top: AppSpacing.xs,
+            bottom: AppSpacing.xs,
+          ),
+          child: TextVoiceSearchBar(
+            controller: searchController,
+            fieldKey: const Key('inventory_list_search_field'),
+            voiceButtonKey: const Key('inventory_list_voice_search_button'),
+            clearButtonKey: const Key('inventory_list_search_clear_button'),
+            onChanged: onSearchChanged,
+            voiceSearchService: voiceSearchService,
+            voiceSearchController: voiceSearchController,
+            hintText: l10n.inventorySearchHint,
+            trailingActions: [
+              _SearchToolButton(
+                key: const Key('inventory_list_sort_button'),
+                enabled: enabled,
+                icon: Icons.swap_vert_rounded,
+                tooltip: l10n.inventorySortAction,
+                onPressed: onShowSort,
+              ),
+              _ViewModeButton(
+                enabled: enabled,
+                viewMode: viewMode,
+                onPressed: onToggleViewMode,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Square tonal button with only an icon; its word is the tooltip.
-class _SquareToolButton extends StatelessWidget {
+/// Tonal button with only an icon, as high as the field beside it; its word
+/// is the tooltip.
+class _SearchToolButton extends StatelessWidget {
   const new({
     required this.enabled,
     required this.icon,
@@ -121,8 +123,9 @@ class _SquareToolButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox.square(
-      dimension: AppSizes.compactSearchControlHeight,
+    return SizedBox(
+      width: AppSizes.compactSearchControlHeight,
+      height: textVoiceSearchHeight(context),
       child: IconButton.filledTonal(
         tooltip: tooltip,
         onPressed: enabled ? onPressed : null,
@@ -149,7 +152,7 @@ class _ViewModeButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final showsList = viewMode == InventoryListViewMode.list;
-    return _SquareToolButton(
+    return _SearchToolButton(
       key: const Key('inventory_list_view_mode_button'),
       enabled: enabled,
       icon: showsList ? Icons.grid_view_rounded : Icons.view_agenda_rounded,

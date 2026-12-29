@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/widgets/app_unit_field.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Dialog to edit the price of a receipt item.
@@ -47,7 +48,7 @@ class _ReceiptPriceEditDialogState extends State<ReceiptPriceEditDialog> {
         controller: _controller,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         autofocus: true,
-        decoration: const InputDecoration(suffixText: '€'),
+        decoration: appUnitFieldDecoration(controller: _controller, unit: '€'),
       ),
       actions: [
         TextButton(
