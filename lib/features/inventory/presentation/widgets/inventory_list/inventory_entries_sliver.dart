@@ -1,15 +1,13 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/provider/item_icons.dart';
 import 'package:yamt/core/widgets/app_responsive_viewport.dart';
 import 'package:yamt/features/inventory/application/inventory_plan_demand_provider.dart';
+import 'package:yamt/features/inventory/domain/inventory_item.dart';
 import 'package:yamt/features/inventory/domain/inventory_item_icon.dart';
 import 'package:yamt/features/inventory/domain/inventory_plan_demand.dart';
 import 'package:yamt/features/inventory/domain/prepared_meal.dart';
-import 'package:yamt/features/inventory/presentation/inventory_item_hub_flow.dart';
 import 'package:yamt/features/inventory/presentation/models/'
     'inventory_list_entry.dart';
 import 'package:yamt/features/inventory/presentation/models/'
@@ -32,6 +30,7 @@ class InventoryEntriesSliver extends ConsumerWidget {
     required this.viewMode,
     required this.isSelectionMode,
     required this.selectedItemIds,
+    required this.onOpenItem,
     required this.onOpenMeal,
     required this.onItemLongPress,
     required this.onSelectionToggle,
@@ -49,6 +48,9 @@ class InventoryEntriesSliver extends ConsumerWidget {
 
   /// Selected food ids.
   final Set<String> selectedItemIds;
+
+  /// Opens the item hub of a food.
+  final ValueChanged<InventoryItem> onOpenItem;
 
   /// Opens the detail page of a meal.
   final ValueChanged<PreparedMeal> onOpenMeal;
@@ -79,13 +81,7 @@ class InventoryEntriesSliver extends ConsumerWidget {
       InventoryFoodEntry(:final item) =>
         isSelectionMode
             ? () => onSelectionToggle(item.id)
-            : () => unawaited(
-                InventoryItemHubFlow.open(
-                  context: context,
-                  ref: ref,
-                  item: item,
-                ),
-              ),
+            : () => onOpenItem(item),
       InventoryMealEntry(:final meal) =>
         isSelectionMode ? null : () => onOpenMeal(meal),
     };

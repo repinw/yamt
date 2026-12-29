@@ -8,6 +8,7 @@ import 'package:yamt/features/inventory/presentation/controllers/'
     'inventory_item_icons_controller.dart';
 import 'package:yamt/features/inventory/presentation/controllers/'
     'prepared_meal_selection_controller.dart';
+import 'package:yamt/features/inventory/presentation/inventory_item_hub_flow.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_detail_flow.dart';
 import 'package:yamt/features/inventory/presentation/widgets/'
     'inventory_activity_timeline/inventory_activity_timeline.dart';
@@ -110,6 +111,11 @@ class InventoryPageContent extends ConsumerWidget {
       header: header,
       includeHomeShellChrome: includeHomeShellChrome,
       topChromeActions: topChromeActions,
+      // This context, not the list's: the hub's work goes on after it closes,
+      // also when the Vorrat loaded anew meanwhile and built a new list.
+      onOpenItem: (item) => unawaited(
+        InventoryItemHubFlow.open(context: context, ref: ref, item: item),
+      ),
       onOpenMeal: (meal) => unawaited(
         PreparedMealDetailFlow.open(context: context, ref: ref, meal: meal),
       ),
