@@ -1,4 +1,5 @@
 import 'package:yamt/features/calories/domain/calorie_balance_cycle.dart';
+import 'package:yamt/features/calories/domain/day_target_hit.dart';
 import 'package:yamt/features/calories/domain/diary_day_status.dart';
 import 'package:yamt/features/diary/application/diary_balance_provider.dart';
 import 'package:yamt/features/diary/application/diary_burn_week_balance/diary_daily_balance_metrics.dart';
@@ -45,10 +46,6 @@ final class DiaryBudgetRunEnded extends DiaryBudgetNotCounting {
   /// Creates a run-ended day.
   const new(super.startDate);
 }
-
-/// Share of the kcal target that eaten plus planned kcal may miss it by,
-/// either way, for the card to wear its gold foil (5 %).
-const double _trophyBand = 0.05;
 
 /// Render-ready state of the diary budget card.
 class DiaryBudgetCardData {
@@ -215,16 +212,17 @@ class DiaryBudgetCardData {
   /// Kcal left, after the counted plans; negative when over the target.
   double get leftKcal => metrics.dayLeftKcal - countedPlannedKcal;
 
-  /// Whether what was eaten and planned for the day lands within 5 % of the
-  /// target, which the card celebrates with holo foil; never on a pause day
-  /// or a day that does not count. Open plans always count here, so a
+  /// Whether what was eaten and planned for the day hits the target (see
+  /// [hitsDayTarget]), which the card celebrates with holo foil; never on a
+  /// pause day or a day that does not count. Open plans always count here, so a
   /// planned day keeps its reward.
   bool get hitsTarget =>
       !isPauseDay &&
       notCounting == null &&
-      metrics.targetKcal > 0 &&
-      (metrics.eatenKcal + (plans?.kcal ?? 0) - metrics.targetKcal).abs() <=
-          metrics.targetKcal * _trophyBand;
+      hitsDayTarget(
+        kcal: metrics.eatenKcal + (plans?.kcal ?? 0),
+        targetKcal: metrics.targetKcal,
+      );
 
   /// Whether more is eaten (and counted as planned) than the target.
   bool get isOver => !isPauseDay && leftKcal.round() < 0;
