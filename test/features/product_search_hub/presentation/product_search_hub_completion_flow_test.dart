@@ -50,6 +50,7 @@ import 'package:yamt/features/product_search_hub/presentation/'
     'product_search_hub_completion_flow.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/food_snack_bar_test_utils.dart';
 import '../../../helpers/inventory_item_whole_list_writes.dart';
 import '../../calories/support/fake_planned_entry_repository.dart';
 import '../../inventory/acceptance/eat_dock_handles.dart';
@@ -411,7 +412,7 @@ void main() {
     expect(commitStore.pendings, isEmpty);
     // The shared catalog still learns the product.
     expect(barcodeRepository.recordedBarcodes, ['4006381333931']);
-    expect(find.text('Muesli planned for tomorrow'), findsOneWidget);
+    expectFoodSnackBar(tester, 'Muesli planned for tomorrow', 'Muesli');
   });
 
   testWidgets('diary mode plans a later day from the picked Vorrat pack', (
@@ -462,7 +463,7 @@ void main() {
     expect(plan.sourceInventoryItemId, 'stocked');
     expect(plan.sourceInventoryAmountToRestore, 200);
     expect(inventoryController.addedItems, isEmpty);
-    expect(find.text('Muesli planned for tomorrow'), findsOneWidget);
+    expectFoodSnackBar(tester, 'Muesli planned for tomorrow', 'Muesli');
   });
 
   group('the message after planning from the eat page (K40, K45)', () {
@@ -525,7 +526,7 @@ void main() {
       ]);
 
       expect(plans.plans, hasLength(3));
-      expect(find.text('Muesli planned for 3 days'), findsOneWidget);
+      expectFoodSnackBar(tester, 'Muesli planned for 3 days', 'Muesli');
       expect(find.text('Planned for the day'), findsNothing);
     });
 
@@ -535,7 +536,7 @@ void main() {
       final plans = await plan(tester, [DateTime(2026, 4, 13, 12)]);
 
       expect(plans.plans, hasLength(1));
-      expect(find.text('Muesli planned for tomorrow'), findsOneWidget);
+      expectFoodSnackBar(tester, 'Muesli planned for tomorrow', 'Muesli');
     });
 
     testWidgets(
@@ -585,7 +586,7 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(plans.plans, hasLength(3));
-        expect(find.text('Muesli planned for 3 days'), findsOneWidget);
+        expectFoodSnackBar(tester, 'Muesli planned for 3 days', 'Muesli');
         expect(find.text('Planned for the day'), findsNothing);
       },
     );

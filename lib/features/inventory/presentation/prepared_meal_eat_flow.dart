@@ -12,7 +12,7 @@ import 'package:yamt/features/inventory/presentation/inventory_item_eat_flow.dar
 import 'package:yamt/features/inventory/presentation/inventory_quick_eat_flow.dart';
 import 'package:yamt/features/inventory/presentation/models/prepared_meal_actions.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/plans_saved_snack_bar.dart';
 
 /// Eats portions of a prepared meal and logs them as one calorie entry.
 abstract final class PreparedMealEatFlow {
@@ -64,13 +64,10 @@ abstract final class PreparedMealEatFlow {
         }
         final (:entry, :isPlan) = eaten;
         if (isPlan) {
-          scope.messenger.showAppSnackBar(
-            plansSavedMessage(
-              scope.l10n,
-              name: request.meal.name,
-              days: [entry.loggedAt],
-              today: scope.container.read(clockProvider)(),
-            ),
+          scope.messenger.showPlansSaved(
+            [entry],
+            name: request.meal.name,
+            today: scope.container.read(clockProvider)(),
             onUndo: () => InventoryItemEatFlow.undoPlans(
               container: scope.container,
               plans: [entry],
@@ -123,13 +120,10 @@ abstract final class PreparedMealEatFlow {
       );
       return null;
     }
-    scope.messenger.showAppSnackBar(
-      plansSavedMessage(
-        scope.l10n,
-        name: request.meal.name,
-        days: [for (final plan in plans) plan.loggedAt],
-        today: scope.container.read(clockProvider)(),
-      ),
+    scope.messenger.showPlansSaved(
+      plans,
+      name: request.meal.name,
+      today: scope.container.read(clockProvider)(),
       onUndo: () => InventoryItemEatFlow.undoPlans(
         container: scope.container,
         plans: plans,

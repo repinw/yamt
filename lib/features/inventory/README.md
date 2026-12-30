@@ -576,7 +576,9 @@ already documented as a reusable presentation surface.
   it), `planDayLabel` ("heute", "morgen" or the date; `product_search_hub` uses
   it), `planSavedMessage`, `plansSavedMessage` (the snack bar text after planning:
   it names the food and the day, or the day count; `product_search_hub` uses
-  it) and `formatQuickChipAmount`
+  it), `showPlansSaved` (that text with the food's picture and an undo;
+  `plans_saved_snack_bar.dart`; `product_search_hub` uses it) and
+  `formatQuickChipAmount`
   (the amount with a quarter glyph such as "½"; `eat_sheet_l10n.dart`),
   `eatPortionNames` (the names the portion list gives what the food data does
   not name: portion, piece, package and its halves; `eat_sheet_l10n.dart`; the

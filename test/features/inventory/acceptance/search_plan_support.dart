@@ -27,6 +27,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../calories/support/fake_planned_entry_repository.dart';
 import '../../product_search_hub/support/fake_product_search_sources.dart';
+import 'plan_days_support.dart';
 
 class _MockFirebaseAuth extends Mock implements FirebaseAuth;
 
@@ -131,17 +132,20 @@ Future<SearchPlanRun> _run(
 
 /// A food from the search ([aiEstimated] false) or an AI estimate named
 /// [name], as the eat page hands it over after "Planen" or "Einplanen" on
-/// [loggedAt]. Runs the completion flow in German with today at [now].
+/// [loggedAt], with the drawn [icon] if any. Runs the completion flow in
+/// German with today at [now].
 Future<SearchPlanRun> planFoodFromSearch(
   WidgetTester tester, {
   required String name,
   required bool aiEstimated,
   required DateTime now,
   required DateTime loggedAt,
+  String? icon,
 }) {
+  final food = _food(name, aiEstimated: aiEstimated);
   final result =
       InventoryReceiptManualProductResult(
-        item: _food(name, aiEstimated: aiEstimated),
+        item: icon == null ? food : withIcon(food, icon),
         action: InventoryReceiptManualProductAction.eatNow,
         requiresGlobalPersistence: false,
         skipMissingBarcodePrompt: true,

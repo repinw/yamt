@@ -28,6 +28,7 @@ import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/'
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../../helpers/fake_inventory_item_repository.dart';
+import '../../../helpers/food_snack_bar_test_utils.dart';
 import '../../../helpers/household_members_overrides.dart';
 import '../../../helpers/memory_app_preferences.dart';
 import '../../../support/prepared_meal_test_data.dart';
@@ -289,7 +290,11 @@ void main() {
     ) async {
       await planItem(tester, [(2026, 12, 10)]);
 
-      expect(find.text('Haferflocken für morgen geplant'), findsOneWidget);
+      expectFoodSnackBar(
+        tester,
+        'Haferflocken für morgen geplant',
+        'Haferflocken',
+      );
     });
 
     testWidgets('item page, two days: "Haferflocken für 2 Tage geplant"', (
@@ -297,7 +302,11 @@ void main() {
     ) async {
       await planItem(tester, [(2026, 12, 10), (2026, 12, 12)]);
 
-      expect(find.text('Haferflocken für 2 Tage geplant'), findsOneWidget);
+      expectFoodSnackBar(
+        tester,
+        'Haferflocken für 2 Tage geplant',
+        'Haferflocken',
+      );
     });
 
     testWidgets('meal page, one day: names the food and the day', (
@@ -305,7 +314,11 @@ void main() {
     ) async {
       await planMeal(tester, [(2026, 12, 10)]);
 
-      expect(find.text('Linsencurry für morgen geplant'), findsOneWidget);
+      expectFoodSnackBar(
+        tester,
+        'Linsencurry für morgen geplant',
+        'Linsencurry',
+      );
     });
 
     testWidgets('meal page, two days: "Linsencurry für 2 Tage geplant"', (
@@ -313,7 +326,11 @@ void main() {
     ) async {
       await planMeal(tester, [(2026, 12, 10), (2026, 12, 12)]);
 
-      expect(find.text('Linsencurry für 2 Tage geplant'), findsOneWidget);
+      expectFoodSnackBar(
+        tester,
+        'Linsencurry für 2 Tage geplant',
+        'Linsencurry',
+      );
     });
   });
 }

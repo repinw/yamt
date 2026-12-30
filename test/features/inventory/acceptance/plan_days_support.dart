@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
@@ -43,6 +44,11 @@ InventoryItem haferflocken() =>
         per100Salt: 0.01,
       ),
     );
+
+/// [item] with the drawn icon [name].
+InventoryItem withIcon(InventoryItem item, String name) => item.copyWith(
+  productSnapshot: item.productSnapshot.copyWith(icon: ItemIcon.given(name)),
+);
 
 /// Taps the arrow and lets the sheet open.
 Future<void> openDaysSheet(WidgetTester tester) async {
