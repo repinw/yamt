@@ -14,8 +14,8 @@ Map<String, dynamic> _notes({List<String> added = const ['A']}) => {
 
 void main() {
   group('WhatsNewRelease', () {
-    test('reads the bundled notes of 3.11.1', () {
-      final json = File('assets/whats_new/3.11.1.json').readAsStringSync();
+    test('reads the bundled notes of 3.12.0', () {
+      final json = File('assets/whats_new/3.12.0.json').readAsStringSync();
       final release = WhatsNewRelease.fromJson(
         jsonDecode(json) as Map<String, dynamic>,
       );
@@ -81,7 +81,7 @@ void main() {
       expect(
         whatsNewStep(
           running: running,
-          lastSeen: const AppVersion(3, 11, 1),
+          lastSeen: const AppVersion(3, 12, 0),
           usedBefore: true,
         ),
         WhatsNewStep.skip,

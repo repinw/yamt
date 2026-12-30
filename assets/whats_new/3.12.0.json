@@ -1,0 +1,36 @@
+{
+  "de": {
+    "new": [
+      "Neue Suche: mehrere Lebensmittel sammeln und zusammen eintragen",
+      "Neue Einkaufsliste: „Zuhause“ schreiben, „Im Laden“ abhaken",
+      "Neues Kochbuch mit Favoriten, Bildern und eigenen Fassungen deiner Rezepte"
+    ],
+    "improved": [
+      "Kochen: Zutaten bereitlegen und abhaken, durch die Schritte wischen, Timer für jede Zeit",
+      "Planen: Mahlzeit wählen, und Lebensmittel für mehrere Tage auf einmal",
+      "Fortschritt: Kacheln zum Antippen und Graphen, die du mit dem Finger abliest"
+    ],
+    "fixed": [
+      "Das Tagesbudget springt beim Start nicht mehr",
+      "Dein berechneter Verbrauch sackt in der ersten Woche nicht mehr ab",
+      "Kombinierte Mahlzeiten zeigen nach dem Bearbeiten das richtige Gewicht"
+    ]
+  },
+  "en": {
+    "new": [
+      "New search: collect several foods and add them together",
+      "New shopping list: write it \"At home\", tick it off \"In the shop\"",
+      "New cookbook with favorites, pictures, and your own versions of recipes"
+    ],
+    "improved": [
+      "Cooking: lay out and tick off the ingredients, swipe through the steps, set a timer for any time",
+      "Planning: pick the meal, and plan foods for several days at once",
+      "Progress: tiles to tap, and charts you read with your finger"
+    ],
+    "fixed": [
+      "The daily budget no longer jumps when the app starts",
+      "Your calculated TDEE no longer drops in the first week",
+      "Combined meals show the right weight after editing"
+    ]
+  }
+}
