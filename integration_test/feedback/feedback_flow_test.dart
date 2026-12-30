@@ -13,7 +13,7 @@ void main() {
   testWidgets('from the menu to the list: attach the page, black out, send', (
     tester,
   ) async {
-    final app = await FeedbackHarness.pump(tester);
+    final app = await FeedbackHarness.pump(tester, size: null);
     await app.openFromMenu();
     await app.type('Scanner geht nicht');
     await app.tap(attachPage);

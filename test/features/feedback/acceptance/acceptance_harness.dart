@@ -63,6 +63,10 @@ class FeedbackHarness {
   new _(this.tester, this.container, this.router);
 
   /// Pumps the app on the page [location] for the account [uid].
+  ///
+  /// With [size] null the app keeps the real screen of the device. A test on a
+  /// device needs it as soon as the keyboard opens: the keyboard's height comes
+  /// in real pixels and would fill a small fake screen.
   static Future<FeedbackHarness> pump(
     WidgetTester tester, {
     String location = AppRoutes.homeInventory,
@@ -70,12 +74,14 @@ class FeedbackHarness {
     String locale = 'de',
     Brightness brightness = Brightness.light,
     double textScale = 1,
-    Size size = const Size(420, 900),
+    Size? size = const Size(420, 900),
     AppPreferences? preferences,
     FailingFirestore? firestore,
   }) async {
-    tester.view.physicalSize = size;
-    tester.view.devicePixelRatio = 1;
+    if (size != null) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+    }
     tester.platformDispatcher.textScaleFactorTestValue = textScale;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -171,6 +177,8 @@ class FeedbackHarness {
   /// Taps [finder] and settles.
   Future<void> tap(Finder finder) async {
     await tester.ensureVisible(finder);
+    // Lays the page out at its new scroll position before the tap.
+    await tester.pump();
     await tester.tap(finder);
     await settle();
   }
