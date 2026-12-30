@@ -87,12 +87,13 @@ void main() {
   });
 
   testWidgets('K59: eat page "Aus Vorrat essen", a later day: the date on '
-      'one line, "Abendessen" whole, no "…"', (tester) async {
+      'one line, no meal (diary GP3), no "…"', (tester) async {
     await openVorratEatPage(tester, _scale);
     await pickMealAndDay(tester);
 
     expect(find.text('Heute'), findsNothing, reason: 'a later day is picked');
-    expectWhenWhole(tester, ['15. Dez.', 'Abendessen']);
+    expectWhenWhole(tester, ['15. Dez.']);
+    expect(find.text('Abendessen'), findsNothing, reason: 'diary GP3');
     expectTopRowReachable(tester);
     expect(tester.takeException(), isNull);
   });

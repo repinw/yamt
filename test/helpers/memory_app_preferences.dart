@@ -1,4 +1,5 @@
 import 'package:yamt/core/preferences/app_preferences.dart';
+import 'package:yamt/features/diary/data/diary_intro_seen_preference.dart';
 import 'package:yamt/features/onboarding/data/'
     'calorie_goal_onboarding_preferences.dart';
 
@@ -20,17 +21,22 @@ class MemoryAppPreferences implements AppPreferences {
     }
   }
 
+  /// The sheet that explains the diary counts as seen, so it does not cover
+  /// the diary in tests of other things; storing '' for it shows it.
+  String? _string(String key) =>
+      _strings[key] ?? (diaryIntroSeen.owns(key) ? 'true' : null);
+
   final Map<String, String> _strings = <String, String>{};
   final Map<String, int> _ints = <String, int>{};
 
   @override
-  String? getStringSync(String key) => _strings[key];
+  String? getStringSync(String key) => _string(key);
 
   @override
   int? getIntSync(String key) => _ints[key];
 
   @override
-  Future<String?> getString(String key) async => _strings[key];
+  Future<String?> getString(String key) async => _string(key);
 
   @override
   Future<int?> getInt(String key) async => _ints[key];

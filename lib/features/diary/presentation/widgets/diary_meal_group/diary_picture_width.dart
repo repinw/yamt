@@ -2,16 +2,25 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_food_label_constants.dart';
 import 'package:yamt/core/widgets/app_kcal_picture.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
+import 'package:yamt/features/diary/domain/diary_plans_without_meal.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Gives the pictures of all food rows below it one width, that of the widest
 /// kcal, so that the macro columns of a day line up.
 class DiaryPictureWidth extends StatelessWidget {
-  /// Measures the rows of [sections] for [child].
-  const new({required this.sections, required this.child, super.key});
+  /// Measures the rows of [sections] and [plansWithoutMeal] for [child].
+  const new({
+    required this.sections,
+    required this.child,
+    this.plansWithoutMeal = const DiaryPlansWithoutMeal([]),
+    super.key,
+  });
 
   /// The meal times whose rows [child] shows.
   final Iterable<DiaryMealSection> sections;
+
+  /// The plans without a meal that [child] shows before them.
+  final DiaryPlansWithoutMeal plansWithoutMeal;
 
   /// The rows.
   final Widget child;
@@ -34,6 +43,7 @@ class DiaryPictureWidth extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return _PictureWidth(
       width: _widthFor(context, [
+        for (final plan in plansWithoutMeal.rows) ?diaryEntryKcal(l10n, plan),
         for (final section in sections) ...[
           for (final group in section.entryGroups) ...[
             ?diaryEntryKcal(l10n, group.combined),
@@ -52,10 +62,15 @@ class DiaryPictureWidth extends StatelessWidget {
   }
 }
 
-class _PictureWidth extends InheritedWidget {
+// A theme, so the copy of a dragged row in the overlay takes it along.
+class _PictureWidth extends InheritedTheme {
   const new({required this.width, required super.child});
 
   final double width;
+
+  @override
+  Widget wrap(BuildContext context, Widget child) =>
+      _PictureWidth(width: width, child: child);
 
   @override
   bool updateShouldNotify(_PictureWidth oldWidget) => width != oldWidget.width;

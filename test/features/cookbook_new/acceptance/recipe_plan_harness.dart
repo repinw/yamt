@@ -16,10 +16,6 @@
 //   EatPlanDaysSheet.confirmKey   the confirm button ("Tage wählen",
 //                                 "2 Tage planen")
 //   EatPlanDaysSheet.dayKey(day)  one of the 14 day cells
-//   recipe-plan-meal-<name>       NEW (builder): the meal choice of the sheet
-//                                 when a recipe opens it; <name> is
-//                                 breakfast, lunch, dinner or snack; the
-//                                 picked one has the semantics flag selected
 //   recipe-plan                   the "Planen" button of the recipe page
 //   plan-take-sheet               the sheet "Wie viel hast du genommen?" (RP12)
 //   plan-take-row-<mealId>        one meal in that sheet
@@ -83,8 +79,6 @@ abstract final class PlanKeys {
   /// The cell of the day [january] of 2027.
   static Key januaryDay(int january) =>
       EatPlanDaysSheet.dayKey(DateTime(2027, 1, january));
-  static Key meal(MealType type) =>
-      ValueKey<String>('recipe-plan-meal-${type.name}');
   static const takeSheet = ValueKey<String>('plan-take-sheet');
   static const takeValues = ValueKey<String>('plan-take-values');
   static Key takeRow(String mealId) =>
@@ -97,7 +91,7 @@ abstract final class PlanKeys {
 typedef PlanRow = ({
   String id,
   DateTime day,
-  MealType meal,
+  MealType? meal,
   double kcal,
   double fat,
   double carbs,
@@ -244,13 +238,14 @@ class PlanWorld {
     }
   }
 
-  /// Opens the recipe page and plans [days] (December) for [meal] through the
-  /// sheet. Returns the ids of the plans that came to exist.
+  /// Opens the recipe page and plans [days] (December) through the sheet, then
+  /// gives the new plans the meal [meal], as dragging them in the diary does;
+  /// with null they keep no meal. Returns their ids.
   Future<List<String>> planOnPage(
     WidgetTester tester,
     List<int> days, {
     String recipeId = 'shakshuka',
-    MealType meal = MealType.dinner,
+    MealType? meal = MealType.dinner,
   }) async {
     final before = {for (final plan in await plans()) plan.id};
     // Back to the Kochbuch, so that a second plan opens a fresh page.
@@ -262,14 +257,22 @@ class PlanWorld {
       await tester.tap(find.byKey(PlanKeys.day(day)));
       await app.settle(tester);
     }
-    await tester.tap(find.byKey(PlanKeys.meal(meal)));
-    await app.settle(tester);
     await tester.tap(find.byKey(PlanKeys.submit));
     await app.settle(tester);
-    return [
+    final ids = [
       for (final plan in await plans())
         if (!before.contains(plan.id)) plan.id,
     ];
+    if (meal == null) return ids;
+    final repository = app.container.read(plannedEntryRepositoryProvider);
+    await real(() async {
+      for (final plan in await repository.loadPlannedEntries(dec(1), dec(31))) {
+        if (!ids.contains(plan.id)) continue;
+        await repository.savePlannedEntry(plan.copyWith(mealType: meal));
+      }
+    });
+    await app.settle(tester);
+    return ids;
   }
 
   /// Taps "Planen" on the open recipe page.
@@ -290,7 +293,7 @@ class PlanWorld {
         (
           id: e.id,
           day: e.loggedAt,
-          meal: e.mealType,
+          meal: e.mealOrNone,
           kcal: e.totalKcal,
           fat: e.totalFat,
           carbs: e.totalCarbs,
@@ -329,7 +332,7 @@ class PlanWorld {
 
   /// Taps "alle wie geplant gegessen" of the meal time of the plan [id].
   Future<void> tickOffAll(WidgetTester tester, String id) async {
-    final meal = (await plan(id)).meal;
+    final meal = (await plan(id)).meal!;
     final button = find.byKey(DiaryMealsSectionKeys.planAcceptAllButton(meal));
     await _reveal(tester, id, button);
     expect(button, findsOneWidget, reason: 'the button for all plans');
@@ -355,7 +358,7 @@ class PlanWorld {
   /// row, diary M14) when its rows are not shown, and scrolls to [target].
   Future<void> _reveal(WidgetTester tester, String id, Finder target) async {
     if (target.evaluate().isEmpty) {
-      final meal = (await plan(id)).meal;
+      final meal = (await plan(id)).meal!;
       final row = find.byKey(DiaryMealBarKeys.imageRow(meal));
       await tester.ensureVisible(row);
       await app.settle(tester);

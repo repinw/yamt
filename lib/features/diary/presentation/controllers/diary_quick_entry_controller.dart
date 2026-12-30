@@ -178,7 +178,8 @@ class DiaryQuickEntryController extends _$DiaryQuickEntryController {
     }
     final name = state.name.trim();
     final now = ref.read(clockProvider)();
-    final entry = buildQuickCalorieEntry(
+    final isPlan = planDay != null || state.isPlan;
+    final typed = buildQuickCalorieEntry(
       id: _uuid.v4(),
       userId: userId,
       name: name.isEmpty ? defaultName : name,
@@ -196,9 +197,10 @@ class DiaryQuickEntryController extends _$DiaryQuickEntryController {
       carbs: state.valueOf(DiaryQuickEntryValue.carbs),
       fat: state.valueOf(DiaryQuickEntryValue.fat),
     );
+    // A new plan belongs to a day, not to a meal.
+    final entry = isPlan ? typed.copyWith(withoutMeal: true) : typed;
     final saveEntry = ref.read(calorieEntrySaverProvider);
     final dayLog = ref.read(calorieDayLogServiceProvider);
-    final isPlan = planDay != null || state.isPlan;
     state = state.copyWith(isSaving: true);
     final result = await AsyncValue.guard(() async {
       if (!isPlan) {

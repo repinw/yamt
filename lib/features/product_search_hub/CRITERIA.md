@@ -2919,6 +2919,7 @@ Must not: an entry in the diary from "Planen"; anything taken out of the
 Vorrat by a plan; a second plan button at the bottom of the list.
 Phone only: whether the top row reads like the new eat page (look checked on
 a picture, Fund F16).
+Changed 2026-12-29 (diary GP3): the plans are for the day at the top and have no meal; the meals named here are only for eating.
 
 ### K54 – A food made only for eating has no package size
 Source: S81 (Fund F20, a fault: "Zuletzt" showed "100 g" for Babylove, whose

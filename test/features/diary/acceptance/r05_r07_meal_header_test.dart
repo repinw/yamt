@@ -10,13 +10,14 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../../helpers/look_text_checks.dart' show paragraphOf;
 
 DiaryMealEntry _entry({
+  String id = 'e1',
   double kcal = 786,
   double? amount,
   int? portions,
   int? ofPortions,
 }) {
   return DiaryMealEntry(
-    id: 'e1',
+    id: id,
     mealType: MealType.lunch,
     name: 'Nudeln',
     totalKcal: kcal,
@@ -33,12 +34,13 @@ Future<void> _pump(
   WidgetTester tester, {
   required DiaryMealEntry entry,
   double? target,
+  DiaryMealEntry? plan,
   Brightness brightness = Brightness.light,
 }) async {
   final section = DiaryMealSection(
     mealType: MealType.lunch,
     entries: [entry],
-    plannedEntries: const [],
+    plannedEntries: [?plan],
     countsPlans: false,
     totalKcal: entry.totalKcal,
   );
@@ -52,6 +54,7 @@ Future<void> _pump(
         body: DiaryMealGroup(
           section: section,
           targetKcal: target,
+          countsOpenPlans: plan != null,
           onCopy: () {},
           onTapEntry: (_) {},
           onTapPlan: (_) {},
@@ -156,6 +159,22 @@ void main() {
         });
       }
     }
+
+    testWidgets('R6, R5: "500 +300 / 730 kcal" shows nothing orange', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        entry: _entry(kcal: 500),
+        plan: _entry(id: 'p1', kcal: 300),
+        target: 730,
+      );
+
+      expect(paragraphOf('500 +300 / 730 kcal'), findsOneWidget);
+      for (final leaf in _headerLeaves(tester)) {
+        expect(_isOrange(leaf.$2), isFalse, reason: 'text "${leaf.$1}"');
+      }
+    });
 
     testWidgets('R6: 786 kcal without a target shows nothing orange', (
       tester,

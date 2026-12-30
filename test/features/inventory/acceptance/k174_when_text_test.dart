@@ -121,7 +121,7 @@ void main() {
     await tester.tap(find.text('OK'));
     await settle(tester);
 
-    expect(textsUnder(tester, whenText), ['15. Dez.', 'Mittagessen']);
+    expect(textsUnder(tester, whenText), ['15. Dez.']);
     expect(mainText(tester), 'Einplanen');
     expect(find.text('Planen'), findsNothing);
     expect(textsUnder(tester, whenPill), ['Ändern']);

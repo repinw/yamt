@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
 
 import 'acceptance_harness.dart';
@@ -55,7 +54,7 @@ void main() {
     expect(plan.loggedAt.year, 2026);
     expect(plan.loggedAt.month, 12);
     expect(plan.loggedAt.day, 9);
-    expect(plan.mealType, MealType.lunch);
+    expect(plan.isWithoutMeal, isTrue, reason: 'diary GP3');
     expect(plan.consumedAmount, 60);
     expect(
       find.byKey(eatDockMainButtonKey),

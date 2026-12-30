@@ -54,8 +54,8 @@ Future<void> _pump(
 );
 
 void main() {
-  testWidgets('L17: equal air between frame and image at top, bottom and '
-      'left, clearly more than 1 px', (tester) async {
+  testWidgets('L17: equal air between frame and image at top and bottom, '
+      'more than on the left, clearly more than 1 px', (tester) async {
     await _pump(tester, entries: [_putenbrust()]);
     final frame = tester.getRect(find.byKey(planFrame('pl')));
     // The picture with its kcal bar (K153).
@@ -66,7 +66,11 @@ void main() {
     expect(top, greaterThan(4), reason: 'air at the top');
     expect(left, greaterThan(4), reason: 'air on the left');
     expect(bottom, closeTo(top, 0.5), reason: 'bottom equals top');
-    expect(left, closeTo(top, 0.5), reason: 'left equals top');
+    expect(
+      top,
+      greaterThan(left),
+      reason: 'the word "Geplant" makes the row higher (GP7)',
+    );
   });
 
   testWidgets('L17: the check button is at least that far from the frame at '

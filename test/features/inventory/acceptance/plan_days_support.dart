@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/item_icon.dart';
-import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/inventory/domain/global_food_nutrition.dart';
 import 'package:yamt/features/inventory/domain/inventory_item.dart';
@@ -77,6 +76,3 @@ List<CalorieEntry> plansOn(List<CalorieEntry> plans, int month, int day) => [
         plan.loggedAt.day == day)
       plan,
 ];
-
-/// The meal of a plan.
-MealType mealOf(CalorieEntry plan) => plan.mealType;

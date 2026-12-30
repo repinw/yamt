@@ -17,6 +17,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 class DiaryQuickEntryLabel extends StatelessWidget {
   /// Creates the label.
   const new({
+    required this.isPlan,
     required this.texts,
     required this.focusNodes,
     required this.onChanged,
@@ -28,6 +29,9 @@ class DiaryQuickEntryLabel extends StatelessWidget {
   static Key valueKey(DiaryQuickEntryValue value) {
     return Key('diary_quick_entry_${value.name}_field');
   }
+
+  /// Whether the values are planned for a later day, not eaten.
+  final bool isPlan;
 
   /// Text of each input.
   final Map<DiaryQuickEntryValue, TextEditingController> texts;
@@ -56,7 +60,9 @@ class DiaryQuickEntryLabel extends StatelessWidget {
             text: l10n.eatPageNutritionTitle,
             trailing: [
               Text(
-                l10n.diaryQuickEntryValuesHeader,
+                isPlan
+                    ? l10n.diaryBalancePlannedLabel
+                    : l10n.diaryQuickEntryValuesHeader,
                 style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   fontWeight: FontWeight.w500,
                   color: colors.muted,

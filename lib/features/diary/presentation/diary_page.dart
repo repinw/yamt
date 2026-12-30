@@ -10,6 +10,7 @@ import 'package:yamt/features/diary/presentation/diary_calendar_controller.dart'
 import 'package:yamt/features/diary/presentation/widgets/diary_day_pager.dart';
 import 'package:yamt/features/diary/presentation/widgets/'
     'diary_home_shell_top_chrome.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_intro_host.dart';
 import 'package:yamt/features/health/application/'
     'health_connection_actions.dart';
 
@@ -109,14 +110,17 @@ class _DiaryPageState extends ConsumerState<DiaryPage>
       _queueProviderWarmup();
     }
 
-    return ColoredBox(
-      key: DiaryPage.pageKey,
-      color: colors.surface,
-      child: Column(
-        children: [
-          if (widget.includeHomeShellChrome) const DiaryHomeShellTopChrome(),
-          Expanded(child: _dayPager),
-        ],
+    return DiaryIntroHost(
+      isReady: hasDashboardData,
+      child: ColoredBox(
+        key: DiaryPage.pageKey,
+        color: colors.surface,
+        child: Column(
+          children: [
+            if (widget.includeHomeShellChrome) const DiaryHomeShellTopChrome(),
+            Expanded(child: _dayPager),
+          ],
+        ),
       ),
     );
   }

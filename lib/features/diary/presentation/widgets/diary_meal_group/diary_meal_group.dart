@@ -85,16 +85,16 @@ class DiaryMealGroup extends StatelessWidget {
       ),
   ];
 
-  /// The rows of the plans; with [framed] false they have no dashed frame.
-  List<Widget> planRows({bool framed = true}) => [
+  /// The rows of the plans.
+  List<Widget> planRows() => [
     for (final plan in section.plannedEntries)
       Padding(
-        padding: EdgeInsets.only(top: framed ? AppSpacing.xs : 0),
+        key: ValueKey<String>(plan.id),
+        padding: const EdgeInsets.only(top: AppSpacing.xs),
         child: DiaryPlannedEntryTile(
           plan: plan,
           isShort: shortPlanIds.contains(plan.id),
           portionText: planPortionTexts[plan.id],
-          framed: framed,
           onTap: () => onTapPlan(plan),
           onAccept: switch (onAcceptPlan) {
             final accept? => () => accept(plan),
@@ -114,7 +114,17 @@ class DiaryMealGroup extends StatelessWidget {
     final numberFormat = NumberFormat.decimalPattern(
       Localizations.localeOf(context).toLanguageTag(),
     );
-    final heading = section.headingTotal(withOpenPlans: countsOpenPlans);
+    final kcal = section.barKcal(withOpenPlans: countsOpenPlans);
+    final rows = section.headingTotal(withOpenPlans: countsOpenPlans).rows;
+    final planned = kcal.planned.round();
+    final plannedSpan = planned == 0
+        ? null
+        : TextSpan(
+            text: '+${numberFormat.format(planned)}',
+            style: labelStyle?.copyWith(
+              color: FoodLabelColors.of(context).plan,
+            ),
+          );
 
     return Column(
       key: DiaryMealsSectionKeys.mealGroup(section.mealType),
@@ -135,16 +145,18 @@ class DiaryMealGroup extends StatelessWidget {
                           ? FoodLabelColors.of(context).over
                           : FoodLabelColors.of(context).ink,
                     ),
-                    eaten: heading.kcal.round(),
+                    eaten: kcal.eaten.round(),
+                    planned: plannedSpan,
                     target: target.round(),
                     format: numberFormat.format,
                   ),
                   // A single counted row already shows the same kcal.
-                  null when heading.rows > 1 => TextSpan(
-                    text: keepTogether(
-                      l10n.commonKcalValue(heading.kcal.round()),
-                    ),
+                  null when rows > 1 => _kcalOf(
+                    text: l10n.commonKcalValue(kcal.eaten.round()),
+                    number: numberFormat.format(kcal.eaten.round()),
                     style: labelStyle,
+                    planned: plannedSpan,
+                    showsEaten: section.entries.isNotEmpty,
                   ),
                   null => null,
                 },
@@ -185,15 +197,41 @@ class DiaryMealGroup extends StatelessWidget {
   }
 }
 
+/// [text], the eaten kcal with their unit, with [planned] behind the
+/// [number], or in its place when nothing was eaten.
+TextSpan _kcalOf({
+  required String text,
+  required String number,
+  required TextStyle? style,
+  required TextSpan? planned,
+  required bool showsEaten,
+}) {
+  final at = text.indexOf(number);
+  if (planned == null || at < 0) {
+    return TextSpan(text: keepTogether(text), style: style);
+  }
+  final end = at + number.length;
+  return TextSpan(
+    style: style,
+    children: [
+      TextSpan(text: keepTogether(text.substring(0, at))),
+      if (showsEaten) TextSpan(text: '$number\u00A0'),
+      planned,
+      TextSpan(text: keepTogether(text.substring(end))),
+    ],
+  );
+}
+
 /// "eaten / target kcal" with the eaten number in [overStyle] when the meal
-/// is over its target. Number and unit are joined; the text breaks only at
-/// " / ".
+/// is over its target, and [planned] behind it. Number and
+/// unit are joined; the text breaks only at " / ".
 TextSpan _kcalOfTarget({
   required AppLocalizations l10n,
   required TextStyle? style,
   required TextStyle? overStyle,
   required int eaten,
   required int target,
+  required TextSpan? planned,
   required String Function(int) format,
 }) {
   // The sentence puts the eaten number where the marker stands.
@@ -206,6 +244,7 @@ TextSpan _kcalOfTarget({
     children: [
       TextSpan(text: keepNumbersWithUnits(parts.first)),
       TextSpan(text: format(eaten), style: eaten > target ? overStyle : null),
+      if (planned != null) ...[const TextSpan(text: '\u00A0'), planned],
       TextSpan(text: keepNumbersWithUnits(parts.last)),
     ],
   );

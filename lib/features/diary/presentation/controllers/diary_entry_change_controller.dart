@@ -1,7 +1,10 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/provider/ref_while_alive.dart';
 import 'package:yamt/features/calories/application/calorie_entry_day_change.dart';
 import 'package:yamt/features/calories/application/calorie_entry_saver.dart';
+import 'package:yamt/features/calories/data/calorie_log_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_delete_result.dart';
 import 'package:yamt/features/inventory/application/'
@@ -33,6 +36,62 @@ class DiaryEntryChangeController extends _$DiaryEntryChangeController {
             previousDay != null &&
             previousDay.isBefore(entry.loggedAt)) {
           await dayChange(previousDay);
+        }
+        return saved;
+      });
+
+  /// Moves the eaten entries with [entryIds] to the meal [mealType]. Changes
+  /// them as they are stored now, which may be newer than what the diary
+  /// shows, and returns them as they were before, without those that are
+  /// gone. When one of them cannot be read or saved, the others go back and
+  /// this returns null.
+  Future<List<CalorieEntry>?> moveToMeal(
+    Iterable<String> entryIds,
+    MealType mealType,
+  ) async {
+    final List<CalorieEntry> entries;
+    try {
+      entries = await _stored(entryIds);
+    } on Object {
+      // The repository logged why.
+      return null;
+    }
+    final saved = await _saveInMeal(entries, mealType);
+    return saved ? entries : null;
+  }
+
+  Future<List<CalorieEntry>> _stored(Iterable<String> entryIds) =>
+      ref.whileAlive(
+        calorieLogRepositoryProvider,
+        (repository) async => [
+          for (final id in entryIds)
+            ?repository.cachedById(id) ?? await repository.getById(id),
+        ],
+      );
+
+  Future<bool> _saveInMeal(List<CalorieEntry> entries, MealType mealType) =>
+      ref.whileAlive(calorieEntrySaverProvider, (saver) async {
+        final now = ref.read(clockProvider)();
+        for (final (index, entry) in entries.indexed) {
+          if (!await saver(
+            entry.copyWith(mealType: mealType, updatedAt: now),
+          )) {
+            for (final moved in entries.take(index)) {
+              await saver(moved);
+            }
+            return false;
+          }
+        }
+        return true;
+      });
+
+  /// Saves all [entries] as they are. Returns false when one of them could
+  /// not be saved.
+  Future<bool> saveAll(List<CalorieEntry> entries) =>
+      ref.whileAlive(calorieEntrySaverProvider, (saver) async {
+        var saved = true;
+        for (final entry in entries) {
+          saved = await saver(entry) && saved;
         }
         return saved;
       });

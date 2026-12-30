@@ -1761,7 +1761,6 @@
   },
   "diaryPlanSavedToday": "heute",
   "diaryPlanSavedTomorrow": "morgen",
-  "diaryPlanSaved": "Für den Tag geplant",
   "diaryPlanDeleted": "{name} aus dem Plan entfernt",
   "diaryPlanDeleteFailed": "Plan konnte nicht gelöscht werden",
   "diaryPlanSaveAction": "Plan speichern",
@@ -1824,14 +1823,6 @@
       }
     }
   },
-  "diaryPlanForMealDone": "Für {meal} geplant",
-  "@diaryPlanForMealDone": {
-    "placeholders": {
-      "meal": {
-        "type": "String"
-      }
-    }
-  },
   "diaryMoveToMeal": "Zum {meal} verschieben",
   "@diaryMoveToMeal": {
     "placeholders": {
@@ -1840,14 +1831,8 @@
       }
     }
   },
-  "diaryMoveToMealDone": "Zum {meal} verschoben",
-  "@diaryMoveToMealDone": {
-    "placeholders": {
-      "meal": {
-        "type": "String"
-      }
-    }
-  },
+  "diaryMealEatenAndPlanned": "Gegessen und geplant",
+  "diaryLoggedToMeal": "{name} zum {meal} eingetragen",
   "diaryDropHint": "Loslassen: {action}",
   "@diaryDropHint": {
     "placeholders": {

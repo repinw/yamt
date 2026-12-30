@@ -1,14 +1,7 @@
-// P1: "Planen" opens the eat page's sheet "Für welche Tage?" with the meal
-// choice. Today is Wednesday 2026-12-23, 18:30.
-//
-// Red for the right reason today: "Planen" opens an own sheet "Shakshuka
-// planen" with seven day chips, a picture and a value line; there is no
-// sheet "Für welche Tage?" with 14 days.
-import 'dart:ui' show Tristate;
-
+// P1: "Planen" opens the eat page's sheet "Für welche Tage?". Today is
+// Wednesday 2026-12-23, 18:30.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
 
 import '../../../helpers/kcal_bar_handles.dart';
@@ -42,13 +35,6 @@ Future<void> _pick(WidgetTester tester, PlanWorld world, Key day) async {
 Finder _inSheet(Finder finder) =>
     find.descendant(of: PlanKeys.sheet, matching: finder);
 
-bool _picked(WidgetTester tester, MealType type) =>
-    tester
-        .getSemantics(find.byKey(PlanKeys.meal(type)))
-        .flagsCollection
-        .isSelected ==
-    Tristate.isTrue;
-
 void main() {
   for (final viaLongPress in [false, true]) {
     final way = viaLongPress
@@ -81,28 +67,14 @@ void main() {
     });
   }
 
-  testWidgets('P1: the sheet offers the four meals; the one of the time of '
-      'day is picked (18:30: "Abendessen"); I can pick another', (
+  testWidgets('P1 (GP3): the sheet asks only for the day, not for a meal', (
     tester,
   ) async {
-    final handle = tester.ensureSemantics();
-    final world = await _opened(tester);
+    await _opened(tester);
 
     for (final meal in ['Frühstück', 'Mittagessen', 'Abendessen', 'Snack']) {
-      expect(_inSheet(find.text(meal)), findsOneWidget, reason: 'meal $meal');
+      expect(_inSheet(find.text(meal)), findsNothing, reason: 'meal $meal');
     }
-    for (final type in MealType.values) {
-      if (type == MealType.dinner) continue;
-      expect(_picked(tester, type), isFalse, reason: '${type.name} not picked');
-    }
-    expect(_picked(tester, MealType.dinner), isTrue);
-
-    await tester.tap(find.byKey(PlanKeys.meal(MealType.lunch)));
-    await world.app.settle(tester);
-
-    expect(_picked(tester, MealType.lunch), isTrue);
-    expect(_picked(tester, MealType.dinner), isFalse, reason: 'exactly one');
-    handle.dispose();
   });
 
   testWidgets('P1: the button follows the days picked', (tester) async {

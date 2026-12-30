@@ -1,4 +1,4 @@
-// M53 to M57 of lib/features/diary/CRITERIA.md (#1015 step 2, second round,
+// M53 to M56 and GP7 of lib/features/diary/CRITERIA.md (#1015 step 2, second round,
 // 2026-12-22): the view "Balken" as one calm card (mock E). One card for all
 // meal times with thin lines between them, an empty meal time as one line,
 // images side by side in the order of the rows, the opened meal time with
@@ -360,8 +360,10 @@ void main() {
         find.byKey(DiaryMealsSectionKeys.plannedEntryTile(id));
 
     testWidgets('M56: tap the image row: it is gone; "Gegessen" with the up '
-        'arrow, 3 eaten rows, "Geplant" with "Alle essen", 3 planned rows, '
-        '"Mahlzeit kopieren" follow from top to bottom', (tester) async {
+        'arrow, 3 eaten rows, 3 planned rows, "Mahlzeit kopieren" with '
+        '"Alle essen" to its right (GP18) follow from top to bottom', (
+      tester,
+    ) async {
       final harness = await mealDay(
         eaten: eaten,
         planned: planned,
@@ -373,23 +375,20 @@ void main() {
       expect(find.byKey(MealBarKeys.imageRow('lunch')), findsNothing);
       expect(find.byKey(MealPageKeys.page), findsNothing);
       final eatenLine = MealBarKeys.openedEaten('lunch');
-      final plannedLine = MealBarKeys.openedPlanned('lunch');
-      expect(_in(eatenLine, find.text('Gegessen')), findsOneWidget);
+      expect(_in(eatenLine, find.text('Gegessen und geplant')), findsOneWidget);
       expect(
         _in(eatenLine, find.byKey(MealBarKeys.upArrow('lunch'))),
         findsOneWidget,
       );
-      expect(_in(plannedLine, find.text('Geplant')), findsOneWidget);
+      expect(find.byKey(MealBarKeys.openedPlanned('lunch')), findsNothing);
       final all = DiaryMealsSectionKeys.planAcceptAllButton(MealType.lunch);
       final copy = DiaryMealsSectionKeys.mealCopyButton(MealType.lunch);
-      expect(_in(plannedLine, find.byKey(all)), findsOneWidget);
       expect(_in(all, find.text('Alle essen')), findsOneWidget);
       expect(_in(copy, find.text('Mahlzeit kopieren')), findsOneWidget);
 
       final tops = <double>[
         _rect(tester, eatenLine).top,
         for (final id in ['e1', 'e2', 'e3']) tester.getRect(row(id).first).top,
-        _rect(tester, plannedLine).top,
         for (final id in ['p1', 'p2', 'p3'])
           tester.getRect(planRow(id).first).top,
         _rect(tester, copy).top,
@@ -401,12 +400,12 @@ void main() {
           reason: 'line $i stands below line ${i - 1}: $tops',
         );
       }
-      final line = _rect(tester, plannedLine);
       expect(
-        _rect(tester, all).center.dx,
-        greaterThan(line.center.dx),
-        reason: '"Alle essen" stands at the right end of its line',
+        _rect(tester, all).center.dy,
+        closeTo(_rect(tester, copy).center.dy, 1),
+        reason: 'one row',
       );
+      expect(_rect(tester, all).left, greaterThan(_rect(tester, copy).right));
       expect(
         _rect(tester, MealBarKeys.upArrow('lunch')).center.dx,
         greaterThan(_rect(tester, eatenLine).center.dx),
@@ -434,8 +433,9 @@ void main() {
     });
 
     testWidgets('M56: only planned entries: the first line is "Geplant" '
-        'with "Alle essen" and the up arrow; a tap outside "Alle essen" '
-        'closes it', (tester) async {
+        'with the up arrow alone (GP18); a tap on it closes the meal', (
+      tester,
+    ) async {
       final harness = await mealDay(planned: planned, view: FoodListView.bars);
       await harness.pumpDiary(tester);
       await tapImageRow(tester, 'lunch');
@@ -444,12 +444,11 @@ void main() {
       expect(find.byKey(MealBarKeys.openedEaten('lunch')), findsNothing);
       expect(_in(line, find.text('Geplant')), findsOneWidget);
       expect(
-        _in(
-          line,
-          find.byKey(DiaryMealsSectionKeys.planAcceptAllButton(MealType.lunch)),
-        ),
-        findsOneWidget,
+        _in(line, find.text('Alle essen')),
+        findsNothing,
+        reason: 'GP18: not beside the arrow',
       );
+      expect(find.text('Alle essen'), findsOneWidget);
       expect(
         _in(line, find.byKey(MealBarKeys.upArrow('lunch'))),
         findsOneWidget,
@@ -488,8 +487,8 @@ void main() {
       );
     });
 
-    testWidgets('M56: "Alle essen" acts only on its button: a tap on the '
-        'line elsewhere eats nothing; the button eats all plans', (
+    testWidgets('M56: "Alle essen" acts only on its button: a tap left '
+        'of it in its row eats nothing; the button eats all plans', (
       tester,
     ) async {
       final harness = await mealDay(
@@ -499,9 +498,12 @@ void main() {
       );
       await harness.pumpDiary(tester);
       await tapImageRow(tester, 'lunch');
-      final line = _rect(tester, MealBarKeys.openedPlanned('lunch'));
+      final all = _rect(
+        tester,
+        DiaryMealsSectionKeys.planAcceptAllButton(MealType.lunch),
+      );
 
-      await tester.tapAt(Offset(line.left + 16, line.center.dy));
+      await tester.tapAt(Offset(all.left - 12, all.center.dy));
       await settle(tester);
 
       expect(harness.plans.plans.length, 3, reason: 'the line eats nothing');
@@ -589,15 +591,17 @@ void main() {
     });
   });
 
-  group('M57', () {
+  // M57 is retired (GP7): the opened rows look like the rows of "Liste".
+  group('GP7', () {
     final planned = [
       food('p1', 'Speisequark Magerstufe', MealType.lunch, kcal: 90),
     ];
     final eaten = [food('e1', 'Nudeln', MealType.lunch, kcal: 300)];
 
-    testWidgets('M57: opened in "Balken" the planned row has no dashed '
-        'frame, stays pale with its check button under "Geplant"; the frames '
-        'of the image row stay', (tester) async {
+    testWidgets('GP7: opened in "Balken" one planned row has its dashed frame '
+        'and its check button, without a line "Geplant" above it', (
+      tester,
+    ) async {
       final harness = await mealDay(
         eaten: eaten,
         planned: planned,
@@ -613,8 +617,8 @@ void main() {
 
       expect(
         find.byKey(DiaryMealsSectionKeys.planFrame('p1')),
-        findsNothing,
-        reason: 'no dashed frame around the opened planned row',
+        findsOneWidget,
+        reason: 'the dashed frame around the opened planned row',
       );
       expect(
         find.byKey(DiaryMealsSectionKeys.plannedEntryTile('p1')),
@@ -625,14 +629,7 @@ void main() {
         findsOneWidget,
         reason: 'with its check button',
       );
-      final row = _rect(tester, DiaryMealsSectionKeys.plannedEntryTile('p1'));
-      expect(
-        row.top,
-        greaterThan(
-          _rect(tester, MealBarKeys.openedPlanned('lunch')).bottom - 1,
-        ),
-        reason: 'under "Geplant"',
-      );
+      expect(find.byKey(MealBarKeys.openedPlanned('lunch')), findsNothing);
 
       await closeOpened(tester, 'lunch');
       expect(
@@ -642,63 +639,7 @@ void main() {
       );
     });
 
-    testWidgets('M57: the room under "Geplant" and between planned rows '
-        'equals the eaten side, more only where two 48 dp tap areas would '
-        'overlap', (tester) async {
-      final harness = await mealDay(
-        eaten: [
-          food('e1', 'Nudeln', MealType.lunch, kcal: 300),
-          food('e2', 'Reis', MealType.lunch, kcal: 200),
-        ],
-        planned: [
-          food('p1', 'Speisequark', MealType.lunch, kcal: 90),
-          food('p2', 'Joghurt', MealType.lunch, kcal: 80),
-        ],
-        view: FoodListView.bars,
-      );
-      await harness.pumpDiary(tester);
-      await tapImageRow(tester, 'lunch');
-
-      final eatenHeader = _rect(tester, MealBarKeys.openedEaten('lunch'));
-      final plannedHeader = _rect(tester, MealBarKeys.openedPlanned('lunch'));
-      final e1 = _rect(tester, DiaryMealsSectionKeys.entryTile('e1'));
-      final e2 = _rect(tester, DiaryMealsSectionKeys.entryTile('e2'));
-      final p1 = _rect(tester, DiaryMealsSectionKeys.plannedEntryTile('p1'));
-      final p2 = _rect(tester, DiaryMealsSectionKeys.plannedEntryTile('p2'));
-      final tap1 = _rect(tester, DiaryMealsSectionKeys.planAcceptButton('p1'));
-      final tap2 = _rect(tester, DiaryMealsSectionKeys.planAcceptButton('p2'));
-
-      final eatenFirst = e1.top - eatenHeader.bottom;
-      final plannedFirst = p1.top - plannedHeader.bottom;
-      expect(
-        plannedFirst <= eatenFirst + 1 || tap1.top - plannedHeader.bottom <= 1,
-        isTrue,
-        reason:
-            'under "Geplant" stand $plannedFirst dp, under "Gegessen" '
-            '$eatenFirst dp',
-      );
-      expect(
-        tap1.top,
-        greaterThanOrEqualTo(plannedHeader.bottom - 0.5),
-        reason: 'the tap area does not reach into the line "Geplant"',
-      );
-      final eatenBetween = e2.top - e1.bottom;
-      final plannedBetween = p2.top - p1.bottom;
-      expect(
-        tap2.top,
-        greaterThanOrEqualTo(tap1.bottom - 0.5),
-        reason: 'two tap areas do not overlap',
-      );
-      expect(
-        plannedBetween <= eatenBetween + 1 || tap2.top - tap1.bottom <= 1,
-        isTrue,
-        reason:
-            'between planned rows stand $plannedBetween dp, between eaten '
-            'rows $eatenBetween dp, tap areas $tap1 and $tap2',
-      );
-    });
-
-    testWidgets('M57: in "Liste" the planned row keeps its dashed frame', (
+    testWidgets('GP7: in "Liste" the planned row keeps its dashed frame', (
       tester,
     ) async {
       final harness = await mealDay(

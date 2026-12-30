@@ -85,7 +85,8 @@ CalorieEntry food(
 /// kept for it (the old key; 1 was on, nothing was off, M37). [pauseToday]
 /// makes
 /// Thursday a pause day, [shares] are the shares of the meal times in percent,
-/// [goalMode] is the weight goal.
+/// [goalMode] is the weight goal, [goalKcal] the day goal. With [missedStock]
+/// an eaten plan finds its food gone from the Vorrat.
 Future<DiaryAcceptanceHarness> mealDay({
   List<CalorieEntry> eaten = const [],
   List<CalorieEntry> planned = const [],
@@ -96,10 +97,12 @@ Future<DiaryAcceptanceHarness> mealDay({
   bool pauseToday = false,
   String shares = '20,50,20,10',
   CalorieGoalMode goalMode = CalorieGoalMode.lose,
+  double goalKcal = 1460,
+  bool missedStock = false,
 }) async {
   final harness = DiaryAcceptanceHarness(
     now: morningOf(runDay(3)),
-    goalKcal: 1460,
+    goalKcal: goalKcal,
     goalMode: goalMode,
     eaten: {runDay(0): 1000, runDay(1): 1000, runDay(2): 1000},
     pauseDays: {if (pauseToday) runDay(3)},
@@ -117,7 +120,9 @@ Future<DiaryAcceptanceHarness> mealDay({
   harness.plans.plans.addAll(planned);
   // A tap on the check button of a plan eats it (our flows tap it); master's
   // flows that need the real accept service do not use this day.
-  harness.extraOverrides.addAll(planAcceptOverrides(harness.plans));
+  harness.extraOverrides.addAll(
+    planAcceptOverrides(harness.plans, missedStock: missedStock),
+  );
   final mode = storedMode ?? view?.id;
   if (mode != null) {
     await saveLayout(harness, tiles: [place(DiaryTileIds.entries, mode: mode)]);

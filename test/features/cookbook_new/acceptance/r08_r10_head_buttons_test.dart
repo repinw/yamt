@@ -192,7 +192,7 @@ void main() {
 
   group('R10 "Planen"', () {
     testWidgets('R10/P1: with values a tap opens "Für welche Tage?" with the '
-        '14 days and the four meals', (tester) async {
+        '14 days and no meals', (tester) async {
       final app = await _open(tester);
 
       await tester.tap(find.byKey(_plan));
@@ -202,7 +202,7 @@ void main() {
       expect(find.text('Für welche Tage?'), findsOneWidget);
       expect(find.text('Nächste 14 Tage'), findsOneWidget);
       for (final meal in ['Frühstück', 'Mittagessen', 'Abendessen', 'Snack']) {
-        expect(find.text(meal), findsOneWidget, reason: meal);
+        expect(find.text(meal), findsNothing, reason: meal);
       }
     });
 

@@ -146,7 +146,11 @@ void main() {
     await tester.tap(find.byKey(DiaryQuickEntryPage.confirmKey));
     await tester.pumpAndSettle();
 
-    expectFoodSnackBar(tester, 'Planned for the day', 'Quick entry');
+    expectFoodSnackBar(
+      tester,
+      'Quick entry planned for tomorrow',
+      'Quick entry',
+    );
   });
 
   testWidgets('a logged quick entry can be undone from the diary', (

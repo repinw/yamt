@@ -8,7 +8,6 @@
 // the message.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/cookbook_new/presentation/widgets/cookbook_entry_ink_well.dart';
 import 'package:yamt/features/inventory/data/recipe_version_repository.dart';
 import 'package:yamt/features/shoppinglist/presentation/widgets/shopping_plan_needs_dialog.dart';
@@ -137,8 +136,6 @@ void main() {
     await tester.tap(find.byKey(PlanKeys.day(24)));
     await world.app.settle(tester);
     await tester.tap(find.byKey(PlanKeys.day(26)));
-    await world.app.settle(tester);
-    await tester.tap(find.byKey(PlanKeys.meal(MealType.dinner)));
     await world.app.settle(tester);
     await tester.tap(find.byKey(PlanKeys.submit));
     await world.app.settle(tester);

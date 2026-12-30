@@ -44,6 +44,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_inventory_food_pi
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_copy_sheet.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_plan_days_sheet.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_plan_meal_sheet.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_quick_eat_actions.dart';
 import 'package:yamt/features/health/data/health_connection_service_provider.dart';
 import 'package:yamt/features/health/data/health_weight_service_provider.dart';
@@ -818,12 +819,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await _pumpUntilOnScreen(tester, accept, description: 'visible accept');
     await tester.tap(accept);
+    // The plan has no meal yet, so the check asks for it.
+    final lunch = find.byKey(DiaryPlanMealSheet.mealKey(MealType.lunch));
+    await _pumpUntilFound(tester, lunch, description: 'meal question');
+    await tester.pumpAndSettle();
+    await tester.tap(lunch);
     await _pumpUntil(
       tester,
       () => harness.logRepository.entries.length == 1,
       description: 'accepted entry',
     );
     expect(harness.planRepository.plans, isEmpty);
+    expect(harness.logRepository.entries.single.mealType, MealType.lunch);
     expect(
       harness.logRepository.entries.single.sourceInventoryItemId,
       'broetchen',
@@ -1224,7 +1231,7 @@ void main() {
       copied.loggedAt,
       DateTime(dayAfter.year, dayAfter.month, dayAfter.day, 19),
     );
-    expect(copied.mealType, MealType.dinner);
+    expect(copied.isWithoutMeal, isTrue);
     expect(tester.takeException(), isNull);
   });
 

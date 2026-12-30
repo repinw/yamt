@@ -507,7 +507,8 @@ Future<CalorieEntry> planForTomorrow(
   return made!.single;
 }
 
-/// The owner of [plan] accepts it into the diary; returns the entry.
+/// The owner of [plan] accepts it into the diary, for lunch; returns the
+/// entry.
 Future<CalorieEntry> acceptPlan(
   WidgetTester tester,
   SplitWorld world,
@@ -518,7 +519,12 @@ Future<CalorieEntry> acceptPlan(
   final accepted = await tester.runAsync(
     () => world.container
         .read(inventoryPlanAcceptServiceProvider)
-        .accept(plan, items: const [], meals: world.meals.meals),
+        .accept(
+          plan,
+          items: const [],
+          meals: world.meals.meals,
+          mealType: MealType.lunch,
+        ),
   );
   await splitBrief(tester);
   return accepted!.entry;

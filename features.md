@@ -217,7 +217,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   in the diary, moves between days and meals like any entry, and its amount
   cannot be edited. On a future day it saves a plan instead, with undo, and
   the AI hint is hidden. On today or a past day, the "Planen" button next to
-  the day and meal plans it at once for that day and meal; it has no arrow
+  the day and meal plans it at once for that day, without a meal; it has no arrow
   for several days, and it stays disabled while the calories are empty. Accepting the plan makes it a normal
   quick entry; no Vorrat is taken.
 - Tile dashboard (#930, #1061): the top of a diary day is a grid of four
@@ -347,9 +347,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   amount needs the calorie editor cannot be planned yet.
 - The eat page of a Vorrat item, a cooked meal, or a found food has a plan
   button ("Planen") at the top. The day and the meal stand beside the close
-  button as text, and "Ändern" beside "Planen" changes them. "Planen" saves
-  the food
-  at once as a plan for that day and meal, also for today. Its arrow opens
+  button as text, and "Ändern" beside "Planen" changes them; for a later day
+  the day stands alone. "Planen" saves the food
+  at once as a plan for that day, without a meal, also for today. Its arrow opens
   the sheet "Für welche Tage?" with the header "Nächste 14 Tage" and a grid
   of the next 14 days in two rows of seven, starting on today (ringed), with the
   weekday labels starting at today. The sheet names the food, shows no calories and
@@ -359,7 +359,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   ("<Name> für 2 Tage geplant") and one undo. A plan for today alone says
   "<Name> für heute geplant".
   The day menu at the top also offers the next 14 days; a later day turns
-  the main button into "Einplanen" and hides the plan button.
+  the main button into "Einplanen", hides the plan button, and leaves no
+  meal at the top or in its menu.
   Adding a food to a meal has no plan button.
 - A cooked meal with open rows cannot be eaten, but it can be planned as a
   reminder: the eat page says the plan counts only once every row is filled.
@@ -374,7 +375,19 @@ and feature description docs. This is product-facing; architecture rules stay in
   that is gone it says "Das Gericht ist nicht mehr im Vorrat" with "Aus
   Plan entfernen". "Alle annehmen" leaves reminders out, and the plan
   details show no kcal for them.
-- Plans show in their meal below the eaten food, faded in a dashed frame.
+- A new plan belongs to a day and to no meal; planning asks only for the
+  day. Such plans show in their own card "Geplant" before breakfast, in full
+  colour; without any the section is gone. Its check asks "Zu welcher
+  Mahlzeit?" with nothing chosen, and it has no "Alle essen".
+- Holding a row lifts it to drag it to a meal. The meal under it gets a frame,
+  and words on the row say what letting go does. A plan then belongs to that meal and stays
+  planned; an eaten entry moves to that meal. Both offer an undo; letting go
+  elsewhere changes nothing. The entry's page does the same without
+  dragging, and a screen reader gets the meals as actions of the row.
+- The first time the diary opens, the sheet "So geht dein Tagebuch" explains
+  this in three rows, once per user on this device.
+- Plans of a meal show below its eaten food, in full colour in a dashed frame
+  with the word "Geplant".
   A plan of a cooked meal carries the tag "Vorgekocht". Tapping a plan opens
   its page: "Verschieben" at the top moves it to another meal or day at once,
   with undo, and the page stays open; a changed amount saves with "Plan
@@ -383,7 +396,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   so the carryover, the weekly check-in, and the progress never count them,
   and a fresh start deletes them.
 - From its day on, a plan has a check button: one tap logs it as planned,
-  on its own day and meal, with undo. A Vorrat food takes its stock from a
+  on its own day and meal (a plan without a meal asks for it), with undo. A Vorrat food takes its stock from a
   pack of the same food, opened packs first, then the oldest; a cooked meal
   takes its portions. When the Vorrat no longer has it, the food is logged
   without stock and the snackbar says "nicht mehr im Vorrat". A meal with
@@ -392,7 +405,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   the Vorrat.
 - Food list views (#1015): "Ansicht" in the food list's tile menu offers
   "Balken" (the default for everyone) and "Liste" (the meal headings with
-  their rows); "Mit Bildern" and "Tabelle" show greyed and cannot be chosen
+  their rows; the kcal still planned stand behind the eaten ones, "240 +10 /
+  781 kcal"); "Mit Bildern" and "Tabelle" show greyed and cannot be chosen
   yet. In "Balken" all meal times stand in one card, set apart by thin lines. A
   meal time with nothing eaten and nothing planned is a single line: name,
   arrow and "0 / 677". Any other shows a heading with the name, an arrow and
@@ -400,8 +414,9 @@ and feature description docs. This is product-facing; architecture rules stay in
   the planned part in the plan colour with "Nach Plan", and "drüber" past the
   meal's part of the day, with "+N" in it where it fits), and a row of food images. A tap on the image row
   opens the meal time: the rows take the place of the images, under the
-  words "Gegessen" and "Geplant" (with "Alle essen"), and "Mahlzeit kopieren"
-  ends them; a tap on "Gegessen" closes it again. A tap on the heading or
+  word "Gegessen", "Geplant" when nothing was eaten, or "Gegessen und geplant"
+  with both, and "Mahlzeit kopieren" with "Alle essen" beside it
+  ends them; a tap on that word closes it again. A tap on the heading or
   the bar opens the page of the meal time: macro tiles, "Gegessen",
   "Geplant", the nutrition table, and a fixed button "Hinzufügen" that adds
   food to this meal time and day through the side add menu. The switch

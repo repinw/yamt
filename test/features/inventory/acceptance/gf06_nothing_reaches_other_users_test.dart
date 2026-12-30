@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/inventory/application/'
     'inventory_plan_accept_service.dart';
 import 'package:yamt/features/inventory/domain/generic_food_item.dart';
@@ -100,7 +101,12 @@ void main() {
 
       await app.container
           .read(inventoryPlanAcceptServiceProvider)
-          .accept(plansOf(app).plans.single, items: const [], meals: const []);
+          .accept(
+            plansOf(app).plans.single,
+            items: const [],
+            meals: const [],
+            mealType: MealType.lunch,
+          );
       await settleDirectEat(tester);
 
       expect(theEntry(app.diary.entries).name, 'Reis, roh');

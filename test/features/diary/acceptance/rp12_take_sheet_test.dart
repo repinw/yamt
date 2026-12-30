@@ -5,7 +5,9 @@
 // tested), the stock question when the entry is deleted later.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/widgets/app_sheet.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_plan_meal_sheet.dart';
 
 import '../../cookbook_new/acceptance/acceptance_harness.dart';
 import '../../cookbook_new/acceptance/recipe_plan_harness.dart';
@@ -17,10 +19,11 @@ Future<(PlanWorld, String)> _ticked(
   WidgetTester tester,
   List<Pot> pots, {
   int runPortions = 4,
+  MealType? meal = MealType.dinner,
 }) async {
   final world = await PlanWorld.open(tester);
   await world.start(tester);
-  final id = (await world.planOnPage(tester, [24])).single;
+  final id = (await world.planOnPage(tester, [24], meal: meal)).single;
   await world.cook(tester, pots: pots, runPortions: runPortions);
   await world.openDiaryOn(tester, 24);
   await world.tickOff(tester, id);
@@ -43,6 +46,17 @@ Future<void> _enter(
 }
 
 void main() {
+  testWidgets('GP8: a plan without a meal asks first for the meal, then how '
+      'much was taken', (tester) async {
+    final (world, _) = await _ticked(tester, [_nudeln, _sosse], meal: null);
+    expect(find.byType(DiaryPlanMealSheet), findsOneWidget);
+    expect(find.byKey(PlanKeys.takeSheet), findsNothing);
+    await tester.tap(find.byKey(DiaryPlanMealSheet.mealKey(MealType.lunch)));
+    await world.app.settle(tester);
+    expect(find.byType(DiaryPlanMealSheet), findsNothing);
+    expect(find.byKey(PlanKeys.takeSheet), findsOneWidget);
+  });
+
   testWidgets('RP12: Nudeln and Soße are listed with 0, "Eintragen" waits', (
     tester,
   ) async {

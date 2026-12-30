@@ -50,7 +50,7 @@ void main() {
     }
 
     testWidgets('M48: the picture of a planned food stands smaller inside '
-        'its dashed frame and is slightly pale', (tester) async {
+        'its dashed frame, in full colour (GP7)', (tester) async {
       await pump(tester);
 
       final frame = _rect(tester, MealBarKeys.imageFrame('p1'));
@@ -81,11 +81,9 @@ void main() {
           },
       ];
       expect(
-        pale.any((opacity) => opacity < 1),
+        pale.every((opacity) => opacity == 1),
         isTrue,
-        reason:
-            'an Opacity, AnimatedOpacity or FadeTransition below 1 '
-            'around the picture',
+        reason: 'nothing around the picture makes it pale',
       );
     });
 

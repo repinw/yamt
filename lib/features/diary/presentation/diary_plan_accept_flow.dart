@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:yamt/core/l10n/meal_type_l10n.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_entry_recipe_links.dart';
@@ -60,6 +61,8 @@ Future<void> acceptDiaryPlanFlow(
         ? l10n.diaryPlanAcceptedRecipe
         : result.missedStock
         ? l10n.diaryPlanAcceptedWithoutStock
+        : plan.isWithoutMeal
+        ? l10n.diaryLoggedToMeal(entry.name, entry.mealType.localizedName(l10n))
         : null,
     onUndo: () => container
         .read(diaryPlanControllerProvider.notifier)

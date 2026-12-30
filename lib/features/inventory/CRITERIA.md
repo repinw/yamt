@@ -714,6 +714,7 @@ plant für heute"). Today is 2026-12-09.
 | "3. Dez. · Abendessen"       | 2026-12-09, Abendessen           |
 
 A later day at the top has no "Planen" part: K39.
+Changed 2026-12-29 (diary GP3): the plan is for the day at the top and has no meal; the meals in the table are only for eating.
 
 ### K31 – The arrow opens "Für welche Tage?"
 Source: user 2026-12-09 (a); user 2026-12-09 (b); mock B.
@@ -733,6 +734,8 @@ Changed 2026-12-24: the recipe page and the Kochbuch open this sheet too,
 and there it also offers the meal (`lib/features/cookbook_new/CRITERIA.md`
 P1; User 2026-12-24). On the eat page it stays as written here, without
 meal chips.
+Changed 2026-12-29 (diary GP3): the sheet never offers the meal, also not
+from the recipe page and the Kochbuch; a new plan has no meal yet.
 When: I close the sheet without confirming, by the X, by a tap beside it,
 by system back, or by dragging it down.
 Then: nothing is planned, and the eat page stays open with 60 g
@@ -862,6 +865,7 @@ Given: the top shows a later day, e.g. "11. Dez. · Mittagessen"; the main
 button says "Einplanen".
 Then: there is no "Planen" part and no arrow, as today; "Einplanen" plans
 that one day.
+Changed 2026-12-29 (diary GP3): the top then shows only the day, and the plan has no meal.
 
 ### K40 – After planning several days: one message with one undo
 Source: User, 12.12.2026 ("passt so, kein Sprung"); the food's name in the
@@ -942,6 +946,10 @@ When: I type 350 kcal and tap "Planen".
 Then: without any further question, a plan of 350 kcal for today,
 Abendessen, is saved, as with "Planen" on the eat page (K30).
 Must not: the sheet "Für welche Tage?" opens from this page.
+And: while the keyboard is open, "Ins Tagebuch" or "Einplanen" stands wholly
+above it, and the field I type in stays in view (phone test 2026-12-30: the
+keyboard covered the button; the same for every page of K38 whose buttons
+stand without a dock).
 
 ### K45 – Planning one day names the food in its message
 Source: Handytest 2026-12-12 (S15), session decision; the food from the
@@ -978,8 +986,8 @@ for several (K40), shows the picture, icon or initial of the food in its
 ring, as core/widgets SB3 says for one food.
 Must not: "Für den Tag geplant" after "Planen" or "Einplanen" on any of
 these pages; a check mark in place of the food's picture.
-Not covered: the message of the quick entry page (K44), and the pages #942
-does not reach, e.g. "Nochmal planen" on a diary entry (K38).
+Changed 2026-12-30: the quick entry page (K44) and "Planen" on a diary entry
+say it the same way now (diary GP3).
 
 ### K46 – The plan pill is as high as the day and meal pill
 Source: Handytest 2026-12-14 (point 1, the user: the "Planen" pill at the
@@ -1235,6 +1243,7 @@ Note for building: the look baseline count of the day and meal pill for "look-na
 Changed 2026-12-23 (K115): the pill now stands on the left, right after the close button ("Heute - snack wandert nach oben links neben x", user 2026-12-23); "Planen" stands at the right end of the row. The rules above stay. When "Planen" moves under the pill at large text, it lies over the product photo in the corner.
 Changed 2026-12-24 (K115, K126): the top row no longer lies over a picture; when "Planen" moves under the pill, the row grows and the picture and name stand below it. Retired line: "it lies over the product photo in the corner".
 Changed 2026-12-29 (user, #1061 solution 4F, diary AM9): the diary entry details page has no pill any more; it shows the day above the meal as plain text, and "Verschieben" stands beside "Planen". The rules above hold there for that text and for both buttons, which move under it together. The same day, user "alle ähnliche seiten umbauen": the eat pages and the plan page too (K174, diary AM10). In the table "pill" now means that text; only "Schnelleintrag" and the list of collected foods still have a pill.
+Changed 2026-12-29 (diary GP3): with a later day picked the text is only the date, on one line, without a meal.
 Phone only: whether "Planen" stays easy to read and to hit, also when it has moved under the pill. (Changed 2026-12-24: no photo behind it any more.)
 
 ## Rückfrage vor Datenverlust (Issue: #1091)
@@ -4818,6 +4827,7 @@ first row and the other in the second.
 Out of scope: "Schnelleintrag" and the list of collected foods keep the pill
 (diary AM10).
 Phone only: whether "Ändern" is understood without explanation.
+Changed 2026-12-30 (diary GP3): with a later day picked the text is the day alone, because the plan has no meal.
 
 ## The Vorrat stays while nothing changed (2026-12-29)
 

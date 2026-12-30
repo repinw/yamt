@@ -426,7 +426,7 @@ void main() {
     expect(find.byType(DiaryEntryDetailsPage), findsNothing);
     expect(logRepository.entries, hasLength(1));
     expect(plans.plans.single.name, 'Skyr');
-    expect(plans.plans.single.mealType, MealType.breakfast);
+    expect(plans.plans.single.isWithoutMeal, isTrue);
     expect(plans.plans.single.consumedAmount, 200);
   });
 

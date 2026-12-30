@@ -12,6 +12,7 @@ import 'package:yamt/features/diary/application/diary_day_dashboard_mappers.dart
 import 'package:yamt/features/diary/application/diary_nutrition_bars_data.dart';
 import 'package:yamt/features/diary/domain/diary_macro_targets.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
+import 'package:yamt/features/diary/domain/diary_plans_without_meal.dart';
 import 'package:yamt/features/inventory/domain/eat_meal_nutrition.dart';
 
 part 'diary_day_dashboard_data.g.dart';
@@ -120,6 +121,7 @@ class DiaryDayDashboardData {
     required this.mealSections,
     required this.nutritionBars,
     required this.carryoverMacroDelta,
+    this.plansWithoutMeal = const DiaryPlansWithoutMeal([]),
   });
 
   /// Builds the dashboard of [snapshot] with [today] as today.
@@ -148,6 +150,7 @@ class DiaryDayDashboardData {
         plannedEntries: snapshot.plannedEntries,
         countsPlans: countsPlans,
       ),
+      plansWithoutMeal: buildDiaryPlansWithoutMeal(snapshot.plannedEntries),
       nutritionBars: buildDiaryDashboardNutritionBars(
         [
           ...snapshot.selectedDayEntries,
@@ -222,6 +225,9 @@ class DiaryDayDashboardData {
 
   /// Meal cards for [selectedDay].
   final List<DiaryMealSection> mealSections;
+
+  /// The plans for [selectedDay] that belong to no meal yet.
+  final DiaryPlansWithoutMeal plansWithoutMeal;
 
   /// Macro bars for [selectedDay].
   final DiaryNutritionBarsData nutritionBars;

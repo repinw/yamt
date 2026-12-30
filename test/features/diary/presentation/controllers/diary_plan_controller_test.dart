@@ -287,7 +287,7 @@ void main() {
       final (container, _) = setUpContainer(repository);
       final controller = container.read(diaryPlanControllerProvider.notifier);
 
-      expect(await controller.assignMeal(open, MealType.lunch), isTrue);
+      expect(await controller.assignMeal(open, MealType.lunch), [open]);
       expect(repository.plans.single.id, open.id);
       expect(repository.plans.single.mealType, MealType.lunch);
       expect(repository.plans.single.isWithoutMeal, isFalse);
@@ -307,9 +307,37 @@ void main() {
         await container
             .read(diaryPlanControllerProvider.notifier)
             .assignMeal(open, MealType.lunch),
-        isFalse,
+        isNull,
       );
       expect(repository.plans.single.isWithoutMeal, isTrue);
+    });
+
+    test('changes only the meal of the stored plan, not what an old row '
+        'shows', () async {
+      final stored = open.copyWith(name: 'Pasta mit Käse');
+      final repository = FakePlannedEntryRepository(plans: [stored]);
+      final (container, _) = setUpContainer(repository);
+
+      final before = await container
+          .read(diaryPlanControllerProvider.notifier)
+          .assignMeal(open, MealType.lunch);
+
+      expect(before, [stored]);
+      expect(repository.plans.single.name, 'Pasta mit Käse');
+      expect(repository.plans.single.mealOrNone, MealType.lunch);
+    });
+
+    test('a plan removed meanwhile stays removed', () async {
+      final repository = FakePlannedEntryRepository();
+      final (container, _) = setUpContainer(repository);
+
+      expect(
+        await container
+            .read(diaryPlanControllerProvider.notifier)
+            .assignMeal(open, MealType.lunch),
+        isEmpty,
+      );
+      expect(repository.plans, isEmpty);
     });
 
     test('leaves a plan alone that is being eaten', () async {
@@ -318,7 +346,7 @@ void main() {
       final controller = container.read(diaryPlanControllerProvider.notifier)
         ..take(open);
 
-      expect(await controller.assignMeal(open, MealType.lunch), isFalse);
+      expect(await controller.assignMeal(open, MealType.lunch), isNull);
       expect(repository.plans.single.isWithoutMeal, isTrue);
     });
   });

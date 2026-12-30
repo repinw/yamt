@@ -450,11 +450,9 @@ abstract final class MealBarKeys {
   static ValueKey<String> openedEaten(String meal) =>
       ValueKey<String>('diary-meal-opened-eaten-$meal');
 
-  /// The line "Geplant" of an opened meal time (M56): the word and, at its
-  /// right end, the text button "Alle essen" (key `planAcceptAllButton`).
-  /// With no eaten entries it is the first line and holds [upArrow] too; a
-  /// tap on it outside "Alle essen" closes the meal time. Present only
-  /// while open and with planned entries.
+  /// The line "Geplant" of an opened meal time (M56, GP18): the word and
+  /// [upArrow]; a tap on it closes the meal time. Present only while open,
+  /// with planned entries and nothing eaten.
   static ValueKey<String> openedPlanned(String meal) =>
       ValueKey<String>('diary-meal-opened-planned-$meal');
 

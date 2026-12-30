@@ -668,6 +668,15 @@ Source: issue #1002; mock Farben.dc.html (Stufe 1); user decision 2026-11-19 ("d
 Given: a meal time has entries, e.g. "Mittagessen" with 786 kcal eaten and a target of 730 kcal.
 When: I look at its header.
 Then: the name stands on the left, then "786 / 730 kcal", and the copy button stands rightmost.
+Changed 2026-12-30: the number before "/" is what was eaten, the same as in the bar of "Balken" (M10); planned kcal that count stand behind it as "+N" in the plan colour. Before, "Liste" added them to the eaten number. Source: phone test 2026-12-30 (one meal read 250 / 781 in "Liste" and 240 in "Balken"), session decision.
+Given: a meal time with 240 kcal eaten, 10 kcal planned and a target of 781 kcal.
+| "Nach Plan"                         | Header with a target  | Header without a target |
+| ----------------------------------- | --------------------- | ----------------------- |
+| on                                  | "240 +10 / 781 kcal"  | "240 +10 kcal"          |
+| off                                 | "240 / 781 kcal"      | none: one row counts    |
+| not shown (a coming planned day)    | "240 +10 / 781 kcal"  | "240 +10 kcal"          |
+And: with nothing eaten and 700 kcal in two plans that count, it reads "0 +700 / 781 kcal", without a target "+700 kcal".
+And: planned kcal never turn the header orange; only the eaten number does (R6), e.g. "500 +300 / 730 kcal" has nothing orange (session decision 2026-12-31).
 
 #### R6 – Only the eaten number turns orange when the meal is over
 Source: issue #1002 ("Orange statt Pink", "Liegt die Mahlzeit drüber"); mock Farben.dc.html (Stufe 1); user decision 2026-11-19.
@@ -1759,6 +1768,8 @@ Changed 2026-12-28 (K153, Stellen 2026-12-26): the kcal of a planned row
 stand in the amount bar under its image, as in an eaten row (K152); at the
 right, left of the check button, only the amount stays, at the top of the
 row as before.
+Changed 2026-12-29 (GP7, mock D3): the word "Geplant" makes the row higher
+than its image, and the image stands centred in it.
 
 #### L17 – The frame of a planned row has air around its content on all sides
 Source: Handytest 2026-12-13; build 2026-12-13 (Handytest) for the amount of air, the alignment and the neighbours.
@@ -1770,6 +1781,9 @@ Then: the dashed frame has visible air between itself and the content on all
 four sides; it does not touch the image or the check button.
 And: the distance from the frame to the image is the same at the top, at the
 bottom and on the left.
+Changed 2026-12-29 (GP7, mock D3): at the top and at the bottom it is the
+same, and larger than on the left where the word "Geplant" makes the row
+higher.
 And (build 2026-12-13 (Handytest), not a user decision): the check button is
 at least that distance away from the frame on the right. At the top and at
 the bottom its tap box may stand up to 2 dp closer to the frame than the
@@ -3550,6 +3564,7 @@ Given: one planned entry.
 Then: no "Alle essen" (one plan is ticked off on its own row).
 Not: an icon without words.
 And: "Alle essen" ends at the right edge of the content, as everything else on the page (M59). The same rule holds for "Alle essen" in the opened meal time in "Balken" (M56).
+Changed 2026-12-30 (GP18): in the opened meal time "Alle essen" stands in the bottom row, right of "Mahlzeit kopieren"; the line "Geplant" shows only when nothing was eaten, with the arrow alone.
 
 #### M45 – The fixed button reads "Hinzufügen" with a plus before it
 Given: the meal page.
@@ -3680,6 +3695,7 @@ And: "Mahlzeit kopieren" does the same as the copy icon in the view "Liste": it 
 Not: a row of two icons without words (F5).
 Phone only, in part: whether the opened meal time reads calm.
 Changed 2026-12-29 (GP7): the line "Geplant" shows only where it carries "Alle essen" or the arrow.
+Changed 2026-12-30 (GP18): in the opened meal time "Alle essen" stands in the bottom row, right of "Mahlzeit kopieren"; the line "Geplant" shows only when nothing was eaten, with the arrow alone.
 
 #### M57 – Opened in "Balken", planned rows have no dashed frame
 Source: Mock E; Session decision 2026-12-22, not yet confirmed by the user.
@@ -3703,6 +3719,7 @@ Source: F9; Session decision 2026-12-22, not yet confirmed by the user.
 Given: the meal page with two planned entries; and view "Balken" with a meal time opened that has two planned entries.
 Then: the right end of the text "Alle essen" lines up with the right end of the other content (the kcal of the rows, the switch).
 Not: "Alle essen" ending about 11 dp short of the edge.
+Changed 2026-12-30 (GP18): in the opened meal time "Alle essen" stands beside "Mahlzeit kopieren"; the rule holds while both fit in one row.
 
 #### M60 – The meal page fades out softly above "Hinzufügen"
 Source: F10; Session decision 2026-12-22, not yet confirmed by the user.
@@ -4942,6 +4959,7 @@ Then: "Essensliste" starts with the section "Geplant", above "Frühstück":
 | "Balken" | a calendar sign, "Geplant", at the right F 29, K 60, E 30           | a full bar in the plan colour with "621 kcal", then both rows |
 | "Liste"  | a calendar sign, "Geplant", at the right "621 kcal"                 | both rows                                 |
 And: the rows stand open at once, in full colour, without a dashed frame, each with its check button. A tap on a row opens the page of the plan, as before.
+And: the section stands in a card of its own, in both views; the card of the meal times in "Balken" starts below it, 8 dp apart like two tiles, and "Frühstück" is its first block (User 2026-12-30, phone test: "geplant soll sich visuell von den tageszeiten abtrennen").
 And: the numbers of the section do not depend on "Nach Plan" (proposal 2026-12-29).
 And: a plan without values ("kcal offen") stands in the section and counts nothing in its numbers (proposal 2026-12-29).
 Not: "Alle essen", "Mahlzeit kopieren", a target, or an arrow in this section (Mock D1).
@@ -4973,10 +4991,12 @@ And: once the top of a page names a later day, it shows only the day, and its me
 And: changing the day, the amount or the portions of a plan keeps its meal, or keeps it without one (proposal 2026-12-29).
 And: "Rückgängig" after removing or eating a plan brings it back as it was, with or without its meal.
 Changes: inventory K35 (the plan's meal), K161 (no chips any more), cookbook_new P1 (the choice of the meal).
+And: the message after planning names the food and the day everywhere, as inventory K45 does: also after the quick entry and after "Planen" on an eaten entry, e.g. "Banane für morgen geplant" (phone test 2026-12-30, session decision). Still open: a Vorlage planned for one day in the Kochbuch says only "Für morgen geplant".
+And: the values of a quick entry stand under "Geplant" instead of "Gegessen" on the page of its plan, and on the quick entry page once its top names a later day (phone test 2026-12-30, session decision).
 
 ### GP4 – Plans that already have a meal keep it
 Source: task 2026-12-29 ("Pläne, die schon eine Mahlzeit haben, behalten sie").
-Given: a plan for Friday "Abendessen", made with version 3.11.1.
+Given: a plan for Friday "Abendessen", made with version 3.12.0.
 Then: after the update it stands at "Abendessen" on Friday, not in "Geplant".
 
 ### GP5 – Hold a row and drag it to a meal
@@ -4985,13 +5005,15 @@ Given: outside edit mode, view "Balken" or "Liste".
 When: I hold the row of a food and move the finger.
 Then: a copy of the row follows the finger, and an empty dashed place stays where the row was.
 When: the finger is over a meal time.
-Then: that meal time, its heading, bar and rows, has one frame and says at its lower end what letting go does:
+Then: that meal time, its heading, bar and rows, has one frame, and the copy under the finger says above the row what letting go does:
 | I drag                              | Over "Abendessen"                       |
 | ----------------------------------- | --------------------------------------- |
 | a plan, with or without a meal      | "Loslassen: Für Abendessen planen"      |
 | an eaten entry                      | "Loslassen: Zum Abendessen verschieben" |
 | for "Snack", an eaten entry         | "Loslassen: Zum Snack verschieben"      |
 | anything, over its own meal time    | no frame, no words                      |
+And: the words stay whole on the screen at text size 2.0 too. The copy moves only up and down, so it never leaves the screen at the side.
+Changed 2026-12-30: before, the words stood at the lower end of the meal time, where the copy or the bottom bar covered them, and the copy followed the finger sideways. Source: phone test 2026-12-30, session decision.
 When: I let go beside every meal time, or over its own.
 Then: nothing changes.
 And: near the upper or lower edge of the screen the page scrolls while I hold the row (proposal 2026-12-29).
@@ -5002,7 +5024,7 @@ Source: Issue ("wenn man geplantes runter schiebt dann soll es nicht direkt gege
 Given: "Lasagne" (480 kcal) without a meal; "Abendessen" with the eaten "Apfel" (105 kcal) and a target of 730 kcal; "Nach Plan" on.
 When: I drop "Lasagne" on "Abendessen".
 Then: it is gone from "Geplant" and stands at "Abendessen", still planned: it counts as planned in the bar ("105 / 730", the planned part 480 kcal; M10), in the macro line (M8) and in the image row (M13). Nothing leaves the Vorrat.
-And: a message says "Für Abendessen geplant" with "Rückgängig"; that brings it back to where it was (proposal 2026-12-29).
+And: a message says "Lasagne zum Abendessen verschoben", with the picture of the food as in AM10, with "Rückgängig"; that brings it back to where it was (proposal 2026-12-29; the words are those of AM10 since 2026-12-30).
 And: a plan with a meal moves to another meal the same way.
 Not: a way to drag a plan back into "Geplant" (proposal 2026-12-29).
 
@@ -5013,7 +5035,8 @@ Given: "Abendessen" holds the plan "Lasagne".
 Then: its row has a dashed frame in the plan colour, stands in full colour and shows "Geplant" in the plan colour under the macro line, and its check button. This holds in "Liste", opened in "Balken" and on the meal page.
 And: another line such as "Gekocht, im Vorrat" (RP2) or "Reicht nicht" stands under "Geplant" (proposal 2026-12-29).
 And: its small picture in the image row keeps the dashed frame (M13) and is in full colour too (proposal 2026-12-29).
-And: opened in "Balken", the line "Geplant" over the planned rows (M56) shows only where it carries "Alle essen" or the arrow that closes the meal (proposal 2026-12-29, because each row says the word now).
+And: opened in "Balken" with eaten and planned rows, the one line on top says "Gegessen und geplant" instead of "Gegessen" (M56), because it stands over both (phone test 2026-12-30, session decision).
+And: opened in "Balken", the line "Geplant" over the planned rows (M56) shows only where nothing was eaten, with the arrow that closes the meal (proposal 2026-12-29, because each row says the word now; without "Alle essen" since GP18).
 
 ### GP8 – The check in the section "Geplant" asks for the meal
 Source: Issue, proposals from the mock; Mock D1; never guess the meal: task 2026-12-29.
@@ -5025,6 +5048,7 @@ Then: a sheet asks "Zu welcher Mahlzeit?" with "Frühstück", "Mittagessen", "Ab
 | tap "Abendessen"                    | it is eaten at "Abendessen", as a tick there does today (RP5, RP6, K for the Vorrat) |
 | close the sheet                     | nothing changes; the plan stays in "Geplant" and can be ticked again |
 | tap "Rückgängig" after eating       | the entry is gone and the plan is back in "Geplant", without a meal  |
+And: the message after eating names the picked meal: "Gurkensalat zum Abendessen eingetragen" (phone test 2026-12-30, session decision). A plan that had a meal keeps "Gurkensalat eingetragen". When its food is gone from the Vorrat, or a recipe plan takes nothing from it, the message says that instead of the meal, as before: "Eingetragen – nicht mehr im Vorrat" (session decision 2026-12-31).
 And: when eating fails, the plan stays in "Geplant", without a meal.
 And: a plan of a cooking with several meals (RP12) asks first for the meal, then how much was taken (proposal 2026-12-29).
 And: a plan with a meal is eaten with one tap, without this question.
@@ -5035,7 +5059,7 @@ Source: Issue ("generell sollen artikel per drag and drop die tageszeit wechseln
 Given: "Apfel" (105 kcal) eaten at "Abendessen".
 When: I drop it on "Mittagessen".
 Then: it stands eaten at "Mittagessen" of the same day, with the same time and amount, and both meals count anew. Nothing changes in the Vorrat.
-And: a message says "Zum Mittagessen verschoben" with "Rückgängig" (proposal 2026-12-29).
+And: a message says "Apfel zum Mittagessen verschoben", with the picture of the food as in AM9, with "Rückgängig" (proposal 2026-12-29).
 And: a merged row ("2", L5) moves with all its entries, and one "Rückgängig" brings all back; a sub row of an opened merged row moves alone (proposal 2026-12-29).
 When: saving fails. Then: the entry stays where it was and a message says so.
 
@@ -5060,7 +5084,7 @@ Then: "Frühstück", "Mittagessen" and "Snack" show too, each as its heading, an
 Source: task 2026-12-29 ("Wer nicht ziehen kann, braucht einen Weg ohne Ziehen").
 | Entry                 | Way                                                                                       |
 | --------------------- | ----------------------------------------------------------------------------------------- |
-| a plan without a meal | tap the row; the control at the top shows only the day, "Heute"; its menu offers the four meals, none ticked; pick one, "Plan speichern" |
+| a plan without a meal | tap the row; the top shows only the day, "Heute"; the menu of "Verschieben" offers the four meals, none ticked; pick one, and it moves at once (AM10) |
 | a plan with a meal    | the same, its meal ticked, as before                                                      |
 | an eaten entry        | tap the row, "Verschieben" (AM9)                                                          |
 Then: the entry stands at the picked meal, as after a drag (GP6, GP9).
@@ -5077,6 +5101,7 @@ Given: today, eaten 105 kcal at "Abendessen", the plans "Lasagne" 480 kcal witho
 | the tile "Mahlzeiten"                              | Frühstück 99, Abendessen 105 | Abendessen 105 |
 On a coming planned day both plans count in the day's kcal and macros, as before.
 And: open plans of past days (the hint, M27), the calendar dots, "verplant" in the Vorrat and the linked portions of recipes (RP2) count a plan the same, with or without a meal.
+And: "Mahlzeit kopieren" of a meal leaves plans without a meal out: they are in no meal (session decision 2026-12-29).
 
 ### GP14 – One day's order for the portions of a cooking
 Source: RP3; proposal 2026-12-29.
@@ -5114,10 +5139,24 @@ Source: shoppinglist K14; proposal 2026-12-29.
 And: on one day the foods for plans without a meal stand before those for "Frühstück".
 
 ### GP17 – Older versions of the app read it without a crash
-Source: task 2026-12-29 ("ältere App-Versionen dürfen an einem Plan ohne Mahlzeit nicht abstürzen"); read in version 3.11.1.
-| A phone with 3.11.1 reads                          | It shows                                         |
+Source: task 2026-12-29 ("ältere App-Versionen dürfen an einem Plan ohne Mahlzeit nicht abstürzen"); read in version 3.11.1; 3.12.0 reads both the same way.
+| A phone with 3.12.0 reads                          | It shows                                         |
 | -------------------------------------------------- | ------------------------------------------------ |
 | a plan without a meal                              | the plan at the meal that fits the time it was planned at, as if it was made there |
 | a food on the household's list for such a plan     | the food, without the note                       |
+And: when a member with 3.12.0 or older changes the household's list, the note "Für Mi" of such plans goes for everyone; the foods stay (accepted, proposal 2026-12-29).
 And: when that phone saves such a plan again (a changed amount, a cooked recipe), the plan keeps that meal from then on. Accepted: nothing is lost, and only a person with two phones on two versions can see it; no minimum version is needed (proposal 2026-12-29).
 And: the Firestore rules stay as they are: they see only the day of a plan, the rest is encrypted.
+
+### GP18 – "Alle essen" stands beside "Mahlzeit kopieren"
+Source: User 2026-12-29, looking at the phone, passed on by another session: "'Alle essen' ist seh nach am klapp indikator. 'alle essen' soll rechts neben mahlzeit kopieren."
+Changes M44, M56 and M59 for the opened meal time in "Balken".
+| "Abendessen" opened, with       | Line "Geplant"                        | Bottom row, from left to right      |
+| ------------------------------- | ------------------------------------- | ----------------------------------- |
+| three planned entries           | only the up arrow at its right end    | "Mahlzeit kopieren", "Alle essen"   |
+| one eaten, three planned        | none; the arrow stands at "Gegessen"  | "Mahlzeit kopieren", "Alle essen"   |
+| one planned entry               | only the up arrow                     | "Mahlzeit kopieren"                 |
+And: "Alle essen" ends at the right edge of the content (M59).
+And: when both do not fit in one row, as at text size 2.0, "Alle essen" stands below "Mahlzeit kopieren", at the same left edge (session decision 2026-12-30).
+Not: "Alle essen" beside the arrow.
+Unchanged: the meal page (M44, no arrow there) (user 2026-12-30: "Nein, so lassen").

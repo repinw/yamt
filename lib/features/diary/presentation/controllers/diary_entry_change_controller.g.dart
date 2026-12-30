@@ -41,7 +41,7 @@ final class DiaryEntryChangeControllerProvider
 }
 
 String _$diaryEntryChangeControllerHash() =>
-    r'30ea11eed9068a62d53535c5a5e73cffe8c6a16d';
+    r'9705883b442e786bb50d58fc8502108484eb449a';
 
 /// Saves, changes, and deletes logged diary entries. An entry that took
 /// stock moves it with a changed amount and can give it back on delete.
