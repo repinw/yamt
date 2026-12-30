@@ -16,6 +16,10 @@ Route<Object?>? appPageOpenedSince(int count) => _opened
     .lastOrNull
     ?.route;
 
+/// Whether [route] is a dialog or a menu, not a page or a bottom sheet.
+bool isDialogOrMenu(Route<Object?> route) =>
+    route is PopupRoute<Object?> && route is! ModalBottomSheetRoute<Object?>;
+
 /// Tells the snack bar what opens. The router of the app has it as an
 /// observer, and passes on what opens inside the tabs.
 class AppSnackBarPages extends NavigatorObserver {

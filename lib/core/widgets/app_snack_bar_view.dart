@@ -105,6 +105,9 @@ class _AppSnackBarViewState extends State<AppSnackBarView>
   /// Whether the keyboard was open when the card came.
   var _hadKeyboard = false;
 
+  /// The text field that had the focus when the card came.
+  FocusNode? _field;
+
   final _wait = AppSnackBarWait();
 
   @override
@@ -132,9 +135,6 @@ class _AppSnackBarViewState extends State<AppSnackBarView>
     });
   }
 
-  static bool _isDialog(Route<Object?> route) =>
-      route is PopupRoute<Object?> && route is! ModalBottomSheetRoute<Object?>;
-
   /// Whether the card goes for good when the user opens something else. One
   /// that has to stay until it is read comes back.
   bool get _endsWithPage => widget.timeout != null && !_staysForReader;
@@ -150,7 +150,7 @@ class _AppSnackBarViewState extends State<AppSnackBarView>
   void _waitForGround(Duration now) {
     final opened = appPageOpenedSince(_pagesOpened);
     if (opened != null) {
-      if (_isDialog(opened)) {
+      if (isDialogOrMenu(opened)) {
         // The frames in which it closes come by themselves.
         _wait.restart();
         return;
@@ -173,6 +173,7 @@ class _AppSnackBarViewState extends State<AppSnackBarView>
     _wait.restart();
     _pagesOpened = appPagesOpened();
     _hadKeyboard = _keyboard > 0;
+    _field = focusedFieldOnTopPage();
     setState(() {
       _ground = ground;
       _phase = _Phase.shown;
@@ -195,9 +196,14 @@ class _AppSnackBarViewState extends State<AppSnackBarView>
   void _checkGround() {
     final opened = appPageOpenedSince(_pagesOpened);
     final opensKeyboard = !_hadKeyboard && _keyboard > 0;
-    if ((opened != null && !_isDialog(opened)) || opensKeyboard) {
+    // Without a newly tapped field the keyboard only came up late.
+    final field = opensKeyboard ? focusedFieldOnTopPage() : null;
+    final opensField = field != null && field != _field;
+    if ((opened != null && !isDialogOrMenu(opened)) || opensField) {
       unawaited(_fadeOut(forGood: _endsWithPage));
-    } else if (opened != null || appSnackBarGround(widget.overlay) != _ground) {
+    } else if (opened != null ||
+        opensKeyboard ||
+        appSnackBarGround(widget.overlay) != _ground) {
       unawaited(_fadeOut(forGood: false));
     }
   }

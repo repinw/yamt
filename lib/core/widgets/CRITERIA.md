@@ -1415,7 +1415,7 @@ or a question opens; "Rückgängig" is then gone there); #1055.
 | -------------------------------------------------------- | ----------------------------------------- |
 | I log a food with the keyboard open and its page closes  | waits until the keyboard is gone, then comes at the menu |
 | I open a page or a sheet                                 | fades out and does not come back          |
-| I open the keyboard                                      | fades out and does not come back          |
+| I tap a text field and the keyboard opens                | fades out and does not come back          |
 | a dialog or menu opens, e.g. "Auf die Liste?"            | fades out; comes back when it closes      |
 | the page, the sheet or the keyboard below it closes      | fades out, comes back at its new place    |
 | I change the tab                                         | stays                                     |
@@ -1434,6 +1434,11 @@ the page opens shows there, so none is lost (proposal 2026-12-29, user may
 object).
 And: a keyboard that belongs to no text field counts as closing; the card
 waits for it at most one second.
+And: a keyboard that comes up late by itself does not end the card, because I
+tapped no field after the message: neither one whose page is already closed,
+nor one of a field that had the focus before. The card fades out and comes
+back at its new place, so no "Rückgängig" and no error is lost (CI runs of
+2026-12-29, #473; proposal 2026-12-30, user may object).
 And (User 2026-12-29, "Die Animation müssen appweit gleich smooth gebaut
 werden"): the card comes and goes with `AppDurations.move` and
 `AppCurves.move`.
