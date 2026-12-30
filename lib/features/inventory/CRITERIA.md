@@ -971,8 +971,12 @@ When: I tap "Einplanen".
 | Vorrat item "Haferflocken"                        | 2026-12-13 (tomorrow)    | "Haferflocken für morgen geplant"                |
 
 The date format of the <date> row is not fixed, as in K40.
+And (user 2026-12-30, "Ja, einbauen"; 2026-12-29: "warum wird in der snackbar
+ein haken angzeigt statt des produktnamens"): the message, for one day and
+for several (K40), shows the picture, icon or initial of the food in its
+ring, as core/widgets SB3 says for one food.
 Must not: "Für den Tag geplant" after "Planen" or "Einplanen" on any of
-these pages.
+these pages; a check mark in place of the food's picture.
 Not covered: the message of the quick entry page (K44), and the pages #942
 does not reach, e.g. "Nochmal planen" on a diary entry (K38).
 

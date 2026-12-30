@@ -2883,6 +2883,10 @@ and K45):
 | Apfel, Skyr, Gemischter Salat | today ("Planen")      | "3 Lebensmittel für heute geplant"    | –                 |
 | Apfel, Skyr, Gemischter Salat | 3 days (sheet)        | "3 Lebensmittel für 3 Tage geplant"   | "Planen · 3 Lebensmittel" |
 | Apfel                        | 3 days (sheet)         | "Apfel für 3 Tage geplant"            | "Planen · Apfel"  |
+The message about one food shows its picture, icon or initial in the ring
+(inventory K45, user 2026-12-30); the one about several foods keeps the
+check mark (session decision 2026-12-30, user may object: one picture would
+stand for foods it does not show).
 No question follows: neither "Rest in den Vorrat?" nor the shopping list
 question (S25; a plan takes no stock).
 Planning fails (K32, proposal 2026-12-23 (criteria), user may object): a

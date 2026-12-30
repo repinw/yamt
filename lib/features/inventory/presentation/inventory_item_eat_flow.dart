@@ -16,7 +16,7 @@ import 'package:yamt/features/inventory/domain/inventory_item_eat_request.dart';
 import 'package:yamt/features/inventory/presentation/controllers/inventory_item_eat_controller.dart';
 import 'package:yamt/features/inventory/presentation/inventory_low_stock_flow.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/plans_saved_snack_bar.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 /// Eats an inventory item: logs the calorie entry with the stock it takes.
@@ -176,13 +176,10 @@ class InventoryItemEatFlow {
           _showEaten(context, container, item, logged);
           return logged.entry;
         case InventoryEatPlanned(:final entries):
-          ScaffoldMessenger.of(context).showAppSnackBar(
-            plansSavedMessage(
-              l10n,
-              name: item.name,
-              days: [for (final entry in entries) entry.loggedAt],
-              today: container.read(clockProvider)(),
-            ),
+          ScaffoldMessenger.of(context).showPlansSaved(
+            entries,
+            name: item.name,
+            today: container.read(clockProvider)(),
             onUndo: () => undoPlans(container: container, plans: entries),
           );
           return entries.first;

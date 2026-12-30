@@ -13,7 +13,7 @@ import 'package:yamt/features/inventory/presentation/'
 import 'package:yamt/features/inventory/presentation/'
     'inventory_manual_product_save_flow.dart';
 import 'package:yamt/features/inventory/presentation/models/inventory_manual_product_save_outcome.dart';
-import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/plans_saved_snack_bar.dart';
 import 'package:yamt/features/product_search_hub/domain/'
     'product_search_hub_completion_result.dart';
 import 'package:yamt/features/product_search_hub/domain/'
@@ -161,13 +161,10 @@ Future<ProductSearchHubCompletionResult> _eatInDiary({
   }
   if (outcome.status == InventoryManualProductSaveStatus.planned) {
     final plans = outcome.plans!;
-    ScaffoldMessenger.of(context).showAppSnackBar(
-      plansSavedMessage(
-        l10n,
-        name: result.item.name,
-        days: [for (final plan in plans) plan.loggedAt],
-        today: container.read(clockProvider)(),
-      ),
+    ScaffoldMessenger.of(context).showPlansSaved(
+      plans,
+      name: result.item.name,
+      today: container.read(clockProvider)(),
       onUndo: () =>
           InventoryItemEatFlow.undoPlans(container: container, plans: plans),
     );

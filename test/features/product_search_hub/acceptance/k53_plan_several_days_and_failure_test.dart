@@ -3,9 +3,11 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
 
+import '../../../helpers/food_snack_bar_test_utils.dart';
 import 'collect_scenario.dart';
 import 'k53_support.dart';
 import 'round3_harness.dart';
@@ -136,6 +138,18 @@ void main() {
         await tapPlanen(tester);
       }
       expect(find.text(message), findsOneWidget, reason: 'the message');
+      if (count == 1) {
+        expectFoodSnackBar(tester, message, 'Apfel');
+      } else {
+        expect(
+          find.descendant(
+            of: find.byType(AppSnackBarCard),
+            matching: find.byIcon(Icons.check_rounded),
+          ),
+          findsOneWidget,
+          reason: 'several foods keep the check mark',
+        );
+      }
       if (severalDays) {
         expect(find.text('Rückgängig'), findsOneWidget, reason: 'one undo');
       }

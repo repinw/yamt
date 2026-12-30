@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart' show Key, Text;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:yamt/core/domain/item_icon.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 
+import '../../../helpers/food_snack_bar_test_utils.dart';
 import '../../../support/prepared_meal_test_data.dart';
 import 'acceptance_harness.dart';
 import 'eat_dock_handles.dart';
@@ -15,7 +17,7 @@ void main() {
   testWidgets('K45: Vorrat item: "Haferflocken für heute geplant"', (
     tester,
   ) async {
-    final item = haferflocken();
+    final item = withIcon(haferflocken(), 'muesli');
     final app = await pumpVorrat(
       tester,
       items: [item],
@@ -29,7 +31,12 @@ void main() {
 
     expect(app.plans.plans, hasLength(1));
     expect(app.plans.plans.single.mealType, MealType.lunch);
-    expect(find.text('Haferflocken für heute geplant'), findsOneWidget);
+    expectFoodSnackBar(
+      tester,
+      'Haferflocken für heute geplant',
+      'Haferflocken',
+      icon: const ItemIcon.given('muesli'),
+    );
   });
 
   testWidgets('K45: cooked meal: "Linsencurry für heute geplant"', (
@@ -54,7 +61,7 @@ void main() {
     await settle(tester);
 
     expect(app.plans.plans, hasLength(1));
-    expect(find.text('Linsencurry für heute geplant'), findsOneWidget);
+    expectFoodSnackBar(tester, 'Linsencurry für heute geplant', 'Linsencurry');
   });
 
   final today = DateTime(2026, 12, 12, 12);
@@ -66,12 +73,18 @@ void main() {
       tester,
       name: 'Apfel',
       aiEstimated: false,
+      icon: 'apfel',
       now: today,
       loggedAt: today,
     );
 
     expect(run.plans.plans, hasLength(1));
-    expect(find.text('Apfel für heute geplant'), findsOneWidget);
+    expectFoodSnackBar(
+      tester,
+      'Apfel für heute geplant',
+      'Apfel',
+      icon: const ItemIcon.given('apfel'),
+    );
     expect(find.text('Für den Tag geplant'), findsNothing);
   });
 
@@ -86,7 +99,7 @@ void main() {
     );
 
     expect(run.plans.plans, hasLength(1));
-    expect(find.text('Linsensuppe für heute geplant'), findsOneWidget);
+    expectFoodSnackBar(tester, 'Linsensuppe für heute geplant', 'Linsensuppe');
     expect(find.text('Für den Tag geplant'), findsNothing);
   });
 
@@ -101,7 +114,7 @@ void main() {
     );
 
     expect(run.plans.plans, hasLength(1));
-    expect(find.text('Apfel für morgen geplant'), findsOneWidget);
+    expectFoodSnackBar(tester, 'Apfel für morgen geplant', 'Apfel');
     expect(find.text('Für den Tag geplant'), findsNothing);
   });
 
@@ -127,6 +140,11 @@ void main() {
           !text.contains('Tage');
     }, description: 'message "Linsensuppe für <date> geplant"');
     expect(message, findsOneWidget);
+    expectFoodSnackBar(
+      tester,
+      tester.widget<Text>(message).data!,
+      'Linsensuppe',
+    );
     expect(find.text('Für den Tag geplant'), findsNothing);
   });
 
@@ -152,7 +170,11 @@ void main() {
     await settle(tester);
 
     expect(app.plans.plans, hasLength(1));
-    expect(find.text('Haferflocken für morgen geplant'), findsOneWidget);
+    expectFoodSnackBar(
+      tester,
+      'Haferflocken für morgen geplant',
+      'Haferflocken',
+    );
     expect(find.text('Für den Tag geplant'), findsNothing);
   });
 }

@@ -94,6 +94,8 @@ changes.
   show a back arrow for callers that return to where the user came from.
 - `showLoggedEntry` (`presentation/widgets/logged_entry_snack_bar.dart`) shows the
   snack bar after a food was logged, with its picture and amount;
+  `calorieEntryPicture` (same file) gives any other snack bar about one entry
+  or plan the picture of its food;
   `formatEntryAmount` (`presentation/widgets/consumed_amount_l10n.dart`) names
   the amount of an entry. Every flow that logs uses them. The diary row
   formats its amount with `formatMealPortions` and `formatConsumedAmount` of

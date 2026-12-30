@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/features/calories/domain/quick_calorie_entry.dart';
 
+import '../../../helpers/food_snack_bar_test_utils.dart';
 import '../../../support/prepared_meal_test_data.dart';
 import 'acceptance_harness.dart';
 import 'eat_dock_handles.dart';
@@ -176,7 +177,11 @@ void main() {
 
     expect(planSheetTitle, findsNothing);
     expect(find.byKey(eatDockMainButtonKey), findsNothing);
-    expect(find.text('Haferflocken für 3 Tage geplant'), findsOneWidget);
+    expectFoodSnackBar(
+      tester,
+      'Haferflocken für 3 Tage geplant',
+      'Haferflocken',
+    );
     expect(find.text('Rückgängig'), findsOneWidget);
     expect(app.plans.plans, hasLength(3));
   });
@@ -186,7 +191,11 @@ void main() {
   ) async {
     await planHafer(tester, days: const [(2026, 12, 12)], now: planToday12);
 
-    expect(find.text('Haferflocken für heute geplant'), findsOneWidget);
+    expectFoodSnackBar(
+      tester,
+      'Haferflocken für heute geplant',
+      'Haferflocken',
+    );
     expect(find.text('Rückgängig'), findsOneWidget);
   });
 
@@ -217,7 +226,11 @@ void main() {
       now: planToday12,
     );
 
-    expect(find.text('Haferflocken für 2 Tage geplant'), findsOneWidget);
+    expectFoodSnackBar(
+      tester,
+      'Haferflocken für 2 Tage geplant',
+      'Haferflocken',
+    );
   });
 
   testWidgets('K40: the undo removes the three plans, older plans stay', (

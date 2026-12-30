@@ -7,6 +7,7 @@ import 'package:yamt/core/utils/date_utils.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/diary_day_status.dart';
+import 'package:yamt/features/calories/presentation/widgets/logged_entry_snack_bar.dart';
 import 'package:yamt/features/inventory/presentation/'
     'inventory_collected_eat_flow.dart';
 import 'package:yamt/features/inventory/presentation/'
@@ -101,6 +102,7 @@ Future<bool> saveProductSearchCollection({
   } else if (saved == true && planned.isNotEmpty) {
     messenger.showAppSnackBar(
       _plannedMessage(l10n, names: names, plans: planned, today: now),
+      picture: names.length == 1 ? calorieEntryPicture(planned.first) : null,
       onUndo: () =>
           InventoryItemEatFlow.undoPlans(container: container, plans: planned),
     );
