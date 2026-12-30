@@ -9886,6 +9886,10 @@
   "@feedbackTextLabel": {
     "description": "Label of the text field in the feedback sheet."
   },
+  "feedbackTextMissing": "Add a few words about what this is.",
+  "@feedbackTextMissing": {
+    "description": "Line at the text field in the feedback sheet while a picture is attached but the text is empty."
+  },
   "feedbackAttachHint": "Attach a picture if you like",
   "@feedbackAttachHint": {
     "description": "Line above the picture buttons in the feedback sheet."

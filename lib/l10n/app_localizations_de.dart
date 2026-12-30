@@ -10422,6 +10422,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get feedbackTextLabel => 'Was ist passiert oder was wünschst du dir?';
 
   @override
+  String get feedbackTextMissing => 'Schreib noch kurz dazu, worum es geht.';
+
+  @override
   String get feedbackAttachHint => 'Bild anhängen, wenn du magst';
 
   @override
