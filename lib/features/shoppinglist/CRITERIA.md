@@ -204,6 +204,7 @@ Source: mocks 1, 4 ("Für Mi · Frühstück", "Für Do · Abendessen"); user dec
 Given: I put a missing ingredient on the list from a meal planned for Wednesday breakfast.
 When: it lands on the list.
 Then: "Im Laden" its row shows "Für Mi · Frühstück" under the name (K107); its tile on "Zuhause" does not.
+Changed 2026-12-29 (diary GP16): for a plan without a meal the row says only "Für Mi".
 
 ## Shelves
 

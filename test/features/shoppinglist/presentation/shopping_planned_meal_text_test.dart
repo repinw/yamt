@@ -43,6 +43,13 @@ Future<String> _text(
 }
 
 void main() {
+  testWidgets('GP16: a plan without a meal names only its day', (tester) async {
+    final thursday = (day: DateTime(2026, 11, 19), mealType: null);
+
+    expect(await _text(tester, 'de', thursday), 'Für Do');
+    expect(await _text(tester, 'en', thursday), 'For Thu');
+  });
+
   testWidgets('a day of the coming week shows as its weekday, in the '
       'language of the reader', (tester) async {
     final thursday = (

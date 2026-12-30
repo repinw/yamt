@@ -24,9 +24,6 @@
 //                                  `toggled` of the node with the key
 //   cookbook-sort, cookbook-sort-<order>   as before
 //   recipe-head-picture, recipe-plan, recipe-edit, recipe-more   as before
-//   recipe-plan-meal-<breakfast|lunch|dinner|snack>   one meal chip of the
-//                                  sheet "Für welche Tage?" (P1); the picked
-//                                  one has the semantics flag `selected`
 //
 // The sheet itself is `EatPlanDaysSheet` (confirm button
 // `EatPlanDaysSheet.confirmKey`, cell `EatPlanDaysSheet.dayKey(day)`).

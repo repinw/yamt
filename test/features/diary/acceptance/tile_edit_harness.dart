@@ -79,9 +79,10 @@ List<String> shownSlotIds(WidgetTester tester) {
   return [for (final (id, _) in ids) id];
 }
 
-/// Holds the slot of [id] until edit mode starts (D4).
+/// Holds the slot of [id] until edit mode starts (D4), at its top left corner:
+/// a hold on a food row lifts the row instead (GP10).
 Future<void> holdTile(WidgetTester tester, String id) async {
-  await tester.longPress(tileSlot(id).first);
+  await tester.longPressAt(slotRect(tester, id).topLeft + const Offset(12, 12));
   await settle(tester);
 }
 

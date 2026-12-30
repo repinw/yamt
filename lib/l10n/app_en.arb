@@ -2712,7 +2712,6 @@
   },
   "diaryPlanSavedToday": "today",
   "diaryPlanSavedTomorrow": "tomorrow",
-  "diaryPlanSaved": "Planned for the day",
   "diaryPlanDeleted": "{name} removed from the plan",
   "@diaryPlanDeleted": {
     "description": "Message after a planned food was removed from the plan. name is the food name.",
@@ -2861,15 +2860,6 @@
       }
     }
   },
-  "diaryPlanForMealDone": "Planned for {meal}",
-  "@diaryPlanForMealDone": {
-    "description": "Message after a plan was put into a meal.",
-    "placeholders": {
-      "meal": {
-        "type": "String"
-      }
-    }
-  },
   "diaryMoveToMeal": "Move to {meal}",
   "@diaryMoveToMeal": {
     "description": "What dropping an eaten entry on a meal does; also an action of a screen reader.",
@@ -2879,14 +2869,11 @@
       }
     }
   },
-  "diaryMoveToMealDone": "Moved to {meal}",
-  "@diaryMoveToMealDone": {
-    "description": "Message after an eaten entry was moved to a meal.",
-    "placeholders": {
-      "meal": {
-        "type": "String"
-      }
-    }
+  "diaryMealEatenAndPlanned": "Eaten and planned",
+  "diaryLoggedToMeal": "{name} logged for {meal}",
+  "@diaryLoggedToMeal": {
+    "description": "Message after a plan without a meal was eaten at the meal the user picked, such as dinner.",
+    "placeholders": {"name": {"type": "String"}, "meal": {"type": "String"}}
   },
   "diaryDropHint": "Let go: {action}",
   "@diaryDropHint": {

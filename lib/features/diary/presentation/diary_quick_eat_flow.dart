@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_routes.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
 import 'package:yamt/core/domain/meal_type.dart';
+import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/presentation/widgets/logged_entry_snack_bar.dart';
@@ -16,6 +17,7 @@ import 'package:yamt/features/diary/presentation/models/'
 import 'package:yamt/features/inventory/presentation/inventory_item_eat_flow.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_detail_flow.dart';
 import 'package:yamt/features/inventory/presentation/prepared_meal_eat_flow.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/features/product_search_hub/presentation/models/'
     'product_search_hub_route_args.dart';
 import 'package:yamt/l10n/app_localizations.dart';
@@ -149,8 +151,12 @@ class DiaryQuickEatFlow {
     final l10n = AppLocalizations.of(context)!;
     if (isPlan) {
       ScaffoldMessenger.of(context).showAppSnackBar(
-        l10n.diaryPlanSaved,
-        detail: entry.name,
+        plansSavedMessage(
+          l10n,
+          name: entry.name,
+          days: [entry.loggedAt],
+          today: container.read(clockProvider)(),
+        ),
         picture: calorieEntryPicture(entry),
         onUndo: () =>
             container.read(diaryPlanControllerProvider.notifier).delete(entry),

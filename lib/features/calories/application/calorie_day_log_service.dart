@@ -1,5 +1,6 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:yamt/core/domain/local_day_window.dart';
+import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/features/calories/application/calorie_overview_revision_provider.dart';
 import 'package:yamt/features/calories/application/last_planned_day_provider.dart';
@@ -70,6 +71,22 @@ class CalorieDayLogService {
       rethrow;
     }
     _overviewRevision.markChanged();
+  }
+
+  /// Puts [plan] into the meal [mealType]; it stays planned. Changes the plan
+  /// as it is stored now, which may be newer than [plan], and returns it as it
+  /// was before, or null when its day has it no longer.
+  Future<CalorieEntry?> assignPlanMeal(
+    CalorieEntry plan,
+    MealType mealType,
+  ) async {
+    final dayPlans = await _plans.loadPlannedEntriesForDay(plan.loggedAt);
+    final stored = dayPlans.where((it) => it.id == plan.id).firstOrNull;
+    if (stored != null) {
+      await _plans.updatePlannedEntry(stored.copyWith(mealType: mealType));
+    }
+    _overviewRevision.markChanged();
+    return stored;
   }
 
   /// Deletes [plans] one after another.

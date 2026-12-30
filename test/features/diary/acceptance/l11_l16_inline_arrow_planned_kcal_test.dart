@@ -204,16 +204,15 @@ void main() {
     final eatenName = nameRect(tester, eatenRow, 'Putenbrust');
     final planName = nameRect(tester, plan, 'Skyr');
 
-    // Same height relative to the first name line.
-    expect(
-      planKcal.center.dy - planName.center.dy,
-      closeTo(eatenKcal.center.dy - eatenName.center.dy, 1.5),
-      reason: 'kcal line vs name line, planned vs eaten',
-    );
     for (final (row, kcal) in [(eatenRow, eatenKcal), (plan, planKcal)]) {
       final piece = pieceRect(tester, row);
       expect(kcal.right, lessThanOrEqualTo(piece.right));
       expect(kcal.center.dy, greaterThan(piece.center.dy));
+      expect(
+        piece.bottom - kcal.center.dy,
+        closeTo(pieceRect(tester, eatenRow).bottom - eatenKcal.center.dy, 0.5),
+        reason: 'the same place in the bar',
+      );
     }
 
     // The amount stands as high as in the eaten row.
@@ -237,7 +236,7 @@ void main() {
   });
 
   testWidgets('L16: kcal of a planned row without an amount text stand in the '
-      'first name line, not centred in the row', (tester) async {
+      'bar under its picture', (tester) async {
     await pumpMeals(tester, [
       meal(
         MealType.dinner,
@@ -272,10 +271,8 @@ void main() {
         tokensIn(tester, row).singleWhere((t) => t.text == 'kcal').rect;
 
     final eatenOffset =
-        kcalOf(eatenRow).center.dy -
-        nameRect(tester, eatenRow, 'Putenbrust').center.dy;
-    final planOffset =
-        kcalOf(plan).center.dy - nameRect(tester, plan, 'Test').center.dy;
+        kcalOf(eatenRow).center.dy - pieceRect(tester, eatenRow).top;
+    final planOffset = kcalOf(plan).center.dy - pieceRect(tester, plan).top;
     expect(planOffset, closeTo(eatenOffset, 1.5), reason: 'same offset');
     final button = tester.getRect(
       find.byKey(DiaryMealsSectionKeys.planAcceptButton('pl')),

@@ -1,4 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/gestures.dart' show kLongPressTimeout;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -21,12 +22,15 @@ import 'package:yamt/features/calories/data/planned_entry_repository.dart';
 import 'package:yamt/features/calories/domain/calorie_calculator_profile.dart';
 import 'package:yamt/features/calories/domain/calorie_entry.dart';
 import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
+import 'package:yamt/features/diary/data/diary_intro_seen_preference.dart';
 import 'package:yamt/features/diary/presentation/diary_meal_page.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart'
     show DiaryBudgetMacroKind;
+import 'package:yamt/features/diary/presentation/widgets/diary_intro_sheet.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_page/diary_meal_page_keys.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meals_section_keys.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_plans_without_meal/diary_plans_without_meal_section.dart';
 import 'package:yamt/features/health/data/health_connection_service_provider.dart';
 import 'package:yamt/features/health/data/health_weight_service_provider.dart';
 import 'package:yamt/features/health/data/manual_health_weight_repository_provider.dart';
@@ -123,7 +127,13 @@ CalorieEntry _food(String id, String name, MealType meal, {int hour = 12}) =>
   );
 }
 
-Future<void> _pumpDiary(WidgetTester tester) async {
+/// Shows the diary as a new install does, with the plans [more] too. The
+/// plans repository comes back.
+Future<FakePlannedEntryRepository> _pumpDiary(
+  WidgetTester tester, {
+  List<CalorieEntry> more = const [],
+  bool isFirstTime = false,
+}) async {
   tester.view.physicalSize = const Size(1170, 2532);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -138,14 +148,23 @@ Future<void> _pumpDiary(WidgetTester tester) async {
     initialEntries: [_food('lunch-1', 'Nudeln', MealType.lunch)],
   );
   final plans = FakePlannedEntryRepository(
-    plans: [_food('plan-1', 'Skyr', MealType.lunch)],
+    plans: [
+      _food('plan-1', 'Skyr', MealType.lunch),
+      _food('plan-2', 'Quark', MealType.lunch),
+      ...more,
+    ],
   );
   addTearDown(settings.dispose);
   addTearDown(log.dispose);
   // A new install: no saved layout, so the food list shows "Balken".
-  final (app, _) = _buildApp(MemoryAppPreferences(), settings, log, plans);
+  final preferences = MemoryAppPreferences();
+  if (isFirstTime) {
+    await preferences.setString(diaryIntroSeen.forUser('user-1').name, '');
+  }
+  final (app, _) = _buildApp(preferences, settings, log, plans);
   await tester.pumpWidget(app);
   await tester.pumpAndSettle();
+  return plans;
 }
 
 Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
@@ -230,7 +249,6 @@ void main() {
     final opened = find.byKey(DiaryMealBarKeys.block(MealType.lunch));
     for (final key in [
       MealBarKeys.openedEaten(MealType.lunch.name),
-      MealBarKeys.openedPlanned(MealType.lunch.name),
       DiaryMealsSectionKeys.mealCopyButton(MealType.lunch),
     ]) {
       expect(
@@ -245,11 +263,43 @@ void main() {
       find.byKey(MealBarKeys.openedEaten(MealType.lunch.name)),
     );
 
-    expect(
-      find.byKey(MealBarKeys.openedPlanned(MealType.lunch.name)),
-      findsNothing,
-    );
     expect(imageRow, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the first opening explains the diary; then a plan without a '
+      'meal is dragged from "Geplant" to dinner (GP1, GP5, GP6, GP15)', (
+    tester,
+  ) async {
+    final plans = await _pumpDiary(
+      tester,
+      more: [
+        _food('open', 'Lasagne', MealType.lunch).copyWith(withoutMeal: true),
+      ],
+      isFirstTime: true,
+    );
+    await tester.tap(find.byKey(DiaryIntroSheet.confirmKey));
+    await tester.pumpAndSettle();
+    expect(find.byType(DiaryIntroSheet), findsNothing);
+    final section = find.byKey(DiaryPlansWithoutMealSection.sectionKey);
+    expect(section, findsOneWidget);
+
+    final row = find.byKey(DiaryMealsSectionKeys.plannedEntryTile('open'));
+    await tester.ensureVisible(row);
+    await tester.pumpAndSettle();
+    final gesture = await tester.startGesture(tester.getCenter(row));
+    await tester.pump(kLongPressTimeout + const Duration(milliseconds: 50));
+    await tester.pump();
+    await gesture.moveTo(
+      tester.getCenter(find.byKey(MealBarKeys.emptyLine(MealType.dinner.name))),
+    );
+    await tester.pump();
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    expect(section, findsNothing);
+    final moved = plans.plans.firstWhere((plan) => plan.id == 'open');
+    expect(moved.mealOrNone, MealType.dinner);
     expect(tester.takeException(), isNull);
   });
 }

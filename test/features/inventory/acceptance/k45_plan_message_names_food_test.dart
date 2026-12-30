@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart' show Key, Text;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yamt/core/domain/item_icon.dart';
-import 'package:yamt/core/domain/meal_type.dart';
 
 import '../../../helpers/food_snack_bar_test_utils.dart';
 import '../../../support/prepared_meal_test_data.dart';
@@ -30,7 +29,7 @@ void main() {
     await settle(tester);
 
     expect(app.plans.plans, hasLength(1));
-    expect(app.plans.plans.single.mealType, MealType.lunch);
+    expect(app.plans.plans.single.isWithoutMeal, isTrue);
     expectFoodSnackBar(
       tester,
       'Haferflocken für heute geplant',

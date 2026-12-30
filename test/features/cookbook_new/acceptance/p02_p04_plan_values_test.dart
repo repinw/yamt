@@ -108,13 +108,13 @@ void main() {
     expect((await world.plans()).single.day.day, 23);
   });
 
-  testWidgets('P2: the meal I pick is the meal of the plan', (tester) async {
+  testWidgets('P2 (GP3): the new plan has no meal', (tester) async {
     final world = await PlanWorld.open(tester);
     await world.start(tester);
 
-    await world.planOnPage(tester, [24], meal: MealType.breakfast);
+    await world.planOnPage(tester, [24], meal: null);
 
-    expect((await world.plans()).single.meal, MealType.breakfast);
+    expect((await world.plans()).single.meal, isNull);
   });
 
   testWidgets('P3: a recipe without values cannot be planned', (tester) async {

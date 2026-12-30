@@ -120,7 +120,7 @@ void main() {
     expect(plans.plans, hasLength(1));
     final plan = plans.plans.single;
     expect(plan.totalKcal.round(), 350);
-    expect(plan.mealType, MealType.dinner);
+    expect(plan.isWithoutMeal, isTrue, reason: 'diary GP3');
     expect(
       [plan.loggedAt.year, plan.loggedAt.month, plan.loggedAt.day],
       [2026, 12, 12],

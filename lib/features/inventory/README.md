@@ -562,10 +562,8 @@ already documented as a reusable presentation surface.
   the Kochbuch's plan of a Vorlage uses it),
   `EatPlanDaysSheet` with `showEatPlanDaysSheet`
   (`eat_plan_days_sheet.dart`, the sheet "Für welche Tage?": it shown with
-  `AppSheet`, it names the food, returns the picked days and saves nothing)
-  and `showEatPlanDaysMealSheet` (the same sheet with the choice of the
-  meal, picked at first by the time of day, for a page without a meal of its
-  own; it returns the days and the meal; the Kochbuch plans a recipe with it),
+  `AppSheet`, it names the food, returns the picked days and saves nothing; the Kochbuch
+  plans a recipe with it),
   `EatActionCard`, `EatChip`, `EatComponentsList`, `EatCountRow`,
   `EatMealPortionsRow` (the portion counter, with an optional maximum), `EatImageTile`,
   `EatInlineAmountField`, `EatFramedBox`, `EatLabelTitle`, `EatLabelInputRow`

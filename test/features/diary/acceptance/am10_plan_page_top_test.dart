@@ -71,6 +71,15 @@ void main() {
     expect(find.byKey(EatWhenMenu.pickDayKey), findsNothing);
   });
 
+  testWidgets(
+    'GP3: the values of a planned quick entry stand under "Geplant"',
+    (tester) async {
+      await openPlan(tester, kuchen());
+      expect(find.text('Geplant'), findsOneWidget);
+      expect(find.text('Gegessen'), findsNothing);
+    },
+  );
+
   testWidgets('AM10: "Verschieben", "Abendessen": the plan moves at once, the '
       'page stays, "Rückgängig" puts it back', (tester) async {
     final account = await openPlan(tester, plannedHaferflocken());

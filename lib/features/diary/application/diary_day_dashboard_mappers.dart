@@ -5,6 +5,7 @@ import 'package:yamt/features/calories/domain/calorie_entry_recipe_links.dart';
 import 'package:yamt/features/diary/application/diary_nutrition_bars_data.dart';
 import 'package:yamt/features/diary/domain/diary_macro_targets.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
+import 'package:yamt/features/diary/domain/diary_plans_without_meal.dart';
 
 /// Builds diary meal sections from calorie entries and plans. The meal
 /// totals add the plans only when [countsPlans]. A plan without a meal is in
@@ -36,6 +37,15 @@ List<DiaryMealSection> buildDiaryDashboardMealSections(
       })
       .toList(growable: false);
 }
+
+/// The plans of [plannedEntries] that belong to no meal yet.
+DiaryPlansWithoutMeal buildDiaryPlansWithoutMeal(
+  List<CalorieEntry> plannedEntries,
+) => DiaryPlansWithoutMeal(
+  List<DiaryMealEntry>.unmodifiable(
+    plannedEntries.where((plan) => plan.isWithoutMeal).map(_mealEntryFrom),
+  ),
+);
 
 /// Builds diary nutrition bars from calorie entries.
 DiaryNutritionBarsData buildDiaryDashboardNutritionBars(

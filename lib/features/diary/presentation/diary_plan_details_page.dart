@@ -244,7 +244,9 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
           if (!preview.nutritionPending)
             DiaryEntryLabelSection(
               entry: preview,
-              eatenHeader: diaryPlanPortionText(l10n, preview, state.meal),
+              eatenHeader:
+                  diaryPlanPortionText(l10n, preview, state.meal) ??
+                  (preview.isQuickEntry ? l10n.diaryBalancePlannedLabel : null),
             ),
           if (preview.isBundle) DiaryEntryIngredients(entry: preview),
           EatActionCard(

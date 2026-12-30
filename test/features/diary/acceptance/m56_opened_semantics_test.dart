@@ -36,30 +36,27 @@ void main() {
     food('p2', 'Quark', MealType.lunch, kcal: 90),
   ];
 
-  testWidgets('M56: the line "Gegessen" reads as one button with its word '
-      'once, expanded; "Geplant" under it is no close button', (tester) async {
-    final semantics = tester.ensureSemantics();
-    final harness = await mealDay(
-      eaten: [food('e1', 'Nudeln', MealType.lunch, kcal: 300)],
-      planned: plans,
-      view: FoodListView.bars,
-    );
-    await harness.pumpDiary(tester);
-    await tapImageRow(tester, 'lunch');
+  testWidgets(
+    'M56: the line "Gegessen und geplant" reads as one button with its word '
+    'once, expanded; no line "Geplant" under it (GP18)',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      final harness = await mealDay(
+        eaten: [food('e1', 'Nudeln', MealType.lunch, kcal: 300)],
+        planned: plans,
+        view: FoodListView.bars,
+      );
+      await harness.pumpDiary(tester);
+      await tapImageRow(tester, 'lunch');
 
-    _expectOpenButton(
-      _node(tester, MealBarKeys.openedEaten('lunch')),
-      'Gegessen',
-    );
-    final planned = _node(tester, MealBarKeys.openedPlanned('lunch'));
-    expect(planned.label, contains('Geplant'));
-    expect(
-      planned.getSemanticsData().hasAction(SemanticsAction.tap),
-      isFalse,
-      reason: 'the line "Geplant" does not close the meal time here',
-    );
-    semantics.dispose();
-  });
+      _expectOpenButton(
+        _node(tester, MealBarKeys.openedEaten('lunch')),
+        'Gegessen und geplant',
+      );
+      expect(find.byKey(MealBarKeys.openedPlanned('lunch')), findsNothing);
+      semantics.dispose();
+    },
+  );
 
   testWidgets('M56: with only plans the line "Geplant" reads its word once, '
       'as an expanded button, and closes the meal time', (tester) async {

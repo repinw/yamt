@@ -70,7 +70,7 @@ class DiaryMealCopySheet extends StatefulWidget {
   /// The meal ticked at first.
   final MealType mealType;
 
-  /// The eaten foods and plans of [day].
+  /// The eaten foods and plans of [day]; plans without a meal are left out.
   final List<CalorieEntry> entries;
 
   /// The current day.
@@ -86,7 +86,7 @@ class _DiaryMealCopySheetState extends State<DiaryMealCopySheet> {
 
   List<CalorieEntry> get _picked => [
     for (final entry in widget.entries)
-      if (_meals.contains(entry.mealType)) entry,
+      if (_meals.contains(entry.mealOrNone)) entry,
   ];
 
   @override
@@ -160,7 +160,7 @@ class _DiaryMealCopySheetState extends State<DiaryMealCopySheet> {
   Widget? _mealRow(MealType type, AppLocalizations l10n) {
     final entries = [
       for (final entry in widget.entries)
-        if (entry.mealType == type) entry,
+        if (entry.mealOrNone == type) entry,
     ];
     if (entries.isEmpty) {
       return null;

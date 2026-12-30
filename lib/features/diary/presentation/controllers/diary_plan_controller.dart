@@ -36,14 +36,22 @@ class DiaryPlanController extends _$DiaryPlanController {
   Future<bool> restore(CalorieEntry plan) =>
       _write((dayLog) => dayLog.savePlans([plan]));
 
-  /// Puts [plan] into the meal [mealType]; it stays planned. [restore] of
-  /// [plan] undoes it. Returns false when it failed, or while the plan is
-  /// being eaten.
-  Future<bool> assignMeal(CalorieEntry plan, MealType mealType) async =>
-      !isAccepted(plan) &&
-      await _write(
-        (dayLog) => dayLog.savePlans([plan.copyWith(mealType: mealType)]),
-      );
+  /// Puts [plan] into the meal [mealType]; it stays planned. Returns the plan
+  /// as it was stored before, which [restore] brings back, or none when it is
+  /// gone. Returns null when it failed, or while the plan is being eaten.
+  Future<List<CalorieEntry>?> assignMeal(
+    CalorieEntry plan,
+    MealType mealType,
+  ) async {
+    if (isAccepted(plan)) {
+      return null;
+    }
+    CalorieEntry? before;
+    final saved = await _write((dayLog) async {
+      before = await dayLog.assignPlanMeal(plan, mealType);
+    });
+    return saved ? [?before] : null;
+  }
 
   /// Plans [entries] on [days] too: one copy of each per day, without a
   /// meal, at the entry's time of day, with a new id (see

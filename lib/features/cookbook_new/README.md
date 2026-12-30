@@ -294,9 +294,9 @@ It replaces the meal templates list.
   back.
 - Planning a Vorlage or recipe (`RecipePlanFlow`), from a long press on its
   row or card and from "Planen" on the recipe page. A recipe opens the eat
-  page's sheet "Für welche Tage?" with the choice of the meal
-  (`showEatPlanDaysMealSheet`), picked at first by the time of day. Each
-  picked day gets one plan of one portion with the recipe's values; the sheet
+  page's sheet "Für welche Tage?" (`showEatPlanDaysSheet`). Each picked day
+  gets one plan of one portion with the recipe's values, without a meal; the
+  user gives it one in the diary; the sheet
   saves nothing, the flow saves the plans with one message and one undo.
   "Planen" on the recipe page plans the Fassung it shows; the long press on a
   row or card plans the one the row shows. A recipe without values cannot be

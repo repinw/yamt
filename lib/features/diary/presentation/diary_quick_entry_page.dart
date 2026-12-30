@@ -135,6 +135,7 @@ class _DiaryQuickEntryPageState extends ConsumerState<DiaryQuickEntryPage> {
               _focusNodes[DiaryQuickEntryValue.values.first]!.requestFocus(),
         ),
         DiaryQuickEntryLabel(
+          isPlan: state.isPlan,
           texts: _texts,
           focusNodes: _focusNodes,
           onChanged: (value, text) => _controller.setValueText(value, text),

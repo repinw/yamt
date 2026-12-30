@@ -5274,12 +5274,6 @@ abstract class AppLocalizations {
   /// **'tomorrow'**
   String get diaryPlanSavedTomorrow;
 
-  /// No description provided for @diaryPlanSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'Planned for the day'**
-  String get diaryPlanSaved;
-
   /// Message after a planned food was removed from the plan. name is the food name.
   ///
   /// In en, this message translates to:
@@ -5532,23 +5526,23 @@ abstract class AppLocalizations {
   /// **'Plan for {meal}'**
   String diaryPlanForMeal(String meal);
 
-  /// Message after a plan was put into a meal.
-  ///
-  /// In en, this message translates to:
-  /// **'Planned for {meal}'**
-  String diaryPlanForMealDone(String meal);
-
   /// What dropping an eaten entry on a meal does; also an action of a screen reader.
   ///
   /// In en, this message translates to:
   /// **'Move to {meal}'**
   String diaryMoveToMeal(String meal);
 
-  /// Message after an eaten entry was moved to a meal.
+  /// No description provided for @diaryMealEatenAndPlanned.
   ///
   /// In en, this message translates to:
-  /// **'Moved to {meal}'**
-  String diaryMoveToMealDone(String meal);
+  /// **'Eaten and planned'**
+  String get diaryMealEatenAndPlanned;
+
+  /// Message after a plan without a meal was eaten at the meal the user picked, such as dinner.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} logged for {meal}'**
+  String diaryLoggedToMeal(String name, String meal);
 
   /// Under a meal while a row is dragged over it: what letting go does.
   ///

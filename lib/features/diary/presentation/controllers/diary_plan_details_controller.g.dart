@@ -73,7 +73,7 @@ final class DiaryPlanDetailsControllerProvider
 }
 
 String _$diaryPlanDetailsControllerHash() =>
-    r'4f85a633e11007dc0313fa0f88fc12ff4af5b495';
+    r'fae1821664f5ccd55bfe8e05ccfd8ff4bec5df39';
 
 /// Controller of the details page of the plan [planId], which lies on
 /// [planDay] when the page opens: holds the amount and portions the user

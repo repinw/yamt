@@ -2,7 +2,6 @@
 // with one undo, and a failure, a retry and no network.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/widgets/app_snack_bar_card.dart';
 import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/features/inventory/data/off_product_search_repository.dart';
@@ -73,7 +72,7 @@ void main() {
       ];
       expect(named(plans), [('Apfel', 90.0), ('Skyr', 150.0)], reason: '$day');
       for (final plan in plans) {
-        expect(plan.mealType, MealType.snack, reason: '$day');
+        expect(plan.isWithoutMeal, isTrue, reason: '$day');
       }
     }
     expect(app.diary.entries, isEmpty);

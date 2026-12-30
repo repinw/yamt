@@ -16,7 +16,9 @@ int compareShoppingPlannedMeals(ShoppingPlannedMeal a, ShoppingPlannedMeal b) {
 
 /// The stored fields of [plan], without words, so every member reads it in
 /// their language. A plan without a meal has a field of its own: versions up
-/// to 3.11.1 cannot read a "planned_for" without a meal.
+/// to 3.12.0 cannot read a "planned_for" without a meal.
+/// Temporary compatibility, added in 3.13.0: from 3.16.0 on such a plan is
+/// a "planned_for" with only its day.
 Map<String, Object?> shoppingPlannedMealToJson(ShoppingPlannedMeal? plan) =>
     switch (plan) {
       null => {'planned_for': null},

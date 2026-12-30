@@ -76,7 +76,7 @@ class CalorieEntry {
     this.portionLabel,
     this.pendingNutrition,
     this.estimatedNutrition,
-    this.openMeal,
+    this.withoutMeal,
   });
 
   /// Creates a [CalorieEntry] for create.
@@ -397,12 +397,14 @@ class CalorieEntry {
   /// `true` for a plan without a meal; null for every other entry, which
   /// stores no key for it. Read it through [isWithoutMeal].
   @JsonKey(name: 'without_meal', includeIfNull: false)
-  final bool? openMeal;
+  final bool? withoutMeal;
 
   /// Whether the entry is a plan for a day that belongs to no meal yet. Its
   /// [mealType] is then only what versions before this state show; nothing
   /// else may read it.
-  bool get isWithoutMeal => openMeal ?? false;
+  /// Temporary compatibility, added in 3.13.0: from 3.16.0 on such a plan
+  /// stores no meal at all.
+  bool get isWithoutMeal => withoutMeal ?? false;
 
   /// The meal the entry belongs to; null for a plan without one.
   MealType? get mealOrNone => isWithoutMeal ? null : mealType;
@@ -565,8 +567,8 @@ class CalorieEntry {
         true => true,
         false => null,
       },
-      openMeal: switch (withoutMeal) {
-        null => mealType == null ? openMeal : null,
+      withoutMeal: switch (withoutMeal) {
+        null => mealType == null ? this.withoutMeal : null,
         true => true,
         false => null,
       },

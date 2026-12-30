@@ -37,6 +37,16 @@ diary-facing Burn Week and weekly check-in composition.
   recipe plan shows the recipe's picture and values, with "Geschätzt, noch
   nicht gekocht" while it counts the estimate and "Gekocht, im Vorrat" while
   it is linked to a cooked meal.
+- `presentation/widgets/diary_plans_without_meal/` draws the section "Geplant": the
+  plans of the day without a meal (`DiaryDayDashboardData.plansWithoutMeal`,
+  `CalorieEntry.isWithoutMeal`).
+- `presentation/widgets/diary_row_drag/` lifts a row on a hold and drops it on
+  a meal. `DiaryRowDragScope` holds the drag, `DiaryDraggableRow` wraps a row,
+  `DiaryMealDropZone` a meal. Without a scope, as on the meal page, rows do
+  not lift. `presentation/diary_meal_move_flow.dart` saves the move with its
+  message and undo.
+- `presentation/widgets/diary_intro_host.dart` shows the one-time sheet "So
+  geht dein Tagebuch" (`DiaryIntroController`) once nothing covers the diary.
 - `presentation/diary_plan_accept_flow.dart` and
   `presentation/diary_plan_delete_flow.dart`: ticking off and deleting a plan
   (`acceptDiaryPlanFlow`, `deleteDiaryPlanFlow`). A plan that is linked to a
@@ -71,8 +81,8 @@ diary-facing Burn Week and weekly check-in composition.
   (`diary_entries_view_picker.dart`) and cannot be chosen. In "Balken" all
   meal times stand in one card; an empty one is a single line, any other has
   a heading with a macro line, a kcal bar and an image row, which opened is
-  replaced by the rows ("Gegessen", "Geplant", "Alle essen", "Mahlzeit
-  kopieren"). They read
+  replaced by the rows ("Gegessen", "Geplant", "Mahlzeit
+  kopieren" with "Alle essen" beside it). They read
   `DiaryMealSection.barKcal`, `headingMacros` and `DiaryMealSection.empty`;
   sizes live in `core/constants/app_meal_view_constants.dart`.
 - `presentation/diary_meal_page.dart` (`DiaryMealPage`, routed at

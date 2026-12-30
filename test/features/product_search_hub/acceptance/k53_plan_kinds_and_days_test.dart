@@ -30,7 +30,7 @@ void main() {
 
       expect(named(app.planned.plans), [(kind.planName, kind.grams)]);
       expect(dayOf(app.planned.plans.single), _today);
-      expect(app.planned.plans.single.mealType, MealType.snack);
+      expect(app.planned.plans.single.isWithoutMeal, isTrue);
       expect(app.diary.entries, isEmpty, reason: 'no diary entry');
       expect(stockBefore(app), stock, reason: 'nothing taken from the Vorrat');
       _expectClosed();
@@ -52,7 +52,7 @@ void main() {
     );
     for (final plan in app.planned.plans) {
       expect(dayOf(plan), _today, reason: plan.name);
-      expect(plan.mealType, MealType.snack, reason: plan.name);
+      expect(plan.isWithoutMeal, isTrue, reason: plan.name);
     }
     expect(app.diary.entries, isEmpty);
     expect(stockBefore(app), stock);
@@ -116,7 +116,7 @@ void main() {
 
     expect(app.planned.plans, hasLength(1));
     expect(dayOf(app.planned.plans.single), _today, reason: 'today');
-    expect(app.planned.plans.single.mealType, MealType.dinner);
+    expect(app.planned.plans.single.isWithoutMeal, isTrue);
     expect(app.diary.entries, isEmpty);
     _expectClosed();
   });
@@ -160,7 +160,7 @@ void main() {
     expect(named(app.planned.plans), [('Apfel', 90.0), ('Skyr', 150.0)]);
     for (final plan in app.planned.plans) {
       expect(dayOf(plan), DateTime(2026, 12, 25), reason: plan.name);
-      expect(plan.mealType, MealType.lunch, reason: plan.name);
+      expect(plan.isWithoutMeal, isTrue, reason: plan.name);
     }
     expect(app.diary.entries, isEmpty);
     expect(stockBefore(app), stock);

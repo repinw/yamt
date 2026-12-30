@@ -3301,9 +3301,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryPlanSavedTomorrow => 'tomorrow';
 
   @override
-  String get diaryPlanSaved => 'Planned for the day';
-
-  @override
   String diaryPlanDeleted(String name) {
     return '$name removed from the plan';
   }
@@ -3491,18 +3488,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String diaryPlanForMealDone(String meal) {
-    return 'Planned for $meal';
-  }
-
-  @override
   String diaryMoveToMeal(String meal) {
     return 'Move to $meal';
   }
 
   @override
-  String diaryMoveToMealDone(String meal) {
-    return 'Moved to $meal';
+  String get diaryMealEatenAndPlanned => 'Eaten and planned';
+
+  @override
+  String diaryLoggedToMeal(String name, String meal) {
+    return '$name logged for $meal';
   }
 
   @override

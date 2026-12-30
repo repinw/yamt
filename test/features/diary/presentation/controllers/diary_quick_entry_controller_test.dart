@@ -141,6 +141,7 @@ void main() {
 
     expect(entry, isNotNull);
     expect(plans.plans.single.id, entry!.id);
+    expect(plans.plans.single.isWithoutMeal, isTrue, reason: 'GP3');
     expect(calorieLog.entries, isEmpty);
   });
 
@@ -153,6 +154,7 @@ void main() {
     );
 
     expect(plans.plans.single.id, entry!.id);
+    expect(plans.plans.single.isWithoutMeal, isTrue, reason: 'GP3');
     expect(dateOnly(entry.loggedAt), dateOnly(quickEntryNow));
     expect(calorieLog.entries, isEmpty);
   });
@@ -166,6 +168,7 @@ void main() {
     );
 
     expect(plans.plans.single.id, entry!.id);
+    expect(plans.plans.single.isWithoutMeal, isTrue, reason: 'GP3');
     expect(dateOnly(entry.loggedAt), dateOnly(quickEntryNow));
   });
 

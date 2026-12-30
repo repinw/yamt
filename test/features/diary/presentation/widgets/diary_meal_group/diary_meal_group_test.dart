@@ -150,9 +150,8 @@ void main() {
       expect(_targetText(tester), '333 / 667 kcal');
     });
 
-    testWidgets("counts the open plans in only when today's head does", (
-      tester,
-    ) async {
+    testWidgets('shows the open plans behind the eaten kcal only when '
+        "today's head counts them", (tester) async {
       final section = _lunch(
         [_entry('Rice', 400)],
         plans: [_entry('Fish', 250)],
@@ -162,7 +161,7 @@ void main() {
       expect(_targetText(tester), '400 / 700 kcal');
 
       await _pump(tester, section, targetKcal: 700, countsOpenPlans: true);
-      expect(_targetText(tester), '650 / 700 kcal');
+      expect(_targetText(tester), '400 +250 / 700 kcal');
     });
 
     testWidgets('writes the numbers the way the language does', (tester) async {

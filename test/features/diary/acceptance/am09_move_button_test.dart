@@ -204,14 +204,17 @@ void main() {
     expect(find.text('Planen für'), findsOneWidget);
   });
 
-  testWidgets('AM9: the message after "Planen" shows the food', (tester) async {
-    await _open(tester, _banane());
-    await tester.tap(_plan);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('OK'));
-    await tester.pumpAndSettle();
-    expectFoodSnackBar(tester, 'Für den Tag geplant', 'Banane');
-  });
+  testWidgets(
+    'AM9, GP3: the message after "Planen" names the food and the day',
+    (tester) async {
+      await _open(tester, _banane());
+      await tester.tap(_plan);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expectFoodSnackBar(tester, 'Banane für morgen geplant', 'Banane');
+    },
+  );
 
   testWidgets('AM9: the message after a changed amount shows the food', (
     tester,

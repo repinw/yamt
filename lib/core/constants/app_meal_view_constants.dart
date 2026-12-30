@@ -30,9 +30,6 @@ abstract final class AppMealView {
   /// Edge of the picture of a plan inside its dashed frame.
   static const double planPictureSize = 24;
 
-  /// Opacity of the picture of a plan.
-  static const double planPictureOpacity = 0.7;
-
   /// Smallest share of the bar that the planned part needs to carry its
   /// "+N".
   static const double plannedLabelShare = 0.14;
@@ -48,6 +45,10 @@ abstract final class AppMealView {
 
   /// How long a meal time takes to open, and its scroll into view.
   static const Duration unfold = Duration(milliseconds: 480);
+
+  /// How far the frame of a meal that takes a dragged row reaches past the
+  /// meal on both sides.
+  static const double dropFrameReach = 12;
 
   /// Height of the preview of a food list view in the view choice.
   static const double previewHeight = 76;

@@ -555,7 +555,7 @@ void main() {
     );
   });
 
-  for (final (counted, total) in [(true, '650 kcal'), (false, null)]) {
+  for (final (counted, total) in [(true, '400 +250 kcal'), (false, null)]) {
     testWidgets('the meal total adds the plans only with "+ Plan" on '
         '(counted: $counted)', (tester) async {
       DiaryMealEntry row(String id, double kcal) => _entry(
@@ -596,7 +596,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(DiaryMealsSectionKeys.mealGroup(MealType.lunch)),
-          matching: paragraphOf('650 kcal'),
+          matching: paragraphOf('400 +250 kcal'),
         ),
         total == null ? findsNothing : findsOneWidget,
       );
@@ -942,7 +942,7 @@ void main() {
       );
 
       expect(
-        paragraphOf('700 kcal'),
+        paragraphOf('+700 kcal'),
         countsPlans ? findsOneWidget : findsNothing,
       );
       expect(paragraphOf('0 kcal'), findsNothing);

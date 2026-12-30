@@ -14,7 +14,7 @@ import 'package:yamt/core/widgets/app_item_picture.dart';
 import 'package:yamt/features/diary/domain/diary_meal_section.dart';
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_bar_keys.dart';
 
-/// A plan in the image row: a small pale picture inside a dashed frame in the
+/// A plan in the image row: a small picture inside a dashed frame in the
 /// plan colour. When no photo can be shown (none, stored on another phone, or
 /// failed to load), its drawn icon stands there, else the first letter of its
 /// name in the plan colour.
@@ -103,17 +103,14 @@ class _DiaryMealPlanImageState extends ConsumerState<DiaryMealPlanImage> {
         key: DiaryMealBarKeys.imageFrame(plan.id),
         painter: AppDashedFramePainter(color: color, radius: AppRadius.sm),
         child: Center(
-          // A plan is pale and small inside its frame: it is not eaten yet.
+          // A plan is small inside its frame: it is not eaten yet.
           child: picture != null
-              ? Opacity(
-                  opacity: AppMealView.planPictureOpacity,
-                  child: SizedBox.square(
-                    key: DiaryMealBarKeys.imagePicture(plan.id),
-                    dimension: AppMealView.planPictureSize,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                      child: picture,
-                    ),
+              ? SizedBox.square(
+                  key: DiaryMealBarKeys.imagePicture(plan.id),
+                  dimension: AppMealView.planPictureSize,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.sm),
+                    child: picture,
                   ),
                 )
               // Where large text does not fit inside the dashes, the letter

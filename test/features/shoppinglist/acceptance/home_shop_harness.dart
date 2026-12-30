@@ -42,7 +42,7 @@ Map<String, dynamic> storedEntry(
   'name': name,
   'brand': brand,
   'note': note,
-  'planned_for': shoppingPlannedMealToJson(plannedFor),
+  ...shoppingPlannedMealToJson(plannedFor),
   'inventory_item_id': stockItemId,
   'image_url': imageUrl,
   'sources': <String>[],
