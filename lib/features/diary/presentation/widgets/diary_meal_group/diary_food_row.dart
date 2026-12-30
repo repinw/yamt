@@ -51,7 +51,7 @@ class DiaryFoodRow extends StatelessWidget {
   /// Says that the values are still to come; stands in place of the macros.
   final String? kcalOpen;
 
-  /// Shown under the macros or the name, such as the Meal Prep tag.
+  /// Shown under the macros or the name, such as the tag "Vorgekocht".
   final Widget? tag;
 
   /// The amount at the right end.

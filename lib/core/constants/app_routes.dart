@@ -223,7 +223,7 @@ abstract final class AppRoutes {
   /// Recovery key route, opened from the account settings.
   static const homeSettingsRecoveryKey = '/home/settings/account/recovery-key';
 
-  /// Color editor of the design "Individuell", opened from the settings.
+  /// Color editor of the design "Eigenes", opened from the settings.
   static const homeSettingsCustomColors = '/home/settings/colors';
 
   /// Sources of the product data and photos, opened from the settings.

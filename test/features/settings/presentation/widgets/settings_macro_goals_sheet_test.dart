@@ -25,7 +25,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify header and elements exist
-    expect(find.text('Nährwert-Verteilung'), findsOneWidget);
+    expect(find.text('Nährwert-Ziele'), findsOneWidget);
     expect(
       find.byKey(SettingsMacroGoalsSheetKeys.sportActiveSwitch),
       findsOneWidget,

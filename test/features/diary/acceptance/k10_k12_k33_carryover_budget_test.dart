@@ -1,5 +1,5 @@
 // K10, K12, K33 of lib/features/diary/CRITERIA.md (#911): the budget card
-// with the carryover ("Mit Übertrag").
+// with the carryover ("Ausgleichen").
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/widgets/holo_foil_card.dart';
@@ -55,10 +55,10 @@ void main() {
 
       await toggleDetails(tester);
 
-      expect(ledgerText(tester), contains('Übertrag aus der Woche −125'));
+      expect(ledgerText(tester), contains('Ausgleich aus der Woche −125'));
       expect(find.text('2.200 − 125 aus der Woche'), findsNothing);
       expect(
-        budgetCardText(tester).replaceAll('Übertrag aus der Woche', ''),
+        budgetCardText(tester).replaceAll('Ausgleich aus der Woche', ''),
         isNot(contains('aus der Woche')),
         reason: 'no chip with details open',
       );
@@ -78,10 +78,10 @@ void main() {
 
       await toggleDetails(tester);
 
-      expect(ledgerText(tester), contains('Übertrag aus der Woche +350'));
+      expect(ledgerText(tester), contains('Ausgleich aus der Woche +350'));
       expect(find.text('2.200 + 350 aus der Woche'), findsNothing);
       expect(
-        budgetCardText(tester).replaceAll('Übertrag aus der Woche', ''),
+        budgetCardText(tester).replaceAll('Ausgleich aus der Woche', ''),
         isNot(contains('aus der Woche')),
       );
     });
@@ -99,7 +99,7 @@ void main() {
 
       expect(budgetKcalText(tester), '2.200');
       expect(_inCard(find.textContaining('aus der Woche')), findsNothing);
-      expect(ledgerText(tester), isNot(contains('Übertrag aus der Woche')));
+      expect(ledgerText(tester), isNot(contains('Ausgleich aus der Woche')));
     });
   });
 
@@ -125,7 +125,7 @@ void main() {
   });
 
   group('K33', () {
-    testWidgets('K33: "Mit Übertrag", budget 2.075, 2.000 eaten: "75" '
+    testWidgets('K33: "Ausgleichen", budget 2.075, 2.000 eaten: "75" '
         '"kcal übrig", gold foil, meal targets from 2.075', (tester) async {
       // The meal targets of a plain 2.075 kcal day with the same food.
       await DiaryAcceptanceHarness(
@@ -152,7 +152,7 @@ void main() {
       );
     });
 
-    testWidgets('K33: "Anzeigen", budget 2.200, 2.000 eaten: "200" '
+    testWidgets('K33: "Nur anzeigen", budget 2.200, 2.000 eaten: "200" '
         '"kcal übrig" and no gold foil', (tester) async {
       await thursdayRun(today: 2000).pumpDiary(tester);
 

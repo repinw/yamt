@@ -104,8 +104,8 @@ class DiaryDailyBudgetDetailsData {
   /// Whether today is an active training day.
   bool get isTrainingDay => cyclingAdjustmentKcal > 0;
 
-  /// Whether the budget of the day includes the carryover (the mode "Mit
-  /// Übertrag"), so the sheet explains it.
+  /// Whether the budget of the day includes the carryover (the mode
+  /// "Ausgleichen"), so the sheet explains it.
   final bool carriesOver;
 
   /// Whether Schutzregel C cut the day's share of a negative balance.

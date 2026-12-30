@@ -15,7 +15,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 /// The largest text scale of the controls below the preview.
 const _maxControlsTextScale = 1.4;
 
-/// The editor of the design "Individuell": a diary preview in the own
+/// The editor of the design "Eigenes": a diary preview in the own
 /// colors and a strip of all colors. A tap on a part of the preview or on a
 /// swatch opens the panel of that color in place of the strip. While the
 /// user picks, the whole app, this editor too, shows the color live. The

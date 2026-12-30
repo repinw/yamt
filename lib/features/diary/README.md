@@ -167,7 +167,7 @@ diary-facing Burn Week and weekly check-in composition.
   safety-rule cut from that day of `WeekBalance`; it never computes them
   itself.
 - The budget card offers "<Wochentag> abschließen" on a coming day only in the
-  mode "Mit Übertrag", only for tomorrow, and not when tomorrow starts a new
+  mode "Ausgleichen", only for tomorrow, and not when tomorrow starts a new
   run or is a pause day (`DiaryBudgetCardData.canClosePreviousDay`). Closing
   counts today as finished for every coming day of the run.
 - `presentation/widgets/diary_pace_notification_listener.dart`
@@ -225,7 +225,7 @@ diary-facing Burn Week and weekly check-in composition.
 - `presentation/widgets/diary_budget_card/diary_budget_line.dart`
   (`DiaryBudgetLine`) is public UI for `features/settings`: the eaten,
   planned and over parts of a budget line. The color editor of the design
-  "Individuell" draws its diary preview with it, so the preview bars look
+  "Eigenes" draws its diary preview with it, so the preview bars look
   like the card's.
 - `presentation/widgets/diary_budget_card/diary_budget_view_switch.dart`
   (`DiaryBudgetViewSwitch`, "Übrig | Gegessen") and

@@ -9,21 +9,21 @@ part of 'app_themes.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 /// The themes of the design, accent, own colors and macro coloring the user
-/// picked. "Individuell" shows the own colors whatever the system brightness
+/// picked. "Eigenes" shows the own colors whatever the system brightness
 /// is.
 
 @ProviderFor(appThemes)
 final appThemesProvider = AppThemesProvider._();
 
 /// The themes of the design, accent, own colors and macro coloring the user
-/// picked. "Individuell" shows the own colors whatever the system brightness
+/// picked. "Eigenes" shows the own colors whatever the system brightness
 /// is.
 
 final class AppThemesProvider
     extends $FunctionalProvider<AppThemes, AppThemes, AppThemes>
     with $Provider<AppThemes> {
   /// The themes of the design, accent, own colors and macro coloring the user
-  /// picked. "Individuell" shows the own colors whatever the system brightness
+  /// picked. "Eigenes" shows the own colors whatever the system brightness
   /// is.
   AppThemesProvider._()
     : super(

@@ -1,5 +1,5 @@
 // K6, K7, K8, K9, K34 of lib/features/diary/CRITERIA.md (#911): the fixed
-// daily budget in the modes "Aus" and "Anzeigen".
+// daily budget in the modes "Aus" and "Nur anzeigen".
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/diary/presentation/models/diary_budget_card_data.dart';
@@ -14,7 +14,8 @@ DiaryAcceptanceHarness thursdayRun({double wednesday = 3000}) =>
       eaten: {runDay(0): 2200, runDay(1): 1900, runDay(2): wednesday},
     );
 
-/// Puts the diary in [mode]; "Anzeigen" is where every account starts (K31).
+/// Puts the diary in [mode]; "Nur anzeigen" is where every account starts
+/// (K31).
 Future<void> enterMode(WidgetTester tester, WeekBalanceMode mode) async {
   if (mode != WeekBalanceMode.show) {
     await chooseModeInDiary(tester, mode);
@@ -78,7 +79,7 @@ void main() {
 
         await toggleDetails(tester);
 
-        expect(ledgerText(tester), isNot(contains('Übertrag aus der Woche')));
+        expect(ledgerText(tester), isNot(contains('Ausgleich aus der Woche')));
         final card = budgetCardText(tester);
         expect(card, isNot(contains('aus der Woche')));
         expect(card, isNot(contains('Woche')));
@@ -149,7 +150,7 @@ void main() {
     for (final mode in WeekBalanceMode.values) {
       final shown = mode == WeekBalanceMode.carryover;
       testWidgets('K34: in "${mode.label}" the sheet "Alle Tage" '
-          '${shown ? 'has' : 'has no'} section "Übertrag aus den Vortagen"', (
+          '${shown ? 'has' : 'has no'} section "Ausgleich aus den Vortagen"', (
         tester,
       ) async {
         await thursdayRun().pumpDiary(tester);
@@ -160,7 +161,7 @@ void main() {
         await settle(tester);
 
         expect(
-          find.text('Übertrag aus den Vortagen'),
+          find.text('Ausgleich aus den Vortagen'),
           shown ? findsOneWidget : findsNothing,
         );
       });

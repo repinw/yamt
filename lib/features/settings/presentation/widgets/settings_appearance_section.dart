@@ -17,7 +17,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 const _revealAlignment = 0.05;
 
 /// The Appearance section: language, design, the accent, or with the
-/// design "Individuell" the row to its color editor, then the home-screen
+/// design "Eigenes" the row to its color editor, then the home-screen
 /// widget and the icons for items without a picture. With
 /// [reveal] it scrolls itself to the top of the page once it is laid out,
 /// for the side menu entry that opens settings at this section.

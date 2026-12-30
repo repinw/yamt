@@ -137,7 +137,7 @@ void main() {
       await toggleDetails(tester);
       expect(
         ledgerText(tester),
-        isNot(contains('Übertrag aus der Woche')),
+        isNot(contains('Ausgleich aus der Woche')),
         reason: "the old run's balance never reaches the new run",
       );
       expect(
@@ -177,7 +177,7 @@ void main() {
       _expectOldRunOnTuesday(tester);
     });
 
-    testWidgets('K47: in "Anzeigen" the fields and names are the same, and '
+    testWidgets('K47: in "Nur anzeigen" the fields and names are the same, and '
         'no field has a piece', (tester) async {
       await _open(tester, _k47Account(), WeekBalanceMode.show);
 
@@ -223,7 +223,7 @@ void main() {
       }
       expect(
         ledgerText(tester),
-        contains('Übertrag aus der Woche +60'),
+        contains('Ausgleich aus der Woche +60'),
         reason: "Wednesday's budget before the new goal: 2.200 + 300 ÷ 5",
       );
 
@@ -234,7 +234,7 @@ void main() {
       }
       expect(
         ledgerText(tester),
-        contains('Übertrag aus der Woche +60'),
+        contains('Ausgleich aus der Woche +60'),
         reason: 'Wednesday still counts against 2.260',
       );
       expect(
@@ -250,7 +250,7 @@ void main() {
       }
       expect(
         ledgerText(tester),
-        isNot(contains('Übertrag aus der Woche')),
+        isNot(contains('Ausgleich aus der Woche')),
         reason: 'Tuesday keeps its budget of 2.200 (balance 0 on that day)',
       );
       expect(dayNumberText(tester, 1), '−300', reason: '1.900 against 2.200');

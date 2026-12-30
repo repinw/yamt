@@ -75,7 +75,7 @@ void main() {
       final menu = find.byKey(WeekBalanceModeKeys.menu);
       expect(menu, findsOneWidget);
       expect(
-        find.descendant(of: menu, matching: find.text('Wochenzielbalance')),
+        find.descendant(of: menu, matching: find.text('Wochenbudget')),
         findsOneWidget,
       );
       expect(

@@ -190,12 +190,12 @@ void main() {
     });
   });
 
-  group('K50: the settings row "Rest-Frage nach dem Essen"', () {
+  group('K50: the settings row "Nach Resten fragen"', () {
     testWidgets('K50: never turned off: the row shows on, and the rest '
         'question shows', (tester) async {
       await pump(tester);
       final tile = await openRestQuestionRow(tester);
-      expect(textHas('Rest-Frage nach dem Essen'), findsOneWidget);
+      expect(textHas('Nach Resten fragen'), findsOneWidget);
       expect(tester.widget<Switch>(rowSwitch(tile)).value, isTrue);
       await closeSettings(tester);
 
@@ -250,10 +250,7 @@ void main() {
         final tile = await openRestQuestionRow(tester);
 
         expect(
-          textHas(
-            'Nach dem Essen fragen, ob der Rest einer Packung in den '
-            'Vorrat kommt',
-          ),
+          textHas('Ob der Rest einer Packung in den Vorrat kommt'),
           findsOneWidget,
         );
         final titles = tester

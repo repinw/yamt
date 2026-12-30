@@ -18,11 +18,11 @@ enum WeekBalanceMode {
   /// "Aus".
   off('Aus'),
 
-  /// "Anzeigen".
-  show('Anzeigen'),
+  /// "Nur anzeigen".
+  show('Nur anzeigen'),
 
-  /// "Mit Übertrag".
-  carryover('Mit Übertrag');
+  /// "Ausgleichen".
+  carryover('Ausgleichen');
 
   new(this.label);
 
@@ -88,7 +88,7 @@ abstract final class WeekCardKeys {
   /// Inside [day].
   static const extraPiece = ValueKey<String>('diary-week-card-extra');
 
-  /// The menu sheet, headed "Wochenzielbalance", that the tile menu's
+  /// The menu sheet, headed "Wochenbudget", that the tile menu's
   /// "Einstellungen" opens (K1, D27); the settings row opens it too (K4).
   static const menu = ValueKey<String>('diary-week-card-menu');
 
@@ -102,7 +102,7 @@ abstract final class WeekCardKeys {
   /// [modeOption] (K2, K4).
   static const modeSelected = ValueKey<String>('week-balance-mode-selected');
 
-  /// The settings row "Wochenzielbalance", next to "Schritte im Tagebuch",
+  /// The settings row "Wochenbudget", next to "Schritte im Tagebuch",
   /// with the chosen mode as its subtitle (K4). Tapping it opens [menu].
   static const settingsTile = ValueKey<String>('settings-week-balance-tile');
 }

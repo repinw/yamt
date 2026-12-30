@@ -17,9 +17,38 @@ Future<void> _open(WidgetTester tester, {Locale locale = const Locale('de')}) =>
     );
 
 List<String> _sheet(WidgetTester tester, {bool english = false}) =>
-    sheetTexts(tester, title: english ? 'Macro Distribution' : sheetTitleDe);
+    sheetTexts(tester, title: english ? 'Macro Goals' : sheetTitleDe);
 
 void main() {
+  testWidgets('E9: the sliders name fat and protein per kg of body weight', (
+    tester,
+  ) async {
+    await _open(tester);
+
+    final texts = _sheet(tester).join('\n');
+    expect(texts, contains('Fett pro kg Körpergewicht'));
+    expect(texts, contains('Eiweiß pro kg Körpergewicht'));
+    expect(texts, isNot(contains('Multiplikator')));
+    expect(texts, contains('Nährwert-Ziele'));
+    expect(texts, isNot(contains('Verteilung')));
+  });
+
+  testWidgets('E9: the value per kg stands before the grams of the day', (
+    tester,
+  ) async {
+    await _open(tester);
+
+    for (final slider in [
+      SettingsMacroGoalsSheetKeys.fatSlider,
+      SettingsMacroGoalsSheetKeys.proteinSlider,
+    ]) {
+      expect(
+        sliderCardText(tester, slider),
+        matches(RegExp(r'\d,\d g/kg \(\d+ g\)')),
+      );
+    }
+  });
+
   group('N14', () {
     testWidgets('N14: the fat slider stands above the protein slider', (
       tester,

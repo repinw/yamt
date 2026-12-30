@@ -54,7 +54,7 @@ void main() {
 
   group('D2', () {
     testWidgets('D2: a layout never changed shows Tagesbudget, '
-        'Wochenzielbalance, Schritte, Essensliste in this order and hides '
+        'Wochenbudget, Schritte, Essensliste in this order and hides '
         'the rest', (tester) async {
       await dashboardDay().pumpDiary(tester);
 

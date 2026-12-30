@@ -33,7 +33,7 @@ void _expectSelected(WeekBalanceMode mode) {
 
 void main() {
   group('K1', () {
-    testWidgets('K1: holding the week card in "Anzeigen" starts edit mode '
+    testWidgets('K1: holding the week card in "Nur anzeigen" starts edit mode '
         'with the week tile selected and its tile menu open; no mode menu '
         'opens', (tester) async {
       await thursdayRun().pumpDiary(tester);
@@ -43,7 +43,7 @@ void main() {
 
       expect(inEditMode(), isTrue);
       expect(menuOpen(tester), isTrue);
-      expect(menuTitled(tester, 'Wochenzielbalance'), isTrue);
+      expect(menuTitled(tester, 'Wochenbudget'), isTrue);
       expect(find.byKey(WeekCardKeys.menu), findsNothing);
       for (final mode in WeekBalanceMode.values) {
         expect(find.byKey(WeekCardKeys.modeOption(mode)), findsNothing);
@@ -51,26 +51,23 @@ void main() {
     });
 
     testWidgets('K1: "Einstellungen" in the tile menu opens the sheet '
-        '"Wochenzielbalance" with the mode choice', (tester) async {
+        '"Wochenbudget" with the mode choice', (tester) async {
       await thursdayRun().pumpDiary(tester);
 
       await openWeekCardMenu(tester);
 
       expect(find.byKey(WeekCardKeys.menu), findsOneWidget);
       expect(
-        find.descendant(
-          of: openSheet,
-          matching: find.text('Wochenzielbalance'),
-        ),
+        find.descendant(of: openSheet, matching: find.text('Wochenbudget')),
         findsOneWidget,
-        reason: 'the sheet is headed "Wochenzielbalance"',
+        reason: 'the sheet is headed "Wochenbudget"',
       );
       for (final mode in WeekBalanceMode.values) {
         expect(find.byKey(WeekCardKeys.modeOption(mode)), findsOneWidget);
       }
     });
 
-    testWidgets('K1: holding the week card in "Mit Übertrag" starts edit mode '
+    testWidgets('K1: holding the week card in "Ausgleichen" starts edit mode '
         'and opens the same menus', (tester) async {
       await thursdayRun().pumpDiary(tester);
       await chooseModeInDiary(tester, WeekBalanceMode.carryover);
@@ -79,25 +76,22 @@ void main() {
       await tester.longPress(find.byKey(WeekCardKeys.card));
       await settle(tester);
       expect(inEditMode(), isTrue);
-      expect(menuTitled(tester, 'Wochenzielbalance'), isTrue);
+      expect(menuTitled(tester, 'Wochenbudget'), isTrue);
       expect(find.byKey(WeekCardKeys.menu), findsNothing);
 
       await tapMenuAction(tester, TileMenuAction.settings);
 
       expect(find.byKey(WeekCardKeys.menu), findsOneWidget);
       expect(
-        find.descendant(
-          of: openSheet,
-          matching: find.text('Wochenzielbalance'),
-        ),
+        find.descendant(of: openSheet, matching: find.text('Wochenbudget')),
         findsOneWidget,
       );
     });
   });
 
   group('K2', () {
-    testWidgets('K2: the menu offers exactly "Aus", "Anzeigen" and '
-        '"Mit Übertrag" with their lines, one selected', (tester) async {
+    testWidgets('K2: the menu offers exactly "Aus", "Nur anzeigen" and '
+        '"Ausgleichen" with their lines, one selected', (tester) async {
       await thursdayRun().pumpDiary(tester);
       await openWeekCardMenu(tester);
 
@@ -131,14 +125,14 @@ void main() {
       expect(
         find.descendant(of: menu, matching: find.byType(Switch)),
         findsNothing,
-        reason: 'no separate switch for "Übertrag" or "anzeigen"',
+        reason: 'no separate switch for "Ausgleichen" or "Nur anzeigen"',
       );
     });
   });
 
   group('K35', () {
     // Goal of a normal day, goal of today when today is a training day, and
-    // the line under "Mit Übertrag".
+    // the line under "Ausgleichen".
     const rows = <(double, double?, String)>[
       (2200, null, 'Gleicht die Woche aus, höchstens 350 kcal pro Tag.'),
       (1750, null, 'Gleicht die Woche aus, höchstens 350 kcal pro Tag.'),
@@ -192,8 +186,8 @@ void main() {
 
   group('K4', () {
     testWidgets('K4: with "Aus", the settings show one row '
-        '"Wochenzielbalance" with the subtitle "Aus"; a tap opens the menu of '
-        'the card; "Mit Übertrag" closes it and brings the card back', (
+        '"Wochenbudget" with the subtitle "Aus"; a tap opens the menu of '
+        'the card; "Ausgleichen" closes it and brings the card back', (
       tester,
     ) async {
       final harness = thursdayRun();
@@ -217,7 +211,7 @@ void main() {
         reason: 'the row stands next to "Schritte im Tagebuch"',
       );
       expect(
-        find.descendant(of: tile, matching: find.text('Wochenzielbalance')),
+        find.descendant(of: tile, matching: find.text('Wochenbudget')),
         findsOneWidget,
       );
       expect(
@@ -239,7 +233,7 @@ void main() {
       final menu = find.byKey(WeekCardKeys.menu);
       expect(menu, findsOneWidget, reason: "the same menu as the card's");
       expect(
-        find.descendant(of: menu, matching: find.text('Wochenzielbalance')),
+        find.descendant(of: menu, matching: find.text('Wochenbudget')),
         findsOneWidget,
       );
       const lines = {
@@ -272,7 +266,7 @@ void main() {
 
       expect(find.byKey(WeekCardKeys.menu), findsNothing);
       expect(
-        find.descendant(of: tile, matching: find.text('Mit Übertrag')),
+        find.descendant(of: tile, matching: find.text('Ausgleichen')),
         findsOneWidget,
         reason: 'the subtitle shows the new mode',
       );
@@ -291,7 +285,7 @@ void main() {
   });
 
   group('K5', () {
-    testWidgets('K5: "Mit Übertrag" is still picked on another phone with '
+    testWidgets('K5: "Ausgleichen" is still picked on another phone with '
         'the same account', (tester) async {
       final firstPhone = thursdayRun();
       await firstPhone.pumpDiary(tester);
@@ -308,16 +302,19 @@ void main() {
   });
 
   group('K31', () {
-    testWidgets('K31: an account that never picked a mode is on "Anzeigen": '
-        'week card shown, budget against the plain goal', (tester) async {
-      await thursdayRun().pumpDiary(tester);
+    testWidgets(
+      'K31: an account that never picked a mode is on "Nur anzeigen": '
+      'week card shown, budget against the plain goal',
+      (tester) async {
+        await thursdayRun().pumpDiary(tester);
 
-      expect(find.byKey(WeekCardKeys.card), findsOneWidget);
-      expect(budgetKcalText(tester), '2.200');
-      expect(budgetUnitText(tester), 'kcal übrig');
-      await openWeekCardMenu(tester);
-      _expectSelected(WeekBalanceMode.show);
-    });
+        expect(find.byKey(WeekCardKeys.card), findsOneWidget);
+        expect(budgetKcalText(tester), '2.200');
+        expect(budgetUnitText(tester), 'kcal übrig');
+        await openWeekCardMenu(tester);
+        _expectSelected(WeekBalanceMode.show);
+      },
+    );
   });
 
   group('K30', () {

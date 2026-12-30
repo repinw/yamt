@@ -108,7 +108,7 @@ void main() {
       ),
     );
     expectSame(
-      'Wochenzielbalance without background',
+      'Wochenbudget without background',
       slotRect(tester, DiaryTileIds.week),
     );
     final third = entries.height / 3;

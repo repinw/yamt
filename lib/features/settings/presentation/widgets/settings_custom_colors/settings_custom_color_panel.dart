@@ -9,7 +9,7 @@ import 'package:yamt/core/widgets/app_ink_well.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_custom_colors/settings_custom_color_strip.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// The picker of one color of the design "Individuell", in place of the
+/// The picker of one color of the design "Eigenes", in place of the
 /// strip under the preview, so the preview stays in view: a color wheel
 /// with the last used colors beside it, brightness, and "Abbrechen" or
 /// "Übernehmen". [onChanged] reports every move.

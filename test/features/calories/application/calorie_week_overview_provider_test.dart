@@ -396,7 +396,7 @@ void main() {
     }
   });
 
-  test('K39: in "Mit Übertrag" a stored closed today counts for tomorrow '
+  test('K39: in "Ausgleichen" a stored closed today counts for tomorrow '
       'and the days after it', () async {
     final container = _futureDaysContainer(
       today: planToday,
@@ -419,17 +419,23 @@ void main() {
     expect(dayAfter.todayFlexibleGoalKcal, 2350);
   });
 
-  test('K9: in "Anzeigen" a stored closed today changes no budget', () async {
-    // The container's default mode is "Anzeigen".
-    final container = _futureDaysContainer(today: planToday);
+  test(
+    'K9: in "Nur anzeigen" a stored closed today changes no budget',
+    () async {
+      // The container's default mode is "Nur anzeigen".
+      final container = _futureDaysContainer(today: planToday);
 
-    await _setClosedDay(container, planToday);
-    final tomorrow = await _readWeekOverviewForWindow(container, planTomorrow);
+      await _setClosedDay(container, planToday);
+      final tomorrow = await _readWeekOverviewForWindow(
+        container,
+        planTomorrow,
+      );
 
-    expect(tomorrow.todayFlexibleGoalKcal, 2000);
-    expect(tomorrow.isPreviousDayClosed, isFalse);
-    expect(tomorrow.previousDayCarryoverKcal, isNull);
-  });
+      expect(tomorrow.todayFlexibleGoalKcal, 2000);
+      expect(tomorrow.isPreviousDayClosed, isFalse);
+      expect(tomorrow.previousDayCarryoverKcal, isNull);
+    },
+  );
 
   test('K28: a past day of the run sees the later days up to today', () async {
     final container = _futureDaysContainer(

@@ -44,7 +44,7 @@ void main() {
       await harness.pumpDiary(tester);
       await holdTile(tester, DiaryTileIds.week);
       expect(
-        menuTitled(tester, 'Wochenzielbalance'),
+        menuTitled(tester, 'Wochenbudget'),
         isTrue,
         reason: 'menu is open',
       );

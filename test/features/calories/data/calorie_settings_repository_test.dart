@@ -262,7 +262,7 @@ void main() {
   });
 
   test(
-    'K31: a stored document from before the mode reads as "Anzeigen"',
+    'K31: a stored document from before the mode reads as "Nur anzeigen"',
     () async {
       final firestore = FakeFirebaseFirestore();
       await seedSettings(

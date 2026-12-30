@@ -148,7 +148,7 @@ void main() {
       expect(value.left, closeTo(bar.left, 1), reason: 'one left column');
     });
 
-    testWidgets('B2: Übrig, open, mode "Mit Übertrag" with carryover: the '
+    testWidgets('B2: Übrig, open, mode "Ausgleichen" with carryover: the '
         'line reads "<eaten> / <budget> kcal", block centered', (tester) async {
       // K10: Mo 2.200, Tu 1.900, We 3.000 → Thursday's budget is 2.075.
       await DiaryAcceptanceHarness(
@@ -171,7 +171,7 @@ void main() {
         tester,
         open: true,
         lineUnderBar: true,
-        reason: 'Mit Übertrag',
+        reason: 'Ausgleichen',
       );
     });
   });

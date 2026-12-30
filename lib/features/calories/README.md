@@ -34,9 +34,9 @@ changes.
   incomplete.
 - The goal list: every goal with its dates, pace, start and end weight, and
   reached date. Progress reads it for its goal menu and past goal card.
-- The week balance (#911): `WeekBalanceMode` ("Aus", "Anzeigen", "Mit
-  Übertrag"), stored per account in the calorie goal settings (default
-  "Anzeigen"), and `WeekBalance`, the seven days of
+- The week balance (#911): `WeekBalanceMode` ("Aus", "Nur anzeigen", 
+  "Ausgleichen"), stored per account in the calorie goal settings (default
+  "Nur anzeigen"), and `WeekBalance`, the seven days of
   a goal run with their budget and carryover, which the diary's week card
   and the week overview read. Each day also keeps the balance it brings in
   and the days left of the full seven-day run (also when a new goal cut the
@@ -45,11 +45,11 @@ changes.
 - The carryover rule and its limit: the balance of the finished days of the
   run, spread over the days left, at most 20 % of the day's goal and 350 kcal
   in both directions, and never below 1.200 kcal
-  (`CalorieBudgetCalculator`). Only the mode "Mit Übertrag" adds it to a
+  (`CalorieBudgetCalculator`). Only the mode "Ausgleichen" adds it to a
   budget. A new goal starts a new run and cuts the old one short, so the old
   balance reaches no day of the new run.
 - The closed day: today closed early by the signed-in user, saved only on
-  this device. In the mode "Mit Übertrag" only, every coming day of the run
+  this device. In the mode "Ausgleichen" only, every coming day of the run
   counts today as finished and gets its carryover from it.
 - Plans: food the signed-in user plans to eat on a later day, stored
   encrypted apart from the calorie entries so no sum counts them, and the

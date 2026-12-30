@@ -11,7 +11,7 @@ part 'app_themes.g.dart';
 typedef AppThemes = ({ThemeData light, ThemeData dark, ThemeMode mode});
 
 /// The themes of the design, accent, own colors and macro coloring the user
-/// picked. "Individuell" shows the own colors whatever the system brightness
+/// picked. "Eigenes" shows the own colors whatever the system brightness
 /// is.
 @riverpod
 AppThemes appThemes(Ref ref) {

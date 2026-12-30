@@ -31,7 +31,7 @@ const _raiseEn = 'We raise fat because carbs make up at most 40%.';
 
 /// The texts of the sheet that are one of the two lines of N10.
 List<String> _lines(WidgetTester tester, {bool english = false}) =>
-    sheetTexts(tester, title: english ? 'Macro Distribution' : sheetTitleDe)
+    sheetTexts(tester, title: english ? 'Macro Goals' : sheetTitleDe)
         .where(
           (t) => english
               ? t == _lowerEn || t == _raiseEn

@@ -12,7 +12,7 @@ part 'app_custom_colors_controller.g.dart';
 
 const _customColors = StringPreference('app_custom_colors_v1');
 
-/// The colors of the design "Individuell", saved on the device. Null until
+/// The colors of the design "Eigenes", saved on the device. Null until
 /// the user first picks the design.
 @riverpod
 class AppCustomColorsController extends _$AppCustomColorsController {

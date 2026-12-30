@@ -9,7 +9,7 @@ import 'package:yamt/features/settings/presentation/pages/settings_page_keys.dar
 import 'package:yamt/features/settings/presentation/widgets/settings_tiles/settings_tiles.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Settings row of the design "Individuell": which design the colors were
+/// Settings row of the design "Eigenes": which design the colors were
 /// copied from, the accent swatch, and a tap opens the color editor.
 class SettingsCustomColorsTile extends ConsumerWidget {
   /// Creates the row.

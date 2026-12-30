@@ -50,14 +50,14 @@ Finder _selectedMark(WeekBalanceMode mode) => find.descendant(
 );
 
 void main() {
-  testWidgets('K4: one row "Wochenzielbalance" with the mode "Aus" as '
+  testWidgets('K4: one row "Wochenbudget" with the mode "Aus" as '
       'subtitle and no options expanded', (tester) async {
     await _pump(tester);
 
     final tile = find.byKey(SettingsPageKeys.weekBalanceTile);
     expect(tile, findsOneWidget);
     expect(
-      find.descendant(of: tile, matching: find.text('Wochenzielbalance')),
+      find.descendant(of: tile, matching: find.text('Wochenbudget')),
       findsOneWidget,
     );
     expect(
@@ -69,12 +69,12 @@ void main() {
     }
   });
 
-  testWidgets('K4: the subtitle names a stored "Mit Übertrag"', (tester) async {
+  testWidgets('K4: the subtitle names a stored "Ausgleichen"', (tester) async {
     await _pump(tester, mode: WeekBalanceMode.carryover);
 
     final tile = find.byKey(SettingsPageKeys.weekBalanceTile);
     expect(
-      find.descendant(of: tile, matching: find.text('Mit Übertrag')),
+      find.descendant(of: tile, matching: find.text('Ausgleichen')),
       findsOneWidget,
     );
   });
@@ -90,7 +90,7 @@ void main() {
     final menu = find.byKey(WeekBalanceModeKeys.menu);
     expect(menu, findsOneWidget);
     expect(
-      find.descendant(of: menu, matching: find.text('Wochenzielbalance')),
+      find.descendant(of: menu, matching: find.text('Wochenbudget')),
       findsOneWidget,
     );
     for (final mode in WeekBalanceMode.values) {
@@ -117,7 +117,7 @@ void main() {
     expect(find.text('Später ändern: in den Einstellungen.'), findsNothing);
   });
 
-  testWidgets('K4: picking "Mit Übertrag" stores it, closes the menu and '
+  testWidgets('K4: picking "Ausgleichen" stores it, closes the menu and '
       'updates the subtitle', (tester) async {
     final repository = await _pump(tester);
     final tile = find.byKey(SettingsPageKeys.weekBalanceTile);
@@ -135,7 +135,7 @@ void main() {
     );
     expect(find.byKey(WeekBalanceModeKeys.menu), findsNothing);
     expect(
-      find.descendant(of: tile, matching: find.text('Mit Übertrag')),
+      find.descendant(of: tile, matching: find.text('Ausgleichen')),
       findsOneWidget,
     );
     expect(find.descendant(of: tile, matching: find.text('Aus')), findsNothing);

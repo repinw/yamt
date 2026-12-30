@@ -16,8 +16,8 @@ void main() {
       place(DiaryTileIds.weight),
     ];
 
-    testWidgets('D14: dragging Gewicht up over Wochenzielbalance puts it '
-        'between Tagesbudget and Wochenzielbalance; the order stays after '
+    testWidgets('D14: dragging Gewicht up over Wochenbudget puts it '
+        'between Tagesbudget and Wochenbudget; the order stays after '
         '"Fertig" and after a restart', (tester) async {
       final harness = dashboardDay();
       await saveLayout(

@@ -8,7 +8,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_budget_card/diary
 import 'acceptance_harness.dart';
 
 /// First row of K39: Mo 2.200 · Tu 1.900 · We 3.000 (balance −500); today
-/// is Thursday with 1.400 eaten. Mode "Mit Übertrag", opened on Friday.
+/// is Thursday with 1.400 eaten. Mode "Ausgleichen", opened on Friday.
 Future<void> _openFriday(WidgetTester tester) async {
   await DiaryAcceptanceHarness(
     now: morningOf(runDay(3)),

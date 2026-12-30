@@ -41,7 +41,7 @@ void main() {
       DiaryMealEntryTile(
         entry: _entry,
         onTap: () {},
-        tag: const Text('Meal Prep'),
+        tag: const Text('Vorgekocht'),
         portionText: '2 portions',
       ),
     );
@@ -49,7 +49,7 @@ void main() {
     expect(find.text('2 portions'), findsOneWidget);
     expect(find.text('100 g'), findsNothing);
     expect(
-      tester.getTopLeft(find.text('Meal Prep')).dy,
+      tester.getTopLeft(find.text('Vorgekocht')).dy,
       greaterThan(tester.getBottomLeft(find.byType(DiaryMacroSummary)).dy),
     );
   });

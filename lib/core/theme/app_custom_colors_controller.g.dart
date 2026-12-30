@@ -8,17 +8,17 @@ part of 'app_custom_colors_controller.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The colors of the design "Individuell", saved on the device. Null until
+/// The colors of the design "Eigenes", saved on the device. Null until
 /// the user first picks the design.
 
 @ProviderFor(AppCustomColorsController)
 final appCustomColorsControllerProvider = AppCustomColorsControllerProvider._();
 
-/// The colors of the design "Individuell", saved on the device. Null until
+/// The colors of the design "Eigenes", saved on the device. Null until
 /// the user first picks the design.
 final class AppCustomColorsControllerProvider
     extends $NotifierProvider<AppCustomColorsController, AppCustomColors?> {
-  /// The colors of the design "Individuell", saved on the device. Null until
+  /// The colors of the design "Eigenes", saved on the device. Null until
   /// the user first picks the design.
   AppCustomColorsControllerProvider._()
     : super(
@@ -50,7 +50,7 @@ final class AppCustomColorsControllerProvider
 String _$appCustomColorsControllerHash() =>
     r'21d9a615b05745fcd9f34008de729a2fc6abf18d';
 
-/// The colors of the design "Individuell", saved on the device. Null until
+/// The colors of the design "Eigenes", saved on the device. Null until
 /// the user first picks the design.
 
 abstract class _$AppCustomColorsController extends $Notifier<AppCustomColors?> {

@@ -18,7 +18,7 @@ class DiaryFoodRowText extends StatelessWidget {
   /// The macros and the amount; none where they stand under the picture.
   final DiaryFoodRowValues? values;
 
-  /// Shown under the values, for example the Meal Prep tag of a plan.
+  /// Shown under the values, for example the tag "Vorgekocht" of a plan.
   final Widget? tag;
 
   @override

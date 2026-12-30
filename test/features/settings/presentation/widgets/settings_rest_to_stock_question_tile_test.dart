@@ -52,12 +52,9 @@ void main() {
   testWidgets('K50: shows the title and the subtitle', (tester) async {
     await pumpTile(tester);
 
-    expect(find.text('Rest-Frage nach dem Essen'), findsOneWidget);
+    expect(find.text('Nach Resten fragen'), findsOneWidget);
     expect(
-      find.text(
-        'Nach dem Essen fragen, ob der Rest einer Packung in den Vorrat '
-        'kommt',
-      ),
+      find.text('Ob der Rest einer Packung in den Vorrat kommt'),
       findsOneWidget,
     );
   });

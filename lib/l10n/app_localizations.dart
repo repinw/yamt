@@ -3873,7 +3873,7 @@ abstract class AppLocalizations {
   /// No description provided for @caloriesShiftGoalStartAction.
   ///
   /// In en, this message translates to:
-  /// **'Move goal start'**
+  /// **'Goal counts from'**
   String get caloriesShiftGoalStartAction;
 
   /// No description provided for @caloriesCalculatorAction.
@@ -3891,7 +3891,7 @@ abstract class AppLocalizations {
   /// No description provided for @caloriesGoalStartDialogTitle.
   ///
   /// In en, this message translates to:
-  /// **'Move goal start'**
+  /// **'Goal counts from'**
   String get caloriesGoalStartDialogTitle;
 
   /// No description provided for @caloriesGoalStartDateLabel.
@@ -3903,7 +3903,7 @@ abstract class AppLocalizations {
   /// No description provided for @caloriesGoalStartSaveFailed.
   ///
   /// In en, this message translates to:
-  /// **'Could not update goal start.'**
+  /// **'Could not change the date.'**
   String get caloriesGoalStartSaveFailed;
 
   /// No description provided for @caloriesCalculatorSheetTitle.
@@ -5523,7 +5523,7 @@ abstract class AppLocalizations {
   /// No description provided for @diaryPlanMealPrepTag.
   ///
   /// In en, this message translates to:
-  /// **'Meal Prep'**
+  /// **'Pre-cooked'**
   String get diaryPlanMealPrepTag;
 
   /// No description provided for @diaryDashboardDone.
@@ -6638,7 +6638,7 @@ abstract class AppLocalizations {
   /// No description provided for @diaryBudgetDetailsCarryoverLabel.
   ///
   /// In en, this message translates to:
-  /// **'Carryover from previous days'**
+  /// **'Evened out from previous days'**
   String get diaryBudgetDetailsCarryoverLabel;
 
   /// No description provided for @diaryBudgetDetailsEffectiveGoalLabel.
@@ -6668,13 +6668,13 @@ abstract class AppLocalizations {
   /// No description provided for @diaryBudgetDetailsCarryoverSectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'Carryover origin'**
+  /// **'How it evens out'**
   String get diaryBudgetDetailsCarryoverSectionTitle;
 
   /// No description provided for @diaryBudgetDetailsCarryoverExplanation.
   ///
   /// In en, this message translates to:
-  /// **'Carryover is the balance of completed days spread across the remaining days in this 7-day run.'**
+  /// **'This is the balance of completed days spread across the remaining days in this 7-day run.'**
   String get diaryBudgetDetailsCarryoverExplanation;
 
   /// No description provided for @diaryBudgetDetailsDaySavedLabel.
@@ -6732,7 +6732,7 @@ abstract class AppLocalizations {
   /// No description provided for @diaryBudgetDetailsNoPreviousDays.
   ///
   /// In en, this message translates to:
-  /// **'This is the first day of your active run. There is no carryover yet.'**
+  /// **'This is the first day of your active run. There is nothing to even out yet.'**
   String get diaryBudgetDetailsNoPreviousDays;
 
   /// No description provided for @diaryWeightTitle.
@@ -6764,12 +6764,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'OK'**
   String get diaryOkAction;
-
-  /// Screen reader label of the diary's steps card when Health could not be read.
-  ///
-  /// In en, this message translates to:
-  /// **'Steps could not be read'**
-  String get diaryStepsLoadFailed;
 
   /// No description provided for @caloriesCombinedFoodCount.
   ///
@@ -6878,12 +6872,6 @@ abstract class AppLocalizations {
   /// **'Fat, carbs and protein'**
   String get settingsMacroGoalsSubtitle;
 
-  /// No description provided for @settingsMacroGoalsSheetTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Macro Distribution'**
-  String get settingsMacroGoalsSheetTitle;
-
   /// No description provided for @settingsMacroGoalsSportActiveLabel.
   ///
   /// In en, this message translates to:
@@ -6899,13 +6887,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsMacroGoalsProteinLabel.
   ///
   /// In en, this message translates to:
-  /// **'Protein multiplier'**
+  /// **'Protein per kg of body weight'**
   String get settingsMacroGoalsProteinLabel;
 
   /// No description provided for @settingsMacroGoalsFatLabel.
   ///
   /// In en, this message translates to:
-  /// **'Fat multiplier'**
+  /// **'Fat per kg of body weight'**
   String get settingsMacroGoalsFatLabel;
 
   /// No description provided for @settingsMacroGoalsCarbsAutoLabel.
@@ -6971,7 +6959,7 @@ abstract class AppLocalizations {
   /// Error shown when saving the macro distribution in the macro goals sheet fails.
   ///
   /// In en, this message translates to:
-  /// **'Could not save macro distribution.'**
+  /// **'Could not save macro goals.'**
   String get settingsMacroGoalsSaveError;
 
   /// Note in the macro goals sheet: the app lowered the fat goal so that enough carbohydrates remain.
@@ -8105,13 +8093,13 @@ abstract class AppLocalizations {
   /// No description provided for @settingsHomeWidgetVerboseModeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Detailed home screen widget'**
+  /// **'More on the home screen'**
   String get settingsHomeWidgetVerboseModeTitle;
 
   /// No description provided for @settingsHomeWidgetVerboseModeSubtitle.
   ///
   /// In en, this message translates to:
-  /// **'Show meals and macros, not just kcal left'**
+  /// **'Show meals and macros too'**
   String get settingsHomeWidgetVerboseModeSubtitle;
 
   /// No description provided for @settingsPlanShortageReminderTitle.
@@ -10367,7 +10355,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileTrainingNote.
   ///
   /// In en, this message translates to:
-  /// **'Counts for this run only, like a day type in the diary. The run total stays. With the carryover turned on, the carryover passes on to the days left how far past days ran over or under.'**
+  /// **'Counts for this run only, like a day type in the diary. The run total stays. With evening out turned on, we spread over the days left how far past days ran over or under.'**
   String get profileTrainingNote;
 
   /// No description provided for @profileTrainingPauseDay.
@@ -12561,13 +12549,13 @@ abstract class AppLocalizations {
   /// No description provided for @diaryBudgetCarryoverRow.
   ///
   /// In en, this message translates to:
-  /// **'Carryover from the week'**
+  /// **'Evened out over the week'**
   String get diaryBudgetCarryoverRow;
 
   /// Heading of the week balance menu and the settings tile.
   ///
   /// In en, this message translates to:
-  /// **'Weekly goal balance'**
+  /// **'Weekly budget'**
   String get weekBalanceTitle;
 
   /// Mode option: no week balance.
@@ -12585,7 +12573,7 @@ abstract class AppLocalizations {
   /// Mode option: show the week card.
   ///
   /// In en, this message translates to:
-  /// **'Show'**
+  /// **'Show only'**
   String get weekBalanceShow;
 
   /// Line under the Show option.
@@ -12594,16 +12582,16 @@ abstract class AppLocalizations {
   /// **'Shows the week. Your daily budget stays the same.'**
   String get weekBalanceShowHint;
 
-  /// Mode option: week card with carryover.
+  /// Mode option: the week evens out; the budget of the days left moves.
   ///
   /// In en, this message translates to:
-  /// **'With carryover'**
+  /// **'Even out'**
   String get weekBalanceCarryover;
 
   /// Line under the carryover option; kcal is the daily limit (20 % of the goal, at most 350).
   ///
   /// In en, this message translates to:
-  /// **'Balances the week, at most {kcal} kcal per day.'**
+  /// **'Evens out the week, at most {kcal} kcal per day.'**
   String weekBalanceCarryoverHint(String kcal);
 
   /// Hint below the mode options in the week card menu.
@@ -12612,16 +12600,16 @@ abstract class AppLocalizations {
   /// **'Change later: in the settings.'**
   String get weekBalanceChangeLater;
 
-  /// Error snack bar when saving the week balance mode (Off, Show, With carryover) fails.
+  /// Error snack bar when saving the week balance mode (Off, Show only, Even out) fails.
   ///
   /// In en, this message translates to:
-  /// **'Could not change the weekly goal balance.'**
+  /// **'Could not change the weekly budget.'**
   String get weekBalanceSaveFailed;
 
   /// Semantics label of the week card: opens the mode menu.
   ///
   /// In en, this message translates to:
-  /// **'Open weekly goal balance'**
+  /// **'Open weekly budget'**
   String get diaryWeekCardMenuOpen;
 
   /// Field name of today in the week strip.
@@ -12857,6 +12845,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'–'**
   String get diaryStepsUnknown;
+
+  /// Screen reader label of the diary's steps card when Health could not be read.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps could not be read'**
+  String get diaryStepsLoadFailed;
 
   /// Screen reader label of the diary's steps card.
   ///
@@ -16111,7 +16105,7 @@ abstract class AppLocalizations {
   /// Settings switch row in section Questions and reminders (settingsQuestionsRemindersSection); on means the app asks whether the rest of a package goes into stock after eating less than the package.
   ///
   /// In en, this message translates to:
-  /// **'Ask about the rest after eating'**
+  /// **'Ask about leftovers'**
   String get settingsRestToStockQuestionTitle;
 
   /// Title of the settings switch row in section Appearance (settingsAppearanceSectionTitle); on means items without a picture get an icon requested for them.
@@ -16141,7 +16135,7 @@ abstract class AppLocalizations {
   /// Subtitle of the settings switch row about the rest question; explains that the app asks after eating whether the rest of a package goes into stock.
   ///
   /// In en, this message translates to:
-  /// **'Ask after eating whether the rest of a package goes into stock'**
+  /// **'Whether the rest of a package goes into stock'**
   String get settingsRestToStockQuestionSubtitle;
 
   /// Subtitle of the settings switch row about icons for items without a picture; says that the item's name is sent to the app's own server and to an AI service to get the icon.

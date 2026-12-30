@@ -375,7 +375,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   Plan entfernen". "Alle annehmen" leaves reminders out, and the plan
   details show no kcal for them.
 - Plans show in their meal below the eaten food, faded in a dashed frame.
-  A plan of a cooked meal carries the tag "Meal Prep". Tapping a plan opens
+  A plan of a cooked meal carries the tag "Vorgekocht". Tapping a plan opens
   its page: "Verschieben" at the top moves it to another meal or day at once,
   with undo, and the page stays open; a changed amount saves with "Plan
   speichern"; "Aus Plan entfernen" removes it at once, with undo and
@@ -419,20 +419,20 @@ and feature description docs. This is product-facing; architecture rules stay in
 - Future days are shown as a plan: the card reads "kcal übrig nach Plan"
   with the day's goal less its plans, drawn in the plan color; the macros
   count the plans too. Without the carryover the goal is the plain goal; with
-  "Mit Übertrag" it includes the preview of the carryover. The training and
+  "Ausgleichen" it includes the preview of the carryover. The training and
   rest day split still applies. More
   than the goal shows in the error color like on other days. Future days
   show no weekly check-in and no budget details.
-- The week balance is a setting ("Wochenzielbalance") with three modes:
-  "Aus", "Anzeigen" and "Mit Übertrag". It is saved per account, and every
-  account starts with "Anzeigen". Open "Einstellungen" in the week tile's menu to change it in a menu
-  with a line for each mode, or tap the row "Wochenzielbalance" in the settings next to "Schritte im
+- The week balance is a setting ("Wochenbudget") with three modes:
+  "Aus", "Nur anzeigen" and "Ausgleichen". It is saved per account, and every
+  account starts with "Nur anzeigen". Open "Einstellungen" in the week tile's menu to change it in a menu
+  with a line for each mode, or tap the row "Wochenbudget" in the settings next to "Schritte im
   Tagebuch", which opens the same menu. Switching recomputes the whole running run.
-  - "Aus" and "Anzeigen": every day has only its own goal. The budget
+  - "Aus" and "Nur anzeigen": every day has only its own goal. The budget
     card, the macro targets, and the sheet "Alle Tage" never count what past
     days were over or under, the card shows nothing about the week, and
     there is no "<Wochentag> abschließen". "Aus" also hides the week card.
-  - "Mit Übertrag": what finished days of the run were over or under their
+  - "Ausgleichen": what finished days of the run were over or under their
     budget moves the budget of the days left. The balance is spread over the
     days left in the run, today included, at most 20 % of the day's goal
     and 350 kcal either way, and never below 1.200 kcal. A pause day and a
@@ -441,7 +441,7 @@ and feature description docs. This is product-facing; architecture rules stay in
     notices use the budget with the carryover. "Details" shows it as a chip
     ("2.200 − 125 aus der Woche") and a ledger row.
 - The week card is a dashboard tile (after the budget card by default) in the modes
-  "Anzeigen" and "Mit Übertrag", with no title and no total: one field for
+  "Nur anzeigen" and "Ausgleichen", with no title and no total: one field for
   each day of the run that holds the shown day, named "Mo" to "So", with
   "Heute" in bold and the shown day framed. A finished day's field fills like
   the kcal line against that day's budget, and only the part above the budget
@@ -1256,7 +1256,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   switch row "Nicht mehr fragen" ("Gilt für alle Lebensmittel") is off at every
   open; it holds for the account on every phone, and closing the question in
   any way with the switch on counts. Einstellungen → Fragen und Erinnerungen →
-  "Rest-Frage nach dem Essen" ("Nach dem Essen fragen, ob der Rest einer
+  "Nach Resten fragen" ("Ob der Rest einer
   Packung in den Vorrat kommt") turns it on again. A product with g or ml but no package size is eaten in that
   unit. The eat page always shows the per-100 column.
 - In the diary, a scanned, searched, or recent food whose barcode is in the
@@ -2472,7 +2472,7 @@ and feature description docs. This is product-facing; architecture rules stay in
   its row sits at the bottom of the section "Gesundheit und Ziele". The page
   has no subtitle under its title.
 - Calorie goal-start and calorie calculator entry points.
-- Design: System (default), Light, Dark, or Individuell, as segments under
+- Design: System (default), Light, Dark, or Eigenes, as segments under
   Darstellung. A tap switches the app at once. The choice is saved on the
   device only. The home-screen widget keeps following the system.
 - Accent color (System, Light and Dark only): Lime (default), Pink, Violet,
@@ -2483,8 +2483,8 @@ and feature description docs. This is product-facing; architecture rules stay in
   the home-screen widget's kcal value and bar. In these designs macro,
   plan, weight, activity, and onboarding chapter colors are fixed; the plan
   color is teal. A plan color picked under the earlier "Plan-Farbe" row (never
-  released) is dropped on purpose; own plan colors live in Individuell.
-- Individuell: the first switch asks "Worauf aufbauen?" with a sample of
+  released) is dropped on purpose; own plan colors live in Eigenes.
+- Eigenes: the first switch asks "Worauf aufbauen?" with a sample of
   Hell and Dunkel; the own colors start as a copy of that design with the
   picked accent (cancel keeps the design). The Darstellung section then
   shows "Farben bearbeiten" (with "Aufgebaut auf Hell/Dunkel") instead of

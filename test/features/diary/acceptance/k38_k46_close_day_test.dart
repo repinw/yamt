@@ -1,5 +1,5 @@
 // K38 to K46 of lib/features/diary/CRITERIA.md (#911, #922): in mode
-// "Mit Übertrag", tomorrow's budget card offers to close today, and a closed
+// "Ausgleichen", tomorrow's budget card offers to close today, and a closed
 // today counts as a finished day for every coming day.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,7 +28,7 @@ DiaryAcceptanceHarness _thursday(
   },
 );
 
-/// Opens the diary on Thursday in "Mit Übertrag" and pages to Friday.
+/// Opens the diary on Thursday in "Ausgleichen" and pages to Friday.
 Future<void> _openFridayWithCarryover(
   WidgetTester tester,
   DiaryAcceptanceHarness harness,
@@ -58,7 +58,7 @@ Future<void> _expectBudget(
   }
   expect(
     ledgerText(tester),
-    contains('Übertrag aus der Woche ${signed(carryover)}'),
+    contains('Ausgleich aus der Woche ${signed(carryover)}'),
     reason: 'carryover of $day',
   );
   await toggleDetails(tester);
@@ -173,7 +173,7 @@ void main() {
       await toggleDetails(tester);
       expect(
         ledgerText(tester),
-        contains('Übertrag aus der Woche −125'),
+        contains('Ausgleich aus der Woche −125'),
         reason: "Thursday's carryover comes from Monday to Wednesday only",
       );
     });
@@ -299,7 +299,7 @@ void main() {
   });
 
   group('K45', () {
-    testWidgets('K45: a switch to "Anzeigen" and back keeps today closed', (
+    testWidgets('K45: a switch to "Nur anzeigen" and back keeps today closed', (
       tester,
     ) async {
       await _openFridayWithCarryover(tester, _thursday(1400));

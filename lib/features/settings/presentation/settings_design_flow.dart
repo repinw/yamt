@@ -4,7 +4,7 @@ import 'package:yamt/core/theme/app_custom_colors_controller.dart';
 import 'package:yamt/core/theme/app_design_controller.dart';
 import 'package:yamt/features/settings/presentation/widgets/settings_custom_colors/settings_custom_base_dialog.dart';
 
-/// Switches the app to [design]. The first switch to "Individuell" asks
+/// Switches the app to [design]. The first switch to "Eigenes" asks
 /// whether the own colors start as a copy of the light or the dark design;
 /// a cancel keeps the current design.
 Future<void> selectSettingsDesignFlow(

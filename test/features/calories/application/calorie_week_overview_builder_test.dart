@@ -100,7 +100,7 @@ void main() {
   // Closed, today counts as finished: +600 from yesterday and +1200 from
   // today make +1800 over the five days from tomorrow on, 360 a day, which
   // the limit of 20 % of 2000 and at most 350 cuts to +350.
-  test('K39: in "Mit Übertrag" a closed today counts for tomorrow', () {
+  test('K39: in "Ausgleichen" a closed today counts for tomorrow', () {
     final open = _build(_tomorrow, mode: WeekBalanceMode.carryover);
     final closed = _build(
       _tomorrow,
@@ -114,7 +114,7 @@ void main() {
     expect(closed.weekBalance?.dayOf(_tomorrow)?.budgetKcal, 2350);
   });
 
-  test('K39: in "Mit Übertrag" a closed today counts for every coming '
+  test('K39: in "Ausgleichen" a closed today counts for every coming '
       'day, not only tomorrow', () {
     var reads = 0;
     final week = _build(
@@ -134,7 +134,7 @@ void main() {
     expect(week.previousDayCarryoverKcal, isNull);
   });
 
-  test('K9: in "Aus" and "Anzeigen" a stored closed today is never read '
+  test('K9: in "Aus" and "Nur anzeigen" a stored closed today is never read '
       'and changes no budget', () {
     for (final mode in [WeekBalanceMode.off, WeekBalanceMode.show]) {
       for (final day in [_today, _tomorrow, _dayAfter]) {

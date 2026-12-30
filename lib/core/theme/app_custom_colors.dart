@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/theme/food_label_colors.dart';
 import 'package:yamt/core/theme/metric_accent_colors.dart';
 
-/// The colors the user can pick in the design "Individuell".
+/// The colors the user can pick in the design "Eigenes".
 enum AppCustomColor {
   /// Page background.
   paper,
@@ -39,7 +39,7 @@ enum AppCustomColor {
   signal,
 }
 
-/// The user's own colors of the design "Individuell". They start as a copy
+/// The user's own colors of the design "Eigenes". They start as a copy
 /// of the light or dark design ([base]) and every one can be changed.
 @immutable
 class AppCustomColors {

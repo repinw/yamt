@@ -37,7 +37,7 @@ class DiaryMealEntryTile extends StatelessWidget {
   /// Called when the row is tapped.
   final VoidCallback onTap;
 
-  /// Shown under the macros, for example the Meal Prep tag of a plan.
+  /// Shown under the macros, for example the tag "Vorgekocht" of a plan.
   final Widget? tag;
 
   /// The amount text instead of the one stored with [entry].
