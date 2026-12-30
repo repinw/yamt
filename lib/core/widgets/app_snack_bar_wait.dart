@@ -29,7 +29,7 @@ class AppSnackBarWait {
     final start = _start ??= now;
     final isKeyboardClosing =
         MediaQuery.viewInsetsOf(overlay.context).bottom > 0 &&
-        !_isTyping() &&
+        focusedFieldOnTopPage() == null &&
         now - start < AppDurations.snackBarKeyboardWait;
     if (isFirst && _next == null && !isKeyboardClosing) {
       return measured;
@@ -43,12 +43,16 @@ class AppSnackBarWait {
   }
 }
 
-/// Whether a text field of the page on top has the focus, so an open keyboard
-/// belongs to it. The keyboard of a page that closed is on its way out.
-bool _isTyping() {
-  final focused = FocusManager.instance.primaryFocus?.context;
+/// The text field of the page on top that has the focus, so an open keyboard
+/// belongs to it, or null. The keyboard of a page that closed is on its way
+/// out.
+FocusNode? focusedFieldOnTopPage() {
+  final node = FocusManager.instance.primaryFocus;
+  final focused = node?.context;
   return focused != null &&
-      focused.mounted &&
-      focused.findAncestorWidgetOfExactType<EditableText>() != null &&
-      (ModalRoute.of(focused)?.isCurrent ?? true);
+          focused.mounted &&
+          focused.findAncestorWidgetOfExactType<EditableText>() != null &&
+          (ModalRoute.of(focused)?.isCurrent ?? true)
+      ? node
+      : null;
 }

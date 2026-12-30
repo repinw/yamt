@@ -31,7 +31,7 @@ final Finder _card = find.byType(AppSnackBarCard, skipOffstage: false);
 Widget _page({Key? key, bool isMenu = false, VoidCallback? onTap}) => Scaffold(
   key: key,
   resizeToAvoidBottomInset: false,
-  body: isMenu ? null : const TextField(autofocus: true),
+  body: TextField(autofocus: !isMenu),
   bottomNavigationBar: Builder(
     builder: (context) => AppSnackBarFloor(
       surface: isMenu ? Colors.black : null,
@@ -221,7 +221,65 @@ void main() {
     screen.show('Banane eingetragen');
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byType(TextField));
     _expectStill(await screen.frames(40, keyboard: _keyboard));
+    expect(_card, findsNothing);
+  });
+
+  testWidgets('SB9: the keyboard of a page that closed comes up late: the card '
+      'comes back when it is gone', (tester) async {
+    final screen = _Screen(tester);
+    await screen.open();
+    screen.push();
+    await tester.pumpAndSettle();
+    screen.navigator.pop();
+    screen.show('Banane eingeplant');
+    await tester.pumpAndSettle();
+
+    final looks = [
+      ...await screen.frames(15, keyboard: _keyboard),
+      ...await screen.frames(80, keyboard: 0),
+    ];
+    _expectStill(looks);
+    expect(looks.map((look) => look.opacity), contains(0));
+    expect(looks.last, (edge: _onMenu, opacity: 1.0));
+    await tester.tap(find.byKey(AppSnackBarCard.actionKey));
+    expect(screen.undone, 1);
+  });
+
+  testWidgets('SB9: the keyboard of a field that had the focus before comes up '
+      'late: the card comes back above it', (tester) async {
+    final screen = _Screen(tester);
+    await screen.open();
+    screen.push();
+    await tester.pumpAndSettle();
+    screen.show('Das hat nicht geklappt');
+    await tester.pumpAndSettle();
+
+    final looks = await screen.frames(80, keyboard: _keyboard);
+    _expectStill(looks);
+    expect(looks.map((look) => look.opacity), contains(0));
+    expect(looks.last.opacity, 1);
+    expect(looks.last.edge, 800 - _keyboard - 150, reason: 'above the bar');
+  });
+
+  testWidgets('SB9: a field has the focus and I tap another one: the card '
+      'fades out for good', (tester) async {
+    final screen = _Screen(tester);
+    await screen.open();
+    screen.navigator.push(
+      MaterialPageRoute<void>(
+        builder: (_) => const Scaffold(
+          body: Column(children: [TextField(autofocus: true), TextField()]),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    screen.show('Das hat nicht geklappt');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(TextField).last);
+    _expectStill(await screen.frames(80, keyboard: _keyboard));
     expect(_card, findsNothing);
   });
 
