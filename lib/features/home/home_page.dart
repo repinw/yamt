@@ -13,6 +13,7 @@ import 'package:yamt/core/widgets/app_snack_bar.dart';
 import 'package:yamt/core/widgets/app_snack_bar_floor.dart';
 import 'package:yamt/core/widgets/content_visibility.dart';
 import 'package:yamt/core/widgets/home_action_entry.dart';
+import 'package:yamt/core/widgets/home_bar_bottom_margin.dart';
 import 'package:yamt/core/widgets/home_bottom_nav_bar.dart';
 import 'package:yamt/core/widgets/home_nav_action.dart';
 import 'package:yamt/core/widgets/home_shell_chrome.dart';
@@ -222,6 +223,7 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
         surface: FoodLabelColors.of(context).tile,
         enabled: _mealPage == null && !_isMenuOpen,
         child: HomeBottomNavBar(
+          bottomMargin: homeBarBottomMargin(context),
           entries: homeNavEntries(
             l10n,
             currentTab: currentTab,
@@ -276,7 +278,7 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
                   // place of the home bar.
                   child: currentTab == HomeTabType.diary
                       ? DiaryDashboardBarSlot(
-                          bottomMargin: AppGraphit.navBarBottomMargin,
+                          bottomMargin: homeBarBottomMargin(context),
                           child: _bottomNav(l10n, currentTab),
                         )
                       : _bottomNav(l10n, currentTab),
@@ -288,10 +290,9 @@ class _HomePageState extends ConsumerState<HomePage> with RouteAware {
       ),
       floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
       floatingActionButtonAnimator: FloatingActionButtonAnimator.noAnimation,
-      // An empty slot: floating snack bars sit above the floating action
-      // button slot, so they clear the home bar.
-      floatingActionButton: const SizedBox(
-        height: AppGraphit.navBarHeight + AppGraphit.navBarBottomMargin,
+      // An empty slot, above which floating snack bars clear the home bar.
+      floatingActionButton: SizedBox(
+        height: AppGraphit.navBarHeight + homeBarBottomMargin(context),
       ),
     );
   }

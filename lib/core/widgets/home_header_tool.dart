@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart' show OverflowBoxFit;
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/constants/app_layout_constants.dart';
 import 'package:yamt/core/constants/app_sizes.dart';
@@ -40,8 +41,8 @@ class HomeHeaderTool extends StatelessWidget {
   /// Color of the symbol and the word; the surface's text color when null.
   final Color? color;
 
-  /// Number in a small lime badge on the symbol, "99+" from 100 on; no badge
-  /// when null.
+  /// Number in a small lime badge beside the symbol, "99+" from 100 on; no
+  /// badge when null.
   final int? badgeCount;
 
   @override
@@ -91,11 +92,27 @@ class HomeHeaderTool extends StatelessWidget {
                     ),
                     child: badgeCount == null
                         ? symbol
-                        : Badge(
-                            backgroundColor: labelColors.accent,
-                            textColor: labelColors.onAccent,
-                            label: Text(badgeText!),
-                            child: symbol,
+                        : Row(
+                            mainAxisSize: MainAxisSize.min,
+                            spacing: AppSizes.headerToolGap,
+                            children: [
+                              symbol,
+                              // As high as the symbol for the layout, so
+                              // the words of all tools stay on one line when
+                              // large text makes the badge taller.
+                              SizedBox(
+                                height: AppSizes.headerToolSymbol,
+                                child: OverflowBox(
+                                  maxHeight: double.infinity,
+                                  fit: OverflowBoxFit.deferToChild,
+                                  child: Badge(
+                                    backgroundColor: labelColors.accent,
+                                    textColor: labelColors.onAccent,
+                                    label: Text(badgeText!),
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                   ),
                 ),

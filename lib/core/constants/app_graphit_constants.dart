@@ -146,8 +146,16 @@ abstract final class AppGraphit {
   /// it in the home bar; large text makes the bar taller.
   static const double navBarHeight = 62;
 
-  /// Gap between the home bar and the bottom edge of the safe area.
-  static const double navBarBottomMargin = 20;
+  /// Gap between the home bar and the system buttons or the screen edge below
+  /// it, as large as the gap above the bar.
+  static const double navBarBottomMargin = 12;
+
+  /// Gap between the home bar and the gesture bar below it.
+  static const double navBarGestureMargin = 4;
+
+  /// Highest system navigation that is a gesture bar (Android 24, iPhone 34);
+  /// the three buttons take 48.
+  static const double gestureBarMaxInset = 40;
 
   /// Soft fade of the page into the home bar, above the bar.
   static const double navBarFade = 40;

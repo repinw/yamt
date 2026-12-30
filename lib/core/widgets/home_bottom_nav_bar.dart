@@ -15,12 +15,9 @@ import 'package:yamt/core/widgets/home_nav_label_sizes.dart';
 /// Bottom navigation bar used by the home shell pages.
 ///
 /// The tabs sit in a floating capsule. Beside it stands the tab's [action]
-/// as a lime button with a plus and the action's word under it, so the button
-/// keeps its size for every word.
-///
-/// Both stand on an [AppBottomFrame]. The bar's own box ends at the top edge
-/// of that frame; only its shadow lies outside, so the box height is the space
-/// a page has to leave free.
+/// as a lime button with a plus and the action's word, of one size for all.
+/// Both stand on an [AppBottomFrame]. The box ends at the top edge of that
+/// frame, so its height is the space a page has to leave free.
 ///
 /// The four tab words share one size: the largest at which every word fits
 /// its tab with [AppGraphit.navWordGap] on each side, never above the scaled
@@ -28,7 +25,12 @@ import 'package:yamt/core/widgets/home_nav_label_sizes.dart';
 /// larger than the tab words.
 class HomeBottomNavBar extends StatelessWidget {
   /// The home bottom nav bar.
-  const new({required this.entries, required this.action, super.key});
+  const new({
+    required this.entries,
+    required this.action,
+    required this.bottomMargin,
+    super.key,
+  });
 
   /// Key of the action button.
   static const actionKey = ValueKey<String>('home-nav-action');
@@ -38,6 +40,9 @@ class HomeBottomNavBar extends StatelessWidget {
 
   /// The action of the current tab.
   final HomeNavAction action;
+
+  /// Gap to the system navigation below the bar, see `homeBarBottomMargin`.
+  final double bottomMargin;
 
   @override
   Widget build(BuildContext context) {
@@ -85,10 +90,10 @@ class HomeBottomNavBar extends StatelessWidget {
       child: SafeArea(
         top: false,
         child: Padding(
-          padding: const EdgeInsets.only(
+          padding: EdgeInsets.only(
             left: AppSpacing.md,
             right: AppSpacing.md,
-            bottom: AppGraphit.navBarBottomMargin,
+            bottom: bottomMargin,
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(

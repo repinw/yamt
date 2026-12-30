@@ -49,7 +49,7 @@ touch colors, text styles, spacing, accessibility, or strings. Index:
   `MediaQuery.paddingOf(context).bottom` or `homeShellPageBottomPadding`. The
   home shell fills that padding with the bar's measured height and its fade
   strip. NEVER compute
-  the bar height from `AppGraphit.navBarHeight`, `navBarBottomMargin`, or
+  the bar height from `AppGraphit.navBarHeight`, `navBarBottomMargin`, `navBarGestureMargin`, or
   `navBarFade` outside the bar and the shell. *Enforced by:
   `test/architecture/home_bar_height_test.dart`.*
 

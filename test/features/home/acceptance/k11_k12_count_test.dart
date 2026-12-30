@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:yamt/features/shoppinglist/domain/shopping_list_item.dart';
 
 import 'acceptance_harness.dart';
@@ -32,6 +33,41 @@ void main() {
           texts,
           unorderedEquals(['Einkauf', ?badge]),
           reason: 'a badge is never "0"',
+        );
+      });
+    }
+
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('K11: at text size $scale "99+" stands beside the cart and '
+          'covers nothing of it', (tester) async {
+        await pumpHomeShell(
+          tester,
+          tab: AcceptanceTab.vorrat,
+          shopping: shoppingItems(open: 100),
+          size: const Size(360, 800),
+          textScale: scale,
+        );
+        final tool = headerTool('Einkauf');
+        Finder inTool(Finder finder) =>
+            find.descendant(of: tool, matching: finder);
+
+        final cart = tester.getRect(
+          inTool(find.byIcon(Icons.shopping_cart_rounded)),
+        );
+        final number = tester.getRect(inTool(find.byType(Badge)));
+        final bar = tester.getRect(tool);
+        expect(number.left, greaterThanOrEqualTo(cart.right));
+        expect(number.right, lessThanOrEqualTo(bar.right));
+        expect(bar.right, lessThanOrEqualTo(360));
+        expect(number.top, greaterThanOrEqualTo(0));
+        Rect word(String label) => tester.getRect(
+          find.descendant(of: headerTool(label), matching: find.text(label)),
+        );
+        expect(word('Einkauf').top, word('Verlauf').top, reason: 'one line');
+        expect(
+          number.bottom,
+          lessThanOrEqualTo(word('Einkauf').top + 2),
+          reason: 'at most in the empty line space above the letters',
         );
       });
     }
