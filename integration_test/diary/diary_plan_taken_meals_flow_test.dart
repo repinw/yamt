@@ -13,8 +13,6 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
-import 'package:yamt/core/widgets/app_snack_bar_card.dart';
-import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/auth/domain/user_profile.dart';
@@ -63,6 +61,7 @@ import '../../test/helpers/auth_user_data_key_session.dart';
 import '../../test/helpers/diary_food_list_preferences.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
 import '../../test/helpers/sheet_launcher.dart';
+import '../../test/helpers/snack_bar_steps.dart';
 
 final _selectedDay = DateTime(2026, 5, 13);
 const _userId = 'user-1';
@@ -405,13 +404,7 @@ void main() {
       reason: 'one portion of each meal is taken',
     );
 
-    final undo = find.descendant(
-      of: find.byType(AppSnackBarView),
-      matching: find.byKey(AppSnackBarCard.actionKey),
-    );
-    await _pumpUntilOnScreen(tester, undo, description: 'undo button');
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.tap(undo);
+    await tapSnackBarAction(tester);
     await _pumpUntil(
       tester,
       () => harness.planRepository.plans.length == 1,

@@ -18,6 +18,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../test/features/product_search_hub/support/fake_product_search_sources.dart';
 import '../../test/helpers/fake_connectivity.dart';
+import '../../test/helpers/snack_bar_steps.dart';
 
 const _barcode = '4008400404127';
 const _searchFieldKey = Key('product_search_hub_search_field');
@@ -140,11 +141,10 @@ void main() {
 
     off.online = true;
     connectivity.goOnline();
-    await tester.pump(connectivitySettleDelay);
+    await pumpUntilShown(tester, find.byKey(OfflineBanner.backOnlineKey));
     await _pumpVisibleStep(tester);
 
     expect(find.byKey(OfflineBanner.stripKey), findsNothing);
-    expect(find.byKey(OfflineBanner.backOnlineKey), findsOneWidget);
     expect(find.byKey(_resultKey), findsOneWidget);
     expect(
       find.byKey(ProductSearchHubSearchResults.offlineStateKey),
