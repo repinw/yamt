@@ -170,35 +170,41 @@ class _Tools extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return ListenableBuilder(
       listenable: controller,
-      builder: (context, _) => Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.md,
-        runSpacing: AppSpacing.xs,
         children: [
-          SegmentedButton<PictureMarkTool>(
-            key: PictureMarkerPage.toolsKey,
-            showSelectedIcon: false,
-            segments: [
-              ButtonSegment(
-                value: PictureMarkTool.line,
-                icon: const Icon(Icons.edit_rounded),
-                label: Text(l10n.feedbackMarkTool),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.md,
+            runSpacing: AppSpacing.xs,
+            children: [
+              SegmentedButton<PictureMarkTool>(
+                key: PictureMarkerPage.toolsKey,
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: PictureMarkTool.line,
+                    icon: const Icon(Icons.edit_rounded),
+                    label: Text(l10n.feedbackMarkTool),
+                  ),
+                  ButtonSegment(
+                    value: PictureMarkTool.redact,
+                    icon: const Icon(Icons.visibility_off_rounded),
+                    label: Text(l10n.feedbackRedactTool),
+                  ),
+                ],
+                selected: {controller.tool},
+                onSelectionChanged: (tools) => controller.tool = tools.single,
               ),
-              ButtonSegment(
-                value: PictureMarkTool.redact,
-                icon: const Icon(Icons.rectangle_rounded),
-                label: Text(l10n.feedbackRedactTool),
+              IconButton(
+                key: PictureMarkerPage.undoKey,
+                tooltip: l10n.commonUndoAction,
+                onPressed: controller.canUndo ? controller.undo : null,
+                icon: const Icon(Icons.undo_rounded),
               ),
             ],
-            selected: {controller.tool},
-            onSelectionChanged: (tools) => controller.tool = tools.single,
-          ),
-          IconButton(
-            key: PictureMarkerPage.undoKey,
-            tooltip: l10n.commonUndoAction,
-            onPressed: controller.canUndo ? controller.undo : null,
-            icon: const Icon(Icons.undo_rounded),
           ),
           FilledButton(
             key: PictureMarkerPage.doneKey,

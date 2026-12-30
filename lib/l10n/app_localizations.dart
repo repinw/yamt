@@ -16180,6 +16180,12 @@ abstract class AppLocalizations {
   /// **'What happened, or what would you like?'**
   String get feedbackTextLabel;
 
+  /// Line at the text field in the feedback sheet while a picture is attached but the text is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a few words about what this is.'**
+  String get feedbackTextMissing;
+
   /// Line above the picture buttons in the feedback sheet.
   ///
   /// In en, this message translates to:

@@ -5818,6 +5818,7 @@
   "feedbackShakeMessage": "Du hast das Handy geschüttelt. Willst du uns schreiben?",
   "feedbackShakeDecline": "Nein",
   "feedbackTextLabel": "Was ist passiert oder was wünschst du dir?",
+  "feedbackTextMissing": "Schreib noch kurz dazu, worum es geht.",
   "feedbackAttachHint": "Bild anhängen, wenn du magst",
   "feedbackAttachPage": "Diese Seite",
   "feedbackAttachGallery": "Aus Galerie",

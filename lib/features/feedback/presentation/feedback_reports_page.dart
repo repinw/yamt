@@ -94,7 +94,6 @@ class _ReportCard extends StatelessWidget {
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );
-    final isFixed = report.status == FeedbackStatus.fixed;
     final answer = report.answer;
     return AppCard(
       child: Column(
@@ -109,11 +108,11 @@ class _ReportCard extends StatelessWidget {
                 report.fixedVersion ?? '',
               ),
             },
-            style: isFixed
-                ? theme.textTheme.labelLarge?.copyWith(
-                    color: theme.colorScheme.primary,
-                  )
-                : muted,
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: report.status == FeedbackStatus.fixed
+                  ? theme.colorScheme.primary
+                  : theme.colorScheme.onSurface,
+            ),
           ),
           Text(report.text),
           Text(

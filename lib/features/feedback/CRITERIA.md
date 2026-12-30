@@ -198,3 +198,15 @@ On "Bild bearbeiten" a thin line shows where the picture ends. Source: phone tes
 
 ### K25 (Look) – Nothing that is off looks tappable while sending
 While it sends, the × of the sheet and the × of each picture are grey. Source: phone test 2026-12-29, step 4; proposal, user may object.
+
+### K26 (Look) – A picture without text says what is missing
+While a picture is attached and the text is empty or only spaces, "Schreib noch kurz dazu, worum es geht." stands at the text field, because "Senden" is off then. Without a picture, or with text, the line is gone. Source: phone test 2026-12-30; User 2026-12-30, "Ja, auf master", after seeing the rendered pictures.
+
+### K27 (Look) – The state of a Meldung is easy to see
+In "Verlauf", "Gesendet" and "Gelesen" are as large as "Behoben in …" and not grey; only "Behoben in …" has the accent color. Source: phone test 2026-12-30; User 2026-12-30, "Ja, auf master", after seeing the rendered pictures.
+
+### K28 (Look) – "Schwärzen" shows a crossed-out eye
+The icon of "Schwärzen" is a crossed-out eye, no light rectangle. Source: phone test 2026-12-30; User 2026-12-30, "Ja, auf master", after seeing the rendered pictures.
+
+### K29 (Look) – "Fertig" is as wide as "Senden"
+On "Bild bearbeiten", "Fertig" takes the whole width below the tools. Source: phone test 2026-12-30; User 2026-12-30, "Ja, auf master", after seeing the rendered pictures.

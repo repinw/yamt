@@ -18,6 +18,7 @@ class FeedbackSheetFields extends StatelessWidget {
     required this.pictures,
     required this.feedbackContext,
     required this.hasReports,
+    required this.needsText,
     required this.enabled,
     required this.onAttachPage,
     required this.onAttachFromGallery,
@@ -53,6 +54,9 @@ class FeedbackSheetFields extends StatelessWidget {
 
   /// Whether the user has sent something before.
   final bool hasReports;
+
+  /// Whether a picture is attached and only the text is missing.
+  final bool needsText;
 
   /// Whether the content can change; false while sending.
   final bool enabled;
@@ -129,6 +133,7 @@ class FeedbackSheetFields extends StatelessWidget {
           ],
           decoration: InputDecoration(
             hint: Semantics(label: l10n.feedbackTextLabel),
+            helperText: needsText ? l10n.feedbackTextMissing : null,
           ),
         ),
         if (pictures.isEmpty)

@@ -170,6 +170,7 @@ class _FeedbackSheetState extends ConsumerState<FeedbackSheet> {
                 // After an error too: the list names it and loads again.
                 hasReports:
                     reports.hasError || (reports.value?.isNotEmpty ?? false),
+                needsText: _pictures.isNotEmpty && _text.text.trim().isEmpty,
                 enabled: !busy,
                 onAttachPage: canAttachPage
                     ? () => _attach(screenshot, isPage: true)
