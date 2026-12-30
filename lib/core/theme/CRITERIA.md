@@ -695,3 +695,14 @@ line and for a screen reader.
 | Input (German)              | One line            | Screen reader reads                                 |
 | --------------------------- | ------------------- | --------------------------------------------------- |
 | protein 14, carbs 51, fat 13 | F 13 · KH 51 · E 14 | "Fett 13 Gramm, Kohlenhydrate 51 Gramm, Eiweiß 14 Gramm" |
+
+## Schalter (#1021)
+
+### B10 – A switch that is on shows a check in its knob
+Source: board 7, variant A, user 2026-12-30 ("7a", #1021).
+| Switch | Knob          |
+| ------ | ------------- |
+| on     | a check mark  |
+| off    | empty         |
+This holds for every switch of the app, in light, dark and own colours. The
+colours stay as they are (ink, not the accent).
