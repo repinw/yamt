@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
+import 'package:yamt/features/diary/presentation/controllers/diary_quick_entry_controller.dart';
 import 'package:yamt/features/diary/presentation/diary_quick_entry_page.dart';
+import 'package:yamt/features/diary/presentation/widgets/diary_quick_entry_label.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
 import '../../calories/support/fake_calories_repositories.dart';
@@ -67,5 +69,43 @@ void main() {
 
     expect(find.byKey(planButton), findsNothing);
     expect(find.byKey(arrow), findsNothing);
+    // GP3 in lib/features/diary/CRITERIA.md: not eaten yet.
+    expect(find.text('Geplant'), findsOneWidget);
+    expect(find.text('Gegessen'), findsNothing);
   });
+
+  testWidgets('GP3: today the values stand under "Gegessen"', (tester) async {
+    await openPage(tester);
+    expect(find.text('Gegessen'), findsOneWidget);
+    expect(find.text('Geplant'), findsNothing);
+  });
+
+  for (final scale in [1.0, 2.0]) {
+    testWidgets(
+      'inventory K44: the open keyboard covers neither the button nor the '
+      'field (text size $scale)',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 780);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await openPage(tester, loggedAt: DateTime(2026, 12, 11, 12, 30));
+        final field = find.byKey(
+          DiaryQuickEntryLabel.valueKey(DiaryQuickEntryValue.protein),
+        );
+        await tester.showKeyboard(field);
+        tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+        await tester.pumpAndSettle();
+
+        final button = tester.getRect(
+          find.byKey(DiaryQuickEntryPage.confirmKey),
+        );
+        expect(button.bottom, lessThanOrEqualTo(480));
+        expect(tester.getRect(field).bottom, lessThanOrEqualTo(button.top));
+        expect(tester.getRect(field).top, greaterThanOrEqualTo(0));
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
 }

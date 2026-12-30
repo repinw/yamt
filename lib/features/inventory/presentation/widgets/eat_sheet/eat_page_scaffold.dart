@@ -235,6 +235,8 @@ class _EatPageScaffoldState extends State<EatPageScaffold> {
           )
         : SafeArea(
             top: false,
+            // The buttons stand on the keyboard, as the dock does.
+            minimum: MediaQuery.viewInsetsOf(context),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 border: Border(top: BorderSide(color: colors.rule)),
