@@ -39,7 +39,7 @@ void main() {
       expect(h.titlesAt(tomorrow6), ['Hey, du hast wieder 600 kcal frei']);
     });
 
-    test('P5: "Mit Übertrag" with budget 2.100 shows 525', () async {
+    test('P5: "Ausgleichen" with budget 2.100 shows 525', () async {
       final h = PaceHarness(now: paceAt(21, 30));
 
       await h.sync(paceDay(), tomorrowTarget: 2100);

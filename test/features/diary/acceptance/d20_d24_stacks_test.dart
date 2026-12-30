@@ -45,14 +45,14 @@ void main() {
       Finder inSheet(String name) =>
           find.descendant(of: _stackSheet, matching: find.text(name));
       expect(inSheet('Stapel erstellen'), findsOneWidget);
-      expect(inSheet('Wochenzielbalance'), findsOneWidget);
+      expect(inSheet('Wochenbudget'), findsOneWidget);
       expect(inSheet('Kalorien'), findsOneWidget);
       expect(inSheet('Tagesbudget'), findsNothing);
       expect(inSheet('Essensliste'), findsNothing);
       expect(inSheet('Tagesart'), findsNothing);
     });
 
-    testWidgets('D20: picking "Wochenzielbalance" lays it on "Schritte" as '
+    testWidgets('D20: picking "Wochenbudget" lays it on "Schritte" as '
         'the last tile, "Schritte" stays in front, and the menu then reads '
         '"Zum Stapel"', (tester) async {
       await dashboardDay().pumpDiary(tester);
@@ -60,10 +60,7 @@ void main() {
       await tapMenuAction(tester, TileMenuAction.createStack);
 
       await tester.tap(
-        find.descendant(
-          of: _stackSheet,
-          matching: find.text('Wochenzielbalance'),
-        ),
+        find.descendant(of: _stackSheet, matching: find.text('Wochenbudget')),
       );
       await settle(tester);
 
@@ -140,9 +137,7 @@ void main() {
     });
 
     testWidgets('D21: swiping the stack outside edit mode brings '
-        '"Wochenzielbalance" in front and does not turn the day', (
-      tester,
-    ) async {
+        '"Wochenbudget" in front and does not turn the day', (tester) async {
       await stack(tester);
       final slot = slotRect(tester, DiaryTileIds.steps);
 
@@ -379,7 +374,7 @@ void main() {
       expect(dotCount(tester, DiaryTileIds.steps), 2);
       expect(_weekInFront(tester, DiaryTileIds.steps), isFalse);
       expect(frameIn(DiaryTileIds.steps), findsOneWidget, reason: 'the stack');
-      await openHiddenSheetHas(tester, 'Wochenzielbalance');
+      await openHiddenSheetHas(tester, 'Wochenbudget');
     });
 
     testWidgets('D23: Schritte, Woche, Kalorien with Schritte in front: '
@@ -411,7 +406,7 @@ void main() {
       expect(tileSlot(DiaryTileIds.steps), findsOneWidget);
       expect(frameIn(DiaryTileIds.steps), findsOneWidget);
       expect(_weekInFront(tester, DiaryTileIds.steps), isFalse);
-      await openHiddenSheetHas(tester, 'Wochenzielbalance');
+      await openHiddenSheetHas(tester, 'Wochenbudget');
     });
 
     testWidgets('D23: Schritte, Woche with Schritte in front: Woche stays '

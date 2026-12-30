@@ -28,7 +28,7 @@ CalorieGoalSettings _settings({
 
 void main() {
   group('JSON', () {
-    test('K31: a stored account without the mode reads as "Anzeigen"', () {
+    test('K31: a stored account without the mode reads as "Nur anzeigen"', () {
       final json = _settings().toJson()..remove('week_balance_mode');
 
       expect(
@@ -37,7 +37,7 @@ void main() {
       );
     });
 
-    test('K31: new settings start with "Anzeigen"', () {
+    test('K31: new settings start with "Nur anzeigen"', () {
       expect(_settings().weekBalanceMode, WeekBalanceMode.show);
       expect(
         const CalorieGoalSettings.empty().weekBalanceMode,

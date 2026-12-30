@@ -51,7 +51,7 @@ void main() {
       expect(inEditMode(), isTrue);
     });
 
-    testWidgets('D18: only the week tile in mode "Anzeigen": the tile is '
+    testWidgets('D18: only the week tile in mode "Nur anzeigen": the tile is '
         'drawn and the big symbol is not shown', (tester) async {
       final harness = dashboardDay();
       await saveLayout(harness, tiles: [place(DiaryTileIds.week)]);

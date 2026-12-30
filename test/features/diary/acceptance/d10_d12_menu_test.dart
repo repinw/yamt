@@ -50,10 +50,10 @@ void main() {
       ]);
     });
 
-    testWidgets('D10: Wochenzielbalance without a stack offers '
+    testWidgets('D10: Wochenbudget without a stack offers '
         'Einstellungen, Stapel erstellen, Ausblenden', (tester) async {
       await _pump(tester, null);
-      await expectMenu(tester, DiaryTileIds.week, 'Wochenzielbalance', [
+      await expectMenu(tester, DiaryTileIds.week, 'Wochenbudget', [
         TileMenuAction.settings,
         TileMenuAction.createStack,
         TileMenuAction.hide,
@@ -109,7 +109,7 @@ void main() {
       expect(
         find.descendant(
           of: find.byKey(TileEditKeys.menu),
-          matching: find.text('Wochenzielbalance'),
+          matching: find.text('Wochenbudget'),
         ),
         findsOneWidget,
         reason: 'the title is inside the card',

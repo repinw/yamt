@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'acceptance_harness.dart';
 
-/// One row of the K26 table; mode "Mit Übertrag", goal 2.200, run from
+/// One row of the K26 table; mode "Ausgleichen", goal 2.200, run from
 /// Monday.
 class _Row {
   const new(
@@ -110,13 +110,13 @@ Future<void> _expectComingDay(
   if (carryover == 0) {
     expect(
       ledgerText(tester),
-      isNot(contains('Übertrag aus der Woche')),
+      isNot(contains('Ausgleich aus der Woche')),
       reason: 'no carryover on $day',
     );
   } else {
     expect(
       ledgerText(tester),
-      contains('Übertrag aus der Woche ${signed(carryover)}'),
+      contains('Ausgleich aus der Woche ${signed(carryover)}'),
       reason: 'carryover of $day',
     );
   }

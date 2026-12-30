@@ -46,7 +46,7 @@ class _SignedInUser extends Mock implements User {
 /// The German names of the tiles, as the menu title shows them (D10).
 const tileNames = <String, String>{
   DiaryTileIds.budget: 'Tagesbudget',
-  DiaryTileIds.week: 'Wochenzielbalance',
+  DiaryTileIds.week: 'Wochenbudget',
   DiaryTileIds.steps: 'Schritte',
   DiaryTileIds.entries: 'Essensliste',
   DiaryTileIds.weight: 'Gewicht',

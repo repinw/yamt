@@ -5,7 +5,7 @@ product data comes from and under which licences, and for the row "Icons
 für Artikel ohne Bild" (Q17 ff.). What the app does while that row is off
 lives in `lib/core/widgets/CRITERIA.md`, G19 to G23. The row "Datenschutz"
 is Q22 to Q24. Further blocks below
-cover the colour preview (V), the sheet "Nährwert-Verteilung" (N) and the
+cover the colour preview (V), the sheet "Nährwert-Ziele" (N) and the
 order of the page Einstellungen (E); the rest of Settings has no criteria in
 this file yet.
 
@@ -326,7 +326,7 @@ the same with the row off.
 
 ### Q18 – The choice follows my account, not the phone and not the household
 Source: user 2026-12-28 ("jeder für sich"); proposal 2026-12-28, user may
-object (like "Rest-Frage nach dem Essen", inventory K49).
+object (like "Nach Resten fragen", inventory K49).
 | Situation                                                                  | The row shows on that phone |
 | -------------------------------------------------------------------------- | ---------------------------- |
 | I turned it off; the app is closed and opened again                        | off                          |
@@ -411,10 +411,10 @@ Given: the page of the own colours, German.
 Then: the preview's budget card lists from the top "Eiweiß", "Kohlenh.",
 "Fett".
 
-## Nährwert-Verteilung (#1064)
+## Nährwert-Ziele (#1064)
 
-The sheet "Nährwert-Verteilung" that opens from Einstellungen, row
-"Nährwert-Ziele": the switch "Sportlich aktiv", one slider each for fat and
+The sheet "Nährwert-Ziele" that opens from the row of the same name in
+Einstellungen: the switch "Sportlich aktiv", one slider each for fat and
 protein in g/kg, the card "Vorschau Tagesziel" with kcal, grams and
 percents, and the buttons "Speichern" and "Auf Empfehlung zurücksetzen".
 
@@ -461,7 +461,7 @@ Words used here:
   Examples below use a profile of 80 kg at 180 cm, where no adjusted weight
   shows, so the counting weight is 80 kg.
 
-Not covered: the words „Multiplikator“ and „g/kg“ as such, the
+Not covered: the word „g/kg“ as such („Multiplikator“ is gone, see E9), the
 „Mehr“/„Weniger“ notice and the note cut at „Fettgewe…“ (other findings of
 the same comment); what a tap on the switch does to slider values set in
 the same opening; what the preview shows before the daily value has
@@ -549,7 +549,7 @@ Then: „Vorschau Tagesziel“ shows this kcal value:
 | I saved a new goal in the Kalorienrechner today                                                         | „Basis-Tagesziel“ 1.950                                                            | 1.950 kcal   |
 | training day; three training days a week                                                                | „Basisziel (Wochenschnitt)“ 2.480, „Trainingstag-Anpassung“ +200, „Basis-Tagesziel“ 2.680 | 2.480 kcal   |
 | normal day in the same week                                                                             | „Basisziel (Wochenschnitt)“ 2.480, „Normaler-Tag-Anpassung“ −150, „Basis-Tagesziel“ 2.330 | 2.480 kcal   |
-| mode „Mit Übertrag“, carryover −125                                                                     | „Basis-Tagesziel“ 2.480, „Übertrag aus Vortagen“ −125                              | 2.480 kcal   |
+| mode „Ausgleichen“, carryover −125                                                                     | „Basis-Tagesziel“ 2.480, „Ausgleich aus Vortagen“ −125                              | 2.480 kcal   |
 | pause day                                                                                               | (the goal that counts today has the base goal 2.480)                               | 2.480 kcal   |
 | a new goal of 2.100 takes effect today and counts from a „Zielstart“ in 3 days (practice days, diary K49) | the budget card counts against 2.100                                             | 2.100 kcal   |
 | no goal gives the diary a goal today; a goal with the base goal 2.100 takes effect later                | —                                                                                  | 2.100 kcal   |
@@ -576,7 +576,7 @@ Then: fat, carbs and protein in the preview are the targets the diary's own
 rule gives for that kcal value and these settings, with the same rounding
 to whole grams.
 When: I save and look at the diary on a day without adjustment and without
-carryover (mode „Aus“ or „Anzeigen“, no training days).
+carryover (mode „Aus“ or „Nur anzeigen“, no training days).
 Then: the diary's macro targets of today are the preview's grams.
 Note: on a training day, a normal day of a training week or with a
 carryover, the diary's targets follow the day's goal (diary K8, K12) and so
@@ -692,16 +692,16 @@ Given: saving fails: an error occurs, or the phone reports that the value
 was not stored.
 When: I tap "Speichern".
 Then: the sheet stays open with the switch and sliders as I left them, and
-inside the sheet the error „Nährwert-Verteilung konnte nicht gespeichert
-werden.“ (English "Could not save macro distribution.") shows. A second tap
+inside the sheet the error „Nährwert-Ziele konnten nicht gespeichert
+werden.“ (English "Could not save macro goals.") shows. A second tap
 on "Speichern" tries again.
 Must not: the sheet closes; „Gespeichert.“ shows; the error shows only in a
 message behind the sheet.
 
 Given (closed meanwhile): I closed the sheet while saving still runs, and
 saving then fails.
-Then: the error „Nährwert-Verteilung konnte nicht gespeichert werden.“
-(English "Could not save macro distribution.") shows as a short message above
+Then: the error „Nährwert-Ziele konnten nicht gespeichert werden.“
+(English "Could not save macro goals.") shows as a short message above
 the settings page, visible and not covered by anything. Source: proposal
 2026-12-28, user may object.
 
@@ -745,24 +745,23 @@ Sources of this block:
 - **Proposal 2026-12-29**: a small choice of the session where the mock shows
   nothing; the user may object to each.
 
-Not covered, because the user has not chosen on these boards yet: the words of
-board 2 („Wochenbudget“, „Ziel gilt ab“, „Nach Resten fragen“, „Mehr auf dem
-Startbildschirm“), „Eigenes“ for the design (board 6) and the check mark in
-the switch (board 7). The picture of 5A shows them, but these rows keep
-today's words and look.
+- **Boards 2, 6 and 7** of the same page, chosen by the user on 2026-12-30:
+  „1a 2a 3a 4a 6b 7a 8a“ (#1021, #1064): the plain words, „Eigenes“ and the
+  check mark in the switch (core theme B10). Before, these rows kept the
+  older words.
 
 ### E1 – The groups and their rows
 Source: mock 5A; proposal 2026-12-29 (place of the icon row, which the mock
-lacks).
+lacks); board 2, variant A (words, 2026-12-30).
 Given: I open Einstellungen, German, with Health Connect available and the
 reminder on.
 Then: the page shows these groups in this order, each with these rows:
 | Group (heading)          | Rows from the top |
 | ------------------------ | ----------------- |
 | (no heading)             | my account, Haushalt |
-| Gesundheit und Ziele     | Health Connect, Schritte im Tagebuch, Wochenzielbalance, Zielstart verschieben, Ziel neu berechnen, Nährwert-Ziele |
-| Darstellung              | Sprache, Design, Akzentfarbe, Ausführliches Homescreen-Widget, Icons für Artikel ohne Bild |
-| Fragen und Erinnerungen  | Rest-Frage nach dem Essen, An fehlende Zutaten erinnern with its Uhrzeit |
+| Gesundheit und Ziele     | Health Connect, Schritte im Tagebuch, Wochenbudget, Ziel gilt ab, Ziel neu berechnen, Nährwert-Ziele |
+| Darstellung              | Sprache, Design, Akzentfarbe, Mehr auf dem Startbildschirm, Icons für Artikel ohne Bild |
+| Fragen und Erinnerungen  | Nach Resten fragen, An fehlende Zutaten erinnern with its Uhrzeit |
 | App                      | Datenschutz, Daten exportieren, Schütteln für Feedback, Quellen, Über die App |
 Must not: a heading „Haushalt“ or „Personalisierung“.
 English (proposal 2026-12-29): "Questions and reminders".
@@ -842,6 +841,9 @@ Source: mock 5A; proposal 2026-12-29 (English).
 | Schritte im Tagebuch | „Unter dem Tagesbudget“                   | "Below the daily budget" |
 | Ziel neu berechnen   | „Aus ein paar Angaben von dir“            | "From a few details about you" |
 | Über die App         | none; the version stays on the right      | none |
+| Mehr auf dem Startbildschirm | „Auch Mahlzeiten und Nährwerte zeigen“ | "Show meals and macros too" |
+| Nach Resten fragen   | „Ob der Rest einer Packung in den Vorrat kommt“ | "Whether the rest of a package goes into stock" |
+The last two: board 2, variant A (2026-12-30).
 
 ### E7 (Look) – Large text, light and dark
 Source: mock 5A (200 %); user 2026-12-17 ("ganz zeigen"); UI rules.
@@ -852,3 +854,35 @@ instead of beside it. The time is at least 48 × 48 logical pixels to tap.
 Also (review of the PR 2026-12-30): on a small phone (375 × 667) at text size
 2.0 I can scroll the question „Health-Zugriff trennen?“ to its last sentence,
 with steps on, Health Connect and Apple Health.
+
+### E8 (Look) – The fourth design is called „Eigenes“ and no word shrinks
+Source: board 6, variant B (2026-12-30); board 4, variant A (words never
+shrink, 2026-12-30).
+Given: the row „Design“, German, on a 360 wide phone.
+| Text size | The segments |
+| --------- | ------------ |
+| 1.0       | one row: System, Hell, Dunkel, Eigenes |
+| 2.0       | two rows: System, Hell; below Dunkel, Eigenes |
+Then: all four words have the same size, each on one line.
+When: I tap the design that is already chosen.
+Then: it stays chosen.
+The colour editor is titled „Eigenes“ too. English keeps "Custom".
+
+### E9 – „Nährwert-Ziele“ names what the sliders set
+Source: board 2, variant A (2026-12-30); fat like protein: proposal
+2026-12-30, user may object.
+Then: the sliders read „Fett pro kg Körpergewicht“ and „Eiweiß pro kg
+Körpergewicht“, not „Fett-Multiplikator“ and „Eiweiß-Multiplikator“.
+Beside them stands first the value per kg, then the grams of the day in
+brackets: „1,0 g/kg (79 g)“, not „79 g (1,0 g/kg)“ (Handytest 2026-12-30: it
+read like 79 g per kg; proposal 2026-12-30, user may object).
+The sheet is titled like its row, „Nährwert-Ziele“ (English "Macro Goals"),
+not „Nährwert-Verteilung“ (Handytest 2026-12-30; proposal 2026-12-30, user
+may object).
+
+### E10 – The date of the goal is a statement, not an order
+Source: board 2, variant A (2026-12-30); dialog and error: proposal
+2026-12-30, user may object.
+Then: the row and the dialog it opens are titled „Ziel gilt ab“, not
+„Zielstart verschieben“. When the date cannot be saved, the error reads „Das
+Datum konnte nicht geändert werden.“

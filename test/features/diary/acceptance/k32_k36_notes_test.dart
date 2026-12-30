@@ -122,21 +122,21 @@ void main() {
 
     void expectConditionalNote(WidgetTester tester, String mode) {
       final note = allTexts(tester)
-          .where((text) => text.contains('Bei eingeschaltetem Übertrag'))
+          .where((text) => text.contains('Bei eingeschaltetem Ausgleich'))
           .toList();
       expect(note, hasLength(1), reason: 'the run note is shown in "$mode"');
       final beforeCondition = note.single.split(
-        'Bei eingeschaltetem Übertrag',
+        'Bei eingeschaltetem Ausgleich',
       )[0];
       expect(
         beforeCondition,
-        isNot(contains('Übertrag')),
+        isNot(contains('Ausgleich')),
         reason: 'the note never names the carryover without the condition',
       );
     }
 
     testWidgets('K36: in every mode the training note of the profile names '
-        'the carryover only "Bei eingeschaltetem Übertrag"', (tester) async {
+        'the carryover only "Bei eingeschaltetem Ausgleich"', (tester) async {
       final harness = DiaryAcceptanceHarness(now: morningOf(runDay(3)));
       await harness.pumpDiary(tester);
       const effectPage = Scaffold(

@@ -255,8 +255,8 @@ void main() {
       );
     });
 
-    testWidgets('D19: hiding "Wochenzielbalance" does not change the mode '
-        '"Anzeigen"', (tester) async {
+    testWidgets('D19: hiding "Wochenbudget" does not change the mode '
+        '"Nur anzeigen"', (tester) async {
       final harness = dashboardDay();
       await harness.pumpDiary(tester);
       await holdTile(tester, DiaryTileIds.week);
@@ -269,7 +269,7 @@ void main() {
       await tester.ensureVisible(tile);
       await settle(tester);
       expect(
-        find.descendant(of: tile, matching: find.text('Anzeigen')),
+        find.descendant(of: tile, matching: find.text('Nur anzeigen')),
         findsOneWidget,
       );
     });

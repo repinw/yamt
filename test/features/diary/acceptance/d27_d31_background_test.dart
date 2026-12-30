@@ -57,7 +57,7 @@ List<Rect> _weekDays(WidgetTester tester) => [
 
 void main() {
   group('D31', () {
-    testWidgets('D31: the settings of Wochenzielbalance hold the switch '
+    testWidgets('D31: the settings of Wochenbudget hold the switch '
         '"Hintergrund", on', (tester) async {
       await _pump(tester);
       expect(_backgroundIn(DiaryTileIds.week), findsOneWidget);
@@ -212,7 +212,7 @@ void main() {
         -300,
       );
       await holdTile(tester, DiaryTileIds.steps);
-      expect(menuTitled(tester, 'Wochenzielbalance'), isTrue);
+      expect(menuTitled(tester, 'Wochenbudget'), isTrue);
       await tapMenuAction(tester, TileMenuAction.settings);
 
       await _switchOff(tester);
@@ -302,7 +302,7 @@ void main() {
       expect(_switch, findsOneWidget);
     });
 
-    testWidgets('D27: the sheet of Wochenzielbalance holds the three modes '
+    testWidgets('D27: the sheet of Wochenbudget holds the three modes '
         'and, below them, "Hintergrund"', (tester) async {
       await _pump(tester);
       await _openSettings(tester, DiaryTileIds.week);

@@ -126,9 +126,7 @@ void main() {
       expect(
         sheetTexts(
           tester,
-          title: locale.languageCode == 'de'
-              ? sheetTitleDe
-              : 'Macro Distribution',
+          title: locale.languageCode == 'de' ? sheetTitleDe : 'Macro Goals',
         ),
         contains(error),
         reason: 'the error shows inside the sheet',
@@ -153,7 +151,7 @@ void main() {
       await failsOnceThenWorks(
         tester,
         locale: const Locale('de'),
-        error: 'Nährwert-Verteilung konnte nicht gespeichert werden.',
+        error: 'Nährwert-Ziele konnten nicht gespeichert werden.',
         saved: 'Gespeichert.',
       );
     });
@@ -164,7 +162,7 @@ void main() {
       await failsOnceThenWorks(
         tester,
         locale: const Locale('de'),
-        error: 'Nährwert-Verteilung konnte nicht gespeichert werden.',
+        error: 'Nährwert-Ziele konnten nicht gespeichert werden.',
         saved: 'Gespeichert.',
         byFalse: true,
       );
@@ -195,7 +193,7 @@ void main() {
       // The write fails inside the last pump: the message needs its frames.
       await settle(tester);
 
-      const error = 'Nährwert-Verteilung konnte nicht gespeichert werden.';
+      const error = 'Nährwert-Ziele konnten nicht gespeichert werden.';
       expect(find.text(error), findsOneWidget);
       expect(
         find.text(error).hitTestable(),
@@ -209,7 +207,7 @@ void main() {
       await failsOnceThenWorks(
         tester,
         locale: const Locale('en'),
-        error: 'Could not save macro distribution.',
+        error: 'Could not save macro goals.',
         saved: 'Saved.',
       );
     });

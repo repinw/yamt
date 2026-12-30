@@ -7,9 +7,12 @@ import 'package:yamt/core/device/local_notifications.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/app_version_provider.dart';
+import 'package:yamt/core/theme/app_design_controller.dart';
+import 'package:yamt/core/theme/app_theme.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/domain/user_profile.dart';
 import 'package:yamt/features/calories/data/calorie_settings_repository.dart';
+import 'package:yamt/features/calories/domain/calorie_goal_settings.dart';
 import 'package:yamt/features/health/application/health_steps_controller.dart';
 import 'package:yamt/features/health/data/'
     'health_connection_service_provider.dart';
@@ -20,11 +23,12 @@ import 'package:yamt/features/settings/presentation/widgets/settings_shake_feedb
 import 'package:yamt/features/settings/presentation/widgets/settings_tiles/settings_tiles.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
+import '../../../helpers/app_font_test_utils.dart';
 import '../../../helpers/fake_local_notifications.dart';
 import '../../../helpers/memory_app_preferences.dart';
 import '../../calories/support/fake_calories_repositories.dart';
 
-// Source: E1 to E7 in lib/features/settings/CRITERIA.md (#1064, 2026-12-29).
+// Source: E1 to E10 (without E9) in lib/features/settings/CRITERIA.md (#1064, 2026-12-29).
 
 HealthConnectionStatus _health({
   HealthPlatform platform = HealthPlatform.android,
@@ -54,12 +58,22 @@ Future<void> _pump(
   Brightness brightness = Brightness.light,
   double textScale = 1,
   Size size = const Size(360, 4000),
+  ThemeData? theme,
+  bool hasGoal = false,
 }) async {
   tester.view
     ..physicalSize = size
     ..devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final settings = FakeCalorieSettingsRepository();
+  final settings = FakeCalorieSettingsRepository(
+    initialSettings: hasGoal
+        ? CalorieGoalSettings.single(
+            dailyKcalGoal: 2200,
+            calculatorProfile: null,
+            effectiveDate: DateTime(2026, 12),
+          )
+        : null,
+  );
   addTearDown(settings.dispose);
   await tester.pumpWidget(
     ProviderScope(
@@ -85,7 +99,7 @@ Future<void> _pump(
       ],
       child: MaterialApp(
         locale: Locale(locale),
-        theme: ThemeData(brightness: brightness),
+        theme: theme ?? ThemeData(brightness: brightness),
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         builder: (context, child) => MediaQuery(
@@ -173,7 +187,15 @@ void main() {
         lastTop = top;
       }
     }
-    expect(find.text('Haushalt'), findsOneWidget);
+    for (final title in [
+      'Haushalt',
+      'Wochenbudget',
+      'Ziel gilt ab',
+      'Mehr auf dem Startbildschirm',
+      'Nach Resten fragen',
+    ]) {
+      expect(find.text(title), findsOneWidget, reason: title);
+    }
     expect(find.text('Personalisierung'), findsNothing);
   });
 
@@ -492,6 +514,8 @@ void main() {
         'Mitglieder einladen und gemeinsam nutzen',
         'Unter dem Tagesbudget',
         'Aus ein paar Angaben von dir',
+        'Auch Mahlzeiten und Nährwerte zeigen',
+        'Ob der Rest einer Packung in den Vorrat kommt',
       ],
     ),
     (
@@ -500,6 +524,8 @@ void main() {
         'Invite members and share',
         'Below the daily budget',
         'From a few details about you',
+        'Show meals and macros too',
+        'Whether the rest of a package goes into stock',
       ],
     ),
   ]) {
@@ -509,6 +535,8 @@ void main() {
         SettingsPageKeys.householdTile,
         SettingsPageKeys.stepsTile,
         SettingsPageKeys.calorieGoalCalculatorTile,
+        SettingsPageKeys.homeWidgetVerboseModeTile,
+        SettingsPageKeys.restToStockQuestionTile,
       ].indexed) {
         expect(_texts(tester, _row(key)), contains(lines[index]));
       }
@@ -571,4 +599,74 @@ void main() {
       });
     }
   }
+
+  group('E8: „Eigenes“ and no word shrinks', () {
+    setUpAll(loadAppFonts);
+    const names = ['System', 'Hell', 'Dunkel', 'Eigenes'];
+    Finder word(String name) => find.descendant(
+      of: _row(SettingsPageKeys.designTile),
+      matching: find.text(name),
+    );
+
+    for (final (scale, rows) in [
+      (1.0, [names]),
+      (
+        2.0,
+        [
+          ['System', 'Hell'],
+          ['Dunkel', 'Eigenes'],
+        ],
+      ),
+    ]) {
+      testWidgets('E8: at text size $scale the words stand in ${rows.length} '
+          'row(s), all of one size', (tester) async {
+        await _pump(tester, textScale: scale, theme: AppTheme.light());
+
+        final tops = {
+          for (final row in rows)
+            for (final name in row) name: tester.getCenter(word(name)).dy,
+        };
+        for (final row in rows) {
+          expect({for (final name in row) tops[name]}, hasLength(1));
+        }
+        expect(tops.values.toSet(), hasLength(rows.length));
+        // The drawn height: a shrunk or broken word would differ.
+        expect({
+          for (final name in names) tester.getRect(word(name)).height,
+        }, hasLength(1));
+        expect(
+          find.ancestor(of: word('Eigenes'), matching: find.byType(FittedBox)),
+          findsNothing,
+        );
+      });
+    }
+
+    testWidgets('E8: a tap on the chosen design keeps it', (tester) async {
+      await _pump(tester);
+      Set<Object?> chosen() => {
+        for (final button in tester.widgetList<SegmentedButton<AppDesign>>(
+          find.byType(SegmentedButton<AppDesign>),
+        ))
+          ...button.selected,
+      };
+      expect(chosen(), {AppDesign.system});
+
+      await tester.tap(word('System'));
+      await tester.pumpAndSettle();
+
+      expect(chosen(), {AppDesign.system});
+    });
+  });
+
+  testWidgets('E10: the row and the dialog of the goal date read "Ziel gilt '
+      'ab"', (tester) async {
+    await _pump(tester, hasGoal: true);
+    final row = _row(SettingsPageKeys.calorieGoalStartTile);
+    expect(_texts(tester, row), contains('Ziel gilt ab'));
+
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Ziel gilt ab'), findsNWidgets(2));
+  });
 }

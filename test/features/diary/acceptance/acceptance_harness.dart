@@ -882,7 +882,7 @@ bool isPink(Color? color) {
 
 /// A theme whose error colour is a pink, so that a card that still takes
 /// its warning colour from the theme shows it. The orange of #1006 is fixed
-/// in every design, "Individuell" included (B7).
+/// in every design, "Eigenes" included (B7).
 ThemeData pinkErrorTheme() => ThemeData(
   colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2E7D32))
       .copyWith(error: const Color(0xFFE91E63)),

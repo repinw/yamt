@@ -71,6 +71,13 @@ AppCustomColors _saved(MemoryAppPreferences preferences) =>
     );
 
 void main() {
+  testWidgets('E8 (settings): the colour editor is titled "Eigenes"', (
+    tester,
+  ) async {
+    await _pumpPage(tester);
+    expect(find.widgetWithText(AppBar, 'Eigenes'), findsOneWidget);
+  });
+
   testWidgets('B17 (diary): the page has no switch "Nährwerte immer bunt"', (
     tester,
   ) async {

@@ -7,7 +7,7 @@ import 'package:yamt/core/theme/food_label_colors.dart';
 void main() {
   const pickedSignal = Color(0xFF2E7D32);
 
-  test('"over" stays the fixed orange in Individuell, light', () {
+  test('"over" stays the fixed orange in Eigenes, light', () {
     final colors = AppCustomColors.copyOf(AppTheme.light())
         .withColor(AppCustomColor.signal, pickedSignal);
 
@@ -16,7 +16,7 @@ void main() {
     expect(labels.over, const Color(0xFFC85A08));
   });
 
-  test('"over" stays the fixed orange in Individuell, dark', () {
+  test('"over" stays the fixed orange in Eigenes, dark', () {
     final colors = AppCustomColors.copyOf(AppTheme.dark())
         .withColor(AppCustomColor.signal, pickedSignal);
 

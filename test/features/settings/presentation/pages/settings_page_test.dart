@@ -263,13 +263,10 @@ void main() {
     expect(find.text('Time'), findsOneWidget);
     expect(find.text('5:00 PM'), findsOneWidget);
 
-    await _scrollToText(tester, 'Detailed home screen widget');
+    await _scrollToText(tester, 'More on the home screen');
     expect(find.byIcon(Icons.widgets_rounded), findsOneWidget);
-    expect(find.text('Detailed home screen widget'), findsOneWidget);
-    expect(
-      find.text('Show meals and macros, not just kcal left'),
-      findsOneWidget,
-    );
+    expect(find.text('More on the home screen'), findsOneWidget);
+    expect(find.text('Show meals and macros too'), findsOneWidget);
     expect(
       tester
           .widget<Switch>(
@@ -457,7 +454,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await _scrollToText(tester, 'Detailed home screen widget');
+    await _scrollToText(tester, 'More on the home screen');
     await tester.tap(_settingsTile(SettingsPageKeys.homeWidgetVerboseModeTile));
     await tester.pumpAndSettle();
 

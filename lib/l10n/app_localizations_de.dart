@@ -2487,7 +2487,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get caloriesTodayAction => 'Heute';
 
   @override
-  String get caloriesShiftGoalStartAction => 'Zielstart verschieben';
+  String get caloriesShiftGoalStartAction => 'Ziel gilt ab';
 
   @override
   String get caloriesCalculatorAction => 'Ziel neu berechnen';
@@ -2497,14 +2497,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Kalorienziel konnte nicht gespeichert werden.';
 
   @override
-  String get caloriesGoalStartDialogTitle => 'Zielstart verschieben';
+  String get caloriesGoalStartDialogTitle => 'Ziel gilt ab';
 
   @override
   String get caloriesGoalStartDateLabel => 'Datum';
 
   @override
   String get caloriesGoalStartSaveFailed =>
-      'Der Zielstart konnte nicht aktualisiert werden.';
+      'Das Datum konnte nicht geändert werden.';
 
   @override
   String get caloriesCalculatorSheetTitle => 'Kalorienrechner';
@@ -3521,7 +3521,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryPlanShortTag => 'Fehlt im Vorrat';
 
   @override
-  String get diaryPlanMealPrepTag => 'Meal Prep';
+  String get diaryPlanMealPrepTag => 'Vorgekocht';
 
   @override
   String get diaryDashboardDone => 'Fertig';
@@ -4237,7 +4237,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryBudgetDetailsBaseGoalLabel => 'Basis-Tagesziel';
 
   @override
-  String get diaryBudgetDetailsCarryoverLabel => 'Übertrag aus Vortagen';
+  String get diaryBudgetDetailsCarryoverLabel => 'Ausgleich aus Vortagen';
 
   @override
   String get diaryBudgetDetailsEffectiveGoalLabel => 'Effektives Tagesziel';
@@ -4253,11 +4253,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryBudgetDetailsCarryoverSectionTitle =>
-      'Übertrag aus den Vortagen';
+      'Ausgleich aus den Vortagen';
 
   @override
   String get diaryBudgetDetailsCarryoverExplanation =>
-      'Der Übertrag ist die Bilanz abgeschlossener Tage, verteilt auf die verbleibenden Tage dieses 7-Tage-Abschnitts.';
+      'Der Ausgleich ist die Bilanz abgeschlossener Tage, verteilt auf die verbleibenden Tage dieses 7-Tage-Abschnitts.';
 
   @override
   String get diaryBudgetDetailsDaySavedLabel => 'eingespart';
@@ -4294,7 +4294,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryBudgetDetailsNoPreviousDays =>
-      'Dies ist der erste Tag deines aktuellen Abschnitts. Es gibt noch keinen Übertrag.';
+      'Dies ist der erste Tag deines aktuellen Abschnitts. Es gibt noch keinen Ausgleich.';
 
   @override
   String get diaryWeightTitle => 'Gewicht';
@@ -4311,9 +4311,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryOkAction => 'OK';
-
-  @override
-  String get diaryStepsLoadFailed => 'Schritte konnten nicht gelesen werden';
 
   @override
   String caloriesCombinedFoodCount(int count) {
@@ -4402,9 +4399,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsMacroGoalsSubtitle => 'Fett, Kohlenhydrate und Eiweiß';
 
   @override
-  String get settingsMacroGoalsSheetTitle => 'Nährwert-Verteilung';
-
-  @override
   String get settingsMacroGoalsSportActiveLabel => 'Sportlich aktiv';
 
   @override
@@ -4412,10 +4406,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Passt die Empfehlungen an Training an';
 
   @override
-  String get settingsMacroGoalsProteinLabel => 'Eiweiß-Multiplikator';
+  String get settingsMacroGoalsProteinLabel => 'Eiweiß pro kg Körpergewicht';
 
   @override
-  String get settingsMacroGoalsFatLabel => 'Fett-Multiplikator';
+  String get settingsMacroGoalsFatLabel => 'Fett pro kg Körpergewicht';
 
   @override
   String settingsMacroGoalsCarbsAutoLabel(int percent) {
@@ -4456,7 +4450,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsMacroGoalsSaveError =>
-      'Nährwert-Verteilung konnte nicht gespeichert werden.';
+      'Nährwert-Ziele konnten nicht gespeichert werden.';
 
   @override
   String get settingsMacroGoalsFatLowered =>
@@ -4528,14 +4522,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsAccentEmerald => 'Smaragd';
 
   @override
-  String get settingsDesignCustom => 'Individuell';
+  String get settingsDesignCustom => 'Eigenes';
 
   @override
   String get settingsCustomBaseTitle => 'Worauf aufbauen?';
 
   @override
   String get settingsCustomBaseMessage =>
-      'Individuell startet als Kopie. Danach kannst du jede Farbe ändern.';
+      'Dein eigenes Design startet als Kopie. Danach kannst du jede Farbe ändern.';
 
   @override
   String get settingsCustomColorsTitle => 'Farben bearbeiten';
@@ -5111,11 +5105,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsHomeWidgetVerboseModeTitle =>
-      'Ausführliches Homescreen-Widget';
+      'Mehr auf dem Startbildschirm';
 
   @override
   String get settingsHomeWidgetVerboseModeSubtitle =>
-      'Mahlzeiten und Nährwerte zeigen, nicht nur verbleibende kcal';
+      'Auch Mahlzeiten und Nährwerte zeigen';
 
   @override
   String get settingsPlanShortageReminderTitle =>
@@ -6521,7 +6515,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get profileTrainingNote =>
-      'Gilt nur für diesen Abschnitt, wie ein Tagestyp im Tagebuch. Die Summe des Abschnitts bleibt. Bei eingeschaltetem Übertrag gibt der Übertrag an die restlichen Tage weiter, um wie viel vergangene Tage darüber oder darunter lagen.';
+      'Gilt nur für diesen Abschnitt, wie ein Tagestyp im Tagebuch. Die Summe des Abschnitts bleibt. Bei eingeschaltetem Ausgleich verteilen wir auf die restlichen Tage, um wie viel vergangene Tage darüber oder darunter lagen.';
 
   @override
   String get profileTrainingPauseDay => 'Pausentag';
@@ -7966,10 +7960,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diaryBudgetBufferRow => 'Puffer-Anpassung';
 
   @override
-  String get diaryBudgetCarryoverRow => 'Übertrag aus der Woche';
+  String get diaryBudgetCarryoverRow => 'Ausgleich aus der Woche';
 
   @override
-  String get weekBalanceTitle => 'Wochenzielbalance';
+  String get weekBalanceTitle => 'Wochenbudget';
 
   @override
   String get weekBalanceOff => 'Aus';
@@ -7978,14 +7972,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get weekBalanceOffHint => 'Jeder Tag steht für sich.';
 
   @override
-  String get weekBalanceShow => 'Anzeigen';
+  String get weekBalanceShow => 'Nur anzeigen';
 
   @override
   String get weekBalanceShowHint =>
       'Zeigt die Woche. Dein Tagesbudget bleibt gleich.';
 
   @override
-  String get weekBalanceCarryover => 'Mit Übertrag';
+  String get weekBalanceCarryover => 'Ausgleichen';
 
   @override
   String weekBalanceCarryoverHint(String kcal) {
@@ -7997,10 +7991,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get weekBalanceSaveFailed =>
-      'Wochenzielbalance konnte nicht geändert werden.';
+      'Wochenbudget konnte nicht geändert werden.';
 
   @override
-  String get diaryWeekCardMenuOpen => 'Wochenzielbalance öffnen';
+  String get diaryWeekCardMenuOpen => 'Wochenbudget öffnen';
 
   @override
   String get diaryWeekToday => 'Heute';
@@ -8155,6 +8149,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diaryStepsUnknown => '–';
+
+  @override
+  String get diaryStepsLoadFailed => 'Schritte konnten nicht gelesen werden';
 
   @override
   String diaryStepsSemantics(int steps) {
@@ -10384,7 +10381,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gilt für alle Lebensmittel';
 
   @override
-  String get settingsRestToStockQuestionTitle => 'Rest-Frage nach dem Essen';
+  String get settingsRestToStockQuestionTitle => 'Nach Resten fragen';
 
   @override
   String get settingsItemIconRequestsTitle => 'Icons für Artikel ohne Bild';
@@ -10402,7 +10399,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsRestToStockQuestionSubtitle =>
-      'Nach dem Essen fragen, ob der Rest einer Packung in den Vorrat kommt';
+      'Ob der Rest einer Packung in den Vorrat kommt';
 
   @override
   String get settingsItemIconRequestsSubtitle =>

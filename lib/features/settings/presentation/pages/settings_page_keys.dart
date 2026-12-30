@@ -35,7 +35,7 @@ abstract final class SettingsPageKeys {
   /// Accent color row.
   static const accentTile = ValueKey<String>('settings-accent-tile');
 
-  /// Row that opens the color editor of the design "Individuell".
+  /// Row that opens the color editor of the design "Eigenes".
   static const customColorsTile = ValueKey<String>(
     'settings-custom-colors-tile',
   );

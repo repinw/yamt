@@ -1,5 +1,5 @@
 // N4 and N5 of lib/features/settings/CRITERIA.md (#1064): the preview of the
-// sheet "Nährwert-Verteilung" counts with the base goal of today, as the
+// sheet "Nährwert-Ziele" counts with the base goal of today, as the
 // diary's "Tagesbudget-Details" show it, and follows when the daily Verbrauch
 // finishes loading. A whole account runs; only the repositories are fake.
 import 'dart:async';
@@ -172,7 +172,7 @@ void main() {
       expect(preview.kcal, 2480);
     });
 
-    testWidgets('N4: mode „Mit Übertrag“, carryover −125: the preview shows '
+    testWidgets('N4: mode „Ausgleichen“, carryover −125: the preview shows '
         '2.480 kcal', (tester) async {
       // Monday to Wednesday eat 125 kcal more than the goal 2.480 in sum.
       final account = _account(

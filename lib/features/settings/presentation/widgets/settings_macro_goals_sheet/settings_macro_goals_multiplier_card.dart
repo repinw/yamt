@@ -75,13 +75,13 @@ class SettingsMacroGoalsMultiplierCard extends StatelessWidget {
                 TextSpan(
                   children: [
                     TextSpan(
-                      text: '$gramsText ',
+                      text: '$gramsPerKgText ',
                       style: context.graphitNumberStyle.copyWith(
                         color: colors.onSurface,
                       ),
                     ),
                     TextSpan(
-                      text: '($gramsPerKgText)',
+                      text: '($gramsText)',
                       style: theme.textTheme.bodySmall?.copyWith(
                         color: accentColor,
                       ),

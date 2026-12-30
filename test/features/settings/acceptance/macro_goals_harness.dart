@@ -1,4 +1,4 @@
-// Shared setup of the acceptance tests for the sheet "Nährwert-Verteilung"
+// Shared setup of the acceptance tests for the sheet "Nährwert-Ziele"
 // (N1 to N15 of lib/features/settings/CRITERIA.md, #1064).
 //
 // A whole account runs here, as in the diary's acceptance tests: the real
@@ -42,7 +42,7 @@ export '../../diary/acceptance/acceptance_harness.dart';
 const macroSettingsKey = 'macro_goal_settings_v1';
 
 /// The title of the sheet in German.
-const sheetTitleDe = 'Nährwert-Verteilung';
+const sheetTitleDe = 'Nährwert-Ziele';
 
 /// Preview title in German.
 const previewTitleDe = 'Vorschau Tagesziel';

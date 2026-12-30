@@ -16,7 +16,7 @@ DiaryTileSpec _spec(String id) =>
 
 void main() {
   group('D25', () {
-    test('D25: Wochenzielbalance and Schritte offer 4×1 only', () {
+    test('D25: Wochenbudget and Schritte offer 4×1 only', () {
       expect(_spec(DiaryTileIds.week).sizes, [DiaryTileSize.s4x1]);
       expect(_spec(DiaryTileIds.steps).sizes, [DiaryTileSize.s4x1]);
       expect(_spec(DiaryTileIds.week).defaultSize, DiaryTileSize.s4x1);
@@ -165,7 +165,7 @@ void main() {
       );
     });
 
-    testWidgets('D27: Wochenzielbalance "Einstellungen" opens the three '
+    testWidgets('D27: Wochenbudget "Einstellungen" opens the three '
         'modes without the line "Später ändern"', (tester) async {
       await dashboardDay().pumpDiary(tester);
 
@@ -173,10 +173,7 @@ void main() {
 
       expect(find.byKey(WeekCardKeys.menu), findsOneWidget);
       expect(
-        find.descendant(
-          of: openSheet,
-          matching: find.text('Wochenzielbalance'),
-        ),
+        find.descendant(of: openSheet, matching: find.text('Wochenbudget')),
         findsOneWidget,
         reason: 'the sheet is headed with the tile name',
       );
@@ -215,7 +212,7 @@ void main() {
       );
       expect(find.byKey(WeekCardKeys.card), findsNothing);
       expect(
-        find.descendant(of: week, matching: find.text('Wochenzielbalance')),
+        find.descendant(of: week, matching: find.text('Wochenbudget')),
         findsOneWidget,
       );
       expect(

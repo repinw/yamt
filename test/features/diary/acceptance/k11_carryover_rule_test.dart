@@ -1,7 +1,7 @@
 // K11 of lib/features/diary/CRITERIA.md (#911): the carryover of a day,
-// one test per row of its table, driven through the diary in "Mit Übertrag":
+// one test per row of its table, driven through the diary in "Ausgleichen":
 // the budget card's big number before eating is the budget, and the ledger
-// row "Übertrag aus der Woche" names the carryover (none when it is 0, K10).
+// row "Ausgleich aus der Woche" names the carryover (none when it is 0, K10).
 import 'package:flutter_test/flutter_test.dart';
 
 import 'acceptance_harness.dart';
@@ -245,11 +245,14 @@ void main() {
         expect(budgetUnitText(tester), 'kcal übrig');
         await toggleDetails(tester);
         if (row.carryover == 0) {
-          expect(ledgerText(tester), isNot(contains('Übertrag aus der Woche')));
+          expect(
+            ledgerText(tester),
+            isNot(contains('Ausgleich aus der Woche')),
+          );
         } else {
           expect(
             ledgerText(tester),
-            contains('Übertrag aus der Woche ${signed(row.carryover)}'),
+            contains('Ausgleich aus der Woche ${signed(row.carryover)}'),
           );
         }
       });

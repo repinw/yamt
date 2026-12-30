@@ -2470,7 +2470,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get caloriesTodayAction => 'Today';
 
   @override
-  String get caloriesShiftGoalStartAction => 'Move goal start';
+  String get caloriesShiftGoalStartAction => 'Goal counts from';
 
   @override
   String get caloriesCalculatorAction => 'Recalculate goal';
@@ -2479,13 +2479,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get caloriesGoalSaveFailed => 'Could not save calorie goal.';
 
   @override
-  String get caloriesGoalStartDialogTitle => 'Move goal start';
+  String get caloriesGoalStartDialogTitle => 'Goal counts from';
 
   @override
   String get caloriesGoalStartDateLabel => 'Date';
 
   @override
-  String get caloriesGoalStartSaveFailed => 'Could not update goal start.';
+  String get caloriesGoalStartSaveFailed => 'Could not change the date.';
 
   @override
   String get caloriesCalculatorSheetTitle => 'Calorie calculator';
@@ -3483,7 +3483,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryPlanShortTag => 'Not in stock';
 
   @override
-  String get diaryPlanMealPrepTag => 'Meal Prep';
+  String get diaryPlanMealPrepTag => 'Pre-cooked';
 
   @override
   String get diaryDashboardDone => 'Done';
@@ -4193,7 +4193,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryBudgetDetailsBaseGoalLabel => 'Base daily goal';
 
   @override
-  String get diaryBudgetDetailsCarryoverLabel => 'Carryover from previous days';
+  String get diaryBudgetDetailsCarryoverLabel =>
+      'Evened out from previous days';
 
   @override
   String get diaryBudgetDetailsEffectiveGoalLabel => 'Effective daily goal';
@@ -4208,11 +4209,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryBudgetDetailsLeftLabel => 'Left';
 
   @override
-  String get diaryBudgetDetailsCarryoverSectionTitle => 'Carryover origin';
+  String get diaryBudgetDetailsCarryoverSectionTitle => 'How it evens out';
 
   @override
   String get diaryBudgetDetailsCarryoverExplanation =>
-      'Carryover is the balance of completed days spread across the remaining days in this 7-day run.';
+      'This is the balance of completed days spread across the remaining days in this 7-day run.';
 
   @override
   String get diaryBudgetDetailsDaySavedLabel => 'saved';
@@ -4250,7 +4251,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diaryBudgetDetailsNoPreviousDays =>
-      'This is the first day of your active run. There is no carryover yet.';
+      'This is the first day of your active run. There is nothing to even out yet.';
 
   @override
   String get diaryWeightTitle => 'Weight';
@@ -4267,9 +4268,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diaryOkAction => 'OK';
-
-  @override
-  String get diaryStepsLoadFailed => 'Steps could not be read';
 
   @override
   String caloriesCombinedFoodCount(int count) {
@@ -4357,9 +4355,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMacroGoalsSubtitle => 'Fat, carbs and protein';
 
   @override
-  String get settingsMacroGoalsSheetTitle => 'Macro Distribution';
-
-  @override
   String get settingsMacroGoalsSportActiveLabel => 'Sport & workouts active';
 
   @override
@@ -4367,10 +4362,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Adjusts recommendations for training';
 
   @override
-  String get settingsMacroGoalsProteinLabel => 'Protein multiplier';
+  String get settingsMacroGoalsProteinLabel => 'Protein per kg of body weight';
 
   @override
-  String get settingsMacroGoalsFatLabel => 'Fat multiplier';
+  String get settingsMacroGoalsFatLabel => 'Fat per kg of body weight';
 
   @override
   String settingsMacroGoalsCarbsAutoLabel(int percent) {
@@ -4410,8 +4405,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsMacroGoalsSaved => 'Saved.';
 
   @override
-  String get settingsMacroGoalsSaveError =>
-      'Could not save macro distribution.';
+  String get settingsMacroGoalsSaveError => 'Could not save macro goals.';
 
   @override
   String get settingsMacroGoalsFatLowered =>
@@ -5062,12 +5056,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'Creative Commons Attribution 4.0 International (CC BY 4.0)';
 
   @override
-  String get settingsHomeWidgetVerboseModeTitle =>
-      'Detailed home screen widget';
+  String get settingsHomeWidgetVerboseModeTitle => 'More on the home screen';
 
   @override
   String get settingsHomeWidgetVerboseModeSubtitle =>
-      'Show meals and macros, not just kcal left';
+      'Show meals and macros too';
 
   @override
   String get settingsPlanShortageReminderTitle =>
@@ -6462,7 +6455,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileTrainingNote =>
-      'Counts for this run only, like a day type in the diary. The run total stays. With the carryover turned on, the carryover passes on to the days left how far past days ran over or under.';
+      'Counts for this run only, like a day type in the diary. The run total stays. With evening out turned on, we spread over the days left how far past days ran over or under.';
 
   @override
   String get profileTrainingPauseDay => 'Pause day';
@@ -7896,10 +7889,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryBudgetBufferRow => 'Buffer adjustment';
 
   @override
-  String get diaryBudgetCarryoverRow => 'Carryover from the week';
+  String get diaryBudgetCarryoverRow => 'Evened out over the week';
 
   @override
-  String get weekBalanceTitle => 'Weekly goal balance';
+  String get weekBalanceTitle => 'Weekly budget';
 
   @override
   String get weekBalanceOff => 'Off';
@@ -7908,29 +7901,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weekBalanceOffHint => 'Every day stands on its own.';
 
   @override
-  String get weekBalanceShow => 'Show';
+  String get weekBalanceShow => 'Show only';
 
   @override
   String get weekBalanceShowHint =>
       'Shows the week. Your daily budget stays the same.';
 
   @override
-  String get weekBalanceCarryover => 'With carryover';
+  String get weekBalanceCarryover => 'Even out';
 
   @override
   String weekBalanceCarryoverHint(String kcal) {
-    return 'Balances the week, at most $kcal kcal per day.';
+    return 'Evens out the week, at most $kcal kcal per day.';
   }
 
   @override
   String get weekBalanceChangeLater => 'Change later: in the settings.';
 
   @override
-  String get weekBalanceSaveFailed =>
-      'Could not change the weekly goal balance.';
+  String get weekBalanceSaveFailed => 'Could not change the weekly budget.';
 
   @override
-  String get diaryWeekCardMenuOpen => 'Open weekly goal balance';
+  String get diaryWeekCardMenuOpen => 'Open weekly budget';
 
   @override
   String get diaryWeekToday => 'Today';
@@ -8086,6 +8078,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diaryStepsUnknown => '–';
+
+  @override
+  String get diaryStepsLoadFailed => 'Steps could not be read';
 
   @override
   String diaryStepsSemantics(int steps) {
@@ -10298,8 +10293,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get inventoryRestToStockDontAskAgainAllFoods => 'Applies to all foods';
 
   @override
-  String get settingsRestToStockQuestionTitle =>
-      'Ask about the rest after eating';
+  String get settingsRestToStockQuestionTitle => 'Ask about leftovers';
 
   @override
   String get settingsItemIconRequestsTitle =>
@@ -10318,7 +10312,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsRestToStockQuestionSubtitle =>
-      'Ask after eating whether the rest of a package goes into stock';
+      'Whether the rest of a package goes into stock';
 
   @override
   String get settingsItemIconRequestsSubtitle =>

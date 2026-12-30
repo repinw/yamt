@@ -33,7 +33,7 @@ settings.
   opens it scrolled to the Appearance section.
 - `presentation/pages/account_page.dart` is the account management page.
 - `presentation/settings_custom_colors_page.dart` is the color editor of
-  the design "Individuell" at `AppRoutes.homeSettingsCustomColors`, opened
+  the design "Eigenes" at `AppRoutes.homeSettingsCustomColors`, opened
   from the Appearance section. The section's design row picks System, Light,
   Dark or Custom (`settings_design_flow.dart`); the first switch to Custom
   asks whether the colors start as a copy of Light or Dark. The colors and

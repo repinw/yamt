@@ -109,7 +109,7 @@ void main() {
         }
         expect(
           ledgerText(tester),
-          isNot(contains('Übertrag aus der Woche')),
+          isNot(contains('Ausgleich aus der Woche')),
           reason: "the old run's balance does not reach $day",
         );
         expect(
@@ -132,7 +132,7 @@ void main() {
       await toggleDetails(tester);
       expect(
         ledgerText(tester),
-        isNot(contains('Übertrag aus der Woche')),
+        isNot(contains('Ausgleich aus der Woche')),
         reason: 'carryover 0 on the first day of a new run (K11)',
       );
     });

@@ -683,57 +683,64 @@ void main() {
     );
   });
 
-  testWidgets('only a plan of a cooked meal carries the Meal Prep tag in the '
-      'plan color', (tester) async {
-    await _pumpMealsSection(
-      tester,
-      selectedDay: selectedDay,
-      sections: [
-        _mealSection(
-          MealType.dinner,
-          const [],
-          plannedEntries: [
-            _entry(
-              id: 'curry',
-              day: selectedDay,
-              mealType: MealType.dinner,
-              name: 'Curry',
-              kcal: 540,
-              protein: 0,
-              carbs: 0,
-              fat: 0,
-              bundleConsumedPortions: 1,
-              bundleTotalPortions: 5,
-            ),
-            _entry(
-              id: 'bread',
-              day: selectedDay,
-              mealType: MealType.dinner,
-              name: 'Bread',
-              kcal: 200,
-              protein: 0,
-              carbs: 0,
-              fat: 0,
+  for (final (locale, word) in [('de', 'Vorgekocht'), ('en', 'Pre-cooked')]) {
+    testWidgets(
+      'K156, $locale: only a plan of a cooked meal carries the tag in the plan '
+      'color',
+      (tester) async {
+        await _pumpMealsSection(
+          tester,
+          selectedDay: selectedDay,
+          locale: Locale(locale),
+          sections: [
+            _mealSection(
+              MealType.dinner,
+              const [],
+              plannedEntries: [
+                _entry(
+                  id: 'curry',
+                  day: selectedDay,
+                  mealType: MealType.dinner,
+                  name: 'Curry',
+                  kcal: 540,
+                  protein: 0,
+                  carbs: 0,
+                  fat: 0,
+                  bundleConsumedPortions: 1,
+                  bundleTotalPortions: 5,
+                ),
+                _entry(
+                  id: 'bread',
+                  day: selectedDay,
+                  mealType: MealType.dinner,
+                  name: 'Bread',
+                  kcal: 200,
+                  protein: 0,
+                  carbs: 0,
+                  fat: 0,
+                ),
+              ],
             ),
           ],
-        ),
-      ],
-    );
+        );
 
-    expect(find.text('Meal Prep'), findsOneWidget);
-    expect(
-      find.descendant(
-        of: find.byKey(DiaryMealsSectionKeys.plannedEntryTile('curry')),
-        matching: find.text('Meal Prep'),
-      ),
-      findsOneWidget,
+        expect(find.text(word), findsOneWidget);
+        expect(find.text('Meal Prep'), findsNothing);
+        expect(
+          find.descendant(
+            of: find.byKey(DiaryMealsSectionKeys.plannedEntryTile('curry')),
+            matching: find.text(word),
+          ),
+          findsOneWidget,
+        );
+        final tag = tester.widget<Text>(find.text(word));
+        expect(
+          tag.style?.color,
+          FoodLabelColors.of(tester.element(find.text(word))).plan,
+        );
+      },
     );
-    final tag = tester.widget<Text>(find.text('Meal Prep'));
-    expect(
-      tag.style?.color,
-      FoodLabelColors.of(tester.element(find.text('Meal Prep'))).plan,
-    );
-  });
+  }
 
   testWidgets('a reminder plan says its kcal are open', (tester) async {
     await _pumpMealsSection(
@@ -1365,10 +1372,12 @@ Future<void> _pumpMealsSection(
   Set<String> shortPlanIds = const {},
   List<Override> overrides = const [],
   bool hasPreferences = false,
+  Locale locale = const Locale('en'),
 }) async {
   await _pumpDiaryWidget(
     tester,
     DiaryMealsSection(selectedDay: selectedDay),
+    locale: locale,
     overrides: [
       if (now != null) clockProvider.overrideWithValue(() => now),
       diaryDayDashboardControllerProvider(selectedDay).overrideWithValue(
@@ -1471,12 +1480,13 @@ Future<void> _pumpDiaryWidget(
   WidgetTester tester,
   Widget child, {
   List<Override> overrides = const [],
+  Locale locale = const Locale('en'),
 }) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: overrides,
       child: MaterialApp(
-        locale: const Locale('en'),
+        locale: locale,
         localizationsDelegates: appLocalizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
         home: Scaffold(

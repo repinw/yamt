@@ -72,7 +72,7 @@ void main() {
   });
 
   group('K17', () {
-    testWidgets('K17: in "Anzeigen" the coming days are empty dashed '
+    testWidgets('K17: in "Nur anzeigen" the coming days are empty dashed '
         'outlines', (tester) async {
       await DiaryAcceptanceHarness(
         now: morningOf(runDay(3)),
@@ -107,7 +107,7 @@ void main() {
       expect(dayNumberText(tester, 1), 'Pause');
     });
 
-    testWidgets('K18: in "Mit Übertrag" the pause day adds nothing to the '
+    testWidgets('K18: in "Ausgleichen" the pause day adds nothing to the '
         'balance', (tester) async {
       // Monday 2.200, Tuesday pause with 3.000, Wednesday 3.000: balance
       // −800 over 4 days.
@@ -141,7 +141,7 @@ void main() {
       expect(dayNumberText(tester, 1), 'leer');
     });
 
-    testWidgets('K25: in "Mit Übertrag" the empty day adds nothing to the '
+    testWidgets('K25: in "Ausgleichen" the empty day adds nothing to the '
         'balance', (tester) async {
       await DiaryAcceptanceHarness(
         now: morningOf(runDay(3)),
@@ -154,7 +154,7 @@ void main() {
   });
 
   group('K21', () {
-    testWidgets('K21: in "Mit Übertrag" today and every coming day show a '
+    testWidgets('K21: in "Ausgleichen" today and every coming day show a '
         'dark piece for less budget; a day with more budget a dashed extra '
         'piece', (tester) async {
       // Wednesday's budget is 2.260 (+60), Thursday's and the preview of
@@ -234,7 +234,9 @@ void main() {
       }
     });
 
-    testWidgets('K21: in "Anzeigen" no field has such a piece', (tester) async {
+    testWidgets('K21: in "Nur anzeigen" no field has such a piece', (
+      tester,
+    ) async {
       await DiaryAcceptanceHarness(
         now: morningOf(runDay(3)),
         eaten: {runDay(0): 2200, runDay(1): 1900, runDay(2): 3000},

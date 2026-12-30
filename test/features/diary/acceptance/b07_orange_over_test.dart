@@ -1,7 +1,7 @@
 // B7 of lib/features/diary/CRITERIA.md (#1006): orange is the warning
 // colour for "drüber" on the budget card, in the big number and in the part
 // of the bars over their target, in every design. The exact tone is "Phone
-// only"; the tests check the hue. "Every design, Individuell included" is
+// only"; the tests check the hue. "Every design, Eigenes included" is
 // tested with a theme whose error colour is a pink: the orange does not
 // follow the theme.
 import 'package:flutter_test/flutter_test.dart';

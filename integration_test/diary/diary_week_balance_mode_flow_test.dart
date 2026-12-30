@@ -148,7 +148,11 @@ void main() {
       },
     );
     await harness.pumpDiary(tester);
-    expect(_budgetKcal(tester), '2.200', reason: '"Anzeigen" keeps the goal');
+    expect(
+      _budgetKcal(tester),
+      '2.200',
+      reason: '"Nur anzeigen" keeps the goal',
+    );
 
     await _openWeekCardMenu(tester);
     expect(_selected(within: find.byKey(WeekBalanceModeKeys.menu)), isNotNull);

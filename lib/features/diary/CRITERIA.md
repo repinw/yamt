@@ -38,8 +38,8 @@ Words used below:
   voraus.").
 - **Goal**: the day's own kcal goal (normal day, training day).
 - **Budget**: what the budget card counts against on that day: the goal, plus
-  the carryover when the mode is "Mit Übertrag".
-- **Mode**: the one choice "Aus", "Anzeigen" or "Mit Übertrag".
+  the carryover when the mode is "Ausgleichen".
+- **Mode**: the one choice "Aus", "Nur anzeigen" or "Ausgleichen".
 - **Empty day**: a finished day without entries that is no pause day.
 
 Example values (from the mock) unless a criterion says otherwise: goal 2.200
@@ -50,30 +50,32 @@ kcal on every day, weight goal "Abnehmen".
 ### K1 – The week tile's "Einstellungen" opens its menu
 Source: notes ("Einstellungen über Halten (#930)", "zeig im mock"); FREIGABE; mock; KF list 11 (menu name); D4, D10, D27.
 Changed 2026-12-16 (#1061): holding the week card no longer opens this menu; holding starts edit mode (D4), and the menu opens from the tile menu's "Einstellungen" (D27).
-Given: the week card is shown (mode "Anzeigen" or "Mit Übertrag").
+Given: the week card is shown (mode "Nur anzeigen" or "Ausgleichen").
 When: I hold the card (long press).
 Then: edit mode starts with the week tile selected and its tile menu open (D4, D10); no mode menu opens.
 When: I tap "Einstellungen" in the tile menu.
-Then: a menu sheet opens with the heading "Wochenzielbalance" and the choice of the mode.
+Then: a menu sheet opens with the heading "Wochenbudget" and the choice of the mode.
 
 ### K2 – The menu offers exactly three modes
-Source: FREIGABE ("Auswahl ‚Aus · Anzeigen · Mit Übertrag‘"); mock (option texts).
+Source: FREIGABE ("Auswahl ‚Aus · Anzeigen · Mit Übertrag‘"); mock (option texts); user 2026-12-30, board 2, variant A ("2a", #1021).
+Changed 2026-12-30: plain words. The heading "Wochenzielbalance" is now "Wochenbudget", "Anzeigen" is "Nur anzeigen", "Mit Übertrag" is "Ausgleichen", and the ledger row "Übertrag aus der Woche" is "Ausgleich aus der Woche". Older sources in this file keep the old words.
+The same words in the budget details and the profile's note (K36), and English "Weekly budget", "Show only", "Even out", "Evened out over the week": proposal 2026-12-30, user may object.
 Given: the menu of the week card is open.
 Then: it lists three options, one of them selected:
 | Option        | Line below it                                       |
 | ------------- | --------------------------------------------------- |
 | Aus           | Jeder Tag steht für sich.                           |
-| Anzeigen      | Zeigt die Woche. Dein Tagesbudget bleibt gleich.    |
-| Mit Übertrag  | Gleicht die Woche aus, höchstens <limit> kcal pro Tag. (see K35) |
+| Nur anzeigen  | Zeigt die Woche. Dein Tagesbudget bleibt gleich.    |
+| Ausgleichen   | Gleicht die Woche aus, höchstens <limit> kcal pro Tag. (see K35) |
 And: the line "Später ändern: in den Einstellungen." is not shown, neither opened from the tile menu (D27) nor from the settings (K4; notes, entry "2026-11-19 Handytest: Einstellungs-Zeile funktioniert", user: "ja, lass weg").
 Changed 2026-12-16 (#1061): before, the line stood when the menu was opened by holding the week card; that way is gone (K1, D27).
-And: there is no separate switch for "Übertrag" and none for "anzeigen"; a
+And: there is no separate switch for "Ausgleichen" and none for "Nur anzeigen"; a
 carryover without the week card cannot be chosen.
 
-### K35 – The "Mit Übertrag" line names the user's own limit
+### K35 – The "Ausgleichen" line names the user's own limit
 Source: notes, entry "Kriterien-Fragen · Punkt 13" (13a, 2026-11-17); FREIGABE (20 % / 350 kcal); mock (line text).
 The limit is 20 % of the goal, at most 350 kcal.
-| Goal  | Line under "Mit Übertrag"                            |
+| Goal  | Line under "Ausgleichen"                            |
 | ----- | ---------------------------------------------------- |
 | 2.200 | Gleicht die Woche aus, höchstens 350 kcal pro Tag.   |
 | 1.750 | Gleicht die Woche aus, höchstens 350 kcal pro Tag.   |
@@ -89,7 +91,7 @@ The same line stands in the settings (K4).
 Source: notes, entry "Kriterien-Fragen · Punkt 13" (13b, 2026-11-17: "Bei eingeschaltetem Übertrag").
 Given: any mode.
 When: I open the training part of the profile.
-Then: the note about the run is always shown, and its part about passing on what past days got differently starts with "Bei eingeschaltetem Übertrag".
+Then: the note about the run is always shown, and its part about passing on what past days got differently starts with "Bei eingeschaltetem Ausgleich".
 And: the note no longer says without condition that the carryover passes it on.
 The exact wording is left to the l10n step.
 
@@ -106,27 +108,27 @@ Source: mock (text "Später ändern: in den Einstellungen."); KF list 11; notes,
 Changed 2026-11-19: before, the three options stood expanded in the settings.
 Given: the mode is "Aus", so the diary shows no week card.
 When: I open the app settings.
-Then: next to "Schritte im Tagebuch" stands one row "Wochenzielbalance" with the chosen mode as its subtitle: "Aus".
+Then: next to "Schritte im Tagebuch" stands one row "Wochenbudget" with the chosen mode as its subtitle: "Aus".
 And: the three options are not shown expanded in the settings.
 When: I tap the row.
-Then: the same menu opens as from the week tile's "Einstellungen" (K1, K2, K35, D27): heading "Wochenzielbalance", the three options with their lines, "Aus" selected.
+Then: the same menu opens as from the week tile's "Einstellungen" (K1, K2, K35, D27): heading "Wochenbudget", the three options with their lines, "Aus" selected.
 Changed 2026-12-16 (#1061): before, "as when I hold the week card"; holding now starts edit mode (D4). The week card comes back below only when its tile is not hidden; a hidden tile is open (D-Q2).
 And: the menu has no line "Später ändern: in den Einstellungen." (notes, entry "2026-11-19 Handytest: Einstellungs-Zeile funktioniert", user: "ja, lass weg").
-When: I pick "Mit Übertrag" there.
-Then: the menu closes and the row's subtitle reads "Mit Übertrag".
+When: I pick "Ausgleichen" there.
+Then: the menu closes and the row's subtitle reads "Ausgleichen".
 And: the week card is back in the diary, and the menu of the card shows the same mode.
 
 ### K5 – The mode is stored per account
 Source: issue #911 ("Gespeichert wird pro Konto").
-Given: I picked "Mit Übertrag".
+Given: I picked "Ausgleichen".
 When: I sign in with the same account on another phone, or after a reinstall.
-Then: the mode is "Mit Übertrag" there as well.
+Then: the mode is "Ausgleichen" there as well.
 
-### K31 – Everyone starts with "Anzeigen"
+### K31 – Everyone starts with "Nur anzeigen"
 Source: KF 1 ("übertrag aus ist für jetzige nutzer und alle neuen"); KF 2 ("ENTSCHIEDEN: Standard ist ‚Anzeigen‘ […] für alle").
 Given: a new account, or an account from before this feature that never picked a mode.
 When: I open the diary.
-Then: the mode is "Anzeigen": the week card is shown and the budget card counts against the plain goal (K6).
+Then: the mode is "Nur anzeigen": the week card is shown and the budget card counts against the plain goal (K6).
 
 ### K32 – No intro on the card; "Was ist neu" tells the change
 Source: KF list 10.
@@ -136,58 +138,58 @@ And: the "Was ist neu" of this version has an entry about this change (the carry
 
 ### K30 – A mode switch recomputes the whole running run
 Source: KF list 1; issue #911 ("An- und Ausschalten rechnet den ganzen Run neu").
-Given: mode "Mit Übertrag"; this run: Monday 2.200, Tuesday 1.900, Wednesday 3.000 eaten (Wednesday's budget was 2.260, Thursday's is 2.075); "Details" open.
-When: I switch to "Anzeigen".
+Given: mode "Ausgleichen"; this run: Monday 2.200, Tuesday 1.900, Wednesday 3.000 eaten (Wednesday's budget was 2.260, Thursday's is 2.075); "Details" open.
+When: I switch to "Nur anzeigen".
 Then: Thursday's budget card shows the plain goal 2.200, and under Wednesday stands "+800" instead of "+740".
-When: I switch back to "Mit Übertrag".
+When: I switch back to "Ausgleichen".
 Then: Thursday's budget is 2.075 again and under Wednesday stands "+740" again.
 
-**Group: fixed daily budget ("Aus" and "Anzeigen")**
+**Group: fixed daily budget ("Aus" and "Nur anzeigen")**
 
 ### K6 – The daily budget does not move by itself
 Source: notes ("fakt ist, die nutzer mögen es nicht dass man an ihren kcal rumspielt", "wir zeichnen keine zone mehr ein […] wenn jemand den übertrag einschaltet, dann wird es einfach verrechnet"); FREIGABE ("Übertrag optional"); issue #911 (Aus: "Jeder Tag hat nur sein eigenes Ziel").
-Given: mode "Aus" or "Anzeigen"; in this run Tuesday I ate 1.900 and Wednesday 3.000.
+Given: mode "Aus" or "Nur anzeigen"; in this run Tuesday I ate 1.900 and Wednesday 3.000.
 When: I open the diary on Thursday before eating.
 Then: the budget card shows "2.200" "kcal übrig".
 And: it is the same on every other day of the run, whatever I ate before.
 
 ### K7 – Without the carryover, the budget card names no week
 Source: notes ("das soll nicht stehen, wenn man nicht verrechnet": no sign, no row in the details); issue #911.
-Given: mode "Aus" or "Anzeigen", and earlier days of the run were over or under the goal.
+Given: mode "Aus" or "Nur anzeigen", and earlier days of the run were over or under the goal.
 When: I open "Details" on the budget card.
-Then: the ledger has no row "Übertrag aus der Woche", and nothing on the card mentions the week.
+Then: the ledger has no row "Ausgleich aus der Woche", and nothing on the card mentions the week.
 
 ### K8 – Without the carryover, the macro targets follow the plain goal
 Source: issue #911 ("Die Makroziele folgen dann auch nur dem Tagesziel"); KF list 5.
-Given: mode "Aus" or "Anzeigen", and Wednesday of this run was 800 kcal over.
+Given: mode "Aus" or "Nur anzeigen", and Wednesday of this run was 800 kcal over.
 When: I look at the macro targets on Thursday.
 Then: they are the same as on a day without anything over or under before it.
 
 ### K9 – Without the carryover, no "<Wochentag> abschließen"
 Source: KF 3 ("nichts zum abschließen ohne übertrag"); KF 3 KORREKTUR (2026-11-18: the button stays in "Mit Übertrag", "in ‚Aus‘ und ‚Anzeigen‘ gibt es ihn nicht"); issue #922.
 Changed 2026-11-18: before, the button was struck in every mode; that misread KF 3.
-Given: mode "Aus" or "Anzeigen".
+Given: mode "Aus" or "Nur anzeigen".
 When: I open tomorrow in the diary.
 Then: the budget card shows no button "<Wochentag> abschließen" and no "<Wochentag> abgeschlossen".
-And: in mode "Mit Übertrag" the button is there (K38).
+And: in mode "Ausgleichen" the button is there (K38).
 
 ### K34 – Sheet "Alle Tage" shows the carryover only with the carryover
 Source: KF list 9.
-Given: mode "Aus" or "Anzeigen".
+Given: mode "Aus" or "Nur anzeigen".
 When: I open "Alle Tage" from the budget card's details.
-Then: the sheet has no section "Übertrag aus den Vortagen".
-And: in mode "Mit Übertrag" the section is there.
+Then: the sheet has no section "Ausgleich aus den Vortagen".
+And: in mode "Ausgleichen" the section is there.
 
-**Group: with the carryover ("Mit Übertrag")**
+**Group: with the carryover ("Ausgleichen")**
 
 ### K10 – With the carryover, the daily budget includes it
 Source: notes ("Übertrag ist ein Schalter, an = verrechnet wie die App heute"); FREIGABE; mock; KF list 12.
-Given: mode "Mit Übertrag"; this run: Monday 2.200, Tuesday 1.900, Wednesday 3.000 eaten.
+Given: mode "Ausgleichen"; this run: Monday 2.200, Tuesday 1.900, Wednesday 3.000 eaten.
 When: I open the diary on Thursday before eating.
 Changed 2026-12-05: the chip "<goal> − <carryover> aus der Woche" under the big number is gone; the ledger row carries the carryover alone (user 2026-12-05, phone test #1006: "der Chip soll weg, wenn man Details öffnet, steht ja unten schon −350 aus der Woche").
 Then: the budget card shows "2.075" "kcal übrig" (budget per K11).
 When: I open "Details".
-Then: the ledger has the row "Übertrag aus der Woche" with "−125".
+Then: the ledger has the row "Ausgleich aus der Woche" with "−125".
 And: no chip "… aus der Woche" stands under the big number or anywhere else on the card, with details open or closed.
 And: on a day with a positive carryover the row adds it, e.g. Sunday after six days of 1.900: the row "+350" (mock).
 And: on a day with carryover 0 there is no such row.
@@ -235,7 +237,7 @@ This table is for a today that is not closed. Once today is closed (K39),
 today counts as a finished day for every coming day, in the week card and on
 the budget cards alike, so what today is under its budget counts at once too
 (KF 3 O4).
-Mode "Mit Übertrag", goal 2.200.
+Mode "Ausgleichen", goal 2.200.
 The run starts on a Monday.
 | Finished days of the run       | Today (run day) | Budget today | Eaten today | Preview carryover of each coming day |
 | ------------------------------ | --------------- | ------------ | ----------- | ------------------------------------ |
@@ -249,23 +251,23 @@ The run starts on a Monday.
 
 ### K27 – With the carryover, every coming day's budget card shows the preview
 Source: KF 3 ("mit Übertrag zeigt die Budget-Karte von morgen dieselbe Vorschau wie die Leiste"); notes, entry "Kriterien-Fragen · letzte Punkte", point 1 (every coming day, not only tomorrow).
-Given: mode "Mit Übertrag"; first row of K26 (Thursday, 900 eaten so far); today is not closed (K39).
+Given: mode "Ausgleichen"; first row of K26 (Thursday, 900 eaten so far); today is not closed (K39).
 When: I open Friday, then Saturday, then Sunday in the diary.
 Then: each budget card shows "2.075" "kcal übrig", the same budget as that day's field in the week card.
 When: I eat 2.175 more on Thursday (3.075 in total) and open Friday, Saturday and Sunday again.
 Then: each of their budget cards shows "1.850".
 And: once today is closed, every coming day's budget card still matches its field in the week card (K39, KF 3 O4).
-And: in mode "Aus" or "Anzeigen", every coming day's budget card shows the plain goal "2.200".
+And: in mode "Aus" or "Nur anzeigen", every coming day's budget card shows the plain goal "2.200".
 
 ### K12 – With the carryover, the macro targets follow the budget
 Source: issue #911 (macros count the carryover today, see #875; only "Aus" takes it out); notes Ist-Zustand ("Die Makroziele folgen dem Ziel plus Übertrag (#875)"); mock (macro targets follow the budget); KF list 5.
-Given: mode "Mit Übertrag" and a budget of 2.075 today (K10).
+Given: mode "Ausgleichen" and a budget of 2.075 today (K10).
 Then: the macro targets of today are those of a 2.075 kcal day, not of a 2.200 kcal day.
 
 ### K150 – New macro goals show on the open day at once
 Source: bug found in the review 2026-12-25; user decision 2026-12-25 ("mach tagesbudget erstmal", proposal "Das Tagesbudget aus einer Hand").
 Given: the diary shows today; the budget card shows "1.200" "kcal übrig" with 1.000 eaten, and an Eiweiß target.
-When: I open the settings, raise "Eiweiß-Multiplikator" in "Nährwert-Verteilung", tap "Speichern", and go back to the diary, without logging anything.
+When: I open the settings, raise "Eiweiß pro kg Körpergewicht" in "Nährwert-Ziele", tap "Speichern", and go back to the diary, without logging anything.
 Then: the macro bars of the budget card show the new targets at once: the same targets the card shows after the app is closed and opened again.
 And: the Eiweiß target is higher than before.
 And: the big number still shows "1.200" "kcal übrig", and the eaten kcal and grams stay the same.
@@ -273,11 +275,11 @@ Not: the old macro targets until something else reloads the day; a restart neede
 
 ### K33 – Everything that uses the day's budget uses the big number's budget
 Source: KF list 5.
-Given: mode "Mit Übertrag" and a budget of 2.075 today (K10); I ate 2.000.
+Given: mode "Ausgleichen" and a budget of 2.075 today (K10); I ate 2.000.
 Then: the budget card shows "75" "kcal übrig", and the home screen widget shows the same 75 kcal left.
 And: the card wears the gold foil (2.000 is within 5 % of 2.075).
 And: the pace marker, the meal targets and the message about freed kcal are worked out from 2.075.
-Given: the same day in mode "Anzeigen" (budget 2.200), 2.000 eaten.
+Given: the same day in mode "Nur anzeigen" (budget 2.200), 2.000 eaten.
 Then: card and widget show 200 kcal left, and the card has no gold foil (2.000 is more than 5 % under 2.200).
 Added 2026-12-25 (source: README of the diary, "eaten and target kcal from the same daily metrics as the balance card"; proposal 2026-12-25, user may object):
 Given: today is a practice day, before the new goal starts to count (K49); I ate 500.
@@ -304,16 +306,16 @@ Phone only: that nothing flickers on a real cold start (timing of the server and
 ### K13 – The mode never changes the learned TDEE
 Source: issue #911 ("Das TDEE-Lernen ist nicht betroffen").
 Given: a learned TDEE from past weeks.
-When: I switch between "Aus", "Anzeigen" and "Mit Übertrag".
+When: I switch between "Aus", "Nur anzeigen" and "Ausgleichen".
 Then: the learned TDEE stays the same.
 
 ### K38 – With the carryover, tomorrow offers to close today
 Source: KF 3 KORREKTUR (2026-11-18: "ich dachte wir behalten wochentag abschließen für leute die mit übertrag arbeiten?"); issue #922 ("Was er heute macht"); features.md; KF 3 Session (2026-11-18, O5: full weekday name).
-Given: mode "Mit Übertrag"; today is Thursday, the 4th day of the run; today is not closed.
+Given: mode "Ausgleichen"; today is Thursday, the 4th day of the run; today is not closed.
 When: I open tomorrow (Friday) in the diary.
 Then: the budget card shows the button "Donnerstag abschließen": today's weekday written out in full, not tomorrow's, and not short ("Do abschließen" is wrong).
 And: today and the days of the run other than tomorrow show no such button.
-And: in mode "Aus" or "Anzeigen" there is none (K9).
+And: in mode "Aus" or "Nur anzeigen" there is none (K9).
 
 ### K39 – Closing today makes it count as a finished day for every coming day
 Source: KF 3 KORREKTUR; KF 3 O4 (2026-11-18, user: "Überall": week card and the budget cards of all coming days); issue #922 ("Morgen zählt dann wie ein schon begonnener Tag: Die Karte zeigt ‚kcal übrig‘ mit dem Ziel plus dem Übertrag von heute"); features.md; K11.
@@ -323,7 +325,7 @@ every later day of the run, and those days' fields in the week card. Their
 carryover is worked out by K11 with today's eaten kcal in the balance, also
 when today is under its budget. Before the tap, they show the preview (K26,
 K27).
-Mode "Mit Übertrag", goal 2.200; run starts on a Monday; finished days Mo
+Mode "Ausgleichen", goal 2.200; run starts on a Monday; finished days Mo
 2.200 · Tu 1.900 · We 3.000 (balance −500); today is Thursday (budget 2.075).
 Friday, Saturday and Sunday get the same budget in every row (3 days
 remain), so one column stands for all three.
@@ -353,7 +355,7 @@ Then: Friday's budget card shows "2.375" (balance +525, ÷ 3 = +175), and so do 
 
 ### K41 – "Donnerstag abgeschlossen" reopens today, with undo
 Source: issue #922 ("‚✓ Do abgeschlossen‘ öffnet den Tag wieder, und es gibt Rückgängig"); features.md ("a snack bar offers undo"); KF 3 O4 ("wieder öffnen nimmt es zurück"); KF 3 Session (O5: full weekday name).
-Given: mode "Mit Übertrag"; first row of K39.
+Given: mode "Ausgleichen"; first row of K39.
 When: I tap "Donnerstag abschließen" on Friday.
 Then: the button turns into "Donnerstag abgeschlossen" with a check mark, Friday shows "2.300", and a snack bar offers undo.
 When: I tap undo in the snack bar.
@@ -372,37 +374,37 @@ Phone only: that a second phone with the same account does not see the close.
 
 ### K43 – No button when tomorrow starts a new run
 Source: issue #922 ("Beginnt morgen ein neuer Run, gibt es keinen Übertrag und keinen Knopf"); features.md.
-Given: mode "Mit Übertrag"; today is the 7th day of the run.
+Given: mode "Ausgleichen"; today is the 7th day of the run.
 When: I open tomorrow in the diary.
 Then: the budget card shows no "<Wochentag> abschließen" and tomorrow's budget is its plain goal (K11, first day of a new run).
 
 ### K44 – No button when tomorrow is a pause day
 Source: KF 3 Session (2026-11-18, O6: "kein Knopf, wenn morgen ein Pausentag ist").
-Given: mode "Mit Übertrag"; today is Thursday, the 4th day of the run; Friday is a pause day.
+Given: mode "Ausgleichen"; today is Thursday, the 4th day of the run; Friday is a pause day.
 When: I open Friday in the diary.
 Then: the budget card shows no "Donnerstag abschließen" and no "Donnerstag abgeschlossen".
 
 ### K45 – A mode switch keeps the close until midnight
 Source: KF 3 Session (2026-11-18, O7: "ein Wechsel zu ‚Anzeigen‘ und zurück lässt den Tag bis Mitternacht abgeschlossen"); K9; K39.
-Given: mode "Mit Übertrag"; first row of K39; I closed Thursday (Friday 2.300).
-When: I switch to "Anzeigen" and open Friday.
+Given: mode "Ausgleichen"; first row of K39; I closed Thursday (Friday 2.300).
+When: I switch to "Nur anzeigen" and open Friday.
 Then: Friday shows the plain goal "2.200" and no button (K9).
-When: I switch back to "Mit Übertrag" on the same Thursday and open Friday.
+When: I switch back to "Ausgleichen" on the same Thursday and open Friday.
 Then: the button reads "Donnerstag abgeschlossen", and Friday, Saturday and Sunday show "2.300".
 
 ### K46 – A closed today still looks like today in the week card
 Source: notes, entry "2026-11-18, Frage O8" under KF 3 (user: "ja passt so"); K19; K23.
-Given: mode "Mit Übertrag"; first row of K39; I closed Thursday; weight goal "Zunehmen"; "Details" open.
+Given: mode "Ausgleichen"; first row of K39; I closed Thursday; weight goal "Zunehmen"; "Details" open.
 When: I look at the week card on Thursday.
 Then: Thursday's field still looks like today: no number stands under it, and it is not red for being under its budget.
 When: midnight passes and Friday is today.
 Then: Thursday's field is a normal finished day: under it stands "−675" (1.400 against 2.075, K20), and it is red (K23).
 
-**Group: week card (modes "Anzeigen" and "Mit Übertrag")**
+**Group: week card (modes "Nur anzeigen" and "Ausgleichen")**
 
 ### K14 – The week card is a strip of seven day fields
 Source: FREIGABE ("schlanke Leiste aus sieben Tagesfeldern ohne Titel und ohne Wochensumme"); notes ("dann sieht man direkt in welchem 7 tage run tag man sich befindet"); KF 2 ("zwischen schritte und tagesbudget"); mock.
-Given: mode "Anzeigen" or "Mit Übertrag".
+Given: mode "Nur anzeigen" or "Ausgleichen".
 When: I open today in the diary.
 Then: between the budget card and the steps card stands a card with seven fields, one for each day of the current run, in their order.
 Changed 2026-12-16 (#1061): this place holds for the default layout (D2); the week card is a tile the user can move, hide or stack (D1).
@@ -411,7 +413,7 @@ And: the card has no title and no total for the week.
 
 ### K37 – No strip without a run
 Source: notes, entry "Kriterien-Fragen · letzte Punkte", point 2 (2026-11-17: "Ohne laufende Woche (kein Ziel gesetzt, Run beendet) gibt es keine Leiste").
-Given: mode "Anzeigen" or "Mit Übertrag".
+Given: mode "Nur anzeigen" or "Ausgleichen".
 When: the diary shows a day while no goal is set, or a day after the goal's run has ended.
 Then: there is no week card; the steps card follows the budget card directly.
 Changed 2026-12-16 (#1061): "follows directly" holds for the default layout (D2) outside edit mode; in edit mode the week tile keeps its place and shows only its name (D27).
@@ -434,17 +436,17 @@ Changed 2026-11-18: a run cut short by a new goal (K47).
 
 ### K47 – A new goal mid-run cuts the old run short in the strip
 Source: notes, entry "2026-11-18, Review-Frage zu K28" (user: "neues ziel setzt einen neuen 7 tage run voraus."; a new goal starts a new 7-day run, the old run ends the day before); K11; K26; K28.
-Given: mode "Mit Übertrag"; a run started on Monday with goal 2.200; Mo 2.200, Tu 1.900, We 3.000 eaten; on Thursday I set a new goal of 2.000 that counts from Thursday.
+Given: mode "Ausgleichen"; a run started on Monday with goal 2.200; Mo 2.200, Tu 1.900, We 3.000 eaten; on Thursday I set a new goal of 2.000 that counts from Thursday.
 When: I open today (Thursday).
 Then: the strip shows the new run from Thursday to next Wednesday: the fields are named "Heute", "Fr", "Sa", "So", "Mo", "Di", "Mi", and none of them holds a day of the old run.
-And: the budget card shows "2.000" "kcal übrig", and with "Details" open its ledger has no row "Übertrag aus der Woche" (K11, last row; K10).
+And: the budget card shows "2.000" "kcal übrig", and with "Details" open its ledger has no row "Ausgleich aus der Woche" (K11, last row; K10).
 And: Friday to next Wednesday carry no piece from the old run's balance of −500; with nothing eaten yet today, their fields have no dark piece and their budget cards show "2.000".
 When: I page the diary to Tuesday.
 Then: the strip shows the old run with the frame on Tuesday; no field is named "Heute", and no field shows Thursday or a later day with a piece from the old run's balance.
 And: the strip of the old run shows only that run's days: three fields "Mo", "Di", "Mi", and no field for Thursday or later (notes, entry "2026-11-18, Frage O9", user: "Nur seine Tage"). A run cut short by a new goal is the one case with fewer than seven fields (K14, K49).
 How the three fields fill the card (width, position) is decided by no source; it is left to the phone test.
 Phone only: the layout of a strip with fewer than seven fields.
-And: in mode "Anzeigen" the same holds for the fields and the day names; there are no pieces in any mode but "Mit Übertrag" (K21).
+And: in mode "Nur anzeigen" the same holds for the fields and the day names; there are no pieces in any mode but "Ausgleichen" (K21).
 
 ### K48 – Cutting a run short does not change its past budgets
 Source: notes, entry "2026-11-18, O10, von der Session entschieden, dem User gesagt" (decided by the session and told to the user, not the user's own words); notes, entry "2026-11-18, von der Session entschieden … Folgerungen …" (same kind of source; training days); K11; K20.
@@ -457,27 +459,27 @@ The day's goal stays too when the new goal has other training days (notes,
 entry "2026-11-18, von der Session entschieden (dem User gesagt, keine
 Aussage des Users), Folgerungen …": "Die Ziele der Tage eines gekürzten Runs
 ändern sich nicht durch die Trainingstage des neuen Ziels"):
-Given: mode "Anzeigen"; the old goal from Monday averages 2.200 with 350 kcal per training session and the training days Monday and Wednesday, so Monday and Wednesday have the goal 2.450 and Tuesday 2.100; on Thursday I set a new goal from Thursday with the same average and session and the training days Thursday, Friday and Saturday.
+Given: mode "Nur anzeigen"; the old goal from Monday averages 2.200 with 350 kcal per training session and the training days Monday and Wednesday, so Monday and Wednesday have the goal 2.450 and Tuesday 2.100; on Thursday I set a new goal from Thursday with the same average and session and the training days Thursday, Friday and Saturday.
 When: I page the diary to Monday, Tuesday and Wednesday.
 Then: their budget cards show the goals 2.450, 2.100 and 2.450, as before the new goal; the training days of the new goal do not count in the old run (they would give 2.300, 1.950 and 2.300).
 
 ### K49 – A goal that counts from a later day: practice days belong to no run
 Source: notes, entry "2026-11-18, von der Session entschieden (dem User gesagt, keine Aussage des Users), Folgerungen aus ‚neues ziel setzt einen neuen 7 tage run voraus‘, ‚Nur seine Tage‘ und K37" ("Der alte Run endet am Tag, bevor das neue Ziel gesetzt gilt, auch wenn das neue Ziel erst später zu zählen beginnt; Übungstage dazwischen gehören zu keinem Run und stehen in keiner Leiste"); K11; K37; K47.
-Given: mode "Mit Übertrag"; a run started on Monday with goal 2.200; Mo 2.200, Tu 1.900, We 3.000 eaten; on Thursday I set a new goal of 2.000 that takes effect on Thursday and counts from Saturday ("Zielstart" Saturday).
+Given: mode "Ausgleichen"; a run started on Monday with goal 2.200; Mo 2.200, Tu 1.900, We 3.000 eaten; on Thursday I set a new goal of 2.000 that takes effect on Thursday and counts from Saturday ("Zielstart" Saturday).
 Then: the old run ends on Wednesday, the day before the new goal takes effect.
 When: I page the diary to Tuesday.
 Then: the strip shows only "Mo", "Di", "Mi" (K47), with no field for Thursday or later.
 When: I open Thursday (today), then Friday.
 Then: neither shows a week card (K37): the steps card follows the budget card directly (in the default layout outside edit mode; changed 2026-12-16, #1061, see K37).
-And: each budget card counts against the plain new goal "2.000", with no carryover and no ledger row "Übertrag aus der Woche"; the old run's balance of −500 does not reach them.
+And: each budget card counts against the plain new goal "2.000", with no carryover and no ledger row "Ausgleich aus der Woche"; the old run's balance of −500 does not reach them.
 When: I open Saturday.
 Then: the strip shows the new run from Saturday to the next Friday, named "Sa", "So", "Mo", "Di", "Mi", "Do", "Fr"; Thursday and Friday appear in no strip.
 And: Saturday's carryover is 0 and its budget card shows "2.000" (K11, first day of a new run).
-And: in mode "Anzeigen" the strips and the missing week card are the same.
+And: in mode "Nur anzeigen" the strips and the missing week card are the same.
 
 ### K50 – A close does not count while tomorrow is a pause day
 Source: notes, entry "2026-11-18, von der Session entschieden (dem User gesagt, keine Aussage des Users), Folgerungen …" ("Ein Abschluss zählt nicht, solange morgen ein Pausentag ist"); K39; K44.
-Given: mode "Mit Übertrag"; first row of K39; I closed Thursday (Friday, Saturday and Sunday 2.300).
+Given: mode "Ausgleichen"; first row of K39; I closed Thursday (Friday, Saturday and Sunday 2.300).
 When: on Thursday I make Friday a pause day.
 Then: Friday shows no "Donnerstag abgeschlossen" and no "Donnerstag abschließen" (K44).
 And: Saturday and Sunday show, in their budget cards and their fields in the week card, the same as if Thursday had never been closed.
@@ -518,7 +520,7 @@ Phone only: proportions and how it reads.
 
 ### K17 – Coming days are an empty dashed outline
 Source: notes (Vorschlag Version 34, point 2); mock.
-Given: the week card is shown, mode "Anzeigen".
+Given: the week card is shown, mode "Nur anzeigen".
 Then: the fields of the days after today are empty with a dashed outline.
 
 ### K18 – A pause day has its own field and does not count
@@ -526,14 +528,14 @@ Source: notes ("bei pause tag soll der balken anders gezeichnet werden"; "Kläru
 Given: Tuesday of this run was a pause day on which I ate 3.000.
 Then: Tuesday's field is drawn hatched, not as a kcal bar, and it has no orange and no red part.
 And: with "Details" open it is labelled "Pause" instead of a number.
-And: in mode "Mit Übertrag" Tuesday adds nothing to the balance (K11).
+And: in mode "Ausgleichen" Tuesday adds nothing to the balance (K11).
 
 ### K25 – An empty day is "leer" and does not count
 Source: KF 2 ("der tag soll leer sein"; "ENTSCHIEDEN: Ein Tag ohne Einträge ist ‚leer‘ und zählt im Übertrag nicht"); mock (label "leer").
 Given: Tuesday of this run is over and has no entries, and it is no pause day.
 Then: Tuesday's field is an empty track, with no fill and no orange and no red part.
 And: with "Details" open it is labelled "leer" instead of a number.
-And: in mode "Mit Übertrag" Tuesday adds nothing to the balance (K11).
+And: in mode "Ausgleichen" Tuesday adds nothing to the balance (K11).
 
 ### K19 – Numbers under the days only with "Details"
 Source: FREIGABE ("Zahlen unter den Tagen nur bei offenen Details"); notes ("das war schon gut": numbers under the days, + = more eaten); mock.
@@ -548,27 +550,27 @@ Source: notes ("das war schon gut": "+300 = 300 mehr gegessen als das Ziel, −3
 The number is eaten minus that day's budget. "Details" open.
 | Mode          | That day's budget | Eaten that day        | Shown under the day |
 | ------------- | ----------------- | --------------------- | ------------------- |
-| Anzeigen      | 2.200             | 3.000                 | +800                |
-| Anzeigen      | 2.200             | 6.750                 | +4.550              |
-| Anzeigen      | 2.200             | 1.900                 | −300                |
-| Anzeigen      | 2.200             | 2.250                 | +50                 |
-| Anzeigen      | 2.200             | 2.150                 | −50                 |
-| Anzeigen      | 2.200             | 2.230                 | nothing             |
-| Anzeigen      | 2.200             | 2.200                 | nothing             |
-| Anzeigen      | —                 | pause day, any amount | Pause               |
-| Anzeigen      | —                 | no entries            | leer                |
-| Mit Übertrag  | 2.260             | 3.000                 | +740                |
-| Mit Übertrag  | 1.850             | 1.850                 | nothing             |
-| Mit Übertrag  | 1.850             | 2.200                 | +350                |
+| Nur anzeigen  | 2.200             | 3.000                 | +800                |
+| Nur anzeigen  | 2.200             | 6.750                 | +4.550              |
+| Nur anzeigen  | 2.200             | 1.900                 | −300                |
+| Nur anzeigen  | 2.200             | 2.250                 | +50                 |
+| Nur anzeigen  | 2.200             | 2.150                 | −50                 |
+| Nur anzeigen  | 2.200             | 2.230                 | nothing             |
+| Nur anzeigen  | 2.200             | 2.200                 | nothing             |
+| Nur anzeigen  | —                 | pause day, any amount | Pause               |
+| Nur anzeigen  | —                 | no entries            | leer                |
+| Ausgleichen  | 2.260             | 3.000                 | +740                |
+| Ausgleichen  | 1.850             | 1.850                 | nothing             |
+| Ausgleichen  | 1.850             | 2.200                 | +350                |
 The number is never capped (notes: "Anzeige ungedeckelt, Verrechnung gedeckelt").
 
 ### K21 – With the carryover, each field shows its share
 Source: FREIGABE ("Schuld als dunkles Stück vorne in allen Folgetagen, Zusatz gestrichelt hinten"); notes ("der übertrag wirkt sich auf alle folgetage aus, nicht nur auf den nächsten"; "ja, mal es in den mock" for the piece that runs into the next day); KF list 3; mock.
-Given: mode "Mit Übertrag".
+Given: mode "Ausgleichen".
 Then: a day with less budget (negative carryover) has a dark piece at the front of its field as long as the carryover; what was eaten that day follows behind it, and the warning colour of K22 (orange) starts at that day's budget.
 And: a day with more budget (positive carryover) has a dashed extra piece at the end of its field as long as the carryover.
 And: today and every coming day of the run show their piece at once, not only tomorrow; coming days use the preview of K26, or K39 once today is closed (KF 3 O4).
-And: in mode "Anzeigen" no field has such a piece.
+And: in mode "Nur anzeigen" no field has such a piece.
 Phone only: whether the dark piece reads as "from the days before" and whether a small piece (e.g. 25 kcal) is still visible.
 
 **Group: colours follow the weight goal**
@@ -834,7 +836,7 @@ snack's 200 are never counted.
 | Abendessen  | 1.000       | 800   | yes, "800 kcal"                            |
 | Abendessen  | 1.800       | 0     | no                                         |
 | Abendessen  | 2.100       | −300  | no                                         |
-With mode "Mit Übertrag" the value is worked out from the budget with the
+With mode "Ausgleichen" the value is worked out from the budget with the
 carryover (K33), e.g. budget 2.100 and nothing eaten: Frühstück "525 kcal".
 A value with a fraction is rounded half up:
 | Budget | Notice      | Eaten today | Exact value | Shown      |
@@ -876,7 +878,7 @@ And: it has no macro tip.
 | ---------------------------- | ----------------- | ----------------------------------- |
 | normal day                   | 2.000             | "Hey, du hast wieder 500 kcal frei" |
 | training day                 | 2.400             | "Hey, du hast wieder 600 kcal frei" |
-| "Mit Übertrag"               | 2.100             | "Hey, du hast wieder 525 kcal frei" |
+| "Ausgleichen"               | 2.100             | "Hey, du hast wieder 525 kcal frei" |
 | pause day                    | —                 | none                                |
 Planning tomorrow's notice never cancels or changes today's pending notices,
 and planning today's never cancels or changes tomorrow's.
@@ -1129,7 +1131,7 @@ The big number, its words and the kcal bar stand together as one block in the le
 | —        | closed  | pause day                             | yes                                     | nothing                                 |
 | Übrig    | open    | unter                                 | beside the whole column (see below)     | "1.198 / 2.098 kcal"                    |
 | Übrig    | open    | drüber                                | beside the whole column (see below)     | "2.211 / 2.098 kcal"                    |
-| Übrig    | open    | mode "Mit Übertrag", carryover not 0  | beside the whole column (see below)     | "<eaten> / <budget> kcal"               |
+| Übrig    | open    | mode "Ausgleichen", carryover not 0  | beside the whole column (see below)     | "<eaten> / <budget> kcal"               |
 | Gegessen | open    | unter                                 | beside the whole column (see below)     | nothing, no invisible line              |
 | —        | open    | pause day                             | beside the whole column (see below)     | nothing, no invisible line              |
 With "Nach Plan" (B12), that button is the top of the block: the button, the number, its words and the bar are centered together (mock Karte-Flach).
@@ -1145,7 +1147,7 @@ When: details are closed.
 Then: no "eaten / target" line shows under any bar, and neither the ledger, "Alle Tage" nor "Tagesarten im Abschnitt" shows.
 When: I open the details.
 Then: "<eaten> / <target> kcal" stands under the kcal bar (B2), "<eaten> / <target> g" under each macro bar, the ledger with "Alle Tage" shows, and the strip "Tagesarten im Abschnitt" shows (K51).
-And: unlike today, no chip "… aus der Woche" stands in the kcal column; the carryover shows only as the ledger row "Übertrag aus der Woche" (K10; user 2026-12-05, phone test; changed 2026-12-05).
+And: unlike today, no chip "… aus der Woche" stands in the kcal column; the carryover shows only as the ledger row "Ausgleich aus der Woche" (K10; user 2026-12-05, phone test; changed 2026-12-05).
 
 #### B4 – The big kcal number fills its column, at most 64
 Source: issue ("Die große kcal-Zahl wird kleiner … Die übrigen Schriftgrößen bleiben wie heute"); user 2026-12-05, B-Q4 ("soll den Platz füllen und die Größe entsprechend anpassen"); user 2026-12-05, phone test (the number a bit bigger; cap 64: "ich denke schon").
@@ -1214,7 +1216,7 @@ Source: issue ("Orange statt Pink ist der Warnton für „drüber“, bei der Za
 | Abnehmen    | pause day, 2.211 eaten           | —        | "Pausentag", not orange | no orange                            |
 The macros follow the same weight goals (B21, 2026-12-29).
 Macro bars (weight goal "Abnehmen"): Eiweiß 120 g eaten of 100 g → the part of the Eiweiß bar over its target is orange; 80 g of 100 g → no orange.
-The orange stays the same in every design, "Individuell" included, also when that design's signal colour is another.
+The orange stays the same in every design, "Eigenes" included, also when that design's signal colour is another.
 Nothing on the budget card is pink.
 Phone only: the exact tone.
 
@@ -1877,7 +1879,7 @@ Words used below:
 #### D1 – Week, steps and the food list are tiles
 Source: User 2026-12-15/16 (goal: every display in the diary becomes a tile); Prototype, seen.
 Given: I open the diary.
-Then: the week card ("Wochenzielbalance"), the steps card ("Schritte") and the food list ("Essensliste": the meal times with their entries, and the hint about open plans) are tiles of the dashboard like the budget card ("Tagesbudget").
+Then: the week card ("Wochenbudget"), the steps card ("Schritte") and the food list ("Essensliste": the meal times with their entries, and the hint about open plans) are tiles of the dashboard like the budget card ("Tagesbudget").
 And: each can be held, moved, hidden and stacked like any other tile (D4 ff.), within D20 and D25.
 
 #### D2 – The default layout
@@ -1885,9 +1887,9 @@ Source: User 2026-12-15/16 (goal); Prototype, seen (never changed layout); Proto
 Changes T1.
 | Layout                                                      | Shown, in this order                                                       | Hidden                                                                           |
 | ----------------------------------------------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| never changed by the user                                   | Tagesbudget, Wochenzielbalance, Schritte, Essensliste                      | Kalorien, Nährwerte, Gewicht, Verbrauch, Tagesart, Mahlzeiten, Offene Pläne         |
-| saved before this feature: Tagesbudget, Gewicht, Mahlzeiten | Tagesbudget, Wochenzielbalance, Schritte, Gewicht, Mahlzeiten, Essensliste | as saved                                                                         |
-| saved before this feature: Tagesbudget; Gewicht hidden      | Tagesbudget, Wochenzielbalance, Schritte, Essensliste                      | Gewicht, and the rest as saved                                                   |
+| never changed by the user                                   | Tagesbudget, Wochenbudget, Schritte, Essensliste                      | Kalorien, Nährwerte, Gewicht, Verbrauch, Tagesart, Mahlzeiten, Offene Pläne         |
+| saved before this feature: Tagesbudget, Gewicht, Mahlzeiten | Tagesbudget, Wochenbudget, Schritte, Gewicht, Mahlzeiten, Essensliste | as saved                                                                         |
+| saved before this feature: Tagesbudget; Gewicht hidden      | Tagesbudget, Wochenbudget, Schritte, Essensliste                      | Gewicht, and the rest as saved                                                   |
 In a layout saved before this feature, week and steps go right after the budget card and the food list goes last.
 Outside edit mode a tile with nothing to show takes no room: in mode "Aus" the steps tile follows the budget card directly (K3).
 Not: a saved layout loses a tile it showed, or shows a tile it hid.
@@ -1906,12 +1908,12 @@ Changes K1.
 | I hold (long press)              | Edit mode | Selected, with its menu open      |
 | -------------------------------- | --------- | --------------------------------- |
 | Tagesbudget                      | starts    | Tagesbudget                       |
-| Wochenzielbalance                | starts    | Wochenzielbalance                 |
+| Wochenbudget                | starts    | Wochenbudget                 |
 | Schritte                         | starts    | Schritte                          |
 | Essensliste                      | starts    | Essensliste                       |
 | Gewicht (shown, 2×1)             | starts    | Gewicht                           |
 | a stack with "Schritte" in front | starts    | the stack; the menu of "Schritte" |
-Not: a long press opens a tile's own settings sheet (the bug of #1061), the budget card's menu, or the sheet "Wochenzielbalance" with its modes.
+Not: a long press opens a tile's own settings sheet (the bug of #1061), the budget card's menu, or the sheet "Wochenbudget" with its modes.
 When I keep the finger down after the hold and move it, the tile moves along (D14).
 
 #### D5 – Outside edit mode a tile's own taps work as before; no tap opens a settings sheet
@@ -1980,7 +1982,7 @@ Examples:
 | Selected tile                             | Title             | Actions                                     |
 | ----------------------------------------- | ----------------- | ------------------------------------------- |
 | Tagesbudget                               | Tagesbudget       | Einstellungen, Ausblenden                   |
-| Wochenzielbalance, no stack               | Wochenzielbalance | Einstellungen, Stapel erstellen, Ausblenden |
+| Wochenbudget, no stack               | Wochenbudget | Einstellungen, Stapel erstellen, Ausblenden |
 | stack Schritte + Woche, Schritte in front | Schritte          | Einstellungen, Zum Stapel, Ausblenden       |
 | Essensliste                               | Essensliste       | Ansicht, Ausblenden                         |
 | Gewicht 2×1                               | Gewicht           | Ansicht, Einstellungen, Stapel erstellen, Ausblenden |
@@ -2009,7 +2011,7 @@ Given: edit mode. The visible page is the part between the page header (D3) and 
 | in the upper half                               | below the tile    | the tiles below it  | up at the tile   |
 | exactly on the middle                           | below the tile    | the tiles below it  | up at the tile   |
 | in the lower half                               | above the tile    | the tiles above it  | down at the tile |
-Examples, layout Tagesbudget, Wochenzielbalance, Schritte, Gewicht:
+Examples, layout Tagesbudget, Wochenbudget, Schritte, Gewicht:
 | Situation                                                        | The menu stands …       |
 | ---------------------------------------------------------------- | ----------------------- |
 | page at the top, "Tagesbudget" selected (its centre in the upper half) | below "Tagesbudget"     |
@@ -2037,7 +2039,7 @@ Changed 2026-12-17: before, the criterion said only "clearly dimmed"; on build 1
 | Other tile while the menu is open           | Dimmed                                    |
 | ------------------------------------------- | ----------------------------------------- |
 | Schritte, with background                   | yes, the reference degree                 |
-| Wochenzielbalance, background off (D31)     | yes, the same degree as "Schritte"        |
+| Wochenbudget, background off (D31)     | yes, the same degree as "Schritte"        |
 | Essensliste, entries with images            | yes, the same degree, over its whole visible height, names, kcal numbers and images included |
 | a stack, its front tile and dots            | yes, the same degree                      |
 Changed 2026-12-19: the row "Essensliste" holds in each of its views; in the view "Balken" its headings, bars, bar numbers and images are dimmed the same way. Source: #1015 step 2, M25.
@@ -2111,9 +2113,9 @@ Then: that tile is selected (D12); the card does not open and the day type does 
 
 #### D14 – Moving a tile
 Source: User 2026-12-15/16 (goal: move mode); Prototype, seen.
-Given: edit mode, layout Tagesbudget, Wochenzielbalance, Schritte, Gewicht.
-When: I hold "Gewicht" briefly and drag it up over "Wochenzielbalance".
-Then: "Gewicht" follows the finger, the other tiles make room, and when I let go it stands between "Tagesbudget" and "Wochenzielbalance".
+Given: edit mode, layout Tagesbudget, Wochenbudget, Schritte, Gewicht.
+When: I hold "Gewicht" briefly and drag it up over "Wochenbudget".
+Then: "Gewicht" follows the finger, the other tiles make room, and when I let go it stands between "Tagesbudget" and "Wochenbudget".
 And: the new order stays after "Fertig" and after a restart.
 When: while dragging, the finger rests near the top or bottom edge of the page.
 Then: the page scrolls along.
@@ -2135,7 +2137,7 @@ Given: edit mode, "Gewicht" 2×1 selected (it offers 1×1, 2×1, 2×2 and 4×1).
 When: I drag any of the four thick corners outward or inward.
 Then: the opposite corner stays put and the tile snaps to the offered size nearest to the span; it never takes a size it does not offer.
 And: a finger that lands a little beside a corner, outside the frame, still grabs it.
-And: a tile that offers one size (Tagesbudget, Wochenzielbalance, Schritte, Essensliste) has no thick corners and does not resize.
+And: a tile that offers one size (Tagesbudget, Wochenbudget, Schritte, Essensliste) has no thick corners and does not resize.
 Not decided: resizing the bottom tile of a stack to a size a tile on the stack does not offer.
 Phone only: whether the corners are easy to hit.
 
@@ -2165,29 +2167,29 @@ Source: User 2026-12-15/16 ("„ausblenden" soll nicht ausgegraut sein"); Protot
 Given: edit mode, "Gewicht" selected.
 When: I tap "Ausblenden".
 Then: "Gewicht" is gone at once, without a question; the tiles after it move up; it is listed in "Kachel hinzufügen" (D17).
-And: hiding "Wochenzielbalance" does not change the mode (K2), and hiding "Schritte" does not change the setting "Schritte im Tagebuch". What happens when that mode or setting is switched on again while the tile is hidden is open (D-Q2).
+And: hiding "Wochenbudget" does not change the mode (K2), and hiding "Schritte" does not change the setting "Schritte im Tagebuch". What happens when that mode or setting is switched on again while the tile is hidden is open (D-Q2).
 Stacks: D23.
 
 **Group: stacks**
 
 #### D20 – Making a stack
 Source: User 2026-12-15/16 ("stapel haben eine swipe möglichkeit. ich will auch stapel haben"; making a stack like on a phone's home screen); Accepted 2026-12-16 (the list is headed "Stapel erstellen" for a single tile and "Zum Stapel" for a stack, and also offers tiles the dashboard shows); Prototype, seen ("Stapel Schritte + Woche anlegen").
-Given: edit mode, "Schritte" (4×1) selected, no stack yet; "Wochenzielbalance" (4×1) shown; "Kalorien" (offers 4×1) hidden; "Tagesart" (offers no 4×1) hidden.
+Given: edit mode, "Schritte" (4×1) selected, no stack yet; "Wochenbudget" (4×1) shown; "Kalorien" (offers 4×1) hidden; "Tagesart" (offers no 4×1) hidden.
 When: I tap "Stapel erstellen".
-Then: a sheet headed "Stapel erstellen" lists the tiles that offer 4×1, shown and hidden ones: "Wochenzielbalance", "Kalorien", and the other hidden tiles that offer 4×1.
+Then: a sheet headed "Stapel erstellen" lists the tiles that offer 4×1, shown and hidden ones: "Wochenbudget", "Kalorien", and the other hidden tiles that offer 4×1.
 And: it does not list "Tagesbudget", "Essensliste", "Tagesart", or a shown tile that carries a stack itself.
-When: I pick "Wochenzielbalance".
-Then: "Wochenzielbalance" leaves its own place and lies on "Schritte" as the last tile of the stack; "Schritte" stays in front.
+When: I pick "Wochenbudget".
+Then: "Wochenbudget" leaves its own place and lies on "Schritte" as the last tile of the stack; "Schritte" stays in front.
 When: I open the stack's menu again.
 Then: its action reads "Zum Stapel", and the sheet it opens is headed "Zum Stapel"; a picked tile goes last on the stack.
 And: "Tagesbudget" and "Essensliste" never offer a stack action (they set their own height); neither does a tile whose size no other tile offers.
 
 #### D21 – A stack swipes, with dots below
 Source: User 2026-12-15/16 ("stapel haben eine swipe möglichkeit", "mit einem indikator unten"); Prototype, seen ("wischen im und außerhalb des Bearbeiten-Modus, Tag blättert dabei nicht").
-Given: a stack "Schritte" + "Wochenzielbalance", "Schritte" in front.
+Given: a stack "Schritte" + "Wochenbudget", "Schritte" in front.
 Then: at the bottom of the tile stand two dots; the first is marked.
 When: I swipe the stack sideways, in edit mode or outside it.
-Then: "Wochenzielbalance" is in front and the second dot is marked; the diary still shows the same day.
+Then: "Wochenbudget" is in front and the second dot is marked; the diary still shows the same day.
 And: the dots stand clear of the front tile's last line of content.
 Phone only: whether the dots stand clear on every tile and size.
 
@@ -2215,9 +2217,9 @@ Not: the whole stack goes.
 
 #### D24 – A stack keeps its front tile when edit mode ends
 Source: Accepted 2026-12-16 ("a stack keeps its front tile when edit mode ends").
-Given: edit mode, a stack with "Wochenzielbalance" in front.
+Given: edit mode, a stack with "Wochenbudget" in front.
 When: I tap "Fertig".
-Then: the stack still shows "Wochenzielbalance".
+Then: the stack still shows "Wochenbudget".
 
 **Group: sizes**
 
@@ -2225,9 +2227,9 @@ Then: the stack still shows "Wochenzielbalance".
 Source: User 2026-12-15/16 ("schritte und wochenbilanz haben die gleiche größe. wieso kann man sie nicht stapeln?"; "es braucht einen standard an den sich alle kacheln halten was größe angeht"; "mach es 4x1 aber senk die 1 höhe"); Session decision 2026-12-16 (the size 3×1 added during the prototype is removed again); Prototype, seen (the cards scaled into their place).
 | Tile              | Sizes it offers |
 | ----------------- | --------------- |
-| Wochenzielbalance | 4×1 only        |
+| Wochenbudget | 4×1 only        |
 | Schritte          | 4×1 only        |
-So "Wochenzielbalance" and "Schritte" can lie on one stack (D20), also with every other tile that offers 4×1.
+So "Wochenbudget" and "Schritte" can lie on one stack (D20), also with every other tile that offers 4×1.
 No tile offers 3×1.
 Changed 2026-12-16: the lower row holds only for a row that a 4×1 tile fills (was open as D-Q1). Source: Proposal 2026-12-16 (orchestrator decision, reversible; user may object). Reason: with the lower row on all tiles, the macros tile "Zahlen" 2×1 lost its letters E, K and F on narrow phones (grid 288–328 dp wide).
 | A grid row holding …                         | Row height                            |
@@ -2288,21 +2290,21 @@ Changes K1, K2, K3, K4.
 | Tile              | "Einstellungen" opens a sheet headed | With                                                                                    |
 | ----------------- | ------------------------------------ | --------------------------------------------------------------------------------------- |
 | Tagesbudget       | Tagesbudget                          | the budget card's settings, as before                                                   |
-| Wochenzielbalance | Wochenzielbalance                    | the three modes of K2 with their lines, without "Später ändern: in den Einstellungen."  |
+| Wochenbudget | Wochenbudget                    | the three modes of K2 with their lines, without "Später ändern: in den Einstellungen."  |
 | Schritte          | Schritte                             | the steps settings, as before                                                           |
 | any other tile but "Essensliste", e.g. Gewicht | the tile's name, e.g. Gewicht | only the switch "Hintergrund" (D31)                                       |
 Every sheet in this table also holds the switch "Hintergrund" (D31), below the tile's own settings.
 Changed 2026-12-16: before, only the first three rows existed. Source: Session decision 2026-12-16, not yet confirmed by the user (every tile offers it); Proposal 2026-12-16, user may object (the switch below the own settings).
 Picking a mode there works as in K3 and K4: the sheet closes and the mode is set.
-Given: the week tile is shown, mode "Anzeigen".
+Given: the week tile is shown, mode "Nur anzeigen".
 When: I pick "Aus" in its settings.
-Then: outside edit mode the week tile takes no room (K3); in edit mode it keeps its place and shows only its symbol and the name "Wochenzielbalance", muted, so its menu stays in reach.
+Then: outside edit mode the week tile takes no room (K3); in edit mode it keeps its place and shows only its symbol and the name "Wochenbudget", muted, so its menu stays in reach.
 The same holds for the steps tile with "Schritte im Tagebuch" off.
 
 #### D31 – A tile's background can be switched off
 Source: User 2026-12-16 ("wir brauchen eine option um den hintergrudn abzuschalten vom widget. zum beispiel möchte ich dass wochenasicht keinen rahmen/hintergrund hat und sich der ui anschmiegt, dann setze ich es in den einstellungen"); Session decision 2026-12-16, not yet confirmed by the user (every tile offers it; the label "Hintergrund", on by default; stored per tile with the layout, also for a tile lying on a stack; outline and frame stay in edit mode; "Zurücksetzen" switches every background on; content size and place do not change, replaced 2026-12-16, see below); Proposal 2026-12-16, user may object (the switch acts at once and the sheet stays open; a tile with nothing to show follows the switch in edit mode); the build (the food list has no background of its own, so it offers no switch).
 Background = the tile's card colour and its border.
-Given: edit mode, "Wochenzielbalance" selected, mode "Anzeigen", with a run.
+Given: edit mode, "Wochenbudget" selected, mode "Nur anzeigen", with a run.
 When: I tap "Einstellungen".
 Then: its sheet (D27) holds a switch "Hintergrund", switched on.
 When: I switch "Hintergrund" off.
@@ -2317,15 +2319,15 @@ The same holds for every tile with the switch: with the background off, its cont
 And: after "Fertig" and after a restart of the app the week tile is still without background.
 | Tile                               | "Hintergrund" in its settings | Default |
 | ---------------------------------- | ----------------------------- | ------- |
-| Wochenzielbalance                  | yes                           | on      |
+| Wochenbudget                  | yes                           | on      |
 | Schritte                           | yes                           | on      |
 | Gewicht, Kalorien, Nährwerte, …    | yes                           | on      |
 | Tagesbudget                        | yes; the gold card keeps its gold without background | on |
 | Essensliste                        | no (in "Liste" it has no background; in "Balken" its card always shows, M53) | –       |
 Every tile keeps its own switch; in a layout saved before this feature every tile has its background.
-Stacks: given a stack "Schritte" + "Wochenzielbalance", "Wochenzielbalance" in front and selected.
+Stacks: given a stack "Schritte" + "Wochenbudget", "Wochenbudget" in front and selected.
 When: I switch its "Hintergrund" off.
-Then: only "Wochenzielbalance" is without background; when I swipe to "Schritte" it has its background; both stay so after "Fertig" and after a restart.
+Then: only "Wochenbudget" is without background; when I swipe to "Schritte" it has its background; both stay so after "Fertig" and after a restart.
 The switch stays per tile also inside a stack, although a stack of one tile with and one without background looks uneven. Source: Session decision 2026-12-16, not yet confirmed by the user (phone test 2026-12-16).
 Gold card: when "Tagesbudget" reaches its goal and turns into the gold card (holo gold budget card), it keeps its gold also with "Hintergrund" off; the switch takes away only the plain card colour and border. Source: Proposal 2026-12-16, orchestrator decision, user may object (D-Q5 closed).
 Edit mode: a tile without background still has the thin outline of D10, and when selected the frame, so I can find, tap and hold it. The outline never covers or cuts content (D34):
@@ -2348,7 +2350,7 @@ Changed 2026-12-17: the row "on" of the week tile's table said "with the card's 
 #### D36 – With background, the week tile has the budget card's side padding
 Source: User 2026-12-17, phone test ("die ränder der wochenbalance sind größer als die von tageswidget kann es sein? also das padding"; on build 1350a50c7 the week tile's strip started about 29 dp from its card's edge, the budget card's content about 20 dp); D31 (the side padding with background on).
 Changes D31 (row "on" of the week tile's table).
-Given: "Tagesbudget" and "Wochenzielbalance" both shown at full width, both with "Hintergrund" on, mode "Anzeigen" with a run.
+Given: "Tagesbudget" and "Wochenbudget" both shown at full width, both with "Hintergrund" on, mode "Nur anzeigen" with a run.
 Then: the gap between the card's left edge and the first day field of the week strip is the same as the gap between the budget card's left edge and its content; the same holds on the right side.
 And: so the contents of both cards line up, left and right, one under the other.
 | Week tile                                             | Its side padding on screen          |
@@ -4766,7 +4768,7 @@ The calendar that opens from the date at the top of the diary. Sources:
 
 Example used below, unless a criterion names another one: today is Monday,
 14 December 2026. The goal of 2.000 kcal counts since Friday, 27 November,
-so the sections start on 27 November, 4 and 11 December. Mode "Anzeigen"
+so the sections start on 27 November, 4 and 11 December. Mode "Nur anzeigen"
 (no carryover).
 
 ### KA1 – "Im Ziel" is the gold card: one limit for both
@@ -4783,10 +4785,10 @@ wears the gold foil: eaten within 5 % of the card's budget, over or under.
 | 2.000                  | 2.101 | not gold          |
 And: the budget is the card's, with the carryover. Goal 2.200, the section
 starts on Monday, Monday to Wednesday brought a plus, so Thursday's budget
-is 2.300 in mode "Mit Übertrag" and 2.200 in "Anzeigen"; I ate 2.310 on
-Thursday, and it is Friday. Then Thursday is gold in "Mit Übertrag" and in
-"Anzeigen" (2.310 is exactly 5 % over 2.200); with 2.350 eaten it is gold
-only in "Mit Übertrag".
+is 2.300 in mode "Ausgleichen" and 2.200 in "Nur anzeigen"; I ate 2.310 on
+Thursday, and it is Friday. Then Thursday is gold in "Ausgleichen" and in
+"Nur anzeigen" (2.310 is exactly 5 % over 2.200); with 2.350 eaten it is gold
+only in "Ausgleichen".
 And: a training day counts against its own higher goal.
 And: a plan of a past day that was never eaten does not count, as on the card.
 
@@ -4902,3 +4904,11 @@ Given: a phone 360 wide and text at 200 %, in light and in dark mode.
 Then: nothing is cut off; what does not fit in height scrolls.
 And: the day numbers in the grid grow only to 115 %, because a day is one
 seventh of the width; number and sign do not touch.
+
+## Verständliche Wörter (#1021, 2026-12-30)
+
+### K156 – A planned cooked meal is marked „Vorgekocht“
+Source: board 2, variant A, user 2026-12-30 ("2a", #1021); English: proposal 2026-12-30, user may object.
+Given: a plan of a portion of a cooked meal, and a plan of a bread.
+Then: the cooked meal carries the tag „Vorgekocht“ in the plan colour, the bread carries none.
+Must not: „Meal Prep“, German or English. English: "Pre-cooked".

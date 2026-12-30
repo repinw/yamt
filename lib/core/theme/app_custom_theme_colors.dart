@@ -19,7 +19,7 @@ const _trackFade = 0.4;
 /// How much of the accent or signal tints a container on the card.
 const _containerTint = 0.22;
 
-/// The theme colors of the design "Individuell". Colors the user does not
+/// The theme colors of the design "Eigenes". Colors the user does not
 /// pick are steps between the picked ones.
 extension AppCustomThemeColors on AppCustomColors {
   /// The food label colors: the picked ones over the Graphit colors of

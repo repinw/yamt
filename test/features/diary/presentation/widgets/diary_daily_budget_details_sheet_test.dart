@@ -204,7 +204,7 @@ void main() {
       expect(find.text('Base daily goal (without activity)'), findsNothing);
       expect(find.text('Expected activity'), findsNothing);
       expect(find.text('Extra activity / workouts'), findsNothing);
-      expect(find.text('Carryover from previous days'), findsOneWidget);
+      expect(find.text('Evened out from previous days'), findsOneWidget);
       expect(find.text('+150 kcal'), findsOneWidget);
       expect(find.text('Effective daily goal'), findsOneWidget);
       expect(find.text('2,350 kcal'), findsOneWidget);
@@ -214,7 +214,7 @@ void main() {
       expect(find.text('1,700 kcal'), findsOneWidget);
 
       // Carryover origin section
-      expect(find.text('Carryover origin'), findsOneWidget);
+      expect(find.text('How it evens out'), findsOneWidget);
       expect(find.text('Total previous-day balance'), findsOneWidget);
       expect(find.text('+300 kcal'), findsOneWidget);
       expect(
@@ -266,7 +266,7 @@ void main() {
       expect(
         find.text(
           'This is the first day of your active run. '
-          'There is no carryover yet.',
+          'There is nothing to even out yet.',
         ),
         findsOneWidget,
       );
@@ -313,7 +313,7 @@ void main() {
         find.byKey(DiaryBalanceCardKeys.dailyBudgetDetailsSheet),
         findsOneWidget,
       );
-      expect(find.text('Übertrag aus den Vortagen'), findsNothing);
+      expect(find.text('Ausgleich aus den Vortagen'), findsNothing);
 
       Navigator.of(
         tester.element(
@@ -330,7 +330,7 @@ void main() {
       await tester.tap(find.text('Open Sheet'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Übertrag aus den Vortagen'), findsOneWidget);
+      expect(find.text('Ausgleich aus den Vortagen'), findsOneWidget);
     });
 
     testWidgets(
@@ -367,7 +367,7 @@ void main() {
         expect(find.text('-150 kcal'), findsOneWidget);
         expect(find.text('Base daily goal'), findsOneWidget);
         expect(find.text('2,403 kcal'), findsOneWidget);
-        expect(find.text('Carryover from previous days'), findsOneWidget);
+        expect(find.text('Evened out from previous days'), findsOneWidget);
         expect(find.text('-126 kcal'), findsOneWidget);
         expect(find.text('Effective daily goal'), findsOneWidget);
         expect(find.text('2,277 kcal'), findsOneWidget);

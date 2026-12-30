@@ -82,11 +82,11 @@ void main() {
       final rows = {
         WeekBalanceMode.off: ('Aus', 'Jeder Tag steht für sich.'),
         WeekBalanceMode.show: (
-          'Anzeigen',
+          'Nur anzeigen',
           'Zeigt die Woche. Dein Tagesbudget bleibt gleich.',
         ),
         WeekBalanceMode.carryover: (
-          'Mit Übertrag',
+          'Ausgleichen',
           'Gleicht die Woche aus, höchstens 350 kcal pro Tag.',
         ),
       };
@@ -167,7 +167,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.text('Wochenzielbalance konnte nicht geändert werden.'),
+        find.text('Wochenbudget konnte nicht geändert werden.'),
         findsOneWidget,
       );
       expect(_selected(), WeekBalanceMode.show);
@@ -260,7 +260,7 @@ void main() {
 void _expectCarryoverWithoutLine() {
   final carryover = _option(WeekBalanceMode.carryover);
   expect(
-    find.descendant(of: carryover, matching: find.text('Mit Übertrag')),
+    find.descendant(of: carryover, matching: find.text('Ausgleichen')),
     findsOneWidget,
   );
   expect(

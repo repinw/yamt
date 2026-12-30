@@ -246,7 +246,7 @@ abstract final class AppSizes {
   /// Height of a gradient track of the color picker.
   static const double colorPickerTrack = 28;
 
-  /// Diameter of the wheel in the color panel of the design "Individuell",
+  /// Diameter of the wheel in the color panel of the design "Eigenes",
   /// small enough to leave the preview in view.
   static const double customColorWheel = 168;
 
@@ -256,7 +256,7 @@ abstract final class AppSizes {
   /// Width of the white ring around that marker.
   static const double colorWheelMarkerRing = 3;
 
-  /// Diameter of a swatch in the color strip of the design "Individuell".
+  /// Diameter of a swatch in the color strip of the design "Eigenes".
   static const double customColorSwatch = 36;
 
   /// Width of one swatch with its name in that strip.

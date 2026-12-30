@@ -51,9 +51,9 @@ const _rows = <_Row>[
 ];
 
 /// The run up to the row's day, which is Wednesday (index 2); today is
-/// Thursday. In "Mit Übertrag", Wednesday's budget comes from Monday and
+/// Thursday. In "Ausgleichen", Wednesday's budget comes from Monday and
 /// Tuesday: 2.200 · 1.900 gives +60 (2.260), 2.200 · 6.750 gives −350
-/// (1.850). In "Anzeigen", Monday and Tuesday eat the goal.
+/// (1.850). In "Nur anzeigen", Monday and Tuesday eat the goal.
 DiaryAcceptanceHarness _harnessOf(_Row row) {
   final tuesday = switch (row.budget) {
     '2.260' => 1900.0,

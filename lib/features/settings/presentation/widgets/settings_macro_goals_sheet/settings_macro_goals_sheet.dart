@@ -151,7 +151,7 @@ class _SettingsMacroGoalsSheetState
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            l10n.settingsMacroGoalsSheetTitle,
+            l10n.settingsMacroGoalsTitle,
             style: Theme.of(context).textTheme.titleLarge,
           ),
           const SizedBox(height: AppSpacing.xxs),

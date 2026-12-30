@@ -2262,12 +2262,12 @@
   "caloriesRetryAction": "Retry",
   "caloriesAuthRequired": "Please sign in to manage calories.",
   "caloriesTodayAction": "Today",
-  "caloriesShiftGoalStartAction": "Move goal start",
+  "caloriesShiftGoalStartAction": "Goal counts from",
   "caloriesCalculatorAction": "Recalculate goal",
   "caloriesGoalSaveFailed": "Could not save calorie goal.",
-  "caloriesGoalStartDialogTitle": "Move goal start",
+  "caloriesGoalStartDialogTitle": "Goal counts from",
   "caloriesGoalStartDateLabel": "Date",
-  "caloriesGoalStartSaveFailed": "Could not update goal start.",
+  "caloriesGoalStartSaveFailed": "Could not change the date.",
   "caloriesCalculatorSheetTitle": "Calorie calculator",
   "settingsGoalCalculatorSubtitle": "From a few details about you",
   "caloriesCalculatorStepProgress": "Step {current} of {total}",
@@ -2845,7 +2845,7 @@
     "description": "Button of the sheet that asks how much was taken: logs the planned row in the diary."
   },
   "diaryPlanShortTag": "Not in stock",
-  "diaryPlanMealPrepTag": "Meal Prep",
+  "diaryPlanMealPrepTag": "Pre-cooked",
   "diaryDashboardDone": "Done",
   "diaryDashboardTileKcal": "Calories",
   "diaryDashboardKcalModeNumber": "Number",
@@ -3489,13 +3489,13 @@
   "diaryBudgetDetailsTrainingDayAdjustmentLabel": "Training day adjustment",
   "diaryBudgetDetailsRestDayAdjustmentLabel": "Normal day adjustment",
   "diaryBudgetDetailsBaseGoalLabel": "Base daily goal",
-  "diaryBudgetDetailsCarryoverLabel": "Carryover from previous days",
+  "diaryBudgetDetailsCarryoverLabel": "Evened out from previous days",
   "diaryBudgetDetailsEffectiveGoalLabel": "Effective daily goal",
   "diaryBudgetDetailsEatenLabel": "Food eaten so far",
   "diaryBudgetDetailsPlannedLabel": "Open plans",
   "diaryBudgetDetailsLeftLabel": "Left",
-  "diaryBudgetDetailsCarryoverSectionTitle": "Carryover origin",
-  "diaryBudgetDetailsCarryoverExplanation": "Carryover is the balance of completed days spread across the remaining days in this 7-day run.",
+  "diaryBudgetDetailsCarryoverSectionTitle": "How it evens out",
+  "diaryBudgetDetailsCarryoverExplanation": "This is the balance of completed days spread across the remaining days in this 7-day run.",
   "diaryBudgetDetailsDaySavedLabel": "saved",
   "diaryBudgetDetailsDayOverLabel": "over",
   "diaryBudgetDetailsDayExactLabel": "on target",
@@ -3527,13 +3527,12 @@
     }
   },
   "diaryBudgetDetailsSafetyCapActive": "Safety limit active: Daily reduction was capped to prevent extreme restriction.",
-  "diaryBudgetDetailsNoPreviousDays": "This is the first day of your active run. There is no carryover yet.",
+  "diaryBudgetDetailsNoPreviousDays": "This is the first day of your active run. There is nothing to even out yet.",
   "diaryWeightTitle": "Weight",
   "diaryWeightMissingPrompt": "Log your weight for better calculation.",
   "diaryWeightTrackNowAction": "Track now",
   "diaryWeightAddAction": "Log weight",
   "diaryOkAction": "OK",
-  "diaryStepsLoadFailed": "Steps could not be loaded",
   "caloriesCombinedFoodCount": "{count, plural, =1{1 food} other{{count} foods}}",
   "@caloriesCombinedFoodCount": {
     "placeholders": {
@@ -3624,11 +3623,10 @@
   "settingsHealthGoalsSectionTitle": "Health and goals",
   "settingsMacroGoalsTitle": "Macro Goals",
   "settingsMacroGoalsSubtitle": "Fat, carbs and protein",
-  "settingsMacroGoalsSheetTitle": "Macro Distribution",
   "settingsMacroGoalsSportActiveLabel": "Sport & workouts active",
   "settingsMacroGoalsSportActiveSubtitle": "Adjusts recommendations for training",
-  "settingsMacroGoalsProteinLabel": "Protein multiplier",
-  "settingsMacroGoalsFatLabel": "Fat multiplier",
+  "settingsMacroGoalsProteinLabel": "Protein per kg of body weight",
+  "settingsMacroGoalsFatLabel": "Fat per kg of body weight",
   "settingsMacroGoalsCarbsAutoLabel": "Carbohydrates fill the remaining calories, up to {percent}%",
   "@settingsMacroGoalsCarbsAutoLabel": {
     "placeholders": {
@@ -3669,7 +3667,7 @@
   "@settingsMacroGoalsSaved": {
     "description": "Confirmation shown after the macro distribution in the macro goals sheet was saved."
   },
-  "settingsMacroGoalsSaveError": "Could not save macro distribution.",
+  "settingsMacroGoalsSaveError": "Could not save macro goals.",
   "@settingsMacroGoalsSaveError": {
     "description": "Error shown when saving the macro distribution in the macro goals sheet fails."
   },
@@ -4049,8 +4047,8 @@
   "@settingsSourcesTablesLicense": {
     "description": "Second line of the licence row for the three food tables on the Sources page: the full licence name. Shown in full, never shortened."
   },
-  "settingsHomeWidgetVerboseModeTitle": "Detailed home screen widget",
-  "settingsHomeWidgetVerboseModeSubtitle": "Show meals and macros, not just kcal left",
+  "settingsHomeWidgetVerboseModeTitle": "More on the home screen",
+  "settingsHomeWidgetVerboseModeSubtitle": "Show meals and macros too",
   "settingsPlanShortageReminderTitle": "Remind me of missing ingredients",
   "settingsPlanShortageReminderSubtitle": "The day before, when planned food lacks something",
   "settingsPlanShortageReminderBlocked": "Notifications are off. Tap to allow them.",
@@ -5003,7 +5001,7 @@
     }
   },
   "profileTrainingRunSum": "Run total",
-  "profileTrainingNote": "Counts for this run only, like a day type in the diary. The run total stays. With the carryover turned on, the carryover passes on to the days left how far past days ran over or under.",
+  "profileTrainingNote": "Counts for this run only, like a day type in the diary. The run total stays. With evening out turned on, we spread over the days left how far past days ran over or under.",
   "profileTrainingPauseDay": "Pause day",
   "profileTrainingOtherRestDays": "{count, plural, =1{Other normal day} other{{count} other normal days}}",
   "@profileTrainingOtherRestDays": {
@@ -6420,8 +6418,8 @@
     }
   },
   "diaryBudgetBufferRow": "Buffer adjustment",
-  "diaryBudgetCarryoverRow": "Carryover from the week",
-  "weekBalanceTitle": "Weekly goal balance",
+  "diaryBudgetCarryoverRow": "Evened out over the week",
+  "weekBalanceTitle": "Weekly budget",
   "@weekBalanceTitle": {
     "description": "Heading of the week balance menu and the settings tile."
   },
@@ -6433,7 +6431,7 @@
   "@weekBalanceOffHint": {
     "description": "Line under the Off option."
   },
-  "weekBalanceShow": "Show",
+  "weekBalanceShow": "Show only",
   "@weekBalanceShow": {
     "description": "Mode option: show the week card."
   },
@@ -6441,11 +6439,11 @@
   "@weekBalanceShowHint": {
     "description": "Line under the Show option."
   },
-  "weekBalanceCarryover": "With carryover",
+  "weekBalanceCarryover": "Even out",
   "@weekBalanceCarryover": {
-    "description": "Mode option: week card with carryover."
+    "description": "Mode option: the week evens out; the budget of the days left moves."
   },
-  "weekBalanceCarryoverHint": "Balances the week, at most {kcal} kcal per day.",
+  "weekBalanceCarryoverHint": "Evens out the week, at most {kcal} kcal per day.",
   "@weekBalanceCarryoverHint": {
     "description": "Line under the carryover option; kcal is the daily limit (20 % of the goal, at most 350).",
     "placeholders": {
@@ -6458,11 +6456,11 @@
   "@weekBalanceChangeLater": {
     "description": "Hint below the mode options in the week card menu."
   },
-  "weekBalanceSaveFailed": "Could not change the weekly goal balance.",
+  "weekBalanceSaveFailed": "Could not change the weekly budget.",
   "@weekBalanceSaveFailed": {
-    "description": "Error snack bar when saving the week balance mode (Off, Show, With carryover) fails."
+    "description": "Error snack bar when saving the week balance mode (Off, Show only, Even out) fails."
   },
-  "diaryWeekCardMenuOpen": "Open weekly goal balance",
+  "diaryWeekCardMenuOpen": "Open weekly budget",
   "@diaryWeekCardMenuOpen": {
     "description": "Semantics label of the week card: opens the mode menu."
   },
@@ -9832,7 +9830,7 @@
   "@inventoryRestToStockDontAskAgainAllFoods": {
     "description": "Subtitle under the switch inventoryRestToStockDontAskAgain (\"Don't ask again\") in the question 'Put the rest into stock?'; says the switch applies to all foods, not only this one."
   },
-  "settingsRestToStockQuestionTitle": "Ask about the rest after eating",
+  "settingsRestToStockQuestionTitle": "Ask about leftovers",
   "@settingsRestToStockQuestionTitle": {
     "description": "Settings switch row in section Questions and reminders (settingsQuestionsRemindersSection); on means the app asks whether the rest of a package goes into stock after eating less than the package."
   },
@@ -9860,7 +9858,7 @@
   "@settingsQuestionsRemindersSection": {
     "description": "Section header in the settings above the question about the rest after eating and the reminder for missing ingredients."
   },
-  "settingsRestToStockQuestionSubtitle": "Ask after eating whether the rest of a package goes into stock",
+  "settingsRestToStockQuestionSubtitle": "Whether the rest of a package goes into stock",
   "@settingsRestToStockQuestionSubtitle": {
     "description": "Subtitle of the settings switch row about the rest question; explains that the app asks after eating whether the rest of a package goes into stock."
   },

@@ -13,7 +13,7 @@ final DateTime _thursday = runDay(3);
 /// The setup of K48's training example: the old goal from Monday averages
 /// 2.200 with 350 kcal per session and trains on Monday and Wednesday; on
 /// Thursday a new goal from Thursday with the same average and session
-/// trains on Thursday, Friday and Saturday. Mode "Anzeigen".
+/// trains on Thursday, Friday and Saturday. Mode "Nur anzeigen".
 DiaryAcceptanceHarness _account({bool withNewGoal = true}) =>
     DiaryAcceptanceHarness(
       now: morningOf(_thursday),

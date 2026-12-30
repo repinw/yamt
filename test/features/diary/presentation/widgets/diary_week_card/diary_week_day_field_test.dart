@@ -136,17 +136,17 @@ void main() {
       ('pause day', _dayOn(0, eaten: 3000, isPauseDay: true), 'Pause'),
       ('no entries', _dayOn(0, hasEntries: false), 'leer'),
       (
-        'Mit Übertrag 2.260 / 3.000',
+        'Ausgleichen 2.260 / 3.000',
         _dayOn(0, eaten: 3000, carryover: 60),
         '+740',
       ),
       (
-        'Mit Übertrag 1.850 / 1.850',
+        'Ausgleichen 1.850 / 1.850',
         _dayOn(0, eaten: 1850, carryover: -350),
         null,
       ),
       (
-        'Mit Übertrag 1.850 / 2.200',
+        'Ausgleichen 1.850 / 2.200',
         _dayOn(0, eaten: 2200, carryover: -350),
         '+350',
       ),

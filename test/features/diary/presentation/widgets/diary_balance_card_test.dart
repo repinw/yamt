@@ -287,7 +287,7 @@ void main() {
     expect(_textOf(tester, DiaryBudgetCardKeys.kcalValue), '1,500');
   });
 
-  testWidgets('K38/K41: in "Mit Übertrag" tomorrow offers to close today, '
+  testWidgets('K38/K41: in "Ausgleichen" tomorrow offers to close today, '
       'and names it closed once it is', (tester) async {
     await _pumpTomorrow(tester, isPreviousDayClosed: false);
 
@@ -305,17 +305,24 @@ void main() {
     expect(find.text('Sunday closed'), findsOneWidget);
   });
 
-  testWidgets('K9: in "Aus" and "Anzeigen" tomorrow shows no button to close '
-      'or reopen the day before', (tester) async {
-    // Only the mode that carries over gives tomorrow a carryover of the
-    // closed day (calorie_week_overview_builder_test).
-    await _pumpTomorrow(tester, isPreviousDayClosed: false, carriesOver: false);
+  testWidgets(
+    'K9: in "Aus" and "Nur anzeigen" tomorrow shows no button to close '
+    'or reopen the day before',
+    (tester) async {
+      // Only the mode that carries over gives tomorrow a carryover of the
+      // closed day (calorie_week_overview_builder_test).
+      await _pumpTomorrow(
+        tester,
+        isPreviousDayClosed: false,
+        carriesOver: false,
+      );
 
-    expect(find.byKey(DiaryBudgetCardKeys.closePreviousDay), findsNothing);
-    expect(find.byKey(DiaryBudgetCardKeys.reopenPreviousDay), findsNothing);
-    expect(find.text('Close Sunday'), findsNothing);
-    expect(find.text('Sunday closed'), findsNothing);
-  });
+      expect(find.byKey(DiaryBudgetCardKeys.closePreviousDay), findsNothing);
+      expect(find.byKey(DiaryBudgetCardKeys.reopenPreviousDay), findsNothing);
+      expect(find.text('Close Sunday'), findsNothing);
+      expect(find.text('Sunday closed'), findsNothing);
+    },
+  );
 
   testWidgets('a closed tomorrow counts its plans until the chip is off', (
     tester,

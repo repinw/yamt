@@ -1351,7 +1351,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('in "Mit Übertrag" tomorrow plans with the carryover once the '
+  testWidgets('in "Ausgleichen" tomorrow plans with the carryover once the '
       'day before is closed', (tester) async {
     final harness = _buildHarness(
       today: _selectedDay.subtract(const Duration(days: 1)),
