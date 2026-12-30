@@ -55,6 +55,7 @@ import '../../test/helpers/fake_prepared_meal_repository.dart';
 import '../../test/helpers/fake_prepared_meal_template_repository.dart';
 import '../../test/helpers/fake_recipe_assignment_client.dart';
 import '../../test/helpers/fake_recipe_estimate_client.dart';
+import '../../test/helpers/snack_bar_steps.dart';
 
 /// The menu "⋯" in the head of the recipe page (R8) and its entries: the
 /// keys of "Bearbeiten" and "Entfernen" are the ones the page has always had.
@@ -281,9 +282,9 @@ void main() {
     await _addLine(tester, RecipeEditorSection.ingredients, 'Salz');
 
     await tester.tap(find.byKey(RecipeEditorActions.scanKey));
+    await pumpUntilShown(tester, find.byIcon(Icons.priority_high_rounded));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.priority_high_rounded), findsOneWidget);
     expect(_ingredientLine(0), findsOneWidget);
     expect(_ingredientLine(1), findsNothing);
   });
@@ -309,9 +310,9 @@ void main() {
     await tester.enterText(find.byKey(RecipeEditorHeader.nameKey), 'Brot');
 
     await tester.tap(find.byKey(RecipeEditorActions.scanKey));
+    await pumpUntilShown(tester, find.byIcon(Icons.priority_high_rounded));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.priority_high_rounded), findsOneWidget);
     expect(_text(tester, RecipeEditorHeader.nameKey), 'Brot');
     expect(
       tester.widget<Text>(find.byKey(RecipeEditorHeader.portionsKey)).data,
@@ -328,9 +329,9 @@ void main() {
     await _addLine(tester, RecipeEditorSection.ingredients, 'Salz');
 
     await tester.tap(find.byKey(RecipeEditorActions.saveKey));
+    await pumpUntilShown(tester, find.byIcon(Icons.priority_high_rounded));
     await tester.pumpAndSettle();
 
-    expect(find.byIcon(Icons.priority_high_rounded), findsOneWidget);
     expect(find.byType(RecipeEditorPage), findsOneWidget);
     expect(find.byType(RecipePage), findsNothing);
     expect(templates.templates, isEmpty);

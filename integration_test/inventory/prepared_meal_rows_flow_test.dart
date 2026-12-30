@@ -9,8 +9,6 @@ import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
 import 'package:yamt/core/provider/firebase_firestore_provider.dart';
 import 'package:yamt/core/widgets/app_confirm_dialog.dart';
-import 'package:yamt/core/widgets/app_snack_bar_card.dart';
-import 'package:yamt/core/widgets/app_snack_bar_view.dart';
 import 'package:yamt/core/widgets/ingredients/app_ingredient_row.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
@@ -41,6 +39,7 @@ import 'package:yamt/l10n/app_localizations.dart';
 import '../../test/features/inventory/acceptance/eat_dock_handles.dart';
 import '../../test/helpers/fake_meal_stock_repository.dart';
 import '../../test/helpers/inventory_item_whole_list_writes.dart';
+import '../../test/helpers/snack_bar_steps.dart';
 import '../../test/helpers/soft_keyboard_test_utils.dart';
 
 const _openKey = Key('open_meal_detail');
@@ -146,14 +145,7 @@ void main() {
       expect(world.meal.pendingRecipeIngredients, [_chickenRow, _riceRow]);
       expect(world.stock('rice'), 1000);
 
-      final undo = find.descendant(
-        of: find.byType(AppSnackBarView),
-        matching: find.byKey(AppSnackBarCard.actionKey),
-      );
-      await _pumpUntilFound(tester, undo);
-      // Let the snack bar finish sliding in, so the tap lands on the button.
-      await tester.pump(const Duration(milliseconds: 500));
-      await tester.tap(undo);
+      await tapSnackBarAction(tester);
 
       await _pumpUntil(tester, () => world.meal.components.isNotEmpty);
       expect(world.meal, _cookedMeal().copyWith(updatedAt: _now));
