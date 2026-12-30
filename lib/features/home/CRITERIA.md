@@ -96,6 +96,7 @@ Open means not ticked off.
 | 99                             | 99               |
 | 100                            | 99+              |
 | 250                            | 99+              |
+Changed 2026-12-30 (source: board 3, variant A, user 2026-12-30 "3a", #1021): the number stands beside the cart, no longer on it. The cart and the number are both seen whole, also at "99+" and at text size 2.0, and the words of all tools stay on one line. The screen reader reads "Einkauf" and the number as before.
 
 ### K12 – The count adds up both lists
 Source: issue #1002; user decision 2026-11-19 (household plus private); user decision 2026-11-20 (ticked items not counted, "99+").
@@ -184,6 +185,20 @@ Source: user request 2026-12-16 ("app-weit"); proposal 2026-12-16, user may obje
 Given: the phone shows the gesture bar, or the three-button bar, or no system navigation at the bottom.
 When: I scroll to the very end in any of the four tabs.
 Then: K16 holds in all three cases: the bar does not sit on the system navigation, and the last element stays above the bar.
+
+### K25 (Look) – Little space below the bar
+Source: user 2026-12-30 („Ist unter dem Menü extra so viel Platz? Ich glaube das ist uu viel“); the numbers and the iPhone row: proposal 2026-12-30, user may object. Before, the bar kept 20 in every case.
+Given: any of the four tabs.
+| Bottom of the phone            | System navigation | Space between it and the bar | Bar above the screen edge |
+| ------------------------------ | ----------------- | ---------------------------- | ------------------------- |
+| gesture bar, Android           | 24                | 4                            | 28                        |
+| gesture bar, iPhone            | 34                | 4                            | 38                        |
+| three buttons                  | 48                | 12                           | 60                        |
+| no system navigation           | 0                 | 12                           | 12                        |
+Then: the bar stands that high; 12 is also the space above the bar inside its frame. The snack bar still grows out of the bar without a gap, and the edit bar of the diary tiles stands where the bar stands.
+When: the keyboard comes up over a tab (proposal 2026-12-30, user may object).
+Then: the bar keeps its space of 4 or 12, now to the keyboard; it does not jump.
+Must not: the bar on the system navigation (K18).
 
 ### K19 – Banners, hints and errors at a page's end stand above the bar
 Source: phone test finding 2026-12-14 (banner „Offene Pläne vom …" half behind the bar); phone test findings (error message half behind the bar); proposal 2026-12-16, user may object (these count as content).

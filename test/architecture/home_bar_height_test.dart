@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 /// The only files that may name the measures of the home bottom bar.
 const _allowedFiles = <String>{
   'lib/core/constants/app_graphit_constants.dart',
+  'lib/core/widgets/home_bar_bottom_margin.dart',
   'lib/core/widgets/home_bottom_nav_bar.dart',
   'lib/features/home/home_page.dart',
 };
@@ -12,6 +13,7 @@ const _allowedFiles = <String>{
 const _barMeasures = <String>[
   'navBarHeight',
   'navBarBottomMargin',
+  'navBarGestureMargin',
   'navBarFade',
 ];
 

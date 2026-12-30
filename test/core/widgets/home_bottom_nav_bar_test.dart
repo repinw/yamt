@@ -21,6 +21,7 @@ HomeBottomNavBar _bar([
   String actionLabel = 'Hinzufügen',
   VoidCallback? onAction,
 ]) => HomeBottomNavBar(
+  bottomMargin: 12,
   entries: [
     for (final (index, label) in _tabs.indexed)
       HomeNavEntry(
