@@ -101,7 +101,7 @@ abstract final class AppTheme {
     return _theme(colorScheme, labelColors);
   }
 
-  /// Builds the design "Individuell" from the user's [colors].
+  /// Builds the design "Eigenes" from the user's [colors].
   static ThemeData custom(AppCustomColors colors) {
     final labelColors = colors.labelColors;
     final colorScheme = colors.colorSchemeWith(labelColors);
@@ -244,6 +244,12 @@ ThemeData _theme(
         ),
       ),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+      // The check says "on" without a second switch to compare with.
+      thumbIcon: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? Icon(Icons.check_rounded, color: colorScheme.onSurface)
+            : null,
+      ),
     ),
     // Sheets and dialogs sit on the card color, one step below the tonal
     // button surface.

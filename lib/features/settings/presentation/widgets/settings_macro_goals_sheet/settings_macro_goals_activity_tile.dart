@@ -27,7 +27,7 @@ class SettingsMacroGoalsActivityTile extends StatelessWidget {
         color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadius.md),
       ),
-      child: AppSwitchListTile.adaptive(
+      child: AppSwitchListTile(
         key: SettingsMacroGoalsSheetKeys.sportActiveSwitch,
         value: isSportActive,
         onChanged: onChanged,
