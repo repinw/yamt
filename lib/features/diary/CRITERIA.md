@@ -5166,3 +5166,10 @@ Source: phone test 2026-12-31 (the calorie field had the green frame of a missin
 Given: "Essen", then "Schnell".
 Then: the keyboard is open and the cursor stands in "Kalorien"; the name stays empty and optional.
 And: "Ins Tagebuch" or "Einplanen" and the field stay in view above the keyboard (inventory K44).
+
+### GP20 – The review hint ends with one full stop
+Source: phone test 2026-12-31 ("24. Dez. - 30. Dez..").
+| Last day of the week | German            | English            |
+| -------------------- | ----------------- | ------------------ |
+| 30 December          | "… - 30. Dez."    | "… - Dec 30."      |
+| 7 May                | "… - 7. Mai."     | "… - May 7."       |
