@@ -10,9 +10,6 @@ import 'package:yamt/features/onboarding/presentation/widgets/intro/fields/'
     'intro_page_content.dart';
 import 'package:yamt/l10n/app_localizations.dart';
 
-/// Any Monday, used to render localized weekday names.
-final _referenceMonday = DateTime(2024);
-
 /// The first two letters of a weekday name, like the chips always showed.
 String _shortLabel(String weekday) {
   return weekday.length <= 2 ? weekday : weekday.substring(0, 2);
@@ -42,9 +39,8 @@ class IntroSportPage extends StatelessWidget {
       for (var weekday = 1; weekday <= DateTime.daysPerWeek; weekday++)
         (
           weekday: weekday,
-          name: weekdayFormat.format(
-            _referenceMonday.add(Duration(days: weekday - 1)),
-          ),
+          // January 2024 starts on a Monday.
+          name: weekdayFormat.format(DateTime(2024, 1, weekday)),
           isTraining: state.trainingWeekdays.contains(weekday),
         ),
     ];
