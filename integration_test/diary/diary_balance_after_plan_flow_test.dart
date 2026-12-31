@@ -8,7 +8,6 @@ import 'package:yamt/core/domain/meal_type.dart';
 import 'package:yamt/core/l10n/app_localizations_delegates.dart';
 import 'package:yamt/core/preferences/app_preferences.dart';
 import 'package:yamt/core/provider/clock_provider.dart';
-import 'package:yamt/core/utils/no_break_space.dart';
 import 'package:yamt/features/auth/data/auth_service.dart';
 import 'package:yamt/features/auth/data/user_data_key_session.dart';
 import 'package:yamt/features/auth/domain/user_profile.dart';
@@ -39,6 +38,7 @@ import '../../test/features/calories/support/fake_calories_repositories.dart';
 import '../../test/features/calories/support/fake_planned_entry_repository.dart';
 import '../../test/helpers/auth_user_data_key_session.dart';
 import '../../test/helpers/diary_food_list_preferences.dart';
+import '../../test/helpers/look_text_checks.dart' show paragraphOf;
 
 // The goal starts today, so no earlier day of the run moves its target.
 final _today = DateTime(2026, 5, 13);
@@ -287,17 +287,14 @@ void main() {
       description: 'the after plan chip of today',
     );
     await tester.pumpAndSettle();
-    final lunchTotal = find.descendant(
-      of: find.byKey(DiaryMealsSectionKeys.mealGroup(MealType.lunch)),
-      matching: find.text(keepTogether('1.300 kcal')),
-    );
-    await tester.ensureVisible(
-      find.byKey(DiaryMealsSectionKeys.mealGroup(MealType.lunch)),
-    );
+    final lunch = find.byKey(DiaryMealsSectionKeys.mealGroup(MealType.lunch));
+    final lunchHeading = paragraphOf('1.000 +300 kcal', within: lunch);
+    await tester.ensureVisible(lunch);
     await tester.pumpAndSettle();
 
-    // "Nach Plan" is on by default: the plan counts in the lunch heading.
-    expect(lunchTotal, findsOneWidget);
+    // "Nach Plan" is on by default: the plan stands behind the eaten kcal
+    // in the lunch heading (R5).
+    expect(lunchHeading, findsOneWidget);
 
     await tester.ensureVisible(chip);
     await tester.pumpAndSettle();
@@ -305,7 +302,8 @@ void main() {
     await tester.pumpAndSettle();
 
     // Off, the eaten soup alone is the meal, and its row shows its kcal.
-    expect(lunchTotal, findsNothing);
+    expect(lunchHeading, findsNothing);
+    expect(paragraphOf('1.000 kcal', within: lunch), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
