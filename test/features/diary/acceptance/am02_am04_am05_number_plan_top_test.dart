@@ -249,7 +249,7 @@ void main() {
       expect(find.text('Portionen'), findsNothing);
       expect(find.byKey(EatMealPortionsRow.increaseKey), findsNothing);
       expect(find.byKey(EatMealPortionsRow.decreaseKey), findsNothing);
-      expect(find.byKey(eatDockBinKey), findsNothing);
+      expect(find.byKey(eatDockBinKey), findsOneWidget);
       expect(await listOf(tester), isNot(contains('Anders teilen')));
     });
 
@@ -330,27 +330,24 @@ void main() {
       expect(mainText(tester), contains('Plan speichern'));
     });
 
-    testWidgets('AM4: no bin in the dock of the plan page, no "Anders teilen" '
-        'in the list', (tester) async {
+    testWidgets('AM4: no "Anders teilen" in the list of a plan', (
+      tester,
+    ) async {
       await openPlan(tester, plannedHaferflocken());
       expectDock(tester);
-      expect(find.byKey(eatDockBinKey), findsNothing);
       expect(await listOf(tester), isNot(contains('Anders teilen')));
     });
 
-    testWidgets('AM4: "Auch planen für…" and "Aus Plan entfernen" stay under '
-        'the table, not in the dock', (tester) async {
+    testWidgets('AM4: "Auch planen für…" stays under the table, not in the '
+        'dock', (tester) async {
       await openPlan(tester, plannedHaferflocken());
       expectDock(tester);
-      final dock = find.byKey(eatDockKey);
-      for (final text in ['Auch planen für…', 'Aus Plan entfernen']) {
-        expect(find.text(text), findsOneWidget, reason: text);
-        expect(
-          find.descendant(of: dock, matching: find.text(text)),
-          findsNothing,
-          reason: '$text is above the dock',
-        );
-      }
+      final copy = find.text('Auch planen für…');
+      expect(copy, findsOneWidget);
+      expect(
+        find.descendant(of: find.byKey(eatDockKey), matching: copy),
+        findsNothing,
+      );
     });
 
     for (final (day, line) in [

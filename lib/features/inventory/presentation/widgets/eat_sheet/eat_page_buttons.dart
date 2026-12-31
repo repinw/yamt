@@ -40,6 +40,9 @@ class EatPageButtons extends StatelessWidget {
   /// Key of the delete button outside the dock.
   static const deleteKey = Key('eat_page_delete_button');
 
+  /// Key of the delete button in the dock.
+  static const dockDeleteKey = Key('eat_dock_bin');
+
   /// Calories on the main button.
   final double? kcal;
 
@@ -142,7 +145,7 @@ class EatPageButtons extends StatelessWidget {
     final icons = [
       if (onDelete case final delete?)
         IconButton.filledTonal(
-          key: isDocked ? const Key('eat_dock_bin') : deleteKey,
+          key: isDocked ? dockDeleteKey : deleteKey,
           tooltip: deleteTooltip ?? l10n.caloriesRemoveEntryAction,
           // The question takes the keyboard while it is open and gives it
           // back when cancelled (K144).

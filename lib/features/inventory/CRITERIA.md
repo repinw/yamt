@@ -2969,7 +2969,7 @@ exists today, a Vorrat item and a diary entry); boards F1, G3, G4; K70.
 | search: own pack with a rest (S55)              | no                                                 |
 | search while collecting, a food in the Vorrat (S12) | no                                             |
 | cooked meal from the Vorrat                     | no; "Wegwerfen" stays in the card "Mahlzeit" (K75) |
-| plan in the diary                               | no (diary AM4)                                     |
+| plan in the diary                               | yes, "Aus Plan entfernen" (diary GP21, User 2026-12-31; before: no) |
 
 Given: "Skyr Natur" opened ready, the keyboard open.
 Then: the bin stands left of "Ins Tagebuch" in the dock.
