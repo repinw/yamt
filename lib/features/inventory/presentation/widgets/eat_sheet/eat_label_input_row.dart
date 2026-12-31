@@ -24,6 +24,7 @@ class EatLabelInputRow extends StatelessWidget {
     this.accent,
     this.isPart = false,
     this.isRequired = false,
+    this.autofocus = false,
     super.key,
   });
 
@@ -59,6 +60,9 @@ class EatLabelInputRow extends StatelessWidget {
 
   /// Whether the value must be filled in.
   final bool isRequired;
+
+  /// Whether the input takes the focus, and so the keyboard, when it appears.
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -96,6 +100,7 @@ class EatLabelInputRow extends StatelessWidget {
         key: fieldKey,
         controller: controller,
         focusNode: focusNode,
+        autofocus: autofocus,
         style: valueStyle,
         keyboardType: const TextInputType.numberWithOptions(decimal: true),
         inputFormatters: [_decimalInputFormatter],

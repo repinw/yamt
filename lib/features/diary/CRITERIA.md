@@ -5160,3 +5160,9 @@ And: "Alle essen" ends at the right edge of the content (M59).
 And: when both do not fit in one row, as at text size 2.0, "Alle essen" stands below "Mahlzeit kopieren", at the same left edge (session decision 2026-12-30).
 Not: "Alle essen" beside the arrow.
 Unchanged: the meal page (M44, no arrow there) (user 2026-12-30: "Nein, so lassen").
+
+### GP19 – The quick entry opens ready to type the calories
+Source: phone test 2026-12-31 (the calorie field had the green frame of a missing value, but no keyboard was open); session decision 2026-12-31, user may object.
+Given: "Essen", then "Schnell".
+Then: the keyboard is open and the cursor stands in "Kalorien"; the name stays empty and optional.
+And: "Ins Tagebuch" or "Einplanen" and the field stay in view above the keyboard (inventory K44).

@@ -89,6 +89,8 @@ class DiaryQuickEntryLabel extends StatelessWidget {
                 DiaryQuickEntryValue.protein => macros.protein,
               },
               isRequired: value == DiaryQuickEntryValue.kcal,
+              // The only value the entry cannot do without.
+              autofocus: value == DiaryQuickEntryValue.kcal,
               controller: texts[value]!,
               focusNode: focusNodes[value]!,
               bottom: switch (index) {
