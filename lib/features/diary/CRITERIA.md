@@ -2747,7 +2747,7 @@ question of Decision A (2026-12-17), as an exception to RA1 and RA2. The message
 Given: "Haferflocken" is planned for tomorrow's Frühstück.
 | Way in                                                                                   |
 | ---------------------------------------------------------------------------------------- |
-| I open the plan's details and tap "Aus Plan entfernen"                                    |
+| I open the plan's details and tap the bin "Aus Plan entfernen" (GP21)                     |
 | eating the plan failed because its meal is gone, and I tap "Aus Plan entfernen" on that error snackbar |
 
 Then: no question comes. The plan is gone, the details page closes, and
@@ -4374,7 +4374,7 @@ Then: the keyboard closes and the question of D2 shows (the stock question
 with its X since 2026-12-24, D2).
 And: the same holds with the keyboard closed.
 
-#### AM4 – The plan page: number and portion list, no bin
+#### AM4 – The plan page: number and portion list
 Source: User 2026-12-23 (from the diary: keyboard closed); inventory K149
 (no −/+ row), K111; proposal 2026-12-23, user may object, for the meal row
 and the card.
@@ -4384,14 +4384,15 @@ gegessen"; after I type 80 it reads "Plan speichern", as today.
 Given: a plan of 2 portions "Chili sin Carne" (380 g each).
 Then: the dock shows "2" with "Portion (380 g)"; the row "Portionen − 2 +"
 is gone.
-And: the card "Plan" with "Auch planen für…" and "Aus Plan entfernen" stays
-under the table and may lie behind the keyboard.
+And: the card "Plan" with "Auch planen für…" stays under the table and may
+lie behind the keyboard.
+Changed 2026-12-31 (User, GP21): the dock has a bin, and "Aus Plan entfernen"
+no longer stands in the card. Before: "no bin".
 And: a plan of cooked-meal portions takes whole portions only, as today:
 with 1,5 typed the main button cannot be tapped; more than the meal has left
 shows the line of inventory K109, e.g. "Nur noch 3 Portionen da", and locks
 the main button (session decision 2026-12-24, user may object).
-Must not: a bin in the dock of the plan page; "Anders teilen" in the list
-of a planned meal.
+Must not: "Anders teilen" in the list of a planned meal.
 
 #### AM5 – The top of the diary pages follows the eat page
 Source: User 2026-12-23 ("Heute - snack wandert nach oben links neben x");
@@ -4991,7 +4992,7 @@ And: once the top of a page names a later day, it shows only the day, and its me
 And: changing the day, the amount or the portions of a plan keeps its meal, or keeps it without one (proposal 2026-12-29).
 And: "Rückgängig" after removing or eating a plan brings it back as it was, with or without its meal.
 Changes: inventory K35 (the plan's meal), K161 (no chips any more), cookbook_new P1 (the choice of the meal).
-And: the message after planning names the food and the day everywhere, as inventory K45 does: also after the quick entry and after "Planen" on an eaten entry, e.g. "Banane für morgen geplant" (phone test 2026-12-30, session decision). Still open: a Vorlage planned for one day in the Kochbuch says only "Für morgen geplant".
+And: the message after planning names the food and the day everywhere, as inventory K45 does: also after the quick entry and after "Planen" on an eaten entry, e.g. "Banane für morgen geplant" (phone test 2026-12-30, session decision). The same for a Vorlage planned for one day in the Kochbuch, e.g. "Frühstücks-Bowl für morgen geplant" (2026-12-31; before, it said only "Für morgen geplant").
 And: the values of a quick entry stand under "Geplant" instead of "Gegessen" on the page of its plan, and on the quick entry page once its top names a later day (phone test 2026-12-30, session decision).
 
 ### GP4 – Plans that already have a meal keep it
@@ -5160,3 +5161,32 @@ And: "Alle essen" ends at the right edge of the content (M59).
 And: when both do not fit in one row, as at text size 2.0, "Alle essen" stands below "Mahlzeit kopieren", at the same left edge (session decision 2026-12-30).
 Not: "Alle essen" beside the arrow.
 Unchanged: the meal page (M44, no arrow there) (user 2026-12-30: "Nein, so lassen").
+
+### GP19 – The quick entry opens ready to type the calories
+Source: phone test 2026-12-31 (the calorie field had the green frame of a missing value, but no keyboard was open); session decision 2026-12-31, user may object.
+Given: "Essen", then "Schnell".
+Then: the keyboard is open and the cursor stands in "Kalorien"; the name stays empty and optional.
+And: "Ins Tagebuch" or "Einplanen" and the field stay in view above the keyboard (inventory K44).
+
+### GP20 – The review hint ends with one full stop
+Source: phone test 2026-12-31 ("24. Dez. - 30. Dez..").
+| Last day of the week | German            | English            |
+| -------------------- | ----------------- | ------------------ |
+| 30 December          | "… - 30. Dez."    | "… - Dec 30."      |
+| 7 May                | "… - 7. Mai."     | "… - May 7."       |
+
+### GP21 – The bin on the plan page stands beside "Wie geplant gegessen"
+Source: User 2026-12-31 ("plan braucht mülleimer symbol neben "wie geplant essen"."), passed on by another session. The side and the look: as on an eaten entry (AM3), session decision 2026-12-31, user may object.
+Changes AM4 (no bin) and the row "plan in the diary" of inventory K113.
+Given: a plan of "Haferflocken", its page open.
+Then: the bin stands left of the main button, in its row; a screen reader calls it "Aus Plan entfernen".
+| The page                                             | The bin                |
+| ---------------------------------------------------- | ---------------------- |
+| plan for today, "Wie geplant gegessen"               | shows, can be tapped   |
+| plan for a later day, the main button locked         | shows, can be tapped   |
+| I typed another amount, "Plan speichern"             | shows, can be tapped   |
+| the keyboard is open                                 | shows above the keyboard |
+| text size 2.0                                        | shows in full, beside the main button |
+When: I tap it.
+Then: no question comes; the plan is gone, the page closes, and "Haferflocken aus dem Plan entfernt" shows with "Rückgängig" (D1).
+Not: "Aus Plan entfernen" a second time in the card "Plan"; it holds only "Auch planen für…" (session decision 2026-12-31, user may object).

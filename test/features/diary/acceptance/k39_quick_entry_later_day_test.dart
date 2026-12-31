@@ -74,37 +74,76 @@ void main() {
     expect(find.text('Gegessen'), findsNothing);
   });
 
+  testWidgets('GP19: the page opens with the keyboard on the calories', (
+    tester,
+  ) async {
+    await openPage(tester);
+    final field = tester.widget<TextField>(
+      find.byKey(DiaryQuickEntryLabel.valueKey(DiaryQuickEntryValue.kcal)),
+    );
+    expect(field.focusNode!.hasFocus, isTrue);
+    expect(tester.testTextInput.isVisible, isTrue);
+    expect(
+      tester
+          .widget<TextField>(find.byKey(DiaryQuickEntryPage.nameKey))
+          .controller!
+          .text,
+      isEmpty,
+    );
+  });
+
   testWidgets('GP3: today the values stand under "Gegessen"', (tester) async {
     await openPage(tester);
     expect(find.text('Gegessen'), findsOneWidget);
     expect(find.text('Geplant'), findsNothing);
   });
 
+  /// Opens a small phone with text size [scale].
+  void useSmallPhone(WidgetTester tester, double scale) {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.textScaleFactorTestValue = scale;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  }
+
+  /// Gives the keyboard its room and expects [field] and the button above it.
+  Future<void> expectAboveKeyboard(WidgetTester tester, Finder field) async {
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+
+    final button = tester.getRect(find.byKey(DiaryQuickEntryPage.confirmKey));
+    expect(button.bottom, lessThanOrEqualTo(480));
+    expect(tester.getRect(field).bottom, lessThanOrEqualTo(button.top));
+    expect(tester.getRect(field).top, greaterThanOrEqualTo(0));
+    expect(tester.takeException(), isNull);
+  }
+
   for (final scale in [1.0, 2.0]) {
     testWidgets(
       'inventory K44: the open keyboard covers neither the button nor the '
       'field (text size $scale)',
       (tester) async {
-        tester.view.physicalSize = const Size(360, 780);
-        tester.view.devicePixelRatio = 1;
-        tester.platformDispatcher.textScaleFactorTestValue = scale;
-        addTearDown(tester.view.reset);
-        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        useSmallPhone(tester, scale);
         await openPage(tester, loggedAt: DateTime(2026, 12, 11, 12, 30));
         final field = find.byKey(
           DiaryQuickEntryLabel.valueKey(DiaryQuickEntryValue.protein),
         );
         await tester.showKeyboard(field);
-        tester.view.viewInsets = const FakeViewPadding(bottom: 300);
-        await tester.pumpAndSettle();
+        await expectAboveKeyboard(tester, field);
+      },
+    );
 
-        final button = tester.getRect(
-          find.byKey(DiaryQuickEntryPage.confirmKey),
+    testWidgets(
+      'GP19: today the keyboard that opens by itself covers neither the '
+      'button nor the calories (text size $scale)',
+      (tester) async {
+        useSmallPhone(tester, scale);
+        await openPage(tester);
+        await expectAboveKeyboard(
+          tester,
+          find.byKey(DiaryQuickEntryLabel.valueKey(DiaryQuickEntryValue.kcal)),
         );
-        expect(button.bottom, lessThanOrEqualTo(480));
-        expect(tester.getRect(field).bottom, lessThanOrEqualTo(button.top));
-        expect(tester.getRect(field).top, greaterThanOrEqualTo(0));
-        expect(tester.takeException(), isNull);
       },
     );
   }

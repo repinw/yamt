@@ -70,9 +70,9 @@ diary-facing Burn Week and weekly check-in composition.
   that took stock gives it back to the Vorrat. Both use
   `DiaryEntryChangeController`. Bundles (prepared meals and combined foods)
   show their foods and have no dock. The plan page (`DiaryPlanDetailsPage`)
-  uses the same dock without the bin. Both pages show the head of the eat
-  page (`EatHead`); for a recipe it carries the recipe picture
-  (`eatRecipePicture`, `inventory`). Open plans count the lines of their
+  uses the same dock; its bin removes the plan at once, with undo. Both pages
+  show the head of the eat page (`EatHead`); for a recipe it carries the
+  recipe picture (`eatRecipePicture`, `inventory`). Open plans count the lines of their
   Fassung (`inventory`), so "verplant" and "fehlt" follow the Fassung planned.
 - `presentation/widgets/diary_meal_group/` and
   `presentation/widgets/diary_meals_section.dart` draw the food list tile in

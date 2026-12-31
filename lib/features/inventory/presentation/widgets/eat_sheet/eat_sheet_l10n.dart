@@ -50,16 +50,6 @@ String planDayLabel(
   };
 }
 
-/// The snack bar after a plan was saved for [day]: "Für heute geplant",
-/// "Für morgen geplant", or the date.
-String planSavedMessage(
-  AppLocalizations l10n, {
-  required DateTime day,
-  required DateTime today,
-}) {
-  return l10n.diaryPlanSavedFor(planDayLabel(l10n, day: day, today: today));
-}
-
 /// The snack bar after plans of the food [name] were saved for [days]: the
 /// day, as "Haferflocken für heute geplant", for one day, else how many days.
 String plansSavedMessage(

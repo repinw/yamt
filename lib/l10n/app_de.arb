@@ -1751,14 +1751,6 @@
   "diaryQuickEntryDiscardQuestion": "Schnelleintrag verwerfen?",
   "diaryQuickEntryDiscardConsequence": "Wir speichern den Eintrag nicht.",
   "diaryQuickEntryAiAction": "Lieber mit KI schätzen",
-  "diaryPlanSavedFor": "Für {day} geplant",
-  "@diaryPlanSavedFor": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
   "diaryPlanSavedToday": "heute",
   "diaryPlanSavedTomorrow": "morgen",
   "diaryPlanDeleted": "{name} aus dem Plan entfernt",

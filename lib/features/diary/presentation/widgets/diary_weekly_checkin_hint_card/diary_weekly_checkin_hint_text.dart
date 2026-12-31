@@ -65,9 +65,11 @@ class DiaryWeeklyCheckInHintBody extends StatelessWidget {
         return baseMessage;
       }
       final rangeFormat = DateFormat.MMMd(locale);
-      return '$baseMessage '
+      final range =
           '${rangeFormat.format(pending.windowStartDate)} - '
-          '${rangeFormat.format(pending.windowEndDate)}.';
+          '${rangeFormat.format(pending.windowEndDate)}';
+      // A short month such as "Dez." brings the full stop itself.
+      return '$baseMessage $range${range.endsWith('.') ? '' : '.'}';
     }
     return switch (checkInData.freshness) {
       CalorieLearnedTdeeFreshness.urgent =>

@@ -19,6 +19,7 @@ import 'package:yamt/features/diary/presentation/widgets/diary_entry_label_secti
 import 'package:yamt/features/diary/presentation/widgets/diary_meal_group/diary_meal_portion_formatter.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_action_card.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_dock_amount.dart';
+import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_buttons.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_page_scaffold.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_text_field.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
@@ -42,8 +43,8 @@ class DiaryPlanDetailsPage extends ConsumerStatefulWidget {
   /// Key of the button that eats or saves the plan.
   static const acceptButtonKey = Key('eat_dock_main_button');
 
-  /// Key of the line that removes the plan.
-  static const removeKey = Key('diary_plan_details_remove');
+  /// Key of the bin that removes the plan.
+  static const Key removeKey = EatPageButtons.dockDeleteKey;
 
   /// Key of the line that plans the food on more days.
   static const copyKey = Key('diary_plan_details_copy');
@@ -239,6 +240,11 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
                 DateFormat.MMMd(Localizations.localeOf(context).toLanguageTag())
                     .format(plan.loggedAt),
               ),
+        // The bin stays while a move saves; it ignores a tap until then.
+        onDelete: () {
+          if (!_isMoving) pop(DiaryPlanRemove(plan));
+        },
+        deleteTooltip: l10n.diaryPlanRemoveAction,
         cancelButtonKey: DiaryPlanDetailsPage.closeButtonKey,
         children: [
           if (!preview.nutritionPending)
@@ -259,15 +265,6 @@ class _DiaryPlanDetailsPageState extends ConsumerState<DiaryPlanDetailsPage> {
                 color: FoodLabelColors.of(context).ink,
                 onPressed: () {
                   if (!_isMoving) pop(DiaryPlanCopy(plan));
-                },
-              ),
-              (
-                key: DiaryPlanDetailsPage.removeKey,
-                icon: Icons.event_busy_rounded,
-                label: l10n.diaryPlanRemoveAction,
-                color: Theme.of(context).colorScheme.error,
-                onPressed: () {
-                  if (!_isMoving) pop(DiaryPlanRemove(plan));
                 },
               ),
             ],
