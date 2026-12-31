@@ -4991,7 +4991,7 @@ And: once the top of a page names a later day, it shows only the day, and its me
 And: changing the day, the amount or the portions of a plan keeps its meal, or keeps it without one (proposal 2026-12-29).
 And: "Rückgängig" after removing or eating a plan brings it back as it was, with or without its meal.
 Changes: inventory K35 (the plan's meal), K161 (no chips any more), cookbook_new P1 (the choice of the meal).
-And: the message after planning names the food and the day everywhere, as inventory K45 does: also after the quick entry and after "Planen" on an eaten entry, e.g. "Banane für morgen geplant" (phone test 2026-12-30, session decision). Still open: a Vorlage planned for one day in the Kochbuch says only "Für morgen geplant".
+And: the message after planning names the food and the day everywhere, as inventory K45 does: also after the quick entry and after "Planen" on an eaten entry, e.g. "Banane für morgen geplant" (phone test 2026-12-30, session decision). The same for a Vorlage planned for one day in the Kochbuch, e.g. "Frühstücks-Bowl für morgen geplant" (2026-12-31; before, it said only "Für morgen geplant").
 And: the values of a quick entry stand under "Geplant" instead of "Gegessen" on the page of its plan, and on the quick entry page once its top names a later day (phone test 2026-12-30, session decision).
 
 ### GP4 – Plans that already have a meal keep it

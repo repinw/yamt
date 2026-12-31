@@ -11,6 +11,7 @@ import 'package:yamt/features/cookbook_new/presentation/controllers/recipe_plan_
 import 'package:yamt/features/cookbook_new/presentation/models/recipe_view.dart';
 import 'package:yamt/features/inventory/application/inventory_items.dart';
 import 'package:yamt/features/inventory/application/prepared_meal_templates.dart';
+import 'package:yamt/features/inventory/domain/prepared_meal.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_plan_days_sheet.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_sheet_l10n.dart';
 import 'package:yamt/features/inventory/presentation/widgets/eat_sheet/eat_when_menu.dart';
@@ -43,7 +44,7 @@ abstract final class RecipePlanFlow {
     }
     final isVorlage = recipe.recipeIngredients.isEmpty;
     if (isVorlage && !onRecipePage) {
-      return await _planVorlageOnDay(context, ref, recipeId);
+      return await _planVorlageOnDay(context, ref, recipe);
     }
     final l10n = AppLocalizations.of(context)!;
     final today = ref.read(clockProvider)();
@@ -101,8 +102,9 @@ abstract final class RecipePlanFlow {
   static Future<void> _planVorlageOnDay(
     BuildContext context,
     WidgetRef ref,
-    String recipeId,
+    PreparedMeal vorlage,
   ) async {
+    final recipeId = vorlage.id;
     final l10n = AppLocalizations.of(context)!;
     final container = ProviderScope.containerOf(context, listen: false);
     final today = container.read(clockProvider)();
@@ -136,7 +138,12 @@ abstract final class RecipePlanFlow {
       messenger: messenger,
       recipeId: recipeId,
       plans: [plan],
-      message: planSavedMessage(l10n, day: plan.loggedAt, today: today),
+      message: plansSavedMessage(
+        l10n,
+        name: vorlage.name,
+        days: [plan.loggedAt],
+        today: today,
+      ),
     );
   }
 

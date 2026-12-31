@@ -11,10 +11,13 @@ void main() {
 
   test('names today, tomorrow, or the date', () {
     String message(DateTime day) =>
-        planSavedMessage(l10n, day: day, today: today);
+        plansSavedMessage(l10n, name: 'Skyr', days: [day], today: today);
 
-    expect(message(DateTime(2026, 10, 8, 19)), 'Für heute geplant');
-    expect(message(DateTime(2026, 10, 9, 8)), 'Für morgen geplant');
-    expect(message(DateTime(2026, 10, 12, 8)), 'Für Mo., 12. Okt. geplant');
+    expect(message(DateTime(2026, 10, 8, 19)), 'Skyr für heute geplant');
+    expect(message(DateTime(2026, 10, 9, 8)), 'Skyr für morgen geplant');
+    expect(
+      message(DateTime(2026, 10, 12, 8)),
+      'Skyr für Mo., 12. Okt. geplant',
+    );
   });
 }

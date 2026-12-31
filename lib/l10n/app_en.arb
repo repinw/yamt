@@ -2702,14 +2702,6 @@
     "description": "Body of the question before a quick diary entry is discarded."
   },
   "diaryQuickEntryAiAction": "Estimate with AI instead",
-  "diaryPlanSavedFor": "Planned for {day}",
-  "@diaryPlanSavedFor": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
   "diaryPlanSavedToday": "today",
   "diaryPlanSavedTomorrow": "tomorrow",
   "diaryPlanDeleted": "{name} removed from the plan",

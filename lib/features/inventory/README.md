@@ -572,7 +572,7 @@ already documented as a reusable presentation surface.
   values), `consumedUnitSymbol`, `EatPagePlanButton` (the "Planen" pill with an
   optional days arrow; `eat_page_plan_button.dart`; `product_search_hub` uses
   it), `planDayLabel` ("heute", "morgen" or the date; `product_search_hub` uses
-  it), `planSavedMessage`, `plansSavedMessage` (the snack bar text after planning:
+  it), `plansSavedMessage` (the snack bar text after planning:
   it names the food and the day, or the day count; `product_search_hub` uses
   it), `showPlansSaved` (that text with the food's picture and an undo;
   `plans_saved_snack_bar.dart`; `product_search_hub` uses it) and

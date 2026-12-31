@@ -3290,11 +3290,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diaryQuickEntryAiAction => 'Estimate with AI instead';
 
   @override
-  String diaryPlanSavedFor(String day) {
-    return 'Planned for $day';
-  }
-
-  @override
   String get diaryPlanSavedToday => 'today';
 
   @override

@@ -5256,12 +5256,6 @@ abstract class AppLocalizations {
   /// **'Estimate with AI instead'**
   String get diaryQuickEntryAiAction;
 
-  /// No description provided for @diaryPlanSavedFor.
-  ///
-  /// In en, this message translates to:
-  /// **'Planned for {day}'**
-  String diaryPlanSavedFor(String day);
-
   /// No description provided for @diaryPlanSavedToday.
   ///
   /// In en, this message translates to:
